@@ -10,7 +10,9 @@
     "lint:changed": "node scripts/lint-changed.mjs",
     "preview": "vite preview",
     "test": "node scripts/verify-c3b14-measurement-units.mjs && node scripts/verify-coach-settings.mjs",
-    "verify": "npm run lint:changed && npm run test && npm run build"
+    "verify": "npm run lint:changed && npm run test && npm run build",
+    "lab:up": "node scripts/lab/up.mjs",
+    "lab:down": "node scripts/lab/down.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.2",
