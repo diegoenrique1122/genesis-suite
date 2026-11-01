@@ -1,3 +1,8 @@
+project_id = "genesis-local-lab"
+
+[db]
+major_version = 17
+
 
 [functions.genesis-account-lifecycle]
 enabled = true
