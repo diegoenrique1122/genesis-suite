@@ -11,7 +11,8 @@ import { REPO, assertTarget, labEnv, sql } from './harness.mjs';
 export const NOAUTH = { auth: { persistSession: false, autoRefreshToken: false } };
 export const ACTOR_NAMES = ['sa', 'coachE', 'coachE2', 'coachB', 'coachS', 'ath1', 'ath2'];
 
-// Devuelve { env, anon, A, P1, P2, origP1 }. A[n] = { id, email, client } con sesión iniciada.
+// Devuelve { env, anon, A, P1, P2, origP1, credentials }. A[n] = { id, email, client } con sesión iniciada.
+// credentials (contraseñas efímeras por actor) existe solo en memoria, para iniciar sesión desde un navegador; no se imprime.
 // `probe` crea además un alta con genesis_registration_type para documentar el trigger (T00).
 export async function bootstrapLab({ run, probe = true }) {
   assertTarget();
@@ -53,5 +54,5 @@ export async function bootstrapLab({ run, probe = true }) {
   const P1 = programOf(A.ath1.id);
   const P2 = programOf(A.ath2.id);
   const [starts, ends] = sql(`select starts_at::text, ends_at::text from public.athlete_programs where id='${P1}';`)[0];
-  return { env, anon, A, P1, P2, origP1: { starts, ends } };
+  return { env, anon, A, P1, P2, origP1: { starts, ends }, credentials: pw };
 }

@@ -902,3 +902,84 @@ Pendientes y límites
   arrancó durante esta sesión y sigue abierto.
 - Próximo paso exacto: validar el flujo en navegador con datos ficticios contra `genesis-a25`, decidir el
   cutover del constructor heredado y completar F5.4 (fuentes diferenciadas y registro de evidencia).
+
+## F5.3 / F5.4 — validación en navegador (13 noviembre 2026)
+
+Estado: panel, editor y `ClientProfile` validados en un navegador real (Chrome) contra `genesis-a25` con
+cuentas ficticias, en escritorio y en un tamaño móvil. F5.3 y F5.4 siguen sin terminar; no hay validación
+con cuentas reales ni en otros navegadores. Rama `integration/f5-2-a25` (local, sin push).
+
+Método
+- `npm i --no-save playwright-core` (no se versiona como dependencia) con Chrome ya instalado;
+  `npm run lab:a25:up` y `npm run lab:a25:browser`. El script sirve la aplicación con Vite apuntando solo al
+  stack local; las claves van en el entorno del proceso hijo y no se imprimen ni se guardan.
+- Guarda de red: toda petición fuera de `127.0.0.1` (aplicación y API local) se aborta y se registra. En las
+  dos ejecuciones finales no hubo ninguna petición bloqueada y la API local fue la única usada.
+- Escritorio 1280x900 y móvil 390x844 (emulación de Chrome con tacto, no un dispositivo real). Cada vista usa
+  fixtures propios. Zona horaria del "dispositivo" fijada en America/Bogota para distinguirla de la del plan.
+- Evidencia en `.lab/a25/browser/<corrida>/` (fuera de Git): `resultados.json` y capturas recortadas del
+  panel. Sin contraseñas ni tokens (verificado por búsqueda).
+
+Resultado final, corrida b7cffb7: escritorio 37 PASS / 0 FAIL y móvil 37 PASS / 0 FAIL (74 casos). Cada vista
+cubre lo siguiente.
+1. Coach Elite asignado abre `ClientProfile`, la pestaña Nutrición y el panel con «Nuevo borrador» y el aviso
+   de qué fuente ve el atleta. Las seis pestañas abren sin errores de página y las calorías heredadas se
+   derivan en vivo de los macros (100/100/50 g dan 1250 kcal), que comprueba el lint corregido.
+2. Validación del editor: sin zona horaria no se guarda; la zona del dispositivo se sugiere con la aclaración de
+   que no es la del atleta y no se aplica sola; el botón «Usar» la aplica; escribir no pierde el foco; Tab
+   avanza al siguiente campo con foco visible.
+3. Primer borrador completo (zona confirmada, objetivos, 2 comidas, 3 alimentos): persistido en la base;
+   al salir y volver a abrir los datos coinciden; un nutriente vacío sigue vacío (NULL) y un cero explícito
+   sigue siendo 0.
+4. Revisión obsoleta con dos sesiones del mismo coach: lo escrito se conserva, aparece un único aviso y la
+   opción «Cargar la versión del servidor», que pide confirmación, descarta lo local y permite guardar de nuevo.
+5. Enviar con confirmación, rechazar (la nota es obligatoria: «Confirmar» está deshabilitado hasta
+   escribirla), crear un segundo borrador, aprobarlo con nota y seleccionarlo como vigente.
+6. El atleta ve en El Arquitecto el plan seleccionado (título, comida y alimento).
+7. Coach IGNICION: solo lectura, ninguna acción, y ve únicamente la versión aprobada (el borrador no).
+8. Carga y errores: error de carga del panel con «Reintentar» que lo recupera, y un fallo de red al guardar
+   que no pierde lo escrito y permite reintentar con éxito.
+9. Maquetación y legibilidad: sin desbordamiento horizontal (1280 y 390 px), texto mínimo de 11 px, campos de
+   14 px y botones del editor de al menos 34 px de alto.
+10. Constructor heredado con programa de nutrición (punto 8 del encargo): el coach Elite puede guardar macros
+    heredados (el servidor lo permite y confirma «Módulo Nutricional Guardado»), pero el atleta sigue viendo el
+    plan versionado y el valor heredado no aparece. La fuente visible para el atleta es la versionada.
+
+Defectos de la aplicación hallados y corregidos
+- El botón «Usar zona» medía 17 px de alto (enlace en línea dentro de un párrafo): ahora es un botón táctil.
+- El aviso «Versión N enviada a revisión» aparecía antes de que la lista se refrescara y mostraba por un
+  instante el estado anterior: el aviso se muestra ahora después de confirmar el estado con el servidor
+  (también al crear o editar un borrador).
+- En la revisión obsoleta aparecían dos avisos contradictorios («Recargamos el estado» cuando el editor no
+  recarga): el editor muestra solo su aviso propio. Lo detectó una captura, no una aserción.
+- No hubo otros defectos de `ClientProfile` en lo recorrido.
+
+Defectos de mi prueba (no de la aplicación) detectados en las primeras corridas, ya corregidos
+- `innerText` aplica `text-transform: uppercase` y falseaba las comparaciones: se usa `textContent`.
+- `getByText` no distingue mayúsculas y coincidía con «Cargando versiones…»: se espera al encabezado.
+- Un `catch` silencioso ocultó que no se generaban capturas: ahora deja un aviso.
+Las corridas anteriores (68 casos) se reemplazan por la final.
+
+Límites y pendientes
+- Solo Chrome y emulación móvil; Edge, Firefox, Safari y un dispositivo real no se probaron. Los campos usan
+  14 px: Safari en iPhone amplía la pantalla al enfocar campos de menos de 16 px (no comprobado).
+- Realtime está desactivado en `genesis-a25` por diseño: el cliente intenta abrir un WebSocket y falla con 503
+  (2 a 3 avisos por vista según la corrida). Es un límite del laboratorio, no de la aplicación; las notificaciones en vivo no se
+  probaron. No hubo otros errores de consola ni respuestas HTTP con error salvo el rechazo de revisión obsoleta
+  que la prueba provoca a propósito.
+- El atleta de prueba necesita `b2c_plan` ELITE para que El Arquitecto lo admita; el fixture lo fija con SQL
+  (efecto de la activación canónica, que exige onboarding completo). La activación por la interfaz no se probó.
+- No se probó el super admin en navegador, ni la selección con versiones programadas o vencidas en pantalla,
+  ni lectores de pantalla ni el orden completo de tabulación (solo avance de Tab, foco visible y que escribir
+  no pierde el foco). Las pestañas de `ClientProfile` se abrieron, pero no se probó cada función (fotos, IA,
+  galería, exportaciones).
+- Constructor heredado: los `label` de sus macros no están asociados a sus `input` (accesibilidad, anterior a
+  este trabajo y sin tocar). Siguen abiertos el cutover, la importación y que el servidor imponga la
+  precedencia; el coach puede guardar macros heredados que el atleta no verá (el panel ya lo avisa).
+- Pruebas automatizadas: `npm run verify` con código 0; la lógica de servicio no cambió, por lo que no se
+  repitieron las suites de integración (33 y 35 casos) ni la A2.5 (161). Los cambios fueron de componentes.
+- `genesis-a25` queda detenido con su volumen; los fixtures se acumulan. Docker Desktop sigue abierto.
+- Decisiones pendientes: cutover del constructor heredado, importación de datos heredados, zona canónica
+  del atleta, autor = revisor, `VERSION_EXPIRED` por paso natural del tiempo.
+- Próximo paso exacto: decidir el cutover del constructor heredado; completar F5.4 (fuentes diferenciadas y
+  registro de evidencia); y probar en un dispositivo real y en Safari/Edge.

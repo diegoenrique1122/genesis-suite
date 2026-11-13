@@ -64,20 +64,24 @@ export default function NutritionVersionsPanel({ athleteId }) {
     else if (action === 'SELECT') result = await service.selectVersion({ programId: program.id, plan, version });
     else result = await service.reviewVersion({ programId: program.id, version, decision: action === 'APPROVE' ? 'APPROVED' : 'REJECTED', note });
 
+    let next;
     if (result.ok) {
-      setNotice({ tone: 'ok', text: SUCCESS[action](version.version_number, result.data) });
+      next = { tone: 'ok', text: SUCCESS[action](version.version_number, result.data) };
       setPending(null);
       setNote('');
     } else {
-      setNotice({ tone: 'warn', text: result.message });
+      next = { tone: 'warn', text: result.message };
       if (result.refresh) { setPending(null); setNote(''); }
     }
-    // El estado mostrado siempre se confirma contra el servidor, con éxito o error.
+    // El estado mostrado siempre se confirma contra el servidor, con éxito o error, y el aviso aparece después
+    // para que nunca diga «enviada» mientras la lista todavía muestra el estado anterior.
     await load({ silent: true });
+    setNotice(next);
     setBusy(false);
   };
 
   const onDraftSaved = async (saved, { created }) => {
+    await load({ silent: true });
     setEditor(null);
     setNotice({
       tone: 'ok',
@@ -85,7 +89,6 @@ export default function NutritionVersionsPanel({ athleteId }) {
         ? `Borrador creado (versión ${saved.version_number}).`
         : `Borrador actualizado (versión ${saved.version_number}, revisión ${saved.draft_revision}).`,
     });
-    await load({ silent: true });
   };
 
   if (loading) return <p role="status" className="text-sm text-neutral-400">Cargando versiones del plan nutricional…</p>;

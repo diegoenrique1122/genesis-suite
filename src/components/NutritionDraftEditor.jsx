@@ -88,8 +88,14 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
       onSaved(result.data, { created: !versionId });
       return;
     }
-    setNotice({ tone: 'warn', text: result.message });
-    if (result.refresh) setStale(true);
+    // Con una revisión obsoleta solo se muestra el aviso propio del editor: el mensaje genérico dice «recargamos el estado»,
+    // pero aquí no se recarga nada para no perder lo escrito.
+    if (result.refresh) {
+      setNotice(null);
+      setStale(true);
+    } else {
+      setNotice({ tone: 'warn', text: result.message });
+    }
   };
 
   const cancel = () => {
@@ -143,13 +149,13 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
           </Field>
           <p className="mt-1 text-[11px] text-neutral-400">
             Genesis no tiene una zona horaria guardada del atleta; elige la de su ubicación. Define cuándo empieza y termina cada día del plan.
-            {device && form.timeZone !== device ? (
-              <>
-                {' '}La zona de este dispositivo es <strong className="text-neutral-200">{device}</strong>: es la del dispositivo del coach, no la del atleta; confírmala para el atleta antes de usarla.{' '}
-                <button type="button" onClick={() => patch({ timeZone: device })} className="font-bold text-emerald-300 underline">Usar {device}</button>
-              </>
-            ) : null}
           </p>
+          {device && form.timeZone !== device ? (
+            <div className="mt-2 rounded-lg border border-neutral-700 p-3 text-[11px] text-neutral-300">
+              <p>La zona de este dispositivo es <strong className="text-neutral-100">{device}</strong>: es la del dispositivo del coach, no la del atleta; confírmala para el atleta antes de usarla.</p>
+              <button type="button" onClick={() => patch({ timeZone: device })} className="mt-2 min-h-[36px] rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200">Usar {device}</button>
+            </div>
+          ) : null}
         </div>
         <Field label="Inicio de vigencia" error={err("startsOn")}>
           <input type="date" value={form.startsOn} onChange={(e) => patch({ startsOn: e.target.value })} aria-invalid={Boolean(err('startsOn'))} className={`${INPUT} ${border('startsOn')}`} />
