@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import {
-  REPO, assertTarget, labEnv, sql, sleep, holdProgramLock, waitForLockWaiters, record, results, writeReport,
+  CFG, REPO, assertTarget, labEnv, sql, sleep, holdProgramLock, waitForLockWaiters, record, results, writeReport,
 } from './harness.mjs';
 
 const RUN = randomBytes(3).toString('hex');
@@ -21,6 +21,8 @@ let P1;
 let P2;
 let PLAN1;
 let origP1;
+let INT0; // referencia de integridad del laboratorio aislado (tras cargar fixtures, antes de la primera RPC)
+let INT1;
 
 const nyDate = (offsetDays) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(Date.now() + offsetDays * 864e5));
 const cell = (q) => sql(q)[0]?.[0];
@@ -88,6 +90,15 @@ const nutritionDigest = () => cell(`select md5(concat_ws('|',
   (select coalesce(jsonb_agg(to_jsonb(t) order by id)::text,'') from public.athlete_nutrition_meal_items t)));`);
 const legacyDigest = () => cell(`select md5(concat_ws('|',${['users_master', 'coaches_profile', 'athletes_profile', 'athlete_training_sessions', 'daily_logs', 'athlete_daily_metrics']
   .map((t) => `(select coalesce(jsonb_agg(to_jsonb(t) order by id)::text,'') from public.${t} t)`).join(',')}));`);
+const integritySnapshot = () => ({
+  captured_at: new Date().toISOString(),
+  legacy: legacyDigest(),
+  programs_sin_updated_at: cell("select md5(coalesce(jsonb_agg(to_jsonb(t) - 'updated_at' order by id)::text,'')) from public.athlete_programs t;"),
+});
+const snap = (d) => ({
+  state: d?.state, selected_version_id: d?.selected_version_id, selection_revision: d?.selection_revision,
+  version_id: d?.effective_plan?.version_id, meals: d?.effective_plan?.meals?.length,
+});
 const setP1 = (set) => sql(`update public.athlete_programs set ${set} where id='${P1}';`);
 const restoreP1 = () => setP1(`status='ACTIVE', service_focus='BOTH', starts_at='${origP1.starts}', ends_at='${origP1.ends}'`);
 
@@ -98,14 +109,17 @@ async function overlap(id, fn, programId, launchers) {
   let pending;
   let waiters = [];
   let readMs = null;
+  let during = null;
+  const pre = await read(A.ath1.client, P1); // estado esperado: las escrituras bloqueadas aún no confirmaron nada
+  assert.ok(!pre.error, `${id}: lectura previa ${text(pre)}`);
   try {
     pending = launchers.map((l) => fire(l()));
     waiters = await waitForLockWaiters(fn, launchers.length);
     // Control de no bloqueo de lecturas, mientras las escrituras esperan.
     if (waiters.length === launchers.length) {
       const t0 = Date.now();
-      const rd = await Promise.race([fire(read(A.ath1.client, P1)), sleep(8000).then(() => 'TIMEOUT')]);
-      readMs = rd === 'TIMEOUT' ? 'TIMEOUT' : Date.now() - t0;
+      during = await Promise.race([fire(read(A.ath1.client, P1)), sleep(8000).then(() => 'TIMEOUT')]);
+      readMs = during === 'TIMEOUT' ? 'TIMEOUT' : Date.now() - t0;
     }
   } finally {
     await holder.release();
@@ -120,9 +134,15 @@ async function overlap(id, fn, programId, launchers) {
   const ok = waiters.length === launchers.length && distinct === launchers.length && blocked;
   record(`${id}.overlap`, 'solapamiento verificado: ambas RPC bloqueadas a la vez, la cadena termina en la sesión de control',
     `${launchers.length} backends distintos en espera de Lock, cadena de bloqueo hasta pid ${holder.pid}`,
-    `${waiters.length} backends [${waiters.map((w) => `${w.pid}:${w.event}<-${w.blockers.join('+')}`).join(', ')}]; lectura del atleta durante el bloqueo: ${readMs} ms`, ok);
+    `${waiters.length} backends [${waiters.map((w) => `${w.pid}:${w.event}<-${w.blockers.join('+')}`).join(', ')}]; `, ok);
   assert.ok(ok, `${id}: solapamiento no verificado`);
-  assert.ok(typeof readMs === 'number', `${id}: la lectura del atleta quedó bloqueada`);
+  // La lectura debe terminar a tiempo, sin error, y mostrar el estado previo (sin efectos de escrituras sin confirmar).
+  const expectedSnap = JSON.stringify(snap(pre.data));
+  const gotSnap = typeof readMs === 'number' ? JSON.stringify(snap(during.data)) : String(readMs);
+  const readOk = typeof readMs === 'number' && !during.error && during.data?.state === 'EFFECTIVE' && gotSnap === expectedSnap;
+  record(`${id}.read`, 'lectura del atleta durante el bloqueo: sin error y con el estado previo', `sin error, EFFECTIVE, ${expectedSnap}`,
+    typeof readMs === 'number' ? `${during.error ? `ERROR ${during.error.code} ${during.error.message}` : 'sin error'}, ${gotSnap} (${readMs} ms)` : 'TIMEOUT', readOk);
+  assert.ok(readOk, `${id}: lectura durante el bloqueo incorrecta`);
   return out;
 }
 
@@ -165,19 +185,18 @@ describe('F5.2 A2.5 autenticada (genesis-a25)', () => {
     P2 = cell(`select p.id from public.athlete_programs p join public.athletes_profile a on a.id=p.athlete_id where a.user_id='${A.ath2.id}';`);
     const [starts, ends] = sql(`select starts_at::text, ends_at::text from public.athlete_programs where id='${P1}';`)[0];
     origP1 = { starts, ends };
+    INT0 = integritySnapshot();
     console.log(`RUN ${RUN}: fixtures listos (7 actores ficticios, 2 programas).`);
   });
 
   after(() => {
-    const file = writeReport(RUN);
+    const file = writeReport(RUN, { integrity: { alcance: `solo laboratorio aislado ${CFG.id}`, inicio: INT0, final: INT1 } });
     const fails = results.filter((r) => !r.ok).length;
     console.log(`RESUMEN RUN ${RUN}: ${results.length - fails} PASS, ${fails} FAIL. Informe: ${file}`);
   });
 
-  let LEGACY0;
   describe('T - alta y sesiones', () => {
     test('T00 el trigger de alta no existe: el alta Auth no crea perfiles', () => {
-      LEGACY0 = legacyDigest();
       const triggers = Number(cell("select count(*) from pg_trigger t join pg_class c on c.oid=t.tgrelid where c.relnamespace='auth'::regnamespace and not t.tgisinternal;"));
       const rows = Number(cell(`select (select count(*) from public.users_master where id='${A.probe.id}')+(select count(*) from public.athletes_profile where user_id='${A.probe.id}');`));
       verify('T00', 'triggers en auth.users / filas creadas para un alta con genesis_registration_type=ATHLETE', '0 / 0', `${triggers} / ${rows}`);
@@ -293,33 +312,68 @@ describe('F5.2 A2.5 autenticada (genesis-a25)', () => {
   });
 
   describe('RLS - lectura directa y escrituras bloqueadas', () => {
-    test('RLS01 visibilidad de versiones por rol (APPROVED para propietario; borradores para editor)', async () => {
-      // Se acota al plan de esta ejecución: el super admin ve las filas de ejecuciones anteriores.
-      const count = async (c, t) => {
-        const q = c.from(t).select('id');
-        const r = await (t === 'athlete_nutrition_plan_versions' ? q.eq('plan_id', PLAN1) : q);
-        return r.error ? `ERR ${r.error.code}` : r.data.length;
+    // Cobertura declarada: SELECT por REST de 7 roles autenticados + anon sobre las 4 tablas;
+    // INSERT/UPDATE/DELETE por REST de 6 roles autenticados + anon sobre las 4 tablas.
+    // NO cubre: upsert, TRUNCATE, service_role ni lectura por columnas.
+    const ROLES = ['sa', 'coachE', 'ath1', 'ath2', 'coachB', 'coachE2', 'coachS'];
+    const TABLES = ['athlete_nutrition_plans', 'athlete_nutrition_plan_versions', 'athlete_nutrition_meals', 'athlete_nutrition_meal_items'];
+    const short = (t) => t.replace('athlete_nutrition_', '');
+    const inList = (ids) => ids.map((i) => `'${i}'`).join(',');
+    // Alcance: solo filas del plan de esta ejecución (el super admin ve también las de corridas anteriores).
+    const scope = () => {
+      const versions = sql(`select id, status from public.athlete_nutrition_plan_versions where plan_id='${PLAN1}';`);
+      const vIds = versions.map((r) => r[0]);
+      const approved = versions.filter((r) => r[1] === 'APPROVED').map((r) => r[0]);
+      const meals = sql(`select id, version_id from public.athlete_nutrition_meals where version_id in (${inList(vIds)});`);
+      const mIds = meals.map((r) => r[0]);
+      const approvedMeals = meals.filter((r) => approved.includes(r[1])).map((r) => r[0]);
+      const items = sql(`select id, meal_id from public.athlete_nutrition_meal_items where meal_id in (${inList(mIds)});`);
+      const approvedItems = items.filter((r) => approvedMeals.includes(r[1])).map((r) => r[0]);
+      return {
+        athlete_nutrition_plans: { all: 1, approved: 1, filter: (q) => q.eq('id', PLAN1), sample: PLAN1 },
+        athlete_nutrition_plan_versions: { all: vIds.length, approved: approved.length, filter: (q) => q.eq('plan_id', PLAN1), sample: V1 },
+        athlete_nutrition_meals: { all: mIds.length, approved: approvedMeals.length, filter: (q) => q.in('version_id', vIds), sample: mIds[0] },
+        athlete_nutrition_meal_items: { all: items.length, approved: approvedItems.length, filter: (q) => q.in('meal_id', mIds), sample: items[0][0] },
       };
-      const expect = { sa: 3, coachE: 3, ath1: 2, coachB: 0, ath2: 0, coachE2: 0 };
-      for (const [n, e] of Object.entries(expect)) {
-        verify(`RLS01.${n}`, 'versiones visibles (v1 y autorevisión aprobadas, 1 borrador vacío)', e, await count(A[n].client, 'athlete_nutrition_plan_versions'));
+    };
+    test('RLS01 SELECT por rol y tabla (7 roles x 4 tablas + anon): editor y admin ven todo, propietario solo lo aprobado, el resto nada', async () => {
+      const sc = scope();
+      assert.ok(sc.athlete_nutrition_plan_versions.all > sc.athlete_nutrition_plan_versions.approved, 'el fixture debe incluir un borrador');
+      const expectFor = { sa: 'all', coachE: 'all', ath1: 'approved', ath2: 0, coachB: 0, coachE2: 0, coachS: 0 };
+      for (const n of ROLES) {
+        for (const t of TABLES) {
+          const r = await sc[t].filter(A[n].client.from(t).select('id'));
+          const e = typeof expectFor[n] === 'number' ? expectFor[n] : sc[t][expectFor[n]];
+          verify(`RLS01.${n}.${short(t)}`, 'filas visibles (alcance: plan de esta ejecución)', e, r.error ? `ERR ${r.error.code}` : r.data.length);
+        }
       }
-      verify('RLS02.ath1', 'el propietario lee ítems de comidas aprobadas', 'mayor que 0', (await count(A.ath1.client, 'athlete_nutrition_meal_items')) > 0 ? 'mayor que 0' : 'cero');
-      verify('RLS02.ath2', 'otro atleta no lee ítems', 0, await count(A.ath2.client, 'athlete_nutrition_meal_items'));
-      const anonRead = await anon.from('athlete_nutrition_plans').select('id');
-      verify('RLS03', 'anon lee tablas de nutrición', '42501', anonRead.error?.code ?? 'sin error', anonRead.error?.code === '42501');
+      for (const t of TABLES) {
+        const r = await anon.from(t).select('id');
+        verify(`RLS01.anon.${short(t)}`, 'anon lee la tabla', '42501', r.error?.code ?? 'sin error', r.error?.code === '42501');
+      }
     });
-    test('RLS04 escrituras directas por REST rechazadas para todos los roles', async () => {
+    test('RLS04 INSERT/UPDATE/DELETE por REST rechazados (6 roles + anon x 4 tablas)', async () => {
+      const sc = scope();
       const before = nutritionDigest();
-      for (const n of ['ath1', 'coachE', 'sa']) {
-        const c = A[n].client;
-        const ins = await c.from('athlete_nutrition_plans').insert({ athlete_id: A.ath1.id, program_id: P1 });
-        const upd = await c.from('athlete_nutrition_plans').update({ selection_revision: 99 }).eq('id', PLAN1);
-        const del = await c.from('athlete_nutrition_plan_versions').delete().eq('id', V1);
-        const obs = `${ins.error?.code}/${upd.error?.code}/${del.error?.code}`;
-        verify(`RLS04.${n}`, 'insert/update/delete directos', '42501/42501/42501', obs);
+      const mealOfV1 = sql(`select id from public.athlete_nutrition_meals where version_id='${V1}' limit 1;`)[0][0];
+      const payloads = {
+        athlete_nutrition_plans: { insert: { athlete_id: A.ath1.id, program_id: P1 }, update: { selection_revision: 99 } },
+        athlete_nutrition_plan_versions: { insert: { plan_id: PLAN1, version_number: 99, title: 'x', time_zone: TZ, authored_by: A.sa.id }, update: { title: 'hackeado' } },
+        athlete_nutrition_meals: { insert: { version_id: V1, meal_number: 9, title: 'x' }, update: { title: 'hackeado' } },
+        athlete_nutrition_meal_items: { insert: { meal_id: mealOfV1, position: 9, food_name: 'x' }, update: { food_name: 'hackeado' } },
+      };
+      const clients = { ath1: A.ath1.client, ath2: A.ath2.client, coachE: A.coachE.client, coachB: A.coachB.client, coachE2: A.coachE2.client, sa: A.sa.client, anon };
+      let attempts = 0;
+      for (const [n, c] of Object.entries(clients)) {
+        for (const t of TABLES) {
+          const ins = await c.from(t).insert(payloads[t].insert);
+          const upd = await c.from(t).update(payloads[t].update).eq('id', sc[t].sample);
+          const del = await c.from(t).delete().eq('id', sc[t].sample);
+          attempts += 3;
+          verify(`RLS04.${n}.${short(t)}`, 'insert/update/delete directos', '42501/42501/42501', `${ins.error?.code}/${upd.error?.code}/${del.error?.code}`);
+        }
       }
-      verify('RLS04.digest', 'tablas de nutrición sin cambios tras los intentos', before, nutritionDigest());
+      verify('RLS04.digest', `tablas de nutrición sin cambios tras los ${attempts} intentos`, before, nutritionDigest());
     });
   });
 
@@ -435,9 +489,14 @@ describe('F5.2 A2.5 autenticada (genesis-a25)', () => {
     });
   });
 
-  describe('L - datos heredados', () => {
-    test('L01 las tablas heredadas no cambiaron durante A2.5', () => {
-      verify('L01', 'digest de users_master, coaches_profile, athletes_profile, training_sessions, daily_logs y daily_metrics', LEGACY0, legacyDigest());
+  describe('L - integridad del laboratorio aislado', () => {
+    // Referencia INT0: capturada tras cargar los fixtures y antes de la primera RPC de esta corrida.
+    // Final INT1: capturada al terminar las pruebas. Alcance: solo este laboratorio aislado; el
+    // laboratorio histórico se comprueba aparte con historic-check.mjs.
+    test('L01 las tablas heredadas y los programas no cambiaron entre el inicio y el final de las pruebas', () => {
+      INT1 = integritySnapshot();
+      verify('L01.legacy', `digest de users_master, coaches_profile, athletes_profile, training_sessions, daily_logs y daily_metrics (referencia ${INT0.captured_at}; final ${INT1.captured_at})`, INT0.legacy, INT1.legacy);
+      verify('L01.programs', 'digest de athlete_programs sin updated_at (los casos ST modifican y restauran P1 y P2)', INT0.programs_sin_updated_at, INT1.programs_sin_updated_at);
     });
   });
 });

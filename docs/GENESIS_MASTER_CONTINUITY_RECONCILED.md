@@ -616,3 +616,86 @@ tarea F5.2 no se da por cerrada.
 - Próximo paso exacto: revisar la implementación y las pruebas de A2.5
   (`tools/local-lab/a25/`); después continuar con la autoría de nutrición en la
   interfaz y el cutover controlado, según las dependencias confirmadas.
+
+## Revisión F5.2 — correcciones tras la revisión del ZIP (13 nov 2026)
+
+Estado: implementado y validado en local; aceptación para beta pendiente. F5.2 no
+se da por cerrada. Rama `audit/f5-2-a25`, a partir del checkpoint `08fa98c`.
+
+Resultados: `genesis-a25` (volumen existente) 161 PASS / 0 FAIL, corrida 8208f2.
+Laboratorio de sondeo creado desde cero (`genesis-a25-probe`) 161 PASS / 0 FAIL,
+corrida 3bd57c. Autotest de utilidades 11/11. `npm run verify` con código 0.
+Las corridas anteriores (108 casos) quedan reemplazadas por esta suite ampliada.
+
+Hallazgos corregidos:
+
+1. Detección en `a25-up`. Cada consulta comprueba el código de salida y la forma de
+   la salida; una consulta fallida o malformada es un error y nunca "objeto
+   presente" (antes, un fallo contaba como instalado y se anunciaba "listo").
+   Se clasifica el esquema base (28 objetos) y A2.1–A2.3 (66 objetos: tablas,
+   columnas, RLS, políticas, triggers, funciones privadas y RPC, y permisos de
+   `authenticated` y `anon`) como ausente, completo o parcial. Un estado parcial
+   detiene el script con la lista de objetos presentes y faltantes, sin reparar y
+   sin anunciar "listo". La validación final se repite tras cargar o instalar.
+   Probado en el sondeo: esquema base parcial (tabla renombrada) e instalación
+   parcial de A2.x (RPC eliminada): ambos salen con código 1 y sin "listo".
+   Código en `scripts/lab/a25-lib.mjs`; autotest en `a25-lib.test.mjs`.
+2. Concurrencia. Además de medir que la lectura termina antes del timeout (8 s), se
+   comprueba que no devuelve error, que el estado es EFFECTIVE y que versión,
+   revisión de selección y número de comidas son idénticos a la lectura tomada
+   antes del bloqueo (casos C1–C4 `.read`). Las lecturas tardaron 15–73 ms. Límite
+   sin cambios: el solapamiento está comprobado en el primer bloqueo (fila del
+   programa), no en todos los puntos internos de la función.
+3. RLS. Cobertura realmente comprobada por REST: SELECT de 7 roles autenticados
+   (super admin, coach Elite asignado, atleta propietario, otro atleta, coach
+   básico, coach Elite no asignado, coach suspendido) sobre las 4 tablas, más
+   `anon` sobre las 4 (32 casos); y INSERT, UPDATE y DELETE de 6 roles
+   autenticados más `anon` sobre las 4 tablas (28 casos, 84 intentos, todos con
+   `42501`, con digest de las tablas sin cambios). Las cuentas esperadas por rol
+   se calculan desde la base. No cubre: upsert, TRUNCATE, `service_role` ni
+   lectura por columnas; el coach suspendido solo se prueba en SELECT y no en
+   escritura directa.
+4. Integridad, en dos evidencias separadas.
+   a) Laboratorio aislado: digest de users_master, coaches_profile,
+   athletes_profile, athlete_training_sessions, daily_logs y athlete_daily_metrics, y
+   de athlete_programs sin `updated_at`. La referencia se captura tras cargar los
+   fixtures y antes de la primera RPC de la corrida; el final, al terminar las
+   pruebas. Ambas marcas de tiempo quedan en el informe y en el caso L01.
+   Alcance: solo ese laboratorio.
+   b) Laboratorio histórico: `tools/local-lab/a25/historic-check.mjs` (solo lectura,
+   solo recuentos y md5, sin datos personales). Referencia capturada el
+   2026-11-13T04:57:27Z, durante esta revisión y por tanto posterior a la
+   validación original de A2.5; comparada a las 05:01:55Z: sin cambios (3 usuarios,
+   0 tablas de nutrición, 27 tablas públicas). Prueba estabilidad en esa ventana;
+   no certifica el estado anterior a la referencia (antes solo había recuentos
+   3/3/0 sin huella).
+5. Secretos. El CLI de Supabase imprime las claves del stack local al arrancar.
+   `lib.mjs` ahora captura su salida y solo muestra texto pasado por `redact()`
+   (JWT, claves `sb_`, campos JSON y líneas env de claves, credenciales de URL). Los
+   errores también se redactan, y el harness redacta lo que registra. Verificado
+   con valores sintéticos (autotest) y con el arranque real: la línea JSON sale con
+   `[REDACTADO]` y 0 coincidencias de claves en salidas, registros e informes.
+   Limitación: la protección depende de los patrones conocidos de `redact()`.
+6. Arranque desde cero. Se validó en `genesis-a25-probe` (puertos 54520–54529,
+   volumen propio `supabase_db_genesis-a25-probe`): start, carga del esquema desde
+   el histórico, A2.1–A2.3, validación de 94 objetos y suite completa. No se tocó el
+   volumen de `genesis-a25`, que se reutilizó aparte ("Starting database from
+   backup"). `a25-up` acepta `A25_ID` y `A25_PORT_BASE` (el identificador debe ser
+   `genesis-a25` o `genesis-a25-<sufijo>`; no admite el laboratorio histórico ni
+   puertos que lo solapen).
+
+Estado de los laboratorios y limitaciones vigentes:
+
+- Ambos laboratorios detenidos con `lab:a25:down`; volúmenes conservados, sin
+  limpieza. El sondeo quedó deliberadamente PARCIAL (se eliminó una RPC para la
+  prueba) y es desechable; borrarlo es decisión manual del propietario.
+- Esquema copiado del laboratorio histórico sin equivalencia remota certificada; el
+  trigger de alta en `auth.users` sigue ausente; los fixtures se acumulan.
+- La detección de objetos acredita presencia, no que el contenido de cada función
+  coincida con la migración; la equivalencia de contenido se apoya en la suite.
+- `lab:up` y `lab:down` históricos (commit `d6034b3`) siguen pendientes: sin cambios.
+- Decisión de producto pendiente: autor = revisor permitido (caso A17).
+- Aviso de Node `DEP0190` por `shell: true` al invocar `npx` en Windows: sin
+  impacto funcional conocido; pendiente de limpiar.
+- Próximo paso exacto: revisar esta corrección; después, autoría de nutrición en la
+  interfaz y cutover controlado, según las dependencias confirmadas.

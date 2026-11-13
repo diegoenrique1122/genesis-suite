@@ -34,7 +34,19 @@ function buildArgs(args, workdir) {
   return ['--workdir', abs, ...args];
 }
 
-// Ejecuta el CLI de Supabase local mostrando su salida.
+// Elimina claves, tokens y contraseñas de cualquier texto antes de mostrarlo. El CLI de Supabase
+// imprime las claves del stack local al arrancar; esta función se aplica a toda salida que se muestre.
+const REDACTED = '[REDACTADO]';
+export function redact(text) {
+  return String(text ?? '')
+    .replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g, REDACTED)
+    .replace(/sb_(?:secret|publishable)_[A-Za-z0-9_-]+/g, REDACTED)
+    .replace(/("(?:JWT_SECRET|SECRET_KEY|SERVICE_ROLE_KEY|ANON_KEY|PUBLISHABLE_KEY|S3_PROTOCOL_ACCESS_KEY_(?:ID|SECRET))"\s*:\s*")[^"]*/g, `$1${REDACTED}`)
+    .replace(/^((?:JWT_SECRET|SECRET_KEY|SERVICE_ROLE_KEY|ANON_KEY|PUBLISHABLE_KEY|DB_URL)=).*/gm, `$1${REDACTED}`)
+    .replace(/(postgres(?:ql)?:\/\/[^:/\s"]+:)[^@\s"]+@/g, `$1${REDACTED}@`);
+}
+
+// Ejecuta el CLI de Supabase local. La salida se captura y solo se muestra redactada.
 export function supabase(args, { workdir } = {}) {
   let full;
   try {
@@ -43,7 +55,9 @@ export function supabase(args, { workdir } = {}) {
     console.error(e.message);
     process.exit(1);
   }
-  const r = spawnSync('npx', ['--no-install', 'supabase', ...full], { stdio: 'inherit', shell: true });
+  const r = spawnSync('npx', ['--no-install', 'supabase', ...full], { encoding: 'utf8', shell: true, maxBuffer: 64 * 1024 * 1024 });
+  if (r.stdout) process.stdout.write(redact(r.stdout));
+  if (r.stderr) process.stderr.write(redact(r.stderr));
   if (r.status !== 0) {
     console.error(`LAB: falló "supabase ${args.join(' ')}" (código ${r.status}).`);
     process.exit(r.status ?? 1);
@@ -54,6 +68,6 @@ export function supabase(args, { workdir } = {}) {
 export function supabaseCapture(args, { workdir } = {}) {
   const full = buildArgs(args, workdir);
   const r = spawnSync('npx', ['--no-install', 'supabase', ...full], { encoding: 'utf8', shell: true });
-  if (r.status !== 0) throw new Error(`LAB: falló "supabase ${args.join(' ')}" (código ${r.status}).`);
+  if (r.status !== 0) throw new Error(`LAB: falló "supabase ${args.join(' ')}" (código ${r.status}). ${redact(r.stderr).slice(-300)}`);
   return r.stdout;
 }

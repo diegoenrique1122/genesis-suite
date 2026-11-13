@@ -2,29 +2,32 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { supabaseCapture } from '../../../scripts/lab/lib.mjs';
+import { redact, supabaseCapture } from '../../../scripts/lab/lib.mjs';
+import { labConfig } from '../../../scripts/lab/a25-lib.mjs';
 
 export const REPO = resolve(import.meta.dirname, '..', '..', '..');
-export const CONTAINER = 'supabase_db_genesis-a25';
+// Destino configurable (A25_ID / A25_PORT_BASE); por defecto genesis-a25. Nunca el laboratorio histórico.
+export const CFG = labConfig();
+export const CONTAINER = CFG.dbContainer;
 const PSQL = ['exec', '-i', CONTAINER, 'psql', '-U', 'postgres', '-d', 'postgres', '-At', '-q', '-F', '|', '-v', 'ON_ERROR_STOP=1'];
 
 // Identidad inequívoca del destino. Aborta si no es genesis-a25.
 export function assertTarget() {
   const lab = spawnSync('docker', ['inspect', CONTAINER, '--format', '{{index .Config.Labels "com.supabase.cli.project"}}'], { encoding: 'utf8' }).stdout.trim();
-  if (lab !== 'genesis-a25') throw new Error(`Destino incorrecto: etiqueta de proyecto "${lab}"`);
+  if (lab !== CFG.id) throw new Error(`Destino incorrecto: etiqueta de proyecto "${lab}" (se esperaba ${CFG.id})`);
   const port = spawnSync('docker', ['port', CONTAINER, '5432/tcp'], { encoding: 'utf8' }).stdout;
-  if (!port.includes(':54422')) throw new Error('Destino incorrecto: puerto de DB distinto de 54422');
+  if (!port.includes(`:${CFG.db}`)) throw new Error(`Destino incorrecto: puerto de DB distinto de ${CFG.db}`);
 }
 
 // Lee URL y claves del stack local en memoria (nunca se imprimen).
 export function labEnv() {
-  const out = supabaseCapture(['status', '-o', 'env'], { workdir: '.lab/a25' });
+  const out = supabaseCapture(['status', '-o', 'env'], { workdir: CFG.workdir });
   const env = {};
   for (const line of out.split('\n')) {
     const m = line.match(/^([A-Z_]+)="?(.*?)"?\s*$/);
     if (m) env[m[1]] = m[2];
   }
-  if (env.API_URL !== 'http://127.0.0.1:54421') throw new Error(`API_URL inesperada: ${env.API_URL}`);
+  if (env.API_URL !== CFG.apiUrl) throw new Error(`API_URL inesperada: ${env.API_URL}`);
   if (!env.ANON_KEY || !env.SERVICE_ROLE_KEY) throw new Error('El CLI no devolvió las claves locales.');
   return env;
 }
@@ -75,14 +78,15 @@ export async function waitForLockWaiters(fn, count, timeoutMs = 20000) {
 
 export const results = [];
 export function record(id, desc, expected, observed, ok) {
-  results.push({ id, desc, expected, observed, ok });
-  console.log(`${ok ? 'PASS' : 'FAIL'} ${id} | ${desc} | esperado: ${expected} | observado: ${observed}`);
+  const row = { id, desc, expected: redact(expected), observed: redact(observed), ok };
+  results.push(row);
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${id} | ${desc} | esperado: ${row.expected} | observado: ${row.observed}`);
 }
 
-export function writeReport(run) {
-  const dir = resolve(REPO, '.lab', 'a25');
+export function writeReport(run, extra = {}) {
+  const dir = resolve(REPO, CFG.workdir);
   mkdirSync(dir, { recursive: true });
   const file = resolve(dir, `results-${run}.json`);
-  writeFileSync(file, JSON.stringify({ run, generated_at: new Date().toISOString(), results }, null, 2));
+  writeFileSync(file, JSON.stringify({ run, lab: CFG.id, generated_at: new Date().toISOString(), ...extra, results }, null, 2));
   return file;
 }

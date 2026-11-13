@@ -1,19 +1,21 @@
 # Laboratorio aislado F5.2 (A2.5). Stack independiente del laboratorio histórico:
 # otro project_id (contenedores y volúmenes propios) y otros puertos.
-project_id = "genesis-a25"
+# Plantilla: scripts/lab/a25-up.mjs sustituye los marcadores de este archivo según A25_ID y A25_PORT_BASE
+# (por defecto genesis-a25 y 54420, que producen exactamente los valores de la versión anterior).
+project_id = "__ID__"
 
 [api]
 enabled = true
-port = 54421
+port = __API__
 
 [db]
-port = 54422
-shadow_port = 54420
+port = __DB__
+shadow_port = __SHADOW__
 major_version = 17
 
 [db.pooler]
 enabled = false
-port = 54429
+port = __POOLER__
 
 # Solo se necesitan base de datos, Auth y REST para A2.5.
 [realtime]
@@ -21,11 +23,11 @@ enabled = false
 
 [studio]
 enabled = false
-port = 54423
+port = __STUDIO__
 
 [inbucket]
 enabled = false
-port = 54424
+port = __INBUCKET__
 
 [storage]
 enabled = false
@@ -35,7 +37,7 @@ enabled = false
 
 [analytics]
 enabled = false
-port = 54427
+port = __ANALYTICS__
 
 [auth]
 enable_signup = false
