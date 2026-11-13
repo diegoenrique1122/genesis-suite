@@ -12,7 +12,10 @@
     "test": "node scripts/verify-c3b14-measurement-units.mjs && node scripts/verify-coach-settings.mjs",
     "verify": "npm run lint:changed && npm run test && npm run build",
     "lab:up": "node scripts/lab/up.mjs",
-    "lab:down": "node scripts/lab/down.mjs"
+    "lab:down": "node scripts/lab/down.mjs",
+    "lab:a25:up": "node scripts/lab/a25-up.mjs",
+    "lab:a25:test": "node --test --test-concurrency=1 tools/local-lab/a25/a25.test.mjs",
+    "lab:a25:down": "node scripts/lab/a25-down.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.2",
