@@ -565,3 +565,54 @@ origin/beta (scripts/lint-changed.mjs); `npm run lint` queda para el lint
 completo. La deuda heredada no se corrige aquí: se limpia dentro de la fase que
 reconstruya cada pantalla. Los .mjs solo se comprueban en sintaxis, porque
 eslint.config.js aplica reglas únicamente a .js y .jsx.
+
+## Checkpoint F5.2 — Nutrición A2.5 autenticada (12 nov 2026)
+
+Estado: implementado y validado en local; aceptación para beta pendiente. La
+tarea F5.2 no se da por cerrada.
+
+- Rama y commit: `audit/f5-2-a25`, commit `77b62c5` (sale de `audit/f1`). Sin
+  push, sin merge, sin cambios al remoto ni al laboratorio histórico.
+- Evidencia: última corrida 108 PASS / 0 FAIL con Auth y API locales reales
+  (7 actores ficticios, contraseñas efímeras en memoria). `npm run verify`
+  sale con código 0. Informe por corrida en `.lab/a25/` (fuera de Git).
+- Cobertura: alta y sesiones, autoría, envío y revisión por actores distintos,
+  selección con revisión optimista, lectura efectiva por rol y tipo de día,
+  RLS y escrituras directas rechazadas, estados de programa y de versión, y
+  concurrencia (C1 guardados, C2 selecciones, C3 guardar contra enviar, C4
+  doble revisión). Las tablas heredadas conservan el mismo hash.
+- Dos fallas intermedias (corrida 2: 98 PASS, 2 FAIL): A06 y RLS01.sa
+  contaban filas de toda la base en vez de las de la ejecución. Eran defectos
+  de la suite, no del contrato A2.x. Se acotaron al plan de la corrida y la
+  corrida 3 dio 108/108. Una corrida anterior abortó en los fixtures
+  (`is_onboarded=true` exige perfil canónico completo) y se corrigió con el
+  valor por defecto.
+- Método de concurrencia: una sesión de control retiene `FOR UPDATE` sobre la
+  fila del programa; se lanzan dos RPC de sesiones distintas y se espera, en
+  `pg_stat_activity`, a ver dos backends distintos bloqueados (cadena hasta la
+  sesión de control) antes de liberar. Resultado: un ganador y un perdedor con
+  el error esperado, y estado final coherente. Límite: el solapamiento está
+  comprobado en el primer bloqueo (fila del programa), no en todos los puntos
+  internos de la función.
+- Entorno `genesis-a25`: stack independiente (proyecto `genesis-a25`, puertos
+  54420–54429, volumen propio). Esquema copiado solo como estructura desde el
+  laboratorio histórico, sin equivalencia remota certificada (ese laboratorio
+  no tiene registro de migraciones). Se instalaron únicamente A2.1–A2.3. El
+  trigger de alta en `auth.users` no existe en ese esquema: las cuentas Auth se
+  crean por la API admin y los perfiles y programas por `fixtures.sql`. Los
+  fixtures se acumulan entre corridas (no se borran). Laboratorio detenido con
+  `npm run lab:a25:down`; el volumen se conserva. No se limpió ningún volumen.
+- Hallazgos de contrato: (1) autor = revisor está permitido (A17): decisión de
+  producto pendiente; separarlos exigiría decisión y migración. (2) `VERSION_EXPIRED`
+  no se alcanza solo por API: se preparó con SQL como `postgres` (caso ST06b).
+- Pendientes de laboratorio: `lab:a25:up` desde cero no está validado como
+  script (la carga inicial se hizo a mano con los mismos comandos; solo se
+  ejecutó en modo idempotente). Los scripts históricos `lab:up` y `lab:down`
+  (commit `d6034b3`) siguen incompletos: `lab:up` solo comprueba Docker y
+  `lab:down` pararía el laboratorio histórico. Retirar o rehacer.
+- Seguridad: revisado que el código versionado, los informes y los registros
+  locales no contienen claves ni contraseñas. El CLI imprimió una vez las
+  claves de demostración del stack local nuevo al arrancar; no se guardaron.
+- Próximo paso exacto: revisar la implementación y las pruebas de A2.5
+  (`tools/local-lab/a25/`); después continuar con la autoría de nutrición en la
+  interfaz y el cutover controlado, según las dependencias confirmadas.
