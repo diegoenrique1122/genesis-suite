@@ -1,13 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
-import { 
-  ArrowLeft, User, Image as ImageIcon, BrainCircuit, Activity, 
-  Loader2, Dumbbell, CheckCircle2, Lock, Plus, MessageSquareQuote, 
-  Droplet, Moon, Footprints, Utensils, AlertTriangle, Target, 
-  Droplets, Wind, Flame, LayoutDashboard, Camera,
-  ShieldCheck, Save, Beaker, Calendar, FileText, FileSpreadsheet, Edit3,
-  Bell, X, ShoppingCart, Info, Zap
+import {
+  ArrowLeft, User, Image as ImageIcon, BrainCircuit, Activity, Loader2,
+  Dumbbell, CheckCircle2, Lock, Plus, MessageSquareQuote, Utensils,
+  Target, Droplets, Wind, Flame, LayoutDashboard, Camera,
+  Save, Calendar, FileText, FileSpreadsheet, Edit3, Bell,
+  X
 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import NutritionVersionsPanel from '../components/NutritionVersionsPanel';
@@ -47,10 +46,28 @@ const DEFAULT_CHART = {
   ]
 };
 
-const DynamicIcon = ({ name, size = 20, className = "" }) => {
-  const IconMap = { Activity, ShoppingCart, Beaker, Info, ShieldCheck, FileText, Zap, Flame };
-  const IconComponent = IconMap[name] || Info;
-  return <IconComponent size={size} className={className} />;
+const calculateBaseMacros = (weightKg, goal) => {
+  let proMultiplier = 2.2; let fatMultiplier = 0.8; let carbMultiplier = 3.0; 
+  if (goal === 'Pérdida de Grasa') { carbMultiplier = 1.5; proMultiplier = 2.5; } else if (goal === 'Ganancia Muscular') { carbMultiplier = 4.5; fatMultiplier = 1.0; }
+  const protein = Math.round((weightKg || 70) * proMultiplier); const fats = Math.round((weightKg || 70) * fatMultiplier); const carbs = Math.round((weightKg || 70) * carbMultiplier);
+  return { calories: Math.round((protein * 4) + (carbs * 4) + (fats * 9)), protein, carbs, fats };
+};
+
+const generateDefaultWeeklyCalendar = (meals) => {
+  const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  const calendar = [];
+  days.forEach(day => {
+    meals.forEach((m, idx) => {
+      let foodItem = ""; let scaleGrams = ""; let why = "";
+      if(idx === 0) { foodItem = "Huevos Enteros + Claras extras"; scaleGrams = `${Math.floor(m.f/5)} Ent + ${Math.round(m.p/3.6)} Clar`; why = "Alto valor biológico al despertar"; }
+      if(idx === 1) { foodItem = day === 'Lunes' || day === 'Miércoles' || day === 'Viernes' ? "Pechuga de Pollo + Arroz Jazmín" : "Pescado Blanco + Papa/Camote"; scaleGrams = `${Math.round(m.p*4.5)}g Prot / ${Math.round(m.c*3.5)}g Carb`; why = "Carbohidratos complejos para energía sostenida"; }
+      if(idx === 2) { foodItem = "Aislado de Suero + Crema de Arroz"; scaleGrams = `${roundToHalf(m.p/25)} scoop(s) / ${Math.round(m.c*1.2)}g Crema`; why = "Absorción ultra-rápida (Peri-Entrenamiento)"; }
+      if(idx === 3) { foodItem = "Carne Magra o Lomo + Aguacate"; scaleGrams = `${Math.round(m.p*4.8)}g Carne / ${Math.round(m.f*6.6)}g Aguacate`; why = "Grasas saludables post-entrenamiento lejano"; }
+      if(idx === 4) { foodItem = "Queso Cottage + Almendras"; scaleGrams = `${Math.round(m.p*8.3)}g Cottage / ${Math.round(m.f*2)}g Almendras`; why = "Caseína (Digestión nocturna lenta)"; }
+      calendar.push({ day, meal: `Comida ${idx + 1}`, food: foodItem, scale: scaleGrams, macros: `${m.p}g P | ${m.c}g C | ${m.f}g G`, reason: why });
+    });
+  });
+  return calendar;
 };
 
 export default function ClientProfile() {
@@ -88,7 +105,7 @@ export default function ClientProfile() {
   const [editProtein, setEditProtein] = useState(0);
   const [editCarbs, setEditCarbs] = useState(0);
   const [editFats, setEditFats] = useState(0);
-  const [editCalories, setEditCalories] = useState(0);
+  const editCalories = Math.round((editProtein * 4) + (editCarbs * 4) + (editFats * 9));
   const [weeklyCalendar, setWeeklyCalendar] = useState([]);
   const [selectedCalendarDay, setSelectedCalendarDay] = useState('Lunes');
   const [isSavingDiet, setIsSavingDiet] = useState(false);
@@ -105,8 +122,6 @@ export default function ClientProfile() {
   const [editAlerts, setEditAlerts] = useState([]);
   const [editTools, setEditTools] = useState([]);
   const [editChart, setEditChart] = useState(DEFAULT_CHART);
-
-  useEffect(() => { fetchExpediente(); }, [id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -198,11 +213,7 @@ export default function ClientProfile() {
     allPhotos
   ]);
 
-  useEffect(() => {
-    setEditCalories(Math.round((editProtein * 4) + (editCarbs * 4) + (editFats * 9)));
-  }, [editProtein, editCarbs, editFats]);
-
-  const fetchExpediente = async () => {
+  const fetchExpediente = useCallback(async () => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const { data: coachData } = await supabase.from('coaches_profile').select('b2b_plan').eq('user_id', session.user.id).maybeSingle();
@@ -288,7 +299,7 @@ export default function ClientProfile() {
         setWeeklyCalendar(generateDefaultWeeklyCalendar(initialMeals));
       }
 
-      setEditProtein(initialTotals.protein); setEditCarbs(initialTotals.carbs); setEditFats(initialTotals.fats); setEditCalories(initialTotals.calories);
+      setEditProtein(initialTotals.protein); setEditCarbs(initialTotals.carbs); setEditFats(initialTotals.fats);
 
       // CÁLCULO DEL DÍA ACTUAL
       if (programData?.starts_at) {
@@ -301,7 +312,16 @@ export default function ClientProfile() {
       setAllPhotos(photosData || []);
 
     } catch (error) { console.error("Error:", error); } finally { setLoading(false); }
-  };
+  }, [id]);
+
+  // La carga se difiere un microtask (mismo patrón que NutritionEffectivePlan) y se cancela al desmontar.
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (active) void fetchExpediente();
+    });
+    return () => { active = false; };
+  }, [fetchExpediente]);
 
   const formatCoachWeight = (weightKg) => {
     const numericWeight = Number.parseFloat(weightKg);
@@ -323,30 +343,6 @@ export default function ClientProfile() {
     }
 
     return `${formatMeasurementInput(numericHeight, 0)} cm`;
-  };
-
-  const calculateBaseMacros = (weightKg, goal) => {
-    let proMultiplier = 2.2; let fatMultiplier = 0.8; let carbMultiplier = 3.0; 
-    if (goal === 'Pérdida de Grasa') { carbMultiplier = 1.5; proMultiplier = 2.5; } else if (goal === 'Ganancia Muscular') { carbMultiplier = 4.5; fatMultiplier = 1.0; }
-    const protein = Math.round((weightKg || 70) * proMultiplier); const fats = Math.round((weightKg || 70) * fatMultiplier); const carbs = Math.round((weightKg || 70) * carbMultiplier);
-    return { calories: Math.round((protein * 4) + (carbs * 4) + (fats * 9)), protein, carbs, fats };
-  };
-
-  const generateDefaultWeeklyCalendar = (meals) => {
-    const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-    const calendar = [];
-    days.forEach(day => {
-      meals.forEach((m, idx) => {
-        let foodItem = ""; let scaleGrams = ""; let why = "";
-        if(idx === 0) { foodItem = "Huevos Enteros + Claras extras"; scaleGrams = `${Math.floor(m.f/5)} Ent + ${Math.round(m.p/3.6)} Clar`; why = "Alto valor biológico al despertar"; }
-        if(idx === 1) { foodItem = day === 'Lunes' || day === 'Miércoles' || day === 'Viernes' ? "Pechuga de Pollo + Arroz Jazmín" : "Pescado Blanco + Papa/Camote"; scaleGrams = `${Math.round(m.p*4.5)}g Prot / ${Math.round(m.c*3.5)}g Carb`; why = "Carbohidratos complejos para energía sostenida"; }
-        if(idx === 2) { foodItem = "Aislado de Suero + Crema de Arroz"; scaleGrams = `${roundToHalf(m.p/25)} scoop(s) / ${Math.round(m.c*1.2)}g Crema`; why = "Absorción ultra-rápida (Peri-Entrenamiento)"; }
-        if(idx === 3) { foodItem = "Carne Magra o Lomo + Aguacate"; scaleGrams = `${Math.round(m.p*4.8)}g Carne / ${Math.round(m.f*6.6)}g Aguacate`; why = "Grasas saludables post-entrenamiento lejano"; }
-        if(idx === 4) { foodItem = "Queso Cottage + Almendras"; scaleGrams = `${Math.round(m.p*8.3)}g Cottage / ${Math.round(m.f*2)}g Almendras`; why = "Caseína (Digestión nocturna lenta)"; }
-        calendar.push({ day, meal: `Comida ${idx + 1}`, food: foodItem, scale: scaleGrams, macros: `${m.p}g P | ${m.c}g C | ${m.f}g G`, reason: why });
-      });
-    });
-    return calendar;
   };
 
   const handleCalendarCellChange = (indexInArray, field, value) => {
@@ -493,7 +489,7 @@ export default function ClientProfile() {
       setAthlete({ ...athlete, routine_status: 'APPROVED' });
       setRoutineStatus('APPROVED');
       alert("✅ Protocolo Élite Guardado y Aprobado.");
-    } catch (err) { alert("❌ Error de guardado."); }
+    } catch { alert("❌ Error de guardado."); }
   };
 
   // 🔥 CORRECCIÓN EXACTA DE LA IA
