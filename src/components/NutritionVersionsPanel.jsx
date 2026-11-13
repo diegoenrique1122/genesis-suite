@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, ClipboardCheck, Clock3, Loader2, Lock } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ClipboardCheck, Clock3, Loader2, Lock, Plus } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { createNutritionPlanService, programWritable, versionActions } from '../services/nutritionPlanService';
+import NutritionDraftEditor from './NutritionDraftEditor';
 
 const STATUS = {
   DRAFT: ['Borrador', 'text-neutral-300 border-neutral-600'],
@@ -17,8 +18,10 @@ const SUCCESS = {
   SELECT: (n, data) => `Versión ${n} seleccionada como vigente (revisión de selección ${data?.selection_revision ?? '—'}).`,
 };
 
-// Panel del coach para enviar, revisar y seleccionar versiones del plan nutricional. La creación y
-// edición de comidas y objetivos no está aquí. Toda decisión de autoridad la toma el servidor.
+const ACTION_LABELS = { EDIT: 'Editar borrador', SUBMIT: 'Enviar a revisión', APPROVE: 'Aprobar', REJECT: 'Rechazar', SELECT: 'Seleccionar como vigente' };
+
+// Panel del coach para crear y editar borradores, enviarlos, revisarlos y seleccionarlos. Toda decisión de
+// autoridad la toma el servidor; aquí solo se decide qué mostrar.
 export default function NutritionVersionsPanel({ athleteId }) {
   const service = useMemo(() => createNutritionPlanService(supabase), []);
   const [data, setData] = useState(null);
@@ -26,6 +29,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState(null); // { versionId, action }
+  const [editor, setEditor] = useState(null); // { versionId: string | null }
   const [note, setNote] = useState('');
   const [notice, setNotice] = useState(null); // { tone: 'ok' | 'warn', text }
 
@@ -73,6 +77,17 @@ export default function NutritionVersionsPanel({ athleteId }) {
     setBusy(false);
   };
 
+  const onDraftSaved = async (saved, { created }) => {
+    setEditor(null);
+    setNotice({
+      tone: 'ok',
+      text: created
+        ? `Borrador creado (versión ${saved.version_number}).`
+        : `Borrador actualizado (versión ${saved.version_number}, revisión ${saved.draft_revision}).`,
+    });
+    await load({ silent: true });
+  };
+
   if (loading) return <p role="status" className="text-sm text-neutral-400">Cargando versiones del plan nutricional…</p>;
   if (error) {
     return (
@@ -87,14 +102,27 @@ export default function NutritionVersionsPanel({ athleteId }) {
   const { program, plan, versions, canManage } = data;
   const writable = programWritable(program);
   const active = versions.find((v) => v.id === plan?.active_version_id);
+  const locked = busy || editor !== null;
 
   return (
     <section className="rounded-3xl border border-emerald-500/20 bg-[#111] p-6 shadow-xl" aria-live="polite">
-      <h3 className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-white">
-        <ClipboardCheck size={16} className="text-emerald-400" /> Versiones del plan nutricional
-      </h3>
-      <p className="mt-2 text-xs text-neutral-400">
-        {active ? `Versión vigente: ${active.version_number} · ${active.title}` : 'Todavía no hay una versión seleccionada para el atleta.'}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-white">
+            <ClipboardCheck size={16} className="text-emerald-400" /> Versiones del plan nutricional
+          </h3>
+          <p className="mt-2 text-xs text-neutral-400">
+            {active ? `Versión vigente: ${active.version_number} · ${active.title}` : 'Todavía no hay una versión seleccionada para el atleta.'}
+          </p>
+        </div>
+        {canManage && writable && editor === null ? (
+          <button type="button" disabled={busy} onClick={() => { setNotice(null); setPending(null); setEditor({ versionId: null }); }} className="flex items-center gap-1 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200 disabled:opacity-50">
+            <Plus size={14} aria-hidden="true" /> Nuevo borrador
+          </button>
+        ) : null}
+      </div>
+      <p className="mt-2 text-[11px] text-neutral-500">
+        Mientras este atleta tenga un programa con nutrición, lo que ve es el plan versionado de esta sección. Los macros heredados que se editan más abajo no se le muestran.
       </p>
 
       {!canManage ? (
@@ -110,9 +138,24 @@ export default function NutritionVersionsPanel({ athleteId }) {
         </p>
       ) : null}
 
+      {editor !== null ? (
+        <div className="mt-4">
+          <NutritionDraftEditor
+            key={editor.versionId ?? 'new'}
+            service={service}
+            programId={program.id}
+            versionId={editor.versionId}
+            onSaved={onDraftSaved}
+            onCancel={() => setEditor(null)}
+          />
+        </div>
+      ) : null}
+
       {versions.length === 0 ? (
         <p className="mt-4 rounded-xl border border-white/5 bg-black/30 p-4 text-sm text-neutral-300">
-          Aún no hay versiones del plan. Cuando se cree un borrador aparecerá aquí para enviarlo a revisión.
+          {canManage && writable
+            ? 'Aún no hay versiones del plan. Crea el primer borrador con «Nuevo borrador».'
+            : 'Aún no hay versiones del plan.'}
         </p>
       ) : (
         <ul className="mt-4 space-y-3">
@@ -141,11 +184,16 @@ export default function NutritionVersionsPanel({ athleteId }) {
                       <button
                         key={action}
                         type="button"
-                        disabled={busy}
-                        onClick={() => { setNotice(null); setNote(''); setPending({ versionId: version.id, action }); }}
+                        disabled={locked}
+                        onClick={() => {
+                          setNotice(null);
+                          setNote('');
+                          if (action === 'EDIT') { setPending(null); setEditor({ versionId: version.id }); return; }
+                          setPending({ versionId: version.id, action });
+                        }}
                         className="rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200 disabled:opacity-50"
                       >
-                        {{ SUBMIT: 'Enviar a revisión', APPROVE: 'Aprobar', REJECT: 'Rechazar', SELECT: 'Seleccionar como vigente' }[action]}
+                        {ACTION_LABELS[action]}
                       </button>
                     ))}
                   </div>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
-  NUTRITION_ERROR_MESSAGES, canManageNutrition, createNutritionPlanService, describeNutritionError, nutritionErrorCode, programWritable, versionActions,
+  NUTRITION_ERROR_MESSAGES, canManageNutrition, createNutritionPlanService, describeNutritionError, deviceTimeZone, draftFormToPayload, draftWarnings, emptyDraftForm,
+  isValidTimeZone, listTimeZones, nutritionErrorCode, programWritable, validateDraftForm, versionActions, versionToDraftForm,
 } from '../src/services/nutritionPlanService.js';
 
 // Cliente simulado: registra consultas y RPC, y devuelve datos/errores configurables por tabla o RPC.
@@ -75,7 +76,7 @@ assert.equal(programWritable(null, now), false);
 const program = { status: 'ACTIVE', ends_at: future };
 const plan = { active_version_id: 'v-active' };
 const act = (status, id = 'v-x', over = {}) => versionActions({ version: { id, status }, plan, program, canManage: true, now, ...over });
-assert.deepEqual(act('DRAFT'), ['SUBMIT']);
+assert.deepEqual(act('DRAFT'), ['EDIT', 'SUBMIT']);
 assert.deepEqual(act('PENDING_REVIEW'), ['APPROVE', 'REJECT']);
 assert.deepEqual(act('APPROVED'), ['SELECT']);
 assert.deepEqual(act('APPROVED', 'v-active'), [], 'la versión vigente no se vuelve a seleccionar');
@@ -147,6 +148,151 @@ assert.deepEqual(act('PENDING_REVIEW', 'v-x', { program: { status: 'ACTIVE', end
   assert.deepEqual([noProgram.program, noProgram.plan, noProgram.versions], [null, null, []]);
   const noPlan = await createNutritionPlanService(fakeClient({ tables: { ...base, athlete_nutrition_plans: null } })).loadCoachState('a');
   assert.deepEqual([noPlan.plan, noPlan.versions], [null, []]);
+}
+
+
+// 8. Editor de borrador: zonas horarias, validación, payload exacto del contrato y round trip.
+{
+  // Zonas: solo identificadores IANA que el motor reconoce sin alias; la zona del dispositivo es solo una sugerencia.
+  for (const ok of ['UTC', 'America/New_York', 'Europe/Madrid', 'America/Argentina/Buenos_Aires', 'America/Buenos_Aires', 'Asia/Kolkata', 'Asia/Calcutta', 'US/Eastern']) assert.equal(isValidTimeZone(ok), true, ok);
+  for (const bad of ['', ' ', 'Mars/Base', 'america/new_york', 'America/new_york', 'America/New_York ', 'utc', null, undefined, 5, 'x'.repeat(101)]) assert.equal(isValidTimeZone(bad), false, String(bad));
+  const zones = listTimeZones(['America/Bogota', 'Mars/Base']);
+  assert.equal(zones[0], 'UTC');
+  assert.ok(zones.includes('America/New_York') && zones.includes('America/Bogota') && !zones.includes('Mars/Base'));
+  assert.equal(new Set(zones).size, zones.length, 'sin duplicados');
+  assert.ok(deviceTimeZone() === null || isValidTimeZone(deviceTimeZone()));
+
+  const meal = (dayType, title, items) => ({ dayType, title, localTime: '', instructions: '', items });
+  const item = (over = {}) => ({ foodName: 'Avena', quantity: '80', unit: 'G', portion: '', preparation: '', calories: '', protein: '', carbs: '', fat: '', ...over });
+  const valid = () => ({
+    title: 'Plan base', timeZone: 'America/New_York', startsOn: '2026-11-20', endsOn: '', calories: '2000', protein: '150', carbs: '200', fat: '60', note: '',
+    meals: [meal('EVERY_DAY', 'Desayuno', [item()])],
+  });
+  assert.deepEqual(validateDraftForm(valid()), []);
+  assert.deepEqual(validateDraftForm(emptyDraftForm()).map((e) => e.field).sort(),
+    ['calories', 'carbs', 'fat', 'meals.0.items.0.foodName', 'meals.0.items.0.quantity', 'meals.0.title', 'protein', 'startsOn', 'timeZone', 'title'].sort());
+  const fieldsOf = (mut) => { const f = valid(); mut(f); return validateDraftForm(f).map((e) => e.field); };
+  assert.deepEqual(fieldsOf((f) => { f.timeZone = ''; }), ['timeZone'], 'la zona horaria es obligatoria y no se rellena sola');
+  assert.deepEqual(fieldsOf((f) => { f.timeZone = 'Mars/Base'; }), ['timeZone']);
+  assert.deepEqual(fieldsOf((f) => { f.title = '   '; }), ['title']);
+  assert.deepEqual(fieldsOf((f) => { f.startsOn = '2026-02-30'; }), ['startsOn'], 'fecha inexistente');
+  assert.deepEqual(fieldsOf((f) => { f.endsOn = '2026-11-20'; }), ['endsOn'], 'el fin debe ser posterior al inicio');
+  assert.deepEqual(fieldsOf((f) => { f.endsOn = '2026-11-21'; }), []);
+  assert.deepEqual(fieldsOf((f) => { f.calories = '0'; }), ['calories'], 'las calorías objetivo deben ser > 0');
+  assert.deepEqual(fieldsOf((f) => { f.protein = '-1'; }), ['protein']);
+  assert.deepEqual(fieldsOf((f) => { f.carbs = ''; }), ['carbs'], 'los objetivos son obligatorios para poder aprobar');
+  assert.deepEqual(fieldsOf((f) => { f.fat = '1000001'; }), ['fat']);
+  assert.deepEqual(fieldsOf((f) => { f.meals = []; }), ['meals']);
+  assert.deepEqual(fieldsOf((f) => { f.meals[0].items = []; }), ['meals.0.items']);
+  assert.deepEqual(fieldsOf((f) => { f.meals[0].localTime = '25:00'; }), ['meals.0.localTime']);
+  assert.deepEqual(fieldsOf((f) => { f.meals[0].localTime = '07:30'; }), []);
+  assert.deepEqual(fieldsOf((f) => { f.meals[0].items[0].quantity = '0'; }), ['meals.0.items.0.quantity']);
+  assert.deepEqual(fieldsOf((f) => { f.meals[0].items[0].unit = 'SERVING'; }), ['meals.0.items.0.portion'], 'porción u unidad exigen descripción');
+  assert.deepEqual(fieldsOf((f) => { f.meals[0].items[0].unit = 'SERVING'; f.meals[0].items[0].portion = '1 taza'; }), []);
+  assert.deepEqual(fieldsOf((f) => { f.meals[0].items[0].protein = 'abc'; }), ['meals.0.items.0.protein']);
+  assert.deepEqual(fieldsOf((f) => { f.meals[0].items[0].protein = '12,5'; }), [], 'coma decimal aceptada');
+  assert.deepEqual(fieldsOf((f) => { f.meals = Array.from({ length: 21 }, (_, i) => meal('EVERY_DAY', `C${i}`, [item()])); }), ['meals.20.dayType'], 'máximo 20 por tipo de día');
+
+  // Avisos no bloqueantes.
+  assert.deepEqual(draftWarnings(valid()), []);
+  const onlyTraining = valid(); onlyTraining.meals[0].dayType = 'TRAINING_DAY';
+  assert.equal(draftWarnings(onlyTraining).length, 1);
+  assert.deepEqual(validateDraftForm(onlyTraining), [], 'el aviso no bloquea');
+
+  // Payload: claves y numeración exactas del contrato; nutrientes vacíos = desconocido (se omiten), nunca 0.
+  const f = valid();
+  f.endsOn = '2026-12-31';
+  f.meals = [
+    meal('EVERY_DAY', 'Desayuno', [item({ calories: '300', protein: '10,5' }), item({ foodName: 'Leche', quantity: '1', unit: 'SERVING', portion: '1 taza', preparation: 'fría' })]),
+    meal('TRAINING_DAY', 'Pre-entreno', [item({ foodName: 'Banano', quantity: '1', unit: 'UNIT', portion: 'mediano', fat: '0' })]),
+    meal('EVERY_DAY', 'Almuerzo', [item({ foodName: 'Arroz' })]),
+  ];
+  f.meals[0].localTime = '07:30';
+  const p = draftFormToPayload(f);
+  assert.deepEqual(Object.keys(p).sort(), ['ends_on', 'meals', 'plan_note', 'starts_on', 'target_calories_kcal', 'target_carbs_g', 'target_fat_g', 'target_protein_g', 'time_zone', 'title']);
+  assert.deepEqual([p.target_calories_kcal, p.target_protein_g, p.target_carbs_g, p.target_fat_g], [2000, 150, 200, 60]);
+  assert.deepEqual(p.meals.map((m) => [m.day_type, m.meal_number]), [['EVERY_DAY', 1], ['TRAINING_DAY', 1], ['EVERY_DAY', 2]], 'numeración por tipo de día');
+  assert.deepEqual(Object.keys(p.meals[0]).sort(), ['day_type', 'instructions', 'items', 'local_time', 'meal_number', 'title']);
+  assert.equal('local_time' in p.meals[1], false, 'sin hora no se envía la clave');
+  assert.deepEqual(p.meals[0].items[0], { position: 1, food_name: 'Avena', quantity: 80, quantity_unit: 'G', nutrient_source: 'COACH_DECLARED', calories_kcal: 300, protein_g: 10.5 });
+  assert.equal('carbs_g' in p.meals[0].items[0], false, 'nutriente vacío = desconocido, no cero');
+  assert.deepEqual(p.meals[0].items[1], { position: 2, food_name: 'Leche', quantity: 1, quantity_unit: 'SERVING', nutrient_source: 'COACH_DECLARED', portion_description: '1 taza', preparation: 'fría' });
+  assert.equal(p.meals[1].items[0].fat_g, 0, 'un cero explícito se conserva como cero');
+  // Claves del contrato A2.2 (las demás las rechaza el servidor con PAYLOAD_FIELD_INVALID).
+  const ALLOWED = new Set(['title', 'time_zone', 'starts_on', 'ends_on', 'target_calories_kcal', 'target_protein_g', 'target_carbs_g', 'target_fat_g', 'plan_note', 'meals']);
+  const ALLOWED_MEAL = new Set(['day_type', 'meal_number', 'title', 'local_time', 'instructions', 'items']);
+  const ALLOWED_ITEM = new Set(['position', 'food_name', 'quantity', 'quantity_unit', 'portion_description', 'preparation', 'calories_kcal', 'protein_g', 'carbs_g', 'fat_g', 'nutrient_source', 'source_reference']);
+  assert.ok(Object.keys(p).every((k) => ALLOWED.has(k)));
+  for (const m of p.meals) {
+    assert.ok(Object.keys(m).every((k) => ALLOWED_MEAL.has(k)));
+    for (const i of m.items) assert.ok(Object.keys(i).every((k) => ALLOWED_ITEM.has(k)));
+  }
+
+  // Round trip: lo guardado vuelve al formulario con el mismo contenido (orden por tipo de día y posición).
+  const saved = versionToDraftForm(
+    { title: 'Plan base', time_zone: 'America/New_York', starts_on: '2026-11-20', ends_on: '2026-12-31', target_calories_kcal: 2000, target_protein_g: 150, target_carbs_g: 200, target_fat_g: 60, plan_note: '' },
+    p.meals.map((m, idx) => ({ ...m, local_time: m.local_time ? `${m.local_time}:00` : null, items: m.items.map((i) => ({ ...i, portion_description: i.portion_description ?? null, preparation: i.preparation ?? '', calories_kcal: i.calories_kcal ?? null, protein_g: i.protein_g ?? null, carbs_g: i.carbs_g ?? null, fat_g: i.fat_g ?? null })), id: `m${idx}` })).reverse(),
+  );
+  // Al recuperar, las comidas se ordenan por tipo de día y número; el contenido es el mismo.
+  const dayRank = { EVERY_DAY: 0, TRAINING_DAY: 1, REST_DAY: 2 };
+  const normalized = { ...p, meals: [...p.meals].sort((x, y) => (dayRank[x.day_type] - dayRank[y.day_type]) || (x.meal_number - y.meal_number)) };
+  assert.deepEqual(draftFormToPayload(saved), normalized, 'el formulario recuperado produce el mismo contenido');
+}
+
+// 9. saveDraft: no llama al servidor con datos inválidos; parámetros y revisión exactos.
+{
+  const form = { title: 'Plan', timeZone: 'America/New_York', startsOn: '2026-11-20', endsOn: '', calories: '2000', protein: '150', carbs: '200', fat: '60', note: '',
+    meals: [{ dayType: 'EVERY_DAY', title: 'Desayuno', localTime: '', instructions: '', items: [{ foodName: 'Avena', quantity: '80', unit: 'G', portion: '', preparation: '', calories: '', protein: '', carbs: '', fat: '' }] }] };
+  const client = fakeClient({ rpcResult: { genesis_save_nutrition_draft: { data: { version_id: 'v9', draft_revision: 1, status: 'DRAFT' }, error: null } } });
+  const service = createNutritionPlanService(client);
+
+  const invalid = await service.saveDraft({ programId: 'p1', form: { ...form, timeZone: '' } });
+  assert.equal(invalid.ok, false);
+  assert.deepEqual(invalid.validation.map((e) => e.field), ['timeZone']);
+  assert.equal(client.calls.rpc.length, 0, 'un formulario inválido no llega al servidor');
+
+  const created = await service.saveDraft({ programId: 'p1', form });
+  assert.equal(created.ok, true);
+  assert.equal(client.calls.rpc[0].name, 'genesis_save_nutrition_draft');
+  assert.deepEqual([client.calls.rpc[0].params.p_program_id, client.calls.rpc[0].params.p_version_id, client.calls.rpc[0].params.p_expected_revision], ['p1', null, null]);
+  assert.equal(client.calls.rpc[0].params.p_payload.time_zone, 'America/New_York');
+
+  await service.saveDraft({ programId: 'p1', versionId: 'v9', expectedRevision: 4, form });
+  assert.deepEqual([client.calls.rpc[1].params.p_version_id, client.calls.rpc[1].params.p_expected_revision], ['v9', 4]);
+  // Al editar, sin revisión esperada no se llama al servidor: se trata como revisión obsoleta.
+  const noRev = await service.saveDraft({ programId: 'p1', versionId: 'v9', form });
+  assert.deepEqual([noRev.ok, noRev.code, noRev.refresh], [false, 'GENESIS_NUTRITION_STALE_REVISION', true]);
+  assert.equal(client.calls.rpc.length, 2);
+
+  // Errores del servidor del guardado, con mensaje conocido.
+  for (const [code, refresh] of [['GENESIS_NUTRITION_STALE_REVISION', true], ['GENESIS_NUTRITION_TIME_ZONE_INVALID', false], ['GENESIS_NUTRITION_COACH_FORBIDDEN', false], ['GENESIS_NUTRITION_PROGRAM_NOT_WRITABLE', false]]) {
+    const failing = createNutritionPlanService(fakeClient({ rpcResult: { genesis_save_nutrition_draft: { data: null, error: { message: code, code: 'P0001' } } } }));
+    const r = await failing.saveDraft({ programId: 'p1', form });
+    assert.deepEqual([r.ok, r.code, r.refresh, r.message], [false, code, refresh, NUTRITION_ERROR_MESSAGES[code]], code);
+  }
+  const check = createNutritionPlanService(fakeClient({ rpcResult: { genesis_save_nutrition_draft: { data: null, error: { message: 'new row violates check constraint "athlete_nutrition_x"', code: '23514' } } } }));
+  const c = await check.saveDraft({ programId: 'p1', form });
+  assert.deepEqual([c.ok, c.code, c.refresh], [false, null, false]);
+  assert.ok(c.message.includes('límites') && !c.message.includes('athlete_nutrition'));
+}
+
+// 10. loadDraftForm: consultas acotadas a la versión y fallo explícito (nunca un formulario vacío).
+{
+  const tables = {
+    athlete_nutrition_plan_versions: { id: 'v1', status: 'DRAFT', draft_revision: 3, title: 'Plan', time_zone: 'UTC', starts_on: '2026-11-20', ends_on: null, target_calories_kcal: 2000, target_protein_g: 150, target_carbs_g: 200, target_fat_g: 60, plan_note: 'n' },
+    athlete_nutrition_meals: [{ id: 'm1', day_type: 'EVERY_DAY', meal_number: 1, title: 'Desayuno', local_time: '08:00:00', instructions: '' }],
+    athlete_nutrition_meal_items: [{ meal_id: 'm1', position: 1, food_name: 'Avena', quantity: 80, quantity_unit: 'G', portion_description: null, preparation: '', calories_kcal: null, protein_g: 10, carbs_g: null, fat_g: null }],
+  };
+  const client = fakeClient({ tables });
+  const r = await createNutritionPlanService(client).loadDraftForm('v1');
+  assert.deepEqual([r.status, r.revision, r.form.timeZone, r.form.meals[0].localTime, r.form.meals[0].items[0].quantity, r.form.meals[0].items[0].calories, r.form.meals[0].items[0].protein], ['DRAFT', 3, 'UTC', '08:00', '80', '', '10']);
+  assert.deepEqual(client.calls.from.find((c) => c.table === 'athlete_nutrition_plan_versions').filters[0], ['id', 'v1']);
+  assert.deepEqual(client.calls.from.find((c) => c.table === 'athlete_nutrition_meals').filters[0], ['version_id', 'v1']);
+  assert.deepEqual(client.calls.from.find((c) => c.table === 'athlete_nutrition_meal_items').filters[0], ['meal_id', ['m1']]);
+  for (const failTable of ['athlete_nutrition_plan_versions', 'athlete_nutrition_meals', 'athlete_nutrition_meal_items']) {
+    await assert.rejects(() => createNutritionPlanService(fakeClient({ tables, failTable })).loadDraftForm('v1'), /secreto-interno/, failTable);
+  }
+  await assert.rejects(() => createNutritionPlanService(fakeClient({ tables: { ...tables, athlete_nutrition_plan_versions: null } })).loadDraftForm('v1'), /no encontrada/);
 }
 
 console.log('GENESIS_NUTRITION_PLAN_SERVICE_PASS');

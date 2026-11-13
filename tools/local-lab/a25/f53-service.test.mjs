@@ -76,7 +76,7 @@ describe('F5.3 servicio del plan nutricional con sesiones reales (genesis-a25)',
       PLAN = s.plan.id;
       const v = versionOf(s, V1);
       const actions = versionActions({ version: v, plan: s.plan, program: s.program, canManage: s.canManage });
-      verify('F53-02', 'estado DRAFT, revisión 1, acciones', 'DRAFT/1/SUBMIT', `${v.status}/${v.draft_revision}/${actions.join(',')}`);
+      verify('F53-02', 'estado DRAFT, revisión 1, acciones', 'DRAFT/1/EDIT,SUBMIT', `${v.status}/${v.draft_revision}/${actions.join(',')}`);
     });
     test('F53-03 enviar a revisión con el servicio', async () => {
       const s = await stateOf(svc, ATH1);

@@ -14,7 +14,7 @@ export const NUTRITION_ERROR_MESSAGES = {
   GENESIS_NUTRITION_VERSION_FORBIDDEN: 'Esa versión no pertenece al plan de este atleta.',
   GENESIS_NUTRITION_STALE_REVISION: 'Otra sesión modificó esta versión. Recargamos el estado; revísalo y vuelve a intentar.',
   GENESIS_NUTRITION_STALE_SELECTION: 'Otra sesión cambió la versión vigente. Recargamos el estado; revísalo y vuelve a intentar.',
-  GENESIS_NUTRITION_DRAFT_REQUIRED: 'La versión ya no es un borrador (otra sesión la envió). Recargamos el estado.',
+  GENESIS_NUTRITION_DRAFT_REQUIRED: 'La versión ya no es un borrador (otra sesión la envió o la revisó). Recargamos el estado.',
   GENESIS_NUTRITION_PENDING_REQUIRED: 'La versión ya no está pendiente de revisión (otra sesión la revisó). Recargamos el estado.',
   GENESIS_NUTRITION_REVIEW_INVALID: 'La revisión requiere una decisión y una nota de 1 a 4000 caracteres.',
   GENESIS_NUTRITION_MEAL_CONTENT_REQUIRED: 'No se puede enviar: cada comida debe tener al menos un alimento y la versión al menos una comida.',
@@ -22,7 +22,20 @@ export const NUTRITION_ERROR_MESSAGES = {
   GENESIS_NUTRITION_PLAN_REQUIRED: 'Este programa todavía no tiene un plan.',
   GENESIS_NUTRITION_VERSION_EXPIRED: 'La vigencia de esa versión ya terminó; no se puede seleccionar.',
   GENESIS_NUTRITION_VERSION_OUTSIDE_PROGRAM: 'La vigencia de esa versión queda fuera del periodo del programa.',
+  GENESIS_NUTRITION_TIME_ZONE_INVALID: 'La zona horaria elegida no es válida para Genesis. Elige otra de la lista.',
+  GENESIS_NUTRITION_PAYLOAD_INVALID: 'El contenido del borrador no tiene un formato válido.',
+  GENESIS_NUTRITION_PAYLOAD_FIELD_INVALID: 'El contenido del borrador no tiene un formato válido.',
+  GENESIS_NUTRITION_MEALS_INVALID: 'La lista de comidas no es válida (máximo 60).',
+  GENESIS_NUTRITION_MEAL_INVALID: 'Una de las comidas no tiene un formato válido.',
+  GENESIS_NUTRITION_MEAL_FIELD_INVALID: 'Una de las comidas no tiene un formato válido.',
+  GENESIS_NUTRITION_ITEMS_INVALID: 'La lista de alimentos de una comida no es válida (máximo 100).',
+  GENESIS_NUTRITION_ITEM_INVALID: 'Uno de los alimentos no tiene un formato válido.',
+  GENESIS_NUTRITION_ITEM_FIELD_INVALID: 'Uno de los alimentos no tiene un formato válido.',
+  GENESIS_NUTRITION_VERSION_REQUIRED: 'Falta indicar la versión que se quiere modificar.',
+  GENESIS_NUTRITION_SUBMITTED_VERSION_IMMUTABLE: 'La versión ya fue enviada a revisión y no puede editarse.',
+  GENESIS_NUTRITION_REVIEWED_VERSION_IMMUTABLE: 'La versión ya fue revisada y no puede editarse.',
 };
+const LIMITS_ERROR = 'Un valor está fuera de los límites permitidos. Revisa cantidades, objetivos y fechas.';
 const GENERIC_ERROR = 'No pudimos completar la acción. Intenta nuevamente.';
 
 // Códigos que indican que el estado cambió en otra sesión: conviene recargar antes de reintentar.
@@ -41,7 +54,7 @@ export function describeNutritionError(error) {
   const code = nutritionErrorCode(error);
   return {
     code,
-    message: (code && NUTRITION_ERROR_MESSAGES[code]) || GENERIC_ERROR,
+    message: (code && NUTRITION_ERROR_MESSAGES[code]) || (error?.code === '23514' ? LIMITS_ERROR : GENERIC_ERROR),
     refresh: code ? REFRESH_CODES.has(code) : false,
   };
 }
@@ -61,10 +74,230 @@ export function programWritable(program, now = new Date()) {
 // el contrato actual lo permite y la decisión de producto está pendiente.
 export function versionActions({ version, plan, program, canManage, now = new Date() }) {
   if (!canManage || !programWritable(program, now)) return [];
-  if (version.status === 'DRAFT') return ['SUBMIT'];
+  if (version.status === 'DRAFT') return ['EDIT', 'SUBMIT'];
   if (version.status === 'PENDING_REVIEW') return ['APPROVE', 'REJECT'];
   if (version.status === 'APPROVED' && plan?.active_version_id !== version.id) return ['SELECT'];
   return [];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Editor de borrador (F5.3/F5.4 mínimo). Lógica pura: formulario <-> payload del contrato de
+// genesis_save_nutrition_draft, validación y zonas horarias. El servidor sigue siendo la autoridad.
+// ---------------------------------------------------------------------------------------------
+export const DAY_TYPES = ['EVERY_DAY', 'TRAINING_DAY', 'REST_DAY'];
+export const QUANTITY_UNITS = ['G', 'ML', 'SERVING', 'UNIT'];
+const DAY_TYPE_ORDER = Object.fromEntries(DAY_TYPES.map((d, i) => [d, i]));
+const MAX_MEALS = 60;
+const MAX_MEALS_PER_DAY_TYPE = 20;
+const MAX_ITEMS = 100;
+const MAX_VALUE = 1000000;
+
+const FALLBACK_TIME_ZONES = [
+  'UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Mexico_City', 'America/Bogota',
+  'America/Lima', 'America/Santiago', 'America/Argentina/Buenos_Aires', 'America/Sao_Paulo', 'Europe/Madrid', 'Europe/London',
+  'Europe/Paris', 'Europe/Berlin', 'Europe/Rome',
+];
+
+// Identificador IANA aceptado: el motor lo reconoce y respeta el formato IANA (cada segmento empieza en mayúscula;
+// UTC es la excepción). No se compara con resolvedOptions(): puede devolver otro nombre canónico (p. ej.
+// America/Buenos_Aires para America/Argentina/Buenos_Aires) y rechazaría zonas válidas. La decisión final es del
+// servidor (pg_timezone_names) y un rechazo llega como GENESIS_NUTRITION_TIME_ZONE_INVALID.
+export function isValidTimeZone(value) {
+  if (typeof value !== 'string' || !value || value.length > 100) return false;
+  if (value !== 'UTC' && !value.split('/').every((segment) => /^[A-Z]/.test(segment))) return false;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Zona del dispositivo del coach. Es solo una sugerencia: no es la zona del atleta.
+export function deviceTimeZone() {
+  try {
+    const tz = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return isValidTimeZone(tz) ? tz : null;
+  } catch {
+    return null;
+  }
+}
+
+export function listTimeZones(extra = []) {
+  let zones = [];
+  try {
+    if (typeof Intl.supportedValuesOf === 'function') zones = Intl.supportedValuesOf('timeZone');
+  } catch {
+    zones = [];
+  }
+  if (zones.length === 0) zones = FALLBACK_TIME_ZONES;
+  const all = new Set(['UTC', ...zones, ...extra.filter(isValidTimeZone)]);
+  return [...all].sort((a, b) => (a === 'UTC' ? -1 : b === 'UTC' ? 1 : a.localeCompare(b)));
+}
+
+export const emptyItem = () => ({ foodName: '', quantity: '', unit: 'G', portion: '', preparation: '', calories: '', protein: '', carbs: '', fat: '' });
+export const emptyMeal = (dayType = 'EVERY_DAY') => ({ dayType, title: '', localTime: '', instructions: '', items: [emptyItem()] });
+export const emptyDraftForm = () => ({
+  title: '', timeZone: '', startsOn: '', endsOn: '', calories: '', protein: '', carbs: '', fat: '', note: '', meals: [emptyMeal()],
+});
+
+const text = (v) => (typeof v === 'string' ? v.trim() : '');
+// Número decimal con punto o coma; vacío = desconocido (null, nunca cero); inválido = NaN.
+const toNumber = (v) => {
+  const t = text(typeof v === 'number' ? String(v) : v);
+  if (t === '') return null;
+  return /^\d+([.,]\d+)?$/.test(t) ? Number(t.replace(',', '.')) : NaN;
+};
+const isIsoDate = (v) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const [y, m, d] = v.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+};
+
+// Devuelve [{ field, message }]; vacío = válido. Exige objetivos completos y fecha de inicio para que
+// la versión pueda aprobarse después (el contrato lo requiere para APPROVED).
+export function validateDraftForm(form) {
+  const errors = [];
+  const add = (field, message) => errors.push({ field, message });
+
+  const title = text(form.title);
+  if (title.length < 1 || title.length > 120) add('title', 'El título es obligatorio (máximo 120 caracteres).');
+  if (!isValidTimeZone(form.timeZone)) add('timeZone', 'Elige la zona horaria del plan (obligatoria).');
+
+  const starts = text(form.startsOn);
+  const ends = text(form.endsOn);
+  if (!isIsoDate(starts)) add('startsOn', 'La fecha de inicio es obligatoria.');
+  if (ends !== '') {
+    if (!isIsoDate(ends)) add('endsOn', 'La fecha de fin no es válida.');
+    else if (isIsoDate(starts) && ends <= starts) add('endsOn', 'La fecha de fin debe ser posterior a la de inicio.');
+  }
+
+  const target = (field, label, positive) => {
+    const n = toNumber(form[field]);
+    if (n === null || Number.isNaN(n) || n > MAX_VALUE || (positive ? n <= 0 : n < 0)) {
+      add(field, `${label}: ${positive ? 'indica un número mayor que 0' : 'indica un número desde 0'} (máximo ${MAX_VALUE}).`);
+    }
+  };
+  target('calories', 'Calorías objetivo', true);
+  target('protein', 'Proteína objetivo', false);
+  target('carbs', 'Carbohidratos objetivo', false);
+  target('fat', 'Grasas objetivo', false);
+  if (text(form.note).length > 4000) add('note', 'La nota admite hasta 4000 caracteres.');
+
+  const meals = Array.isArray(form.meals) ? form.meals : [];
+  if (meals.length < 1) add('meals', 'Agrega al menos una comida.');
+  if (meals.length > MAX_MEALS) add('meals', `Máximo ${MAX_MEALS} comidas.`);
+  const perDay = {};
+  meals.forEach((meal, mi) => {
+    const p = `meals.${mi}`;
+    if (!DAY_TYPES.includes(meal.dayType)) add(`${p}.dayType`, 'Tipo de día no válido.');
+    perDay[meal.dayType] = (perDay[meal.dayType] || 0) + 1;
+    if (perDay[meal.dayType] > MAX_MEALS_PER_DAY_TYPE) add(`${p}.dayType`, `Máximo ${MAX_MEALS_PER_DAY_TYPE} comidas por tipo de día.`);
+    const t = text(meal.title);
+    if (t.length < 1 || t.length > 120) add(`${p}.title`, 'El nombre de la comida es obligatorio (máximo 120 caracteres).');
+    if (text(meal.localTime) !== '' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(text(meal.localTime))) add(`${p}.localTime`, 'La hora debe tener el formato HH:MM.');
+    if (text(meal.instructions).length > 4000) add(`${p}.instructions`, 'Las indicaciones admiten hasta 4000 caracteres.');
+    const items = Array.isArray(meal.items) ? meal.items : [];
+    if (items.length < 1) add(`${p}.items`, 'Cada comida necesita al menos un alimento.');
+    if (items.length > MAX_ITEMS) add(`${p}.items`, `Máximo ${MAX_ITEMS} alimentos por comida.`);
+    items.forEach((item, ii) => {
+      const q = `${p}.items.${ii}`;
+      const name = text(item.foodName);
+      if (name.length < 1 || name.length > 200) add(`${q}.foodName`, 'El alimento es obligatorio (máximo 200 caracteres).');
+      const qty = toNumber(item.quantity);
+      if (qty === null || Number.isNaN(qty) || qty <= 0 || qty > MAX_VALUE) add(`${q}.quantity`, 'La cantidad debe ser un número mayor que 0.');
+      if (!QUANTITY_UNITS.includes(item.unit)) add(`${q}.unit`, 'Unidad no válida.');
+      const portion = text(item.portion);
+      if ((item.unit === 'SERVING' || item.unit === 'UNIT') && portion === '') add(`${q}.portion`, 'Describe la porción cuando la unidad es porción o unidad.');
+      if (portion.length > 500) add(`${q}.portion`, 'La porción admite hasta 500 caracteres.');
+      if (text(item.preparation).length > 2000) add(`${q}.preparation`, 'La preparación admite hasta 2000 caracteres.');
+      for (const [key, label] of [['calories', 'Calorías'], ['protein', 'Proteína'], ['carbs', 'Carbohidratos'], ['fat', 'Grasas']]) {
+        const n = toNumber(item[key]);
+        if (n !== null && (Number.isNaN(n) || n > MAX_VALUE)) add(`${q}.${key}`, `${label}: deja el campo vacío si no se conoce, o indica un número desde 0.`);
+      }
+    });
+  });
+  return errors;
+}
+
+// Avisos que no bloquean el guardado.
+export function draftWarnings(form) {
+  const meals = Array.isArray(form.meals) ? form.meals : [];
+  const warnings = [];
+  if (meals.length > 0 && !meals.some((m) => m.dayType === 'EVERY_DAY')) {
+    warnings.push('No hay comidas de tipo «Diario»: los días que no coincidan con los tipos definidos no mostrarán comidas al atleta.');
+  }
+  return warnings;
+}
+
+// Formulario válido -> payload exacto del contrato. Los nutrientes vacíos se omiten (desconocido, no cero);
+// la numeración de comidas es por tipo de día y la de alimentos por comida.
+export function draftFormToPayload(form) {
+  const counters = {};
+  const num = (v) => toNumber(v);
+  const payload = {
+    title: text(form.title),
+    time_zone: form.timeZone,
+    starts_on: text(form.startsOn),
+    target_calories_kcal: num(form.calories),
+    target_protein_g: num(form.protein),
+    target_carbs_g: num(form.carbs),
+    target_fat_g: num(form.fat),
+    plan_note: text(form.note),
+    meals: form.meals.map((meal) => {
+      counters[meal.dayType] = (counters[meal.dayType] || 0) + 1;
+      const out = { day_type: meal.dayType, meal_number: counters[meal.dayType], title: text(meal.title), instructions: text(meal.instructions) };
+      if (text(meal.localTime) !== '') out.local_time = text(meal.localTime);
+      out.items = meal.items.map((item, ii) => {
+        const row = { position: ii + 1, food_name: text(item.foodName), quantity: num(item.quantity), quantity_unit: item.unit, nutrient_source: 'COACH_DECLARED' };
+        if (text(item.portion) !== '') row.portion_description = text(item.portion);
+        if (text(item.preparation) !== '') row.preparation = text(item.preparation);
+        for (const [key, column] of [['calories', 'calories_kcal'], ['protein', 'protein_g'], ['carbs', 'carbs_g'], ['fat', 'fat_g']]) {
+          const n = num(item[key]);
+          if (n !== null) row[column] = n;
+        }
+        return row;
+      });
+      return out;
+    }),
+  };
+  if (text(form.endsOn) !== '') payload.ends_on = text(form.endsOn);
+  return payload;
+}
+
+const str = (v) => (v === null || v === undefined ? '' : String(v));
+// Versión guardada (con sus comidas y alimentos) -> formulario editable.
+export function versionToDraftForm(version, meals) {
+  const ordered = [...meals].sort((a, b) => (DAY_TYPE_ORDER[a.day_type] - DAY_TYPE_ORDER[b.day_type]) || (a.meal_number - b.meal_number));
+  return {
+    title: str(version.title),
+    timeZone: str(version.time_zone),
+    startsOn: str(version.starts_on),
+    endsOn: str(version.ends_on),
+    calories: str(version.target_calories_kcal),
+    protein: str(version.target_protein_g),
+    carbs: str(version.target_carbs_g),
+    fat: str(version.target_fat_g),
+    note: str(version.plan_note),
+    meals: ordered.map((meal) => ({
+      dayType: meal.day_type,
+      title: str(meal.title),
+      localTime: str(meal.local_time).slice(0, 5),
+      instructions: str(meal.instructions),
+      items: [...(meal.items || [])].sort((a, b) => a.position - b.position).map((item) => ({
+        foodName: str(item.food_name),
+        quantity: str(item.quantity),
+        unit: item.quantity_unit,
+        portion: str(item.portion_description),
+        preparation: str(item.preparation),
+        calories: str(item.calories_kcal),
+        protein: str(item.protein_g),
+        carbs: str(item.carbs_g),
+        fat: str(item.fat_g),
+      })),
+    })),
+  };
 }
 
 const VERSION_COLUMNS = 'id, version_number, title, status, draft_revision, starts_on, ends_on, time_zone, submitted_at, reviewed_at, review_note, created_at';
@@ -115,6 +348,44 @@ export function createNutritionPlanService(client) {
     return { actor, canManage, program, plan, versions: versions ?? [] };
   }
 
+  // Carga un borrador existente como formulario editable. Lanza si alguna consulta falla.
+  async function loadDraftForm(versionId) {
+    const { data: version, error: versionError } = await client
+      .from('athlete_nutrition_plan_versions')
+      .select('id, status, draft_revision, title, time_zone, starts_on, ends_on, target_calories_kcal, target_protein_g, target_carbs_g, target_fat_g, plan_note')
+      .eq('id', versionId).maybeSingle();
+    if (versionError) throw versionError;
+    if (!version) throw new Error('Versión no encontrada');
+    const { data: meals, error: mealsError } = await client
+      .from('athlete_nutrition_meals').select('id, day_type, meal_number, title, local_time, instructions').eq('version_id', versionId).order('meal_number', { ascending: true });
+    if (mealsError) throw mealsError;
+    let items = [];
+    if ((meals ?? []).length > 0) {
+      const { data, error: itemsError } = await client
+        .from('athlete_nutrition_meal_items')
+        .select('meal_id, position, food_name, quantity, quantity_unit, portion_description, preparation, calories_kcal, protein_g, carbs_g, fat_g')
+        .in('meal_id', meals.map((m) => m.id)).order('position', { ascending: true });
+      if (itemsError) throw itemsError;
+      items = data ?? [];
+    }
+    const full = (meals ?? []).map((m) => ({ ...m, items: items.filter((i) => i.meal_id === m.id) }));
+    return { status: version.status, revision: version.draft_revision, form: versionToDraftForm(version, full) };
+  }
+
+  // Crea (versionId nulo) o reemplaza un borrador. La validación local no sustituye a la del servidor.
+  const saveDraft = ({ programId, versionId = null, expectedRevision = null, form }) => {
+    const validation = validateDraftForm(form);
+    if (validation.length > 0) {
+      return Promise.resolve({ ok: false, validation, code: null, refresh: false, message: 'Revisa los campos marcados antes de guardar.' });
+    }
+    if (versionId && !Number.isInteger(expectedRevision)) {
+      return Promise.resolve(fail({ message: 'GENESIS_NUTRITION_STALE_REVISION' }));
+    }
+    return rpc('genesis_save_nutrition_draft', {
+      p_program_id: programId, p_version_id: versionId, p_expected_revision: versionId ? expectedRevision : null, p_payload: draftFormToPayload(form),
+    });
+  };
+
   const submitDraft = ({ programId, version }) => rpc('genesis_submit_nutrition_draft', {
     p_program_id: programId, p_version_id: version.id, p_expected_revision: version.draft_revision,
   });
@@ -133,5 +404,5 @@ export function createNutritionPlanService(client) {
     p_program_id: programId, p_version_id: version.id, p_expected_selection_revision: plan.selection_revision,
   });
 
-  return { loadCoachState, submitDraft, reviewVersion, selectVersion };
+  return { loadCoachState, loadDraftForm, saveDraft, submitDraft, reviewVersion, selectVersion };
 }

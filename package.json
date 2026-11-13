@@ -16,6 +16,7 @@
     "lab:a25:up": "node scripts/lab/a25-up.mjs",
     "lab:a25:test": "node --test --test-concurrency=1 tools/local-lab/a25/a25.test.mjs",
     "lab:a25:f53": "node --test --test-concurrency=1 tools/local-lab/a25/f53-service.test.mjs",
+    "lab:a25:f54": "node --test --test-concurrency=1 tools/local-lab/a25/f54-editor.test.mjs",
     "lab:a25:down": "node scripts/lab/a25-down.mjs",
     "lab:a25:selftest": "node --test scripts/lab/a25-lib.test.mjs",
     "lab:a25:historic": "node tools/local-lab/a25/historic-check.mjs"

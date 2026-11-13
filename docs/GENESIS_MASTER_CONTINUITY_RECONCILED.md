@@ -816,3 +816,89 @@ Límites y pendientes de F5.3:
 - Próximo paso exacto: decidir la fuente de la zona horaria y construir el editor mínimo de
   borrador (F5.4) para que el primer borrador pueda crearse desde la interfaz; después, validar
   en navegador con datos ficticios.
+
+## F5.3 / F5.4 — editor mínimo de borrador y auditoría del constructor heredado (13 noviembre 2026)
+
+Estado: implementado y validado en local con fixtures y sesiones Auth reales de laboratorio. No
+validado en navegador ni con cuentas reales (beta o remoto). F5.3 y F5.4 NO están terminadas.
+Rama `integration/f5-2-a25` (local, sin push). Dos commits: corrección de lint de
+`ClientProfile.jsx` y editor.
+
+Zona horaria del plan
+- Auditoría de datos canónicos: no existe una zona horaria del atleta en `athletes_profile`,
+  `users_master`, `user_preferences` ni `coaches_profile` (consulta al esquema: 0 columnas). Solo hay
+  zonas capturadas por evento (sesiones de entrenamiento y disciplina, informadas por el dispositivo
+  del atleta), que no son un dato de perfil y no se reutilizan.
+- Por tanto el editor muestra un selector visible y obligatorio, sin preselección. Sugiere la zona del
+  dispositivo del coach con el aviso de que no es la del atleta y debe confirmarse; no la aplica sola.
+  Se envía un identificador IANA a la RPC. No se modifica ni se crea ninguna zona en el perfil del atleta
+  (el resumen de `athletes_profile` es idéntico antes y después, caso F54-02f).
+- Hallazgo: `Intl` de V8 devuelve nombres canónicos de CLDR (`America/Buenos_Aires`, `Asia/Calcutta`)
+  distintos de los IANA preferidos. Comparar con `resolvedOptions()` rechazaba zonas válidas; se detectó
+  con una prueba. La validación local acepta el identificador si el motor lo reconoce y respeta el formato
+  IANA; la decisión final es del servidor. Medido en laboratorio: las 419 zonas que ofrece el selector
+  existen en `pg_timezone_names`.
+- Decisión pendiente: guardar una zona canónica del atleta exigiría una migración (no autorizada).
+
+Editor mínimo (`NutritionDraftEditor.jsx`, lógica pura en `nutritionPlanService.js`)
+- Crea el primer borrador con `genesis_save_nutrition_draft` (sin sembrar por API) y edita borradores
+  existentes con la revisión esperada. Campos: título, zona, vigencia (inicio obligatorio, fin opcional),
+  cuatro objetivos obligatorios, nota, comidas por tipo de día (Diario, Entrenamiento, Descanso) con hora
+  opcional, e ítems con cantidad, unidad (g, ml, porción, unidad), porción, preparación y nutrientes.
+- Respeta el contrato: numeración por tipo de día y por comida, porción obligatoria para porción o
+  unidad, nutrientes vacíos = desconocidos (NULL, nunca cero; un cero explícito se conserva), fuente
+  fija "declarado por el coach". Valida antes de enviar y el servidor repite la validación.
+- Carga, error con reintento, errores del servidor en español, confirmación del resultado, y revisión
+  obsoleta: el formulario conserva lo escrito y ofrece cargar la versión del servidor con confirmación.
+  Un borrador ya enviado o revisado no se puede editar (ni se ofrece ni el servidor lo permite).
+- No incluye todavía: fuentes diferenciadas con referencia (etiqueta, catálogo), registro de evidencia,
+  copiar desde una versión anterior ni eliminar versiones; pertenecen al resto de F5.4.
+- El panel `NutritionVersionsPanel.jsx` añade «Nuevo borrador» y «Editar borrador» y un aviso de qué fuente
+  ve el atleta.
+
+Auditoría del constructor heredado de nutrición (sin cambios de comportamiento)
+- Datos heredados: `athletes_profile.custom_macros` (totales, comidas y calendario semanal),
+  `coach_customizations` y `food_preferences`; la visibilidad al atleta depende de `routine_status`, que
+  comparte con entrenamiento. El dominio versionado es independiente de `routine_status` y `diet_status`.
+- Lecturas: el atleta (`ElArquitecto.jsx`) y el coach (pestaña Nutrición de `ClientProfile.jsx`).
+- Escrituras directas desde el navegador a `athletes_profile`: el coach guarda `custom_macros` y
+  `coach_customizations` (`handleSaveNutritionOverride`); el atleta guarda `custom_macros`,
+  `food_preferences` y `routine_status` PENDING_AUDIT (`handleUpdateBiometrics`, `handleCompileDiet`). El
+  guard del servidor (`guard_athlete_profile_authority`) permite al coach EVOLUCION o ELITE asignado y no
+  al IGNICION, y al atleta no le permite aprobarse. La versionada solo escribe por RPC.
+- Fuente que prevalece: cuando el atleta tiene un programa con nutrición (NUTRITION o BOTH), `ElArquitecto`
+  ya muestra únicamente el plan versionado, oculta lo heredado y bloquea las escrituras del atleta (solo en
+  el cliente). Sin programa con nutrición, rige lo heredado. No se borró, migró ni importó nada.
+- Riesgos que quedan: (1) el coach aún puede guardar macros heredados para un atleta con programa y el
+  atleta no los verá; (2) la precedencia no está impuesta en el servidor: sigue siendo posible escribir lo
+  heredado por el navegador; (3) no hay importación de lo heredado a versiones. El panel ahora lo avisa.
+  El cutover (ocultar o bloquear el guardado heredado, y la importación) requiere decisión y no se hizo.
+
+Lint de `ClientProfile.jsx`
+- Se corrigieron los 10 problemas heredados (antes `verify` fallaba solo por ellos) sin desactivar reglas:
+  imports y componente sin uso, un `catch` sin variable, calorías derivadas de los macros en lugar de
+  estado más efecto, la carga del expediente con `useCallback` y efecto declarado después (mismo patrón
+  `queueMicrotask` que otros componentes) y dos funciones puras movidas a nivel de módulo. Además el
+  compilador de React detectó en el editor un componente creado en el render (habría perdido el foco en
+  cada tecla) y una lectura de ref en el render; ambos se corrigieron.
+- Riesgo: esta pantalla no se probó en navegador tras los cambios (no hay pruebas de componentes).
+
+Pruebas de este bloque
+- Unitarias (`npm test`): 5 mutaciones de la lógica nueva, todas detectadas, además de las 3 anteriores.
+- Integración con sesiones reales en `genesis-a25`: editor 35 PASS / 0 FAIL (corrida b447d7); servicio del
+  panel 33 PASS / 0 FAIL (corrida 10249d, con la acción de editar). Cubren crear, persistir, editar,
+  revisión obsoleta entre dos sesiones, formulario inválido, zona rechazada por el servidor, flujo hasta
+  que el atleta lee el plan, versión ya enviada, y rechazos a coach IGNICION, coach Elite no asignado,
+  atleta, coach suspendido y programa pausado; el super admin puede crear.
+- `npm run verify`: código 0 (lint de 23 archivos, pruebas y build). Histórico sin cambios. La suite A2.5
+  de 161 casos no se repitió: sus archivos no cambiaron desde la última corrida.
+
+Pendientes y límites
+- Falta validar en navegador (editor, panel y `ClientProfile`) y con cuentas reales; accesibilidad y
+  rendimiento con muchas comidas no se evaluaron.
+- Decisiones pendientes: cutover del constructor heredado, importación de datos heredados, zona canónica
+  del atleta, autor = revisor y `VERSION_EXPIRED` por paso natural del tiempo.
+- Los fixtures siguen acumulándose en `genesis-a25`, que queda detenido con su volumen. Docker Desktop se
+  arrancó durante esta sesión y sigue abierto.
+- Próximo paso exacto: validar el flujo en navegador con datos ficticios contra `genesis-a25`, decidir el
+  cutover del constructor heredado y completar F5.4 (fuentes diferenciadas y registro de evidencia).
