@@ -699,3 +699,52 @@ Estado de los laboratorios y limitaciones vigentes:
   impacto funcional conocido; pendiente de limpiar.
 - Próximo paso exacto: revisar esta corrección; después, autoría de nutrición en la
   interfaz y cutover controlado, según las dependencias confirmadas.
+
+## Integración F5.2 en desarrollo — preparación local (13 noviembre 2026)
+
+Estado: rama de integración local preparada y verificada; sin push. Implementado y
+validado en local; aceptación para beta pendiente. F5.2 no se da por cerrada.
+
+- Rama: `integration/f5-2-a25`, creada desde la cabeza de `origin/rebuild/core-architecture`
+  (`7b643c6`, tras `git fetch`) sin enlace de seguimiento. No se hicieron commits en
+  desarrollo, beta ni main, y no se publicó nada.
+- Origen de los cambios integrados (siete commits, cherry-pick en orden de dependencia):
+  F0.4 `5f97af6` y `df8ece4` (desde beta: `verify`, `lint:changed`, línea base); F0.8
+  `3914c4f` y `1bbcf0b` (herramientas y `project_id` del laboratorio histórico, locales
+  de `audit/f1`); F5.2 `228075b`, `dd8c5ef` y `e86872d` (laboratorio `genesis-a25`, suite A2.5
+  y correcciones de revisión). Los originales son `4c2d946`, `6764bbc`, `d6034b3`,
+  `07fb4f2`, `77b62c5`, `08fa98c` y `c328ac7`.
+- No integrado, a propósito: `5da140e` (`CLAUDE.md`), porque no pertenece a F5.2 y su
+  texto declara congelada `rebuild/core-architecture`; reconciliar esa regla con el
+  flujo actual es una decisión pendiente del propietario. Tampoco `81f4288` ni
+  `051217b` (beta): desarrollo ya tiene `c1c383f` y `439c036` equivalentes y
+  `CoachSettings.jsx` es idéntico en ambas ramas (blob 995afd7f). Frente a beta, la
+  integración solo carece de `CLAUDE.md`.
+- Conflictos: uno, en `docs/GENESIS_MASTER_CONTINUITY_RECONCILED.md` (ambas ramas añadían
+  secciones al final al aplicar `6764bbc`). Se conservaron los dos lados, en este orden:
+  actualización del mapa maestro (desarrollo) y línea base F0.4. El resto aplicó sin
+  conflicto. Se conservan el mapa maestro de noviembre y los dos checkpoints recientes de
+  desarrollo; `docs/GENESIS_MASTER_ROADMAP_2026_11.md`, `src/` y `supabase/migrations/`
+  quedan idénticos a desarrollo.
+- Verificación proporcional: lo integrado de F5.2 es idéntico byte a byte a `c328ac7`
+  (suite, laboratorio, `package.json`, `.gitignore`, `supabase/config.toml` y
+  `lint-changed.mjs`), por lo que no se repitieron los 161 casos. Se ejecutaron
+  `npm run verify` (lint de los archivos cambiados, pruebas y build: código 0), el
+  autotest de utilidades (11/11), comprobación de sintaxis de los `.mjs` y un escaneo de
+  secretos sin hallazgos.
+- Pendiente de la integración: `lint:changed` solo revisa `.js` y `.jsx` cambiados frente a
+  `origin/beta` y comprueba la sintaxis de los `.mjs` (limitaciones de la línea base F0.4);
+  el roadmap pedía evaluarlas antes de usarlo como puerta.
+
+VERSION_EXPIRED (A2.5): el estado se comprobó dejando activa una versión vencida con SQL
+como `postgres` (caso ST06b), porque la API rechaza seleccionar una versión vencida
+(`GENESIS_NUTRITION_VERSION_EXPIRED`, caso ST06a). La transición natural, una versión
+válida que vence por el paso del tiempo, queda pendiente de probar (requiere esperar al
+cambio de fecha local o controlar el reloj en un entorno aislado). Un resultado de ST06b
+no acredita esa transición.
+
+Observación sobre el mapa maestro: este documento anota que la opción experimental de
+varios stacks requiere CLI >= 2.119.0 y que el proyecto fija 2.116.0. En esta sesión
+coexistieron, con la 2.116.0 fijada, el laboratorio histórico y `genesis-a25` (y un tercero
+de sondeo) con `project_id` y puertos distintos, usando `--workdir`. Es una observación
+local en Windows con Docker 29.8.2, no una garantía de soporte; no se actualizó la CLI.
