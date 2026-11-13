@@ -4,16 +4,13 @@
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { createClient } from '@supabase/supabase-js';
 import {
-  CFG, REPO, assertTarget, labEnv, sql, sleep, holdProgramLock, waitForLockWaiters, record, results, writeReport,
+  CFG, sql, sleep, holdProgramLock, waitForLockWaiters, record, results, writeReport,
 } from './harness.mjs';
+import { bootstrapLab } from './bootstrap.mjs';
 
 const RUN = randomBytes(3).toString('hex');
 const TZ = 'America/New_York';
-const NOAUTH = { auth: { persistSession: false, autoRefreshToken: false } };
 const A = {}; // actores: { id, email, client }
 let env;
 let anon;
@@ -148,43 +145,9 @@ async function overlap(id, fn, programId, launchers) {
 
 describe('F5.2 A2.5 autenticada (genesis-a25)', () => {
   before(async () => {
-    assertTarget();
-    env = labEnv();
-    anon = createClient(env.API_URL, env.ANON_KEY, NOAUTH);
-    const admin = createClient(env.API_URL, env.SERVICE_ROLE_KEY, NOAUTH);
-    const pw = {};
-    const names = ['sa', 'coachE', 'coachE2', 'coachB', 'coachS', 'ath1', 'ath2'];
-    for (const n of names) {
-      pw[n] = randomBytes(18).toString('base64url');
-      const email = `a25-${RUN}-${n.toLowerCase()}@a25.test`;
-      const { data, error } = await admin.auth.admin.createUser({ email, password: pw[n], email_confirm: true });
-      assert.ok(!error, `createUser ${n}: ${error?.message}`);
-      A[n] = { id: data.user.id, email };
-    }
-    // Usuario de sondeo para documentar el comportamiento del alta (T00).
-    const probe = await admin.auth.admin.createUser({
-      email: `a25-${RUN}-probe@a25.test`, password: randomBytes(18).toString('base64url'), email_confirm: true,
-      user_metadata: { genesis_registration_type: 'ATHLETE' },
-    });
-    assert.ok(!probe.error, `createUser probe: ${probe.error?.message}`);
-    A.probe = { id: probe.data.user.id };
-
-    sql(readFileSync(resolve(REPO, 'tools/local-lab/a25/fixtures.sql'), 'utf8'), {
-      sa_id: A.sa.id, sa_email: A.sa.email, coache_id: A.coachE.id, coache_email: A.coachE.email,
-      coache2_id: A.coachE2.id, coache2_email: A.coachE2.email, coachb_id: A.coachB.id, coachb_email: A.coachB.email,
-      coachs_id: A.coachS.id, coachs_email: A.coachS.email, ath1_id: A.ath1.id, ath1_email: A.ath1.email,
-      ath2_id: A.ath2.id, ath2_email: A.ath2.email,
-    });
-    for (const n of names) {
-      const client = createClient(env.API_URL, env.ANON_KEY, NOAUTH);
-      const { error } = await client.auth.signInWithPassword({ email: A[n].email, password: pw[n] });
-      assert.ok(!error, `signIn ${n}: ${error?.message}`);
-      A[n].client = client;
-    }
-    P1 = cell(`select p.id from public.athlete_programs p join public.athletes_profile a on a.id=p.athlete_id where a.user_id='${A.ath1.id}';`);
-    P2 = cell(`select p.id from public.athlete_programs p join public.athletes_profile a on a.id=p.athlete_id where a.user_id='${A.ath2.id}';`);
-    const [starts, ends] = sql(`select starts_at::text, ends_at::text from public.athlete_programs where id='${P1}';`)[0];
-    origP1 = { starts, ends };
+    const boot = await bootstrapLab({ run: RUN });
+    ({ env, anon, P1, P2, origP1 } = boot);
+    Object.assign(A, boot.A);
     INT0 = integritySnapshot();
     console.log(`RUN ${RUN}: fixtures listos (7 actores ficticios, 2 programas).`);
   });

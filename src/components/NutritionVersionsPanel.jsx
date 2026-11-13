@@ -1,0 +1,192 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AlertCircle, CheckCircle2, ClipboardCheck, Clock3, Loader2, Lock } from 'lucide-react';
+import { supabase } from '../supabaseClient';
+import { createNutritionPlanService, programWritable, versionActions } from '../services/nutritionPlanService';
+
+const STATUS = {
+  DRAFT: ['Borrador', 'text-neutral-300 border-neutral-600'],
+  PENDING_REVIEW: ['Pendiente de revisión', 'text-amber-300 border-amber-500/40'],
+  APPROVED: ['Aprobada', 'text-emerald-300 border-emerald-500/40'],
+  REJECTED: ['Rechazada', 'text-rose-300 border-rose-500/40'],
+};
+
+const SUCCESS = {
+  SUBMIT: (n) => `Versión ${n} enviada a revisión.`,
+  APPROVE: (n) => `Versión ${n} aprobada.`,
+  REJECT: (n) => `Versión ${n} rechazada.`,
+  SELECT: (n, data) => `Versión ${n} seleccionada como vigente (revisión de selección ${data?.selection_revision ?? '—'}).`,
+};
+
+// Panel del coach para enviar, revisar y seleccionar versiones del plan nutricional. La creación y
+// edición de comidas y objetivos no está aquí. Toda decisión de autoridad la toma el servidor.
+export default function NutritionVersionsPanel({ athleteId }) {
+  const service = useMemo(() => createNutritionPlanService(supabase), []);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState(null); // { versionId, action }
+  const [note, setNote] = useState('');
+  const [notice, setNotice] = useState(null); // { tone: 'ok' | 'warn', text }
+
+  const load = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
+    setError('');
+    try {
+      setData(await service.loadCoachState(athleteId));
+    } catch (loadError) {
+      console.error('Genesis nutrition versions load:', loadError);
+      setError('No pudimos cargar las versiones del plan nutricional. Intenta nuevamente.');
+    } finally {
+      setLoading(false);
+    }
+  }, [service, athleteId]);
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (active) void load();
+    });
+    return () => { active = false; };
+  }, [load]);
+
+  const run = async (version, action) => {
+    if (busy) return;
+    setBusy(true);
+    setNotice(null);
+    const { program, plan } = data;
+    let result;
+    if (action === 'SUBMIT') result = await service.submitDraft({ programId: program.id, version });
+    else if (action === 'SELECT') result = await service.selectVersion({ programId: program.id, plan, version });
+    else result = await service.reviewVersion({ programId: program.id, version, decision: action === 'APPROVE' ? 'APPROVED' : 'REJECTED', note });
+
+    if (result.ok) {
+      setNotice({ tone: 'ok', text: SUCCESS[action](version.version_number, result.data) });
+      setPending(null);
+      setNote('');
+    } else {
+      setNotice({ tone: 'warn', text: result.message });
+      if (result.refresh) { setPending(null); setNote(''); }
+    }
+    // El estado mostrado siempre se confirma contra el servidor, con éxito o error.
+    await load({ silent: true });
+    setBusy(false);
+  };
+
+  if (loading) return <p role="status" className="text-sm text-neutral-400">Cargando versiones del plan nutricional…</p>;
+  if (error) {
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-amber-200">
+        <span>{error}</span>
+        <button type="button" onClick={() => void load()} className="rounded-lg border border-amber-500/30 px-3 py-2 font-bold">Reintentar</button>
+      </div>
+    );
+  }
+  if (!data?.program) return null;
+
+  const { program, plan, versions, canManage } = data;
+  const writable = programWritable(program);
+  const active = versions.find((v) => v.id === plan?.active_version_id);
+
+  return (
+    <section className="rounded-3xl border border-emerald-500/20 bg-[#111] p-6 shadow-xl" aria-live="polite">
+      <h3 className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-white">
+        <ClipboardCheck size={16} className="text-emerald-400" /> Versiones del plan nutricional
+      </h3>
+      <p className="mt-2 text-xs text-neutral-400">
+        {active ? `Versión vigente: ${active.version_number} · ${active.title}` : 'Todavía no hay una versión seleccionada para el atleta.'}
+      </p>
+
+      {!canManage ? (
+        <p className="mt-3 flex items-center gap-2 text-xs text-neutral-400"><Lock size={13} aria-hidden="true" /> Solo lectura: tu plan de coach no permite gestionar la nutrición.</p>
+      ) : null}
+      {canManage && !writable ? (
+        <p className="mt-3 flex items-center gap-2 text-xs text-amber-300"><Clock3 size={13} aria-hidden="true" /> El programa no admite cambios ahora (debe estar programado o activo y dentro de su vigencia).</p>
+      ) : null}
+      {notice ? (
+        <p role="status" className={`mt-3 flex items-start gap-2 rounded-xl border p-3 text-sm ${notice.tone === 'ok' ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-200' : 'border-amber-500/30 bg-amber-500/5 text-amber-200'}`}>
+          {notice.tone === 'ok' ? <CheckCircle2 size={16} className="mt-0.5 shrink-0" aria-hidden="true" /> : <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />}
+          <span>{notice.text}</span>
+        </p>
+      ) : null}
+
+      {versions.length === 0 ? (
+        <p className="mt-4 rounded-xl border border-white/5 bg-black/30 p-4 text-sm text-neutral-300">
+          Aún no hay versiones del plan. Cuando se cree un borrador aparecerá aquí para enviarlo a revisión.
+        </p>
+      ) : (
+        <ul className="mt-4 space-y-3">
+          {versions.map((version) => {
+            const [label, tone] = STATUS[version.status] || [version.status, 'text-neutral-300 border-neutral-600'];
+            const actions = versionActions({ version, plan, program, canManage });
+            const isActive = version.id === plan?.active_version_id;
+            const open = pending?.versionId === version.id ? pending.action : null;
+            return (
+              <li key={version.id} className="rounded-xl border border-neutral-800 bg-black/30 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-bold text-white">Versión {version.version_number} · {version.title}</p>
+                  <span className="flex items-center gap-2">
+                    {isActive ? <span className="rounded-full border border-emerald-500/40 px-2 py-1 text-[10px] font-black uppercase text-emerald-300">Vigente</span> : null}
+                    <span className={`rounded-full border px-2 py-1 text-[10px] font-black uppercase ${tone}`}>{label}</span>
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-neutral-500">
+                  Vigencia: {version.starts_on || 'sin inicio'} → {version.ends_on || 'sin fin'} · {version.time_zone}
+                </p>
+                {version.review_note ? <p className="mt-2 whitespace-pre-wrap text-xs text-neutral-300">Nota de revisión: {version.review_note}</p> : null}
+
+                {actions.length > 0 && !open ? (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {actions.map((action) => (
+                      <button
+                        key={action}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => { setNotice(null); setNote(''); setPending({ versionId: version.id, action }); }}
+                        className="rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200 disabled:opacity-50"
+                      >
+                        {{ SUBMIT: 'Enviar a revisión', APPROVE: 'Aprobar', REJECT: 'Rechazar', SELECT: 'Seleccionar como vigente' }[action]}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+
+                {open ? (
+                  <div className="mt-3 space-y-3 rounded-lg border border-neutral-700 bg-black/40 p-3">
+                    {open === 'APPROVE' || open === 'REJECT' ? (
+                      <label className="block text-xs text-neutral-300">
+                        Nota de revisión (obligatoria)
+                        <textarea
+                          value={note}
+                          onChange={(event) => setNote(event.target.value)}
+                          maxLength={4000}
+                          rows={3}
+                          className="mt-1 w-full rounded-lg border border-neutral-700 bg-black p-2 text-sm text-white"
+                        />
+                      </label>
+                    ) : (
+                      <p className="text-sm text-neutral-200">
+                        {open === 'SUBMIT' ? `¿Enviar la versión ${version.version_number} a revisión? Ya no podrá editarse.` : `¿Seleccionar la versión ${version.version_number} como vigente para el atleta?`}
+                      </p>
+                    )}
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={busy || ((open === 'APPROVE' || open === 'REJECT') && note.trim().length === 0)}
+                        onClick={() => void run(version, open)}
+                        className="flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-black text-black disabled:opacity-50"
+                      >
+                        {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : null} Confirmar
+                      </button>
+                      <button type="button" disabled={busy} onClick={() => { setPending(null); setNote(''); }} className="rounded-lg border border-neutral-600 px-3 py-2 text-xs font-bold text-neutral-300 disabled:opacity-50">Cancelar</button>
+                    </div>
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

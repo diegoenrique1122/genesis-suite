@@ -748,3 +748,71 @@ varios stacks requiere CLI >= 2.119.0 y que el proyecto fija 2.116.0. En esta se
 coexistieron, con la 2.116.0 fijada, el laboratorio histórico y `genesis-a25` (y un tercero
 de sondeo) con `project_id` y puertos distintos, usando `--workdir`. Es una observación
 local en Windows con Docker 29.8.2, no una garantía de soporte; no se actualizó la CLI.
+
+## F5.3 — primer bloque: panel de versiones del coach (13 noviembre 2026)
+
+Estado: implementado y validado en local con fixtures y sesiones Auth reales de laboratorio;
+no validado en navegador ni con cuentas reales (beta o remoto). F5.3 NO está terminada.
+Rama `integration/f5-2-a25` (local, sin push).
+
+Qué existía antes de construir: solo la lectura del atleta (`NutritionEffectivePlan.jsx`,
+usada en `ElArquitecto.jsx`, con `genesis_get_effective_nutrition_plan`). No había servicio
+ni componente para guardar, enviar, revisar ni seleccionar; la pestaña de nutrición del coach
+(`ClientProfile.jsx`) sigue siendo el constructor heredado, que escribe JSON directamente en
+`athletes_profile` desde el navegador. No se tocó: pertenece a F5.4, al cutover controlado y
+a la reconstrucción de esa pantalla.
+
+Cambio residual elegido: conectar tres acciones reales del coach con las RPC existentes, sin
+migraciones ni acceso remoto.
+- `src/services/nutritionPlanService.js`: servicio sin dependencia del navegador (cliente
+  inyectado). Carga el estado (actor, programa, plan, versiones) y envuelve
+  `genesis_submit_nutrition_draft`, `genesis_review_nutrition_version` y
+  `genesis_select_nutrition_version` con la revisión que el servidor espera. Traduce los códigos
+  `GENESIS_NUTRITION_*` a mensajes en español; nunca muestra texto crudo del servidor. Marca
+  como "recargar" los códigos de estado obsoleto (revisión de borrador, de selección, ya
+  enviada o ya revisada). Una revisión sin decisión o sin nota (1-4000) se rechaza localmente.
+- `src/components/NutritionVersionsPanel.jsx`: lista versiones, ofrece enviar (borrador),
+  aprobar o rechazar con nota obligatoria (pendiente) y seleccionar (aprobada), con
+  confirmación, estado de carga, error con reintento y aviso del resultado. Tras cada acción,
+  con éxito o error, recarga el estado desde el servidor. Solo lectura para coach IGNICION; sin
+  acciones si el programa no está programado o activo; no se muestra si no hay programa de
+  nutrición.
+- Montaje: dos líneas en `ClientProfile.jsx` (importación y uso al inicio de la pestaña
+  Nutrición).
+- No impone que autor y revisor sean personas distintas: el contrato lo permite y la decisión de
+  producto sigue pendiente.
+
+Pruebas y qué prueba cada una:
+- Unitarias (`scripts/verify-nutrition-plan-service.mjs`, ahora dentro de `npm test`): cliente
+  simulado; mensajes, permisos, acciones por estado, parámetros de las RPC, errores y carga.
+  Mutación manual de 3 comportamientos del servicio: las 3 detectadas.
+- Integración con sesiones Auth reales en `genesis-a25` (`tools/local-lab/a25/f53-service.test.mjs`,
+  `npm run lab:a25:f53`): 33 PASS / 0 FAIL (corrida 208412). Flujo sembrar, enviar, aprobar por
+  otro actor, seleccionar y lectura del atleta que recibe la versión seleccionada; cuatro
+  casos de revisión obsoleta contra el servidor real; coach IGNICION, coach Elite no asignado,
+  atleta y coach suspendido; programa pausado; borrador sin comidas. Los borradores se siembran
+  con la RPC real de guardado porque aún no hay editor.
+- Suite A2.5 repetida porque se extrajo su arranque a `tools/local-lab/a25/bootstrap.mjs`:
+  161 PASS / 0 FAIL (corrida 2dc21f). Histórico sin cambios (`historic-check`).
+- `npm test` y `npm run build`: código 0. Archivos nuevos: ESLint sin errores.
+- `npm run verify`: FALLA en `lint:changed` solo por deuda heredada de `ClientProfile.jsx`: 10
+  problemas, idénticos con y sin este cambio (se comparó la firma de regla y mensaje; 0
+  nuevos). No se corrigió esa deuda: se limpia dentro de la fase que reconstruya la pantalla.
+
+Límites y pendientes de F5.3:
+- El editor de comidas, objetivos y vigencia (F5.4) no existe: desde la interfaz un coach aún no
+  puede crear el primer borrador, así que el panel solo opera sobre versiones sembradas por la
+  API. Hasta entonces el flujo de extremo a extremo no es utilizable por un coach.
+- Decisión pendiente para la autoría: fuente de la zona horaria del plan (convención: la zona
+  local del atleta; `time_zone` es obligatorio en la RPC de guardado).
+- El panel no se probó en navegador (no hay infraestructura de pruebas de componentes) ni con
+  cuentas reales de beta; esas validaciones siguen pendientes. Tampoco se probó la actualización
+  en vivo de la vista del atleta tras una selección (solo la lectura posterior).
+- Coexistencia con el constructor heredado de nutrición, que escribe directo desde el navegador,
+  y su cutover controlado: pendientes.
+- Autor = revisor permitido: decisión de producto pendiente. VERSION_EXPIRED por paso natural
+  del tiempo: pendiente (ver integración F5.2).
+- Los fixtures siguen acumulándose en `genesis-a25`, que queda detenido con su volumen.
+- Próximo paso exacto: decidir la fuente de la zona horaria y construir el editor mínimo de
+  borrador (F5.4) para que el primer borrador pueda crearse desde la interfaz; después, validar
+  en navegador con datos ficticios.

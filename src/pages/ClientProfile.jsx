@@ -10,6 +10,7 @@ import {
   Bell, X, ShoppingCart, Info, Zap
 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
+import NutritionVersionsPanel from '../components/NutritionVersionsPanel';
 import {
   centimetersToFeetInches,
   formatMeasurementInput,
@@ -833,6 +834,7 @@ export default function ClientProfile() {
         {/* =================================================================================== */}
         {activeTab === 'NUTRITION' && (
           <div className="space-y-6 animate-in fade-in duration-300">
+            {athlete?.id ? <NutritionVersionsPanel athleteId={athlete.id} /> : null}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               
               {/* 1. MACROS GLOBALES */}
