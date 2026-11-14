@@ -199,6 +199,16 @@ una escritura heredada guardada con programa NUTRITION/BOTH; un FROZEN para un c
 Decidir la opción de entorno (4.2). Sin autorización para leer el esquema del entorno real (opción B) o un esquema base verificado, no hay
 entorno remoto aislado posible; el siguiente paso ejecutable sin remoto es seguir en el laboratorio local.
 
+### 4.11 Actualización con evidencia remota de solo lectura (14 noviembre 2026)
+Detalle y límites en `docs/GENESIS_F5_REMOTE_AUDIT.md`. Sustituye lo que se contradiga en 4.1–4.10:
+- **Historial de migraciones [V]:** el proyecto remoto tiene 55 migraciones y coinciden una por una (versión y nombre) con las 55 locales, en el mismo orden; la última es `20261031000001`. El nombre `20261113120000` queda posterior a todas. Siguen sin compararse los **contenidos**.
+- **Proyecto [V]:** la cuenta tiene 1 organización y 1 proyecto (`Genesis Suite`, `kfcp…putm`); sin ramas. No existe un proyecto de revisión.
+- **Beta [V]:** el bundle público de la beta embebe un único ref de Supabase, el de `Genesis Suite`. La beta **comparte** el único proyecto existente; no sirve como entorno aislado. Falta confirmar qué usa `main` y la variable por contexto en Netlify [?].
+- **Privilegios [V]:** en el remoto `authenticated` y `anon` NO tienen INSERT/UPDATE sobre `athlete_programs` (el laboratorio local sí los tenía); la comprobación C13 en el remoto debería mostrar `false` en los cuatro. Si no, parar.
+- **Propietario [V]:** `postgres` (no superusuario, con `BYPASSRLS`) y propietario de todas las funciones y tablas de `public`/`private`: la precondición de la revisión 5 se cumpliría con ese rol.
+- **Tiempos [V]:** `authenticated` `statement_timeout=8s`; `authenticator` `statement_timeout=8s` y `lock_timeout=8s`. READ COMMITTED confirmado en una sesión de lectura.
+- **Opciones de 4.2:** A sigue no viable; B (volcado solo de esquema) está **autorizada pero bloqueada**: exige crear un proyecto nuevo y una credencial de lectura, ninguna disponible ahora; C no es necesaria (no hay ramas, y no se evaluó su coste); E sigue siendo lo único ejecutable.
+
 ## 5. Qué sigue abierto
 Decisión de revisión sobre la propuesta; identidad real del entorno de revisión y de la beta; grants de `athlete_programs` en
 el remoto; valores de `statement_timeout` y `lock_timeout` del remoto; etiquetado de alertas históricas; importación o cutover de lo

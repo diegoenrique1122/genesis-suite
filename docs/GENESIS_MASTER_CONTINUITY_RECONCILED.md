@@ -1358,3 +1358,16 @@ Cambios solo documentales y de pruebas locales; la propuesta no cambió (sigue e
 - Identificación del entorno por tres fuentes independientes (ref, conexión, URL pública); el recuento de usuarios no prueba identidad.
 - Nombre definitivo de la migración: no se elige hasta comparar el historial remoto (repositorio: 55 migraciones, última 20261031000001).
 - Pruebas locales: `lab:a25:install` 43/43 (corrida 86da42; incluye F5I-01d, F5I-10 y F5I-11). Las demás suites no cambiaron de código afectado.
+
+### F5 — auditoría de solo lectura del remoto (14 noviembre 2026)
+
+Autorizada la lectura de metadatos/esquema sin datos; ejecutada solo con consultas de catálogo y listados. Nada creado ni modificado en el
+remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_AUDIT.md`; plan actualizado en `docs/GENESIS_F5_REVIEW_ENV_PLAN.md` §4.11.
+- Proyecto: 1 organización, 1 proyecto (`Genesis Suite`, `kfcp…putm`, PostgreSQL 17.11), sin ramas; el enlace del CLI local coincide.
+- Migraciones: 55 remotas = 55 locales por versión y nombre, mismo orden (contenidos sin comparar).
+- Remoto: `postgres` sin superusuario y con BYPASSRLS, propietario de todo en `public`/`private`; `authenticated`/`anon` sin INSERT/UPDATE en
+  `athlete_programs` (el laboratorio local era más permisivo); timeouts 8 s; READ COMMITTED.
+- Beta de Netlify: el bundle público embebe el ref de `Genesis Suite`, el único proyecto: no hay base separada. Falta confirmar qué usa `main`
+  y las variables por contexto en Netlify (sin leer secretos).
+- Volcado de solo esquema: evaluado (contenido, dependencias de `auth`/`storage`/`realtime`, protección fuera de Git), NO ejecutado: exige crear un
+  proyecto nuevo y una credencial de lectura, no disponibles. No se da por supuesta la portabilidad.
