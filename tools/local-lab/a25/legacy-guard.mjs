@@ -13,7 +13,9 @@ export const legacyGuardInstalled = () => sql("select to_regprocedure('private.g
 // La revisión 3 retira private.athlete_has_nutrition_program (consultable por authenticated) y vuelve definidora la guarda.
 export const helperPresent = () => sql("select to_regprocedure('private.athlete_has_nutrition_program(uuid)') is not null;")[0][0] === 't';
 export const guardIsDefiner = () => sql("select coalesce((select prosecdef from pg_proc where oid = to_regprocedure('private.guard_athlete_legacy_nutrition()')), false);")[0][0] === 't';
-export const revision3Installed = () => legacyGuardInstalled() && raceLockInstalled() && guardIsDefiner() && !helperPresent();
+// La revisión 4 añade el rechazo explícito fuera de READ COMMITTED (GENESIS_NUTRITION_LEGACY_ISOLATION_UNSUPPORTED).
+export const isolationGuardInstalled = () => sql("select coalesce((select prosrc like '%GENESIS_NUTRITION_LEGACY_ISOLATION_UNSUPPORTED%' from pg_proc where oid = to_regprocedure('private.guard_athlete_legacy_nutrition()')), false);")[0][0] === 't';
+export const revision3Installed = () => legacyGuardInstalled() && raceLockInstalled() && guardIsDefiner() && !helperPresent() && isolationGuardInstalled();
 export const raceLockInstalled = () => sql("select to_regprocedure('private.lock_athlete_for_program()') is not null;")[0][0] === 't';
 
 const DROP_ALL = `drop trigger if exists trg_guard_athlete_legacy_nutrition on public.athletes_profile;

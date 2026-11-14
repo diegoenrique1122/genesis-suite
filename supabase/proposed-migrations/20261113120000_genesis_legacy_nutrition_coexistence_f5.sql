@@ -1,4 +1,5 @@
 -- PROPUESTA (no aplicada en ningún entorno remoto). F5: coexistencia de nutrición heredada y versionada.
+-- Revisión 4 (14 noviembre 2026): rechazo explícito de la escritura heredada fuera de READ COMMITTED (ver abajo).
 -- Revisión 3 (13 noviembre 2026): se retira la función privilegiada consultable por authenticated.
 -- Revisión 2: decisiones de producto incorporadas y carrera de concurrencia cerrada.
 --
@@ -26,6 +27,20 @@
 -- no, session_user. Quedan exentos postgres, service_role y supabase_admin, como en guard_athlete_profile_authority.
 -- Cambio de matiz: una función SECURITY DEFINER futura que escriba estas columnas se evalúa por el rol del llamante, no
 -- por su propietario (hoy no existe ninguna).
+--
+-- Revisión 4 (aislamiento). La revisión 3 mostró, en REPEATABLE READ, una escritura heredada confirmada DESPUÉS de un
+-- programa creado por alta directa o por cambio TRAINING→BOTH (la RPC ya fallaba con 40001). Causa: bajo ese nivel la
+-- consulta del programa usa la instantánea de la transacción y no ve lo confirmado después. Regla añadida: cuando un rol NO
+-- confiable cambia custom_macros o food_preferences y no se ve ningún programa de nutrición, si la transacción no está en
+-- READ COMMITTED se rechaza con GENESIS_NUTRITION_LEGACY_ISOLATION_UNSUPPORTED (P0001) y no se guarda nada.
+--   Protege: solo cambios reales de esas dos columnas por roles no confiables (authenticated, anon, cualquier rol que no sea
+--     postgres, service_role ni supabase_admin) en REPEATABLE READ y SERIALIZABLE.
+--   No toca: READ COMMITTED (sin cambios), escrituras que no cambian esas columnas (otras columnas, valores iguales),
+--     contextos de confianza, ni atletas con programa visible (siguen recibiendo GENESIS_NUTRITION_LEGACY_FROZEN).
+--   Consecuencias: el navegador (PostgREST, siempre READ COMMITTED) no se ve afectado; una conexión SQL directa de un rol no
+--     confiable en REPEATABLE READ/SERIALIZABLE ya no puede escribir esas columnas aunque el atleta no tenga programa; una
+--     RPC SECURITY DEFINER futura se evalúa por el rol del llamante (ver arriba) y bajo esos niveles recibiría este error.
+--     Hoy no existe ninguna RPC ni función definidora que escriba estas columnas.
 --
 -- Carrera (activar un programa mientras otra sesión escribe lo heredado): un trigger BEFORE INSERT/UPDATE en
 -- athlete_programs toma FOR SHARE sobre la fila del atleta. La escritura heredada ya tiene bloqueada esa fila cuando
@@ -72,6 +87,15 @@ begin
     where p.athlete_id = old.id and p.service_focus in ('NUTRITION', 'BOTH')
   ) then
     raise exception using errcode = 'P0001', message = 'GENESIS_NUTRITION_LEGACY_FROZEN';
+  end if;
+
+  -- Revisión 4: no se ve ningún programa de nutrición, pero fuera de READ COMMITTED la instantánea de la transacción
+  -- puede ser anterior a un programa que otra transacción ya confirmó, así que "no se ve" no prueba "no existe".
+  -- En vez de adivinar, se rechaza de forma explícita y se deja el dato intacto.
+  if pg_catalog.current_setting('transaction_isolation') <> 'read committed' then
+    raise exception using errcode = 'P0001', message = 'GENESIS_NUTRITION_LEGACY_ISOLATION_UNSUPPORTED',
+      detail = 'La escritura de custom_macros o food_preferences solo se admite en READ COMMITTED (nivel de PostgREST).',
+      hint = 'Repite la escritura en una transacción READ COMMITTED.';
   end if;
   return new;
 end;

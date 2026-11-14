@@ -1258,3 +1258,70 @@ terminar. Esta sección sustituye a la anterior donde se contradicen (función d
 - Siguen abiertos: aplicar la propuesta en un entorno de revisión (con autorización), decidir la medida para niveles de
   aislamiento no READ COMMITTED, etiquetado de alertas históricas, importación/cutover, autor = revisor, `VERSION_EXPIRED` por
   paso natural del tiempo, y `lab:up`/`lab:down` históricos incompletos (commit d6034b3).
+
+## F5 — revisión 4: rechazo explícito fuera de READ COMMITTED (14 noviembre 2026)
+
+Estado: implementado y probado SOLO en local (`genesis-a25`, datos ficticios). La propuesta sigue en
+`supabase/proposed-migrations/` (revisión 4), no se movió a `supabase/migrations/` y no se aplicó en ningún remoto. F5 NO está
+cerrada. Esta sección sustituye a la anterior en lo que respecta a REPEATABLE READ y SERIALIZABLE.
+
+Decisión
+- Brecha (revisión 3): en REPEATABLE READ una escritura heredada se confirmó después de un programa creado por alta directa o por
+  cambio TRAINING→BOTH, porque la consulta del programa usa la instantánea de la transacción y no ve lo confirmado después.
+- Opciones evaluadas: (a) elevar el aislamiento o bloquear más filas dentro del trigger: no es posible cambiar el nivel de una
+  transacción ya iniciada ni ver filas posteriores a la instantánea; (b) tocar la fila del atleta desde la activación para forzar
+  40001: modifica datos y dispara otros triggers; (c) rechazar de forma explícita. Se eligió (c), la más pequeña y reversible.
+- Regla: cuando un rol NO confiable cambia de verdad `custom_macros` o `food_preferences`, no se ve ningún programa de nutrición y
+  la transacción no está en READ COMMITTED, el trigger rechaza con `GENESIS_NUTRITION_LEGACY_ISOLATION_UNSUPPORTED` (P0001, con
+  DETAIL y HINT) y no se guarda nada. Si el programa SÍ es visible, sigue ganando `GENESIS_NUTRITION_LEGACY_FROZEN`.
+- Qué protege: solo cambios reales de esas dos columnas por roles no confiables (todo menos postgres, service_role y
+  supabase_admin) en REPEATABLE READ y SERIALIZABLE. Qué NO toca: READ COMMITTED (sin cambios), escrituras que no cambian esas
+  columnas (otras columnas, alertas en `coach_customizations`, mismo valor), lecturas, la RPC de activación, y los contextos de
+  confianza.
+- Consecuencias revisadas: el navegador (PostgREST, siempre READ COMMITTED) no se ve afectado y la interfaz no necesita mensaje
+  nuevo; una conexión SQL directa de un rol no confiable en REPEATABLE READ o SERIALIZABLE ya no puede escribir esas columnas
+  aunque el atleta no tenga programa (justificado: ahí no se puede garantizar la regla). La RPC de activación no escribe esas
+  columnas. No existe ninguna función SECURITY DEFINER que las escriba; una futura se evalúa por el rol del llamante y bajo esos
+  niveles recibiría este error. Los contextos de confianza se detectan igual que antes (SET ROLE vigente o `session_user`).
+- Error documentado: `GENESIS_NUTRITION_LEGACY_ISOLATION_UNSUPPORTED`, SQLSTATE P0001, detalle «La escritura de custom_macros o
+  food_preferences solo se admite en READ COMMITTED», pista «Repite la escritura en una transacción READ COMMITTED».
+
+Pruebas de concurrencia (`npm run lab:a25:conc`, corrida d4240d, 45 registros, 0 fallos)
+Sesiones psql independientes con `SET LOCAL ROLE authenticated` y reclamaciones JWT de coach o atleta; las dos sesiones del
+par con el mismo nivel; la primera retiene ≈4 s si puede. Escenarios: RPC real `genesis_coach_activate_athlete_program` con
+sesión de coach, alta directa en `athlete_programs` y cambio TRAINING→BOTH, en los dos órdenes y en los tres niveles (18).
+- READ COMMITTED (sin cambios, 6/6): escritura primero → la activación espera ≈4 s, se aplica y la escritura queda guardada;
+  activación primero → la escritura espera ≈4 s y se rechaza con GENESIS_NUTRITION_LEGACY_FROZEN, sin guardar nada.
+- REPEATABLE READ, observado:
+  - Escritura heredada primero (3 rutas): la escritura se rechaza de inmediato con ISOLATION_UNSUPPORTED (≈0,3 s) y no llega a
+    retener nada; la activación se aplica sin esperar (≈0,1 s); estado final: sin macros, programa existe.
+  - Activación primero: RPC → la escritura espera ≈4 s y termina con error 40001; alta directa y TRAINING→BOTH → la escritura
+    espera ≈4 s y se rechaza con ISOLATION_UNSUPPORTED; estado final: sin macros, programa existe. La violación observada en la
+    revisión 3 ya no se reproduce.
+- SERIALIZABLE, observado: idéntico patrón en los 6 escenarios (RPC activación primero → 40001; el resto → ISOLATION_UNSUPPORTED).
+  Las filas de RR y SER se registraron por separado y coinciden; no se asume que coincidan en otros escenarios.
+- Alcance de la regla, por nivel (RR y SER): atleta y coach cambian `custom_macros` sin programa → ISOLATION_UNSUPPORTED y dato
+  intacto; atleta con programa visible → FROZEN; reescribir el mismo `custom_macros`, cambiar `coach_note`, cambiar alertas,
+  leer y activar con la RPC sin concurrencia → permitidos; `service_role` y sesión directa como postgres → permitidos (dato
+  escrito). READ COMMITTED: escribe sin programa, FROZEN con programa.
+- Interbloqueos: mezcla de 48 sesiones en READ COMMITTED sin interbloqueos y sin errores. No se mezclaron niveles distintos de READ
+  COMMITTED en la prueba de interbloqueos ni se probaron más de 3 rondas.
+- Límites de cobertura: duraciones fijas (≈4 s de retención), un coach y un atleta por escenario, una sola ejecución por celda; no
+  se probó carga concurrente alta ni niveles mixtos entre las dos sesiones, ni el rol `supabase_admin`; el 40001 de la RPC es un
+  error de serialización que el cliente debe reintentar, no una garantía propia de esta regla.
+
+Seguridad y regresión (todo local)
+- Función privada: `lab:a25:corr` (corrida d11b21: 36/36; el «antes» con la fuga se registró en la corrida b64186 de la revisión 3):
+  authenticated, propio, ajeno y coach reciben «function … does not exist»; privilegios, propietario y `search_path` verificados;
+  la detección del rol llamante y las excepciones (service_role y postgres exentos; SET ROLE authenticated bloqueado; super admin
+  sin excepción) se comportan como se documenta en las rutas probadas.
+- Alertas reales y exportables históricos conservados: navegador 52/52 + 52/52 (corrida b83d082), incluidos 08c, 08m (alertas),
+  08g y 08h (exportables).
+- Servidor: `coex` 29/29, `coexrev` 32/32, `conc` 45/45, `corr` 36/36. Regresión: A2.5 161/161, panel 33/33, editor 35/35,
+  selftest 11/11. `npm run verify`: código 0.
+- Sin probar: cuentas reales, otros navegadores, dispositivo físico, el proyecto remoto, supabase_admin, otros niveles o rutas
+  de escritura que no estén en las listas anteriores. No se afirma garantía fuera de lo probado.
+
+Pendiente: decisión de producto/revisión de la propuesta (ahora con el rechazo de aislamiento), aplicación en un entorno de
+revisión con autorización explícita, etiquetado de alertas históricas, importación/cutover de lo heredado, autor = revisor,
+`VERSION_EXPIRED` por paso natural del tiempo, y `lab:up`/`lab:down` históricos incompletos (commit d6034b3).
