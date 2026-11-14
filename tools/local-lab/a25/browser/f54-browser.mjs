@@ -3,7 +3,7 @@
 // petición fuera de 127.0.0.1 se bloquea y se registra. Sin credenciales ni tokens en la salida ni en la evidencia.
 //   Requisito: npm i --no-save playwright-core   |   Uso: node tools/local-lab/a25/browser/f54-browser.mjs
 import { randomBytes } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { redact } from '../../../../scripts/lab/lib.mjs';
 import { CFG, assertTarget, labEnv, record, results, sql } from '../harness.mjs';
@@ -101,6 +101,13 @@ async function scenario(browser, app, viewportOptions, dir) {
   // Fixture: el efecto de la activación canónica del programa sobre el plan del atleta (la RPC exige onboarding completo).
   sql(`update public.athletes_profile set b2c_plan='ELITE' where id='${ATH1}';`);
   // Atleta sin ningún programa (camino heredado). Se deja aprobado y con plan ELITE para que El Arquitecto lo admita.
+  // Atleta que conserva una pantalla antigua (sin programa, a la espera de recalibrar) mientras se le activa un programa.
+  const AS = await addAthleteWithoutProgram({ env: boot.env, run: `${RUN}${tag.toLowerCase()}`, label: 'pantallaantigua', coachUserId: A.coachE.id });
+  // Tiene un plan heredado guardado: la recalibración lo reinicia (macros y preferencias a null), que es contenido heredado.
+  sql(`update public.athletes_profile set b2c_plan='ELITE', routine_status='NEW', custom_macros='{"totals":{"calories":1800,"protein":120,"carbs":180,"fats":50},"meals":[]}'::jsonb, food_preferences='{"proteins":["pollo"]}'::jsonb where id='${AS.profileId}';`);
+  // Segundo atleta con pantalla antigua: laboratorio de alimentos (sin preferencias, en auditoría).
+  const AF = await addAthleteWithoutProgram({ env: boot.env, run: `${RUN}${tag.toLowerCase()}`, label: 'laboratorioantiguo', coachUserId: A.coachE.id });
+  sql(`update public.athletes_profile set b2c_plan='ELITE', routine_status='PENDING_AUDIT', weight=80, goal='Ganancia Muscular' where id='${AF.profileId}';`);
   const A3 = await addAthleteWithoutProgram({ env: boot.env, run: `${RUN}${tag.toLowerCase()}`, label: 'sinprograma', coachUserId: A.coachE.id });
   sql(`update public.athletes_profile set b2c_plan='ELITE', routine_status='APPROVED' where id='${A3.profileId}';`);
   // Para el coach IGNICION: una versión aprobada y un borrador que no debe ver, sembrados con las RPC reales.
@@ -383,39 +390,44 @@ async function scenario(browser, app, viewportOptions, dir) {
   const legacyControls = async (p) => ({
     macros: await p.getByText(/Override Metab/i).count(),
     saveLegacy: await p.getByRole('button', { name: /Guardar Macros, UI y Calendario Nutricional/ }).count(),
-    saveTools: await p.getByRole('button', { name: 'Guardar herramientas y gráfica' }).count(),
+    saveTools: await p.getByRole('button', { name: 'Guardar alertas, herramientas y gráfica' }).count(),
+    alerts: await p.getByText(/Banners de Alerta del Coach/i).count(),
+    history: await p.getByTestId('legacy-history').count(),
     tools: await p.getByText(/Caja de herramientas/i).count(),
     panel: await p.locator('h3', { hasText: 'Versiones del plan nutricional' }).count(),
   });
   const customMacros = (id) => sql(`select coalesce(custom_macros::text,'<null>') from public.athletes_profile where id='${id}';`)[0][0];
 
-  await step('08a', 'atleta CON programa: el coach ve la explicación y ya no tiene los controles heredados de macros, alertas y calendario', async () => {
+  await step('08a', 'atleta CON programa: el coach ve la explicación, ya no tiene los controles heredados de macros y calendario, y conserva alertas, herramientas y gráfica', async () => {
     await openNutritionTab(page, ATH1);
     const c = await legacyControls(page);
     const txt = await bodyText(page);
     await shot(page, 'coach-con-programa');
     await page.locator('[role="note"]').first().screenshot({ path: resolve(dir, `${tag}-aviso-con-programa.png`) }).catch(() => {});
     const notice = txt.includes('Este atleta usa el plan versionado.') && txt.includes('crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo');
-    const observed = `${notice ? 'explicación' : 'sin explicación'} + macros=${c.macros} + guardar heredado=${c.saveLegacy} + guardar herramientas=${c.saveTools} + herramientas=${c.tools > 0 ? 'visibles' : 'ausentes'} + panel=${c.panel}`;
-    return ['explicación + macros=0 + guardar heredado=0 + guardar herramientas=1 + herramientas=visibles + panel=1', observed];
+    const observed = `${notice ? 'explicación' : 'sin explicación'} + macros=${c.macros} + guardar heredado=${c.saveLegacy} + guardar alertas/herramientas=${c.saveTools} + alertas=${c.alerts > 0 ? 'visibles' : 'ausentes'} + herramientas=${c.tools > 0 ? 'visibles' : 'ausentes'} + histórico=${c.history} + panel=${c.panel}`;
+    return ['explicación + macros=0 + guardar heredado=0 + guardar alertas/herramientas=1 + alertas=visibles + herramientas=visibles + histórico=0 + panel=1', observed];
   });
-  await step('08b', 'atleta CON programa: el coach guarda herramientas, el servidor lo acepta y los macros heredados no se tocan', async () => {
+  await step('08b', 'atleta CON programa: el coach guarda alertas y herramientas, el servidor lo acepta y los macros heredados no se tocan', async () => {
     const before = customMacros(ATH1);
     await page.locator('label', { hasText: /nombre corto/i }).first().locator('xpath=../input').fill('Mi herramienta F5');
     const n = dialogs.length;
-    await page.getByRole('button', { name: 'Guardar herramientas y gráfica' }).click();
+    await page.getByRole('button', { name: 'Añadir', exact: true }).click();
+    await page.getByPlaceholder('Título del Banner...').last().fill('Alerta F5 general');
+    await page.getByRole('button', { name: 'Guardar alertas, herramientas y gráfica' }).click();
     await page.waitForTimeout(1500);
     const msg = dialogs.slice(n).join(' / ');
     const stored = sql(`select coalesce(coach_customizations->'tools'->0->>'shortTitle','<null>') from public.athletes_profile where id='${ATH1}';`)[0][0];
-    return ['aviso + herramienta=Mi herramienta F5 + macros intactos', `${msg.includes('Herramientas y gráfica guardadas') ? 'aviso' : `aviso="${msg.slice(0, 60)}"`} + herramienta=${stored} + macros ${before === customMacros(ATH1) ? 'intactos' : 'CAMBIARON'}`];
+    const alertSaved = sql(`select (coach_customizations::text like '%Alerta F5 general%')::text from public.athletes_profile where id='${ATH1}';`)[0][0] === 'true';
+    return ['aviso + herramienta=Mi herramienta F5 + alerta guardada + macros intactos', `${msg.includes('Alertas, herramientas y gráfica guardadas') ? 'aviso' : `aviso="${msg.slice(0, 60)}"`} + herramienta=${stored} + ${alertSaved ? 'alerta guardada' : 'alerta NO guardada'} + macros ${before === customMacros(ATH1) ? 'intactos' : 'CAMBIARON'}`];
   });
-  await step('08c', 'sincronización: el atleta ve el plan versionado y la herramienta guardada, y nada heredado de macros', async () => {
+  await step('08c', 'sincronización: el atleta ve el plan versionado, la herramienta y la alerta guardadas, y nada heredado de macros ni histórico (aún no hay calendario heredado)', async () => {
     await ca.page.goto(`${APP_URL}/client/arquitecto`);
     await ca.page.getByText('Plan nutricional aprobado').waitFor();
     await ca.page.waitForTimeout(800);
     const txt = await bodyText(ca.page);
-    const ok = txt.includes('Plan vigente') && txt.includes('Plan aprobado') && txt.includes('Mi herramienta F5') && !/Auditando Algoritmo/i.test(txt);
-    return ['plan versionado + herramienta, sin bloque heredado', ok ? 'plan versionado + herramienta, sin bloque heredado' : `incompleto: ${txt.slice(0, 100)}`];
+    const ok = txt.includes('Plan vigente') && txt.includes('Plan aprobado') && txt.includes('Mi herramienta F5') && /Alerta F5 general/i.test(txt) && !/Auditando Algoritmo/i.test(txt) && (await ca.page.getByTestId('legacy-history').count()) === 0;
+    return ['plan versionado + herramienta + alerta, sin bloque heredado ni histórico', ok ? 'plan versionado + herramienta + alerta, sin bloque heredado ni histórico' : `incompleto: ${txt.slice(0, 100)}`];
   });
   await step('08d', 'atleta SIN programa: el coach conserva los controles heredados y la explicación correspondiente', async () => {
     await page.goto(`${APP_URL}/coach/client/${A3.profileId}`);
@@ -443,6 +455,95 @@ async function scenario(browser, app, viewportOptions, dir) {
     const txt = await bodyText(ca3.page);
     await shot(ca3.page, 'atleta-sin-programa');
     return ['macros heredados (777) y sin plan versionado', `${txt.includes('777') ? 'macros heredados (777)' : 'sin 777'} y ${txt.includes('Plan nutricional aprobado') ? 'CON plan versionado' : 'sin plan versionado'}`];
+  });
+
+  // ---------------- 8g. Histórico heredado y exportables ----------------
+  const LEGACY_CAL = [{ day: 'Lunes', meal: 'Comida 1', food: 'Pollo y arroz', scale: '150 g', macros: 'P30 C40 G10', reason: 'base' }, { day: 'Martes', meal: 'Comida 1', food: 'Avena', scale: '80 g', macros: 'P10 C50 G6', reason: 'base' }];
+  sql(`update public.athletes_profile set routine_status='APPROVED', custom_macros='${JSON.stringify({ totals: { calories: 2000, protein: 150, carbs: 200, fats: 60 }, meals: [], weekly_calendar: LEGACY_CAL })}'::jsonb where id='${ATH1}';`);
+  const downloadOf = async (p, name) => {
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name }).click()]);
+    const path = await dl.path();
+    const buf = path ? readFileSync(path) : Buffer.alloc(0);
+    return { file: dl.suggestedFilename(), size: buf.length, head: buf.subarray(0, 4).toString('latin1'), text: buf.toString('latin1') };
+  };
+  await step('08g', 'atleta CON programa y calendario heredado: el coach ve el histórico (solo lectura, no es el plan vigente) y exporta PDF y Excel', async () => {
+    await openNutritionTab(page, ATH1);
+    const box = page.getByTestId('legacy-history');
+    await box.waitFor();
+    await box.locator('summary').click();
+    const note = (await box.innerText()).replace(/\s+/g, ' ');
+    const c = await legacyControls(page);
+    const pdf = await downloadOf(page, 'Exportar histórico (PDF)');
+    const xlsx = await downloadOf(page, 'Exportar histórico (Excel)');
+    const editable = await box.locator('input, textarea, select').count();
+    await box.screenshot({ path: resolve(dir, `${tag}-historico-coach.png`) }).catch(() => {});
+    const ok = /No es su plan vigente/.test(note) && /Histórico heredado/i.test(note) && editable === 0 && c.macros === 0 && c.saveLegacy === 0
+      && /^Historico_calendario_heredado_.*\.pdf$/.test(pdf.file) && pdf.head === '%PDF' && pdf.text.includes('CALENDARIO NUTRICIONAL HEREDADO') && pdf.text.includes('No es el plan vigente')
+      && /^Historico_calendario_heredado_.*\.xlsx$/.test(xlsx.file) && xlsx.head.startsWith('PK') && xlsx.size > 1000;
+    return ['histórico solo lectura, identificado, PDF y Excel con nombre y marca de histórico', ok ? 'histórico solo lectura, identificado, PDF y Excel con nombre y marca de histórico' : `nota="${note.slice(0, 80)}" editables=${editable} macros=${c.macros} pdf=${pdf.file}/${pdf.head} xlsx=${xlsx.file}/${xlsx.head}/${xlsx.size}`];
+  });
+  await step('08h', 'el atleta CON programa ve el histórico separado del plan vigente y puede exportarlo', async () => {
+    await ca.page.goto(`${APP_URL}/client/arquitecto`);
+    await ca.page.getByText('Plan nutricional aprobado').waitFor();
+    const box = ca.page.getByTestId('legacy-history');
+    await box.waitFor();
+    await box.locator('summary').click();
+    const note = (await box.innerText()).replace(/\s+/g, ' ');
+    const txt = await bodyText(ca.page);
+    const pdf = await downloadOf(ca.page, 'Exportar histórico (PDF)');
+    await box.screenshot({ path: resolve(dir, `${tag}-historico-atleta.png`) }).catch(() => {});
+    const planFirst = txt.indexOf('Plan vigente') >= 0 && txt.toLowerCase().indexOf('plan vigente') < txt.toLowerCase().indexOf('histórico heredado');
+    const ok = /No es tu plan vigente/.test(note) && planFirst && /^Historico_calendario_heredado_.*\.pdf$/.test(pdf.file) && pdf.head === '%PDF';
+    return ['histórico después del plan vigente, identificado y exportable', ok ? 'histórico después del plan vigente, identificado y exportable' : `nota="${note.slice(0, 80)}" planFirst=${planFirst} pdf=${pdf.file}/${pdf.head}`];
+  });
+
+  // ---------------- 8i. Pantalla antigua del atleta mientras se activa el programa ----------------
+  const cf = await mk('atleta-laboratorio-antiguo');
+  const cs = await mk('atleta-pantalla-antigua');
+  await login(cs.page, AS.email, AS.password);
+  await step('08i', 'pantalla antigua: el servidor rechaza la escritura heredada y la interfaz lo explica sin afirmar que se guardó', async () => {
+    await cs.page.goto(`${APP_URL}/client/arquitecto`);
+    await cs.page.getByRole('heading', { name: /Recalibración Biométrica/i }).waitFor();
+    // Con la pantalla ya cargada (sin programa), el coach activa un programa con nutrición.
+    sql(`insert into public.athlete_programs (athlete_id, coach_id, package_tier, service_focus, status, duration_value, duration_unit, starts_at, ends_at)
+         values ('${AS.profileId}', (select id from public.coaches_profile where user_id='${A.coachE.id}'), 'ELITE', 'BOTH', 'ACTIVE', 8, 'WEEK', now() - interval '1 day', now() + interval '55 days');`);
+    const legacyBefore = sql(`select coalesce(weight::text,'<null>')||' # '||coalesce(custom_macros::text,'<null>')||' # '||coalesce(food_preferences::text,'<null>') from public.athletes_profile where id='${AS.profileId}';`)[0][0];
+    await cs.page.locator('input[type="number"]').first().fill('82');
+    const n = dialogs.length;
+    await cs.page.getByRole('button', { name: /Iniciar Recalibración/i }).click();
+    await cs.page.getByRole('heading', { name: /Recalibración Biométrica/i }).waitFor({ state: 'detached' });
+    await cs.page.waitForTimeout(1500);
+    const afterText = await bodyText(cs.page);
+    const msg = dialogs.slice(n).filter((d) => d.startsWith('atleta-pantalla-antigua')).join(' / ');
+    const stored = sql(`select coalesce(weight::text,'<null>')||' # '||coalesce(custom_macros::text,'<null>')||' # '||coalesce(food_preferences::text,'<null>') from public.athletes_profile where id='${AS.profileId}';`)[0][0];
+    const overlay = await cs.page.getByRole('heading', { name: /Recalibración Biométrica/i }).count();
+    await shot(cs.page, 'atleta-pantalla-antigua');
+    const ok = /No se guardó nada/.test(msg) && !/Biometría actualizada|Recalibrados|Guardado/i.test(msg) && stored === legacyBefore && overlay === 0 && /plan nutricional/i.test(afterText);
+    return ['aviso "No se guardó nada", sin afirmar guardado, datos intactos, pantalla recargada con el plan versionado', ok ? 'aviso "No se guardó nada", sin afirmar guardado, datos intactos, pantalla recargada con el plan versionado' : `aviso="${msg.slice(0, 120)}" datos=${stored} (antes ${legacyBefore}) overlay=${overlay} pantalla="${afterText.slice(0, 160)}"`];
+  });
+
+  // 8j. Laboratorio de alimentos abierto antes de activarse el programa: la escritura de preferencias y macros se rechaza.
+  await login(cf.page, AF.email, AF.password);
+  await step('08j', 'laboratorio de alimentos antiguo: el servidor rechaza food_preferences/custom_macros, se explica sin afirmar que se guardó y se recarga', async () => {
+    await cf.page.goto(`${APP_URL}/client/arquitecto`);
+    await cf.page.getByRole('heading', { name: /Laboratorio Biológico/i }).waitFor();
+    sql(`insert into public.athlete_programs (athlete_id, coach_id, package_tier, service_focus, status, duration_value, duration_unit, starts_at, ends_at)
+         values ('${AF.profileId}', (select id from public.coaches_profile where user_id='${A.coachE.id}'), 'ELITE', 'BOTH', 'ACTIVE', 8, 'WEEK', now() - interval '1 day', now() + interval '55 days');`);
+    for (const cat of ['Proteínas', 'Carbohidratos', 'Grasas']) {
+      const col = cf.page.locator('h2').filter({ hasText: cat }).locator('xpath=..');
+      await col.locator('label').nth(0).click();
+      await col.locator('label').nth(1).click();
+    }
+    const n = dialogs.length;
+    await cf.page.getByRole('button', { name: /Generar Mi Dieta y Enviar a Coach/i }).click();
+    await cf.page.getByRole('heading', { name: /Laboratorio Biológico/i }).waitFor({ state: 'detached' });
+    await cf.page.waitForTimeout(1500);
+    const afterText = await bodyText(cf.page);
+    const msg = dialogs.slice(n).filter((d) => d.startsWith('atleta-laboratorio-antiguo')).join(' / ');
+    const stored = sql(`select coalesce(custom_macros::text,'<null>')||' # '||coalesce(food_preferences::text,'<null>') from public.athletes_profile where id='${AF.profileId}';`)[0][0];
+    await shot(cf.page, 'atleta-laboratorio-antiguo');
+    const ok = /No se guardó nada/.test(msg) && !/Recalibrados|enviada al Coach/i.test(msg) && stored === '<null> # <null>' && /plan nutricional/i.test(afterText);
+    return ['aviso "No se guardó nada", datos heredados intactos, pantalla recargada con el plan versionado', ok ? 'aviso "No se guardó nada", datos heredados intactos, pantalla recargada con el plan versionado' : `aviso="${msg.slice(0, 120)}" datos=${stored} pantalla="${afterText.slice(0, 120)}"`];
   });
 
   // ---------------- 8bis. Carga y errores de red ----------------
@@ -517,8 +618,10 @@ async function scenario(browser, app, viewportOptions, dir) {
   record(`${tag}-NET`, 'todas las peticiones fueron a la aplicación local o al stack local (lo demás se bloquea)', 'API local usada, 0 hosts remotos de Supabase', `${apiOnly ? 'API local usada' : 'sin API local'}, bloqueados: ${[...sink.blocked].join(', ') || 'ninguno'}`, apiOnly && ![...sink.blocked].some((h) => /supabase\.(co|in)/i.test(h)));
   const realtime = sink.errors.filter((e) => /realtime\/v1\/websocket/.test(e));
   const staleBad = sink.bad.filter((b) => / 400 POST \/rest\/v1\/rpc\/genesis_save_nutrition_draft$/.test(b));
-  const unexpectedBad = sink.bad.filter((b) => !staleBad.includes(b));
-  let staleConsole = staleBad.length; // un «Failed to load resource ... 400» por cada rechazo provocado a propósito
+  // Rechazos provocados a propósito en 08i y 08j: el servidor rechaza la escritura heredada de una pantalla antigua (400 PATCH).
+  const frozenBad = sink.bad.filter((b) => /^[DM]\/atleta-(pantalla-antigua|laboratorio-antiguo) 400 PATCH \/rest\/v1\/athletes_profile$/.test(b));
+  const unexpectedBad = sink.bad.filter((b) => !staleBad.includes(b) && !frozenBad.includes(b));
+  let staleConsole = staleBad.length + frozenBad.length; // un «Failed to load resource ... 400» por cada rechazo provocado a propósito
   const unexpected = sink.errors.filter((e) => {
     if (/realtime\/v1\/websocket/.test(e)) return false;
     if (staleConsole > 0 && /Failed to load resource.*400/.test(e)) { staleConsole -= 1; return false; }
@@ -526,9 +629,9 @@ async function scenario(browser, app, viewportOptions, dir) {
   });
   record(`${tag}-ERR`, 'errores de página y de consola durante todo el recorrido (sin contar Realtime)', '0', `${unexpected.length}${unexpected.length ? `: ${unexpected.slice(0, 3).join(' || ')}` : ''}`, unexpected.length === 0);
   record(`${tag}-RT`, 'límite del entorno: genesis-a25 tiene Realtime desactivado y el cliente intenta conectarse por WebSocket', 'informativo', `${realtime.length} avisos de WebSocket 503`, true);
-  record(`${tag}-HTTP`, 'respuestas HTTP >= 400 de la API local: solo el rechazo de revisión obsoleta provocado en 04b', '1 (genesis_save_nutrition_draft, revisión obsoleta) y 0 más', `${staleBad.length} de revisión obsoleta y ${unexpectedBad.length} más${unexpectedBad.length ? `: ${[...new Set(unexpectedBad)].slice(0, 6).join(' || ')}` : ''}`, staleBad.length === 1 && unexpectedBad.length === 0);
+  record(`${tag}-HTTP`, 'respuestas HTTP >= 400 de la API local: solo el rechazo de revisión obsoleta (04b) y los dos rechazos de escritura heredada (08i y 08j)', '1 revisión obsoleta + 2 rechazos heredados y 0 más', `${staleBad.length} revisión obsoleta + ${frozenBad.length} rechazos heredados y ${unexpectedBad.length} más${unexpectedBad.length ? `: ${[...new Set(unexpectedBad)].slice(0, 6).join(' || ')}` : ''}`, staleBad.length === 1 && frozenBad.length === 2 && unexpectedBad.length === 0);
   record(`${tag}-DLG`, 'diálogos del navegador (confirmaciones y avisos)', 'registrados', `${dialogs.length}: ${dialogs.map((d) => d.slice(0, 60)).join(' || ')}`, true);
-  await Promise.all([c1.context, ca.context, ci.context, ca3.context].map((c) => c.close()));
+  await Promise.all([c1.context, ca.context, ci.context, ca3.context, cs.context, cf.context].map((c) => c.close()));
 }
 
 assertTarget();

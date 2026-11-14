@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, Filler } from 'chart.js';
 import { Line, Bar } from 'react-chartjs-2';
+import LegacyNutritionHistory from '../components/LegacyNutritionHistory';
+import { hasLegacyCalendar } from '../utils/legacyNutritionExport';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -55,8 +57,9 @@ const FOOD_DATABASE = {
 };
 
 // Mensaje para una escritura heredada rechazada: el servidor ya no deja guardar lo heredado con programa de nutrición.
-const legacyWriteMessage = (error) => (/GENESIS_NUTRITION_LEGACY_FROZEN/.test(error?.message || '')
-  ? 'Tu plan nutricional ahora se gestiona desde el plan aprobado por tu coach.'
+const isLegacyFrozen = (error) => /GENESIS_NUTRITION_LEGACY_FROZEN/.test(error?.message || '');
+const legacyWriteMessage = (error) => (isLegacyFrozen(error)
+  ? 'No se guardó nada. Tu coach activó un programa con plan nutricional y esta pantalla estaba desactualizada: tu plan ahora es el que aprueba tu coach. Vamos a recargarla.'
   : 'Error: ' + (error?.message || 'No se pudo guardar.'));
 
 export default function ElArquitecto() {
@@ -215,7 +218,7 @@ export default function ElArquitecto() {
         setRoutineStatus('PENDING_AUDIT');
         alert("✅ Biometría actualizada. El Coach preparará tu nueva estructura.");
       }
-    } catch(e) { alert(legacyWriteMessage(e)); } finally { setIsGeneratingDiet(false); }
+    } catch(e) { alert(legacyWriteMessage(e)); if (isLegacyFrozen(e)) void fetchAthleteData(); } finally { setIsGeneratingDiet(false); }
   };
 
   const toggleFoodSelection = (category, id) => {
@@ -272,7 +275,7 @@ export default function ElArquitecto() {
       setRoutineStatus('PENDING_AUDIT');
       setShowFoodLab(false);
       alert("✅ Datos Recalibrados. Dieta enviada al Coach para auditoría final.");
-    } catch (error) { alert(legacyWriteMessage(error)); } finally { setIsGeneratingDiet(false); }
+    } catch (error) { alert(legacyWriteMessage(error)); if (isLegacyFrozen(error)) void fetchAthleteData(); } finally { setIsGeneratingDiet(false); }
   };
 
   const getDynamicChartData = () => {
@@ -299,6 +302,28 @@ export default function ElArquitecto() {
   };
 
   const activeChartData = getDynamicChartData();
+
+  // Alertas generales del coach: se muestran con y sin programa de nutrición.
+  const alertsBlock = coachAlerts.length > 0 ? (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {coachAlerts.map(alert => {
+        const colors = getAlertClasses(alert.color);
+        return (
+          <button 
+            key={alert.id}
+            onClick={() => setSelectedAlertModal(alert)}
+            className={`text-left rounded-2xl p-4 flex items-center gap-4 transition-all hover:scale-[1.02] shadow-lg border ${colors.bg} ${colors.border} ${colors.text}`}
+          >
+            <div className="shrink-0"><Bell size={24} /></div>
+            <div className="flex-1 truncate">
+              <h3 className="text-xs font-black uppercase tracking-widest truncate">{alert.title}</h3>
+              <p className="text-[10px] font-mono opacity-80 truncate mt-0.5">Toca para leer el mensaje...</p>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  ) : null;
 
   if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><Activity className="animate-spin" color={theme?.brandColor || '#f59e0b'} size={40}/></div>;
 
@@ -438,6 +463,11 @@ export default function ElArquitecto() {
 
         {nutritionProgramResolved && nutritionProgramAvailable ? <NutritionEffectivePlan athleteId={athlete?.id} /> : null}
 
+        {/* Con programa: las alertas generales del coach se conservan y el calendario heredado queda como histórico */}
+        {nutritionProgramResolved && nutritionProgramAvailable ? alertsBlock : null}
+        {nutritionProgramResolved && nutritionProgramAvailable && athlete?.b2c_plan === 'ELITE' && routineStatus === 'APPROVED' && hasLegacyCalendar({ weekly_calendar: customWeeklyCalendar })
+          ? <LegacyNutritionHistory audience="athlete" calendar={customWeeklyCalendar} athleteName={athlete?.full_name} /> : null}
+
         {!nutritionProgramAvailable && <>
         {/* MACROS GLOBALES (legacy solo si no hay programa nutricional versionado) */}
         <div className="bg-[#111] border border-neutral-800 rounded-3xl p-6 shadow-xl relative">
@@ -458,27 +488,7 @@ export default function ElArquitecto() {
           </div>
         </div>
 
-        {/* BANNERS DINÁMICOS DEL COACH */}
-        {coachAlerts.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {coachAlerts.map(alert => {
-              const colors = getAlertClasses(alert.color);
-              return (
-                <button 
-                  key={alert.id}
-                  onClick={() => setSelectedAlertModal(alert)}
-                  className={`text-left rounded-2xl p-4 flex items-center gap-4 transition-all hover:scale-[1.02] shadow-lg border ${colors.bg} ${colors.border} ${colors.text}`}
-                >
-                  <div className="shrink-0"><Bell size={24} /></div>
-                  <div className="flex-1 truncate">
-                    <h3 className="text-xs font-black uppercase tracking-widest truncate">{alert.title}</h3>
-                    <p className="text-[10px] font-mono opacity-80 truncate mt-0.5">Toca para leer el mensaje...</p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
+        {alertsBlock}
 
         {/* CALENDARIO VIP */}
         <div className={`border rounded-3xl transition-all duration-500 shadow-xl overflow-hidden ${athlete?.b2c_plan === 'ELITE' ? 'bg-[#111] border-amber-500/30' : 'bg-black/50 border-neutral-800 opacity-60'}`}>

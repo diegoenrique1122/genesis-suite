@@ -18,6 +18,7 @@
     "lab:a25:f53": "node --test --test-concurrency=1 tools/local-lab/a25/f53-service.test.mjs",
     "lab:a25:f54": "node --test --test-concurrency=1 tools/local-lab/a25/f54-editor.test.mjs",
     "lab:a25:coex": "node --test --test-concurrency=1 tools/local-lab/a25/f5-coexistence.test.mjs",
+    "lab:a25:coexrev": "node --test --test-concurrency=1 tools/local-lab/a25/f5-review.test.mjs",
     "lab:a25:browser": "node tools/local-lab/a25/browser/f54-browser.mjs",
     "lab:a25:down": "node scripts/lab/a25-down.mjs",
     "lab:a25:selftest": "node --test scripts/lab/a25-lib.test.mjs",

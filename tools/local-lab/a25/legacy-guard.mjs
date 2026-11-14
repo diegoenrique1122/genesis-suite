@@ -9,14 +9,31 @@ import { CONTAINER, REPO, assertTarget, sql } from './harness.mjs';
 export const PROPOSAL = resolve(REPO, 'supabase/proposed-migrations/20261113120000_genesis_legacy_nutrition_coexistence_f5.sql');
 
 export const legacyGuardInstalled = () => sql("select to_regprocedure('private.guard_athlete_legacy_nutrition()') is not null;")[0][0] === 't';
+// La revisión 2 añade el bloqueo de carrera; la revisión 1 no lo tenía.
+export const raceLockInstalled = () => sql("select to_regprocedure('private.lock_athlete_for_program()') is not null;")[0][0] === 't';
 
-// Devuelve 'installed' o 'present'. Antes de instalar comprueba el destino y deja constancia del contenido.
+const DROP_ALL = `drop trigger if exists trg_guard_athlete_legacy_nutrition on public.athletes_profile;
+drop trigger if exists trg_lock_athlete_for_program on public.athlete_programs;
+drop function if exists private.guard_athlete_legacy_nutrition();
+drop function if exists private.lock_athlete_for_program();
+drop function if exists private.athlete_has_nutrition_program(uuid);`;
+
+// Quita la propuesta del laboratorio (reversión documentada en la propia propuesta). Solo genesis-a25.
+export function uninstallLegacyGuard() {
+  assertTarget();
+  runScript(CONTAINER, DROP_ALL);
+  if (legacyGuardInstalled() || raceLockInstalled()) throw new Error('La reversión de la propuesta no se completó.');
+}
+
+// Devuelve 'installed', 'upgraded' o 'present'. Antes de instalar comprueba el destino y deja constancia del contenido.
 export function installLegacyGuard() {
   assertTarget();
-  if (legacyGuardInstalled()) return 'present';
+  if (legacyGuardInstalled() && raceLockInstalled()) return 'present';
+  const upgrade = legacyGuardInstalled();
+  if (upgrade) runScript(CONTAINER, DROP_ALL); // revisión 1 -> revisión 2: reversión y reinstalación
   const text = readFileSync(PROPOSAL, 'utf8');
   runScript(CONTAINER, text);
-  if (!legacyGuardInstalled()) throw new Error('La propuesta no quedó instalada en el laboratorio.');
+  if (!legacyGuardInstalled() || !raceLockInstalled()) throw new Error('La propuesta no quedó instalada en el laboratorio.');
   console.log(`LEGACY-GUARD instalada solo en ${CONTAINER} (sha256 ${createHash('sha256').update(text).digest('hex').slice(0, 16)}…)`);
-  return 'installed';
+  return upgrade ? 'upgraded' : 'installed';
 }

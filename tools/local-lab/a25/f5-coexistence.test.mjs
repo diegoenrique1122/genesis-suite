@@ -81,8 +81,8 @@ describe('F5 coexistencia nutrición heredada / versionada (genesis-a25)', () =>
       verifyFrozen('F5C-02a', 'coach Elite: custom_macros', await upd(A.coachE.client, ATH1, { custom_macros: macros(222) }), () => col(ATH1, 'custom_macros') === before);
       const fp = col(ATH1, 'food_preferences');
       verifyFrozen('F5C-02b', 'coach Elite: food_preferences', await upd(A.coachE.client, ATH1, { food_preferences: { proteins: ['x'] } }), () => col(ATH1, 'food_preferences') === fp);
+      verifyAllowed('F5C-02c', 'coach Elite: las alertas generales siguen editándose con programa (decisión de producto)', await upd(A.coachE.client, ATH1, { coach_customizations: { alerts: [{ id: 'a', title: 'alerta general' }] } }), () => col(ATH1, "coach_customizations->'alerts'->0->>'title'") === 'alerta general', 'OK 1 fila');
       const cc = col(ATH1, 'coach_customizations');
-      verifyFrozen('F5C-02c', 'coach Elite: alertas (no se muestran con programa)', await upd(A.coachE.client, ATH1, { coach_customizations: { alerts: [{ id: 'a', title: 'x' }] } }), () => col(ATH1, 'coach_customizations') === cc);
       // El guardado heredado completo que envía la pantalla antigua (macros + alertas + herramientas + gráfica).
       verifyFrozen('F5C-02d', 'coach Elite: el guardado heredado completo de la pantalla antigua', await upd(A.coachE.client, ATH1, {
         custom_macros: macros(333), coach_customizations: { alerts: [], tools: [{ id: 't1', shortTitle: 'T' }], chart: { enabled: false } },
@@ -100,13 +100,21 @@ describe('F5 coexistencia nutrición heredada / versionada (genesis-a25)', () =>
       record('F5C-03d', 'coach IGNICION sobre su atleta con programa: bloqueado (por esta regla o por el control previo)', 'rechazo y datos sin cambios', `${outcome(ign)}`, ok);
       assert.ok(ok);
     });
-    test('F5C-04 herramientas y gráfica siguen siendo editables (se ven con programa) sin tocar las alertas', async () => {
+    test('F5C-04 alertas, herramientas y gráfica siguen siendo editables; un guardado combinado no pisa lo heredado', async () => {
       const cm = col(ATH1, 'custom_macros');
       const r = await upd(A.coachE.client, ATH1, { coach_customizations: { tools: [{ id: 't9', shortTitle: 'Herramienta F5', title: 'T', content: 'c', showChart: false }], chart: { enabled: false } } });
       verifyAllowed('F5C-04a', 'coach Elite cambia solo tools y chart', r, () => col(ATH1, "coach_customizations->'tools'->0->>'shortTitle'") === 'Herramienta F5', 'OK 1 fila');
       verify('F5C-04b', 'los macros heredados no se tocaron', cm, col(ATH1, 'custom_macros'));
-      const mixed = await upd(A.coachE.client, ATH1, { coach_customizations: { tools: [{ id: 't10', shortTitle: 'Mezclada' }], alerts: [{ id: 'z', title: 'nueva alerta' }] } });
-      verifyFrozen('F5C-04c', 'tools junto con una alerta nueva: se rechaza todo y las herramientas no cambian', mixed, () => col(ATH1, "coach_customizations->'tools'->0->>'shortTitle'") === 'Herramienta F5');
+      const mixed = await upd(A.coachE.client, ATH1, { coach_customizations: { tools: [{ id: 't10', shortTitle: 'Mezclada' }], alerts: [{ id: 'z', title: 'nueva alerta' }], chart: { enabled: false } } });
+      verifyAllowed('F5C-04c', 'tools, alertas y gráfica juntas: se guardan (ninguna es contenido heredado protegido)', mixed, () => col(ATH1, "coach_customizations->'tools'->0->>'shortTitle'") === 'Mezclada' && col(ATH1, "coach_customizations->'alerts'->0->>'title'") === 'nueva alerta', 'OK 1 fila');
+      // Página antigua: reenvía los mismos macros que cargó (sin cambios) junto con alertas nuevas. No pisa nada: pasa.
+      const stale = (await A.coachE.client.from('athletes_profile').select('custom_macros').eq('id', ATH1).single()).data.custom_macros;
+      const keep = col(ATH1, 'custom_macros');
+      const same = await upd(A.coachE.client, ATH1, { custom_macros: stale, coach_customizations: { alerts: [{ id: 'z2', title: 'alerta con macros intactos' }], tools: [], chart: { enabled: false } } });
+      verifyAllowed('F5C-04d', 'guardado combinado con los macros SIN cambios: pasa y los macros quedan idénticos', same, () => col(ATH1, 'custom_macros') === keep && col(ATH1, "coach_customizations->'alerts'->0->>'title'") === 'alerta con macros intactos', 'OK 1 fila');
+      // Combinado con macros distintos: se rechaza TODO, las alertas tampoco cambian a medias.
+      const bad = await upd(A.coachE.client, ATH1, { custom_macros: macros(4040), coach_customizations: { alerts: [{ id: 'z3', title: 'no debe guardarse' }], tools: [], chart: { enabled: false } } });
+      verifyFrozen('F5C-04e', 'guardado combinado con macros distintos: se rechaza todo, sin guardado parcial', bad, () => col(ATH1, 'custom_macros') === keep && col(ATH1, "coach_customizations->'alerts'->0->>'title'") === 'alerta con macros intactos');
     });
     test('F5C-05 el control no afecta a otros campos ni a los contextos de confianza', async () => {
       const note = await upd(A.coachE.client, ATH1, { coach_note: 'nota de la prueba' });

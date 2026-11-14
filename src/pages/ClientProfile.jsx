@@ -19,6 +19,8 @@ import CoachMonitoringPanel from '../components/CoachMonitoringPanel';
 import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
 
 // 🔥 IMPORTACIONES CLAVE CORREGIDAS PARA EL PDF Y EXCEL
+import LegacyNutritionHistory from '../components/LegacyNutritionHistory';
+import { hasLegacyCalendar } from '../utils/legacyNutritionExport';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -401,13 +403,13 @@ export default function ClientProfile() {
     try {
       if (usesVersionedNutrition !== false) {
         if (usesVersionedNutrition === null) throw new Error('No se pudo comprobar el plan de este atleta. Recarga la página.');
-        // Con programa de nutrición, los macros, el calendario y las alertas heredados no se tocan: el atleta no los ve.
-        // Solo se guardan la caja de herramientas y la gráfica, que siguen visibles para el atleta.
-        const next = { ...(athlete.coach_customizations || {}), tools: editTools, chart: editChart };
+        // Con programa de nutrición, los macros y el calendario heredados no se tocan (no se envían en la escritura).
+        // Se guardan las alertas generales, la caja de herramientas y la gráfica, que siguen visibles para el atleta.
+        const next = { ...(athlete.coach_customizations || {}), alerts: editAlerts, tools: editTools, chart: editChart };
         const { error: toolsError } = await supabase.from('athletes_profile').update({ coach_customizations: next }).eq('id', athlete.id);
         if (toolsError) throw toolsError;
         setAthlete({ ...athlete, coach_customizations: next });
-        alert('✅ Herramientas y gráfica guardadas. El plan nutricional que ve el atleta es el de «Versiones del plan nutricional».');
+        alert('✅ Alertas, herramientas y gráfica guardadas. El plan nutricional que ve el atleta es el de «Versiones del plan nutricional».');
         return;
       }
       const dist = [ { p: 0.2, c: 0.20, f: 0.25 }, { p: 0.2, c: 0.25, f: 0.30 }, { p: 0.2, c: 0.30, f: 0.00 }, { p: 0.2, c: 0.15, f: 0.25 }, { p: 0.2, c: 0.10, f: 0.20 } ];
@@ -424,7 +426,7 @@ export default function ClientProfile() {
     } catch (err) {
       const frozen = /GENESIS_NUTRITION_LEGACY_FROZEN/.test(err?.message || '');
       alert(frozen
-        ? 'Este atleta ya usa el plan versionado: los macros, el calendario y las alertas heredados no se pueden guardar. Edita su plan en «Versiones del plan nutricional».'
+        ? 'Este atleta ya usa el plan versionado: los macros y el calendario heredados no se pueden guardar. Edita su plan en «Versiones del plan nutricional».'
         : 'Error guardando cambios: ' + err.message);
     } finally { setIsSavingDiet(false); }
   };
@@ -864,22 +866,23 @@ export default function ClientProfile() {
               {usesVersionedNutrition === true ? (
                 <>
                   <strong className="text-white">Este atleta usa el plan versionado.</strong> Lo que ve en El Arquitecto es la versión seleccionada en «Versiones del plan nutricional».
-                  Para cambiarlo: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo. Los macros, el calendario y las alertas heredados siguen guardados,
-                  pero no se le muestran y no se pueden editar mientras tenga un programa con nutrición. La caja de herramientas y la gráfica sí se le muestran y se editan aquí abajo.
+                  Para cambiarlo: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo. Los macros y el calendario heredados siguen guardados como histórico,
+                  pero no se le muestran como plan y no se pueden editar mientras tenga un programa con nutrición. Las alertas, la caja de herramientas y la gráfica sí se le muestran y se editan aquí abajo.
                 </>
               ) : usesVersionedNutrition === false ? (
                 <>
                   <strong className="text-white">Este atleta no tiene un programa con nutrición.</strong> Ve el plan heredado que se edita en esta pantalla.
-                  Cuando se active un programa con nutrición pasará a ver el plan versionado: lo heredado se conservará guardado, pero dejará de mostrarse y de poder editarse.
+                  Cuando se active un programa con nutrición pasará a ver el plan versionado: los macros y el calendario heredados se conservarán guardados como histórico, pero dejarán de mostrarse como plan y de poder editarse; las alertas, herramientas y gráfica seguirán editándose.
                 </>
               ) : (
                 <>No pudimos comprobar si este atleta usa el plan versionado, así que la edición está bloqueada. Recarga la página para reintentar.</>
               )}
             </div>
-            {usesVersionedNutrition === false && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {usesVersionedNutrition !== null && (
+            <div className={`grid grid-cols-1 gap-6 ${usesVersionedNutrition === false ? 'lg:grid-cols-2' : ''}`}>
               
-              {/* 1. MACROS GLOBALES */}
+              {/* 1. MACROS GLOBALES (heredado: solo sin programa de nutrición) */}
+              {usesVersionedNutrition === false && (
               <div className="bg-[#111] border border-neutral-800 rounded-3xl p-6 shadow-xl">
                 <h3 className="text-xs font-black uppercase tracking-widest text-neutral-400 mb-4 flex items-center gap-2"><Target size={14}/> Override Metabólico (Macros Totales)</h3>
                 <div className="grid grid-cols-2 gap-4">
@@ -889,8 +892,9 @@ export default function ClientProfile() {
                   <div className="bg-neutral-900 border border-neutral-700 rounded-xl p-3 flex flex-col justify-center"><label className="text-[9px] font-black uppercase text-neutral-500 block mb-1">Calorías Totales</label><span className="text-2xl font-black text-white">{editCalories} <span className="text-xs text-neutral-500">kcal</span></span></div>
                 </div>
               </div>
+              )}
 
-              {/* 2. BANNERS DINÁMICOS */}
+              {/* 2. BANNERS DINÁMICOS (alertas generales: se conservan con programa) */}
               <div className="bg-[#111] border border-neutral-800 rounded-3xl p-6 shadow-xl flex flex-col">
                 <div className="flex justify-between items-center border-b border-neutral-800 pb-4 mb-4">
                   <div>
@@ -1100,9 +1104,13 @@ export default function ClientProfile() {
             </>
             )}
 
+            {usesVersionedNutrition === true && hasLegacyCalendar(athlete?.custom_macros) && (
+              <LegacyNutritionHistory audience="coach" calendar={athlete.custom_macros.weekly_calendar} athleteName={athlete?.full_name} />
+            )}
+
             {usesVersionedNutrition !== null && (
             <button onClick={handleSaveNutritionOverride} disabled={isSavingDiet} className="w-full bg-amber-500 hover:bg-amber-400 text-black font-black uppercase tracking-widest text-xs py-5 rounded-2xl transition-all shadow-[0_0_20px_rgba(245,158,11,0.2)] disabled:opacity-50 flex items-center justify-center gap-2">
-              {isSavingDiet ? <Loader2 size={18} className="animate-spin" /> : <><Save size={18}/> {usesVersionedNutrition ? 'Guardar herramientas y gráfica' : 'Guardar Macros, UI y Calendario Nutricional'}</>}
+              {isSavingDiet ? <Loader2 size={18} className="animate-spin" /> : <><Save size={18}/> {usesVersionedNutrition ? 'Guardar alertas, herramientas y gráfica' : 'Guardar Macros, UI y Calendario Nutricional'}</>}
             </button>
             )}
           </div>

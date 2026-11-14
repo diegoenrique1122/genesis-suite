@@ -76,6 +76,20 @@ export async function waitForLockWaiters(fn, count, timeoutMs = 20000) {
   return rows.map(([pid, event, blockers]) => ({ pid: Number(pid), event, blockers: blockers ? blockers.split(',').map(Number) : [] }));
 }
 
+// Sesión psql independiente (una transacción propia) para probar concurrencia. Devuelve { code, out, err, ms }.
+// Sin ON_ERROR_STOP=1 el código de salida no reflejaría un error: la base de PSQL ya lo incluye.
+export function runSession(text) {
+  assertTarget();
+  const t0 = Date.now();
+  const p = spawn('docker', PSQL, { stdio: ['pipe', 'pipe', 'pipe'] });
+  let out = '';
+  let err = '';
+  p.stdout.on('data', (d) => { out += d; });
+  p.stderr.on('data', (d) => { err += d; });
+  p.stdin.end(text);
+  return new Promise((res) => p.on('close', (code) => res({ code, out: out.trim(), err: err.trim(), ms: Date.now() - t0 })));
+}
+
 export const results = [];
 export function record(id, desc, expected, observed, ok) {
   const row = { id, desc, expected: redact(expected), observed: redact(observed), ok };

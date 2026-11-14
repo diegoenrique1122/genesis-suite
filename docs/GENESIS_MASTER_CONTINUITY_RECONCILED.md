@@ -986,6 +986,8 @@ Límites y pendientes
 
 ## F5 — coexistencia de nutrición heredada y versionada (13 noviembre 2026)
 
+Nota: las decisiones 1 a 4 de esta sección ya se resolvieron y la propuesta se revisó; ver «F5 — revisión 2» al final.
+
 Estado: la interfaz está implementada y probada en navegador local. El control de SERVIDOR está preparado como
 PROPUESTA de migración y probado solo en el laboratorio `genesis-a25`; no se aplicó en ningún entorno remoto y
 depende de decisiones de producto (abajo). Hasta aplicarlo, el servidor remoto sigue permitiendo por la API lo que la
@@ -1068,3 +1070,105 @@ Límites y pendientes
   tiempo, y probar con cuentas reales. Fixtures: el atleta de prueba usa plan ELITE fijado por SQL; Realtime desactivado.
 - Próximo paso exacto: decidir los puntos 1 a 6; con autorización, mover la propuesta a `supabase/migrations/`, aplicarla
   primero en un entorno de revisión y repetir `lab:a25:coex` contra él; después diseñar la importación de lo heredado.
+
+## F5 — revisión 2 de la propuesta de coexistencia y funciones heredadas (13 noviembre 2026)
+
+Estado: revisión hecha y probada en local (`genesis-a25`). La propuesta sigue en `supabase/proposed-migrations/`, NO se
+movió a `supabase/migrations/` y NO se aplicó en ningún entorno remoto. F5 sigue sin terminar. Rama
+`integration/f5-2-a25` (local, sin push). Esta sección sustituye a la anterior donde se contradicen (alertas y puntos 1 a 4
+de las decisiones pendientes).
+
+Decisiones de producto recibidas e incorporadas
+- Alertas generales: se conservan. Las alertas (`coach_customizations.alerts`) son banners libres `{id, color, title, desc}`
+  sin ninguna marca que las ligue al calendario heredado, así que no hay forma fiable de separar «las del calendario».
+  Bloqueo registrado: no se etiquetó ninguna alerta como histórica y no se eliminó ninguna. Con programa, el atleta sigue
+  viéndolas en El Arquitecto y el coach las sigue editando (botón «Guardar alertas, herramientas y gráfica»). Si en el
+  futuro se quiere distinguirlas, haría falta un dato nuevo (p. ej. un campo `scope` en cada alerta); no se inventó.
+- Super Admin desde el navegador: misma regla que los demás; sin excepción. Probado (F5C-03c, F5R-01).
+- Cualquier programa NUTRITION o BOTH en cualquier estado conserva la protección. Estados válidos según el contrato:
+  IGNICION admite PENDING/TRAINING/NUTRITION; EVOLUCION y ELITE, PENDING/BOTH; `PENDING_ACTIVATION` solo existe con enfoque
+  PENDING y sin fechas. Por tanto un programa en espera de activación NO congela nada (su enfoque es PENDING); congela
+  desde que se activa con enfoque NUTRITION o BOTH (SCHEDULED, ACTIVE, PAUSED, EXPIRED y CANCELLED incluidos).
+- Exportables heredados: accesibles en modo histórico. Con programa de nutrición y calendario heredado guardado
+  (`custom_macros.weekly_calendar` no vacío) se muestra «Histórico heredado · solo lectura», plegado, con la tabla, una nota
+  («No es su plan vigente» al coach, «No es tu plan vigente» al atleta) y los botones «Exportar histórico (PDF/Excel)».
+  Los archivos se llaman `Historico_calendario_heredado_<atleta>.pdf|xlsx`; el PDF dice «CALENDARIO NUTRICIONAL HEREDADO
+  (HISTÓRICO)» y «No es el plan vigente del atleta»; la hoja de Excel se llama «Histórico heredado». El atleta solo lo ve si
+  es ELITE y su rutina está APROBADA (igual que antes: no se exponen borradores sin revisar) y siempre después del plan vigente.
+  Sin calendario heredado no aparece. Sin programa, los exportables originales siguen como estaban.
+- No se importó, borró ni sobrescribió ningún dato heredado. La reinstalación de la propuesta no cambió ningún dato
+  (resumen de `athletes_profile` idéntico, F5C-01).
+
+Cambios
+- Propuesta (revisión 2): el trigger de escritura ahora solo protege `custom_macros` y `food_preferences`
+  (`coach_customizations` queda libre: alertas, herramientas y gráfica). Se añadió un trigger de bloqueo en
+  `athlete_programs` (ver «Carrera») y la comprobación del programa pasó a VOLATILE. Reversión incluida en el archivo.
+- `ClientProfile`: con programa conserva la tarjeta de alertas (el grid ya no depende de los macros), el guardado envía
+  `coach_customizations = {...actual, alerts, tools, chart}` sin enviar `custom_macros`, y muestra el histórico.
+- `ElArquitecto`: las alertas se muestran también con programa (misma constante `alertsBlock` en ambos sitios), el histórico
+  va después del plan vigente, y cuando el servidor rechaza una escritura heredada el aviso dice «No se guardó nada. Tu
+  coach activó un programa con plan nutricional y esta pantalla estaba desactualizada…» y la pantalla se recarga.
+- Nuevos archivos: `src/components/LegacyNutritionHistory.jsx`, `src/utils/legacyNutritionExport.js`.
+
+Revisión del guardado combinado (comprobado en servidor, F5C-04 y F5R-03)
+- Un guardado combinado cuyos `custom_macros` y `food_preferences` no cambian pasa (también si trae alertas nuevas) y deja
+  los datos heredados idénticos; el trigger compara con `IS NOT DISTINCT FROM` sobre jsonb, no sobre el texto.
+- Uno que trae macros distintos se rechaza COMPLETO: las alertas que venían en el mismo `update` tampoco se guardan
+  (sin guardado parcial). La interfaz de programa ya no envía `custom_macros`, de modo que no puede pisarlos.
+- Salvedad conocida y heredada: la pantalla escribe `coach_customizations` entero a partir de lo que cargó, así que dos
+  coaches editando a la vez siguen con «gana el último» sobre alertas/herramientas/gráfica. No es nuevo ni es de nutrición.
+- Salvedad nueva: la recalibración del atleta (`handleUpdateBiometrics`) pone `custom_macros` y `food_preferences` en null.
+  Si el atleta tenía un plan heredado guardado, con programa se rechaza todo (incluido peso y objetivo); si no tenía nada
+  guardado, null→null no es un cambio y el peso/objetivo se guardan con normalidad (probado: 08i usa el primer caso;
+  el segundo ocurrió en una corrida previa y es coherente con la regla).
+
+Carrera entre una escritura heredada y la activación de un programa
+- Revisión 1 SÍ tenía la carrera, en los dos órdenes (F5R-04, corridas de control sin el trigger de bloqueo): la clave
+  foránea solo toma `FOR KEY SHARE` sobre la fila del atleta, que no choca con el `UPDATE` de una columna no clave; y el
+  trigger de escritura, al ser la función STABLE, usaba la instantánea de la sentencia. Resultado: una escritura heredada
+  podía confirmarse DESPUÉS de existir el programa (777 guardado con el programa ya creado).
+- Revisión 2: `trg_lock_athlete_for_program` (BEFORE INSERT o UPDATE OF athlete_id, service_focus en `athlete_programs`)
+  toma `FOR SHARE` sobre la fila del atleta cuando el enfoque es NUTRITION/BOTH. PostgreSQL bloquea la fila antes de
+  ejecutar los triggers BEFORE ROW, así que: si la escritura va primero, la activación espera a que ella confirme (F5R-05,
+  ≈5 s de espera, el dato se conserva y es anterior al programa); si la activación va primero, la escritura espera y al
+  reanudarse ve el programa (comprobación VOLATILE = instantánea nueva) y se rechaza (F5R-06). El cambio de TRAINING a
+  BOTH serializa igual (F5R-07). Ocho sesiones simultáneas sobre cuatro atletas terminaron sin interbloqueo (F5R-08).
+- Garantía real: en READ COMMITTED (nivel por defecto de PostgREST; el navegador no puede cambiarlo), ninguna escritura
+  heredada del navegador se confirma después de la confirmación de un programa NUTRITION/BOTH para ese atleta; las que
+  entraron antes quedan guardadas y se leen. Límites: (a) con REPEATABLE READ o SERIALIZABLE la instantánea de la
+  transacción no vería el programa; (b) los contextos de confianza (postgres, service_role, supabase_admin) quedan
+  exentos de la regla de escritura, no del bloqueo; (c) cubre cualquier alta o cambio de enfoque en `athlete_programs`; no se comprobó que exista otra ruta que
+  deje a un atleta con programa sin pasar por esa tabla; (d) la espera es corta pero real: una activación puede esperar a una transacción
+  heredada abierta (en el navegador, un `update` de un solo statement); (e) probado con sesiones psql independientes y
+  `pg_sleep`, no con carga de producción.
+- Impacto de la propuesta sobre `athlete_programs`: solo un trigger BEFORE de bloqueo (sin columnas, datos, RLS ni
+  privilegios nuevos). Es la parte que más conviene que revise quien apruebe la migración, porque toca una segunda tabla.
+
+Pruebas (todas en `genesis-a25`, datos ficticios, solo local)
+- `npm run lab:a25:coex` (servidor, sesiones Auth): 29/29. `npm run lab:a25:coexrev` (nuevo: actores × estados de programa,
+  página antigua, concurrencia, control sin bloqueo): 32/32. Cubre atleta, coach Elite autorizado, coach Elite no asignado,
+  coach IGNICION, coach Starter y Super Admin; sin programa, PENDING, TRAINING y NUTRITION/BOTH en SCHEDULED, ACTIVE, PAUSED,
+  EXPIRED y CANCELLED; borrado del programa; página antigua con programa creado, cancelado y atleta.
+- `npm run lab:a25:browser` (Chrome, escritorio y emulación móvil): 45/45 + 45/45 (corrida be2ce1f). Nuevos: alertas
+  conservadas con programa (coach guarda, atleta las ve), histórico y exportables (descarga real de PDF y Excel, nombre,
+  marca de histórico, solo lectura, después del plan vigente en el atleta), y el aviso de El Arquitecto cuando el servidor
+  rechaza (08i recalibración con plan heredado guardado; 08j laboratorio de alimentos): sin afirmar que se guardó, datos
+  intactos, pantalla recargada con el plan versionado. Se revisaron a mano las capturas.
+- Regresión con la propuesta revisada instalada: A2.5 161/161, panel 33/33, editor 35/35, selftest 11/11. `npm run verify`:
+  código 0.
+
+Para revisar y aprobar la migración (nada de esto está hecho)
+1. Revisar la propuesta revisión 2, en especial el trigger sobre `athlete_programs` y el uso de `FOR SHARE` con
+   `SECURITY DEFINER` (para que el rol que activa el programa no necesite permiso de UPDATE sobre el perfil).
+2. Confirmar que ninguna función edge ni RPC remota crea programas dentro de una transacción larga (la espera sería visible).
+3. Decidir la etiqueta de alertas históricas si se quiere (requiere dato nuevo) y la importación/cutover de lo heredado.
+4. Con autorización explícita: `git mv` a `supabase/migrations/`, aplicar primero en un entorno de revisión y repetir
+   `lab:a25:coex`, `lab:a25:coexrev` y el recorrido de navegador contra él. Hasta entonces la API remota sigue aceptando
+   las escrituras heredadas aunque la interfaz ya no las ofrezca.
+
+Límites y pendientes
+- Chrome con emulación móvil: no es un dispositivo real ni otros navegadores. Sin cuentas reales. Realtime desactivado en
+  `genesis-a25` (los avisos de WebSocket 503 son esperados). Fixtures con plan ELITE fijado por SQL.
+- La carrera se midió con sesiones de laboratorio; no se midió bajo la concurrencia real del proyecto remoto.
+- Siguen abiertos: importación/cutover de datos heredados, autor = revisor, `VERSION_EXPIRED` por paso natural del tiempo,
+  fuentes diferenciadas con referencia en F5.4, y `lab:up`/`lab:down` históricos incompletos (commit d6034b3).
