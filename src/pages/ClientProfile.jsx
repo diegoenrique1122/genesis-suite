@@ -117,6 +117,8 @@ export default function ClientProfile() {
   const [programActivating, setProgramActivating] = useState(false);
   const [programError, setProgramError] = useState('');
   const [coachUnitSystem, setCoachUnitSystem] = useState('METRIC');
+  // null = sin comprobar (o la comprobación falló); true = usa el plan versionado; false = solo el plan heredado.
+  const [usesVersionedNutrition, setUsesVersionedNutrition] = useState(null);
 
   // 🧰 ESTADOS CUSTOMIZACIÓN
   const [editAlerts, setEditAlerts] = useState([]);
@@ -260,6 +262,17 @@ export default function ClientProfile() {
         setProgramDurationUnit(programData.duration_unit);
       }
       
+      // Misma puerta que El Arquitecto: cualquier programa con nutrición (NUTRITION o BOTH, en cualquier estado)
+      // lleva al atleta al plan versionado.
+      const { data: nutritionProgram, error: nutritionProgramError } = await supabase
+        .from('athlete_programs')
+        .select('id')
+        .eq('athlete_id', profileData.id)
+        .in('service_focus', ['NUTRITION', 'BOTH'])
+        .limit(1)
+        .maybeSingle();
+      setUsesVersionedNutrition(nutritionProgramError ? null : Boolean(nutritionProgram));
+
       // ESTADOS BÁSICOS
       if (profileData.ai_diagnosis) setDiagnosis(profileData.ai_diagnosis);
       if (profileData.training_plan) setEditablePlan(profileData.training_plan);
@@ -386,6 +399,17 @@ export default function ClientProfile() {
   const handleSaveNutritionOverride = async () => {
     setIsSavingDiet(true);
     try {
+      if (usesVersionedNutrition !== false) {
+        if (usesVersionedNutrition === null) throw new Error('No se pudo comprobar el plan de este atleta. Recarga la página.');
+        // Con programa de nutrición, los macros, el calendario y las alertas heredados no se tocan: el atleta no los ve.
+        // Solo se guardan la caja de herramientas y la gráfica, que siguen visibles para el atleta.
+        const next = { ...(athlete.coach_customizations || {}), tools: editTools, chart: editChart };
+        const { error: toolsError } = await supabase.from('athletes_profile').update({ coach_customizations: next }).eq('id', athlete.id);
+        if (toolsError) throw toolsError;
+        setAthlete({ ...athlete, coach_customizations: next });
+        alert('✅ Herramientas y gráfica guardadas. El plan nutricional que ve el atleta es el de «Versiones del plan nutricional».');
+        return;
+      }
       const dist = [ { p: 0.2, c: 0.20, f: 0.25 }, { p: 0.2, c: 0.25, f: 0.30 }, { p: 0.2, c: 0.30, f: 0.00 }, { p: 0.2, c: 0.15, f: 0.25 }, { p: 0.2, c: 0.10, f: 0.20 } ];
       const newMeals = dist.map(d => ({ p: Math.round(editProtein * d.p), c: Math.round(editCarbs * d.c), f: Math.round(editFats * d.f) }));
       const custom_macros = { totals: { calories: editCalories, protein: editProtein, carbs: editCarbs, fats: editFats }, meals: newMeals, weekly_calendar: weeklyCalendar };
@@ -397,7 +421,12 @@ export default function ClientProfile() {
 
       if (error) throw error;
       alert(`✅ Módulo Nutricional Guardado. Asegúrate de tener el "Estado Global" en APROBADO para que el atleta lo vea.`);
-    } catch (err) { alert("Error guardando cambios: " + err.message); } finally { setIsSavingDiet(false); }
+    } catch (err) {
+      const frozen = /GENESIS_NUTRITION_LEGACY_FROZEN/.test(err?.message || '');
+      alert(frozen
+        ? 'Este atleta ya usa el plan versionado: los macros, el calendario y las alertas heredados no se pueden guardar. Edita su plan en «Versiones del plan nutricional».'
+        : 'Error guardando cambios: ' + err.message);
+    } finally { setIsSavingDiet(false); }
   };
 
   const handleChangeAthletePlan = (newPlan) => {
@@ -831,6 +860,23 @@ export default function ClientProfile() {
         {activeTab === 'NUTRITION' && (
           <div className="space-y-6 animate-in fade-in duration-300">
             {athlete?.id ? <NutritionVersionsPanel athleteId={athlete.id} /> : null}
+            <div role="note" className="rounded-2xl border border-neutral-700 bg-black/40 p-4 text-xs leading-relaxed text-neutral-300">
+              {usesVersionedNutrition === true ? (
+                <>
+                  <strong className="text-white">Este atleta usa el plan versionado.</strong> Lo que ve en El Arquitecto es la versión seleccionada en «Versiones del plan nutricional».
+                  Para cambiarlo: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo. Los macros, el calendario y las alertas heredados siguen guardados,
+                  pero no se le muestran y no se pueden editar mientras tenga un programa con nutrición. La caja de herramientas y la gráfica sí se le muestran y se editan aquí abajo.
+                </>
+              ) : usesVersionedNutrition === false ? (
+                <>
+                  <strong className="text-white">Este atleta no tiene un programa con nutrición.</strong> Ve el plan heredado que se edita en esta pantalla.
+                  Cuando se active un programa con nutrición pasará a ver el plan versionado: lo heredado se conservará guardado, pero dejará de mostrarse y de poder editarse.
+                </>
+              ) : (
+                <>No pudimos comprobar si este atleta usa el plan versionado, así que la edición está bloqueada. Recarga la página para reintentar.</>
+              )}
+            </div>
+            {usesVersionedNutrition === false && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               
               {/* 1. MACROS GLOBALES */}
@@ -869,6 +915,9 @@ export default function ClientProfile() {
               </div>
             </div>
 
+            )}
+
+            {usesVersionedNutrition !== null && (<>
             {/* 3. CAJA DE HERRAMIENTAS CLÍNICAS */}
             <div className="bg-[#111] border border-neutral-800 rounded-3xl p-6 shadow-xl space-y-4">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-neutral-800 pb-4">
@@ -976,6 +1025,10 @@ export default function ClientProfile() {
               </div>
             )}
 
+            </>)}
+
+            {usesVersionedNutrition === false && (
+            <>
             {/* 5. EDITOR DEL CALENDARIO VIP Y BOTÓN DE PDF (AQUÍ CORREGIMOS EL AUTO-TABLE) */}
             <div className="bg-[#111] border border-neutral-800 rounded-3xl p-6 shadow-xl space-y-6">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-neutral-800 pb-4">
@@ -1044,9 +1097,14 @@ export default function ClientProfile() {
               </div>
             </div>
 
+            </>
+            )}
+
+            {usesVersionedNutrition !== null && (
             <button onClick={handleSaveNutritionOverride} disabled={isSavingDiet} className="w-full bg-amber-500 hover:bg-amber-400 text-black font-black uppercase tracking-widest text-xs py-5 rounded-2xl transition-all shadow-[0_0_20px_rgba(245,158,11,0.2)] disabled:opacity-50 flex items-center justify-center gap-2">
-              {isSavingDiet ? <Loader2 size={18} className="animate-spin" /> : <><Save size={18}/> Guardar Macros, UI y Calendario Nutricional</>}
+              {isSavingDiet ? <Loader2 size={18} className="animate-spin" /> : <><Save size={18}/> {usesVersionedNutrition ? 'Guardar herramientas y gráfica' : 'Guardar Macros, UI y Calendario Nutricional'}</>}
             </button>
+            )}
           </div>
         )}
 

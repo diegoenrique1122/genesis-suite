@@ -983,3 +983,88 @@ Límites y pendientes
   del atleta, autor = revisor, `VERSION_EXPIRED` por paso natural del tiempo.
 - Próximo paso exacto: decidir el cutover del constructor heredado; completar F5.4 (fuentes diferenciadas y
   registro de evidencia); y probar en un dispositivo real y en Safari/Edge.
+
+## F5 — coexistencia de nutrición heredada y versionada (13 noviembre 2026)
+
+Estado: la interfaz está implementada y probada en navegador local. El control de SERVIDOR está preparado como
+PROPUESTA de migración y probado solo en el laboratorio `genesis-a25`; no se aplicó en ningún entorno remoto y
+depende de decisiones de producto (abajo). Hasta aplicarlo, el servidor remoto sigue permitiendo por la API lo que la
+interfaz ya no ofrece. F5 sigue sin terminar. Rama `integration/f5-2-a25` (local, sin push).
+
+Problema comprobado: con un programa de nutrición, el coach guardaba macros heredados, recibía confirmación y el
+atleta veía el plan versionado sin ese cambio. Con el servidor sin control, una corrida previa a la propuesta
+(`F5C-00`, run 701e8b) confirmó que el servidor aceptaba el guardado del coach y del propio atleta.
+
+Auditoría de lecturas y escrituras (solo `ClientProfile.jsx` y `ElArquitecto.jsx` tocan estas columnas; ninguna
+función edge ni otra migración las usa)
+- `custom_macros` (totales, comidas y calendario semanal) y `food_preferences`: el coach escribe `custom_macros` desde
+  `ClientProfile`; el atleta escribe ambas desde `ElArquitecto` (recalibrar y laboratorio de alimentos).
+- `coach_customizations` (alertas, herramientas, gráfica): el coach las escribe en el mismo botón que los macros.
+- Qué ve el atleta con programa de nutrición: el plan versionado y la caja de herramientas y la gráfica del coach.
+  No ve macros, calendario semanal ni alertas (están dentro del bloque heredado de `ElArquitecto`). Sin programa
+  de nutrición ve todo lo heredado. «Programa de nutrición» = cualquier programa con `service_focus` NUTRITION o
+  BOTH en cualquier estado (así lo evalúa la puerta de `ElArquitecto`).
+- Todavía dependen de lo heredado: los atletas sin programa de nutrición (coach y atleta), y `coach_customizations`
+  en sus claves `tools` y `chart` incluso con programa. Los exportables PDF y Excel del calendario heredado.
+- Controles de servidor comprobados (esquema vigente y pruebas con sesiones reales): `guard_athlete_profile_authority`
+  (trigger BEFORE UPDATE) permite al coach EVOLUCION o ELITE asignado y al atleta escribir esas columnas, bloquea al
+  coach IGNICION, impide al atleta tocar `coach_customizations` y no conoce los programas; los contextos de
+  confianza (postgres, service_role, supabase_admin) están exentos. RLS en `athletes_profile`: solo hay políticas
+  SELECT y UPDATE; no hay política INSERT (un atleta que intenta insertar una fila recibe 42501), un anónimo y un
+  coach no asignado no afectan ninguna fila. `anon` y `authenticated` tienen privilegios de tabla sobre las
+  columnas; las protege RLS, no los privilegios.
+
+Solución
+- Interfaz (probada): `ClientProfile` consulta si el atleta usa el plan versionado (mismo criterio que
+  `ElArquitecto`). Con programa: explica al coach qué ve el atleta y cómo editarlo (crear o editar un borrador, enviarlo
+  a revisión, aprobarlo y seleccionarlo), oculta los controles heredados de macros, alertas y calendario, conserva
+  la caja de herramientas y la gráfica con su propio botón «Guardar herramientas y gráfica», que solo escribe esas
+  claves y deja intactos los datos heredados. Sin programa: avisa que ve el plan heredado y que lo heredado dejará de
+  editarse al activarse un programa; el constructor heredado funciona como antes. Si la comprobación falla, la edición
+  queda bloqueada. `ElArquitecto` ahora revisa el resultado de sus escrituras heredadas: antes mostraba «Biometría
+  actualizada» aunque el servidor las rechazara.
+- Servidor (propuesta, `supabase/proposed-migrations/20261113120000_genesis_legacy_nutrition_coexistence_f5.sql`): un
+  trigger BEFORE UPDATE OF `custom_macros`, `food_preferences`, `coach_customizations` sobre `public.athletes_profile`
+  rechaza con `GENESIS_NUTRITION_LEGACY_FROZEN` los cambios de `custom_macros`, `food_preferences` y de las claves de
+  `coach_customizations` distintas de `tools` y `chart` cuando el atleta tiene un programa de nutrición. La regla se
+  deriva del programa (no hay bandera guardada) y es reversible. Tablas: `athletes_profile` (solo el trigger; sin
+  cambios de columnas, datos, RLS ni privilegios) y lectura de `athlete_programs`; dos funciones nuevas en `private`.
+  No borra, migra ni importa nada: instalarla no cambió ningún dato (resumen de `athletes_profile` idéntico). La
+  propuesta está fuera de `supabase/migrations/` a propósito para que nada la aplique por accidente; al aprobarla se
+  mueve con `git mv`.
+
+Decisiones de producto pendientes antes de aplicar la propuesta
+1. Alertas: hoy no se muestran con programa y por eso se congelan; la alternativa es mostrarlas junto al plan
+   versionado y entonces dejarían de congelarse.
+2. La regla no tiene excepción para el super admin desde el navegador (sí para contextos de confianza); alternativa:
+   permitirle escribir como soporte.
+3. Un programa de nutrición vencido o cancelado cuenta (igual que la puerta de `ElArquitecto`); alternativa: solo
+   estados vigentes.
+4. Los exportables PDF y Excel del calendario heredado no están disponibles para atletas con programa.
+5. Importación o cutover de los datos heredados a versiones: no hecho; es lo que justificaría retirar lo heredado.
+6. Cuándo mover la propuesta a migraciones y aplicarla en remoto, con autorización explícita y la advertencia de que
+   el texto de la interfaz («no se pueden editar») solo será cierto en el servidor tras aplicarla.
+
+Pruebas
+- Servidor con sesiones Auth reales (`npm run lab:a25:coex`): 27 PASS / 0 FAIL (corrida ef43bc). El «antes» (el servidor
+  acepta el guardado) quedó registrado en la primera corrida. Cubre atleta con programa BOTH (coach Elite, atleta, super
+  admin, coach IGNICION), solo herramientas y gráfica permitidas, mezcla rechazada por completo, otros campos y contextos
+  de confianza sin cambios, atleta sin programa y con programa solo de entrenamiento (siguen escribiendo), transición
+  (al activar un programa se congela y lo guardado se conserva y se lee), programa vencido, vuelta a permitir sin programa,
+  y los controles previos (RLS e INSERT).
+- Navegador (`npm run lab:a25:browser`), Chrome con emulación móvil: escritorio 41 PASS / 0 FAIL y móvil 41 PASS / 0 FAIL
+  (corrida bfddc23). Cubre atleta con programa (explicación, controles heredados ausentes, guardar herramientas que el
+  servidor acepta, el atleta ve el plan versionado y la herramienta) y atleta sin programa (controles heredados, guardado
+  de macros, el atleta ve los macros). Las capturas del aviso se revisaron a mano en móvil.
+- Regresión con la propuesta instalada: A2.5 161/161, panel 33/33 y editor 35/35; laboratorio histórico sin cambios.
+  `npm run verify`: código 0.
+
+Límites y pendientes
+- El control de servidor no está aplicado en remoto: hasta entonces la API sigue aceptando esas escrituras.
+- Chrome con emulación móvil, no un dispositivo real ni otros navegadores. La ruta de `ElArquitecto` que muestra el nuevo
+  mensaje cuando el servidor rechaza (atleta con la página abierta antes de crearse el programa) no se probó en
+  navegador: solo lint, build y la prueba de servidor del rechazo.
+- Siguen abiertos: importación y cutover de datos heredados, autor = revisor, `VERSION_EXPIRED` por paso natural del
+  tiempo, y probar con cuentas reales. Fixtures: el atleta de prueba usa plan ELITE fijado por SQL; Realtime desactivado.
+- Próximo paso exacto: decidir los puntos 1 a 6; con autorización, mover la propuesta a `supabase/migrations/`, aplicarla
+  primero en un entorno de revisión y repetir `lab:a25:coex` contra él; después diseñar la importación de lo heredado.

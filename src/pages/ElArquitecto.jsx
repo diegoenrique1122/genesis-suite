@@ -54,6 +54,11 @@ const FOOD_DATABASE = {
   fats: [ { id: 'olive_oil', name: 'Aceite de Oliva Extra Virgen', bv: 'Monoinsaturada' }, { id: 'avocado', name: 'Aguacate', bv: 'Monoinsaturada' }, { id: 'almonds', name: 'Almendras / Nueces', bv: 'Poliinsaturada' }, { id: 'peanut_butter', name: 'Crema de Maní', bv: 'Mixta' }, { id: 'egg_yolks', name: 'Yemas de Huevo', bv: 'Saturada' } ]
 };
 
+// Mensaje para una escritura heredada rechazada: el servidor ya no deja guardar lo heredado con programa de nutrición.
+const legacyWriteMessage = (error) => (/GENESIS_NUTRITION_LEGACY_FROZEN/.test(error?.message || '')
+  ? 'Tu plan nutricional ahora se gestiona desde el plan aprobado por tu coach.'
+  : 'Error: ' + (error?.message || 'No se pudo guardar.'));
+
 export default function ElArquitecto() {
   const navigate = useNavigate();
   const { theme } = useTheme();
@@ -191,12 +196,13 @@ export default function ElArquitecto() {
     setIsGeneratingDiet(true);
     try {
       // Actualizamos datos y reseteamos preferencias para obligar a crearlas de nuevo
-      await supabase.from('athletes_profile').update({
+      const { error: biometricsError } = await supabase.from('athletes_profile').update({
         weight: recalWeight,
         goal: recalGoal,
         food_preferences: null, 
         custom_macros: null
       }).eq('id', athlete.id);
+      if (biometricsError) throw biometricsError;
 
       setAthlete({...athlete, weight: recalWeight, goal: recalGoal});
       setShowRecalibration(false);
@@ -209,7 +215,7 @@ export default function ElArquitecto() {
         setRoutineStatus('PENDING_AUDIT');
         alert("✅ Biometría actualizada. El Coach preparará tu nueva estructura.");
       }
-    } catch(e) { alert("Error: " + e.message); } finally { setIsGeneratingDiet(false); }
+    } catch(e) { alert(legacyWriteMessage(e)); } finally { setIsGeneratingDiet(false); }
   };
 
   const toggleFoodSelection = (category, id) => {
@@ -254,18 +260,19 @@ export default function ElArquitecto() {
 
       const custom_macros = { totals: newMacros, meals: meals, weekly_calendar: generatedCalendar };
       
-      await supabase.from('athletes_profile').update({ 
+      const { error: compileError } = await supabase.from('athletes_profile').update({ 
         food_preferences: selectedFoods, 
         custom_macros: custom_macros, 
         routine_status: 'PENDING_AUDIT' // Manda todo a Auditoría
       }).eq('id', athlete.id);
+      if (compileError) throw compileError;
 
       setMacros(newMacros);
       setCustomWeeklyCalendar(generatedCalendar); 
       setRoutineStatus('PENDING_AUDIT');
       setShowFoodLab(false);
       alert("✅ Datos Recalibrados. Dieta enviada al Coach para auditoría final.");
-    } catch (error) { alert("Error: " + error.message); } finally { setIsGeneratingDiet(false); }
+    } catch (error) { alert(legacyWriteMessage(error)); } finally { setIsGeneratingDiet(false); }
   };
 
   const getDynamicChartData = () => {

@@ -125,7 +125,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
         ) : null}
       </div>
       <p className="mt-2 text-[11px] text-neutral-500">
-        Mientras este atleta tenga un programa con nutrición, lo que ve es el plan versionado de esta sección. Los macros heredados que se editan más abajo no se le muestran.
+        Lo que el atleta ve en El Arquitecto es la versión seleccionada aquí. Para cambiarlo: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo.
       </p>
 
       {!canManage ? (

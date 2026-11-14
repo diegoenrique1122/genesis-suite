@@ -56,3 +56,21 @@ export async function bootstrapLab({ run, probe = true }) {
   const [starts, ends] = sql(`select starts_at::text, ends_at::text from public.athlete_programs where id='${P1}';`)[0];
   return { env, anon, A, P1, P2, origP1: { starts, ends }, credentials: pw };
 }
+
+// Atleta ficticio adicional SIN ningún programa, asignado a un coach existente: el camino heredado "sin programa de
+// nutrición". Devuelve { id, email, password, profileId, client }; la contraseña solo existe en memoria.
+export async function addAthleteWithoutProgram({ env, run, label, coachUserId }) {
+  const admin = createClient(env.API_URL, env.SERVICE_ROLE_KEY, NOAUTH);
+  const password = randomBytes(18).toString('base64url');
+  const email = `a25-${run}-${label}@a25.test`;
+  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  assert.ok(!error, `createUser ${label}: ${error?.message}`);
+  const id = data.user.id;
+  sql(`insert into public.users_master (id, email, full_name, role, account_status) values ('${id}', '${email}', 'A25 ${label}', 'ATHLETE', 'ACTIVE');
+insert into public.athletes_profile (user_id, coach_id) values ('${id}', (select id from public.coaches_profile where user_id = '${coachUserId}'));`);
+  const profileId = sql(`select id from public.athletes_profile where user_id='${id}';`)[0][0];
+  const client = createClient(env.API_URL, env.ANON_KEY, NOAUTH);
+  const { error: signInError } = await client.auth.signInWithPassword({ email, password });
+  assert.ok(!signInError, `signIn ${label}: ${signInError?.message}`);
+  return { id, email, password, profileId, client };
+}
