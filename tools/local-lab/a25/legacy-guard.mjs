@@ -10,6 +10,10 @@ export const PROPOSAL = resolve(REPO, 'supabase/proposed-migrations/202611131200
 
 export const legacyGuardInstalled = () => sql("select to_regprocedure('private.guard_athlete_legacy_nutrition()') is not null;")[0][0] === 't';
 // La revisión 2 añade el bloqueo de carrera; la revisión 1 no lo tenía.
+// La revisión 3 retira private.athlete_has_nutrition_program (consultable por authenticated) y vuelve definidora la guarda.
+export const helperPresent = () => sql("select to_regprocedure('private.athlete_has_nutrition_program(uuid)') is not null;")[0][0] === 't';
+export const guardIsDefiner = () => sql("select coalesce((select prosecdef from pg_proc where oid = to_regprocedure('private.guard_athlete_legacy_nutrition()')), false);")[0][0] === 't';
+export const revision3Installed = () => legacyGuardInstalled() && raceLockInstalled() && guardIsDefiner() && !helperPresent();
 export const raceLockInstalled = () => sql("select to_regprocedure('private.lock_athlete_for_program()') is not null;")[0][0] === 't';
 
 const DROP_ALL = `drop trigger if exists trg_guard_athlete_legacy_nutrition on public.athletes_profile;
@@ -28,12 +32,12 @@ export function uninstallLegacyGuard() {
 // Devuelve 'installed', 'upgraded' o 'present'. Antes de instalar comprueba el destino y deja constancia del contenido.
 export function installLegacyGuard() {
   assertTarget();
-  if (legacyGuardInstalled() && raceLockInstalled()) return 'present';
+  if (revision3Installed()) return 'present';
   const upgrade = legacyGuardInstalled();
-  if (upgrade) runScript(CONTAINER, DROP_ALL); // revisión 1 -> revisión 2: reversión y reinstalación
+  if (upgrade) runScript(CONTAINER, DROP_ALL); // revisión anterior -> revisión 3: reversión y reinstalación
   const text = readFileSync(PROPOSAL, 'utf8');
   runScript(CONTAINER, text);
-  if (!legacyGuardInstalled() || !raceLockInstalled()) throw new Error('La propuesta no quedó instalada en el laboratorio.');
+  if (!revision3Installed()) throw new Error('La propuesta no quedó instalada en el laboratorio.');
   console.log(`LEGACY-GUARD instalada solo en ${CONTAINER} (sha256 ${createHash('sha256').update(text).digest('hex').slice(0, 16)}…)`);
   return upgrade ? 'upgraded' : 'installed';
 }

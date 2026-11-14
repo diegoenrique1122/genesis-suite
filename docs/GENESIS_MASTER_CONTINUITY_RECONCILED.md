@@ -1172,3 +1172,89 @@ Límites y pendientes
 - La carrera se midió con sesiones de laboratorio; no se midió bajo la concurrencia real del proyecto remoto.
 - Siguen abiertos: importación/cutover de datos heredados, autor = revisor, `VERSION_EXPIRED` por paso natural del tiempo,
   fuentes diferenciadas con referencia en F5.4, y `lab:up`/`lab:down` históricos incompletos (commit d6034b3).
+
+## F5 — correcciones de revisión de eda5fb0 (14 noviembre 2026)
+
+Estado: correcciones hechas y probadas SOLO en local (`genesis-a25`, datos ficticios, sin cuentas reales). La propuesta sigue
+en `supabase/proposed-migrations/` (revisión 3), no está en `supabase/migrations/` y no se aplicó en ningún remoto. F5 sigue sin
+terminar. Esta sección sustituye a la anterior donde se contradicen (función de consulta, niveles de aislamiento).
+
+1. Alerta y herramientas predeterminadas
+- Antes: sin `coach_customizations`, `ElArquitecto` mostraba como suyas la alerta «Regla Innegociable» (70 % de carbohidratos)
+  y dos herramientas de ejemplo («Aquí va la teoría científica del coach…»), y `ClientProfile` las sembraba en el editor, de modo
+  que guardar las convertía en instrucciones reales del coach.
+- Ahora: sin personalizaciones guardadas no hay alertas ni herramientas (el atleta ve «El coach aún no ha añadido
+  herramientas.» y el editor del coach muestra «No hay banners activos.»). Las alertas, herramientas y gráfica que el coach
+  guardó de verdad se conservan, con y sin programa. Límite: una alerta guardada antes con exactamente el texto de ejemplo
+  (id `def1`) es indistinguible de una escrita por el coach y se conserva; no se borró ni se migró nada.
+- Probado en navegador (08k, 08l, 08m, 08c): con programa sin personalizaciones, sin programa sin personalizaciones, y con
+  alertas guardadas con programa (08c) y sin programa (08m). Comprobación estática en `npm test` (`verify-write-result`).
+
+2. Guardados sin filas
+- Antes: `update().eq()` sin `.select()` no distinguía 0 filas; con RLS o un cambio de estado (p. ej. el atleta reasignado a
+  otro coach con la pantalla abierta) se mostraba éxito y se actualizaba el estado local. La actualización posterior de
+  `routine_status` en `handleUpdateBiometrics` ni siquiera se comprobaba.
+- Ahora: `src/utils/writeResult.js` (`requireWrittenRow`) exige exactamente una fila y lanza `NoRowsError` si no; el error
+  explícito del servidor gana. Aplicado a los guardados de nutrición y herramientas, al cambio de estado global del coach
+  (`handleStatusChange`) y a las tres escrituras del atleta (biometría, estado posterior a auditoría, laboratorio de alimentos).
+  Ante 0 filas: aviso «No se guardó nada…», sin éxito y sin tocar el estado local. Si la biometría se guardó pero el envío a
+  auditoría no, se avisa del guardado parcial y se recarga. Sin tocar: `handleSaveProtocol` (entrenamiento, no es nutrición).
+- Servidor (corrida 29f629 y la primera, b64186): guardado correcto, 0 filas (coach no asignado, anónimo, coach anterior tras
+  una reasignación) y rechazo explícito FROZEN se distinguen con respuestas reales; casos límite de la función.
+- Navegador: 08n coach con pantalla abierta y atleta reasignado (0 filas REALES por RLS: macros y cambio de estado); 08o y
+  08p atleta con respuestas de 0 filas SIMULADAS con `page.route` (no hay forma de provocarlas con su propia sesión sin romper
+  el inicio de sesión): la simulación quedó etiquetada así en el informe; 08q guardado correcto; 08i/08j rechazo explícito.
+
+3. Función privilegiada (propuesta revisión 3)
+- Hallazgo confirmado con sesión authenticated (F5X-00): con la revisión 2, un atleta pudo preguntar por SQL
+  `private.athlete_has_nutrition_program(<otro atleta>)` y obtener `true`, mientras que por la tabla RLS no le dejaba ver ese
+  programa. Causa: la función era SECURITY DEFINER con EXECUTE para authenticated (la necesitaba el trigger invocador) y la
+  migración histórica 002b1 concede USAGE de `private` a authenticated.
+- Corrección: `athlete_has_nutrition_program` ya no existe. `private.guard_athlete_legacy_nutrition()` pasa a SECURITY DEFINER
+  (propietario `postgres`, `search_path` vacío, consulta `athlete_programs` en línea) y no tiene EXECUTE para public, anon ni
+  authenticated; `lock_athlete_for_program()` igual. Contextos de confianza: como dentro de una función definidora
+  `current_user` es el propietario, el rol del llamante se deduce del `SET ROLE` vigente (PostgREST usa authenticated o
+  service_role) o, si no hay, de `session_user`; quedan exentos postgres, service_role y supabase_admin. Matiz: una función
+  SECURITY DEFINER futura que escriba esas columnas se evaluaría por el rol del llamante (hoy ninguna lo hace).
+- Probado (F5X-02 a F5X-05): authenticated, propio y ajeno, y también un coach, reciben «function … does not exist»; llamar
+  la función de trigger directamente falla; privilegios/propietario/`search_path` verificados; la API sigue permitiendo a
+  coach y atleta autorizados sin programa y bloqueando con programa; SET ROLE authenticated bloquea; SET ROLE service_role y
+  la sesión directa postgres siguen exentos; la reinstalación no cambió ningún dato (mismo resumen de `athletes_profile`).
+- Límites: authenticated conserva USAGE de `private` (histórico, no se cambió; 4 funciones de `private` con «nutrition» o
+  «program» en el nombre son ejecutables por authenticated: son las RPC de lectura de A2.x, anteriores). No se probó supabase_admin
+  (rol no asumible desde la sesión de laboratorio). El propietario debe ser un rol que ignore RLS (postgres en Supabase).
+
+4. Concurrencia de la ruta real (`npm run lab:a25:conc`, corrida 390f6c, 19/19 registros)
+- Sesiones psql independientes con `SET LOCAL ROLE authenticated` y reclamaciones JWT de coach o atleta; ambas sesiones del
+  par con el mismo nivel de aislamiento; la primera retiene su transacción ≈4 s. La RPC `genesis_coach_activate_athlete_program`
+  toma `FOR UPDATE` sobre la fila del atleta antes de insertar y luego la actualiza; el alta directa y TRAINING→BOTH usan el
+  trigger de bloqueo. Orden de bloqueo: escritura heredada = fila del atleta; RPC = fila del atleta y luego programa; alta o
+  cambio de enfoque directo = fila del atleta (FOR SHARE) y luego programa. Siempre primero el atleta.
+- READ COMMITTED (garantía afirmada, 6 de 6 escenarios): escritura heredada primero → la activación (RPC, alta directa o
+  cambio TRAINING→BOTH) espera ≈4 s, se aplica y la escritura queda guardada y es anterior al programa. Activación primero →
+  la escritura heredada espera ≈4 s y se rechaza con GENESIS_NUTRITION_LEGACY_FROZEN, sin guardar nada.
+- REPEATABLE READ (observado, NO es garantía en todas las rutas):
+  - RPC: ambos órdenes terminan con error 40001 en el segundo (activación primero → falla la escritura heredada; escritura
+    primero → falla la activación, que debe reintentarse). Nada heredado se confirma tras el programa.
+  - Alta directa y cambio TRAINING→BOTH con la activación primero: la escritura heredada se CONFIRMÓ después de existir el
+    programa (violación observada). Con la escritura primero: 40001 en la activación.
+- SERIALIZABLE (observado): los 6 escenarios terminaron con 40001 en la segunda sesión (activación o escritura); no se observó
+  ninguna escritura heredada confirmada tras el programa. Se observó solo en estos 6 órdenes y duraciones.
+- Interbloqueos: 48 sesiones mezcladas en READ COMMITTED (escrituras de atleta y de coach, RPC, TRAINING→BOTH y toques de
+  programa, 3 rondas × 4 atletas): 0 interbloqueos y 0 errores; en esas corridas no coincidió ningún rechazo FROZEN (el
+  orden concreto lo decide el reparto de tiempos), así que esa prueba demuestra ausencia de interbloqueo, no los órdenes.
+- Conclusión: la garantía queda afirmada únicamente en READ COMMITTED, que es el nivel de PostgREST para el navegador. En
+  REPEATABLE READ existe una violación observada en las rutas directas (no en la RPC). Si se quisiera cerrarla, una opción es
+  rechazar en el trigger las escrituras heredadas de roles no confiables fuera de READ COMMITTED; no se implementó ni se
+  probó (decisión de producto/arquitectura pendiente).
+
+5. Integración y evidencia (todo local)
+- Servidor: `lab:a25:corr` 39/39 en la primera corrida (incluye el «antes» con fuga) y 36/36 y 3 omitidas al repetir;
+  `lab:a25:coexrev` 32/32; `lab:a25:coex` 29/29; `lab:a25:conc` 19/19.
+- Navegador Chrome (escritorio y emulación móvil), `lab:a25:browser`: 52/52 + 52/52 (corrida be1325c).
+- Regresión: A2.5 161/161, panel 33/33, editor 35/35, selftest 11/11; `npm run verify` código 0.
+- Pendiente con cuentas reales y otros dispositivos: nada de lo anterior se ejecutó con cuentas reales, otros navegadores ni
+  un dispositivo físico; las respuestas de 0 filas del atleta en 08o/08p son simuladas.
+- Siguen abiertos: aplicar la propuesta en un entorno de revisión (con autorización), decidir la medida para niveles de
+  aislamiento no READ COMMITTED, etiquetado de alertas históricas, importación/cutover, autor = revisor, `VERSION_EXPIRED` por
+  paso natural del tiempo, y `lab:up`/`lab:down` históricos incompletos (commit d6034b3).

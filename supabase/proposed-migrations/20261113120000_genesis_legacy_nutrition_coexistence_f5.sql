@@ -1,5 +1,6 @@
 -- PROPUESTA (no aplicada en ningún entorno remoto). F5: coexistencia de nutrición heredada y versionada.
--- Revisión 2 (13 noviembre 2026): decisiones de producto incorporadas y carrera de concurrencia cerrada.
+-- Revisión 3 (13 noviembre 2026): se retira la función privilegiada consultable por authenticated.
+-- Revisión 2: decisiones de producto incorporadas y carrera de concurrencia cerrada.
 --
 -- Problema: con un programa de nutrición, el atleta ve solo el plan versionado, pero el servidor deja que el coach
 -- (EVOLUCION o ELITE asignado) o el propio atleta sigan escribiendo athletes_profile.custom_macros y
@@ -9,25 +10,36 @@
 -- vencido o cancelado, igual que la puerta de ElArquitecto), el navegador no puede cambiar custom_macros ni
 -- food_preferences. Sin programa de nutrición no cambia nada.
 -- NO se congela coach_customizations: las alertas generales, las herramientas y la gráfica siguen siendo del coach y
--- siguen mostrándose al atleta con programa. (Revisión 1 congelaba las alertas; las alertas no tienen ninguna marca
--- que las ligue al calendario heredado, así que no hay forma fiable de separarlas y se conservan todas.)
--- El Super Admin desde el navegador queda sujeto a la misma regla; no hay excepción implícita.
+-- siguen mostrándose al atleta con programa. El Super Admin desde el navegador queda sujeto a la misma regla.
+--
+-- Revisión 3 (privilegios): la revisión 2 dejaba private.athlete_has_nutrition_program(uuid) con EXECUTE para
+-- authenticated (el trigger era invocador y la necesitaba) y la migración histórica 002b1 concede USAGE sobre el esquema
+-- private a authenticated. Cualquier sesión SQL con ese rol podía preguntar si OTRO atleta tiene programa de nutrición
+-- (SECURITY DEFINER salta RLS). Ahora no existe ninguna función consultable por authenticated:
+--   * private.guard_athlete_legacy_nutrition() es SECURITY DEFINER (propietario: el rol que aplica la migración, postgres,
+--     que ignora RLS), con search_path vacío, y consulta athlete_programs en línea. Es función de trigger: ni siquiera
+--     puede llamarse directamente, y además no se concede EXECUTE a public, anon ni authenticated.
+--   * private.lock_athlete_for_program() sigue siendo SECURITY DEFINER sin EXECUTE para nadie salvo el propietario.
+--   * private.athlete_has_nutrition_program(uuid) ya no existe (se elimina si venía de la revisión 2).
+-- Contextos de confianza: al ser definidora, current_user dentro de la función es el propietario, así que el rol del
+-- llamante se deduce del rol de sesión: el valor de SET ROLE si existe (PostgREST usa authenticated/service_role) y, si
+-- no, session_user. Quedan exentos postgres, service_role y supabase_admin, como en guard_athlete_profile_authority.
+-- Cambio de matiz: una función SECURITY DEFINER futura que escriba estas columnas se evalúa por el rol del llamante, no
+-- por su propietario (hoy no existe ninguna).
 --
 -- Carrera (activar un programa mientras otra sesión escribe lo heredado): un trigger BEFORE INSERT/UPDATE en
 -- athlete_programs toma FOR SHARE sobre la fila del atleta. La escritura heredada ya tiene bloqueada esa fila cuando
 -- corre su trigger (PostgreSQL bloquea la fila antes de ejecutar los triggers BEFORE ROW), así que:
 --   * si la escritura heredada va primero, la activación del programa espera a que ella confirme;
 --   * si la activación va primero, la escritura heredada espera, y al reanudarse su trigger ve el programa
---     (la función de comprobación es VOLATILE para tomar una instantánea nueva) y la rechaza.
--- Garantía acotada a READ COMMITTED (el nivel por defecto de PostgREST). Con REPEATABLE READ o SERIALIZABLE la
--- instantánea de la transacción no vería el programa; el navegador no puede elegir ese nivel.
+--     (la consulta se hace dentro de una función volátil: instantánea nueva en READ COMMITTED) y la rechaza.
+-- La RPC genesis_coach_activate_athlete_program ya toma FOR UPDATE sobre la fila del atleta antes de insertar, de modo que
+-- esa ruta ya se serializaba; el trigger cubre inserciones y cambios de enfoque directos. Niveles de aislamiento distintos
+-- de READ COMMITTED: ver docs/GENESIS_MASTER_CONTINUITY_RECONCILED.md (se probaron por separado; no se asume garantía).
 --
 -- Tablas: public.athletes_profile (solo un trigger; sin cambios de columnas, datos, RLS ni privilegios de tabla) y
 -- public.athlete_programs (solo un trigger de bloqueo; sin cambios de columnas ni datos). Funciones nuevas en el
 -- esquema private. No borra, migra ni importa datos.
--- Contextos de confianza (postgres, service_role, supabase_admin) quedan exentos de la regla de escritura, igual que
--- en private.guard_athlete_profile_authority; ahí podrán vivir la futura importación o el cutover. El bloqueo de la
--- fila en athlete_programs se toma siempre.
 --
 -- Pendiente de decisión antes de aplicar: ver docs/GENESIS_MASTER_CONTINUITY_RECONCILED.md (secciones F5).
 -- Para aplicar tras la aprobación: git mv a supabase/migrations con el mismo nombre y seguir el flujo de despliegue.
@@ -37,26 +49,15 @@
 --   drop trigger trg_lock_athlete_for_program on public.athlete_programs;
 --   drop function private.guard_athlete_legacy_nutrition();
 --   drop function private.lock_athlete_for_program();
---   drop function private.athlete_has_nutrition_program(uuid);
-
--- VOLATILE a propósito: una función STABLE usaría la instantánea de la sentencia que la llama y no vería un
--- programa confirmado mientras la escritura esperaba el bloqueo.
-create function private.athlete_has_nutrition_program(p_athlete_id uuid)
-returns boolean
-language sql volatile security definer set search_path = ''
-as $function$
-  select exists (
-    select 1 from public.athlete_programs p
-    where p.athlete_id = p_athlete_id and p.service_focus in ('NUTRITION', 'BOTH')
-  );
-$function$;
 
 create function private.guard_athlete_legacy_nutrition()
 returns trigger
-language plpgsql set search_path = ''
+language plpgsql security definer set search_path = ''
 as $function$
+declare
+  v_caller text := coalesce(nullif(nullif(pg_catalog.current_setting('role', true), ''), 'none'), session_user::text);
 begin
-  if current_user in ('postgres', 'service_role', 'supabase_admin') then
+  if v_caller in ('postgres', 'service_role', 'supabase_admin') then
     return new;
   end if;
 
@@ -66,7 +67,10 @@ begin
     return new;
   end if;
 
-  if private.athlete_has_nutrition_program(old.id) then
+  if exists (
+    select 1 from public.athlete_programs p
+    where p.athlete_id = old.id and p.service_focus in ('NUTRITION', 'BOTH')
+  ) then
     raise exception using errcode = 'P0001', message = 'GENESIS_NUTRITION_LEGACY_FROZEN';
   end if;
   return new;
@@ -86,11 +90,8 @@ begin
 end;
 $function$;
 
-revoke all on function private.athlete_has_nutrition_program(uuid) from public, anon, authenticated;
 revoke all on function private.guard_athlete_legacy_nutrition() from public, anon, authenticated;
 revoke all on function private.lock_athlete_for_program() from public, anon, authenticated;
--- El trigger de escritura se ejecuta con los privilegios de quien actualiza y consulta el programa mediante esta función.
-grant execute on function private.athlete_has_nutrition_program(uuid) to authenticated;
 
 create trigger trg_guard_athlete_legacy_nutrition
   before update of custom_macros, food_preferences on public.athletes_profile

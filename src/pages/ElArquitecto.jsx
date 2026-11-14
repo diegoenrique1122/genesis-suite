@@ -13,6 +13,7 @@ import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement
 import { Line, Bar } from 'react-chartjs-2';
 import LegacyNutritionHistory from '../components/LegacyNutritionHistory';
 import { hasLegacyCalendar } from '../utils/legacyNutritionExport';
+import { isNoRows, requireWrittenRow } from '../utils/writeResult';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -60,7 +61,9 @@ const FOOD_DATABASE = {
 const isLegacyFrozen = (error) => /GENESIS_NUTRITION_LEGACY_FROZEN/.test(error?.message || '');
 const legacyWriteMessage = (error) => (isLegacyFrozen(error)
   ? 'No se guardó nada. Tu coach activó un programa con plan nutricional y esta pantalla estaba desactualizada: tu plan ahora es el que aprueba tu coach. Vamos a recargarla.'
-  : 'Error: ' + (error?.message || 'No se pudo guardar.'));
+  : isNoRows(error)
+    ? 'No se guardó nada: el servidor no aplicó el cambio (tu sesión o tus permisos pueden haber cambiado). Recarga la página e inténtalo de nuevo.'
+    : 'Error: ' + (error?.message || 'No se pudo guardar.'));
 
 export default function ElArquitecto() {
   const navigate = useNavigate();
@@ -140,11 +143,9 @@ export default function ElArquitecto() {
           setCoachTools(profile.coach_customizations.tools || []);
           setCoachChart(profile.coach_customizations.chart || { enabled: false });
         } else {
-          setCoachAlerts([{ id: 'def1', color: 'red', title: 'Regla Innegociable: Nutrición Peri-Entrenamiento', desc: 'El 70% de tus carbohidratos diarios deben consumirse en la ventana alrededor de tu entrenamiento. El Post-Entreno exige proteína rápida + Carbohidrato simple.' }]);
-          setCoachTools([
-            { id: 't1', icon: 'Activity', shortTitle: 'Estudio', title: 'Estudio Clínico Deportivo', content: 'Aquí va la teoría científica del coach...', showChart: true },
-            { id: 't2', icon: 'ShoppingCart', shortTitle: 'Pesaje', title: 'Reglas de Pesaje', content: 'Las carnes crudas. El arroz cocido. La avena cruda.', showChart: false }
-          ]);
+          // Sin personalizaciones guardadas por el coach no hay alertas ni herramientas: no se inventan ejemplos como si fueran suyos.
+          setCoachAlerts([]);
+          setCoachTools([]);
           setCoachChart({ enabled: false });
         }
 
@@ -199,13 +200,12 @@ export default function ElArquitecto() {
     setIsGeneratingDiet(true);
     try {
       // Actualizamos datos y reseteamos preferencias para obligar a crearlas de nuevo
-      const { error: biometricsError } = await supabase.from('athletes_profile').update({
+      requireWrittenRow(await supabase.from('athletes_profile').update({
         weight: recalWeight,
         goal: recalGoal,
-        food_preferences: null, 
+        food_preferences: null,
         custom_macros: null
-      }).eq('id', athlete.id);
-      if (biometricsError) throw biometricsError;
+      }).eq('id', athlete.id).select('id'));
 
       setAthlete({...athlete, weight: recalWeight, goal: recalGoal});
       setShowRecalibration(false);
@@ -214,7 +214,14 @@ export default function ElArquitecto() {
       if (athlete.b2c_plan === 'ELITE') {
         setShowFoodLab(true);
       } else {
-        await supabase.from('athletes_profile').update({ routine_status: 'PENDING_AUDIT' }).eq('id', athlete.id);
+        try {
+          requireWrittenRow(await supabase.from('athletes_profile').update({ routine_status: 'PENDING_AUDIT' }).eq('id', athlete.id).select('id'));
+        } catch (statusError) {
+          // Los datos biométricos ya se guardaron, pero el envío a auditoría no: no se muestra éxito ni se cambia el estado local.
+          alert('Tus datos biométricos se guardaron, pero no se pudo enviar a auditoría (' + (isNoRows(statusError) ? 'el servidor no aplicó el cambio' : (statusError?.message || 'error')) + '). Recarga la página e inténtalo de nuevo.');
+          void fetchAthleteData();
+          return;
+        }
         setRoutineStatus('PENDING_AUDIT');
         alert("✅ Biometría actualizada. El Coach preparará tu nueva estructura.");
       }
@@ -263,12 +270,11 @@ export default function ElArquitecto() {
 
       const custom_macros = { totals: newMacros, meals: meals, weekly_calendar: generatedCalendar };
       
-      const { error: compileError } = await supabase.from('athletes_profile').update({ 
-        food_preferences: selectedFoods, 
-        custom_macros: custom_macros, 
+      requireWrittenRow(await supabase.from('athletes_profile').update({
+        food_preferences: selectedFoods,
+        custom_macros: custom_macros,
         routine_status: 'PENDING_AUDIT' // Manda todo a Auditoría
-      }).eq('id', athlete.id);
-      if (compileError) throw compileError;
+      }).eq('id', athlete.id).select('id'));
 
       setMacros(newMacros);
       setCustomWeeklyCalendar(generatedCalendar); 

@@ -21,6 +21,7 @@ import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
 // 🔥 IMPORTACIONES CLAVE CORREGIDAS PARA EL PDF Y EXCEL
 import LegacyNutritionHistory from '../components/LegacyNutritionHistory';
 import { hasLegacyCalendar } from '../utils/legacyNutritionExport';
+import { isNoRows, requireWrittenRow } from '../utils/writeResult';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -289,11 +290,9 @@ export default function ClientProfile() {
         setEditTools(profileData.coach_customizations.tools || []);
         setEditChart(profileData.coach_customizations.chart || DEFAULT_CHART);
       } else {
-        setEditAlerts([{ id: 'def1', color: 'red', title: 'Regla Innegociable: Peri-Entrenamiento', desc: 'El Post-Entreno exige proteína rápida + Carbohidrato simple para frenar el cortisol.' }]);
-        setEditTools([
-          { id: 't1', icon: 'Activity', shortTitle: 'Estudio', title: 'Estudio Clínico Deportivo', content: 'Detalle de la metodología de suplementación...', showChart: true },
-          { id: 't2', icon: 'ShoppingCart', shortTitle: 'Pesaje', title: 'Reglas de Pesaje', content: 'Carnes: CRUDAS.\nGranos/Pasta: COCIDOS.\nAvena: CRUDA.', showChart: false }
-        ]);
+        // Sin personalizaciones guardadas no se siembran alertas ni herramientas de ejemplo: guardarlas las haria pasar por instrucciones del coach.
+        setEditAlerts([]);
+        setEditTools([]);
         setEditChart(DEFAULT_CHART);
       }
 
@@ -389,12 +388,11 @@ export default function ClientProfile() {
   // ⚡ ANCHOR V4: CAMBIAR ESTADO GLOBAL DEL PROTOCOLO
   const handleStatusChange = async (newStatus) => {
     try {
-      const { error } = await supabase.from('athletes_profile').update({ routine_status: newStatus }).eq('id', athlete.id);
-      if (error) throw error;
+      requireWrittenRow(await supabase.from('athletes_profile').update({ routine_status: newStatus }).eq('id', athlete.id).select('id'));
       setRoutineStatus(newStatus);
       setAthlete({ ...athlete, routine_status: newStatus });
       alert(newStatus === 'APPROVED' ? "✅ Expediente APROBADO y Desbloqueado." : "🔒 Expediente en AUDITORÍA y Bloqueado.");
-    } catch(err) { alert("Error al cambiar estado: " + err.message); }
+    } catch(err) { alert(isNoRows(err) ? 'No se guardó nada: el servidor no aplicó el cambio de estado (puede que este atleta ya no esté asignado a ti). El estado mostrado no cambió; recarga la página.' : "Error al cambiar estado: " + err.message); }
   };
 
   // 🍎 GUARDAR NUTRICIÓN Y UI
@@ -406,8 +404,7 @@ export default function ClientProfile() {
         // Con programa de nutrición, los macros y el calendario heredados no se tocan (no se envían en la escritura).
         // Se guardan las alertas generales, la caja de herramientas y la gráfica, que siguen visibles para el atleta.
         const next = { ...(athlete.coach_customizations || {}), alerts: editAlerts, tools: editTools, chart: editChart };
-        const { error: toolsError } = await supabase.from('athletes_profile').update({ coach_customizations: next }).eq('id', athlete.id);
-        if (toolsError) throw toolsError;
+        requireWrittenRow(await supabase.from('athletes_profile').update({ coach_customizations: next }).eq('id', athlete.id).select('id'));
         setAthlete({ ...athlete, coach_customizations: next });
         alert('✅ Alertas, herramientas y gráfica guardadas. El plan nutricional que ve el atleta es el de «Versiones del plan nutricional».');
         return;
@@ -417,17 +414,17 @@ export default function ClientProfile() {
       const custom_macros = { totals: { calories: editCalories, protein: editProtein, carbs: editCarbs, fats: editFats }, meals: newMeals, weekly_calendar: weeklyCalendar };
       const coach_customizations = { alerts: editAlerts, tools: editTools, chart: editChart };
 
-      const { error } = await supabase.from('athletes_profile').update({
+      requireWrittenRow(await supabase.from('athletes_profile').update({
         custom_macros: custom_macros, coach_customizations: coach_customizations
-      }).eq('id', athlete.id);
-
-      if (error) throw error;
+      }).eq('id', athlete.id).select('id'));
       alert(`✅ Módulo Nutricional Guardado. Asegúrate de tener el "Estado Global" en APROBADO para que el atleta lo vea.`);
     } catch (err) {
       const frozen = /GENESIS_NUTRITION_LEGACY_FROZEN/.test(err?.message || '');
       alert(frozen
         ? 'Este atleta ya usa el plan versionado: los macros y el calendario heredados no se pueden guardar. Edita su plan en «Versiones del plan nutricional».'
-        : 'Error guardando cambios: ' + err.message);
+        : isNoRows(err)
+          ? 'No se guardó nada: el servidor no aplicó el cambio (puede que este atleta ya no esté asignado a ti o que tus permisos hayan cambiado). Recarga la página antes de reintentar.'
+          : 'Error guardando cambios: ' + err.message);
     } finally { setIsSavingDiet(false); }
   };
 

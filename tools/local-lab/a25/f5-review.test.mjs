@@ -198,8 +198,8 @@ describe('F5 revisión de la propuesta (genesis-a25)', () => {
     test('F5R-09 la propuesta no cambia datos ni privilegios de tabla', () => {
       const priv = sql("select string_agg(grantee||':'||privilege_type, ',' order by grantee, privilege_type) from information_schema.role_table_grants where table_schema='public' and table_name in ('athletes_profile','athlete_programs') and grantee in ('anon','authenticated');")[0][0];
       record('F5R-09a', 'privilegios de tabla para anon/authenticated presentes (los protege RLS; no los toca la propuesta)', 'consulta ejecutada', priv ? 'con privilegios' : 'sin privilegios', !!priv);
-      const fn = sql("select p.proname||':'||p.provolatile::text||':'||(case when p.prosecdef then 't' else 'f' end) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname in ('athlete_has_nutrition_program','guard_athlete_legacy_nutrition','lock_athlete_for_program') order by 1;").map((r) => r[0]).join(' ');
-      verify('F5R-09b', 'funciones: la comprobación es VOLATILE y definidora; el guard es invocador; el bloqueo es definidor', 'athlete_has_nutrition_program:v:t guard_athlete_legacy_nutrition:v:f lock_athlete_for_program:v:t', fn);
+      const fn = sql("select p.proname||':'||p.provolatile::text||':'||(case when p.prosecdef then 't' else 'f' end) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname in ('guard_athlete_legacy_nutrition','lock_athlete_for_program') order by 1;").map((r) => r[0]).join(' ');
+      verify('F5R-09b', 'funciones: la guarda y el bloqueo son definidores (la consulta del programa va en línea; ya no hay función consultable)', 'guard_athlete_legacy_nutrition:v:t lock_athlete_for_program:v:t', fn);
       void createClient; void NOAUTH;
     });
   });

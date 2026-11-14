@@ -108,6 +108,22 @@ async function scenario(browser, app, viewportOptions, dir) {
   // Segundo atleta con pantalla antigua: laboratorio de alimentos (sin preferencias, en auditoría).
   const AF = await addAthleteWithoutProgram({ env: boot.env, run: `${RUN}${tag.toLowerCase()}`, label: 'laboratorioantiguo', coachUserId: A.coachE.id });
   sql(`update public.athletes_profile set b2c_plan='ELITE', routine_status='PENDING_AUDIT', weight=80, goal='Ganancia Muscular' where id='${AF.profileId}';`);
+  // Fixtures de las correcciones de revisión: sin personalizaciones, 0 filas y guardado correcto. Datos ficticios.
+  const extraContexts = [];
+  const RUNT = `${RUN}${tag.toLowerCase()}`;
+  const mkAthlete = async (label, set) => {
+    const R = await addAthleteWithoutProgram({ env: boot.env, run: RUNT, label, coachUserId: A.coachE.id });
+    sql(`update public.athletes_profile set ${set} where id='${R.profileId}';`);
+    return R;
+  };
+  const ANP = await mkAthlete('conprogramasinpers', "b2c_plan='ELITE', routine_status='APPROVED'");
+  sql(`insert into public.athlete_programs (athlete_id, coach_id, package_tier, service_focus, status, duration_value, duration_unit, starts_at, ends_at)
+       values ('${ANP.profileId}', (select id from public.coaches_profile where user_id='${A.coachE.id}'), 'ELITE', 'BOTH', 'ACTIVE', 8, 'WEEK', now() - interval '1 day', now() + interval '55 days');`);
+  const AN0 = await mkAthlete('sinprogramasinpers', "b2c_plan='ELITE', routine_status='APPROVED'");
+  const AZ = await mkAthlete('cerofilascoach', "b2c_plan='ELITE', routine_status='NEW'");
+  const AR1 = await mkAthlete('cerofilasestado', "b2c_plan='EVOLUCION', routine_status='NEW'");
+  const AR2 = await mkAthlete('cerofilasbiometria', "b2c_plan='EVOLUCION', routine_status='NEW'");
+  const AR3 = await mkAthlete('guardadook', "b2c_plan='EVOLUCION', routine_status='NEW'");
   const A3 = await addAthleteWithoutProgram({ env: boot.env, run: `${RUN}${tag.toLowerCase()}`, label: 'sinprograma', coachUserId: A.coachE.id });
   sql(`update public.athletes_profile set b2c_plan='ELITE', routine_status='APPROVED' where id='${A3.profileId}';`);
   // Para el coach IGNICION: una versión aprobada y un borrador que no debe ver, sembrados con las RPC reales.
@@ -410,6 +426,8 @@ async function scenario(browser, app, viewportOptions, dir) {
   });
   await step('08b', 'atleta CON programa: el coach guarda alertas y herramientas, el servidor lo acepta y los macros heredados no se tocan', async () => {
     const before = customMacros(ATH1);
+    // Sin personalizaciones previas no hay herramientas sembradas: el coach agrega una de verdad.
+    await page.getByRole('button', { name: /Agregar Botón/ }).click();
     await page.locator('label', { hasText: /nombre corto/i }).first().locator('xpath=../input').fill('Mi herramienta F5');
     const n = dialogs.length;
     await page.getByRole('button', { name: 'Añadir', exact: true }).click();
@@ -546,6 +564,130 @@ async function scenario(browser, app, viewportOptions, dir) {
     return ['aviso "No se guardó nada", datos heredados intactos, pantalla recargada con el plan versionado', ok ? 'aviso "No se guardó nada", datos heredados intactos, pantalla recargada con el plan versionado' : `aviso="${msg.slice(0, 120)}" datos=${stored} pantalla="${afterText.slice(0, 120)}"`];
   });
 
+  // ---------------- 8k. Alerta y herramientas predeterminadas: no se presentan como instrucciones del coach ----------------
+  const mkx = async (name) => { const c = await mk(name); extraContexts.push(c.context); return c; };
+  const EXAMPLE = /Regla Innegociable|70\s?%|Estudio Clínico Deportivo|Aquí va la teoría|Reglas de Pesaje|Las carnes crudas/i;
+  const banners = (p) => p.getByText('Toca para leer el mensaje...').count();
+  const cnp = await mkx('atleta-programa-sin-personalizacion');
+  await login(cnp.page, ANP.email, ANP.password);
+  await step('08k', 'atleta CON programa y SIN personalizaciones guardadas: no ve la regla del 70 % ni herramientas de ejemplo como si fueran de su coach', async () => {
+    await cnp.page.goto(`${APP_URL}/client/arquitecto`);
+    await cnp.page.getByText('Plan nutricional aprobado').waitFor();
+    await cnp.page.waitForTimeout(800);
+    const txt = await bodyText(cnp.page);
+    const n = await banners(cnp.page);
+    await shot(cnp.page, 'atleta-programa-sin-personalizacion');
+    const ok = n === 0 && !EXAMPLE.test(txt) && txt.includes('El coach aún no ha añadido herramientas.');
+    return ['0 alertas, sin ejemplos, aviso de «aún no ha añadido herramientas»', ok ? '0 alertas, sin ejemplos, aviso de «aún no ha añadido herramientas»' : `alertas=${n} ejemplo=${EXAMPLE.test(txt)}`];
+  });
+  await step('08l', 'el coach de ese atleta CON programa y SIN personalizaciones: el editor no siembra alertas ni herramientas de ejemplo', async () => {
+    await openNutritionTab(page, ANP.profileId);
+    const txt = await bodyText(page);
+    const toolInputs = await page.locator('label', { hasText: /nombre corto/i }).count();
+    const ok = txt.includes('No hay banners activos.') && toolInputs === 0 && !EXAMPLE.test(txt);
+    return ['sin banners ni herramientas sembradas', ok ? 'sin banners ni herramientas sembradas' : `banners vacíos=${txt.includes('No hay banners activos.')} herramientas=${toolInputs} ejemplo=${EXAMPLE.test(txt)}`];
+  });
+  const cn0 = await mkx('atleta-sin-programa-sin-personalizacion');
+  await login(cn0.page, AN0.email, AN0.password);
+  await step('08m', 'atleta SIN programa y SIN personalizaciones: tampoco ve la alerta predeterminada; la que el coach guarda de verdad sí se muestra', async () => {
+    await cn0.page.goto(`${APP_URL}/client/arquitecto`);
+    await cn0.page.getByText('Caja de Herramientas Clínicas').waitFor();
+    await cn0.page.waitForTimeout(800);
+    const before = await bodyText(cn0.page);
+    const nBefore = await banners(cn0.page);
+    await openNutritionTab(page, AN0.profileId).catch(async () => { await page.goto(`${APP_URL}/coach/client/${AN0.profileId}`); await page.getByRole('button', { name: /Nutrición y UI/ }).click(); });
+    const coachEmpty = (await bodyText(page)).includes('No hay banners activos.');
+    await page.getByRole('button', { name: 'Añadir', exact: true }).click();
+    await page.getByPlaceholder('Título del Banner...').last().fill('Alerta guardada sin programa');
+    const n = dialogs.length;
+    await page.getByRole('button', { name: /Guardar Macros, UI y Calendario Nutricional/ }).click();
+    await page.waitForTimeout(1500);
+    const msg = dialogs.slice(n).join(' / ');
+    await cn0.page.reload();
+    await cn0.page.getByText('Caja de Herramientas Clínicas').waitFor();
+    await cn0.page.waitForTimeout(800);
+    const after = await bodyText(cn0.page);
+    const nAfter = await banners(cn0.page);
+    const ok = nBefore === 0 && !EXAMPLE.test(before) && coachEmpty && msg.includes('Módulo Nutricional Guardado') && nAfter === 1 && after.includes('Alerta guardada sin programa');
+    return ['antes 0 alertas y sin ejemplos; tras guardar, 1 alerta real', ok ? 'antes 0 alertas y sin ejemplos; tras guardar, 1 alerta real' : `antes=${nBefore} ejemplo=${EXAMPLE.test(before)} editorVacío=${coachEmpty} aviso="${msg.slice(0, 50)}" después=${nAfter}`];
+  });
+
+  // ---------------- 8n. Guardados sin filas: no se muestra éxito ni se actualiza el estado local ----------------
+  await step('08n', 'coach con pantalla abierta cuando el atleta se reasigna a otro coach (RLS: 0 filas sin error): ni guardado de macros ni cambio de estado se presentan como hechos', async () => {
+    await page.goto(`${APP_URL}/coach/client/${AZ.profileId}`);
+    await page.getByRole('button', { name: /Nutrición y UI/ }).click();
+    await page.getByText('Este atleta no tiene un programa con nutrición.').waitFor();
+    sql(`update public.athletes_profile set coach_id=(select id from public.coaches_profile where user_id='${A.coachE2.id}') where id='${AZ.profileId}';`);
+    await page.locator('div:has(> label:text-is("Proteína (g)")) > input').first().fill('321');
+    let n = dialogs.length;
+    await page.getByRole('button', { name: /Guardar Macros, UI y Calendario Nutricional/ }).click();
+    await page.waitForTimeout(1500);
+    const saveMsg = dialogs.slice(n).join(' / ');
+    const macrosNow = sql(`select coalesce(custom_macros::text,'<null>') from public.athletes_profile where id='${AZ.profileId}';`)[0][0];
+    n = dialogs.length;
+    const select = page.locator('select', { has: page.locator('option[value="APPROVED"]') }).first();
+    await select.selectOption('PENDING_AUDIT');
+    await page.waitForTimeout(1500);
+    const statusMsg = dialogs.slice(n).join(' / ');
+    const statusNow = sql(`select coalesce(routine_status,'<null>') from public.athletes_profile where id='${AZ.profileId}';`)[0][0];
+    const shown = await select.inputValue();
+    const ok = /No se guardó nada/.test(saveMsg) && !/✅/.test(saveMsg) && macrosNow === '<null>'
+      && /No se guardó nada/.test(statusMsg) && !/Bloqueado|✅|🔒/.test(statusMsg) && statusNow === 'NEW' && shown === 'NEW';
+    return ['avisos «No se guardó nada», datos y estado intactos, selector sin cambiar', ok ? 'avisos «No se guardó nada», datos y estado intactos, selector sin cambiar' : `guardar="${saveMsg.slice(0, 60)}" macros=${macrosNow.slice(0, 20)} estado="${statusMsg.slice(0, 60)}" bd=${statusNow} selector=${shown}`];
+  });
+
+  // Respuestas SIMULADAS de 0 filas (200 y cuerpo vacío) para la escritura del atleta: no hay forma real de provocarlas
+  // con su propia sesión sin romper el inicio de sesión. Se dejan constancia de que son simuladas.
+  const emptyOk = (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  const patchOnly = (handler) => async (route) => (route.request().method() === 'PATCH' ? handler(route) : route.fallback());
+  const clickRecal = async (p, weight) => {
+    await p.getByRole('heading', { name: /Recalibración Biométrica/i }).waitFor();
+    await p.locator('input[type="number"]').first().fill(weight);
+    await p.getByRole('button', { name: /Iniciar Recalibración/i }).click();
+  };
+  const dbRow = (id) => sql(`select coalesce(weight::text,'<null>')||' # '||coalesce(routine_status,'<null>') from public.athletes_profile where id='${id}';`)[0][0];
+
+  const car1 = await mkx('atleta-cero-filas-estado');
+  await login(car1.page, AR1.email, AR1.password);
+  await step('08o', '[0 filas SIMULADAS] atleta: la biometría se guarda pero el envío a auditoría devuelve 0 filas: se avisa del guardado parcial, sin «Biometría actualizada» ni estado local nuevo', async () => {
+    let patches = 0;
+    await car1.page.route('**/rest/v1/athletes_profile*', patchOnly((route) => { patches += 1; return patches === 1 ? route.fallback() : emptyOk(route); }));
+    await car1.page.goto(`${APP_URL}/client/arquitecto`);
+    const n = dialogs.length;
+    await clickRecal(car1.page, '77');
+    await car1.page.waitForTimeout(2500);
+    const msg = dialogs.slice(n).filter((d) => d.startsWith('atleta-cero-filas-estado')).join(' / ');
+    const row = dbRow(AR1.profileId);
+    const ok = patches >= 2 && /se guardaron, pero no se pudo enviar a auditoría/.test(msg) && !/Biometría actualizada/.test(msg) && row === '77 # NEW';
+    return ['aviso de guardado parcial, sin éxito, BD 77 # NEW', ok ? 'aviso de guardado parcial, sin éxito, BD 77 # NEW' : `PATCH=${patches} aviso="${msg.slice(0, 90)}" bd=${row}`];
+  });
+  const car2 = await mkx('atleta-cero-filas-biometria');
+  await login(car2.page, AR2.email, AR2.password);
+  await step('08p', '[0 filas SIMULADAS] atleta: la escritura de biometría devuelve 0 filas: no se avanza ni se muestra éxito', async () => {
+    await car2.page.route('**/rest/v1/athletes_profile*', patchOnly(emptyOk));
+    await car2.page.goto(`${APP_URL}/client/arquitecto`);
+    const n = dialogs.length;
+    await clickRecal(car2.page, '78');
+    await car2.page.waitForTimeout(2000);
+    const msg = dialogs.slice(n).filter((d) => d.startsWith('atleta-cero-filas-biometria')).join(' / ');
+    const stillThere = await car2.page.getByRole('heading', { name: /Recalibración Biométrica/i }).count();
+    const row = dbRow(AR2.profileId);
+    const ok = /No se guardó nada: el servidor no aplicó el cambio/.test(msg) && !/✅|actualizada/.test(msg) && stillThere === 1 && row === '<null> # NEW';
+    return ['aviso «No se guardó nada», sigue en la recalibración, BD sin cambios', ok ? 'aviso «No se guardó nada», sigue en la recalibración, BD sin cambios' : `aviso="${msg.slice(0, 90)}" recalibración=${stillThere} bd=${row}`];
+  });
+  const car3 = await mkx('atleta-guardado-correcto');
+  await login(car3.page, AR3.email, AR3.password);
+  await step('08q', 'atleta: guardado correcto de biometría y envío a auditoría (1 fila cada uno): aviso de éxito y estado PENDING_AUDIT en BD', async () => {
+    await car3.page.goto(`${APP_URL}/client/arquitecto`);
+    const n = dialogs.length;
+    await clickRecal(car3.page, '79');
+    await car3.page.waitForTimeout(2500);
+    const msg = dialogs.slice(n).filter((d) => d.startsWith('atleta-guardado-correcto')).join(' / ');
+    const row = dbRow(AR3.profileId);
+    const ok = /Biometría actualizada/.test(msg) && row === '79 # PENDING_AUDIT';
+    return ['aviso de éxito y BD 79 # PENDING_AUDIT', ok ? 'aviso de éxito y BD 79 # PENDING_AUDIT' : `aviso="${msg.slice(0, 90)}" bd=${row}`];
+  });
+
   // ---------------- 8bis. Carga y errores de red ----------------
   await step('10a', 'error de carga del panel: mensaje claro, sin datos falsos, y «Reintentar» lo recupera', async () => {
     sink.tolerate = true;
@@ -631,7 +773,7 @@ async function scenario(browser, app, viewportOptions, dir) {
   record(`${tag}-RT`, 'límite del entorno: genesis-a25 tiene Realtime desactivado y el cliente intenta conectarse por WebSocket', 'informativo', `${realtime.length} avisos de WebSocket 503`, true);
   record(`${tag}-HTTP`, 'respuestas HTTP >= 400 de la API local: solo el rechazo de revisión obsoleta (04b) y los dos rechazos de escritura heredada (08i y 08j)', '1 revisión obsoleta + 2 rechazos heredados y 0 más', `${staleBad.length} revisión obsoleta + ${frozenBad.length} rechazos heredados y ${unexpectedBad.length} más${unexpectedBad.length ? `: ${[...new Set(unexpectedBad)].slice(0, 6).join(' || ')}` : ''}`, staleBad.length === 1 && frozenBad.length === 2 && unexpectedBad.length === 0);
   record(`${tag}-DLG`, 'diálogos del navegador (confirmaciones y avisos)', 'registrados', `${dialogs.length}: ${dialogs.map((d) => d.slice(0, 60)).join(' || ')}`, true);
-  await Promise.all([c1.context, ca.context, ci.context, ca3.context, cs.context, cf.context].map((c) => c.close()));
+  await Promise.all([c1.context, ca.context, ci.context, ca3.context, cs.context, cf.context, ...extraContexts].map((c) => c.close()));
 }
 
 assertTarget();
