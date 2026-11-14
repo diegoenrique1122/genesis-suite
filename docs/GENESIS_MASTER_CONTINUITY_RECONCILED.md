@@ -1344,3 +1344,17 @@ observado/supuesto: `docs/GENESIS_F5_REVIEW_ENV_PLAN.md`.
 - Resultados locales: `lab:a25:install` 31/31, `corr` 36/36 (d234ba), `coex` 29/29 (befc0d), `coexrev` 32/32 (cfacc2),
   `conc` 45/45 (b6a11a), `npm run verify` código 0. No se repitió la prueba de navegador (cambios de UI solo en mensajes de error).
 - Abierto: aprobación de la propuesta, identidad real del entorno de revisión y de la beta de Netlify, grants y timeouts del remoto.
+
+### F5 — ajuste final del plan de revisión (14 noviembre 2026)
+
+Cambios solo documentales y de pruebas locales; la propuesta no cambió (sigue en `proposed-migrations/`, sin aplicar; F5 NO cerrada).
+- Verificado: un proyecto vacío NO se reconstruye con las migraciones actuales (ninguna crea `users_master`, `coaches_profile`,
+  `athletes_profile`, `daily_logs`, `athlete_daily_metrics` ni el tipo `b2b_tier`; la primera migración falla en una base vacía
+  desechable local). Opciones de entorno remoto y bloqueos: `docs/GENESIS_F5_REVIEW_ENV_PLAN.md` §4.2. Hoy no hay entorno remoto
+  aislado disponible; falta autorizar la lectura del esquema del entorno real o aportar un esquema base verificado.
+- Integridad en tres momentos (A antes de instalar = B justo después; C/D alrededor de pruebas que escriben, no comparables con A/B).
+- Reversión en dos opciones distintas (desactivar el disparador vs. reversión completa) con `f5-reversal-checks.sql` (modos
+  `disabled` y `full`); repetir comprobaciones de propietario/RLS/privilegios ante cualquier cambio de propietario, permisos o restauración.
+- Identificación del entorno por tres fuentes independientes (ref, conexión, URL pública); el recuento de usuarios no prueba identidad.
+- Nombre definitivo de la migración: no se elige hasta comparar el historial remoto (repositorio: 55 migraciones, última 20261031000001).
+- Pruebas locales: `lab:a25:install` 43/43 (corrida 86da42; incluye F5I-01d, F5I-10 y F5I-11). Las demás suites no cambiaron de código afectado.

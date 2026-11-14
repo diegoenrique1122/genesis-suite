@@ -37,14 +37,14 @@ investigó la causa exacta, solo se observó el resultado. Por eso la revisión 
 migración** que la aborta, sin cambiar nada, si el rol instalador no es superusuario, ni `BYPASSRLS`, ni propietario de las dos
 tablas sin `FORCE ROW LEVEL SECURITY`, o si no tiene SELECT en `athlete_programs` y SELECT + UPDATE/DELETE en `athletes_profile`.
 
-Pruebas en el laboratorio (`npm run lab:a25:install`, 31/31): [V lab]
+Pruebas en el laboratorio (`npm run lab:a25:install`, 43/43 en la última corrida): [V lab]
 - instalación como `postgres`: precondición pasa y 27 comprobaciones de solo lectura salen (26 OK y 1 informativa);
 - instalador sin privilegios de tabla → `GENESIS_F5_PRECONDITION` (privilegios) y no queda ningún objeto;
 - instalador con privilegios pero sin RLS → `GENESIS_F5_PRECONDITION` (no ignora RLS) y no queda ningún objeto;
 - instalador distinto de `postgres` con `BYPASSRLS` (rol ficticio): instala, es el propietario y todo funciona (FROZEN con programa,
   guardado sin programa, la función de trigger no es invocable por `authenticated`);
 - propietario cambiado a mano a un rol sin RLS: la comprobación C03 lo marca como FALLA (y se registra el fallo en abierto);
-- reversión completa y retirada de los roles de prueba.
+- reversión completa y retirada de los roles de prueba (las dos opciones de reversión, en 4.8).
 
 Comprobaciones de solo lectura: `tools/local-lab/a25/f5-install-checks.sql` (se ejecuta también en el entorno de revisión, con
 `psql -At -F '|' -f …`). Cubre: funciones presentes (C00), función de la revisión 2 ausente (C01), `SECURITY DEFINER` y
@@ -81,77 +81,123 @@ se puede probar de extremo a extremo. Qué se hizo (`src/utils/writeResult.js`, 
 
 ## 4. Plan de aplicación en un entorno de revisión aislado (punto 4)
 
+Versión corregida el 14 noviembre 2026 tras la revisión externa del plan.
+
 ### 4.1 Qué NO se asume
-- Que la beta de Netlify use una base distinta de producción. `netlify.toml` no fija ninguna URL de Supabase (dice que las
-  variables públicas se configuran en Netlify) y el contexto `beta` solo repite el comando de compilación. **[?]**
+- Que un proyecto Supabase vacío pueda reconstruirse aplicando las migraciones del repositorio. **[V]** No se puede: ninguna de
+  las 55 migraciones crea `users_master`, `coaches_profile`, `athletes_profile`, `daily_logs` ni `athlete_daily_metrics`, ni el tipo
+  `b2b_tier` (búsqueda en `supabase/migrations/`); la primera (`20260823170559_genesis_core_integrity_001.sql`) empieza con
+  `alter table public.coaches_profile`. Comprobado también ejecutándola en una base vacía desechable dentro del laboratorio local
+  (creada y borrada): `ERROR: relation "public.coaches_profile" does not exist`. Falta el esquema base histórico y **no se inventa**.
+- Que la beta de Netlify use una base distinta de producción. `netlify.toml` no fija ninguna URL de Supabase (las variables públicas se
+  configuran en Netlify) y el contexto `beta` solo repite el comando de compilación. **[?]**
 - Que el proyecto con el que está enlazado este repositorio sea el de revisión: existe `supabase/.temp/project-ref` (enlace del CLI a un
-  proyecto remoto). No se ha comprobado a cuál apunta ni se ha usado. Un `supabase db push` desde este directorio iría a ese
-  proyecto: **no ejecutarlo**; usar siempre `--db-url` explícita o un directorio sin enlace.
+  proyecto remoto, no comprobado ni usado). Un `supabase db push` iría a ese proyecto: **no ejecutarlo**; usar siempre una conexión
+  explícita o un directorio sin enlace.
+- Que el laboratorio local reproduzca los privilegios del remoto (en él `authenticated` y `anon` tienen escritura sobre
+  `athlete_programs`, contra lo que decía la migración 002b6d).
 
-### 4.2 Identificación inequívoca (hacer ANTES de tocar nada, solo lectura)
-1. La persona responsable del proyecto anota por escrito: nombre y *project ref* del entorno de revisión y el *project ref* de
-   producción (no se copian en este repositorio).
-2. Comparar con la evidencia independiente: (a) el host de la cadena de conexión contiene el ref de revisión; (b) la URL de
-   Supabase que el bundle de la beta de Netlify tiene embebida (se ve en el JS publicado; es pública) — si su ref coincide con
-   el de producción, la beta comparte base con producción y **no sirve** como entorno de revisión; (c) si la beta no coincide
-   con ninguno, pedir el dato a quien administra Netlify (no verificable desde este repositorio).
-3. Dentro de la base: crear un marcador es una escritura, así que se usa solo lectura: `select current_database(),
-   current_user;`, y comparar `select count(*) from public.users_master;` y emails con el criterio de «solo cuentas ficticias»
-   (si aparece una cuenta real, parar: es producción o una copia con datos reales).
-4. Opciones, de más a menos recomendable: (A) proyecto Supabase nuevo y vacío creado para la revisión, con las migraciones del
-   repositorio aplicadas y datos ficticios; (B) rama de base de datos de Supabase (supone coste y que parte de producción: revisar
-   que no copie datos reales); (C) repetir solo el laboratorio local. No usar producción en ningún caso.
+### 4.2 Opciones de entorno remoto aislado: qué está disponible y qué no
+| Opción | Estado | Evidencia / bloqueo |
+|---|---|---|
+| A. Proyecto Supabase nuevo y vacío + migraciones del repositorio | **No viable hoy** | [V] falta el esquema base (4.1). Solo serviría si se aporta primero un esquema base real |
+| B. Proyecto nuevo + volcado SOLO DE ESQUEMA del entorno real (`pg_dump --schema-only`, sin datos) y después las migraciones que falten | **Vía recomendada, bloqueada por autorización** | Leer el esquema del proyecto real es una lectura remota que requiere tu autorización explícita y credenciales que no se han usado. Da el esquema y los privilegios fieles (comprobación C13). Los propietarios quedan como el rol que restaura: repetir las comprobaciones de 4.7 |
+| C. Rama de base de datos de Supabase | **No evaluada** | [?] no se sabe si la rama aplica el historial del repositorio sobre una base vacía (fallaría igual) o clona la base real (podría traer datos reales). No se ha creado ni consultado ninguna |
+| D. Restaurar el esquema base desde el laboratorio histórico local (como hace `lab:a25:up`) en un proyecto remoto nuevo | **Posible técnicamente, fidelidad no demostrada** | [V] el laboratorio local se construyó así. [?] no hay evidencia de que ese esquema coincida con el del entorno real (la propia prueba mostró diferencias de privilegios). `scripts/lab/up.mjs` es un guion mínimo: el origen del esquema histórico no es reproducible desde el repositorio |
+| E. Solo laboratorio local `genesis-a25` | **Disponible y verificado** | Es lo ejecutado hasta ahora; no es un entorno remoto ni demuestra el comportamiento del proveedor |
 
-### 4.3 Precondiciones (solo lectura, parar si algo falla)
-1. Historial de migraciones del entorno = migraciones del repositorio hasta `20261031000001` (A2.3), sin faltantes ni extras.
-   Comparar `supabase_migrations.schema_migrations` con `ls supabase/migrations`. La propuesta es posterior a todas.
+Decisión pendiente (tuya): autorizar B (lectura de esquema del entorno real, sin datos) o aportar otro esquema base verificado. Hasta
+entonces no existe un entorno remoto aislado realmente disponible; el plan siguiente queda preparado pero NO se ha ejecutado fuera de E.
+
+### 4.3 Identificación inequívoca del entorno (antes de tocar nada, solo lectura)
+Ningún dato de contenido (recuentos de usuarios, correos de prueba) demuestra identidad: solo sirve como comprobación adicional de
+«no hay datos reales». La identidad se establece contrastando **tres fuentes independientes** que deben coincidir:
+1. **Proyecto/ref**: la persona responsable anota por escrito, fuera del repositorio, el *project ref* y el nombre del entorno de
+   revisión y los de producción, y los contrasta con el panel del proveedor (o `supabase projects list`, que solo lee).
+2. **Conexión**: la cadena de conexión que se va a usar se guarda en variables de entorno, nunca en archivos del repositorio ni en la
+   salida. Un guion compara que su host contiene el ref de revisión y **no** el de producción e imprime solo «coincide / no coincide».
+   No se imprime la cadena, la contraseña, claves ni tokens. Además, `select current_database(), current_user, version();`.
+3. **URL pública de la aplicación**: el *ref* embebido en la URL de Supabase del bundle publicado de la beta (es público) debe ser
+   el del entorno de revisión y distinto del de producción. Si coincide con producción, la beta comparte base con producción y no sirve
+   como entorno de revisión. Si no se puede contrastar, se pide el dato a quien administra Netlify.
+Si alguna de las tres no coincide, o falta, se detiene todo. Después, y solo como comprobación de seguridad adicional, confirmar que
+no hay cuentas reales.
+
+### 4.4 Precondiciones (solo lectura, parar si algo falla)
+1. Orden e historial de migraciones: el historial del entorno, **comparado con el repositorio**, no tiene faltantes ni extras.
+   En el repositorio hay 55 migraciones con versiones únicas (la última, `20261031000001`); la propuesta
+   (`20261113120000`) es posterior a todas. Se desconoce el historial del entorno remoto [?]: si tiene versiones posteriores a
+   `20261031000001` aplicadas fuera del repositorio (p. ej. desde el panel o con el MCP, que estampa la hora de aplicación), el
+   nombre definitivo debe ser posterior a la mayor versión de **ambos** historiales, o habría que usar `--include-all`. El nombre
+   definitivo NO se elige hasta tener esa comparación. La propuesta no se mueve a `supabase/migrations/` y no se ejecuta `db push`.
 2. Existen `athletes_profile`, `athlete_programs`, el esquema `private` y el disparador `trg_guard_athlete_profile_authority`.
-3. Rol instalador: `select rolname, rolsuper, rolbypassrls from pg_roles where rolname = current_user;` debe ser superusuario o
-   `BYPASSRLS` (la propia migración lo exige y aborta si no). Anotar quién es.
-4. Estado previo de grants de `athlete_programs` (comprobación C13) y de `athletes_profile`; guardarlo para la revisión.
-5. Punto de restauración: copia/backup del entorno de revisión antes de aplicar (aunque solo tenga datos ficticios).
-6. Cuentas de prueba ficticias: un atleta con programa NUTRITION/BOTH, uno sin programa, uno con programa vencido/cancelado, un coach
-   EVOLUCION/ELITE asignado, un coach IGNICION, un coach no asignado, un Super Admin. Sin cuentas reales.
+3. Rol instalador: superusuario o `BYPASSRLS` (la migración lo exige y aborta). Anotar quién es y su configuración.
+4. Estado previo de privilegios de `athlete_programs` y `athletes_profile` (comprobación C13); guardarlo.
+5. Punto de restauración del entorno de revisión antes de aplicar.
+6. Cuentas de prueba ficticias: atleta con programa NUTRITION/BOTH, sin programa, con programa vencido o cancelado; coach EVOLUCION/ELITE
+   asignado, coach IGNICION, coach no asignado, Super Admin.
 
-### 4.4 Aplicación
-1. Fuera de horario de uso; un solo operador.
-2. `psql --single-transaction --set ON_ERROR_STOP=1 --dbname "<URL de revisión explícita>" -f supabase/proposed-migrations/20261113120000_genesis_legacy_nutrition_coexistence_f5.sql`
-   con el rol de la precondición 3. La URL se pasa por entorno, nunca por el repositorio. Si la precondición de la migración
-   aborta, no queda nada (es una sola transacción) y se revisa el rol.
-3. Si se aplica así, la migración no queda en el historial: tras la aprobación se ejecuta la reversión del 4.7 en el entorno de
-   revisión y se adopta por el flujo normal (`git mv` a `supabase/migrations/` y aplicar con el flujo de despliegue) para que el
-   historial sea coherente.
+### 4.5 Referencias de integridad: tres momentos distintos, nunca se mezclan
+- **Referencia A — antes de instalar**: resumen (`md5` de `jsonb_agg(to_jsonb(t) order by id)`) de `athletes_profile` y `athlete_programs`,
+  y catálogo (funciones del esquema `private`, disparadores, privilegios).
+- **Referencia B — inmediatamente después de instalar, antes de crear fixtures ni ejecutar pruebas**: los mismos resúmenes. **A y B
+  deben ser idénticas** (la propuesta no escribe datos). Probado en local: `F5I-01d`.
+- **Referencia C — antes de las pruebas que alteran datos ficticios, y D — después**: C se toma tras crear las cuentas de prueba y
+  antes de las pruebas; D al terminar. **C y D NO son iguales** (las pruebas escriben a propósito); no se comparan con A ni B. Lo que
+  se verifica en C→D es solo lo esperado de cada prueba (qué filas cambiaron y cuáles no), y que los datos de otros atletas no cambian.
+- Cada cambio de estado posterior (desactivar, reactivar, revertir) se compara solo con el instante inmediatamente anterior, sin
+  escrituras entre ambos (probado: `F5I-10a`, `F5I-11a`).
 
-### 4.5 Verificación posterior (todo debe quedar OK)
-1. `f5-install-checks.sql`: ninguna fila `FALLA` (C13 es informativa; anotar su valor).
-2. Con las cuentas ficticias, por la API de ese entorno: coach asignado y atleta sin programa → guardado; con programa NUTRITION/BOTH
-   (incluido vencido/cancelado) → `GENESIS_NUTRITION_LEGACY_FROZEN` y dato intacto; coach IGNICION y no asignado → como antes de
-   la migración; Super Admin → misma regla; escrituras de alertas/herramientas con programa → permitidas; activación por la RPC → correcta;
-   INSERT/UPDATE/DELETE directo sobre `athlete_programs` con la sesión de coach → rechazado/0 filas. (Son las pruebas de
-   `f5-corrections`, `f5-coexistence` y `f5-install`; los guiones actuales usan `docker exec` del laboratorio, así que contra
-   un remoto se repiten manualmente o con una versión adaptada que se revise antes.)
-3. Carrera: dos sesiones SQL en READ COMMITTED (escritura heredada primero y activación primero, retención de unos segundos),
-   resultado esperado igual que en `lab:a25:conc`. No repetir REPEATABLE READ/SERIALIZABLE más que como humo (una vez, para ver
-   `GENESIS_NUTRITION_LEGACY_ISOLATION_UNSUPPORTED`).
-4. Navegador contra una compilación que apunte a ese entorno (no a producción): ElArquitecto y ClientProfile con las cuentas de
-   prueba; alertas reales y exportables históricos conservados.
-5. Comparar el resumen (`md5` de `athletes_profile` y `athlete_programs`) antes y después: no debe cambiar ningún dato por la instalación.
+### 4.6 Aplicación y verificación posterior
+1. Fuera de horario de uso; un solo operador; conexión explícita ya contrastada (4.3).
+2. `psql --single-transaction --set ON_ERROR_STOP=1` con la conexión de revisión (por variable de entorno) y el archivo de
+   `supabase/proposed-migrations/`. Si la precondición de la migración aborta, no queda nada. Al no pasar por `db push`, la migración
+   no queda en el historial; tras la aprobación se revierte por completo (4.8) y se adopta por el flujo normal con el nombre definitivo.
+3. Referencia B y comprobaciones de solo lectura inmediatas: `f5-install-checks.sql` (ninguna fila `FALLA`; C13 es informativa).
+   Verifican **propietario efectivo** de las dos funciones, **capacidad frente a RLS** (superusuario, `BYPASSRLS` o propietario de la tabla
+   sin `FORCE`), **privilegios de tabla** del propietario, **EXECUTE** (nadie salvo el propietario; ni PUBLIC), `SECURITY DEFINER` y
+   `search_path` vacío, disparadores activos y enlazados, RLS de `athlete_programs` sin política de escritura.
+4. **Comportamiento de la guarda** (con las cuentas ficticias, por la API de ese entorno): coach asignado o atleta sin programa → guarda;
+   con programa NUTRITION/BOTH (incluido vencido o cancelado) → `GENESIS_NUTRITION_LEGACY_FROZEN` y dato intacto; coach IGNICION,
+   coach no asignado → como antes; Super Admin → misma regla; alertas/herramientas con programa → permitidas; activación por la RPC →
+   correcta; INSERT/UPDATE/DELETE directo en `athlete_programs` con sesión de coach → rechazado o 0 filas. En una sesión SQL se pueden
+   comprobar dentro de `begin; set local role authenticated; select set_config('request.jwt.claims', '<claims del usuario ficticio>', true); …; rollback;`
+   sin dejar cambios.
+5. Carrera: dos sesiones en READ COMMITTED (escritura primero y activación primero, con retención de unos segundos), resultado esperado como
+   en `lab:a25:conc`. REPEATABLE READ y SERIALIZABLE solo como humo, una vez.
+6. Referencias C/D alrededor de las pruebas que escriben (4.5).
+7. Navegador contra una compilación apuntada a ese entorno: ElArquitecto y ClientProfile con cuentas de prueba.
 
-### 4.6 Criterios de parada
-Cualquier fila `FALLA`; una cuenta real en el entorno; historial de migraciones distinto; una escritura heredada guardada con
-programa NUTRITION/BOTH; un FROZEN para un caso sin programa; cualquier diferencia de datos tras la instalación.
+### 4.7 Cuándo repetir las comprobaciones de propietario, RLS y privilegios
+Un cambio futuro de propietario o de permisos obliga a repetir `f5-install-checks.sql` y el comportamiento de la guarda (4.6.4):
+`alter function … owner to`, `alter role … bypassrls/nosuperuser`, `grant`/`revoke` sobre las tablas, el esquema `private` o las funciones,
+`alter table … force row level security`, cualquier migración que sustituya o reemplace las funciones o los disparadores, y
+**cualquier restauración, copia o rama de la base** (un volcado con `--no-owner` deja como propietario al rol que restaura: así quedó
+el laboratorio local). Observado en local: con un propietario sin RLS la guarda falló en abierto (F5I-07); no hay aviso automático,
+solo estas comprobaciones lo detectan.
 
-### 4.7 Reversión (probada en el laboratorio, F5I-08)
-```sql
-drop trigger trg_guard_athlete_legacy_nutrition on public.athletes_profile;
-drop trigger trg_lock_athlete_for_program on public.athlete_programs;
-drop function private.guard_athlete_legacy_nutrition();
-drop function private.lock_athlete_for_program();
-```
-No altera datos: la propuesta no crea ni cambia filas, columnas, RLS ni privilegios de tabla. Lo que se escribió mientras la
-guarda estaba activa permanece. Mitigación rápida sin borrar objetos (requiere ser propietario de la tabla):
-`alter table public.athletes_profile disable trigger trg_guard_athlete_legacy_nutrition;`. Verificar después con una variante de las
-comprobaciones esperando ausencia (C00 debe indicar 0 funciones).
+### 4.8 Reversión: dos opciones distintas con consecuencias y comprobaciones distintas
+Ambas probadas en el laboratorio (`F5I-10`, `F5I-11`) con `tools/local-lab/a25/f5-reversal-checks.sql`:
+
+| | Desactivar solo la guarda | Reversión completa |
+|---|---|---|
+| Orden | `alter table public.athletes_profile disable trigger trg_guard_athlete_legacy_nutrition;` (requiere ser propietario de la tabla) | `drop trigger trg_guard_athlete_legacy_nutrition on public.athletes_profile; drop trigger trg_lock_athlete_for_program on public.athlete_programs; drop function private.guard_athlete_legacy_nutrition(); drop function private.lock_athlete_for_program();` |
+| Qué conserva | Las dos funciones y el disparador de bloqueo de `athlete_programs` (sigue tomando `FOR SHARE`); el disparador de la guarda existe, desactivado | Nada de la propuesta |
+| Consecuencia | La guarda no actúa: coaches y atletas vuelven a poder guardar `custom_macros`/`food_preferences` aunque haya programa de nutrición (observado) | Igual para las escrituras heredadas; además la activación deja de tomar el bloqueo. Para proteger de nuevo hay que reinstalar |
+| Vuelta atrás | `alter table … enable trigger …` y repetir `f5-install-checks.sql` (probado: el rechazo vuelve) | Reinstalar la propuesta y repetir `f5-install-checks.sql` (probado) |
+| Comprobación | `psql -v mode=disabled -f f5-reversal-checks.sql` (R10–R12 deben ser OK) | `psql -v mode=full -f f5-reversal-checks.sql` (R20–R21 deben ser OK) |
+
+En ambas, los datos ya escritos permanecen, la propuesta no cambia filas, RLS ni privilegios de tabla, y la guarda de autoridad anterior y la
+RPC de activación quedan intactas (R01–R03). Las comprobaciones de una opción **no valen** para la otra (probado: R10 falla tras la reversión
+completa y C08 falla con el disparador desactivado).
+
+### 4.9 Criterios de parada
+Cualquier fila `FALLA`; identidad no contrastada por las tres fuentes; una cuenta real; historial de migraciones distinto; A distinta de B;
+una escritura heredada guardada con programa NUTRITION/BOTH; un FROZEN para un caso sin programa; cambios de datos fuera de los esperados en C→D.
+
+### 4.10 Próximo paso
+Decidir la opción de entorno (4.2). Sin autorización para leer el esquema del entorno real (opción B) o un esquema base verificado, no hay
+entorno remoto aislado posible; el siguiente paso ejecutable sin remoto es seguir en el laboratorio local.
 
 ## 5. Qué sigue abierto
 Decisión de revisión sobre la propuesta; identidad real del entorno de revisión y de la beta; grants de `athlete_programs` en

@@ -27,6 +27,8 @@ function asSuperuser(text) {
   return r.stdout.trim();
 }
 const dropRoles = () => asSuperuser(ROLES.map((r) => `do $$ begin if exists (select 1 from pg_roles where rolname='${r}') then execute 'drop owned by ${r} cascade'; execute 'drop role ${r}'; end if; end $$;`).join('\n'));
+const REVERSAL = readFileSync(new URL('./f5-reversal-checks.sql', import.meta.url), 'utf8');
+const reversal = (mode) => sql(REVERSAL, { mode }).map(([id, state, detail]) => ({ id, ok: state === 'OK', detail }));
 const checks = () => sql(CHECKS).map(([id, state, detail]) => ({ id, ok: state !== 'FALLA', detail }));
 const verify = (id, desc, expected, observed, ok = String(expected) === String(observed)) => {
   record(id, desc, String(expected), String(observed), ok);
@@ -60,7 +62,12 @@ describe('F5 instalación de la propuesta: propietario, RLS, privilegios y preco
   });
 
   test('F5I-01 instalación con el rol de siempre (postgres): la precondición pasa y las comprobaciones de solo lectura salen OK', () => {
+    // Referencia B (justo antes y justo después de instalar, sin escrituras de prueba entre medias). No se compara con
+    // referencias tomadas antes o después de las pruebas que sí modifican datos ficticios.
+    const dataDigest = () => sql("select md5(coalesce((select jsonb_agg(to_jsonb(t) order by id)::text from public.athletes_profile t), '') || coalesce((select jsonb_agg(to_jsonb(p) order by id)::text from public.athlete_programs p), ''));")[0][0];
+    const beforeInstall = dataDigest();
     const how = installLegacyGuard();
+    verify('F5I-01d', 'datos de athletes_profile y athlete_programs idénticos justo antes y justo después de instalar (antes de otras escrituras)', beforeInstall, dataDigest());
     verify('F5I-01a', `la propuesta se instala (${how})`, 'true', String(legacyGuardInstalled()));
     const rows = checks();
     const bad = rows.filter((r) => !r.ok);
@@ -152,5 +159,36 @@ alter function private.lock_athlete_for_program() owner to zz_f5_plain;`);
     const del = await asAuthenticated(A.coachE.id, `with d as (delete from public.athlete_programs where id = '${prog}' returning 1) select 'filas=' || count(*) from d;`);
     verify('F5I-09d', 'DELETE directo de un coach autorizado (rol authenticated)', 'filas=0', del.out.split('\n').pop(), del.code === 0 && del.out.includes('filas=0'));
     verify('F5I-09e', 'el programa sigue intacto', 'true', String(sql(`select service_focus = 'BOTH' from public.athlete_programs where id='${prog}';`)[0][0] === 't'));
+  });
+
+  // Referencias de integridad: cada cambio de estado se compara solo con el instante inmediatamente anterior (sin escrituras de
+  // prueba entre medias). Los datos que las pruebas anteriores modificaron no se comparan con referencias anteriores a ellas.
+  const rowsDigest = () => sql("select md5(coalesce((select jsonb_agg(to_jsonb(t) order by id)::text from public.athletes_profile t), '') || coalesce((select jsonb_agg(to_jsonb(p) order by id)::text from public.athlete_programs p), ''));")[0][0];
+
+  test('F5I-10 opción «desactivar»: conserva funciones y el otro disparador, la guarda deja de actuar, y se reactiva', async () => {
+    const before = rowsDigest();
+    sql('alter table public.athletes_profile disable trigger trg_guard_athlete_legacy_nutrition;');
+    verify('F5I-10a', 'datos idénticos justo antes y justo después de desactivar', before, rowsDigest());
+    const bad = reversal('disabled').filter((c) => !c.ok);
+    verify('F5I-10b', 'comprobaciones de la opción «desactivar»', '0 fallos', `${bad.length} fallos ${bad.map((b) => b.id).join('; ')}`, bad.length === 0);
+    verify('F5I-10c', 'las comprobaciones de instalación completa detectan el cambio (C08 con FALLA)', 'C08 falla', checks().some((c) => !c.ok && c.id.startsWith('C08')) ? 'C08 falla' : 'no detectado', checks().some((c) => !c.ok && c.id.startsWith('C08')));
+    verify('F5I-10d', 'consecuencia: con el disparador desactivado, el coach SÍ guarda en un atleta con programa', 'GUARDADO', outcomeOf(await upd(A.coachE.client, ATH1, { custom_macros: macros(71) })));
+    sql('alter table public.athletes_profile enable trigger trg_guard_athlete_legacy_nutrition;');
+    const bad2 = checks().filter((c) => !c.ok);
+    verify('F5I-10e', 'tras reactivar, comprobaciones de instalación OK', '0 fallos', `${bad2.length} fallos`, bad2.length === 0);
+    verify('F5I-10f', 'tras reactivar, el rechazo vuelve', 'ERROR:GENESIS_NUTRITION_LEGACY_FROZEN', outcomeOf(await upd(A.coachE.client, ATH1, { custom_macros: macros(72) })));
+  });
+
+  test('F5I-11 opción «reversión completa»: elimina los objetos de la propuesta y se reinstala', async () => {
+    const before = rowsDigest();
+    uninstallLegacyGuard();
+    verify('F5I-11a', 'datos idénticos justo antes y justo después de la reversión completa', before, rowsDigest());
+    const bad = reversal('full').filter((c) => !c.ok);
+    verify('F5I-11b', 'comprobaciones de la opción «reversión completa»', '0 fallos', `${bad.length} fallos ${bad.map((b) => b.id).join('; ')}`, bad.length === 0);
+    verify('F5I-11c', 'las comprobaciones de «desactivar» NO valen aquí (R10 con FALLA)', 'R10 falla', reversal('disabled').some((c) => !c.ok && c.id.startsWith('R10')) ? 'R10 falla' : 'no detectado', reversal('disabled').some((c) => !c.ok && c.id.startsWith('R10')));
+    verify('F5I-11d', 'consecuencia: sin la propuesta, el coach SÍ guarda en un atleta con programa', 'GUARDADO', outcomeOf(await upd(A.coachE.client, ATH1, { custom_macros: macros(73) })));
+    installLegacyGuard();
+    const bad2 = checks().filter((c) => !c.ok);
+    verify('F5I-11e', 'tras reinstalar, comprobaciones de instalación OK', '0 fallos', `${bad2.length} fallos`, bad2.length === 0);
   });
 });
