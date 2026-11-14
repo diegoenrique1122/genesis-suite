@@ -1,4 +1,5 @@
 -- PROPUESTA (no aplicada en ningún entorno remoto). F5: coexistencia de nutrición heredada y versionada.
+-- Revisión 5 (14 noviembre 2026): precondición del rol instalador (ver antes de la primera función); sin cambios de lógica.
 -- Revisión 4 (14 noviembre 2026): rechazo explícito de la escritura heredada fuera de READ COMMITTED (ver abajo).
 -- Revisión 3 (13 noviembre 2026): se retira la función privilegiada consultable por authenticated.
 -- Revisión 2: decisiones de producto incorporadas y carrera de concurrencia cerrada.
@@ -64,6 +65,46 @@
 --   drop trigger trg_lock_athlete_for_program on public.athlete_programs;
 --   drop function private.guard_athlete_legacy_nutrition();
 --   drop function private.lock_athlete_for_program();
+
+-- Revisión 5 (precondición del rol instalador). Las dos funciones nuevas son SECURITY DEFINER y su propietario será el rol
+-- que aplique esta migración (no se asume que sea postgres). La guarda consulta athlete_programs, que tiene RLS: si el
+-- propietario NO ignora RLS (ni superusuario, ni BYPASSRLS, ni propietario de la tabla sin FORCE ROW LEVEL SECURITY), la
+-- consulta no vería programas ajenos y la guarda FALLARÍA EN ABIERTO (dejaría escribir lo heredado con programa activo).
+-- Por eso la migración se aborta, sin cambiar nada, si el rol instalador no cumple. Las comprobaciones posteriores están en
+-- tools/local-lab/a25/f5-install-checks.sql (solo lectura, ejecutables también en un entorno de revisión).
+do $precondition$
+declare
+  v_role pg_catalog.pg_roles%rowtype;
+  v_table text;
+  v_bad text[] := '{}';
+begin
+  select * into v_role from pg_catalog.pg_roles where rolname = current_user;
+  if to_regnamespace('private') is null then
+    raise exception 'GENESIS_F5_PRECONDITION: no existe el esquema private';
+  end if;
+  foreach v_table in array array['public.athletes_profile', 'public.athlete_programs'] loop
+    if to_regclass(v_table) is null then
+      raise exception 'GENESIS_F5_PRECONDITION: no existe la tabla %', v_table;
+    end if;
+    if not (v_role.rolsuper or v_role.rolbypassrls
+            or exists (select 1 from pg_catalog.pg_class c
+                       where c.oid = to_regclass(v_table) and c.relowner = v_role.oid and not c.relforcerowsecurity)) then
+      v_bad := v_bad || v_table;
+    end if;
+  end loop;
+  -- Privilegios que las funciones usarán como propietario: leer athlete_programs (guarda) y bloquear filas de athletes_profile
+  -- (FOR SHARE exige SELECT más UPDATE o DELETE). Sin ellos fallarían con «permission denied» en cada escritura.
+  if not (has_table_privilege(current_user, 'public.athlete_programs', 'SELECT')
+          and has_table_privilege(current_user, 'public.athletes_profile', 'SELECT')
+          and (has_table_privilege(current_user, 'public.athletes_profile', 'UPDATE')
+               or has_table_privilege(current_user, 'public.athletes_profile', 'DELETE'))) then
+    raise exception 'GENESIS_F5_PRECONDITION: el rol instalador % no tiene los privilegios de tabla que usarán las funciones (SELECT en athlete_programs; SELECT y UPDATE o DELETE en athletes_profile).', current_user;
+  end if;
+  if cardinality(v_bad) > 0 then
+    raise exception 'GENESIS_F5_PRECONDITION: el rol instalador % no ignora RLS sobre %; la guarda fallaría en abierto. Aplica la migración con el rol propietario del esquema (postgres en Supabase).', current_user, v_bad;
+  end if;
+end
+$precondition$;
 
 create function private.guard_athlete_legacy_nutrition()
 returns trigger

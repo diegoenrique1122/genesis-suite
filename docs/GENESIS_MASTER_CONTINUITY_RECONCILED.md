@@ -1325,3 +1325,22 @@ Seguridad y regresión (todo local)
 Pendiente: decisión de producto/revisión de la propuesta (ahora con el rechazo de aislamiento), aplicación en un entorno de
 revisión con autorización explícita, etiquetado de alertas históricas, importación/cutover de lo heredado, autor = revisor,
 `VERSION_EXPIRED` por paso natural del tiempo, y `lab:up`/`lab:down` históricos incompletos (commit d6034b3).
+
+## F5 — revisión 5: preparación para un entorno de revisión (14 noviembre 2026)
+
+Estado: hecho y probado SOLO en local (`genesis-a25`, datos ficticios). La propuesta sigue en `supabase/proposed-migrations/`
+(revisión 5), sin moverse a `supabase/migrations/` ni aplicarse en remoto. F5 NO está cerrada. Plan completo y tabla de
+observado/supuesto: `docs/GENESIS_F5_REVIEW_ENV_PLAN.md`.
+
+- Rutas: `athlete_programs` solo la escribe la RPC definidora de activación (el acceso directo de `authenticated` lo corta RLS:
+  INSERT rechazado, UPDATE/DELETE 0 filas). `custom_macros`/`food_preferences` solo las escribe el navegador (rol no confiable).
+- Hallazgo: con un propietario de las funciones que NO ignora RLS la guarda falló en abierto (escrituras con programa guardadas).
+  Revisión 5: precondición al inicio de la migración (aborta sin dejar nada si el instalador no ignora RLS o le faltan privilegios).
+  Comprobaciones de solo lectura: `tools/local-lab/a25/f5-install-checks.sql` (27 filas: 26 OK + 1 informativa).
+- Hallazgo del laboratorio: `authenticated` y `anon` tienen privilegios de escritura sobre `athlete_programs` (la migración 002b6d
+  dejaba solo SELECT); solo la RLS los frena. Pendiente comprobar el entorno real (C13).
+- 40001: PostgREST usa READ COMMITTED (sonda local); sin reintento automático (RPC no idempotente); mensajes claros para 40001/40P01,
+  aislamiento no soportado y programa abierto ya existente (`writeResult.js`, `npm test`).
+- Resultados locales: `lab:a25:install` 31/31, `corr` 36/36 (d234ba), `coex` 29/29 (befc0d), `coexrev` 32/32 (cfacc2),
+  `conc` 45/45 (b6a11a), `npm run verify` código 0. No se repitió la prueba de navegador (cambios de UI solo en mensajes de error).
+- Abierto: aprobación de la propuesta, identidad real del entorno de revisión y de la beta de Netlify, grants y timeouts del remoto.

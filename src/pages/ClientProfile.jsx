@@ -21,7 +21,7 @@ import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
 // 🔥 IMPORTACIONES CLAVE CORREGIDAS PARA EL PDF Y EXCEL
 import LegacyNutritionHistory from '../components/LegacyNutritionHistory';
 import { hasLegacyCalendar } from '../utils/legacyNutritionExport';
-import { isNoRows, requireWrittenRow } from '../utils/writeResult';
+import { OPEN_PROGRAM_MESSAGE, describeConcurrencyError, isNoRows, isOpenProgramExists, requireWrittenRow } from '../utils/writeResult';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -392,7 +392,7 @@ export default function ClientProfile() {
       setRoutineStatus(newStatus);
       setAthlete({ ...athlete, routine_status: newStatus });
       alert(newStatus === 'APPROVED' ? "✅ Expediente APROBADO y Desbloqueado." : "🔒 Expediente en AUDITORÍA y Bloqueado.");
-    } catch(err) { alert(isNoRows(err) ? 'No se guardó nada: el servidor no aplicó el cambio de estado (puede que este atleta ya no esté asignado a ti). El estado mostrado no cambió; recarga la página.' : "Error al cambiar estado: " + err.message); }
+    } catch(err) { alert(isNoRows(err) ? 'No se guardó nada: el servidor no aplicó el cambio de estado (puede que este atleta ya no esté asignado a ti). El estado mostrado no cambió; recarga la página.' : describeConcurrencyError(err) || "Error al cambiar estado: " + err.message); }
   };
 
   // 🍎 GUARDAR NUTRICIÓN Y UI
@@ -424,7 +424,7 @@ export default function ClientProfile() {
         ? 'Este atleta ya usa el plan versionado: los macros y el calendario heredados no se pueden guardar. Edita su plan en «Versiones del plan nutricional».'
         : isNoRows(err)
           ? 'No se guardó nada: el servidor no aplicó el cambio (puede que este atleta ya no esté asignado a ti o que tus permisos hayan cambiado). Recarga la página antes de reintentar.'
-          : 'Error guardando cambios: ' + err.message);
+          : describeConcurrencyError(err) || 'Error guardando cambios: ' + err.message);
     } finally { setIsSavingDiet(false); }
   };
 
@@ -483,7 +483,9 @@ export default function ClientProfile() {
 
       alert(`Programa activado correctamente. Vence el ${endsAtLabel}.`);
     } catch (error) {
-      const message = error?.message || 'No se pudo activar el programa.';
+      const message = describeConcurrencyError(error)
+        || (isOpenProgramExists(error) ? OPEN_PROGRAM_MESSAGE : null)
+        || error?.message || 'No se pudo activar el programa.';
       setProgramError(message);
       alert(`Error al activar el programa: ${message}`);
     } finally {

@@ -13,7 +13,7 @@ import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement
 import { Line, Bar } from 'react-chartjs-2';
 import LegacyNutritionHistory from '../components/LegacyNutritionHistory';
 import { hasLegacyCalendar } from '../utils/legacyNutritionExport';
-import { isNoRows, requireWrittenRow } from '../utils/writeResult';
+import { isNoRows, requireWrittenRow, describeConcurrencyError } from '../utils/writeResult';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -63,7 +63,7 @@ const legacyWriteMessage = (error) => (isLegacyFrozen(error)
   ? 'No se guardó nada. Tu coach activó un programa con plan nutricional y esta pantalla estaba desactualizada: tu plan ahora es el que aprueba tu coach. Vamos a recargarla.'
   : isNoRows(error)
     ? 'No se guardó nada: el servidor no aplicó el cambio (tu sesión o tus permisos pueden haber cambiado). Recarga la página e inténtalo de nuevo.'
-    : 'Error: ' + (error?.message || 'No se pudo guardar.'));
+    : describeConcurrencyError(error) || 'Error: ' + (error?.message || 'No se pudo guardar.'));
 
 export default function ElArquitecto() {
   const navigate = useNavigate();
