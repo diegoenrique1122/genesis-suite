@@ -1396,3 +1396,12 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
   solo como lo observado (no se afirma imposibilidad; mensaje claro, sin reintento automático).
 - Repetidas: install 45/45, align 26/26, corr 36/36, coex 29/29, coexrev 32/32, conc 45/45, selftest 11/11. Pendiente sin investigar: el tiempo de espera
   intermitente de inicio de sesión en el navegador (una de dos corridas). Remoto: sin cambios (esta tanda no lo consultó). F5 sin cerrar.
+
+
+## F5 — checkpoint local y preparación de integración (15 noviembre 2026)
+- **Estado de la coexistencia de nutrición: implementada y probada en laboratorio; revisión de integración y validación remota pendientes.** F5 completa no está cerrada.
+- Resumen de integración (commits y archivos, divergencia con `origin/beta` con conflictos previstos en `package.json` y este documento, propuesta y precondiciones, diferencias con el remoto, pruebas
+  aprobadas y pendientes, secuencia recomendada): `docs/GENESIS_F5_INTEGRATION_SUMMARY.md`.
+- Timeout de login del navegador: **no reproducido** (5 corridas posteriores 104/104; sonda de 45 inicios de sesión sin 429; 0 errores y 0 reinicios en Auth); sigue como intermitente pendiente.
+  El arnés ahora informa ruta y aviso visible si vuelve a ocurrir.
+- `genesis.align_target` documentado como guarda contra errores accidentales, dependiente de la comprobación del contenedor (`docs/GENESIS_F5_ALIGNMENT.md` §6).

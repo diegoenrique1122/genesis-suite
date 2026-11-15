@@ -89,3 +89,13 @@ Notas honestas:
 - Repetidas tras el cambio: corr 36/36 (9a3535), coex 29/29 (b49f14), coexrev 32/32 (8ddb26), conc 45/45 (d6e4cb), selftest 11/11.
 - **Pendiente, sin investigar:** el tiempo de espera intermitente de 60 s en el inicio de sesión de un atleta nuevo (navegador, una de dos corridas). El
   navegador no se repitió en este ajuste (no hubo cambios de interfaz); su último resultado completo es 104/104 (b709132).
+
+## 6. Alcance de la guarda `genesis.align_target` (15 noviembre 2026)
+- **Dónde se ejecuta [V]:** el script de alineación solo lo invocan `scripts/lab/a25-up.mjs` (`git grep` del repositorio) y `tools/local-lab/a25/f5-align.test.mjs`.
+  Ambos lo envían con `docker exec` **dentro del contenedor** de la base de `genesis-a25`; `a25-up.mjs` verifica antes que el contenedor pertenece al proyecto `genesis-a25` y que el
+  puerto de la base es el del laboratorio, y el arnés de pruebas hace lo mismo (`assertTarget`). Ningún flujo del repositorio lo ejecuta contra una URL o contra el remoto.
+- **Qué es `genesis.align_target`:** una **guarda contra errores accidentales** (por ejemplo, pegar el archivo en un editor SQL, ejecutarlo con `psql -f` en otra base o en el remoto): sin esa
+  variable de sesión con el valor exacto `genesis-a25`, el script se niega antes de cualquier `GRANT`/`REVOKE`. **No es un control de seguridad:** cualquiera con acceso SQL puede fijar esa variable
+  a mano. La protección real es que el único camino previsto pasa por la comprobación del contenedor; la guarda depende de esa comprobación y no la sustituye.
+- **Regla operativa:** no ejecutar el archivo a mano contra el remoto ni contra `genesis-local-lab`. En el remoto este script cambiaría privilegios reales de producción de forma distinta a la migración
+  prevista; la auditoría remota solo hizo consultas `select` y no se ejecutó ni se ejecutará ningún `GRANT`/`REVOKE` allí desde este flujo.

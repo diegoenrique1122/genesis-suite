@@ -87,7 +87,14 @@ export async function login(page, email, password) {
   await page.locator('input[type="email"]').first().fill(email);
   await page.locator('input[type="password"]').first().fill(password);
   await page.locator('button[type="submit"]').first().click();
-  await page.waitForURL(/\/(coach|client|super-admin)/, { timeout: 60000 });
+  try {
+    await page.waitForURL(/\/(coach|client|super-admin)/, { timeout: 60000 });
+  } catch (e) {
+    // Diagnóstico acotado del tiempo de espera de inicio de sesión: ruta actual (sin parámetros) y texto de aviso visible. Sin credenciales.
+    const path = (() => { try { return new URL(page.url()).pathname; } catch { return '?'; } })();
+    const notice = await page.locator('[role="alert"], [role="status"], .error, .toast').first().innerText({ timeout: 1000 }).catch(() => '(sin aviso visible)');
+    throw new Error(`login sin redirección en 60 s: ruta=${path}; aviso=${redact(String(notice)).replace(/\s+/g, ' ').slice(0, 120)}`);
+  }
 }
 
 export function evidenceDir(run) {
