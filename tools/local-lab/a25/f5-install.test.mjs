@@ -194,4 +194,9 @@ alter function private.lock_athlete_for_program() owner to zz_f5_plain;`);
     const bad2 = checks().filter((c) => !c.ok);
     verify('F5I-11e', 'tras reinstalar, comprobaciones de instalación OK', '0 fallos', `${bad2.length} fallos`, bad2.length === 0);
   });
+  test('F5I-12 el Super Admin desde el navegador NO está exento: la guarda lo rechaza como a cualquier otro rol authenticated', async () => {
+    const before = sql(`select md5(custom_macros::text) from public.athletes_profile where id='${ATH1}';`)[0][0];
+    verify('F5I-12a', 'Super Admin (rol authenticated) guarda custom_macros de un atleta con programa de nutrición', 'ERROR:GENESIS_NUTRITION_LEGACY_FROZEN', outcomeOf(await upd(A.sa.client, ATH1, { custom_macros: macros(81) })));
+    verify('F5I-12b', 'y el dato no cambió', before, sql(`select md5(custom_macros::text) from public.athletes_profile where id='${ATH1}';`)[0][0]);
+  });
 });

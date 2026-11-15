@@ -79,11 +79,12 @@ try {
   } else console.log('A25: A2.1-A2.3 ya instaladas y completas; no se reinstalan.');
 
   // Privilegios alineados con los confirmados en el remoto (solo lectura, docs/GENESIS_F5_ALIGNMENT.md). Idempotente.
-  // El destino ya se verificó arriba (proyecto genesis-a25, puerto de DB); nunca se ejecuta contra otro contenedor.
-  runScript(cfg.dbContainer, readFileSync(resolve(REPO, 'tools/local-lab/a25/align-remote-privileges.sql'), 'utf8'));
-  const align = query(cfg.dbContainer, "select has_table_privilege('authenticated','public.athlete_programs','INSERT'), has_table_privilege('authenticated','public.athlete_programs','UPDATE'), has_table_privilege('anon','public.athlete_programs','SELECT'), has_table_privilege('authenticated','public.athlete_programs','SELECT');")[0];
-  if (!align || align.join(',') !== 'f,f,f,t') fail(`los privilegios de athlete_programs no quedaron alineados con el remoto (${align?.join(',')}).`);
-  console.log('A25: privilegios de athlete_programs, athletes_profile y EXECUTE de funciones públicas alineados con el remoto (solo genesis-a25).');
+  // El destino ya se verificó arriba (proyecto genesis-a25, puerto de DB) y el script exige además `genesis.align_target`.
+  // Una sola transacción: valida firmas completas, aplica GRANT/REVOKE y comprueba los privilegios efectivos; si algo falla, no queda nada a medias.
+  const alignRows = query(cfg.dbContainer, `set genesis.align_target = 'genesis-a25';
+${readFileSync(resolve(REPO, 'tools/local-lab/a25/align-remote-privileges.sql'), 'utf8')}`);
+  if (!alignRows.some((r) => /^ALINEACION_VERIFICADA$/.test(r[0]))) fail('la alineación de privilegios con el remoto no se verificó; el laboratorio NO está alineado.');
+  console.log(`A25: privilegios alineados con el remoto y verificados (${alignRows.find((r) => /^ALINEACION_VERIFICADA$/.test(r[0]))[1]}; solo genesis-a25).`);
 
   console.log(`A25: validado: ${BASE_OBJECTS.length} objetos base y ${NUTRITION_OBJECTS.length} de A2.1-A2.3 (tablas, columnas, RLS, políticas, triggers, RPC y permisos).`);
   console.log(`A25: listo (${cfg.id}). Ejecuta: npm run lab:a25:test`);

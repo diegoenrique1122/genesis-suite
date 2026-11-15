@@ -21,6 +21,7 @@
     "lab:a25:coexrev": "node --test --test-concurrency=1 tools/local-lab/a25/f5-review.test.mjs",
     "lab:a25:corr": "node --test --test-concurrency=1 tools/local-lab/a25/f5-corrections.test.mjs",
     "lab:a25:install": "node --test --test-concurrency=1 tools/local-lab/a25/f5-install.test.mjs",
+    "lab:a25:align": "node --test --test-concurrency=1 tools/local-lab/a25/f5-align.test.mjs",
     "lab:a25:conc": "node --test --test-concurrency=1 tools/local-lab/a25/f5-concurrency.test.mjs",
     "lab:a25:browser": "node tools/local-lab/a25/browser/f54-browser.mjs",
     "lab:a25:down": "node scripts/lab/a25-down.mjs",

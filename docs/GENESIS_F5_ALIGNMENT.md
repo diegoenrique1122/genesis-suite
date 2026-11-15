@@ -24,8 +24,17 @@ laboratorio y en el remoto (proyecto único `Genesis Suite`, ref `kfcp…putm`, 
 | Roles `anon`/`authenticated`/`authenticator`/`service_role`/`postgres` | atributos y tiempos (3 s / 8 s / 8 s + 8 s) | iguales | iguales |
 | Propietario de tablas y funciones | `postgres`, sin `FORCE RLS` | igual | igual |
 
-Aplicado con `tools/local-lab/a25/align-remote-privileges.sql` (idempotente, solo `GRANT`/`REVOKE`), que `lab:a25:up` ejecuta tras instalar
-A2.1–A2.3 y comprueba (`athlete_programs`: `authenticated` sin `INSERT`/`UPDATE`, `anon` sin `SELECT`).
+Aplicado con `tools/local-lab/a25/align-remote-privileges.sql`, que `lab:a25:up` ejecuta tras instalar A2.1–A2.3 y **solo desde ese flujo**:
+1. **Destino:** el flujo ya verificó contenedor, proyecto y puerto de `genesis-a25`; además el script exige `set genesis.align_target = 'genesis-a25'` y
+   se niega (`ALINEACION_RECHAZADA`) si falta o es otro. Sin ese valor no ejecuta ningún `GRANT`/`REVOKE`.
+2. **Firmas completas** (nombre + lista de argumentos, `pg_get_function_identity_arguments`, 29 firmas, idénticas a las del remoto: misma cuenta y mismo hash):
+   cada función esperada debe existir **una vez**; se rechazan las ausentes, las duplicadas y **cualquier función inesperada** en `public`
+   (incluida una sobrecarga nueva). Ya no se identifica por cuatro caracteres de un hash.
+3. **Una transacción**: validación → `GRANT`/`REVOKE` → comprobación posterior de privilegios **efectivos** (`has_table_privilege`,
+   `has_column_privilege`, `has_function_privilege`: incluyen `PUBLIC` y la herencia de roles) para `anon`, `authenticated`, `authenticator`,
+   `service_role` (y `postgres` en funciones), más ausencia de `PUBLIC` en las tablas y ACL exacta de cada función. Si cualquier comprobación falla
+   (`ALINEACION_NO_COMPLETADA`) se revierte todo: no queda una alineación parcial y `lab:a25:up` no imprime «alineado» ni «listo».
+Prueba propia: `npm run lab:a25:align` (`f5-align.test.mjs`).
 
 ## 3. Diferencias que SIGUEN (no corregidas; relevancia para la migración)
 1. **Cuerpo de 18 funciones** distinto (hash de `prosrc`): `private.`{`athlete_id_from_evidence_object_name`, `broadcast_genesis_chat_change`,
@@ -54,7 +63,7 @@ Corridas **nuevas, con el laboratorio alineado** (14 nov 2026), ejecutadas en se
 | coexistencia (`lab:a25:coex`) | 29/29 | b348e9 |
 | revisión de la propuesta (`lab:a25:coexrev`) | 32/32 | d44633 |
 | concurrencia (`lab:a25:conc`) | 45/45 | 1e5800 |
-| base A2.5 / F5.3 / F5.4 (`test`, `f53`, `f54`) | 20/20 · 14/14 · 12/12 | — |
+| base A2.5 / F5.3 / F5.4 (`test`, `f53`, `f54`) | 20/20 · 14/14 · 12/12 | — (corrida anterior a los últimos ajustes) |
 | navegador (escritorio + móvil) | **104/104** (2.ª corrida) | b709132 |
 
 Notas honestas:
@@ -68,3 +77,15 @@ Notas honestas:
 - **Históricos (no repetidos):** `lab:a25:selftest`, `lab:a25:historic`; los números de revisiones anteriores (p. ej. 43/43 de run 86da42, 36/36 de
   d234ba) eran con el laboratorio permisivo y ya no son la referencia.
 - Siguen sin hacerse: cuentas reales, otros navegadores, dispositivo real, `VERSION_EXPIRED` por tiempo natural.
+
+## 5. Últimos ajustes (mismo día) y su prueba
+- Firmas completas, control de destino, transacción única y comprobación de privilegios efectivos (sección 2). Pruebas nuevas `lab:a25:align`
+  **26/26** (run 1a7d32): destino no declarado o distinto → rechazado y sin cambios; ejecución normal que corrige privilegios más amplios
+  (incluido `PUBLIC`) y es idempotente; firma ausente, firma con tipo de argumento distinto, función inesperada y firma duplicada → rechazadas
+  sin cambios; `EXECUTE` y `INSERT` heredados por un rol ficticio → `ALINEACION_NO_COMPLETADA` y reversión total; un privilegio por columna se
+  corrige (REVOKE de tabla lo retira) y se verifica. El laboratorio queda alineado al terminar.
+- Prueba nueva F5I-12: el Super Admin desde el navegador **no está exento** (rechazo `GENESIS_NUTRITION_LEGACY_FROZEN`, dato intacto). Install **45/45**
+  (run 30bf16).
+- Repetidas tras el cambio: corr 36/36 (9a3535), coex 29/29 (b49f14), coexrev 32/32 (8ddb26), conc 45/45 (d6e4cb), selftest 11/11.
+- **Pendiente, sin investigar:** el tiempo de espera intermitente de 60 s en el inicio de sesión de un atleta nuevo (navegador, una de dos corridas). El
+  navegador no se repitió en este ajuste (no hubo cambios de interfaz); su último resultado completo es 104/104 (b709132).

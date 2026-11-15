@@ -1386,3 +1386,13 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
   verificación posterior, reversión en dos opciones). La propuesta NO se movió ni se aplicó. Remoto: solo `select` al catálogo.
 - F5 sin cerrar. Siguiente paso exacto: aprobación/revisión de la revisión 5 y decidir el entorno (proyecto de revisión nuevo + credencial de lectura, o
   uso expreso del proyecto real con su plan), más confirmar qué usa Netlify `main`.
+
+
+## F5 — últimos ajustes para el cierre local (14 noviembre 2026)
+- `align-remote-privileges.sql` ahora identifica las 29 funciones por firma completa (iguales a las del remoto), rechaza ausentes/duplicadas/inesperadas, exige
+  `genesis.align_target = 'genesis-a25'` (lo fija solo `lab:a25:up`), corre en una transacción y comprueba privilegios efectivos (PUBLIC y herencia) de
+  `athlete_programs`, `athletes_profile` y cada función modificada; si falla, revierte y `lab:a25:up` no dice «listo». Pruebas `lab:a25:align` 26/26.
+- `GENESIS_F5_INTEGRATION_PACKAGE.md` corregido: el Super Admin desde el navegador NO está exento (prueba F5I-12; install 45/45); 40001/40P01 se describen
+  solo como lo observado (no se afirma imposibilidad; mensaje claro, sin reintento automático).
+- Repetidas: install 45/45, align 26/26, corr 36/36, coex 29/29, coexrev 32/32, conc 45/45, selftest 11/11. Pendiente sin investigar: el tiempo de espera
+  intermitente de inicio de sesión en el navegador (una de dos corridas). Remoto: sin cambios (esta tanda no lo consultó). F5 sin cerrar.

@@ -35,7 +35,7 @@ Leyenda: **[V]** verificado; **[S]** supuesto; **[?]** falta dato.
 registra la versión). 3. Referencia de integridad B inmediatamente después. 4. `f5-install-checks.sql` (26 `OK` + 1 `INFO` en el laboratorio; en el
 remoto C13 debe informar `false` en los cuatro privilegios de escritura de `authenticated`/`anon` sobre `athlete_programs`). 5. Comportamiento con
 cuentas **ficticias**: escritura heredada bloqueada con programa NUTRITION/BOTH (`GENESIS_NUTRITION_LEGACY_FROZEN`) y permitida sin él; activación
-del programa por la RPC; el Super Admin y `service_role` exentos. 6. Repetir la huella: como **excluye por nombre** los dos triggers y las dos funciones de la propuesta, debe ser **idéntica** a la referencia A
+del programa por la RPC. **El Super Admin desde el navegador NO está exento**: entra como rol `authenticated` y la guarda lo rechaza igual que a un coach o un atleta (probado en el laboratorio, F5I-12). Solo quedan exentas las sesiones SQL de `postgres`, `service_role` y `supabase_admin` (la RPC definidora y la función de borde con `service_role`). 6. Repetir la huella: como **excluye por nombre** los dos triggers y las dos funciones de la propuesta, debe ser **idéntica** a la referencia A
 (privilegios, políticas, restricciones, propietarios, ACL de funciones). Cualquier diferencia significa que la instalación cambió algo más: parar.
 Los dos triggers (`trg_guard_athlete_legacy_nutrition` en `athletes_profile`, `trg_lock_athlete_for_program` en `athlete_programs`) y las dos
 funciones de `private` se comprueban aparte con `f5-install-checks.sql`.
@@ -45,8 +45,12 @@ funciones de `private` se comprueban aparte con `f5-install-checks.sql`.
   habilitados y enlazados, guarda de autoridad intacta, RLS sin política de escritura, rechazo fuera de READ COMMITTED).
 - **Repetir** si cambia: el propietario de las funciones, `FORCE RLS` o la RLS de las dos tablas, los `GRANT` sobre ellas, el rol que aplica
   migraciones, o cualquier migración que toque `athletes_profile`/`athlete_programs`.
-- Error `40001`/`40P01` no es alcanzable desde el navegador (PostgREST usa READ COMMITTED); **sin reintento automático** (la RPC de activación
-  no es idempotente: repetir devuelve `GENESIS_PROGRAM_OPEN_PROGRAM_EXISTS`).
+- **Errores `40001`/`40P01` (lo que se observó, sin afirmar imposibilidad):** en el laboratorio, con una sonda temporal, PostgREST ejecutó cada petición en
+  READ COMMITTED y no se pudo cambiar el nivel con cabeceras; en ese nivel no apareció `40001` en las pruebas de concurrencia. `40001` solo se observó en
+  sesiones SQL directas REPEATABLE READ/SERIALIZABLE. **No se probó** contra el remoto ni con otras configuraciones, así que no se descarta que algún día
+  llegue al navegador. Si llega: mensaje claro («No se aplicó ningún cambio… recarga») y **sin reintento automático** (la RPC de activación no es
+  idempotente: repetir devuelve `GENESIS_PROGRAM_OPEN_PROGRAM_EXISTS`). Además, fuera de READ COMMITTED la escritura heredada se rechaza explícitamente
+  (`GENESIS_NUTRITION_LEGACY_ISOLATION_UNSUPPORTED`).
 
 ## 5. Reversión (dos opciones, comprobaciones distintas)
 - **Desactivar** (`ALTER TABLE … DISABLE TRIGGER trg_guard_athlete_legacy_nutrition`): conserva funciones y el trigger de bloqueo; la guarda deja
