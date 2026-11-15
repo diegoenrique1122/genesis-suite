@@ -1405,3 +1405,10 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
 - Timeout de login del navegador: **no reproducido** (5 corridas posteriores 104/104; sonda de 45 inicios de sesión sin 429; 0 errores y 0 reinicios en Auth); sigue como intermitente pendiente.
   El arnés ahora informa ruta y aviso visible si vuelve a ocurrir.
 - `genesis.align_target` documentado como guarda contra errores accidentales, dependiente de la comprobación del contenedor (`docs/GENESIS_F5_ALIGNMENT.md` §6).
+
+
+## F5 — comparación con beta y rebuild tras `git fetch` (15 noviembre 2026)
+- Cabezas: `main` `df96a09`, `beta` `6764bbc`, `rebuild/core-architecture` `7b643c6` (ancestro de esta rama). Por contenido, todo lo de los 5 commits de beta ya está en esta rama
+  (9 archivos idénticos; `package.json` y continuidad de beta son subconjuntos); solo falta `CLAUDE.md`, excluido a propósito y sin efecto en la ejecución de la beta. Diff a incorporar frente a `rebuild`:
+  49 archivos (11 producto/config, 31 pruebas y laboratorio, 6 documentos, 1 propuesta SQL), 0 migraciones; propuesta fuera de `migrations/`, sin `.lab/` ni secretos. Detalle y siguiente paso en
+  `docs/GENESIS_F5_INTEGRATION_SUMMARY.md` §7–§9. Sin cambios de código ni pruebas nuevas. F5 sin cerrar.

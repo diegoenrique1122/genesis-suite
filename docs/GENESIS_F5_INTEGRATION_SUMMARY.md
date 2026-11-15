@@ -52,3 +52,38 @@ inicio de sesión** (sección 5).
    por contexto (`beta` usa el único proyecto existente [V]; `main` sin confirmar [?]). La migración se aplicaría **después** de aprobar y en ventana sin tráfico; verificación posterior y reversión listas.
 4. **`main`:** solo tras validar en beta y con confirmación del proyecto que usa producción.
 Cada paso requiere autorización expresa; este resumen no ejecuta ninguno.
+
+## 7. Comparación por contenido con `beta` y `rebuild/core-architecture` (15 noviembre 2026, tras `git fetch origin`)
+**Cabezas [V]:** `origin/main` = `origin/HEAD` = `df96a09`; `origin/beta` = `6764bbc`; `origin/rebuild/core-architecture` = `7b643c6`. No existe una rama llamada `desarrollo`; el texto de
+`CLAUDE.md` de beta dice que `beta` es el único tronco y que `rebuild/core-architecture` está congelada. Esta rama (`integration/f5-2-a25`) cuelga de `rebuild/core-architecture`.
+
+**Contra `origin/beta` (equivalencia de contenido, no de hashes) [V]:** los 5 commits de beta ausentes por hash (`81f4288`, `051217b`, `5da140e`, `4c2d946`, `6764bbc`) cambian 12 archivos:
+- **Idénticos byte a byte en HEAD (9):** los 4 documentos `GENESIS_BETA_*`, `scripts/lint-changed.mjs`, `scripts/verify-coach-settings.mjs`, `src/components/ui/GenesisTabs.jsx`,
+  `src/pages/CoachSettings.jsx` y `src/services/coachSettingsService.js`. Es decir, entraron por cherry-pick con otro hash (por eso `git cherry` los marca como no equivalentes).
+- **`package.json`:** el `test` y el `verify` de beta son un **subconjunto** de los de HEAD (HEAD añade `verify-nutrition-plan-service` y `verify-write-result`, y los scripts `lab:*`). No falta nada de beta.
+- **Documento de continuidad:** beta añadió 26 líneas desde la base común y **las 26 están en HEAD**. No falta nada.
+- **`CLAUDE.md`:** ausente en HEAD a propósito (regla contradictoria con el flujo de F5.2, registrada en el documento de continuidad). **Es lo único que falta realmente.** Es un archivo de reglas
+  para el asistente, no entra en el código ni en el despliegue (`netlify.toml` y todo `src/` de beta son idénticos o están contenidos en HEAD): **no afecta a la beta en ejecución**.
+- Consecuencia para integrar: al fusionar HEAD con `origin/beta` los dos conflictos (`package.json`, continuidad) se resuelven quedándose con la versión de HEAD, porque la de beta es un subconjunto;
+  `CLAUDE.md` entraría con la fusión salvo que se excluya o se corrija su regla antes. Decisión de quien integra; no se hizo.
+
+**Contra `origin/rebuild/core-architecture` [V]:** `7b643c6` **es ancestro de HEAD** (HEAD va 22 commits por delante, 0 por detrás). Por tanto `package.json`, continuidad, mapa maestro
+(`docs/GENESIS_MASTER_ROADMAP_2026_11.md`, idéntico), `netlify.toml` y las 55 migraciones están presentes y sin diferencias salvo lo añadido por esta rama: `package.json` +20/−1 (scripts de pruebas y laboratorio),
+continuidad +856, `supabase/config.toml` +5 (`project_id = "genesis-local-lab"` y `[db] major_version = 17`, solo para el CLI local; **no cambia el enlace remoto**, que vive en `supabase/.temp` ignorado, pero conviene
+revisarlo antes de integrar porque hace que `supabase start` use por defecto el laboratorio histórico). No se hizo merge ni cherry-pick.
+
+## 8. Diff que se incorporaría a desarrollo (HEAD frente a `origin/rebuild/core-architecture`): 49 archivos, 0 migraciones
+| Zona | Archivos | Líneas |
+|---|---|---|
+| Producto y configuración | 11 (`ClientProfile.jsx`, `ElArquitecto.jsx`, `LegacyNutritionHistory.jsx`, `NutritionDraftEditor.jsx`, `NutritionVersionsPanel.jsx`, `nutritionPlanService.js`, `legacyNutritionExport.js`, `writeResult.js`, `package.json`, `supabase/config.toml`, `.gitignore`) | +1 247 / −102 |
+| Pruebas y laboratorio | 31 (`tools/local-lab/**`, `scripts/lab/**`, `scripts/verify-*.mjs`) | +4 462 |
+| Documentación | 6 (continuidad, auditoría remota, plan de entorno, alineación, paquete, resumen) | +1 380 |
+| Propuesta SQL | 1: `supabase/proposed-migrations/20261113120000_genesis_legacy_nutrition_coexistence_f5.sql` | +167 |
+Comprobado: la propuesta **no** está en `supabase/migrations/` (0 coincidencias de `20261113`); `supabase/migrations` es idéntico al de `rebuild`/`beta` (55); **0 archivos de `.lab/` ni `.env` versionados**; búsqueda de
+patrones de secretos (JWT, claves `sb_secret_`/`sbp_`, cadenas de conexión con contraseña, claves privadas, correos) en las líneas añadidas: **0 coincidencias**.
+
+## 9. Siguiente paso para publicar el checkpoint (registrado, no ejecutado)
+1. Decidir el destino: según `CLAUDE.md` de beta, trabajo en rama corta desde `beta` y sin push directo a `beta`; esta rama cuelga de `rebuild/core-architecture`, que `CLAUDE.md` da por congelada. Hay que resolver esa contradicción de proceso.
+2. Publicar **solo la rama** `integration/f5-2-a25` (push de rama nueva, sin tocar `beta`/`main`/`rebuild`) para que se revise por solicitud de integración; requiere autorización expresa.
+3. Quien integre fusiona hacia el tronco elegido resolviendo `package.json` y continuidad con la versión de HEAD, decide qué hacer con `CLAUDE.md`, revisa `supabase/config.toml`, y repite `npm run verify`.
+4. La propuesta SQL sigue fuera de `migrations/` hasta aprobar la revisión 5 y disponer del entorno de revisión (paquete de integración).
