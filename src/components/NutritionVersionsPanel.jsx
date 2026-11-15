@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, ClipboardCheck, Clock3, Loader2, Lock, Plus } from 'lucide-react';
 import { supabase } from '../supabaseClient';
-import { createNutritionPlanService, programWritable, versionActions } from '../services/nutritionPlanService';
+import { createNutritionPlanService, describeSelection, programWritable, versionActions } from '../services/nutritionPlanService';
 import NutritionDraftEditor from './NutritionDraftEditor';
 
 const STATUS = {
@@ -15,10 +15,25 @@ const SUCCESS = {
   SUBMIT: (n) => `Versión ${n} enviada a revisión.`,
   APPROVE: (n) => `Versión ${n} aprobada.`,
   REJECT: (n) => `Versión ${n} rechazada.`,
-  SELECT: (n, data) => `Versión ${n} seleccionada como vigente (revisión de selección ${data?.selection_revision ?? '—'}).`,
+  SELECT: (n, data) => `Versión ${n} seleccionada (revisión de selección ${data?.selection_revision ?? '—'}). Que el atleta la vea depende de su vigencia y del estado del programa.`,
 };
 
-const ACTION_LABELS = { EDIT: 'Editar borrador', SUBMIT: 'Enviar a revisión', APPROVE: 'Aprobar', REJECT: 'Rechazar', SELECT: 'Seleccionar como vigente' };
+// Texto por estado de la selección (lo decide el servidor; ver describeSelection).
+const SELECTION_TEXT = {
+  EFFECTIVE: 'vigente ahora según el servidor',
+  EFFECTIVE_NO_MEALS: 'dentro de su vigencia, pero sin comidas para el tipo de día consultado (todos los días)',
+  VERSION_SCHEDULED: 'seleccionada, pero su vigencia todavía no comienza (versión futura)',
+  VERSION_EXPIRED: 'seleccionada, pero su vigencia ya terminó (versión vencida)',
+};
+const selectionLine = (selection, active) => {
+  if (selection.kind === 'NONE' || !active) return 'Todavía no hay una versión seleccionada para el atleta.';
+  const head = `Versión seleccionada: ${active.version_number} · ${active.title}`;
+  if (selection.kind === 'PROGRAM_NOT_EFFECTIVE') return `${head} — seleccionada, pero ${selection.reason}; el atleta no la ve ahora.`;
+  if (selection.kind === 'UNKNOWN') return `${head} — seleccionada; no se pudo comprobar su vigencia ahora.`;
+  return `${head} — ${SELECTION_TEXT[selection.kind]}.`;
+};
+
+const ACTION_LABELS = { EDIT: 'Editar borrador', SUBMIT: 'Enviar a revisión', APPROVE: 'Aprobar', REJECT: 'Rechazar', SELECT: 'Seleccionar' };
 
 // Panel del coach para crear y editar borradores, enviarlos, revisarlos y seleccionarlos. Toda decisión de
 // autoridad la toma el servidor; aquí solo se decide qué mostrar.
@@ -105,6 +120,8 @@ export default function NutritionVersionsPanel({ athleteId }) {
   const { program, plan, versions, canManage } = data;
   const writable = programWritable(program);
   const active = versions.find((v) => v.id === plan?.active_version_id);
+  // «Seleccionada» (plan.active_version_id) no es «vigente»: la vigencia la informa el servidor (data.effective).
+  const selection = describeSelection({ plan, effective: data.effective });
   const locked = busy || editor !== null;
 
   return (
@@ -115,7 +132,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
             <ClipboardCheck size={16} className="text-emerald-400" /> Versiones del plan nutricional
           </h3>
           <p className="mt-2 text-xs text-neutral-400">
-            {active ? `Versión vigente: ${active.version_number} · ${active.title}` : 'Todavía no hay una versión seleccionada para el atleta.'}
+            {selectionLine(selection, active)}
           </p>
         </div>
         {canManage && writable && editor === null ? (
@@ -125,7 +142,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
         ) : null}
       </div>
       <p className="mt-2 text-[11px] text-neutral-500">
-        Lo que el atleta ve en El Arquitecto es la versión seleccionada aquí. Para cambiarlo: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo.
+        El atleta ve la versión seleccionada solo mientras esté dentro de su vigencia y el programa esté efectivo (lo decide el servidor). Para cambiarla: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo.
       </p>
 
       {!canManage ? (
@@ -172,7 +189,13 @@ export default function NutritionVersionsPanel({ athleteId }) {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-bold text-white">Versión {version.version_number} · {version.title}</p>
                   <span className="flex items-center gap-2">
-                    {isActive ? <span className="rounded-full border border-emerald-500/40 px-2 py-1 text-[10px] font-black uppercase text-emerald-300">Vigente</span> : null}
+                    {isActive ? (
+                      <span className={`rounded-full border px-2 py-1 text-[10px] font-black uppercase ${selection.kind === 'EFFECTIVE' ? 'border-emerald-500/40 text-emerald-300' : 'border-sky-500/40 text-sky-300'}`}>
+                        {selection.kind === 'EFFECTIVE' ? 'Vigente' : 'Seleccionada'}
+                      </span>
+                    ) : null}
+                    {isActive && selection.kind === 'VERSION_SCHEDULED' ? <span className="rounded-full border border-sky-500/40 px-2 py-1 text-[10px] font-black uppercase text-sky-300">Futura</span> : null}
+                    {isActive && selection.kind === 'VERSION_EXPIRED' ? <span className="rounded-full border border-amber-500/40 px-2 py-1 text-[10px] font-black uppercase text-amber-300">Vencida</span> : null}
                     <span className={`rounded-full border px-2 py-1 text-[10px] font-black uppercase ${tone}`}>{label}</span>
                   </span>
                 </div>
@@ -217,7 +240,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
                       </label>
                     ) : (
                       <p className="text-sm text-neutral-200">
-                        {open === 'SUBMIT' ? `¿Enviar la versión ${version.version_number} a revisión? Ya no podrá editarse.` : `¿Seleccionar la versión ${version.version_number} como vigente para el atleta?`}
+                        {open === 'SUBMIT' ? `¿Enviar la versión ${version.version_number} a revisión? Ya no podrá editarse.` : `¿Seleccionar la versión ${version.version_number}? El atleta la verá mientras esté dentro de su vigencia y el programa esté efectivo.`}
                       </p>
                     )}
                     <div className="flex gap-2">

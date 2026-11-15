@@ -87,3 +87,8 @@ patrones de secretos (JWT, claves `sb_secret_`/`sbp_`, cadenas de conexión con 
 2. Publicar **solo la rama** `integration/f5-2-a25` (push de rama nueva, sin tocar `beta`/`main`/`rebuild`) para que se revise por solicitud de integración; requiere autorización expresa.
 3. Quien integre fusiona hacia el tronco elegido resolviendo `package.json` y continuidad con la versión de HEAD, decide qué hacer con `CLAUDE.md`, revisa `supabase/config.toml`, y repite `npm run verify`.
 4. La propuesta SQL sigue fuera de `migrations/` hasta aprobar la revisión 5 y disponer del entorno de revisión (paquete de integración).
+
+## 10. Ajustes tras la revisión de la rama publicada (15 noviembre 2026)
+Ver `docs/GENESIS_MASTER_CONTINUITY_RECONCILED.md` («ajustes de revisión de la rama publicada»). Resumen: el panel de versiones distingue seleccionada de efectiva según el servidor;
+`lint-changed` falla si falta `origin/beta`; `.mjs` solo se analizan sintácticamente; `lab:up`/`lab:down` quedan marcados como incompletos y `lab:down` exige confirmación. Producto afectado:
+`src/components/NutritionVersionsPanel.jsx`, `src/services/nutritionPlanService.js`. Estos cambios están en un commit posterior al publicado; **no** se han publicado.

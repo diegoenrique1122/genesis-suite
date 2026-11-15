@@ -358,13 +358,15 @@ async function scenario(browser, app, viewportOptions, dir) {
     await page.getByText('Versión 2 aprobada.').waitFor();
     return ['Aprobada', sql(`select status from public.athlete_nutrition_plan_versions v join public.athlete_nutrition_plans p on p.id=v.plan_id where p.program_id='${P1}' and v.version_number=2;`)[0][0] === 'APPROVED' ? 'Aprobada' : 'otro'];
   });
-  await step('05d', 'seleccionar la versión aprobada la marca como vigente', async () => {
-    await panelRows(page).first().getByRole('button', { name: 'Seleccionar como vigente' }).click();
+  await step('05d', 'seleccionar la versión aprobada: queda seleccionada y, según el servidor, vigente (no se afirma solo por la selección)', async () => {
+    await panelRows(page).first().getByRole('button', { name: 'Seleccionar', exact: true }).click();
     await page.getByRole('button', { name: 'Confirmar' }).click();
-    await page.getByText(/Versión 2 seleccionada como vigente/).waitFor();
+    await page.getByText(/Versión 2 seleccionada \(revisión de selección/).waitFor();
     const txt = await bodyText(page);
     await shot(page, 'version-vigente');
-    return ['Versión vigente: 2 + badge Vigente', `${txt.includes('Versión vigente: 2 · Plan aprobado') ? 'Versión vigente: 2' : 'sin vigente'} + ${clean(await panelRows(page).first().textContent()).includes('Vigente') ? 'badge Vigente' : 'sin badge'}`];
+    const line = txt.includes('Versión seleccionada: 2 · Plan aprobado — vigente ahora según el servidor') ? 'seleccionada 2 + vigente según el servidor' : 'sin la línea esperada';
+    const badge = clean(await panelRows(page).first().textContent()).includes('Vigente') ? 'badge Vigente' : 'sin badge';
+    return ['seleccionada 2 + vigente según el servidor + badge Vigente', `${line} + ${badge}`];
   });
 
   // ---------------- 6. Lectura posterior como atleta ----------------
@@ -392,7 +394,7 @@ async function scenario(browser, app, viewportOptions, dir) {
   await step('07a', 'el coach IGNICION solo lee: sin crear, editar, enviar, revisar ni seleccionar', async () => {
     await openNutritionTab(ci.page, ATH2);
     const txt = await bodyText(ci.page);
-    const buttons = await Promise.all(['Nuevo borrador', 'Editar borrador', 'Enviar a revisión', 'Aprobar', 'Rechazar', 'Seleccionar como vigente'].map((n) => ci.page.getByRole('button', { name: n, exact: true }).count()));
+    const buttons = await Promise.all(['Nuevo borrador', 'Editar borrador', 'Enviar a revisión', 'Aprobar', 'Rechazar', 'Seleccionar'].map((n) => ci.page.getByRole('button', { name: n, exact: true }).count()));
     await shot(ci.page, 'ignicion');
     return ['solo lectura + 0 acciones', `${txt.includes('Solo lectura: tu plan de coach no permite gestionar la nutrición.') ? 'solo lectura' : 'sin aviso'} + ${buttons.reduce((a, b) => a + b, 0)} acciones`];
   });

@@ -1,6 +1,14 @@
 // Lints only the .js/.jsx/.mjs files that differ from origin/beta:
 // committed changes, staged/unstaged changes and new untracked files.
 // Run `npm run lint` for the full-repo lint.
+//
+// What is actually checked (see eslint.config.js): the rule set (recommended, react-hooks, react-refresh) is attached
+// only to `**/*.{js,jsx}`. `.mjs` files are passed to ESLint too, but no config object with rules matches them, so for
+// `.mjs` ESLint only PARSES them: syntax errors fail, unused/undefined variables and the other rules are NOT checked.
+//
+// The base ref is required. If `origin/beta` is not available (shallow or single-branch clone, no fetch) this script
+// FAILS with exit code 1 instead of silently checking only uncommitted files, because that would approve confirmed
+// committed changes without looking at them. Fix: `git fetch origin beta`.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -29,15 +37,16 @@ function refExists(ref, cwd) {
 const root = git(['rev-parse', '--show-toplevel'], process.cwd()).trim();
 const candidates = new Set();
 
-if (refExists(BASE_REF, root)) {
-  gitList(['diff', '--name-only', '-z', '--diff-filter=ACMR', `${BASE_REF}...HEAD`], root)
-    .forEach((file) => candidates.add(file));
-} else {
-  console.warn(
-    `lint-changed: ${BASE_REF} is not available here (shallow or single-branch clone?). ` +
-    'Only uncommitted files are checked; committed changes are NOT covered.'
+if (!refExists(BASE_REF, root)) {
+  console.error(
+    `lint-changed: FAILED - base ref ${BASE_REF} is not available here (shallow or single-branch clone, or no fetch). ` +
+    'Committed changes cannot be compared, so nothing is approved. Run `git fetch origin beta` and retry.'
   );
+  process.exit(1);
 }
+
+gitList(['diff', '--name-only', '-z', '--diff-filter=ACMR', `${BASE_REF}...HEAD`], root)
+  .forEach((file) => candidates.add(file));
 
 gitList(['diff', '--name-only', '-z', '--diff-filter=ACMR', 'HEAD'], root)
   .forEach((file) => candidates.add(file));

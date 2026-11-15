@@ -6,7 +6,7 @@ import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import {
-  NUTRITION_ERROR_MESSAGES, createNutritionPlanService, describeNutritionError, deviceTimeZone, draftFormToPayload, isValidTimeZone, listTimeZones, versionActions,
+  NUTRITION_ERROR_MESSAGES, createNutritionPlanService, describeNutritionError, describeSelection, deviceTimeZone, draftFormToPayload, isValidTimeZone, listTimeZones, versionActions,
 } from '../../../src/services/nutritionPlanService.js';
 import { sql, record, results, writeReport } from './harness.mjs';
 import { bootstrapLab } from './bootstrap.mjs';
@@ -180,6 +180,34 @@ describe('F5.4 editor mínimo de borrador con sesiones reales (genesis-a25)', ()
     test('F54-12 el super admin también puede crear un borrador en un programa de otro coach', async () => {
       const r = await svcAdmin.saveDraft({ programId: P2, form: form({ title: 'Plan P2 admin' }) });
       verify('F54-12', 'super admin en el programa IGNICION del coach básico', 'true/DRAFT', `${r.ok}/${r.data?.status}`);
+    });
+    test('F54-13 versión SELECCIONADA futura: el servidor informa VERSION_SCHEDULED y la selección no se presenta como vigente', async () => {
+      const start = nyDate(5);
+      const made = await svc.saveDraft({ programId: P1, form: form({ title: 'Plan futuro F54', startsOn: start, endsOn: nyDate(30) }) });
+      verify('F54-13a', 'borrador con inicio futuro', 'true/DRAFT', `${made.ok}/${made.data?.status}`);
+      const vid = made.data.version_id;
+      const st = await svc.loadCoachState(ATH1);
+      const sub = await svc.submitDraft({ programId: P1, version: st.versions.find((v) => v.id === vid) });
+      const adm = await svcAdmin.loadCoachState(ATH1);
+      const rev = await svcAdmin.reviewVersion({ programId: P1, version: adm.versions.find((v) => v.id === vid), decision: 'APPROVED', note: 'aprobada, vigencia futura' });
+      const sel = await svc.loadCoachState(ATH1);
+      const picked = await svc.selectVersion({ programId: P1, plan: sel.plan, version: sel.versions.find((v) => v.id === vid) });
+      verify('F54-13b', 'enviada, aprobada y seleccionada', 'true/true/true', `${sub.ok}/${rev.ok}/${picked.ok}`);
+      const after = await svc.loadCoachState(ATH1);
+      verify('F54-13c', 'plan.active_version_id apunta a la versión futura (seleccionada)', vid, after.plan.active_version_id);
+      verify('F54-13d', 'el servidor responde VERSION_SCHEDULED para esa selección', `VERSION_SCHEDULED/${vid}`, `${after.effective?.state}/${after.effective?.selected_version_id}`);
+      verify('F54-13e', 'la interfaz la trata como futura, NO como vigente', 'VERSION_SCHEDULED', describeSelection({ plan: after.plan, effective: after.effective }).kind);
+      const athleteSees = await A.ath1.client.rpc('genesis_get_effective_nutrition_plan', { p_program_id: P1, p_day_type: 'EVERY_DAY' });
+      verify('F54-13f', 'y el atleta, por la misma autoridad, no recibe plan efectivo', 'VERSION_SCHEDULED/null', `${athleteSees.data?.state}/${athleteSees.data?.effective_plan}`);
+    });
+    test('F54-14 selección con el programa pausado: el servidor informa PROGRAM_PAUSED y la selección sigue sin ser vigente', async () => {
+      sql(`update public.athlete_programs set status='PAUSED' where id='${P1}';`);
+      try {
+        const st = await svc.loadCoachState(ATH1);
+        verify('F54-14a', 'estado del servidor con el programa pausado', 'PROGRAM_PAUSED', st.effective?.state);
+        const d = describeSelection({ plan: st.plan, effective: st.effective });
+        verify('F54-14b', 'la interfaz lo trata como programa no efectivo con motivo', 'PROGRAM_NOT_EFFECTIVE/el programa está en pausa', `${d.kind}/${d.reason}`);
+      } finally { sql(`update public.athlete_programs set status='ACTIVE' where id='${P1}';`); }
     });
   });
 });

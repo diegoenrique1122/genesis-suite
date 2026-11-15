@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
-  NUTRITION_ERROR_MESSAGES, canManageNutrition, createNutritionPlanService, describeNutritionError, deviceTimeZone, draftFormToPayload, draftWarnings, emptyDraftForm,
+  NUTRITION_ERROR_MESSAGES, canManageNutrition, createNutritionPlanService, describeNutritionError, describeSelection, deviceTimeZone, draftFormToPayload, draftWarnings, emptyDraftForm,
   isValidTimeZone, listTimeZones, nutritionErrorCode, programWritable, validateDraftForm, versionActions, versionToDraftForm,
 } from '../src/services/nutritionPlanService.js';
 
@@ -293,6 +294,63 @@ assert.deepEqual(act('PENDING_REVIEW', 'v-x', { program: { status: 'ACTIVE', end
     await assert.rejects(() => createNutritionPlanService(fakeClient({ tables, failTable })).loadDraftForm('v1'), /secreto-interno/, failTable);
   }
   await assert.rejects(() => createNutritionPlanService(fakeClient({ tables: { ...tables, athlete_nutrition_plan_versions: null } })).loadDraftForm('v1'), /no encontrada/);
+}
+
+// 7b. Versión SELECCIONADA frente a EFECTIVA/VIGENTE: la selección (active_version_id) por sí sola no afirma que el atleta la vea.
+{
+  const plan = { id: 'plan-1', active_version_id: 'v2', selection_revision: 3 };
+  const eff = (state, extra = {}) => ({ state, selected_version_id: 'v2', ...extra });
+  assert.deepEqual(describeSelection({ plan: null, effective: null }), { kind: 'NONE', selectedId: null, serverState: null }, 'sin plan: nada seleccionado');
+  assert.equal(describeSelection({ plan: { id: 'p', active_version_id: null }, effective: eff('NO_SELECTION') }).kind, 'NONE', 'sin selección: nada seleccionado');
+  // Seleccionada y efectiva (el servidor dice EFFECTIVE para la misma versión).
+  assert.equal(describeSelection({ plan, effective: eff('EFFECTIVE') }).kind, 'EFFECTIVE');
+  // Seleccionada pero futura / vencida: el estado lo da el servidor, no se calcula aquí.
+  assert.equal(describeSelection({ plan, effective: eff('VERSION_SCHEDULED') }).kind, 'VERSION_SCHEDULED');
+  assert.equal(describeSelection({ plan, effective: eff('VERSION_EXPIRED') }).kind, 'VERSION_EXPIRED');
+  // Programa no efectivo: seleccionada, pero el atleta no la ve; cada estado del servidor con su motivo.
+  for (const state of ['PROGRAM_SCHEDULED', 'PROGRAM_PENDING', 'PROGRAM_PAUSED', 'PROGRAM_EXPIRED', 'PROGRAM_CANCELLED', 'PROGRAM_UNAVAILABLE']) {
+    const r = describeSelection({ plan, effective: eff(state) });
+    assert.equal(r.kind, 'PROGRAM_NOT_EFFECTIVE', state);
+    assert.ok(typeof r.reason === 'string' && r.reason.length > 5, `${state}: motivo legible`);
+  }
+  // En vigencia pero sin comidas para el tipo de día consultado: no se dice «vigente» a secas.
+  assert.equal(describeSelection({ plan, effective: eff('NO_MEALS_FOR_DAY') }).kind, 'EFFECTIVE_NO_MEALS');
+  // Datos no disponibles o no confiables: UNKNOWN (se muestra «seleccionada», sin inventar estado).
+  for (const [name, effective] of [['null', null], ['undefined', undefined], ['sin state', {}], ['state no texto', { state: 7 }], ['estado desconocido', eff('ALGO_NUEVO')],
+    ['NO_SELECTION con selección', eff('NO_SELECTION')], ['otra versión (cambió la selección)', { state: 'EFFECTIVE', selected_version_id: 'v9' }], ['no nutrición', eff('PROGRAM_NOT_NUTRITION')]]) {
+    assert.equal(describeSelection({ plan, effective }).kind, 'UNKNOWN', name);
+  }
+  assert.equal(describeSelection({ plan, effective: { state: 'EFFECTIVE', selected_version_id: 'v9' } }).kind === 'EFFECTIVE', false, 'una respuesta de otra versión nunca cuenta como vigente');
+
+  // loadCoachState: consulta la autoridad del servidor solo si hay selección, y un fallo no rompe el panel.
+  const base = { users_master: { role: 'COACH', account_status: 'ACTIVE' }, coaches_profile: { b2b_plan: 'ELITE' },
+    athlete_programs: { id: 'prog-1', status: 'ACTIVE', service_focus: 'BOTH', ends_at: future },
+    athlete_nutrition_plans: { id: 'plan-1', active_version_id: 'v2', selection_revision: 1 },
+    athlete_nutrition_plan_versions: [{ id: 'v2', version_number: 2, status: 'APPROVED' }] };
+  const served = fakeClient({ tables: base, rpcResult: { genesis_get_effective_nutrition_plan: { data: { state: 'VERSION_EXPIRED', selected_version_id: 'v2' }, error: null } } });
+  const withSel = await createNutritionPlanService(served).loadCoachState('a');
+  assert.deepEqual(served.calls.rpc.map((c) => c.name), ['genesis_get_effective_nutrition_plan']);
+  assert.deepEqual(served.calls.rpc[0].params, { p_program_id: 'prog-1', p_day_type: 'EVERY_DAY' });
+  assert.equal(describeSelection({ plan: withSel.plan, effective: withSel.effective }).kind, 'VERSION_EXPIRED');
+  const rpcError = fakeClient({ tables: base, rpcResult: { genesis_get_effective_nutrition_plan: { data: null, error: new Error('GENESIS_NUTRITION_PROGRAM_FORBIDDEN secreto-interno') } } });
+  const failed = await createNutritionPlanService(rpcError).loadCoachState('a');
+  assert.equal(failed.effective, null, 'un error de la RPC deja la vigencia como no disponible');
+  assert.equal(failed.versions.length, 1, 'y el resto del estado se conserva');
+  assert.equal(describeSelection({ plan: failed.plan, effective: failed.effective }).kind, 'UNKNOWN');
+  const throwing = { ...fakeClient({ tables: base }), rpc: async () => { throw new Error('red caída'); } };
+  assert.equal((await createNutritionPlanService(throwing).loadCoachState('a')).effective, null, 'una excepción de red tampoco rompe el panel');
+  const none = fakeClient({ tables: { ...base, athlete_nutrition_plans: { id: 'plan-1', active_version_id: null, selection_revision: 0 } } });
+  const noSel = await createNutritionPlanService(none).loadCoachState('a');
+  assert.equal(none.calls.rpc.length, 0, 'sin versión seleccionada no se consulta la vigencia');
+  assert.equal(describeSelection({ plan: noSel.plan, effective: noSel.effective }).kind, 'NONE');
+
+  // El panel usa la autoridad del servidor y no llama «vigente» a la sola selección.
+  const panel = readFileSync(new URL('../src/components/NutritionVersionsPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /describeSelection\(\{ plan, effective: data\.effective \}\)/, 'el panel traduce el estado con describeSelection');
+  assert.doesNotMatch(panel, /Versión vigente:/, 'el panel ya no afirma «Versión vigente» por active_version_id');
+  assert.doesNotMatch(panel, /como vigente/, 'ni «seleccionar como vigente»');
+  assert.match(panel, /selection\.kind === 'EFFECTIVE' \? 'Vigente' : 'Seleccionada'/, 'la insignia «Vigente» exige el estado EFFECTIVE del servidor');
+  for (const word of ['versión futura', 'versión vencida', 'no se pudo comprobar su vigencia']) assert.ok(panel.includes(word), `el panel explica: ${word}`);
 }
 
 console.log('GENESIS_NUTRITION_PLAN_SERVICE_PASS');

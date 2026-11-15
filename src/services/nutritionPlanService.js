@@ -80,6 +80,35 @@ export function versionActions({ version, plan, program, canManage, now = new Da
   return [];
 }
 
+// Selección frente a vigencia. `plan.active_version_id` solo dice qué versión está SELECCIONADA; que el atleta la vea depende de
+// la autoridad del servidor (genesis_get_effective_nutrition_plan: estado del programa, fecha local y vigencia de la versión).
+// Esta función no calcula fechas ni estados: traduce el `state` que devolvió el servidor. Si no hay respuesta, o no corresponde a
+// la versión seleccionada, el resultado es UNKNOWN («seleccionada», sin afirmar nada sobre la vigencia).
+const PROGRAM_NOT_EFFECTIVE = new Set(['PROGRAM_SCHEDULED', 'PROGRAM_PENDING', 'PROGRAM_PAUSED', 'PROGRAM_EXPIRED', 'PROGRAM_CANCELLED', 'PROGRAM_UNAVAILABLE']);
+export const SELECTION_PROGRAM_REASON = {
+  PROGRAM_SCHEDULED: 'el programa todavía no comienza',
+  PROGRAM_PENDING: 'el programa está pendiente de activación',
+  PROGRAM_PAUSED: 'el programa está en pausa',
+  PROGRAM_EXPIRED: 'el programa venció',
+  PROGRAM_CANCELLED: 'el programa fue cancelado',
+  PROGRAM_UNAVAILABLE: 'el estado del programa no permite mostrar el plan',
+};
+export function describeSelection({ plan, effective }) {
+  const selectedId = plan?.active_version_id ?? null;
+  if (!selectedId) return { kind: 'NONE', selectedId: null, serverState: null };
+  const state = typeof effective?.state === 'string' ? effective.state : null;
+  const answered = effective?.selected_version_id ?? null;
+  // Sin respuesta del servidor, o respuesta de otra selección (cambió entre las dos lecturas): no se inventa un estado.
+  if (!state || (answered && answered !== selectedId)) return { kind: 'UNKNOWN', selectedId, serverState: state };
+  if (state === 'EFFECTIVE') return { kind: 'EFFECTIVE', selectedId, serverState: state };
+  // El servidor llegó a NO_MEALS_FOR_DAY solo después de comprobar programa y vigencia; no hay comidas para el tipo de día consultado.
+  if (state === 'NO_MEALS_FOR_DAY') return { kind: 'EFFECTIVE_NO_MEALS', selectedId, serverState: state };
+  if (state === 'VERSION_SCHEDULED') return { kind: 'VERSION_SCHEDULED', selectedId, serverState: state };
+  if (state === 'VERSION_EXPIRED') return { kind: 'VERSION_EXPIRED', selectedId, serverState: state };
+  if (PROGRAM_NOT_EFFECTIVE.has(state)) return { kind: 'PROGRAM_NOT_EFFECTIVE', selectedId, serverState: state, reason: SELECTION_PROGRAM_REASON[state] };
+  return { kind: 'UNKNOWN', selectedId, serverState: state };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Editor de borrador (F5.3/F5.4 mínimo). Lógica pura: formulario <-> payload del contrato de
 // genesis_save_nutrition_draft, validación y zonas horarias. El servidor sigue siendo la autoridad.
@@ -345,7 +374,18 @@ export function createNutritionPlanService(client) {
     const { data: versions, error: versionsError } = await client
       .from('athlete_nutrition_plan_versions').select(VERSION_COLUMNS).eq('plan_id', plan.id).order('version_number', { ascending: false });
     if (versionsError) throw versionsError;
-    return { actor, canManage, program, plan, versions: versions ?? [] };
+    // Vigencia según el servidor (misma RPC que lee el atleta). Un fallo aquí NO rompe el panel: `effective` queda en null y el panel
+    // muestra la versión como «seleccionada» sin afirmar su vigencia.
+    let effective = null;
+    if (plan.active_version_id) {
+      try {
+        const { data, error } = await client.rpc('genesis_get_effective_nutrition_plan', { p_program_id: program.id, p_day_type: 'EVERY_DAY' });
+        effective = error || !data || typeof data !== 'object' ? null : data;
+      } catch {
+        effective = null;
+      }
+    }
+    return { actor, canManage, program, plan, versions: versions ?? [], effective };
   }
 
   // Carga un borrador existente como formulario editable. Lanza si alguna consulta falla.
