@@ -146,18 +146,21 @@ alter function private.lock_athlete_for_program() owner to zz_f5_plain;`);
     verify('F5I-08c', 'instalación normal restaurada y comprobaciones OK', '0 fallos', `${bad.length} fallos`, bad.length === 0 && ownerOf() === 'postgres');
   });
 
-  test('F5I-09 rutas hacia athlete_programs: solo la RPC definidora escribe; el acceso directo de authenticated lo corta RLS', async () => {
+  test('F5I-09 rutas hacia athlete_programs: solo la RPC definidora escribe; el acceso directo de authenticated lo corta el privilegio (remoto) o la RLS', async () => {
     const info = checks().find((c) => c.id.startsWith('C13'));
-    observe('F5I-09a', 'privilegios de tabla de escritura en el laboratorio (distintos de la intención de la migración 002b6d: allí solo SELECT)', info?.detail);
+    observe('F5I-09a', 'privilegios de tabla de escritura en el laboratorio (alineado con el remoto: solo SELECT, migración 002b6d)', info?.detail);
     const prog = sql(`select id from public.athlete_programs where athlete_id='${ATH1}' limit 1;`)[0][0];
     const coachProfile = sql(`select id from public.coaches_profile where user_id='${A.coachE.id}';`)[0][0];
     const ins = await asAuthenticated(A.coachE.id, `insert into public.athlete_programs (athlete_id, coach_id, package_tier, service_focus, status, duration_value, duration_unit, starts_at, ends_at)
       values ('${ATH1}', '${coachProfile}', 'ELITE', 'BOTH', 'ACTIVE', 8, 'WEEK', now(), now() + interval '56 days');`);
-    verify('F5I-09b', 'INSERT directo de un coach autorizado (rol authenticated)', 'rechazado por RLS', /row-level security/.test(ins.err) ? 'rechazado por RLS' : `código ${ins.code}: ${ins.err.slice(0, 90)}`, ins.code !== 0 && /row-level security/.test(ins.err));
+    // Laboratorio alineado con el remoto: authenticated no tiene INSERT (antes lo rechazaba la RLS). Se aceptan las dos barreras y se informa cuál actuó.
+    const barrier = /permission denied/.test(ins.err) ? 'rechazado por privilegio de tabla' : /row-level security/.test(ins.err) ? 'rechazado por RLS' : `código ${ins.code}: ${ins.err.slice(0, 90)}`;
+    verify('F5I-09b', 'INSERT directo de un coach autorizado (rol authenticated)', 'rechazado por privilegio de tabla', barrier, ins.code !== 0 && barrier.startsWith('rechazado por privilegio'));
     const upd2 = await asAuthenticated(A.coachE.id, `with u as (update public.athlete_programs set service_focus = 'TRAINING' where id = '${prog}' returning 1) select 'filas=' || count(*) from u;`);
-    verify('F5I-09c', 'UPDATE directo de un coach autorizado (rol authenticated)', 'filas=0', upd2.out.split('\n').pop(), upd2.code === 0 && upd2.out.includes('filas=0'));
+    const noEffect = (r) => (r.code !== 0 && /permission denied/.test(r.err)) || (r.code === 0 && r.out.includes('filas=0'));
+    verify('F5I-09c', 'UPDATE directo de un coach autorizado (rol authenticated): sin efecto (privilegio denegado o 0 filas)', 'sin efecto', noEffect(upd2) ? 'sin efecto' : `código ${upd2.code}: ${upd2.out.slice(-60)}`, noEffect(upd2));
     const del = await asAuthenticated(A.coachE.id, `with d as (delete from public.athlete_programs where id = '${prog}' returning 1) select 'filas=' || count(*) from d;`);
-    verify('F5I-09d', 'DELETE directo de un coach autorizado (rol authenticated)', 'filas=0', del.out.split('\n').pop(), del.code === 0 && del.out.includes('filas=0'));
+    verify('F5I-09d', 'DELETE directo de un coach autorizado (rol authenticated): sin efecto (privilegio denegado o 0 filas)', 'sin efecto', noEffect(del) ? 'sin efecto' : `código ${del.code}: ${del.out.slice(-60)}`, noEffect(del));
     verify('F5I-09e', 'el programa sigue intacto', 'true', String(sql(`select service_focus = 'BOTH' from public.athlete_programs where id='${prog}';`)[0][0] === 't'));
   });
 

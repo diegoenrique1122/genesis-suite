@@ -1371,3 +1371,18 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
   y las variables por contexto en Netlify (sin leer secretos).
 - Volcado de solo esquema: evaluado (contenido, dependencias de `auth`/`storage`/`realtime`, protección fuera de Git), NO ejecutado: exige crear un
   proyecto nuevo y una credencial de lectura, no disponibles. No se da por supuesta la portabilidad.
+
+
+## F5 — alineación del laboratorio con el remoto y paquete de integración (14 noviembre 2026)
+- Solo se ajustó `genesis-a25` (privilegios): `athlete_programs` (`anon` nada, `authenticated` solo SELECT), `athletes_profile` (`authenticated`
+  SELECT+UPDATE, `anon` nada) y el EXECUTE de las 29 funciones públicas (ACL idéntica al remoto en las 88 funciones). Script
+  `tools/local-lab/a25/align-remote-privileges.sql`, ejecutado y comprobado por `lab:a25:up`. Huella de catálogo de solo lectura:
+  `tools/local-lab/a25/f5-catalog-fingerprint.sql`. Detalle, diferencias que siguen (18 cuerpos de función, privilegios de 23 tablas ajenas,
+  esquemas `auth`/`storage`/`realtime`) y límites en `docs/GENESIS_F5_ALIGNMENT.md`. No se afirma equivalencia total del esquema.
+- Pruebas con el laboratorio alineado: install 43/43, corr 36/36, coex 29/29, coexrev 32/32, conc 45/45, base 20/20, f53 14/14, f54 12/12,
+  navegador 104/104 (una corrida previa dio 93+1 FAIL por un tiempo de espera de login no reproducido). Cinco comprobaciones cambiaron de expectativa
+  (privilegio denegado en vez de RLS/0 filas); no cambió el comportamiento de la propuesta. La tanda lanzada por duplicado se descartó.
+- Paquete de integración: `docs/GENESIS_F5_INTEGRATION_PACKAGE.md` (versión/nombre `20261113120000` posterior a las 55 remotas; precondiciones, orden,
+  verificación posterior, reversión en dos opciones). La propuesta NO se movió ni se aplicó. Remoto: solo `select` al catálogo.
+- F5 sin cerrar. Siguiente paso exacto: aprobación/revisión de la revisión 5 y decidir el entorno (proyecto de revisión nuevo + credencial de lectura, o
+  uso expreso del proyecto real con su plan), más confirmar qué usa Netlify `main`.

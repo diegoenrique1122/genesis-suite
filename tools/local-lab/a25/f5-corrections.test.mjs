@@ -125,7 +125,9 @@ describe('F5 correcciones de revisión (genesis-a25)', () => {
       verify('F5X-06c', 'cambio de estado (reasignación): la pantalla antigua del coach anterior obtiene 0 filas y no un guardado', 'SIN_FILAS', outcomeOf(stale));
       verify('F5X-06c2', 'y routine_status no cambió', 'NEW', col(R.profileId, "coalesce(routine_status,'NEW')"));
       const anon = (await import('@supabase/supabase-js')).createClient(boot.env.API_URL, boot.env.ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-      verify('F5X-06d', '0 filas sin error: anónimo', 'SIN_FILAS', outcomeOf(await upd(anon, R.profileId, { routine_status: 'APPROVED' })));
+      // Laboratorio alineado con el remoto: anon NO tiene privilegios sobre athletes_profile (antes la RLS devolvía 0 filas). Lo esencial: no es un guardado.
+      const anonOut = outcomeOf(await upd(anon, R.profileId, { routine_status: 'APPROVED' }));
+      verify('F5X-06d', 'anónimo: nunca cuenta como guardado (privilegio denegado en el laboratorio alineado)', 'ERROR:permission denied', anonOut.startsWith('ERROR:permission denied') ? 'ERROR:permission denied' : anonOut);
       verify('F5X-06e', 'rechazo explícito: atleta con programa guarda macros', 'ERROR:GENESIS_NUTRITION_LEGACY_FROZEN', outcomeOf(await upd(A.ath1.client, ATH1, { custom_macros: macros(61) })));
       verify('F5X-06f', 'el rechazo explícito NO es un NoRowsError (se muestra el motivo real)', 'false', String(isNoRows((await upd(A.ath1.client, ATH1, { custom_macros: macros(62) })).error)));
     });
@@ -136,7 +138,8 @@ describe('F5 correcciones de revisión (genesis-a25)', () => {
       verify('F5X-07a', 'el atleta envía a auditoría su rutina: 1 fila', 'GUARDADO', outcomeOf(await upd(R.client, R.profileId, { routine_status: 'PENDING_AUDIT' })));
       verify('F5X-07a2', 'el estado quedó PENDING_AUDIT', 'PENDING_AUDIT', col(R.profileId, 'routine_status'));
       const anon = (await import('@supabase/supabase-js')).createClient(boot.env.API_URL, boot.env.ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-      verify('F5X-07b', 'sin sesión válida la misma escritura devuelve 0 filas', 'SIN_FILAS', outcomeOf(await upd(anon, R.profileId, { routine_status: 'PENDING_AUDIT' })));
+      const anonOut7 = outcomeOf(await upd(anon, R.profileId, { routine_status: 'PENDING_AUDIT' }));
+      verify('F5X-07b', 'sin sesión válida la misma escritura no cuenta como guardado (privilegio denegado en el laboratorio alineado)', 'ERROR:permission denied', anonOut7.startsWith('ERROR:permission denied') ? 'ERROR:permission denied' : anonOut7);
     });
 
     test('F5X-08 requireWrittenRow con respuestas simuladas (casos límite)', () => {
