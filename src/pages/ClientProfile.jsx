@@ -510,16 +510,21 @@ export default function ClientProfile() {
   
   const handleApproveRoutine = async () => {
     try {
-      const { error } = await supabase.from('athletes_profile').update({ 
+      // Un guardado cuenta solo si el servidor actualizó exactamente una fila: con 0 filas (RLS, atleta reasignado) no hubo guardado.
+      requireWrittenRow(await supabase.from('athletes_profile').update({ 
         routine_status: 'APPROVED', 
         training_plan: editablePlan, 
         coach_note: coachNote 
-      }).eq('id', athlete.id);
-      if (error) throw error;
+      }).eq('id', athlete.id).select('id'));
       setAthlete({ ...athlete, routine_status: 'APPROVED' });
       setRoutineStatus('APPROVED');
       alert("✅ Protocolo Élite Guardado y Aprobado.");
-    } catch { alert("❌ Error de guardado."); }
+    } catch (err) {
+      // Con 0 filas no se cambia el estado mostrado ni se anuncia éxito; los errores del servidor mantienen el aviso de siempre.
+      alert(isNoRows(err)
+        ? 'No se pudo confirmar que se guardara la aprobación. El estado mostrado no cambió; recarga la página para comprobar el resultado antes de reintentar'
+        : "❌ Error de guardado.");
+    }
   };
 
   // 🔥 CORRECCIÓN EXACTA DE LA IA
