@@ -96,7 +96,7 @@ Ver `docs/GENESIS_MASTER_CONTINUITY_RECONCILED.md` («ajustes de revisión de la
 ## 11. Balance F5.1–F5.4 y clasificación de pendientes (18 noviembre 2026)
 Estado **comprobado el 18 nov 2026** (no sustituye lo anterior; lo actualiza). Rama `integration/f5-2-a25`; remoto de la rama en `136d47d`; el trabajo posterior está **solo en local** (3 commits sin publicar:
 `d17abf6`, `102f185`, `f229a75`, más el commit documental de este balance). Frente a `origin/rebuild/core-architecture` (desarrollo): **27 commits por delante antes del commit documental, 0 por detrás**; 52 archivos
-(11 producto/configuración +1 369/−106, 34 pruebas y laboratorio +5 003, 6 documentos +1 440, 1 propuesta SQL +167); **0 migraciones**; la propuesta **no** está en `supabase/migrations/` ni aplicada en ningún entorno;
+(11 producto/configuración +1 369/−106, 34 pruebas y laboratorio +5 003, 6 documentos +1 440, 1 propuesta SQL +167); **0 migraciones**; la propuesta **no** está en `supabase/migrations/` y **no se aplicó en remoto** (consulta de solo lectura del 18 nov 2026 al único proyecto: 0 disparadores y 0 funciones de la propuesta; 55 migraciones, la última `20261031000001`). Sí se **instaló y probó en el laboratorio local `genesis-a25`** (datos ficticios), donde se instala y se revierte en las pruebas;
 sin `.lab/`, `.env` ni secretos versionados. `origin/main` `df96a09`, `origin/beta` `6764bbc`, `origin/rebuild/core-architecture` `7b643c6` (sin cambios desde el 15 nov).
 
 ### Correcciones hechas en este checkpoint (bloqueos A pequeños)
@@ -127,4 +127,6 @@ Coexistencia nutrición heredada / versionada: **implementada y probada en labor
 - **D — trabajo posterior o de otra fase:** evidencia y horarios con fuentes diferenciadas (F6/F8), alineación del texto «todos los días» del panel (el panel consulta solo `EVERY_DAY`), `lab:up`/`lab:down` históricos (marcados como incompletos), diferencias de cuerpo de 18 funciones y permisos de 23 tablas ajenas entre laboratorio y remoto.
 
 ### Conclusión
-**Lista localmente para revisión de integración**, con estas condiciones: las decisiones (A) arriba, la validación remota (B) y la aceptación con cuentas reales (C) siguen pendientes, y la propuesta SQL no está aprobada ni aplicada. F5 **no** está cerrada y la beta **no** está lista.
+**Lista localmente para revisión de integración**, con estas condiciones: las decisiones (A) arriba, la validación remota (B) y la aceptación con cuentas reales (C) siguen pendientes, y la propuesta SQL no está aprobada ni aplicada en remoto (solo instalada y probada en el laboratorio local). F5 **no** está cerrada y la beta **no** está lista.
+
+> **Corrección (18 nov 2026):** en el §11 la frase «ni aplicada en ningún entorno» era imprecisa y se sustituyó por la formulación de arriba: la propuesta se instaló y probó en el laboratorio local; no se aplicó en remoto, no está aprobada y no se movió a `supabase/migrations/`.

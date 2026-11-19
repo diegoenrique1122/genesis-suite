@@ -1427,7 +1427,7 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
 - Estado: `verify` OK. Pendientes y F5 sin cerrar como antes.
 
 ## F5 — avance autónomo y cierre local (18 noviembre 2026)
-- Estado: **lista localmente para revisión de integración; revisión de integración y validación remota pendientes.** F5 NO está cerrada; la beta NO está lista; la propuesta SQL (revisión 5) sigue fuera de `supabase/migrations/`, sin aprobar ni aplicar.
+- Estado: **lista localmente para revisión de integración; revisión de integración y validación remota pendientes.** F5 NO está cerrada; la beta NO está lista; la propuesta SQL (revisión 5) sigue fuera de `supabase/migrations/` y sin aprobar; está instalada y probada en el laboratorio local `genesis-a25` y NO aplicada en remoto (consulta de solo lectura del 18 nov 2026: 0 disparadores, 0 funciones de la propuesta, 55 migraciones, última `20261031000001`).
 - Rama `integration/f5-2-a25`; remoto de la rama `136d47d`; locales sin publicar: `d17abf6` (falso éxito de `handleApproveRoutine`), `102f185` (pantalla antigua del coach al activarse un programa con nutrición; lectura fallida o sin fila tras activar ⇒ `null` y sin escrituras),
   `f229a75` (`lint-changed` con `LINT_CHANGED_BASE`) y el commit documental con el balance F5.1–F5.4.
 - Pruebas: `npm run verify` OK; `verify-coach-nutrition-gate`, `verify-write-result`, `verify-lint-changed`; navegador `genesis-a25` 112 PASS / 0 FAIL (corridas b667e9b y b838b85; esta última con el código final); el control con el código anterior falla 08r, 08s y 08t. Solo Chrome (escritorio y móvil simulado).
