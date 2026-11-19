@@ -1439,3 +1439,8 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
   Commit `91c831c`. Pruebas: `verify-revalidation`; navegador 08v–08z, 122 PASS / 0 FAIL (control con los componentes anteriores: 114 PASS / 8 FAIL). Decisión detenida: ¿sincronización en vivo con Realtime? (A mantener revalidación, B Realtime con cambio de publicación remota, C intervalos más cortos).
 - F5.4: sin extensión implementada; el registro de evidencia y los tiempos captura/recepción/consumo no existen como datos (registro diario de 5 espacios fijos, un sello de servidor por día, sin vínculo con las comidas del plan); depende de F6.2/F6.4/F6.5/F8.2/F8.5. Detalle y condiciones para cerrar en `docs/GENESIS_F5_SYNC_Y_EVIDENCIA.md`.
 - Corrección: la propuesta SQL se instaló y probó en el laboratorio local; no está aplicada en remoto (consulta de solo lectura del 18 nov). Commit `83d3b73`.
+
+## F5.3 — endurecimiento de la sincronización y propuesta de contrato F5.4 (18 noviembre 2026)
+- Estado: hecho y probado SOLO en local (`genesis-a25`, Chrome escritorio y móvil simulado). F5 NO cerrada; beta NO lista; sin validación remota ni con cuentas reales.
+- Revalidación con intento posterior único (sin solapes ni actividad oculta); aviso de cambios heredados sin guardar (sin escrituras ni borradores); clasificación de errores de lectura con respuestas reales (`lab:a25:readerr` 15/15); navegador 128 PASS / 0 FAIL (`b1ec35f`).
+- F5.4: propuesta de contrato en `docs/GENESIS_F5_4_PROPUESTA_CONTRATO.md` (sin esquema ni cambios al mapa); decisiones pendientes listadas en su §8. Detalle en `docs/GENESIS_F5_SYNC_Y_EVIDENCIA.md` §5.

@@ -67,3 +67,42 @@ No se implementó ninguna extensión de F5.4: ninguna tiene contrato y fuente de
 ## 4. Bloqueos fuera de F5 observados (sin ampliar la tarea)
 - En `genesis-a25` las funciones de borde (por ejemplo `genesis-athlete-boundary`, usada por el onboarding) no están disponibles (503): el onboarding del atleta no se puede recorrer en el laboratorio.
 - El tiempo de espera intermitente de inicio de sesión del navegador (visto una vez) sigue sin reproducirse.
+
+## 5. Segundo avance de F5.3 (18 noviembre 2026, tras `96c3dc7`)
+Alcance: solo F5.3. Para F5.4 solo hay una **propuesta de contrato** (`docs/GENESIS_F5_4_PROPUESTA_CONTRATO.md`): no se implementó nada ni se creó esquema.
+
+### 5.1 Revalidación posterior acotada (corrección)
+Problema: un evento de visibilidad/foco que llegaba dentro del intervalo mínimo (20 s) se descartaba sin programar otro intento, así que un cambio del servidor podía no verse hasta el siguiente evento o los 5 min del temporizador.
+Comportamiento real ahora (`src/utils/revalidation.js`): un evento dentro del intervalo programa **un solo** intento posterior para cuando se cumpla el intervalo desde la última lectura; más eventos no programan más; un evento durante una lectura en curso programa **un** intento al terminar; `online` lee de inmediato y cancela el intento programado;
+con la pestaña oculta no se lee ni se programa (un intento que se dispara oculto se descarta y el siguiente evento de visibilidad lo reemplaza); `stop()` cancela todo. Nunca hay dos lecturas a la vez.
+**Límites (sin prometer tiempos):** el navegador puede retrasar o agrupar temporizadores (sobre todo en pestañas en segundo plano), y la red y la RPC no tienen tope de duración garantizado; «unos 20 s» es la intención de diseño, no una garantía. Si la lectura falla se aplica el comportamiento de §5.3.
+Pruebas: `verify-revalidation` (casos nuevos 6b–6e; con el intento posterior desactivado la prueba falla) y navegador 08xa (dentro del intervalo: 0 consultas inmediatas, una sola consulta posterior y aparece el aviso de programa pausado).
+
+### 5.2 Cambios heredados sin guardar cuando otra sesión activa un programa de nutrición
+Qué ocurría (por lectura de código y el paso 08y previo): al detectar la puerta por revalidación, `ElArquitecto` recargaba el perfil y las pantallas heredadas (recalibración y laboratorio de alimentos) desaparecían **sin avisar**, con lo escrito perdido; la escritura, de intentarse, la rechazaba el servidor (`GENESIS_NUTRITION_LEGACY_FROZEN`) y la pantalla también se recargaba sin conservar nada.
+Ahora (`src/utils/legacyEdits.js`, `ElArquitecto`): se muestra un aviso que dice que lo escrito **NO se guardó** y que ya no se puede guardar desde esta pantalla, **con lo que había escrito** (peso, objetivo si cambió, cantidad de alimentos elegidos) para que el atleta se lo diga a su coach, y se pasa al plan versionado. Vale tanto para la revalidación como para el rechazo `FROZEN` al guardar.
+Garantías: no se envía ninguna escritura automática (comprobado: 0 peticiones PATCH y base de datos intacta en 08ya/08yb); la autoridad sigue en el servidor; el aviso solo informa y se cierra con «Entendido». **Lo que se preserva es informativo**: no se guarda ningún borrador (ni local ni remoto). Decisión de producto abierta: si conviene conservar un borrador local para que el atleta lo recupere o lo entregue al coach (no se hizo por no tener contrato).
+Qué ya no puede guardarse: peso/objetivo de la recalibración y los alimentos elegidos (la pantalla bloquea toda escritura cuando hay programa con nutrición; el servidor además rechaza `custom_macros` y `food_preferences`).
+Pruebas: `verify-legacy-edits` (resumen y comprobación estática de que la revalidación solo lee) y navegador 08ya y 08yb.
+
+### 5.3 Errores de lectura: sesión expirada, permisos revocados y red (`src/utils/readErrors.js`)
+Respuestas **REALES** de `genesis-a25` (prueba `lab:a25:readerr`, 15/15, run `fa94dc`) a la RPC `genesis_get_effective_nutrition_plan`:
+
+| Caso (real) | Respuesta | Clasificación |
+|---|---|---|
+| JWT expirado | 401 `PGRST303` «JWT expired» | SESSION |
+| Firma inválida / token malformado | 401 `PGRST301` | SESSION |
+| Solo clave anónima | 401 `42501` permission denied for function | SESSION |
+| Rol authenticated sin usuario | 400 `P0001` `GENESIS_NUTRITION_AUTH_REQUIRED` | SESSION |
+| Atleta ajeno, coach no asignado, programa inexistente, cuenta suspendida, coach desasignado (con el JWT aún vigente) | 400 `P0001` `GENESIS_NUTRITION_PROGRAM_FORBIDDEN`: **mismo código y mensaje para todos los motivos** | DENIED |
+| Tipo de día inválido | 400 `P0001` `GENESIS_NUTRITION_DAY_TYPE_INVALID` | UNKNOWN (no es una denegación) |
+| Conexión rechazada | status 0 «TypeError: fetch failed» | TEMPORARY |
+
+**Solo documentadas/simuladas** (no se pudieron provocar en el laboratorio; ver `verify-read-errors`): 403, 5xx, 408, 429, `57014`, `55P03`, `40001`, `08*`, `PGRST000-003`, «Failed to fetch» del navegador.
+Conducta del cliente (`NutritionEffectivePlan`): DENIED y SESSION **retiran el plan** de la pantalla y muestran mensajes distintos («El servidor no autoriza ahora esta lectura…» / «Tu sesión expiró o ya no es válida…»); TEMPORARY y UNKNOWN **conservan lo último recibido y lo avisan** solo en una revalidación; en la primera carga muestran el error genérico con «Reintentar».
+**Una denegación solo se afirma si el servidor la respondió** (código de la RPC, 403 o `42501` con sesión). El motivo concreto **no es distinguible** desde el cliente, por diseño de la RPC. Cualquier error no reconocido es UNKNOWN, nunca DENIED.
+Límites: la cobertura son los códigos y textos de la tabla, no «todos los errores»; que un JWT expirado llegue a la pantalla supone que `supabase-js` no pudo renovar el token **[S]** (el cliente renueva solo en condiciones normales); el panel del coach (`NutritionVersionsPanel`) sigue mostrando un mensaje genérico con «Reintentar» y no distingue estas clases.
+Pruebas: `verify-read-errors`, `lab:a25:readerr` y navegador 08w (red, denegación y sesión expirada con respuestas con la forma real).
+
+### 5.4 Resultados
+`npm run verify` OK (incluye `verify-revalidation`, `verify-read-errors` y `verify-legacy-edits`); `lab:a25:readerr` 15/15; navegador `genesis-a25` **128 PASS / 0 FAIL** (run `b1ec35f`: los 122 anteriores más 08xa, 08ya y 08yb en escritorio y móvil, y 08w ampliado). Solo Chrome y cuentas ficticias; sin validación remota ni con cuentas reales.

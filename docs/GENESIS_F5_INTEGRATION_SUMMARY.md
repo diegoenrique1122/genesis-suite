@@ -139,3 +139,11 @@ Detalle en `docs/GENESIS_F5_SYNC_Y_EVIDENCIA.md`. Resumen:
   cerrar F5.4 exige decisiones de vínculo plan↔registro y de tiempos, esquema/RPC de F6.2, la política de fotos de 48 h (F6.4) y la vista del coach (F6.5). El mapa asigna ese texto a F5.4; hay que decidir si se reubica en F6 o se mantiene como dependencia.
 - **Corrección documental:** la propuesta SQL se instaló y probó en el laboratorio local y no está aplicada en remoto (consulta de solo lectura del 18 nov: 0 disparadores y 0 funciones de la propuesta; 55 migraciones, la última `20261031000001`); sigue sin aprobarse y fuera de `supabase/migrations/`.
 - Commits locales de este avance: `83d3b73` (precisión documental), `91c831c` (sincronización F5.3) y el commit documental de esta sección. Remoto de la rama: `136d47d`.
+
+## 13. F5.3 endurecimiento y propuesta de contrato F5.4 (18 noviembre 2026, tercer avance)
+Detalle en `docs/GENESIS_F5_SYNC_Y_EVIDENCIA.md` §5 y `docs/GENESIS_F5_4_PROPUESTA_CONTRATO.md`.
+- Revalidación: un evento dentro del intervalo mínimo ya no se pierde (un solo intento posterior, sin solapes ni actividad en pestaña oculta); sin promesas de hora exacta.
+- Cambios heredados sin guardar al activarse un programa de nutrición: aviso con lo escrito, sin escrituras automáticas ni borradores; decisión abierta sobre conservar un borrador local.
+- Errores de lectura: DENIED / SESSION / TEMPORARY / UNKNOWN con respuestas reales de `genesis-a25` (15/15); el servidor responde igual para todos los motivos de denegación.
+- F5.4: solo una **propuesta** de contrato (plan previsto, registro diario, evidencia y tiempos; opciones A/B/C; permisos; dependencias F6/F8; qué decidir). Nada implementado ni migrado; el mapa no se cambió.
+- Navegador 128 PASS / 0 FAIL (run `b1ec35f`); `npm run verify` OK. Propuesta SQL: sin aprobar, fuera de `supabase/migrations/`, instalada y probada en el laboratorio local y no aplicada en remoto.
