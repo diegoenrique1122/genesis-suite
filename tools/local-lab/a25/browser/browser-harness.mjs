@@ -76,7 +76,7 @@ export function watch(page, sink, tag) {
     if (msg.type() !== 'error') return;
     const text = redact(msg.text());
     // Mientras una prueba corta la red a propósito (sink.tolerate), los errores de carga resultantes son esperados.
-    if (sink.tolerate && /Failed to load resource|ERR_FAILED|Failed to fetch|Genesis nutrition/.test(text)) return;
+    if (sink.tolerate && /Failed to load resource|ERR_FAILED|Failed to fetch|Genesis nutrition|Genesis effective nutrition/.test(text)) return;
     if (/Failed to load resource/i.test(text) && msg.location()?.url && !msg.location().url.startsWith(APP_URL) && !msg.location().url.includes(`:${CFG.api}`)) return;
     sink.errors.push(`[${tag}] console.error: ${text.slice(0, 200)}`);
   });

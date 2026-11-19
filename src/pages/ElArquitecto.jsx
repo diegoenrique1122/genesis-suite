@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import NutritionEffectivePlan from '../components/NutritionEffectivePlan';
@@ -14,6 +14,7 @@ import { Line, Bar } from 'react-chartjs-2';
 import LegacyNutritionHistory from '../components/LegacyNutritionHistory';
 import { hasLegacyCalendar } from '../utils/legacyNutritionExport';
 import { isNoRows, requireWrittenRow, describeConcurrencyError } from '../utils/writeResult';
+import { startRevalidation } from '../utils/revalidation';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -192,6 +193,32 @@ export default function ElArquitecto() {
   }, [fetchAthleteData]);
 
 
+
+  // Puerta del plan versionado al volver a la pestaña: si el coach activó (o retiró) un programa con nutrición mientras esta pantalla estaba
+  // abierta, se recarga con la misma función de siempre. Una lectura fallida no cambia nada; nunca se recarga si la puerta no cambió
+  // (así no se pisa lo que el atleta esté escribiendo). La escritura heredada sigue protegida en el servidor.
+  const gateRef = useRef({ athleteId: null, available: false, resolved: false });
+  useEffect(() => {
+    gateRef.current = { athleteId: athlete?.id ?? null, available: nutritionProgramAvailable, resolved: nutritionProgramResolved };
+  }, [athlete?.id, nutritionProgramAvailable, nutritionProgramResolved]);
+  useEffect(() => {
+    const revalidation = startRevalidation({
+      refresh: async () => {
+        const { athleteId, available, resolved } = gateRef.current;
+        if (!athleteId || !resolved) return;
+        const { data, error } = await supabase
+          .from('athlete_programs')
+          .select('id')
+          .eq('athlete_id', athleteId)
+          .in('service_focus', ['NUTRITION', 'BOTH'])
+          .limit(1)
+          .maybeSingle();
+        if (error) return;
+        if (Boolean(data) !== available) await fetchAthleteData();
+      },
+    });
+    return () => revalidation.stop();
+  }, [fetchAthleteData]);
 
   // ⚖️ GUARDAR RECALIBRACIÓN (Paso 1 del Reset)
   const handleUpdateBiometrics = async () => {

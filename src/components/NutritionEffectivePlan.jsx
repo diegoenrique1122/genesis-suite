@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CalendarClock, CheckCircle2, Clock3, Utensils } from 'lucide-react';
 import { supabase } from '../supabaseClient';
+import { startRevalidation } from '../utils/revalidation';
 
 const LABELS = {
   EFFECTIVE: ['Plan vigente', 'text-emerald-300', CheckCircle2],
@@ -18,6 +19,14 @@ const LABELS = {
   PROGRAM_NOT_NUTRITION: ['El programa actual no incluye nutrición.', 'text-neutral-300', Utensils],
 };
 
+// Hora local del dispositivo del último resultado recibido del servidor (statement_timestamp de la RPC).
+const clock = (iso) => {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('es-US', { hour: '2-digit', minute: '2-digit' }).format(date);
+};
+// Si el servidor ya no autoriza esta lectura no se conserva el plan anterior en pantalla.
+const isForbidden = (error) => /GENESIS_NUTRITION_PROGRAM_FORBIDDEN|GENESIS_NUTRITION_AUTH_REQUIRED/.test(`${error?.message ?? ''} ${error?.details ?? ''}`);
+
 const number = (value) => value == null ? '—' : new Intl.NumberFormat('es-US', { maximumFractionDigits: 1 }).format(Number(value));
 
 export default function NutritionEffectivePlan({ athleteId }) {
@@ -25,10 +34,22 @@ export default function NutritionEffectivePlan({ athleteId }) {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [updatedAt, setUpdatedAt] = useState(null);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+  const seq = useRef(0); // invalida respuestas antiguas (cambio de tipo de día, desmontaje)
+  const busy = useRef(false);
+  const hasResult = useRef(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  // El servidor decide qué plan es efectivo. `silent` = revalidación sin pantalla de carga: si falla por red se conserva lo último recibido
+  // y se avisa; si el servidor ya no autoriza la lectura, se retira el plan.
+  const load = useCallback(async ({ silent = false } = {}) => {
+    if (silent && busy.current) return;
+    const ticket = ++seq.current;
+    busy.current = true;
+    if (!silent) {
+      setLoading(true);
+      setError('');
+    }
     try {
       const { data: program, error: programError } = await supabase
         .from('athlete_programs')
@@ -39,23 +60,38 @@ export default function NutritionEffectivePlan({ athleteId }) {
         .limit(1)
         .maybeSingle();
       if (programError) throw programError;
-      if (!program) {
-        setResult({ state: 'NO_PLAN' });
+      let next = { state: 'NO_PLAN' };
+      if (program) {
+        const { data, error: rpcError } = await supabase.rpc('genesis_get_effective_nutrition_plan', {
+          p_program_id: program.id,
+          p_day_type: dayType,
+        });
+        if (rpcError) throw rpcError;
+        next = data;
+      }
+      if (ticket !== seq.current) return;
+      setResult(next);
+      setUpdatedAt(next?.evaluated_at || new Date().toISOString());
+      setRefreshFailed(false);
+      setError('');
+    } catch (loadError) {
+      if (ticket !== seq.current) return;
+      console.error('Genesis effective nutrition read:', loadError);
+      if (silent && hasResult.current && !isForbidden(loadError)) {
+        setRefreshFailed(true);
         return;
       }
-      const { data, error: rpcError } = await supabase.rpc('genesis_get_effective_nutrition_plan', {
-        p_program_id: program.id,
-        p_day_type: dayType,
-      });
-      if (rpcError) throw rpcError;
-      setResult(data);
-    } catch (loadError) {
-      console.error('Genesis effective nutrition read:', loadError);
+      if (isForbidden(loadError)) setResult(null);
       setError('No pudimos cargar el plan nutricional. Intenta nuevamente.');
     } finally {
-      setLoading(false);
+      if (ticket === seq.current) {
+        busy.current = false;
+        if (!silent) setLoading(false);
+      }
     }
   }, [athleteId, dayType]);
+
+  useEffect(() => { hasResult.current = Boolean(result); }, [result]);
 
   useEffect(() => {
     let active = true;
@@ -63,6 +99,16 @@ export default function NutritionEffectivePlan({ athleteId }) {
       if (active) void load();
     });
     return () => { active = false; };
+  }, [load]);
+
+  // Sincronización por consulta al servidor: al volver a la pestaña, recuperar la red o cada pocos minutos con la pestaña visible.
+  // No hay suscripción en vivo: un cambio del coach llega cuando el atleta regresa, actualiza o recarga. Se limpia al desmontar.
+  useEffect(() => {
+    const revalidation = startRevalidation({ refresh: () => load({ silent: true }) });
+    return () => {
+      revalidation.stop();
+      seq.current += 1; // lo que siga en vuelo ya no actualiza un componente desmontado
+    };
   }, [load]);
 
   const state = result?.state;
@@ -77,6 +123,15 @@ export default function NutritionEffectivePlan({ athleteId }) {
             <Utensils size={18} className="text-emerald-400" /> Plan nutricional aprobado
           </h2>
           <p className="mt-2 text-xs text-neutral-400">Información del programa y versión seleccionados por tu coach.</p>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-neutral-500">
+            {updatedAt ? <span data-testid="nutrition-updated">Actualizado a las {clock(updatedAt)}</span> : null}
+            <button type="button" data-testid="nutrition-refresh" onClick={() => void load({ silent: true })} className="underline">Actualizar</button>
+          </p>
+          {refreshFailed ? (
+            <p role="status" data-testid="nutrition-stale" className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-200">
+              No pudimos actualizar. Se muestra lo último recibido a las {clock(updatedAt)}; puede estar desactualizado.
+            </p>
+          ) : null}
         </div>
         <label className="text-xs text-neutral-400">
           Tipo de día
