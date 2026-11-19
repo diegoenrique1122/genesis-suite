@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CalendarClock, CheckCircle2, Clock3, Utensils } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { startRevalidation } from '../utils/revalidation';
+import { READ_ERROR, READ_ERROR_MESSAGES, ReadFailure, classifyReadError } from '../utils/readErrors';
 
 const LABELS = {
   EFFECTIVE: ['Plan vigente', 'text-emerald-300', CheckCircle2],
@@ -24,16 +25,13 @@ const clock = (iso) => {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('es-US', { hour: '2-digit', minute: '2-digit' }).format(date);
 };
-// Si el servidor ya no autoriza esta lectura no se conserva el plan anterior en pantalla.
-const isForbidden = (error) => /GENESIS_NUTRITION_PROGRAM_FORBIDDEN|GENESIS_NUTRITION_AUTH_REQUIRED/.test(`${error?.message ?? ''} ${error?.details ?? ''}`);
-
 const number = (value) => value == null ? '—' : new Intl.NumberFormat('es-US', { maximumFractionDigits: 1 }).format(Number(value));
 
 export default function NutritionEffectivePlan({ athleteId }) {
   const [dayType, setDayType] = useState('EVERY_DAY');
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null); // { kind, message } | null
   const [updatedAt, setUpdatedAt] = useState(null);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const seq = useRef(0); // invalida respuestas antiguas (cambio de tipo de día, desmontaje)
@@ -48,10 +46,10 @@ export default function NutritionEffectivePlan({ athleteId }) {
     busy.current = true;
     if (!silent) {
       setLoading(true);
-      setError('');
+      setError(null);
     }
     try {
-      const { data: program, error: programError } = await supabase
+      const { data: program, error: programError, status: programStatus } = await supabase
         .from('athlete_programs')
         .select('id, service_focus')
         .eq('athlete_id', athleteId)
@@ -59,30 +57,36 @@ export default function NutritionEffectivePlan({ athleteId }) {
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle();
-      if (programError) throw programError;
+      if (programError) throw new ReadFailure(programError, programStatus);
       let next = { state: 'NO_PLAN' };
       if (program) {
-        const { data, error: rpcError } = await supabase.rpc('genesis_get_effective_nutrition_plan', {
+        const { data, error: rpcError, status: rpcStatus } = await supabase.rpc('genesis_get_effective_nutrition_plan', {
           p_program_id: program.id,
           p_day_type: dayType,
         });
-        if (rpcError) throw rpcError;
+        if (rpcError) throw new ReadFailure(rpcError, rpcStatus);
         next = data;
       }
       if (ticket !== seq.current) return;
       setResult(next);
       setUpdatedAt(next?.evaluated_at || new Date().toISOString());
       setRefreshFailed(false);
-      setError('');
+      setError(null);
     } catch (loadError) {
       if (ticket !== seq.current) return;
       console.error('Genesis effective nutrition read:', loadError);
-      if (silent && hasResult.current && !isForbidden(loadError)) {
+      // Una denegación comprobada o una sesión inválida retiran el plan de la pantalla; un fallo temporal o desconocido conserva lo último recibido
+      // (y lo avisa) solo en una revalidación silenciosa: nunca se afirma una denegación que el servidor no haya respondido.
+      const kind = classifyReadError(loadError);
+      if (silent && hasResult.current && (kind === READ_ERROR.TEMPORARY || kind === READ_ERROR.UNKNOWN)) {
         setRefreshFailed(true);
         return;
       }
-      if (isForbidden(loadError)) setResult(null);
-      setError('No pudimos cargar el plan nutricional. Intenta nuevamente.');
+      if (kind === READ_ERROR.DENIED || kind === READ_ERROR.SESSION) {
+        setResult(null);
+        setRefreshFailed(false);
+      }
+      setError({ kind, message: READ_ERROR_MESSAGES[kind] });
     } finally {
       if (ticket === seq.current) {
         busy.current = false;
@@ -146,7 +150,7 @@ export default function NutritionEffectivePlan({ athleteId }) {
       {loading ? <p role="status" className="mt-5 text-sm text-neutral-400">Cargando plan…</p> : null}
       {!loading && error ? (
         <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-amber-200">
-          <span>{error}</span><button type="button" onClick={() => void load()} className="rounded-lg border border-amber-500/30 px-3 py-2 font-bold">Reintentar</button>
+          <span data-testid={`nutrition-error-${error.kind}`}>{error.message}</span><button type="button" onClick={() => void load()} className="rounded-lg border border-amber-500/30 px-3 py-2 font-bold">Reintentar</button>
         </div>
       ) : null}
       {!loading && !error && !plan ? (

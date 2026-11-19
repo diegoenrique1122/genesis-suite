@@ -15,6 +15,7 @@ import LegacyNutritionHistory from '../components/LegacyNutritionHistory';
 import { hasLegacyCalendar } from '../utils/legacyNutritionExport';
 import { isNoRows, requireWrittenRow, describeConcurrencyError } from '../utils/writeResult';
 import { startRevalidation } from '../utils/revalidation';
+import { summarizeLegacyEdits } from '../utils/legacyEdits';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
 import * as XLSX from 'xlsx';
@@ -77,6 +78,8 @@ export default function ElArquitecto() {
   const [customWeeklyCalendar, setCustomWeeklyCalendar] = useState(null);
   const [nutritionProgramAvailable, setNutritionProgramAvailable] = useState(false);
   const [nutritionProgramResolved, setNutritionProgramResolved] = useState(false);
+  // Lo escrito en las pantallas heredadas que no se pudo guardar porque se activó un programa con plan versionado ({ items } | null).
+  const [legacyEditsNotice, setLegacyEditsNotice] = useState(null);
   
   const [vipExpanded, setVipExpanded] = useState(true); 
   const [routineStatus, setRoutineStatus] = useState('NEW');
@@ -198,6 +201,10 @@ export default function ElArquitecto() {
   // abierta, se recarga con la misma función de siempre. Una lectura fallida no cambia nada; nunca se recarga si la puerta no cambió
   // (así no se pisa lo que el atleta esté escribiendo). La escritura heredada sigue protegida en el servidor.
   const gateRef = useRef({ athleteId: null, available: false, resolved: false });
+  const formRef = useRef({});
+  useEffect(() => {
+    formRef.current = { showRecalibration, showFoodLab, recalWeight, recalGoal, selectedFoods, storedWeight: athlete?.weight, storedGoal: athlete?.goal };
+  });
   useEffect(() => {
     gateRef.current = { athleteId: athlete?.id ?? null, available: nutritionProgramAvailable, resolved: nutritionProgramResolved };
   }, [athlete?.id, nutritionProgramAvailable, nutritionProgramResolved]);
@@ -214,7 +221,12 @@ export default function ElArquitecto() {
           .limit(1)
           .maybeSingle();
         if (error) return;
-        if (Boolean(data) !== available) await fetchAthleteData();
+        if (Boolean(data) !== available) {
+          // Si el programa con nutrición se activó mientras el atleta escribía en una pantalla heredada, esas ediciones ya no se pueden guardar:
+          // se conservan SOLO como aviso informativo (no se envía nada) y luego se recarga con la función de siempre.
+          if (data) setLegacyEditsNotice(summarizeLegacyEdits(formRef.current));
+          await fetchAthleteData();
+        }
       },
     });
     return () => revalidation.stop();
@@ -252,7 +264,7 @@ export default function ElArquitecto() {
         setRoutineStatus('PENDING_AUDIT');
         alert("✅ Biometría actualizada. El Coach preparará tu nueva estructura.");
       }
-    } catch(e) { alert(legacyWriteMessage(e)); if (isLegacyFrozen(e)) void fetchAthleteData(); } finally { setIsGeneratingDiet(false); }
+    } catch(e) { alert(legacyWriteMessage(e)); if (isLegacyFrozen(e)) { setLegacyEditsNotice(summarizeLegacyEdits(formRef.current)); void fetchAthleteData(); } } finally { setIsGeneratingDiet(false); }
   };
 
   const toggleFoodSelection = (category, id) => {
@@ -308,7 +320,7 @@ export default function ElArquitecto() {
       setRoutineStatus('PENDING_AUDIT');
       setShowFoodLab(false);
       alert("✅ Datos Recalibrados. Dieta enviada al Coach para auditoría final.");
-    } catch (error) { alert(legacyWriteMessage(error)); if (isLegacyFrozen(error)) void fetchAthleteData(); } finally { setIsGeneratingDiet(false); }
+    } catch (error) { alert(legacyWriteMessage(error)); if (isLegacyFrozen(error)) { setLegacyEditsNotice(summarizeLegacyEdits(formRef.current)); void fetchAthleteData(); } } finally { setIsGeneratingDiet(false); }
   };
 
   const getDynamicChartData = () => {
@@ -493,6 +505,20 @@ export default function ElArquitecto() {
             {routineStatus === 'APPROVED' ? <><ShieldCheck size={14}/> Aprobado por Coach</> : <><Timer size={14}/> En Auditoría Clínica</>}
           </div>
         </div>
+
+        {nutritionProgramResolved && nutritionProgramAvailable && legacyEditsNotice ? (
+          <div role="status" data-testid="legacy-edits-notice" className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-amber-100">
+            <p className="font-bold">Tu coach activó un programa de nutrición mientras editabas.</p>
+            <p className="mt-1 text-xs text-amber-200">
+              Lo que habías escrito en la recalibración o en el laboratorio de alimentos NO se guardó y ya no se puede guardar desde esta pantalla: tu plan ahora es el que aprueba tu coach.
+              Si algún dato te importa, díselo a tu coach.
+            </p>
+            <ul className="mt-2 list-disc pl-5 text-xs text-amber-200">
+              {legacyEditsNotice.items.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+            <button type="button" data-testid="legacy-edits-dismiss" onClick={() => setLegacyEditsNotice(null)} className="mt-3 rounded-lg border border-amber-500/40 px-3 py-1 text-xs font-bold">Entendido</button>
+          </div>
+        ) : null}
 
         {nutritionProgramResolved && nutritionProgramAvailable ? <NutritionEffectivePlan athleteId={athlete?.id} /> : null}
 

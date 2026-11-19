@@ -134,6 +134,9 @@ async function scenario(browser, app, viewportOptions, dir) {
        values ('${ASY.profileId}', (select id from public.coaches_profile where user_id='${A.coachE.id}'), 'ELITE', 'BOTH', 'ACTIVE', 8, 'WEEK', now() - interval '1 day', now() + interval '55 days');`);
   const PSY = sql(`select id from public.athlete_programs where athlete_id='${ASY.profileId}';`)[0][0];
   const AGF = await mkAthlete('puertaenvivo', "b2c_plan='ELITE', routine_status='APPROVED'");
+  // Cambios heredados sin guardar cuando otra sesión activa un programa con nutrición: uno en la recalibración y otro en el laboratorio de alimentos.
+  const ACH1 = await mkAthlete('cambiosheredados1', "b2c_plan='EVOLUCION', routine_status='NEW'");
+  const ACH2 = await mkAthlete('cambiosheredados2', "b2c_plan='ELITE', routine_status='PENDING_AUDIT', weight=80, goal='Ganancia Muscular'");
   const A3 = await addAthleteWithoutProgram({ env: boot.env, run: `${RUN}${tag.toLowerCase()}`, label: 'sinprograma', coachUserId: A.coachE.id });
   sql(`update public.athletes_profile set b2c_plan='ELITE', routine_status='APPROVED' where id='${A3.profileId}';`);
   // Para el coach IGNICION: una versión aprobada y un borrador que no debe ver, sembrados con las RPC reales.
@@ -840,14 +843,26 @@ async function scenario(browser, app, viewportOptions, dir) {
       // El servidor deja de autorizar la lectura (error explícito): el plan anterior NO se conserva en pantalla.
       await csy.page.route('**/rest/v1/rpc/genesis_get_effective_nutrition_plan', (route) => route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'GENESIS_NUTRITION_PROGRAM_FORBIDDEN', details: null, hint: null }) }));
       await fire(csy.page, 'online'); lastForced = Date.now();
-      await csy.page.getByText('No pudimos cargar el plan nutricional. Intenta nuevamente.').waitFor();
+      await csy.page.getByTestId('nutrition-error-DENIED').waitFor();
+      const deniedText = clean(await csy.page.getByTestId('nutrition-error-DENIED').textContent());
       const planGone = await planTitle(csy.page).count();
+      await csy.page.unroute('**/rest/v1/rpc/genesis_get_effective_nutrition_plan');
+      // Sesión expirada (respuesta real de PostgREST para un JWT vencido: 401 PGRST303): mensaje propio, no se presenta como denegación de permisos.
+      await csy.page.getByRole('button', { name: 'Reintentar' }).click().catch(() => {});
+      await planTitle(csy.page).filter({ hasText: 'Plan sync B' }).waitFor();
+      await csy.page.route('**/rest/v1/rpc/genesis_get_effective_nutrition_plan', (route) => route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST303', details: null, hint: null, message: 'JWT expired' }) }));
+      await fire(csy.page, 'online'); lastForced = Date.now();
+      await csy.page.getByTestId('nutrition-error-SESSION').waitFor();
+      const sessionText = clean(await csy.page.getByTestId('nutrition-error-SESSION').textContent());
+      const sessionPlanGone = await planTitle(csy.page).count();
+      const deniedShownForSession = await csy.page.getByTestId('nutrition-error-DENIED').count();
       await csy.page.unroute('**/rest/v1/rpc/genesis_get_effective_nutrition_plan');
       // Recuperación a demanda: el botón "Reintentar" del estado de error (la actualización manual solo existe con un plan mostrado).
       await csy.page.getByRole('button', { name: 'Reintentar' }).click();
       await planTitle(csy.page).filter({ hasText: 'Plan sync B' }).waitFor();
-      const ok = keepsB === 1 && /No pudimos actualizar/.test(staleText) && /lo último recibido/.test(staleText) && planGone === 0;
-      return ['fallo de red: conserva B y avisa; sin autorización: retira el plan; reintento: vuelve B', ok ? 'fallo de red: conserva B y avisa; sin autorización: retira el plan; reintento: vuelve B' : `conserva=${keepsB} aviso="${staleText.slice(0, 80)}" planRetirado=${planGone === 0}`];
+      const ok = keepsB === 1 && /No pudimos actualizar/.test(staleText) && /lo último recibido/.test(staleText) && planGone === 0 && /no autoriza ahora esta lectura/.test(deniedText)
+        && /sesión expiró/.test(sessionText) && sessionPlanGone === 0 && deniedShownForSession === 0;
+      return ['red: conserva B y avisa; denegación comprobada: retira el plan con su mensaje; sesión expirada: retira el plan con otro mensaje; reintento: vuelve B', ok ? 'red: conserva B y avisa; denegación comprobada: retira el plan con su mensaje; sesión expirada: retira el plan con otro mensaje; reintento: vuelve B' : `conserva=${keepsB} aviso="${staleText.slice(0, 60)}" denegación="${deniedText.slice(0, 60)}" sesión="${sessionText.slice(0, 60)}" planRetirado=${planGone === 0}/${sessionPlanGone === 0} denegaciónParaSesión=${deniedShownForSession}`];
     } finally { sink.tolerate = false; }
   });
   await step('08x', 'pestaña oculta: no se consulta; al volver a verla con el programa pausado por el servidor el plan deja de mostrarse como vigente', async () => {
@@ -865,6 +880,23 @@ async function scenario(browser, app, viewportOptions, dir) {
       const ok = hiddenCalls === 0 && stillB === 1 && planNow === 0;
       return ['oculta: 0 consultas y sigue B; visible tras el intervalo: aviso de programa pausado y ningún plan como vigente', ok ? 'oculta: 0 consultas y sigue B; visible tras el intervalo: aviso de programa pausado y ningún plan como vigente' : `consultasOculta=${hiddenCalls} sigueB=${stillB} planTrasPausa=${planNow}`];
     } finally { sql(`update public.athlete_programs set status='ACTIVE' where id='${PSY}';`); await fire(csy.page, 'visible'); }
+  });
+  await step('08xa', 'un evento de visibilidad DENTRO del intervalo mínimo no se pierde: el cambio del servidor se ve después con un único intento posterior, sin consultas solapadas', async () => {
+    await fire(csy.page, 'online'); lastForced = Date.now();
+    await planTitle(csy.page).filter({ hasText: 'Plan sync B' }).waitFor();
+    sql(`update public.athlete_programs set status='PAUSED' where id='${PSY}';`);
+    try {
+      const before = syncReq.plan;
+      await fire(csy.page, 'visible');
+      await csy.page.waitForTimeout(2000);
+      const immediate = syncReq.plan - before;
+      const stillB = await planTitle(csy.page).filter({ hasText: 'Plan sync B' }).count();
+      await csy.page.getByText('Tu programa está pausado. Consulta con tu coach.').waitFor({ timeout: 30000 });
+      await csy.page.waitForTimeout(1500);
+      const total = syncReq.plan - before;
+      const ok = immediate === 0 && stillB === 1 && total === 1;
+      return ['dentro del intervalo: 0 consultas inmediatas y sigue B; después una sola consulta y aparece el aviso de pausa', ok ? 'dentro del intervalo: 0 consultas inmediatas y sigue B; después una sola consulta y aparece el aviso de pausa' : `inmediatas=${immediate} sigueB=${stillB} consultasTotales=${total}`];
+    } finally { sql(`update public.athlete_programs set status='ACTIVE' where id='${PSY}';`); await csy.page.getByTestId('nutrition-refresh').click().catch(() => {}); }
   });
   await step('08y', 'el programa con nutrición se activa mientras el atleta tiene abierta la vista heredada: al revalidar pasa al plan versionado sin recargar; si la puerta no cambia no se recarga', async () => {
     const cgf = await mkx('atleta-puerta-en-vivo');
@@ -886,6 +918,53 @@ async function scenario(browser, app, viewportOptions, dir) {
     await shot(cgf.page, 'atleta-puerta-en-vivo');
     const ok = planBefore === 0 && reloadedWithoutChange === 0 && marker === 'marca';
     return ['sin cambio de puerta no recarga el perfil; tras activarse aparece el plan versionado en la misma página', ok ? 'sin cambio de puerta no recarga el perfil; tras activarse aparece el plan versionado en la misma página' : `planAntes=${planBefore} recargasSinCambio=${reloadedWithoutChange} marca=${marker}`];
+  });
+  const patchesOf = (p) => { const c = { n: 0 }; p.on('request', (r) => { if (r.method() === 'PATCH' && r.url().includes('/rest/v1/athletes_profile')) c.n += 1; }); return c; };
+  await step('08ya', 'recalibración con peso escrito sin guardar: otro actor activa un programa con nutrición; al revalidar se avisa qué NO se guardó (con lo escrito), no se envía ninguna escritura y se pasa al plan versionado', async () => {
+    const c = await mkx('atleta-cambios-recalibracion');
+    await login(c.page, ACH1.email, ACH1.password);
+    await c.page.goto(`${APP_URL}/client/arquitecto`);
+    await c.page.getByRole('heading', { name: /Recalibración Biométrica/i }).waitFor();
+    await c.page.locator('input[type="number"]').first().fill('83');
+    const patches = patchesOf(c.page);
+    const before = sql(`select coalesce(weight::text,'<null>')||' # '||coalesce(custom_macros::text,'<null>')||' # '||coalesce(food_preferences::text,'<null>') from public.athletes_profile where id='${ACH1.profileId}';`)[0][0];
+    sql(`insert into public.athlete_programs (athlete_id, coach_id, package_tier, service_focus, status, duration_value, duration_unit, starts_at, ends_at)
+         values ('${ACH1.profileId}', (select id from public.coaches_profile where user_id='${A.coachE.id}'), 'ELITE', 'BOTH', 'ACTIVE', 8, 'WEEK', now() - interval '1 day', now() + interval '55 days');`);
+    await fire(c.page, 'online');
+    await c.page.getByTestId('legacy-edits-notice').waitFor();
+    const notice = clean(await c.page.getByTestId('legacy-edits-notice').textContent());
+    const formGone = (await c.page.getByRole('heading', { name: /Recalibración Biométrica/i }).count()) === 0;
+    const planShown = await c.page.getByText('Plan nutricional aprobado').count();
+    await c.page.waitForTimeout(800);
+    const after = sql(`select coalesce(weight::text,'<null>')||' # '||coalesce(custom_macros::text,'<null>')||' # '||coalesce(food_preferences::text,'<null>') from public.athletes_profile where id='${ACH1.profileId}';`)[0][0];
+    await shot(c.page, 'atleta-cambios-heredados-recalibracion');
+    await c.page.getByTestId('legacy-edits-dismiss').click();
+    const dismissed = (await c.page.getByTestId('legacy-edits-notice').count()) === 0;
+    const ok = /NO se guardó/.test(notice) && /Peso escrito: 83/.test(notice) && /díselo a tu coach/.test(notice) && formGone && planShown >= 1 && patches.n === 0 && after === before && dismissed;
+    return ['aviso con lo escrito (peso 83), formulario fuera, plan versionado visible, 0 escrituras y BD intacta', ok ? 'aviso con lo escrito (peso 83), formulario fuera, plan versionado visible, 0 escrituras y BD intacta' : `aviso="${notice.slice(0, 120)}" formularioFuera=${formGone} plan=${planShown} PATCH=${patches.n} bdIgual=${after === before} cerrado=${dismissed}`];
+  });
+  await step('08yb', 'laboratorio de alimentos con selección sin guardar: al activarse un programa con nutrición se avisa cuántos alimentos NO se guardaron, sin escrituras automáticas', async () => {
+    const c = await mkx('atleta-cambios-laboratorio');
+    await login(c.page, ACH2.email, ACH2.password);
+    await c.page.goto(`${APP_URL}/client/arquitecto`);
+    await c.page.getByRole('heading', { name: /Laboratorio Biológico/i }).waitFor();
+    for (const cat of ['Proteínas', 'Carbohidratos', 'Grasas']) {
+      const col = c.page.locator('h2').filter({ hasText: cat }).locator('xpath=..');
+      await col.locator('label').nth(0).click();
+      await col.locator('label').nth(1).click();
+    }
+    const patches = patchesOf(c.page);
+    const before = sql(`select coalesce(custom_macros::text,'<null>')||' # '||coalesce(food_preferences::text,'<null>') from public.athletes_profile where id='${ACH2.profileId}';`)[0][0];
+    sql(`insert into public.athlete_programs (athlete_id, coach_id, package_tier, service_focus, status, duration_value, duration_unit, starts_at, ends_at)
+         values ('${ACH2.profileId}', (select id from public.coaches_profile where user_id='${A.coachE.id}'), 'ELITE', 'BOTH', 'ACTIVE', 8, 'WEEK', now() - interval '1 day', now() + interval '55 days');`);
+    await fire(c.page, 'online');
+    await c.page.getByTestId('legacy-edits-notice').waitFor();
+    const notice = clean(await c.page.getByTestId('legacy-edits-notice').textContent());
+    await c.page.waitForTimeout(800);
+    const after = sql(`select coalesce(custom_macros::text,'<null>')||' # '||coalesce(food_preferences::text,'<null>') from public.athletes_profile where id='${ACH2.profileId}';`)[0][0];
+    const labGone = (await c.page.getByRole('heading', { name: /Laboratorio Biológico/i }).count()) === 0;
+    const ok = /Alimentos elegidos: 6/.test(notice) && /NO se guardó/.test(notice) && labGone && patches.n === 0 && after === before;
+    return ['aviso con 6 alimentos sin guardar, laboratorio fuera, 0 escrituras y BD intacta', ok ? 'aviso con 6 alimentos sin guardar, laboratorio fuera, 0 escrituras y BD intacta' : `aviso="${notice.slice(0, 120)}" laboratorioFuera=${labGone} PATCH=${patches.n} bdIgual=${after === before}`];
   });
   await step('08z', 'al salir de la pantalla (cambio de ruta dentro de la aplicación) se detiene la revalidación: ya no hay consultas por volver a la pestaña ni por recuperar la red', async () => {
     await csy.page.evaluate(() => { window.history.pushState({}, '', '/client/disciplina'); window.dispatchEvent(new PopStateEvent('popstate')); });
@@ -974,7 +1053,7 @@ async function scenario(browser, app, viewportOptions, dir) {
   // Rechazos provocados a propósito en 08i, 08j y 08r (pantalla antigua del coach): el servidor rechaza la escritura heredada de una pantalla antigua (400 PATCH).
   const frozenBad = sink.bad.filter((b) => /^[DM]\/(atleta-(pantalla-antigua|laboratorio-antiguo)|coach) 400 PATCH \/rest\/v1\/athletes_profile$/.test(b));
   // 08w simula una lectura no autorizada del plan efectivo (400 provocado a propósito en el contexto del atleta de sincronización).
-  const simulatedBad = sink.bad.filter((b) => /^[DM]\/atleta-sincronizacion 400 POST \/rest\/v1\/rpc\/genesis_get_effective_nutrition_plan$/.test(b));
+  const simulatedBad = sink.bad.filter((b) => /^[DM]\/atleta-sincronizacion (400|401) POST \/rest\/v1\/rpc\/genesis_get_effective_nutrition_plan$/.test(b));
   const unexpectedBad = sink.bad.filter((b) => !staleBad.includes(b) && !frozenBad.includes(b) && !simulatedBad.includes(b));
   let staleConsole = staleBad.length + frozenBad.length + simulatedBad.length; // un «Failed to load resource ... 400» por cada rechazo provocado a propósito
   const unexpected = sink.errors.filter((e) => {
