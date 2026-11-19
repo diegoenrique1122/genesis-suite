@@ -4,7 +4,7 @@
 F5 completa **no** está cerrada. Nada de esto se ha integrado, desplegado ni aplicado en remoto. Leyenda: **[V]** verificado; **[S]** supuesto; **[?]** falta dato.
 
 ## 1. Qué habría que incorporar
-- **Rama:** `integration/f5-2-a25`, HEAD `395db54` (más un commit de este checkpoint). **[V]** 193 commits por delante de `main` (`main` local = `origin/main` = `df96a09`);
+- **Rama:** `integration/f5-2-a25`, HEAD `395db54` al redactar esta sección (15 nov; **cifras vigentes del 18 nov en §11**). **[V]** 193 commits por delante de `main` (`main` local = `origin/main` = `df96a09`);
   161 archivos cambiados frente a `main` (135 nuevos, 26 modificados; +39 987 / −2 927 líneas).
 - **Commits F5 en orden:** `228075b`, `dd8c5ef`, `e86872d`, `bbee5cf` (F5.2, laboratorio aislado `genesis-a25`), `23f5ac4`, `c730abe` (F5.3), `5042e02`, `35ccb53` (F5.4),
   `25054c5`, `eda5fb0`, `dfca452`, `0feeb7d`, `23dbded`, `0257f44`, `a753e73`, `003250c`, `395db54` (coexistencia, revisiones 1–5, auditoría remota, alineación).
@@ -28,7 +28,7 @@ Functions no comparados, y el **contenido** de las 55 migraciones remotas (solo 
 
 ## 4. Pruebas
 **Aprobadas en el laboratorio alineado (14–15 nov 2026):** alineación 26/26, instalación 45/45, correcciones 36/36, coexistencia 29/29, revisión de la propuesta 32/32, concurrencia 45/45,
-base A2.5 20/20, F5.3 14/14, F5.4 12/12, selftest 11/11, navegador (escritorio + móvil, Chrome) 104/104 en cinco corridas posteriores al fallo único; `npm run verify` OK.
+base A2.5 20/20, F5.3 14/14, F5.4 12/12 (entonces; el 18 nov son 14 pruebas / 43 comprobaciones, ver §11), selftest 11/11, navegador (escritorio + móvil, Chrome) 104/104 en cinco corridas posteriores al fallo único; `npm run verify` OK.
 **Pendientes:** validación remota/entorno de revisión; pruebas con cuentas reales; otros navegadores; dispositivo real; `VERSION_EXPIRED` por tiempo natural; contenido de migraciones remotas;
 etiquetado del histórico de alertas, importación/corte de datos heredados y «autor = revisor» (abiertos de F5); `lab:up/down` histórico incompleto; **tiempo de espera intermitente de
 inicio de sesión** (sección 5).
@@ -67,12 +67,12 @@ Cada paso requiere autorización expresa; este resumen no ejecuta ninguno.
 - Consecuencia para integrar: al fusionar HEAD con `origin/beta` los dos conflictos (`package.json`, continuidad) se resuelven quedándose con la versión de HEAD, porque la de beta es un subconjunto;
   `CLAUDE.md` entraría con la fusión salvo que se excluya o se corrija su regla antes. Decisión de quien integra; no se hizo.
 
-**Contra `origin/rebuild/core-architecture` [V]:** `7b643c6` **es ancestro de HEAD** (HEAD va 22 commits por delante, 0 por detrás). Por tanto `package.json`, continuidad, mapa maestro
+**Contra `origin/rebuild/core-architecture` [V]:** `7b643c6` **es ancestro de HEAD** (22 commits por delante al redactar; 27 el 18 nov, 0 por detrás; ver §11). Por tanto `package.json`, continuidad, mapa maestro
 (`docs/GENESIS_MASTER_ROADMAP_2026_11.md`, idéntico), `netlify.toml` y las 55 migraciones están presentes y sin diferencias salvo lo añadido por esta rama: `package.json` +20/−1 (scripts de pruebas y laboratorio),
 continuidad +856, `supabase/config.toml` +5 (`project_id = "genesis-local-lab"` y `[db] major_version = 17`, solo para el CLI local; **no cambia el enlace remoto**, que vive en `supabase/.temp` ignorado, pero conviene
 revisarlo antes de integrar porque hace que `supabase start` use por defecto el laboratorio histórico). No se hizo merge ni cherry-pick.
 
-## 8. Diff que se incorporaría a desarrollo (HEAD frente a `origin/rebuild/core-architecture`): 49 archivos, 0 migraciones
+## 8. Diff que se incorporaría a desarrollo (HEAD frente a `origin/rebuild/core-architecture`): 49 archivos, 0 migraciones [al 15 nov; 52 archivos el 18 nov, ver §11]
 | Zona | Archivos | Líneas |
 |---|---|---|
 | Producto y configuración | 11 (`ClientProfile.jsx`, `ElArquitecto.jsx`, `LegacyNutritionHistory.jsx`, `NutritionDraftEditor.jsx`, `NutritionVersionsPanel.jsx`, `nutritionPlanService.js`, `legacyNutritionExport.js`, `writeResult.js`, `package.json`, `supabase/config.toml`, `.gitignore`) | +1 247 / −102 |
@@ -91,4 +91,40 @@ patrones de secretos (JWT, claves `sb_secret_`/`sbp_`, cadenas de conexión con 
 ## 10. Ajustes tras la revisión de la rama publicada (15 noviembre 2026)
 Ver `docs/GENESIS_MASTER_CONTINUITY_RECONCILED.md` («ajustes de revisión de la rama publicada»). Resumen: el panel de versiones distingue seleccionada de efectiva según el servidor;
 `lint-changed` falla si falta `origin/beta`; `.mjs` solo se analizan sintácticamente; `lab:up`/`lab:down` quedan marcados como incompletos y `lab:down` exige confirmación. Producto afectado:
-`src/components/NutritionVersionsPanel.jsx`, `src/services/nutritionPlanService.js`. Estos cambios están en un commit posterior al publicado; **no** se han publicado.
+`src/components/NutritionVersionsPanel.jsx`, `src/services/nutritionPlanService.js`. Estos cambios se publicaron después en `136d47d` (rama `origin/integration/f5-2-a25`).
+
+## 11. Balance F5.1–F5.4 y clasificación de pendientes (18 noviembre 2026)
+Estado **comprobado el 18 nov 2026** (no sustituye lo anterior; lo actualiza). Rama `integration/f5-2-a25`; remoto de la rama en `136d47d`; el trabajo posterior está **solo en local** (3 commits sin publicar:
+`d17abf6`, `102f185`, `f229a75`, más el commit documental de este balance). Frente a `origin/rebuild/core-architecture` (desarrollo): **27 commits por delante antes del commit documental, 0 por detrás**; 52 archivos
+(11 producto/configuración +1 369/−106, 34 pruebas y laboratorio +5 003, 6 documentos +1 440, 1 propuesta SQL +167); **0 migraciones**; la propuesta **no** está en `supabase/migrations/` ni aplicada en ningún entorno;
+sin `.lab/`, `.env` ni secretos versionados. `origin/main` `df96a09`, `origin/beta` `6764bbc`, `origin/rebuild/core-architecture` `7b643c6` (sin cambios desde el 15 nov).
+
+### Correcciones hechas en este checkpoint (bloqueos A pequeños)
+- `d17abf6` — `handleApproveRoutine` ya no da falso éxito con 0 filas (`requireWrittenRow`; mensaje «No se pudo confirmar que se guardara la aprobación…»). Prueba: cuerpo real con cliente simulado.
+- `102f185` — pantalla antigua del coach al activarse un programa con nutrición (desde el botón o desde otra sesión): relectura de la puerta del plan versionado, panel remontado, aviso de qué NO se guardó, ediciones
+  conservadas, sin reintento automático; lectura fallida o sin fila tras una activación confirmada ⇒ bandera `null` y **ninguna escritura**; programa solo de entrenamiento no marca nutrición. Pruebas: `verify-coach-nutrition-gate`
+  y navegador 08r–08u (112 PASS / 0 FAIL en las corridas b667e9b y, con el código final, b838b85; con el código anterior fallan 08r, 08s y 08t).
+- `f229a75` — `lint-changed`: base elegible con `LINT_CHANGED_BASE` (por defecto `origin/beta`; falla nombrando la base si no existe). Prueba: `verify-lint-changed`.
+- Texto desactualizado de este resumen anotado (no borrado): cifras, estado de publicación y resultados de F5.4.
+
+### Tabla F5.1–F5.4 (sin porcentajes)
+| Subfase (mapa maestro) | Implementado | Probado localmente (`genesis-a25`, datos ficticios) | Validado con cuentas reales | Pendiente |
+|---|---|---|---|---|
+| F5.1 Reutilizar A2.1–A2.4 | Sí: migraciones A2.1–A2.3 (nombres/versiones 55/55 iguales al remoto, contenido sin comparar) y lectura efectiva del atleta (A2.4, `NutritionEffectivePlan`) | Sí, a través de las suites A2.5 | No | Comparar contenido de las migraciones remotas (B) |
+| F5.2 A2.5 autenticada | Sí (`tools/local-lab/a25`) | Sí: base 20/20, instalación 45/45, correcciones 36/36, coexistencia 29/29, revisión 32/32, concurrencia 45/45, alineación 26/26 (corridas del 14–15 nov, sin cambios de servidor desde entonces) | No | Repetir en un entorno de revisión remoto (B); otros niveles de aislamiento solo probados en SQL directo |
+| F5.3 Autoría, revisión, aprobación, selección, plan efectivo y sincronización | Autoría/revisión/aprobación/selección y plan efectivo: sí (servicio, panel, editor). **Sincronización en vivo: no** (el atleta ve el plan al cargar; no hay Realtime ni refresco al volver a la pestaña) | f53 14/14; f54 14 pruebas / 43 comprobaciones; navegador 112/112; «vencida» solo con respuesta simulada | No | Sincronización en vivo y su validación con Realtime (B/D); vencida por paso natural del tiempo (C); autor = revisor (decisión) |
+| F5.4 Comidas, objetivos y registro de evidencia/horarios con fuentes diferenciadas | Comidas, objetivos, zona horaria y horas: sí (editor). **Registro de evidencia y horarios con fuentes diferenciadas: no está en F5**; el mapa lo asigna a F5.4 pero su contenido corresponde a F6.2 / F8.5 | Editor y lectura: sí | No | Decidir el alcance (D) |
+
+Coexistencia nutrición heredada / versionada: **implementada y probada en laboratorio; revisión de integración y validación remota pendientes.**
+
+### Pendientes por clase
+- **A — bloqueo para cerrar la revisión local o preparar la integración:** ningún bloqueo de código conocido tras las tres correcciones. Quedan **decisiones** (detenidas, no resueltas aquí): (1) tronco destino y `CLAUDE.md` de beta (afirma que `rebuild/core-architecture` está
+  congelada «con el mismo contenido», lo que no es cierto); (2) `supabase/config.toml` añade `project_id = "genesis-local-lab"` y `[db] major_version = 17`: alternativas = conservarlo, quitarlo o mover el `project_id` al directorio del laboratorio; (3) recalibración del atleta sin programa
+  (`ElArquitecto.jsx`) pone `custom_macros`/`food_preferences` en `null` antes de un posible corte a plan versionado: alternativas = conservar un respaldo, bloquear si hay calendario heredado o aceptar; (4) con programa vencido o cancelado lo heredado sigue congelado y el panel versionado no
+  admite escritura: alternativas = permitir editar un programa vencido, permitir lo heredado, o dejarlo; (5) etiquetado de alertas históricas, importación/cutover de lo heredado y autor = revisor.
+- **B — validación en un entorno remoto apropiado:** entorno de revisión aislado (hoy el único proyecto es el de la beta); aplicar la propuesta revisión 5 con sus precondiciones y comprobaciones; contenido de las migraciones remotas; qué proyecto usa Netlify `main`; sincronización en vivo con Realtime.
+- **C — aceptación con cuentas reales o dispositivo real:** cuentas reales de coach y atleta, otros navegadores (solo Chrome), dispositivo físico, `VERSION_EXPIRED` por paso natural del tiempo, el tiempo de espera intermitente de login del navegador (visto una vez, no reproducido en 8 corridas posteriores; sigue pendiente).
+- **D — trabajo posterior o de otra fase:** evidencia y horarios con fuentes diferenciadas (F6/F8), alineación del texto «todos los días» del panel (el panel consulta solo `EVERY_DAY`), `lab:up`/`lab:down` históricos (marcados como incompletos), diferencias de cuerpo de 18 funciones y permisos de 23 tablas ajenas entre laboratorio y remoto.
+
+### Conclusión
+**Lista localmente para revisión de integración**, con estas condiciones: las decisiones (A) arriba, la validación remota (B) y la aceptación con cuentas reales (C) siguen pendientes, y la propuesta SQL no está aprobada ni aplicada. F5 **no** está cerrada y la beta **no** está lista.

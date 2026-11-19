@@ -63,7 +63,7 @@ Corridas **nuevas, con el laboratorio alineado** (14 nov 2026), ejecutadas en se
 | coexistencia (`lab:a25:coex`) | 29/29 | b348e9 |
 | revisión de la propuesta (`lab:a25:coexrev`) | 32/32 | d44633 |
 | concurrencia (`lab:a25:conc`) | 45/45 | 1e5800 |
-| base A2.5 / F5.3 / F5.4 (`test`, `f53`, `f54`) | 20/20 · 14/14 · 12/12 | — (corrida anterior a los últimos ajustes) |
+| base A2.5 / F5.3 / F5.4 (`test`, `f53`, `f54`) | 20/20 · 14/14 · 12/12 | — (corrida del 14 nov; el 18 nov f53 14/14 y f54 43 comprobaciones, ver resumen de integración §11) |
 | navegador (escritorio + móvil) | **104/104** (2.ª corrida) | b709132 |
 
 Notas honestas:
