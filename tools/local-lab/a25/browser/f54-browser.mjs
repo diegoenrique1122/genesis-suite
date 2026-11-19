@@ -124,6 +124,10 @@ async function scenario(browser, app, viewportOptions, dir) {
   const AR1 = await mkAthlete('cerofilasestado', "b2c_plan='EVOLUCION', routine_status='NEW'");
   const AR2 = await mkAthlete('cerofilasbiometria', "b2c_plan='EVOLUCION', routine_status='NEW'");
   const AR3 = await mkAthlete('guardadook', "b2c_plan='EVOLUCION', routine_status='NEW'");
+  // Pantalla antigua del COACH al activarse un programa con nutrición. Datos ficticios; perfil canónico mínimo (002b6b) porque la RPC real exige is_onboarded.
+  const ACS = await mkAthlete('coachpantallaantigua', "b2c_plan='ELITE', routine_status='NEW'");
+  const ACB = await mkAthlete('coachbotonnutricion', "b2c_plan='ELITE', routine_status='NEW', full_name='A25 Activacion Ficticia', age=30, weight=80, height=175, gender='Masculino', goal='Pérdida de Grasa', legal_accepted=true, is_onboarded=true");
+  const ACT = await mkAthlete('coachbotonentrenamiento', "b2c_plan='IGNICION', routine_status='NEW', full_name='A25 Activacion Ficticia', age=30, weight=80, height=175, gender='Masculino', goal='Pérdida de Grasa', legal_accepted=true, is_onboarded=true");
   const A3 = await addAthleteWithoutProgram({ env: boot.env, run: `${RUN}${tag.toLowerCase()}`, label: 'sinprograma', coachUserId: A.coachE.id });
   sql(`update public.athletes_profile set b2c_plan='ELITE', routine_status='APPROVED' where id='${A3.profileId}';`);
   // Para el coach IGNICION: una versión aprobada y un borrador que no debe ver, sembrados con las RPC reales.
@@ -690,6 +694,86 @@ async function scenario(browser, app, viewportOptions, dir) {
     return ['aviso de éxito y BD 79 # PENDING_AUDIT', ok ? 'aviso de éxito y BD 79 # PENDING_AUDIT' : `aviso="${msg.slice(0, 90)}" bd=${row}`];
   });
 
+  // ---------------- 8r. Pantalla antigua del coach cuando se activa un programa con nutrición ----------------
+  const GUARDAR_HEREDADO = /Guardar Macros, UI y Calendario Nutricional/;
+  const GUARDAR_VERSIONADO = /Guardar alertas, herramientas y gráfica/;
+  const PANEL = (p) => p.locator('h3', { hasText: 'Versiones del plan nutricional' });
+  const SIN_PROGRAMA = (p) => p.getByText('Este atleta no tiene un programa con nutrición.');
+  const customRow = (id) => sql(`select coalesce(custom_macros::text,'<null>')||' # '||coalesce(coach_customizations::text,'<null>') from public.athletes_profile where id='${id}';`)[0][0];
+  const programRow = (id) => sql(`select coalesce(string_agg(service_focus||'/'||status, ','), '<ninguno>') from public.athlete_programs where athlete_id='${id}';`)[0][0];
+  const EDITED = 'Alerta editada con pantalla antigua';
+  let frozenBefore;
+  await step('08r', 'coach con pantalla antigua: otra sesión activa un programa con nutrición y el servidor rechaza la escritura heredada; se explica qué no se guardó, se conservan las ediciones y aparece el panel', async () => {
+    await page.goto(`${APP_URL}/coach/client/${ACS.profileId}`);
+    await page.getByRole('button', { name: /Nutrición y UI/ }).click();
+    await SIN_PROGRAMA(page).waitFor();
+    const panelBefore = await PANEL(page).count();
+    await page.getByRole('button', { name: 'Añadir', exact: true }).click();
+    await page.getByPlaceholder('Título del Banner...').last().fill(EDITED);
+    frozenBefore = customRow(ACS.profileId);
+    sql(`insert into public.athlete_programs (athlete_id, coach_id, package_tier, service_focus, status, duration_value, duration_unit, starts_at, ends_at)
+         values ('${ACS.profileId}', (select id from public.coaches_profile where user_id='${A.coachE.id}'), 'ELITE', 'BOTH', 'ACTIVE', 8, 'WEEK', now() - interval '1 day', now() + interval '55 days');`);
+    const n = dialogs.length;
+    await page.getByRole('button', { name: GUARDAR_HEREDADO }).click();
+    await PANEL(page).waitFor();
+    await page.waitForTimeout(600);
+    const msg = dialogs.slice(n).join(' / ');
+    const kept = await page.getByPlaceholder('Título del Banner...').last().inputValue();
+    const nowButton = await page.getByRole('button', { name: GUARDAR_VERSIONADO }).count();
+    const legacyGone = (await SIN_PROGRAMA(page).count()) === 0;
+    await shot(page, 'coach-pantalla-antigua-rechazo');
+    const after = customRow(ACS.profileId);
+    const checks = {
+      panelAntes: panelBefore === 0, noGuardoHeredado: /macros y calendario heredados NO se guardaron/.test(msg), edicionesPendientes: /alertas, herramientas y gráfica siguen en pantalla y TODAVÍA NO se han guardado/.test(msg),
+      indicaBoton: /«Guardar alertas, herramientas y gráfica»/.test(msg), panelRecargaAhora: /se vuelve a cargar ahora/.test(msg), edicionConservada: kept === EDITED, botonVersionado: nowButton === 1,
+      formularioHeredadoFuera: legacyGone, nadaGuardadoEnBD: after === frozenBefore, unSoloAviso: dialogs.slice(n).length === 1,
+    };
+    const bad = Object.entries(checks).filter(([, v]) => !v).map(([k]) => k);
+    return ['aviso claro, edición conservada, panel visible, botón de alertas/herramientas/gráfica y nada guardado en BD', bad.length === 0 ? 'aviso claro, edición conservada, panel visible, botón de alertas/herramientas/gráfica y nada guardado en BD' : `fallan: ${bad.join(', ')}; aviso="${msg.slice(0, 160)}" kept="${kept}"`];
+  });
+  await step('08s', 'tras el rechazo, el reintento MANUAL guarda solo alertas, herramientas y gráfica con las ediciones conservadas; no se guardan macros ni calendario heredados', async () => {
+    const n = dialogs.length;
+    await page.getByRole('button', { name: GUARDAR_VERSIONADO }).click();
+    await page.waitForTimeout(1500);
+    const msg = dialogs.slice(n).join(' / ');
+    const stored = sql(`select coalesce(coach_customizations->'alerts'->0->>'title','<null>')||' # '||coalesce(custom_macros::text,'<null>') from public.athletes_profile where id='${ACS.profileId}';`)[0][0];
+    const macrosBefore = frozenBefore.split(' # ')[0];
+    const ok = /Alertas, herramientas y gráfica guardadas/.test(msg) && stored === `${EDITED} # ${macrosBefore}` && dialogs.slice(n).length === 1;
+    return ['aviso de guardado y BD con la alerta editada, macros heredados sin cambios', ok ? 'aviso de guardado y BD con la alerta editada, macros heredados sin cambios' : `aviso="${msg.slice(0, 120)}" bd="${stored.slice(0, 120)}"`];
+  });
+  await step('08t', 'coach activa con el botón real un programa con nutrición: sin recargar, el panel de versiones aparece y el formulario heredado desaparece', async () => {
+    await page.goto(`${APP_URL}/coach/client/${ACB.profileId}`);
+    await page.getByRole('button', { name: 'Activar programa contratado' }).waitFor();
+    const n = dialogs.length;
+    await page.getByRole('button', { name: 'Activar programa contratado' }).click();
+    await page.getByText('Configurar programa').waitFor({ state: 'detached' });
+    await page.waitForTimeout(800);
+    const msg = dialogs.slice(n).join(' / ');
+    await page.getByRole('button', { name: /Nutrición y UI/ }).click();
+    await PANEL(page).waitFor();
+    await shot(page, 'coach-activacion-nutricion');
+    const legacyGone = (await SIN_PROGRAMA(page).count()) === 0;
+    const hasNewDraft = await page.getByRole('button', { name: 'Nuevo borrador' }).count();
+    const programs = programRow(ACB.profileId);
+    const ok = /Programa activado correctamente/.test(msg) && /ya está disponible/.test(msg) && legacyGone && hasNewDraft === 1 && /^BOTH\/(ACTIVE|SCHEDULED)$/.test(programs);
+    return ['activación confirmada, panel visible sin recargar, formulario heredado fuera y programa BOTH creado por la RPC', ok ? 'activación confirmada, panel visible sin recargar, formulario heredado fuera y programa BOTH creado por la RPC' : `aviso="${msg.slice(0, 160)}" heredadoFuera=${legacyGone} nuevoBorrador=${hasNewDraft} programa=${programs}`];
+  });
+  await step('08u', 'coach activa un programa SOLO de entrenamiento: no se marca nutrición versionada (sigue el formulario heredado, sin panel ni aviso de plan versionado)', async () => {
+    await page.goto(`${APP_URL}/coach/client/${ACT.profileId}`);
+    await page.getByRole('button', { name: 'Activar programa contratado' }).waitFor();
+    const n = dialogs.length;
+    await page.getByRole('button', { name: 'Activar programa contratado' }).click();
+    await page.getByText('Configurar programa').waitFor({ state: 'detached' });
+    await page.waitForTimeout(800);
+    const msg = dialogs.slice(n).join(' / ');
+    await page.getByRole('button', { name: /Nutrición y UI/ }).click();
+    await SIN_PROGRAMA(page).waitFor();
+    const panels = await PANEL(page).count();
+    const programs = programRow(ACT.profileId);
+    const ok = /Programa activado correctamente/.test(msg) && !/versionado/.test(msg) && panels === 0 && /^TRAINING\/(ACTIVE|SCHEDULED)$/.test(programs);
+    return ['programa TRAINING creado, sin mención del plan versionado, sin panel y con el formulario heredado', ok ? 'programa TRAINING creado, sin mención del plan versionado, sin panel y con el formulario heredado' : `aviso="${msg.slice(0, 160)}" paneles=${panels} programa=${programs}`];
+  });
+
   // ---------------- 8bis. Carga y errores de red ----------------
   await step('10a', 'error de carga del panel: mensaje claro, sin datos falsos, y «Reintentar» lo recupera', async () => {
     sink.tolerate = true;
@@ -762,8 +846,8 @@ async function scenario(browser, app, viewportOptions, dir) {
   record(`${tag}-NET`, 'todas las peticiones fueron a la aplicación local o al stack local (lo demás se bloquea)', 'API local usada, 0 hosts remotos de Supabase', `${apiOnly ? 'API local usada' : 'sin API local'}, bloqueados: ${[...sink.blocked].join(', ') || 'ninguno'}`, apiOnly && ![...sink.blocked].some((h) => /supabase\.(co|in)/i.test(h)));
   const realtime = sink.errors.filter((e) => /realtime\/v1\/websocket/.test(e));
   const staleBad = sink.bad.filter((b) => / 400 POST \/rest\/v1\/rpc\/genesis_save_nutrition_draft$/.test(b));
-  // Rechazos provocados a propósito en 08i y 08j: el servidor rechaza la escritura heredada de una pantalla antigua (400 PATCH).
-  const frozenBad = sink.bad.filter((b) => /^[DM]\/atleta-(pantalla-antigua|laboratorio-antiguo) 400 PATCH \/rest\/v1\/athletes_profile$/.test(b));
+  // Rechazos provocados a propósito en 08i, 08j y 08r (pantalla antigua del coach): el servidor rechaza la escritura heredada de una pantalla antigua (400 PATCH).
+  const frozenBad = sink.bad.filter((b) => /^[DM]\/(atleta-(pantalla-antigua|laboratorio-antiguo)|coach) 400 PATCH \/rest\/v1\/athletes_profile$/.test(b));
   const unexpectedBad = sink.bad.filter((b) => !staleBad.includes(b) && !frozenBad.includes(b));
   let staleConsole = staleBad.length + frozenBad.length; // un «Failed to load resource ... 400» por cada rechazo provocado a propósito
   const unexpected = sink.errors.filter((e) => {
@@ -773,7 +857,7 @@ async function scenario(browser, app, viewportOptions, dir) {
   });
   record(`${tag}-ERR`, 'errores de página y de consola durante todo el recorrido (sin contar Realtime)', '0', `${unexpected.length}${unexpected.length ? `: ${unexpected.slice(0, 3).join(' || ')}` : ''}`, unexpected.length === 0);
   record(`${tag}-RT`, 'límite del entorno: genesis-a25 tiene Realtime desactivado y el cliente intenta conectarse por WebSocket', 'informativo', `${realtime.length} avisos de WebSocket 503`, true);
-  record(`${tag}-HTTP`, 'respuestas HTTP >= 400 de la API local: solo el rechazo de revisión obsoleta (04b) y los dos rechazos de escritura heredada (08i y 08j)', '1 revisión obsoleta + 2 rechazos heredados y 0 más', `${staleBad.length} revisión obsoleta + ${frozenBad.length} rechazos heredados y ${unexpectedBad.length} más${unexpectedBad.length ? `: ${[...new Set(unexpectedBad)].slice(0, 6).join(' || ')}` : ''}`, staleBad.length === 1 && frozenBad.length === 2 && unexpectedBad.length === 0);
+  record(`${tag}-HTTP`, 'respuestas HTTP >= 400 de la API local: solo el rechazo de revisión obsoleta (04b) y los tres rechazos de escritura heredada (08i, 08j y 08r)', '1 revisión obsoleta + 3 rechazos heredados y 0 más', `${staleBad.length} revisión obsoleta + ${frozenBad.length} rechazos heredados y ${unexpectedBad.length} más${unexpectedBad.length ? `: ${[...new Set(unexpectedBad)].slice(0, 6).join(' || ')}` : ''}`, staleBad.length === 1 && frozenBad.length === 3 && unexpectedBad.length === 0);
   record(`${tag}-DLG`, 'diálogos del navegador (confirmaciones y avisos)', 'registrados', `${dialogs.length}: ${dialogs.map((d) => d.slice(0, 60)).join(' || ')}`, true);
   await Promise.all([c1.context, ca.context, ci.context, ca3.context, cs.context, cf.context, ...extraContexts].map((c) => c.close()));
 }

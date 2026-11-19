@@ -73,6 +73,28 @@ const generateDefaultWeeklyCalendar = (meals) => {
   return calendar;
 };
 
+// Puerta del plan versionado: cualquier programa con nutrición (NUTRITION o BOTH, en cualquier estado). La decide el servidor (RLS incluida).
+async function queryNutritionGate(athleteProfileId) {
+  try {
+    const { data, error } = await supabase
+      .from('athlete_programs')
+      .select('id')
+      .eq('athlete_id', athleteProfileId)
+      .in('service_focus', ['NUTRITION', 'BOTH'])
+      .limit(1)
+      .maybeSingle();
+    return { has: Boolean(data), error: error || null };
+  } catch (error) {
+    return { has: false, error };
+  }
+}
+
+// Avisos cuando el servidor rechaza la escritura heredada (GENESIS_NUTRITION_LEGACY_FROZEN). Nada se reintenta solo.
+const FROZEN_NOT_SAVED = 'Este atleta ya usa el plan versionado, así que los cambios de macros y calendario heredados NO se guardaron. '
+  + 'Tus ediciones de alertas, herramientas y gráfica siguen en pantalla y TODAVÍA NO se han guardado: ya puedes guardarlas con «Guardar alertas, herramientas y gráfica». ';
+const FROZEN_MESSAGE_CONFIRMED = `${FROZEN_NOT_SAVED}El plan que ve el atleta se edita en «Versiones del plan nutricional», que se vuelve a cargar ahora.`;
+const FROZEN_MESSAGE_UNCONFIRMED = `${FROZEN_NOT_SAVED}No se pudo confirmar la carga de «Versiones del plan nutricional»: si no aparece, guarda tus ediciones y recarga la página.`;
+
 export default function ClientProfile() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -122,6 +144,8 @@ export default function ClientProfile() {
   const [coachUnitSystem, setCoachUnitSystem] = useState('METRIC');
   // null = sin comprobar (o la comprobación falló); true = usa el plan versionado; false = solo el plan heredado.
   const [usesVersionedNutrition, setUsesVersionedNutrition] = useState(null);
+  // Cambia para volver a montar (y recargar) el panel de versiones cuando el servidor confirma que el atleta ya tiene programa de nutrición.
+  const [nutritionPanelKey, setNutritionPanelKey] = useState(0);
 
   // 🧰 ESTADOS CUSTOMIZACIÓN
   const [editAlerts, setEditAlerts] = useState([]);
@@ -267,14 +291,8 @@ export default function ClientProfile() {
       
       // Misma puerta que El Arquitecto: cualquier programa con nutrición (NUTRITION o BOTH, en cualquier estado)
       // lleva al atleta al plan versionado.
-      const { data: nutritionProgram, error: nutritionProgramError } = await supabase
-        .from('athlete_programs')
-        .select('id')
-        .eq('athlete_id', profileData.id)
-        .in('service_focus', ['NUTRITION', 'BOTH'])
-        .limit(1)
-        .maybeSingle();
-      setUsesVersionedNutrition(nutritionProgramError ? null : Boolean(nutritionProgram));
+      const gate = await queryNutritionGate(profileData.id);
+      setUsesVersionedNutrition(gate.error ? null : gate.has);
 
       // ESTADOS BÁSICOS
       if (profileData.ai_diagnosis) setDiagnosis(profileData.ai_diagnosis);
@@ -395,6 +413,24 @@ export default function ClientProfile() {
     } catch(err) { alert(isNoRows(err) ? 'No se guardó nada: el servidor no aplicó el cambio de estado (puede que este atleta ya no esté asignado a ti). El estado mostrado no cambió; recarga la página.' : describeConcurrencyError(err) || "Error al cambiar estado: " + err.message); }
   };
 
+  // Vuelve a leer la puerta del plan versionado SIN recargar la pantalla (así no se pierden las ediciones sin guardar). El servidor manda:
+  // - serverSaysNutrition (el servidor respondió FROZEN): hay programa de nutrición aunque esta lectura falle o no devuelva fila.
+  // - expectNutrition (la RPC confirmó la activación de un programa con nutrición): si la lectura falla o no devuelve fila NO se sabe el estado,
+  //   así que la bandera queda en «sin comprobar» (null) y no se permiten escrituras heredadas hasta verificarlo recargando la página.
+  // - sin pistas: una lectura sin fila significa que no hay programa de nutrición (false); si falla, null.
+  // Si la puerta queda en true se vuelve a montar el panel de versiones; que el panel cargue bien lo informa el propio panel.
+  const refreshNutritionGate = async (athleteProfileId, { serverSaysNutrition = false, expectNutrition = false } = {}) => {
+    const gate = await queryNutritionGate(athleteProfileId);
+    let has;
+    if (!gate.error && gate.has) has = true;
+    else if (serverSaysNutrition) has = true;
+    else if (gate.error || expectNutrition) has = null;
+    else has = false;
+    setUsesVersionedNutrition(has);
+    if (has === true) setNutritionPanelKey((key) => key + 1);
+    return { has, confirmed: !gate.error && gate.has };
+  };
+
   // 🍎 GUARDAR NUTRICIÓN Y UI
   const handleSaveNutritionOverride = async () => {
     setIsSavingDiet(true);
@@ -420,9 +456,13 @@ export default function ClientProfile() {
       alert(`✅ Módulo Nutricional Guardado. Asegúrate de tener el "Estado Global" en APROBADO para que el atleta lo vea.`);
     } catch (err) {
       const frozen = /GENESIS_NUTRITION_LEGACY_FROZEN/.test(err?.message || '');
-      alert(frozen
-        ? 'Este atleta ya usa el plan versionado: los macros y el calendario heredados no se pueden guardar. Edita su plan en «Versiones del plan nutricional».'
-        : isNoRows(err)
+      if (frozen) {
+        // El programa pudo activarse desde otra sesión. Se adapta la pantalla sin recargarla ni reintentar: las ediciones siguen en los estados locales.
+        const gate = await refreshNutritionGate(athlete.id, { serverSaysNutrition: true });
+        alert(gate.confirmed ? FROZEN_MESSAGE_CONFIRMED : FROZEN_MESSAGE_UNCONFIRMED);
+        return;
+      }
+      alert(isNoRows(err)
           ? 'No se guardó nada: el servidor no aplicó el cambio (puede que este atleta ya no esté asignado a ti o que tus permisos hayan cambiado). Recarga la página antes de reintentar.'
           : describeConcurrencyError(err) || 'Error guardando cambios: ' + err.message);
     } finally { setIsSavingDiet(false); }
@@ -477,11 +517,21 @@ export default function ClientProfile() {
             : 'TRAINING'
       });
 
+      // Solo si el programa confirmado incluye nutrición se vuelve a leer la puerta del plan versionado (no se asume: la decide el servidor).
+      // Un programa solo de entrenamiento no toca la bandera. Un fallo de esta lectura no convierte la activación en error.
+      let nutritionNote = '';
+      if (['NUTRITION', 'BOTH'].includes(data.service_focus ?? programFocus)) {
+        const gate = await refreshNutritionGate(athlete.id, { expectNutrition: true });
+        nutritionNote = gate.confirmed
+          ? ' El plan versionado ya está disponible: se vuelve a cargar «Versiones del plan nutricional».'
+          : ' No se pudo confirmar el plan versionado de este atleta: la activación sí se realizó, pero recarga la página antes de editar su nutrición (mientras tanto no se guardan cambios de nutrición).';
+      }
+
       const endsAtLabel = data.ends_at
         ? new Intl.DateTimeFormat('es-US', { dateStyle: 'medium' }).format(new Date(data.ends_at))
         : 'fecha no disponible';
 
-      alert(`Programa activado correctamente. Vence el ${endsAtLabel}.`);
+      alert(`Programa activado correctamente. Vence el ${endsAtLabel}.${nutritionNote}`);
     } catch (error) {
       const message = describeConcurrencyError(error)
         || (isOpenProgramExists(error) ? OPEN_PROGRAM_MESSAGE : null)
@@ -865,7 +915,7 @@ export default function ClientProfile() {
         {/* =================================================================================== */}
         {activeTab === 'NUTRITION' && (
           <div className="space-y-6 animate-in fade-in duration-300">
-            {athlete?.id ? <NutritionVersionsPanel athleteId={athlete.id} /> : null}
+            {athlete?.id ? <NutritionVersionsPanel key={nutritionPanelKey} athleteId={athlete.id} /> : null}
             <div role="note" className="rounded-2xl border border-neutral-700 bg-black/40 p-4 text-xs leading-relaxed text-neutral-300">
               {usesVersionedNutrition === true ? (
                 <>
