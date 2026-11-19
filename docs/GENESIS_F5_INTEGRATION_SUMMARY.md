@@ -130,3 +130,12 @@ Coexistencia nutrición heredada / versionada: **implementada y probada en labor
 **Lista localmente para revisión de integración**, con estas condiciones: las decisiones (A) arriba, la validación remota (B) y la aceptación con cuentas reales (C) siguen pendientes, y la propuesta SQL no está aprobada ni aplicada en remoto (solo instalada y probada en el laboratorio local). F5 **no** está cerrada y la beta **no** está lista.
 
 > **Corrección (18 nov 2026):** en el §11 la frase «ni aplicada en ningún entorno» era imprecisa y se sustituyó por la formulación de arriba: la propuesta se instaló y probó en el laboratorio local; no se aplicó en remoto, no está aprobada y no se movió a `supabase/migrations/`.
+
+## 12. F5.3 sincronización y F5.4 evidencia (18 noviembre 2026, segundo avance)
+Detalle en `docs/GENESIS_F5_SYNC_Y_EVIDENCIA.md`. Resumen:
+- **F5.3:** el atleta con la pantalla abierta ahora revalida el plan efectivo consultando al servidor (al volver a la pestaña, al recuperar la red, cada 5 min con la pestaña visible y con «Actualizar»); un cambio de puerta (programa con nutrición activado después) recarga el perfil solo si cambió.
+  Sin Realtime, sin esquema ni RPC nuevos. Navegador `genesis-a25` 122 PASS / 0 FAIL (los 112 anteriores + 08v–08z); con los componentes anteriores fallan 08v–08y. Decisión de producto detenida: si hace falta sincronización en vivo (Realtime) — opciones A/B/C en el documento.
+- **F5.4:** comidas, objetivos, horas planificadas, zona y vigencia están implementados y probados en local. **El registro de evidencia y la distinción captura/recepción/consumo no existen como datos** (el registro diario tiene 5 espacios fijos y un solo sello de servidor por día, sin vínculo con las comidas del plan) y no se implementó nada:
+  cerrar F5.4 exige decisiones de vínculo plan↔registro y de tiempos, esquema/RPC de F6.2, la política de fotos de 48 h (F6.4) y la vista del coach (F6.5). El mapa asigna ese texto a F5.4; hay que decidir si se reubica en F6 o se mantiene como dependencia.
+- **Corrección documental:** la propuesta SQL se instaló y probó en el laboratorio local y no está aplicada en remoto (consulta de solo lectura del 18 nov: 0 disparadores y 0 funciones de la propuesta; 55 migraciones, la última `20261031000001`); sigue sin aprobarse y fuera de `supabase/migrations/`.
+- Commits locales de este avance: `83d3b73` (precisión documental), `91c831c` (sincronización F5.3) y el commit documental de esta sección. Remoto de la rama: `136d47d`.
