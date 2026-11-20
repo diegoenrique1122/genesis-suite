@@ -1,6 +1,7 @@
 # F5.4 — propuesta de contrato: comidas del plan, registro diario, evidencia y horarios (PROPUESTA, 18 noviembre 2026)
 
 **Estado: PROPUESTA para revisión. No se implementó nada, no se creó ningún esquema, no se cambió el mapa maestro y no se tocó ninguna migración.**
+**Decisiones de diseño indicadas por Diego (actualización del 20 nov 2026), que esta propuesta adopta como base:** (1) el registro admite de **1 a N comidas según el plan** (no 5 fijas); (2) **`daily_logs` será la fuente del registro diario**; (3) los **registros históricos de cinco espacios deben seguir siendo legibles**. Quedan **pendientes** los permisos de lectura de la evidencia y la retención de 48 h. El análisis de dependencias de `athletes_profile.discipline_metrics` y la transición están en §11–§13.
 Objetivo: conectar (1) las comidas previstas del plan versionado, (2) el registro diario del atleta, (3) la evidencia y (4) los horarios de captura, recepción y consumo,
 sin duplicar módulos y respetando lo ya construido. Decisiones de producto vigentes del mapa que esta propuesta respeta: separar evidencia recibida, cumplimiento declarado y tiempos
 (servidor / captura / consumo); no inferir honestidad, ingesta o diagnóstico a partir de una foto; comidas se eliminan a las 48 h y físico queda protegido hasta confirmar respaldo (sin activar purgas sin prueba de respaldo).
@@ -79,10 +80,10 @@ Compatibilidad: los registros con `schema_version` 3 siguen siendo válidos; sin
 ## 7. Cómo evitar duplicación
 - No crear otro módulo de «registro de comidas»: se extiende `save_daily_discipline_checkin` y `daily_logs.habits_data`.
 - No copiar el contenido del plan dentro del registro: solo la referencia `plan_ref`.
-- Resolver el segundo almacén (`athletes_profile.discipline_metrics`): o se deja como vista derivada o se retira de la ruta de lectura; decisión pendiente **[?]**.
+- El segundo almacén (`athletes_profile.discipline_metrics`) **deja de ser fuente**: `daily_logs` es la fuente (decisión de Diego). Qué depende hoy de ese dato y cómo se retira sin romper nada: §11–§12.
 - No reimplementar el plan efectivo: el panel del coach y el atleta siguen usando la RPC existente; para días pasados se necesitaría una RPC de lectura por fecha (F8), no una copia.
 
-## 8. Qué falta decidir antes de implementar (no se avanza sin esto; el orden está en §10)
+## 8. Qué falta decidir antes de implementar (no se avanza sin esto; el orden está en §10; los puntos 2 y 5 ya tienen dirección de diseño, ver el encabezado)
 1. Opción A, B o C para el vínculo y para la purga de 48 h.
 2. Si el registro diario debe admitir más o menos de 5 comidas (cambia una restricción actual de la RPC).
 3. Quién puede leer la evidencia (por plan del coach) y desde qué plan.
@@ -94,16 +95,62 @@ Compatibilidad: los registros con `schema_version` 3 siguen siendo válidos; sin
 ## 9. Pruebas previstas (cuando se apruebe)
 Con `genesis-a25` y datos ficticios, sin tocar el remoto: (a) la RPC rechaza `received_at`/`evidence_state` enviados por el cliente; (b) `plan_ref` con una versión de otro programa se rechaza; (c) un guardado posterior conserva `received_at`; (d) registros `schema_version` 3 siguen legibles; (e) permisos por rol y plan (atleta, coach asignado, coach no asignado, otro atleta, Super Admin); (f) datos ausentes no se imputan; (g) una foto sin comida vinculada se muestra como «recibida, sin vínculo»; (h) la purga de 48 h, solo si se aprueba, se prueba primero en seco y con respaldo.
 
-## 10. Decisiones que condicionan F6 y F8: orden y dependencias (19 noviembre 2026)
-Con la opción B como dirección provisional, estas cuatro decisiones condicionan el resto. Se enumeran por el orden en que desbloquean trabajo.
-
-| # | Decisión | Por qué va en este orden | Qué trabajo depende de ella |
+## 10. Decisiones que condicionan F6 y F8: orden y dependencias (actualizado el 20 noviembre 2026)
+| # | Decisión | Estado | Qué trabajo depende de ella |
 |---|---|---|---|
-| **D1 (primero)** | **Cantidad de comidas** del registro: 1..N según el plan (`plan_ref` por elemento) o 5 espacios fijos | Define el contrato de la RPC `save_daily_discipline_checkin` (hoy exige exactamente 5), la forma de `plan_ref` y la pantalla de registro; sin ella no se puede diseñar el `schema_version` siguiente | F6.1/F6.2 (RPC y pantalla), F6.5 (vista del coach), F8.2/F8.5 (qué se compara), las pruebas de §9 |
-| **D2** | **Fuente del dato duplicado**: `daily_logs.habits_data` frente a `athletes_profile.discipline_metrics` (la RPC escribe ambos) | Decide dónde se lee `plan_ref` y los tiempos; conviene resolverla junto con D1 porque cambia cada lectura | F6.5 y F8 (todas las lecturas), migración de registros existentes, coherencia entre pantallas |
-| **D3** | **Permisos de lectura de la evidencia** (coach asignado, según su plan IGNICION/EVOLUCION/ELITE; Super Admin; ninguno para otros atletas) | Fija las políticas RLS/RPC de lectura y qué ve cada coach autorizado | F6.5 (vista del coach), F8.2, pruebas de acceso cruzado |
-| **D4** | **Viabilidad de la retención y purga de 48 h** (comidas) y de la excepción de físico | Depende de D1/D2 (dónde vive `photo_path` y su hora de recepción) y de un respaldo confirmado; no se activa sin prueba en seco | F6.4 (compresión, caducidad, purga idempotente, respaldo) |
+| **D1** | Cantidad de comidas del registro | **Decidida (dirección de diseño): 1 a N según el plan**, con `plan_ref` por elemento (opción B). Falta fijar el tope y qué ocurre si el plan cambia durante el día | F6.1/F6.2 (RPC y pantalla), F6.5, F8.2/F8.5 |
+| **D2** | Fuente del registro diario | **Decidida (dirección de diseño): `daily_logs`.** `discipline_metrics` pasa a instantánea heredada y se retira por etapas (§12) | Todas las lecturas de F6.5 y F8 |
+| **D5 (nueva, prerrequisito)** | **Cerrar la escritura directa** a `daily_logs` (y la del propio atleta a `discipline_metrics`) o validar `habits_data` en la tabla | **Pendiente.** Hoy el atleta autenticado puede escribir `habits_data` y `discipline_metrics` sin pasar por la RPC (§11.3, probado en el laboratorio): mientras eso siga abierto, `received_at`, `evidence_state` y `plan_ref` **no son confiables** aunque la RPC los sellara | Todo lo que dependa de «recibida por el servidor» (F6.2, F6.4, F6.5, F8.2) |
+| **D3** | Permisos de lectura de la evidencia | **Pendiente.** Hoy leen el propio atleta, el Super Admin y el coach asignado (§11.2); no se probó por plan del coach | F6.5, F8.2, pruebas de acceso cruzado |
+| **D4** | Viabilidad de la retención y purga de 48 h (y excepción de físico) | **Pendiente**; depende de D5, de dónde viva `photo_path` y su hora de recepción, de un planificador (no hay `pg_cron`) y de un respaldo confirmado | F6.4 |
 
-Viabilidad de D4, con lo comprobado: hoy **no existe** hora de recepción por foto ni caducidad guardadas [V]; en el proyecto remoto solo están instaladas `pgcrypto`, `uuid-ossp`, `pg_stat_statements`, `supabase_vault` y `plpgsql` (sin `pg_cron`) [V, solo lectura: 14 y 19 nov], así que la purga necesitaría un planificador distinto (por ejemplo una función de borde programada) que no existe todavía **[?]**; y la política del mapa exige un respaldo confirmado antes de borrar. **Conclusión:** D4 no es resoluble antes de D1 y D2 ni sin un entorno remoto de revisión donde probar el planificador y el respaldo; hasta entonces no se implementa ninguna purga.
+Orden recomendado: **D5 y D3 primero** (son las que hoy impiden confiar en los sellos y fijar quién lee), luego el tope y el cambio de plan de D1, y por último D4 con el entorno de revisión. Hasta que D5 esté decidida no se debe crear esquema ni RPC.
 
-**Primero:** D1 (y D2 con ella). **Segundo:** D3. **Después:** D4 con el entorno de revisión. Hasta que D1 y D2 estén decididas no se debe crear esquema ni RPC.
+## 11. Inventario de dependencias (20 noviembre 2026)
+Rastreo en el repositorio (`git grep`), en el catálogo del único proyecto remoto (solo lectura, agregados sin datos personales) y en `genesis-a25` (`npm run lab:a25:discpaths`, 16/16, run `e314dd`, datos ficticios). **[V]** verificado; **[?]** no comprobado.
+
+### 11.1 `athletes_profile.discipline_metrics`
+| Rol | Dónde | Detalle |
+|---|---|---|
+| Escritura | RPC `public.save_daily_discipline_checkin` (`…002b4b1.sql:264` → `…002b4b1b.sql:277` → **`…002b5a2b2a.sql:316`**, la vigente; atributos ajustados en `…002b6c3a`) | Copia **idéntica** del `habits_data` guardado en `daily_logs` (probado: DSC-01d) |
+| Escritura | **El propio atleta, directo por PostgREST** | `private.guard_athlete_profile_authority` (`…002b2b1.sql:174-185`) **no** incluye `discipline_metrics` entre los campos protegidos de la rama «self» (sí en la del coach, línea 142): el atleta puede guardar cualquier JSON, p. ej. `schema_version` 99 (**DSC-02a/b**) |
+| Bloqueo | Coach asignado | Rechazado con «protected athlete system field» (DSC-02c) |
+| Lectura en código | **Ninguna** | El único uso de la cadena en `src/` es `MonitoreoDisciplina.jsx:296`, que solo parchea el estado local tras guardar (el componente rehidrata desde `daily_logs`, línea 177). Ninguna función de borde, script ni prueba la lee |
+| Lectura indirecta | 8 páginas/servicios cargan la fila con `select('*')`, por lo que el dato viaja al navegador aunque no se use: `AppTrainerPro.jsx:63`, `ClientDashboard.jsx:185`, `ClientProfile.jsx:265`, `ElArquitecto.jsx:118`, `MonitoreoDisciplina.jsx:144`, `RegulacionHormonal.jsx:36`, `SuperAdminDashboard.jsx:113`, `exportService.js:14` | Sin dependencia funcional |
+| Objetos de base de datos | Solo 3 funciones lo mencionan: `save_daily_discipline_checkin`, `guard_athlete_profile_authority`, `validate_athlete_domain_authority` (esta última explícitamente no se dispara por este campo, `…002b6b.sql:599`). Sin vistas, políticas, índices ni disparadores propios [V remoto, 19 nov] | Columna `jsonb` nula por defecto |
+| Datos en remoto | 2 de 12 perfiles con valor no nulo [V, agregado] | Hay que conservarlos |
+
+### 11.2 `daily_logs` / `habits_data`
+| Rol | Dónde | Detalle |
+|---|---|---|
+| Escritura | RPC `save_daily_discipline_checkin` (upsert por `user_id`+`log_date`; **reemplaza** el `habits_data` del día) | Exige exactamente 5 comidas (DSC-01a/b); `log_date` lo calcula el servidor con la zona del atleta |
+| Escritura | **Directa por el atleta** (`INSERT`/`UPDATE` de `authenticated` + RLS «self» + `guard_daily_log_write`, que solo fija la identidad) | Acepta cualquier `habits_data`: 1 comida, `received_at` y `evidence_state` inventados, claves extra (**DSC-03a/b/c**). El código de la aplicación **no** escribe `daily_logs` directamente [V `git grep`], solo la RPC |
+| Lectura (navegador) | `MonitoreoDisciplina.jsx:150` (día de hoy), `CoachMonitoringPanel.jsx:100` (últimos 7 registros), `exportService.js:33` (exportación) | RLS: `can_read_athlete_user_data` |
+| Lectura (servidor) | Función de borde `generate-athlete-analysis/index.ts:319`; RPC `get_coach_roster_activity` (`…002b4b2.sql:66`, filtra `source = MANUAL_DISCIPLINE`) | No cuentan comidas por posición |
+| Permisos observados | Otro atleta: no lee ni escribe (0 filas); coach **asignado ELITE** lee y no escribe; coach no asignado no lee (DSC-04) | No se probó por plan IGNICION/EVOLUCION **[?]** |
+| Datos en remoto | 2 filas de 1 usuario: `schema_version` 2 (1) y 3 (1), ambas con 5 comidas [V, agregado] | Ejemplos reales de lo que debe seguir siendo legible |
+| Fotos | `photo_path` en el bucket privado `athlete_evidence`; el coach firma URLs de 15 min (`evidenceStorageService.createEvidenceSignedUrl`); la lectura la autoriza `private.can_read_athlete_evidence_object` → `can_read_athlete_profile` (Super Admin, el propio atleta, coach asignado) | Sin hora de recepción ni caducidad por foto |
+
+### 11.3 Hallazgo que condiciona el contrato (D5)
+Como `authenticated` puede escribir `daily_logs` y `discipline_metrics` sin pasar por la RPC (mismos privilegios en el remoto: `daily_logs` con SELECT/INSERT/UPDATE/DELETE para `authenticated`, `athletes_profile` con UPDATE [V catálogo]), el sello `received_at` y el estado `evidence_state` de la propuesta **no se pueden garantizar como «del servidor»** sin cerrar esa vía. Opciones (a decidir en D5; ninguna se implementa aquí): **(a)** retirar `INSERT`/`UPDATE` directos sobre `daily_logs` a `authenticated` (la aplicación solo escribe por la RPC [V]); **(b)** validar `habits_data` en un disparador; **(c)** aceptar esos campos como declarados y no confiables. La opción (a) es la más pequeña, pero cambia privilegios (remoto) y requiere el entorno de revisión.
+
+## 12. Transición compatible de `discipline_metrics` (propuesta, por etapas reversibles)
+| Etapa | Qué cambia | Compatibilidad | Requiere |
+|---|---|---|---|
+| **0 (hoy)** | La RPC escribe ambos; nadie lee `discipline_metrics` | — | — |
+| **A** | Declarar `daily_logs` única fuente de lectura (ya lo es en todo el código) y retirar el parche de estado local `MonitoreoDisciplina.jsx:296` | Sin cambios de datos ni de esquema; reversible | Solo código (F6.1) |
+| **B** | Nueva versión de la RPC: escribe `daily_logs` con `schema_version` 4 (1..N comidas, `plan_ref`, tiempos); **sigue aceptando** el formato de cinco espacios de clientes antiguos; durante la ventana de transición **mantiene la copia** en `discipline_metrics` (instantánea del último registro) para cualquier consumidor desconocido y para poder volver atrás; proteger `discipline_metrics` en la rama «self» del guard | Registros v2/v3 intactos; clientes antiguos siguen funcionando | Esquema/RPC aprobados (F6.2), D5 |
+| **C** | Cuando se compruebe que nada la lee (en código ya ocurre; falta el entorno de revisión), dejar de escribirla | La columna y sus valores existentes se conservan; **no se borra** | Aprobación explícita |
+| **Posterior** | Eliminar la columna solo con decisión expresa, respaldo y revisión de la retención | — | Decisión separada |
+
+## 13. Lectura de registros históricos de cinco espacios (compatibilidad)
+Regla para todo lector: **no asumir 5 elementos**; identificar cada comida por `meal_num` (único dentro del registro); leer `plan_ref` solo si existe; un elemento sin `plan_ref` es «comida sin vínculo con el plan» (los registros v2/v3 y los de clientes antiguos); ignorar claves desconocidas; dato ausente = ausente, nunca cero.
+| Consumidor | Hoy | Qué hay que cambiar |
+|---|---|---|
+| `MonitoreoDisciplina.jsx` | **Fija 5 espacios** (`buildEmptyMeals` 1..5, rehidratación por `meal_num`, pantalla con 5 bloques) | Generar los espacios desde el plan (1..N) y conservar el modo de 5 para registros antiguos y para días sin plan |
+| `CoachMonitoringPanel.jsx` | Itera `meals` y usa `meal_num` (genérico) | Mostrar `plan_ref` cuando exista; sin cambios para históricos |
+| `exportService.js` | Cuenta estados de `meals` (genérico) | Añadir columnas de tiempos y vínculo; los históricos no cambian |
+| `generate-athlete-analysis` | Cuenta estados (genérico) | Sin cambios funcionales; no inferir ingesta de fotos |
+| `get_coach_roster_activity` | Filtra por `source`; no cuenta comidas | Verificar al implementar |
+| RPC `save_daily_discipline_checkin` | Exige exactamente 5 | Aceptar 1..N con `plan_ref` y 5 sin él |
+Pruebas de compatibilidad previstas (cuando se apruebe): fixtures v2 y v3 reales (con y sin foto) se leen en los cuatro consumidores; un registro v4 de 3 y de 7 comidas se lee igual; una RPC nueva acepta un payload antiguo de 5 espacios; el coach asignado ve histórico y nuevo; sin pérdida de las 2 filas remotas ni de los 2 valores de `discipline_metrics`.

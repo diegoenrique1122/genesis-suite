@@ -6,7 +6,9 @@
 // y lo que mostró la pantalla antes y después del vencimiento. Los eventos de visibilidad/red se disparan a mano: eso simula el EVENTO del navegador, no la respuesta.
 // Modo alterno EXPIRY_KIND=program: el límite es el FIN DEL PROGRAMA (`ends_at`, instante exacto): tras autorar y seleccionar la versión con las RPC, se acorta `ends_at` del
 // programa a ~100 s (preparación del escenario por SQL; la respuesta de la RPC sigue siendo la real) y se espera a que el servidor pase de EFFECTIVE a PROGRAM_EXPIRED.
-// Datos ficticios; solo genesis-a25. Uso: [EXPIRY_KIND=program] node tools/local-lab/a25/browser/f5-expiry.mjs
+// Modo EXPIRY_NO_EVENTS=1 (con EXPIRY_KIND=program y EXPIRY_SECS, por defecto 400): NO se dispara ningún evento manual. La pantalla queda quieta y visible; se mide cuándo la propia
+// consulta periódica (5 min) recibe el vencimiento y cuándo lo muestra. Es la comprobación «por consulta periódica sin eventos» del checklist de revisión aislada.
+// Datos ficticios; solo genesis-a25. Uso: [EXPIRY_KIND=program] [EXPIRY_NO_EVENTS=1] [EXPIRY_SECS=400] node tools/local-lab/a25/browser/f5-expiry.mjs
 import { randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -17,6 +19,8 @@ import { APP_URL, evidenceDir, launch, login, newGuardedContext, startApp, watch
 
 const RUN = `x${randomBytes(3).toString('hex')}`;
 const KIND = process.env.EXPIRY_KIND === 'program' ? 'program' : 'version';
+const NO_EVENTS = process.env.EXPIRY_NO_EVENTS === '1';
+const PROGRAM_SECS = Number(process.env.EXPIRY_SECS) || (NO_EVENTS ? 400 : 100);
 const EXPECT = KIND === 'program'
   ? { state: 'PROGRAM_EXPIRED', message: 'El periodo de tu programa terminó.', label: 'fin del programa (ends_at)' }
   : { state: 'VERSION_EXPIRED', message: 'La vigencia de la versión seleccionada terminó. Consulta con tu coach.', label: 'medianoche local de la versión (ends_on exclusivo)' };
@@ -52,7 +56,7 @@ const note = (what, extra = {}) => { const row = { utc: new Date().toISOString()
 let zone;
 let secs0;
 if (KIND === 'version') [zone, secs0] = await pickZone();
-else { zone = 'America/New_York'; secs0 = 100; }
+else { zone = 'America/New_York'; secs0 = PROGRAM_SECS; }
 let midnightAt = new Date(Date.now() + secs0 * 1000);
 note(KIND === 'version' ? 'zona elegida' : 'modo programa', { kind: KIND, zone, segundosHastaElLimite: secs0, limiteEnUTC: midnightAt.toISOString() });
 const startsOn = localDate(zone, KIND === 'version' ? 0 : -1);
@@ -122,7 +126,7 @@ try {
 
   // Espera real hasta la medianoche local; se sondea el servidor sin eventos en la pantalla.
   let serverAfter = null;
-  const giveUp = midnightAt.getTime() + 240_000;
+  const giveUp = midnightAt.getTime() + (NO_EVENTS ? 360_000 : 240_000);
   while (Date.now() < giveUp) {
     const left = midnightAt.getTime() - Date.now();
     await sleep(left > 30_000 ? 15_000 : 3_000);
@@ -138,6 +142,25 @@ try {
   note('pantalla SIN eventos tras el vencimiento', { pantalla: screenStale, laPantallaYaRecibioVencida: pageGotExpiredBefore });
   record('EXP-03', 'observación: sin evento de revalidación la pantalla puede seguir mostrando el plan hasta su próxima consulta (intento periódico de 5 min o evento)', 'informativo', pageGotExpiredBefore ? 'la pantalla ya había consultado y mostró el vencimiento por su cuenta' : `${screenStale.planVigente ? 'sigue mostrando «Plan vigente» (desactualizada)' : 'ya no muestra el plan'}`, true);
 
+  if (NO_EVENTS) {
+    // Sin ningún evento manual: se espera a que la PROPIA pantalla consulte (temporizador periódico) y muestre el vencimiento.
+    const limitMs = midnightAt.getTime();
+    let shownAt = null;
+    const waitUntil = limitMs + 360_000;
+    while (Date.now() < waitUntil) {
+      if (await page.getByText(EXPECT.message).count()) { shownAt = Date.now(); break; }
+      await sleep(2_000);
+    }
+    const firstExpiredResp = pageResponses.find((r) => r.state === EXPECT.state);
+    const screenAfterNoEvents = await screen();
+    const tickTimes = pageResponses.map((r) => r.utc.slice(11, 19));
+    note('SIN eventos manuales', { limiteUTC: midnightAt.toISOString(), consultasDeLaPantalla: tickTimes, primeraRespuestaVencida: firstExpiredResp ?? null, segundosDesdeElLimiteHastaVerlo: shownAt ? Math.round((shownAt - limitMs) / 1000) : null, pantalla: screenAfterNoEvents });
+    record('EXP-06', 'sin ningún evento manual la propia consulta periódica recibe el vencimiento y la pantalla deja de mostrar el plan como vigente', `${EXPECT.state} mostrado por la pantalla, sin plan`, `${shownAt ? `mostrado ${Math.round((shownAt - limitMs) / 1000)} s tras el límite` : 'no se mostró en 6 min'}; plan visible: ${screenAfterNoEvents.planVigente || screenAfterNoEvents.titulo}`, Boolean(shownAt) && !screenAfterNoEvents.planVigente && !screenAfterNoEvents.titulo);
+    record('EXP-07', 'las consultas de la pantalla fueron periódicas (≈5 min entre una y otra) y ninguna la disparó un evento manual', 'intervalos ≈300 s', pageResponses.slice(1).map((r, i) => Math.round((Date.parse(r.utc) - Date.parse(pageResponses[i].utc)) / 1000)).join('/') + ' s', pageResponses.length >= 3 && pageResponses.slice(1).every((r, i) => { const d = (Date.parse(r.utc) - Date.parse(pageResponses[i].utc)) / 1000; return d >= 290 && d <= 330; }));
+    await page.screenshot({ path: resolve(dir, `vencimiento-${KIND}-sin-eventos.png`), fullPage: true }).catch(() => {});
+    await context.close();
+    exitCode = 0;
+  } else {
   // Revalidación: se dispara el EVENTO de red del navegador (simulado); la respuesta es la real del servidor.
   const fromEvent = Date.now();
   await page.evaluate(() => window.dispatchEvent(new Event('online')));
@@ -149,6 +172,7 @@ try {
   const lastPage = pageResponses.at(-1);
   record('EXP-05', `la última respuesta recibida por la pantalla fue la real del servidor (${EXPECT.state})`, EXPECT.state, String(lastPage?.state), lastPage?.state === EXPECT.state);
   await context.close();
+  }
 } finally {
   await browser.close();
   app.stop();
