@@ -182,3 +182,8 @@ Detalle en `docs/GENESIS_F5_SYNC_Y_EVIDENCIA.md` §6 y `docs/GENESIS_F5_4_PROPUE
 
 ## 19. P1 ejecutada (20 noviembre 2026)
 - Creado el proyecto de revisión `genesis-f5-review` (`tmavvpogmyhecocmhrtz`, `us-east-2`, organización Genesis Suite, plan Free, 0 USD, `ACTIVE_HEALTHY`). Distinto del actual; ningún despliegue lo referencia. Vacío: sin esquema, datos ni SQL. Evidencia en el checklist §11. Siguiente: P2.
+
+
+## 20. P2 ejecutada por catálogo, comparación y plan de reconstrucción (20 noviembre 2026)
+- **P2:** comparación del proyecto actual en solo lectura, **sin credencial**. Versiones y nombres 55/55; contenido 54/55 (la diferencia es un BOM UTF-8 en `20261007015633`). **Las migraciones no crean el esquema base** (20 tablas y 4 enums sin versionar): bloquea reconstruir por migraciones; se propone reconstruir **por estado** desde `genesis-a25`, cuyo esquema coincide con el remoto (88/88 cuerpos de función, columnas, índices, políticas, enums; privilegios de 24 de 32 tablas distintos).
+- Diferencias menores: 3 funciones con solo comentarios distintos, `complete_athlete_onboarding` con texto doblemente codificado en el remoto, 1 restricción con paréntesis distintos (equivalente). Hallazgo lateral: `anon` con privilegios de tabla en `admin_announcements` y `biomechanical_library` (RLS los contiene). Detalle y plan en el checklist §12–§13; siguiente autorización: P3-base. F5 sigue pendiente de revisión aislada.

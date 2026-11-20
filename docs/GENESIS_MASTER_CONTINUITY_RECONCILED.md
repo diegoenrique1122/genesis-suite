@@ -1467,3 +1467,7 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
 
 ## F5 — P1 ejecutada (20 noviembre 2026)
 - Proyecto Supabase de revisión `genesis-f5-review` (`tmavvpogmyhecocmhrtz`) creado y verificado (`docs/GENESIS_F5_CHECKLIST_REVISION_AISLADA.md` §11). Sin esquema, datos, SQL ni cambios en Netlify o el proyecto actual. F5 NO cerrada; pendiente P2/P3a.
+
+
+## F5 — P2 por catálogo y plan de reconstrucción (20 noviembre 2026)
+- P2 resuelta sin credencial: manifiestos de catálogo fuera de Git; migraciones 55/55 por versión y nombre, 54/55 por contenido (BOM); **el esquema base (20 tablas, 4 enums) no está versionado**; plan por estado desde `genesis-a25` y siguiente autorización P3-base (`docs/GENESIS_F5_CHECKLIST_REVISION_AISLADA.md` §12–§13). Sin cambios en el proyecto actual, Netlify ni `.env.local`. F5 NO cerrada.
