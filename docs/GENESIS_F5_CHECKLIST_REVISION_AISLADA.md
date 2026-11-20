@@ -18,11 +18,11 @@ F5 sigue **pendiente de revisión aislada**. Leyenda de «Modo»: **L** lectura 
 - [ ] No usar la cuenta maestra Super Admin ni datos reales en el entorno de revisión: solo cuentas ficticias.
 **Netlify** (Modo L; el conector pide autenticación y no se listan variables secretas)
 - [ ] Documentación y `netlify.toml`: producción = `main`; ramas con despliegue = solo `beta` (`docs/GENESIS_BETA_NETLIFY_STATUS.md`). Confirmar en el panel que **`integration/f5-2-a25` no genera despliegue**.
-- [ ] Confirmar el proyecto Supabase que usan los contextos `main` y `beta` (el bundle público de la beta embebe un único ref: el de `Genesis Suite`). Falta saber qué usa `main` **[?]**.
+- [ ] Confirmar el proyecto Supabase que usan los contextos `main` y `beta` (el bundle público de la beta embebe un único ref: el de `Genesis Suite`). Falta saber qué usa `main` **[?]**. **Importa para D5:** `origin/main` (df96a09, 24 ago) todavía guarda y lee `athletes_profile.discipline_metrics` desde el navegador; si producción lo sirve contra el proyecto único, proteger esa columna lo rompería (propuesta F5.4 §14.4). Esta comprobación solo se puede hacer en el panel de Netlify (el conector de Netlify de esta sesión no está autorizado).
 - [ ] No apuntar ningún contexto de Netlify al entorno de revisión sin autorización.
 
 ## 2. Preparación del entorno aislado (Modo A)
-- [ ] Autorización explícita de Diego para crear el proyecto (coste) y una credencial de lectura para el volcado de solo esquema.
+- [ ] **Autorización P1** (crear el proyecto) y **autorización P2** (credencial de lectura): son **dos autorizaciones distintas**; ver §8. Sin ellas no se avanza de este punto.
 - [ ] Volcado de solo esquema (`public`, `private`) con privilegios y sin propietarios; guardado fuera de Git; registrar su hash; borrarlo al terminar (`docs/GENESIS_F5_REMOTE_AUDIT.md` §4–§5).
 - [ ] Recrear lo que el volcado no cubre: trigger de `auth.users`, políticas de `storage`/`realtime`, publicaciones, buckets (`athlete_evidence`, etc.), registro de las 55 versiones de migración.
 - [ ] Comprobar compatibilidad (no darla por supuesta): extensiones, roles `anon`/`authenticated`/`authenticator`/`service_role` con sus tiempos (3 s / 8 s / 8 s + 8 s), RLS activada en las mismas tablas, **54 políticas**, **20 disparadores**, 57 funciones definidoras.
@@ -83,3 +83,14 @@ Comando: `EXPIRY_KIND=program EXPIRY_NO_EVENTS=1 npm run lab:a25:expiry` (run `x
 | Primera respuesta vencida recibida por la propia pantalla | 03:49:46,7 UTC (`PROGRAM_EXPIRED`, 200) |
 | Pantalla después | «El periodo de tu programa terminó.», sin plan vigente; **209 s tras el límite** |
 Conclusión local: sin eventos, la pantalla recibió el vencimiento con su consulta periódica; el retraso (209 s) quedó por debajo de un ciclo de 300 s más el tiempo de respuesta, como pide el criterio, y **depende de dónde caiga el límite dentro del ciclo** (en el peor caso, cerca de 5 min). No es una garantía de tiempo. Sigue sin verificarse con eventos reales del navegador ni con otros navegadores.
+
+## 8. Puntos exactos en los que se necesita autorización (separados)
+Nada de lo siguiente se ha pedido ni ejecutado. Cada punto es una autorización **independiente**; una no implica la otra.
+| Id | Qué se autoriza | Dónde ocurre exactamente | Qué NO incluye | Cómo se confirma |
+|---|---|---|---|---|
+| **P0** | Lectura del panel de Netlify (rama de producción y proyecto Supabase de cada contexto) | §1, tercer punto | Cambiar configuración o desplegar | Diego aporta la captura o el dato; nada se escribe |
+| **P1** | **Crear el proyecto Supabase de revisión** (coste, organización, región, nombre) | §2, primer punto: aquí se detiene el trabajo hasta tenerla | Credenciales de lectura, SQL, datos reales, cambios en el proyecto actual | Diego indica organización, región y tope de coste; se verifica el ref **por tres fuentes** antes de cualquier escritura (§1) |
+| **P2** | **Una credencial de solo lectura** para el volcado del esquema del proyecto actual (`public`, `private`) | §2, segundo punto (volcado) | Escritura, volcado de datos, uso en pruebas, guardarla en Git o imprimirla | Credencial de alcance mínimo y vencimiento corto; se guarda fuera de Git, se registra el hash del volcado y se revoca/borra al terminar |
+| **P3** | **Aplicar SQL en el entorno de revisión** (una autorización por archivo): `20261113120000` y, si se aprueban, el SQL de D5 y de F6 | §4, último punto («aplicar en una sola transacción») | Aplicarlo en el proyecto actual o en cualquier otro; cambiar privilegios del remoto | Precondiciones de §4 cumplidas y referencias A/B; lista exacta de archivos autorizados |
+| **P4** | Cualquier acción sobre el **proyecto actual** (migraciones, privilegios, Netlify, `push`) | Fuera de este checklist | — | Solo con instrucción explícita y específica de Diego; hoy: no |
+Orden: P0 y P1 pueden pedirse primero; P2 solo cuando P1 exista y se vaya a comparar; P3 solo después de P1 y P2 y de comprobar las precondiciones.

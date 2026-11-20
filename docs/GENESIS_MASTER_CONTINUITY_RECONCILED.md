@@ -1453,3 +1453,7 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
 ## F5.4 — propuesta actualizada y checklist de revisión aislada (20 noviembre 2026)
 - Propuesta F5.4 con las decisiones de diseño de Diego (1 a N comidas, `daily_logs` como fuente, históricos de cinco espacios legibles), inventario de dependencias de `discipline_metrics`, transición por etapas y nueva D5 (cierre de la escritura directa a `daily_logs`): `docs/GENESIS_F5_4_PROPUESTA_CONTRATO.md` §10–§13. Sin esquema, RPC, purga ni cambios al mapa.
 - Checklist de revisión aislada (solo preparado): `docs/GENESIS_F5_CHECKLIST_REVISION_AISLADA.md`. Vencimiento por consulta periódica **sin eventos manuales** comprobado en `genesis-a25` (run `xfd6186`: visto 209 s tras el límite, consultas cada 300 s). F5 NO cerrada; pendiente de revisión aislada.
+
+## F5.4 — D5 y D3 listas para decisión (20 noviembre 2026)
+- `docs/GENESIS_F5_4_PROPUESTA_CONTRATO.md` §14–§16: D5 (RPC como única vía; recomendación de revocar `INSERT`/`UPDATE` de `authenticated` sobre `daily_logs`; `discipline_metrics` condicionada a que `main` deje de usarla), D3 (matriz por rol y plan; permiso explícito de evidencia inexistente) y plan local para F6. D4 sigue pendiente.
+- Checklist de revisión aislada con autorizaciones P0–P4 separadas (`docs/GENESIS_F5_CHECKLIST_REVISION_AISLADA.md` §8). Sin cambios de esquema, RPC, permisos, purga ni mapa. F5 NO cerrada; pendiente de revisión aislada.

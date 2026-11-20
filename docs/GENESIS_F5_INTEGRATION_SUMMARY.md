@@ -162,3 +162,9 @@ Detalle en `docs/GENESIS_F5_SYNC_Y_EVIDENCIA.md` §6 y `docs/GENESIS_F5_4_PROPUE
 - **Hallazgo que condiciona el contrato (nueva D5):** `authenticated` puede escribir `daily_logs.habits_data` directo (la aplicación solo usa la RPC), así que `received_at`, `evidence_state` y `plan_ref` no son confiables mientras no se cierre esa vía o se valide el contenido.
 - **Transición por etapas (§12) y lectura de históricos de cinco espacios (§13):** sin implementar. Prueba de rutas: `npm run lab:a25:discpaths` 16/16.
 - **Checklist de revisión aislada** en `docs/GENESIS_F5_CHECKLIST_REVISION_AISLADA.md` (commit a validar, destino de Supabase y Netlify, migraciones, precondiciones, pruebas de instalación y comportamiento, y vencimiento sin eventos manuales). **No ejecutado**; F5 sigue pendiente de revisión aislada.
+
+## 16. D5 y D3 listas para decisión (20 noviembre 2026, segunda pasada)
+- **Propuesta F5.4 §14 (D5):** inventario de escritores de `daily_logs`/`discipline_metrics` (solo la RPC escribe `daily_logs` en la rama de integración y en `beta`); comparación entre restricción de privilegios y guarda; **recomendación: `REVOKE INSERT, UPDATE` de `authenticated` sobre `daily_logs`**; plan de verificación V1–V9 en `genesis-a25`.
+- **Hallazgo nuevo:** `origin/main` (24 ago) aún **escribe y lee `discipline_metrics` directo** desde el navegador; proteger esa columna depende de confirmar qué sirve producción (§14.4, checklist §1).
+- **§15 (D3):** matriz por rol y plan con regla documentada, fuente y pendientes; el permiso explícito de evidencia **no existe en el esquema**; decisión concreta: quién lo concede y con qué valor por defecto. §15.4: comportamiento al revocar una asignación (las URLs firmadas ya emitidas viven hasta 15 min).
+- **§16:** plan local de implementación para F6. **Checklist §8:** autorizaciones P0–P4 separadas. D4 sigue pendiente. Sin cambios de esquema, RPC, permisos, purga ni mapa. F5 sigue pendiente de revisión aislada.
