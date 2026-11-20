@@ -179,3 +179,6 @@ Detalle en `docs/GENESIS_F5_SYNC_Y_EVIDENCIA.md` §6 y `docs/GENESIS_F5_4_PROPUE
 - **Ajuste concreto incorporado:** conservar el `search_path` **vacío**; restaurar el original (`public, private, storage, pg_temp`) dejó ejecutar dentro de la función elevada un objeto hostil `public.pg_column_size(jsonb)` (A2-5b); con el vacío no (A2-5a).
 - **Escritor privado acotado:** probado y no justificado hoy (falla sin `BYPASSRLS`; con él no se logró un guardado válido; no comprobado en el alojado). Diferencias laboratorio↔remoto documentadas (privilegios de `daily_logs`, sin tablas de `storage` en el laboratorio).
 - **P0 resuelto:** el enlace inmutable del despliegue `6a8cdd9651901500087ee208` sirve el mismo activo que producción e incrusta `kfcprkjhlcimdfcxputm`. Siguiente encargo y autorizaciones P1/P2/P3a en el checklist §10. D3-a sigue como contrato para F6; D4 pendiente; F5 pendiente de revisión aislada.
+
+## 19. P1 ejecutada (20 noviembre 2026)
+- Creado el proyecto de revisión `genesis-f5-review` (`tmavvpogmyhecocmhrtz`, `us-east-2`, organización Genesis Suite, plan Free, 0 USD, `ACTIVE_HEALTHY`). Distinto del actual; ningún despliegue lo referencia. Vacío: sin esquema, datos ni SQL. Evidencia en el checklist §11. Siguiente: P2.

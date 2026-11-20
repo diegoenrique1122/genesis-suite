@@ -1464,3 +1464,6 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
 
 ## F5.4 — veredicto de A2 y P0 completo (20 noviembre 2026)
 - A2 (RPC `DEFINER` con `search_path` vacío + REVOKE) revisada: **apta para revisión aislada** (`docs/GENESIS_F5_4_PROPUESTA_CONTRATO.md` §14.7; `npm run lab:a25:d5auth` 37/0). Ajuste: no restaurar el `search_path` original. SQL candidato solo en `tools/local-lab/a25/`. P0: despliegue inmutable `6a8cdd9651901500087ee208` ↔ proyecto `kfcprkjhlcimdfcxputm`. Siguiente encargo y autorizaciones en `docs/GENESIS_F5_CHECKLIST_REVISION_AISLADA.md` §10. D3-a contrato F6; D4 pendiente. F5 NO cerrada.
+
+## F5 — P1 ejecutada (20 noviembre 2026)
+- Proyecto Supabase de revisión `genesis-f5-review` (`tmavvpogmyhecocmhrtz`) creado y verificado (`docs/GENESIS_F5_CHECKLIST_REVISION_AISLADA.md` §11). Sin esquema, datos, SQL ni cambios en Netlify o el proyecto actual. F5 NO cerrada; pendiente P2/P3a.

@@ -22,7 +22,8 @@ F5 sigue **pendiente de revisión aislada**. Leyenda de «Modo»: **L** lectura 
 - [ ] No apuntar ningún contexto de Netlify al entorno de revisión sin autorización.
 
 ## 2. Preparación del entorno aislado (Modo A)
-- [ ] **Autorización P1** (crear el proyecto) y **autorización P2** (credencial de lectura): son **dos autorizaciones distintas**; ver §8. Sin ellas no se avanza de este punto.
+- [x] **P1 ejecutada el 20 nov 2026** (proyecto `genesis-f5-review`, referencia `tmavvpogmyhecocmhrtz`; evidencia en §11).
+- [ ] **Autorización P2** (credencial de lectura): distinta de P1; ver §8 y §10. Sin ella no se vuelca el esquema.
 - [ ] Volcado de solo esquema (`public`, `private`) con privilegios y sin propietarios; guardado fuera de Git; registrar su hash; borrarlo al terminar (`docs/GENESIS_F5_REMOTE_AUDIT.md` §4–§5).
 - [ ] Recrear lo que el volcado no cubre: trigger de `auth.users`, políticas de `storage`/`realtime`, publicaciones, buckets (`athlete_evidence`, etc.), registro de las 55 versiones de migración.
 - [ ] Comprobar compatibilidad (no darla por supuesta): extensiones, roles `anon`/`authenticated`/`authenticator`/`service_role` con sus tiempos (3 s / 8 s / 8 s + 8 s), RLS activada en las mismas tablas, **54 políticas**, **20 disparadores**, 57 funciones definidoras.
@@ -103,8 +104,25 @@ Orden: P0 y P1 pueden pedirse primero; P2 solo cuando P1 exista y se vaya a comp
 ## 10. Siguiente encargo y autorización exacta (preparado el 20 nov 2026; no iniciado)
 **Encargo:** «Crea el proyecto Supabase de revisión, compara migraciones y catálogo con el proyecto actual, aplica **únicamente** el SQL de A2 en ese proyecto y repite `lab:a25:d5`, `lab:a25:d5auth` y `lab:a25:d5browser` con el almacenamiento real; ejecuta el asesor de seguridad; informa. Sin tocar el proyecto actual ni Netlify.»
 **Autorizaciones que necesito, por separado y con estas palabras mínimas:**
-- [ ] **P1:** «Autorizo crear **un** proyecto Supabase de revisión en la organización actual, región `us-east-2`, con coste máximo de <importe> y nombre <nombre>; se elimina al terminar solo si lo ordeno.»
+- [x] **P1 (EJECUTADA, §11):** «Autorizo crear **un** proyecto Supabase de revisión en la organización actual, región `us-east-2`, con coste máximo de <importe> y nombre <nombre>; se elimina al terminar solo si lo ordeno.»
 - [ ] **P2:** «Autorizo **una** credencial de **solo lectura** para volcar el esquema `public` y `private` del proyecto actual; se guarda fuera de Git, no se imprime y se revoca al terminar.»
 - [ ] **P3a:** «Autorizo aplicar en el proyecto de revisión (y solo en él) los tres comandos de A2: `ALTER FUNCTION … SECURITY DEFINER`, `REVOKE INSERT, UPDATE ON public.daily_logs FROM authenticated` y el `COMMENT`; sin cambiar el `search_path`.»
 - Sin autorizar en este encargo: **P3b** (`20261113120000`), **P4** (cualquier acción en el proyecto actual, Netlify o `push`) y `discipline_metrics`.
 Antes de P3a se redacta A2 como archivo de `supabase/proposed-migrations/` para que el SQL aplicado sea exactamente el revisado.
+
+## 11. Registro de P1: proyecto Supabase de revisión creado (20 nov 2026)
+Autorización recibida: un único proyecto `genesis-f5-review`, organización actual de Genesis Suite, región `us-east-2`, coste incremental máximo 0 USD.
+| Dato | Valor | Fuente |
+|---|---|---|
+| Nombre | `genesis-f5-review` | `create_project` y `get_project` |
+| Referencia / ID | `tmavvpogmyhecocmhrtz` | ídem |
+| Organización | `Genesis Suite` (`bfifgyzejzxbwmbxsswl`), **la misma** que la del proyecto actual; única organización de la cuenta | `list_organizations`, `get_project` |
+| Región | `us-east-2` | `get_project` |
+| Estado | `ACTIVE_HEALTHY` desde la creación (`created_at` 2026-11-20T03:22:26Z); PostgreSQL 17.12 | `get_project`, `list_projects` |
+| Plan y coste | Organización en plan **Free**; antes de crear había **1** proyecto activo y ningún proyecto con ese nombre; la creación **no pidió confirmación de coste** (cotizó 0 USD) | `get_organization`, `list_projects`, respuesta de `create_project` |
+**Comprobaciones posteriores**
+- La referencia es **distinta** de la del proyecto actual (`kfcprkjhlcimdfcxputm`).
+- Ningún despliegue existente apunta al proyecto nuevo: los tres JavaScript publicados (producción, `beta` y el despliegue inmutable `6a8cdd96…`) incrustan solo `kfcprkjhlcimdfcxputm` y **no contienen** la referencia nueva; ningún archivo versionado del repositorio la contiene. No se cambió Netlify ni el proyecto actual.
+- Observación: el archivo local `.env.local` (no versionado) apunta al proyecto **actual**; no se tocó. Cualquier prueba contra el proyecto de revisión debe pasar su URL por entorno de proceso, no editando ese archivo.
+- No se volcó el esquema, no se copió ningún dato, no se aplicó SQL, no se generó ni leyó ninguna clave o contraseña del proyecto nuevo.
+**Paso mínimo para P2:** autorizar **una** credencial de solo lectura **del proyecto actual** (`kfcprkjhlcimdfcxputm`) para volcar `public` y `private` (checklist §10, P2). El proyecto de revisión no necesita credencial para recibir A2: su aplicación es P3a. El proyecto queda **vacío** (sin esquema ni migraciones), de modo que antes de P3a habrá que reconstruir en él el esquema base según el checklist §2.
