@@ -57,7 +57,7 @@ Compatibilidad: los registros con `schema_version` 3 siguen siendo válidos; sin
 | **A. Mapa por número** | Mantener 5 espacios y asociar `meal_num` con `meal_number` del plan | Cambio mínimo; sin esquema nuevo | Un plan con más de 5 comidas no se puede registrar completo; con menos, quedan espacios vacíos; el vínculo es frágil si el coach reordena comidas |
 | **B. `plan_ref` por elemento (schema 4)** | Lo propuesto en §3, con 1..N elementos | Admite cualquier número de comidas y conserva la versión histórica; sin tabla nueva ni segunda fuente de cumplimiento | Cambia la RPC (hoy exige exactamente 5); la purga de 48 h debe leer `photo_path` dentro de JSON; el dato del perfil (`discipline_metrics`) duplicado debe decidirse |
 | **C. Tabla `athlete_meal_evidence`** | Una fila por evento de comida/foto con sus tiempos | Consulta e índices simples; la purga idempotente y el historial por foto son directos | Esquema + RLS + RPC nuevos; riesgo de duplicar el estado declarado ya presente en `daily_logs` salvo que este pase a derivarse de la tabla |
-**Recomendación provisional:** B para el alcance de la beta (cambio localizado y sin segunda fuente), con C como opción si la purga de 48 h o los informes del panel (F8) exigen consultas por foto. Es una recomendación, no una decisión.
+**Dirección provisional (indicada por Diego el 19 nov 2026): B** — guardar por elemento del registro una referencia estable a la versión y a la comida del plan (`plan_ref`), con C como alternativa si la purga de 48 h o los informes del panel (F8) exigen consultas por foto. Sigue siendo una **propuesta**: no se aprobó el contrato, no se implementó esquema ni RPC y el mapa maestro no se modificó.
 
 ## 5. Permisos
 - **Atleta:** escribe solo su propio registro (RPC con `auth.uid()`); lee su plan efectivo y su registro.
@@ -82,7 +82,7 @@ Compatibilidad: los registros con `schema_version` 3 siguen siendo válidos; sin
 - Resolver el segundo almacén (`athletes_profile.discipline_metrics`): o se deja como vista derivada o se retira de la ruta de lectura; decisión pendiente **[?]**.
 - No reimplementar el plan efectivo: el panel del coach y el atleta siguen usando la RPC existente; para días pasados se necesitaría una RPC de lectura por fecha (F8), no una copia.
 
-## 8. Qué falta decidir antes de implementar (no se avanza sin esto)
+## 8. Qué falta decidir antes de implementar (no se avanza sin esto; el orden está en §10)
 1. Opción A, B o C para el vínculo y para la purga de 48 h.
 2. Si el registro diario debe admitir más o menos de 5 comidas (cambia una restricción actual de la RPC).
 3. Quién puede leer la evidencia (por plan del coach) y desde qué plan.
@@ -93,3 +93,17 @@ Compatibilidad: los registros con `schema_version` 3 siguen siendo válidos; sin
 
 ## 9. Pruebas previstas (cuando se apruebe)
 Con `genesis-a25` y datos ficticios, sin tocar el remoto: (a) la RPC rechaza `received_at`/`evidence_state` enviados por el cliente; (b) `plan_ref` con una versión de otro programa se rechaza; (c) un guardado posterior conserva `received_at`; (d) registros `schema_version` 3 siguen legibles; (e) permisos por rol y plan (atleta, coach asignado, coach no asignado, otro atleta, Super Admin); (f) datos ausentes no se imputan; (g) una foto sin comida vinculada se muestra como «recibida, sin vínculo»; (h) la purga de 48 h, solo si se aprueba, se prueba primero en seco y con respaldo.
+
+## 10. Decisiones que condicionan F6 y F8: orden y dependencias (19 noviembre 2026)
+Con la opción B como dirección provisional, estas cuatro decisiones condicionan el resto. Se enumeran por el orden en que desbloquean trabajo.
+
+| # | Decisión | Por qué va en este orden | Qué trabajo depende de ella |
+|---|---|---|---|
+| **D1 (primero)** | **Cantidad de comidas** del registro: 1..N según el plan (`plan_ref` por elemento) o 5 espacios fijos | Define el contrato de la RPC `save_daily_discipline_checkin` (hoy exige exactamente 5), la forma de `plan_ref` y la pantalla de registro; sin ella no se puede diseñar el `schema_version` siguiente | F6.1/F6.2 (RPC y pantalla), F6.5 (vista del coach), F8.2/F8.5 (qué se compara), las pruebas de §9 |
+| **D2** | **Fuente del dato duplicado**: `daily_logs.habits_data` frente a `athletes_profile.discipline_metrics` (la RPC escribe ambos) | Decide dónde se lee `plan_ref` y los tiempos; conviene resolverla junto con D1 porque cambia cada lectura | F6.5 y F8 (todas las lecturas), migración de registros existentes, coherencia entre pantallas |
+| **D3** | **Permisos de lectura de la evidencia** (coach asignado, según su plan IGNICION/EVOLUCION/ELITE; Super Admin; ninguno para otros atletas) | Fija las políticas RLS/RPC de lectura y qué ve cada coach autorizado | F6.5 (vista del coach), F8.2, pruebas de acceso cruzado |
+| **D4** | **Viabilidad de la retención y purga de 48 h** (comidas) y de la excepción de físico | Depende de D1/D2 (dónde vive `photo_path` y su hora de recepción) y de un respaldo confirmado; no se activa sin prueba en seco | F6.4 (compresión, caducidad, purga idempotente, respaldo) |
+
+Viabilidad de D4, con lo comprobado: hoy **no existe** hora de recepción por foto ni caducidad guardadas [V]; en el proyecto remoto solo están instaladas `pgcrypto`, `uuid-ossp`, `pg_stat_statements`, `supabase_vault` y `plpgsql` (sin `pg_cron`) [V, solo lectura: 14 y 19 nov], así que la purga necesitaría un planificador distinto (por ejemplo una función de borde programada) que no existe todavía **[?]**; y la política del mapa exige un respaldo confirmado antes de borrar. **Conclusión:** D4 no es resoluble antes de D1 y D2 ni sin un entorno remoto de revisión donde probar el planificador y el respaldo; hasta entonces no se implementa ninguna purga.
+
+**Primero:** D1 (y D2 con ella). **Segundo:** D3. **Después:** D4 con el entorno de revisión. Hasta que D1 y D2 estén decididas no se debe crear esquema ni RPC.

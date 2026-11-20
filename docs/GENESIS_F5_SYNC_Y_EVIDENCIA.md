@@ -11,12 +11,12 @@ evalúa estado del programa, fecha local en la zona de la versión y vigencia); 
 
 | Situación | Antes (código en `136d47d`) [V por lectura] | Ahora [V en navegador] |
 |---|---|---|
-| El atleta tiene la pantalla abierta y el coach aprueba/selecciona otra versión | `NutritionEffectivePlan` solo leía al montarse o al cambiar el tipo de día. El canal `athlete_sync` de `ElArquitecto` escucha `athletes_profile`, no `athlete_nutrition_plans`: el atleta no veía el cambio hasta recargar | Revalida con la misma RPC: al volver a la pestaña o recuperar el foco (mínimo 20 s entre lecturas), al recuperar la red (inmediato), cada 5 min con la pestaña visible y con el botón «Actualizar» |
+| El atleta tiene la pantalla abierta y el coach aprueba/selecciona otra versión | `NutritionEffectivePlan` solo leía al montarse o al cambiar el tipo de día. El canal `athlete_sync` de `ElArquitecto` escucha `athletes_profile`, no `athlete_nutrition_plans`: el atleta no veía el cambio hasta recargar | **Intenta** consultar con la misma RPC en estos eventos: volver a la pestaña o recuperar el foco (intervalo mínimo de 20 s entre intentos; un evento dentro del intervalo programa un solo intento posterior), recuperar la red (intento inmediato), el temporizador de 5 min con la pestaña visible y el botón «Actualizar» (intento inmediato; se ignora si ya hay una lectura en curso). El atleta ve el cambio cuando **llega la respuesta**, que depende de la red y de la RPC (ver §6) |
 | Volver a la pestaña | Sin efecto | Ver arriba; con la pestaña oculta no se consulta |
 | Navegar a otra ruta | Se desmonta | Además se detiene la revalidación (oyentes y temporizador) y se invalidan lecturas en vuelo |
 | Sesión nueva / recarga | Lee del servidor | Igual |
-| Versión seleccionada pero futura, vencida o programa no efectivo | El estado lo devolvía el servidor en cada lectura | Igual, y ahora también se refresca: un programa pausado retira el plan de la vista (08x). Nada se muestra como vigente por la sola selección |
-| Cambio de día o de vigencia con la pantalla abierta | No se reflejaba | Se refleja en la siguiente revalidación (hasta 5 min con la pestaña visible quieta, o al volver) |
+| Versión seleccionada pero futura, vencida o programa no efectivo | El estado lo devolvía el servidor en cada lectura | Igual, y ahora también se refresca: un programa pausado retira el plan de la vista (08x), y el vencimiento de versión o de programa se observó con el paso real del tiempo (§6.3). Nada se muestra como vigente por la sola selección |
+| Cambio de día o de vigencia con la pantalla abierta | No se reflejaba | Se refleja cuando una consulta posterior al cambio **recibe** la respuesta: ocurre en el siguiente intento (evento o temporizador de 5 min con la pestaña visible; con la pestaña oculta no hay intentos hasta volver a verla). No hay una latencia garantizada; evidencia real en §6.3 |
 | Falla la red | Mensaje de error solo en la primera carga | En una revalidación se conserva lo último recibido, se avisa con la hora de esa lectura y se puede reintentar (08w) |
 | El servidor deja de autorizar la lectura | Error en la primera carga | El plan **no** se conserva en pantalla (08w) |
 | Datos faltantes | «Hora no especificada», «—» | Igual |
@@ -25,14 +25,15 @@ evalúa estado del programa, fecha local en la zona de la versión y vigencia); 
 
 Archivos: `src/utils/revalidation.js` (nuevo), `src/components/NutritionEffectivePlan.jsx`, `src/pages/ElArquitecto.jsx`. Sin cambios de esquema, RPC, RLS ni autoridad.
 
-**Alcance y límites del mecanismo.** No es «en vivo»: latencia de hasta 20 s tras volver a la pestaña, hasta 5 min con la pestaña visible y quieta, inmediata con «Actualizar» o al recuperar la red; no hay notificación de empuje.
+**Alcance y límites del mecanismo.** No es «en vivo» y **no se promete una latencia**: los intervalos de 20 s y 5 min fijan cuándo se INTENTA consultar, no cuándo llega la respuesta ni cuándo la ve el atleta (temporizadores que el navegador puede retrasar, red y RPC sin tope de duración, pestaña oculta sin intentos). No hay notificación de empuje. *(Corregido el 19 nov 2026: esta frase decía «latencia de hasta 20 s / 5 min / inmediata».)*
 Desde el lado del coach, el panel ya recargaba el estado desde el servidor tras cada acción.
 
 **Decisión de producto detenida (solo esta):** ¿la sincronización debe ser en vivo?
-- **A. Mantener la revalidación por consulta (lo implementado).** Sin cambios de esquema; latencia acotada; costo mínimo de peticiones.
+- **A. Mantener la revalidación por consulta (lo implementado).** Sin cambios de esquema; sin latencia garantizada (se acota cuándo se intenta, no cuándo llega la respuesta); costo mínimo de peticiones.
 - **B. Realtime sobre `athlete_nutrition_plans`/versiones.** Exige añadir tablas a la publicación y revisar la RLS de Realtime (cambio de configuración remota); Realtime está desactivado en `genesis-a25`, así que **no se puede probar localmente**; se validaría en un entorno de revisión.
 - **C. Intervalos más cortos.** Menos latencia a costa de más peticiones.
 Recomendación: A hasta que el mapa exija inmediatez; B como mejora posterior validada en el entorno de revisión.
+**Contraste con el mapa maestro (19 nov 2026):** F5.3 dice «Autoría, revisión, aprobación, selección, plan efectivo y sincronización» (`docs/GENESIS_MASTER_ROADMAP_2026_11.md` línea 59) **sin** requisito de inmediatez; tampoco lo exigen F6.2 (línea 65) ni F4.4 (línea 53). F10.2 (línea 97) pide validar «sincronización» con siete perfiles reales: ahí se fijará, si hace falta, un criterio de latencia. Por tanto se mantiene A; si Diego o ChatGPT deciden que el criterio de F10.2 exige inmediatez, la decisión B/C queda para ese momento (no se añadió Realtime ni se cambiaron intervalos).
 
 ## 2. F5.3 — pruebas
 
@@ -106,3 +107,35 @@ Pruebas: `verify-read-errors`, `lab:a25:readerr` y navegador 08w (red, denegaci�
 
 ### 5.4 Resultados
 `npm run verify` OK (incluye `verify-revalidation`, `verify-read-errors` y `verify-legacy-edits`); `lab:a25:readerr` 15/15; navegador `genesis-a25` **128 PASS / 0 FAIL** (run `b1ec35f`: los 122 anteriores más 08xa, 08ya y 08yb en escritorio y móvil, y 08w ampliado). Solo Chrome y cuentas ficticias; sin validación remota ni con cuentas reales.
+
+## 6. Corrección del 19 noviembre 2026: intento frente a respuesta
+### 6.1 Cuándo se INTENTA consultar (`src/utils/revalidation.js`) y qué no se garantiza
+| Disparador | ¿Se intenta consultar? | Qué no se garantiza |
+|---|---|---|
+| Volver a la pestaña o recuperar el foco, pestaña visible | Sí, si pasaron al menos 20 s desde el último intento; si no, **un** intento posterior cuando se cumpla ese plazo | La hora exacta del intento (el navegador puede retrasar temporizadores) |
+| Pestaña oculta (cualquier evento o temporizador) | **No**: ni intento ni intento programado; el siguiente evento de visibilidad lo reemplaza | Que el atleta vea cambios mientras la pestaña esté oculta |
+| Recuperar la red (`online`), pestaña visible | Sí, **de inmediato** (salta el intervalo mínimo) y cancela un intento programado | Que la red ya sea estable cuando llegue la respuesta |
+| Temporizador de 5 min, pestaña visible | Sí, respetando el intervalo mínimo | Que dispare en el minuto exacto |
+| Botón «Actualizar» | Sí, inmediato; se ignora si ya hay una lectura en curso | Que la respuesta sea rápida |
+| Evento durante una lectura en curso | No se solapa: se programa **un** intento al terminar | — |
+
+### 6.2 Cuándo LLEGA la respuesta
+Depende de la red y de la RPC, sin tope garantizado. Mientras tanto la pantalla sigue mostrando lo último recibido (la revalidación es silenciosa: no hay indicador de carga). Si la consulta falla por red o por un error no reconocido, se conserva lo último recibido y se avisa con la hora de esa lectura; una denegación comprobada o una sesión inválida retiran el plan (§5.3).
+
+### 6.3 Vencimiento por paso real del tiempo (reproducido en `genesis-a25`, 19 noviembre 2026)
+Prueba `npm run lab:a25:expiry` (`tools/local-lab/a25/browser/f5-expiry.mjs`): atleta y programa ficticios; la versión se autora y se selecciona con las RPC reales; **ni se simula la respuesta de la RPC ni se cambia el reloj del sistema**: se cruza el límite esperando. Los eventos de red/visibilidad se disparan a mano (eso simula el EVENTO del navegador, no la respuesta); las respuestas que recibe la pantalla solo se **observan**.
+| | Vencimiento de la **versión** (`VERSION_EXPIRED`) [run `xe9ff0e`] | Fin del **programa** (`PROGRAM_EXPIRED`) [run `xfce340`] |
+|---|---|---|
+| Límite | Medianoche local de la zona de la versión: `America/St_Johns`, `starts_on` 2026-11-19, `ends_on` 2026-11-20 (exclusivo), medianoche local = 03:30:00 UTC. Se eligió, al arrancar, la zona IANA con medianoche local a 4-14 min (el script espera una ventana si no la hay) | `ends_at` del programa acortado por SQL a ~100 s **después** de seleccionar la versión (preparación del escenario); límite 03:01:14,5 UTC |
+| Servidor antes (lectura directa del atleta) | 03:16:28,75 UTC → `EFFECTIVE`, plan efectivo, `local_date` 2026-11-19 | 02:59:43,97 UTC → `EFFECTIVE` |
+| Servidor después | 03:30:00,47 UTC → `VERSION_EXPIRED`, sin plan efectivo (≈0 s tras el límite) | 03:01:17,32 UTC → `PROGRAM_EXPIRED`, sin plan (3 s tras el límite) |
+| Pantalla antes | «Plan vigente», título del plan, «Actualizado a las 10:16 p.m.» (hora del dispositivo, `America/Bogota`) | «Plan vigente», título, «Actualizado a las 09:59 p.m.» |
+| Pantalla justo tras el límite, **sin eventos** | Seguía mostrando «Plan vigente» y el título (desactualizada): su última consulta había sido a las 03:26:28 | Seguía mostrando «Plan vigente» y el título |
+| Pantalla tras el evento `online` | Aviso «La vigencia de la versión seleccionada terminó. Consulta con tu coach.», sin plan; respuesta real `VERSION_EXPIRED`; 92 ms hasta verlo | Aviso «El periodo de tu programa terminó.», sin plan; respuesta real `PROGRAM_EXPIRED`; 35 ms |
+Qué muestra: (1) el servidor cambia de estado exactamente al cruzar el límite; (2) la pantalla puede seguir mostrando el plan hasta su **siguiente consulta**: en la corrida de versión se observaron, sin ningún evento, consultas propias de la pantalla a las 03:16:28, 03:21:28 y 03:26:28 (cada 5,0 min, el temporizador periódico real) y la siguiente habría sido a las 03:31:28, es decir que sin ningún evento la pantalla habría seguido **desactualizada unos 88 s tras el límite** en esa corrida (su última lectura era 3,5 min anterior al límite; no se esperó a la siguiente: se disparó `online`). El desfase depende de cuándo cae el límite respecto del ciclo de 5 min: en el peor caso, algo menos de 5 min más lo que tarde la respuesta; (3) tras la primera consulta posterior al límite la pantalla deja de mostrar el plan como vigente.
+**Sin verificar:** la consulta periódica **posterior al límite** sin ningún evento (se interrumpió con `online`); el cambio real de pestaña (los eventos se simulan); otros husos con horario de verano; navegadores distintos de Chrome; el comportamiento con la pestaña oculta durante el límite (solo cubierto por pruebas unitarias y por 08x). El vencimiento de la versión a medianoche **depende de la zona de la versión**, no de la del dispositivo.
+
+### 6.4 Evidencia remota de solo lectura (19 noviembre 2026) sobre Realtime
+Consulta `select` al único proyecto remoto (sin cambios): la publicación `supabase_realtime` contiene solo **2 tablas**, `public.chat_messages` y `public.system_notifications` (la otra publicación, `supabase_realtime_messages_publication`, es de mensajes de Realtime). **`athletes_profile`, `athlete_programs` y las tablas del plan nutricional no están publicadas.**
+Consecuencias: (1) el canal `athlete_sync` de `ElArquitecto` (cambios de `athletes_profile`) **no recibiría eventos en el proyecto remoto** tal como está hoy [V por la publicación; no se probó el canal en remoto]; (2) la opción B de §1 (Realtime sobre el plan) exige **añadir tablas a la publicación y revisar la RLS de Realtime**, es decir un cambio de configuración remota que solo debe hacerse y validarse en un entorno de revisión; (3) la revalidación por consulta no depende de la publicación, por eso es el mecanismo que funciona hoy en cualquier entorno.
+También se confirma que no hay `pg_cron` (extensiones: `pg_stat_statements`, `pgcrypto`, `plpgsql`, `supabase_vault`, `uuid-ossp`), dato usado en la viabilidad de la purga de 48 h de la propuesta F5.4.

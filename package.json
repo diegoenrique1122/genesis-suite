@@ -24,6 +24,7 @@
     "lab:a25:align": "node --test --test-concurrency=1 tools/local-lab/a25/f5-align.test.mjs",
     "lab:a25:readerr": "node --test --test-concurrency=1 tools/local-lab/a25/f5-read-errors.test.mjs",
     "lab:a25:conc": "node --test --test-concurrency=1 tools/local-lab/a25/f5-concurrency.test.mjs",
+    "lab:a25:expiry": "node tools/local-lab/a25/browser/f5-expiry.mjs",
     "lab:a25:browser": "node tools/local-lab/a25/browser/f54-browser.mjs",
     "lab:a25:down": "node scripts/lab/a25-down.mjs",
     "lab:a25:selftest": "node --test scripts/lab/a25-lib.test.mjs",

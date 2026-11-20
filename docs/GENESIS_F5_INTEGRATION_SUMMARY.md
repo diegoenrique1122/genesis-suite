@@ -29,7 +29,7 @@ Functions no comparados, y el **contenido** de las 55 migraciones remotas (solo 
 ## 4. Pruebas
 **Aprobadas en el laboratorio alineado (14–15 nov 2026):** alineación 26/26, instalación 45/45, correcciones 36/36, coexistencia 29/29, revisión de la propuesta 32/32, concurrencia 45/45,
 base A2.5 20/20, F5.3 14/14, F5.4 12/12 (entonces; el 18 nov son 14 pruebas / 43 comprobaciones, ver §11), selftest 11/11, navegador (escritorio + móvil, Chrome) 104/104 en cinco corridas posteriores al fallo único; `npm run verify` OK.
-**Pendientes:** validación remota/entorno de revisión; pruebas con cuentas reales; otros navegadores; dispositivo real; `VERSION_EXPIRED` por tiempo natural; contenido de migraciones remotas;
+**Pendientes:** validación remota/entorno de revisión; pruebas con cuentas reales; otros navegadores; dispositivo real; `VERSION_EXPIRED` por tiempo natural [reproducido en el laboratorio el 19 nov, ver §14]; contenido de migraciones remotas;
 etiquetado del histórico de alertas, importación/corte de datos heredados y «autor = revisor» (abiertos de F5); `lab:up/down` histórico incompleto; **tiempo de espera intermitente de
 inicio de sesión** (sección 5).
 
@@ -147,3 +147,11 @@ Detalle en `docs/GENESIS_F5_SYNC_Y_EVIDENCIA.md` §5 y `docs/GENESIS_F5_4_PROPUE
 - Errores de lectura: DENIED / SESSION / TEMPORARY / UNKNOWN con respuestas reales de `genesis-a25` (15/15); el servidor responde igual para todos los motivos de denegación.
 - F5.4: solo una **propuesta** de contrato (plan previsto, registro diario, evidencia y tiempos; opciones A/B/C; permisos; dependencias F6/F8; qué decidir). Nada implementado ni migrado; el mapa no se cambió.
 - Navegador 128 PASS / 0 FAIL (run `b1ec35f`); `npm run verify` OK. Propuesta SQL: sin aprobar, fuera de `supabase/migrations/`, instalada y probada en el laboratorio local y no aplicada en remoto.
+
+## 14. Consolidación F5.3 y F5.4 preparada para decisión (19 noviembre 2026)
+Detalle en `docs/GENESIS_F5_SYNC_Y_EVIDENCIA.md` §6 y `docs/GENESIS_F5_4_PROPUESTA_CONTRATO.md` §10.
+- **Sincronización:** se mantiene la revalidación por consulta. Contraste con el mapa: F5.3 dice «…plan efectivo y sincronización» (línea 59) sin requisito de inmediatez; F10.2 (línea 97) validará «sincronización» con perfiles reales. La documentación ya no promete «hasta 20 s» ni «inmediata»: distingue cuándo se **intenta** consultar de cuándo **llega** la respuesta.
+- **Realtime remoto (solo lectura, 19 nov):** `supabase_realtime` publica solo `chat_messages` y `system_notifications`; el canal `athlete_sync` de `ElArquitecto` (sobre `athletes_profile`) no recibiría eventos en remoto tal como está, y la opción B de Realtime exige añadir tablas a la publicación (cambio remoto a validar en un entorno de revisión).
+- **Vencimiento por paso real del tiempo, reproducido en `genesis-a25`:** versión (`VERSION_EXPIRED` a la medianoche local de su zona) y programa (`PROGRAM_EXPIRED`): el servidor cambió de estado al cruzar el límite; la pantalla siguió mostrando el plan hasta su siguiente consulta (en la corrida de versión habría sido unos 88 s tras el límite si no se hubiera disparado el evento; en el peor caso, algo menos de 5 min más la respuesta) y tras ella dejó de mostrarlo como vigente. Sin verificar: la consulta periódica sin ningún evento tras el límite, cambio real de pestaña y otros navegadores.
+- **F5.4:** propuesta con la opción B como dirección provisional; orden de decisiones: **D1 cantidad de comidas** (primero), D2 fuente del dato duplicado, D3 permisos de lectura de la evidencia, D4 retención y purga de 48 h (depende de D1/D2 y de un entorno de revisión; no hay `pg_cron`). No se implementó esquema, RPC ni purga; el mapa no se modificó.
+- **A validar en un entorno remoto aislado (siguiente encargo):** aplicar la propuesta SQL (revisión 5) con sus precondiciones y `f5-install-checks.sql`; comparar el contenido de las migraciones remotas; si se elige Realtime, publicar tablas y revisar su RLS en ese entorno; planificador y respaldo para la purga; qué proyecto usa Netlify `main`.
