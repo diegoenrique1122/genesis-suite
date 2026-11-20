@@ -2,7 +2,8 @@
 
 **Estado: PROPUESTA para revisión. No se implementó nada, no se creó ningún esquema, no se cambió el mapa maestro y no se tocó ninguna migración.**
 **Decisiones de diseño indicadas por Diego (actualización del 20 nov 2026), que esta propuesta adopta como base:** (1) el registro admite de **1 a N comidas según el plan** (no 5 fijas); (2) **`daily_logs` será la fuente del registro diario**; (3) los **registros históricos de cinco espacios deben seguir siendo legibles**. Quedan **pendientes** los permisos de lectura de la evidencia y la retención de 48 h. El análisis de dependencias de `athletes_profile.discipline_metrics` y la transición están en §11–§13.
-**Actualización del 20 nov 2026 (segunda pasada):** D5 y D3 quedan **listas para decisión** (§14 y §15, con recomendación, matriz y verificación) y se añade el plan local de implementación para F6 (§16). Dirección de diseño para D5 indicada por Diego: la RPC es la única vía autorizada para guardar el registro de comidas y sus metadatos validados. **D4 (retención y purga de 48 h) sigue pendiente.** Sigue siendo una propuesta: ningún esquema, RPC, permiso ni purga se implementó, y el mapa maestro no se modificó.
+**Actualización del 20 nov 2026 (segunda pasada):** D5 y D3 quedan **listas para decisión** (§14 y §15, con recomendación, matriz y verificación) y se añade el plan local de implementación para F6 (§16). Dirección de diseño para D5 indicada por Diego: la RPC es la única vía autorizada para guardar el registro de comidas y sus metadatos validados. **D4 (retención y purga de 48 h) sigue pendiente.**
+**Actualización de la tercera pasada (20 nov 2026):** D5 se **validó en `genesis-a25`** (§14.6) y la validación **corrigió la recomendación anterior**: revocar solo `INSERT`/`UPDATE` rompe la RPC, porque `save_daily_discipline_checkin` es `SECURITY INVOKER` desde `…002b6c3a` (también en el remoto). D3 queda fijada como **D3-a** (§17, contrato para F6). P0 parcialmente resuelto (§14.4). Sigue siendo una propuesta: ningún esquema, RPC, permiso ni purga se implementó, y el mapa maestro no se modificó.
 Objetivo: conectar (1) las comidas previstas del plan versionado, (2) el registro diario del atleta, (3) la evidencia y (4) los horarios de captura, recepción y consumo,
 sin duplicar módulos y respetando lo ya construido. Decisiones de producto vigentes del mapa que esta propuesta respeta: separar evidencia recibida, cumplimiento declarado y tiempos
 (servidor / captura / consumo); no inferir honestidad, ingesta o diagnóstico a partir de una foto; comidas se eliminan a las 48 h y físico queda protegido hasta confirmar respaldo (sin activar purgas sin prueba de respaldo).
@@ -102,8 +103,8 @@ Con `genesis-a25` y datos ficticios, sin tocar el remoto: (a) la RPC rechaza `re
 |---|---|---|---|
 | **D1** | Cantidad de comidas del registro | **Decidida (dirección de diseño): 1 a N según el plan**, con `plan_ref` por elemento (opción B). Falta fijar el tope y qué ocurre si el plan cambia durante el día | F6.1/F6.2 (RPC y pantalla), F6.5, F8.2/F8.5 |
 | **D2** | Fuente del registro diario | **Decidida (dirección de diseño): `daily_logs`.** `discipline_metrics` pasa a instantánea heredada y se retira por etapas (§12) | Todas las lecturas de F6.5 y F8 |
-| **D5 (prerrequisito)** | **La RPC como única vía** para guardar el registro de comidas y sus metadatos validados | **Lista para decisión (§14).** Recomendación: `REVOKE INSERT, UPDATE` de `authenticated` sobre `daily_logs` (un solo cambio de privilegios) y, para `discipline_metrics`, una condición más en la guarda de perfil **solo cuando se compruebe que ningún despliegue activo (`main`) la escribe** (§14.4) | Todo lo que dependa de «recibida por el servidor» (F6.2, F6.4, F6.5, F8.2) |
-| **D3** | Permisos de lectura de la evidencia | **Lista para decisión (§15).** Propuesta: el atleta lee la suya; el coach requiere asignación vigente **y** permiso explícito de evidencia. Ese permiso **no existe hoy** en esquema; la decisión concreta es quién lo concede y con qué valor por defecto (§15.3) | F6.5, F8.2, pruebas de acceso cruzado |
+| **D5 (prerrequisito)** | **La RPC como única vía** para guardar el registro de comidas y sus metadatos validados | **Validada en el laboratorio (§14.6); pendiente decidir el mecanismo.** Solo `REVOKE` rompe la RPC (comprobado). Candidato que funciona: **A2 = RPC `SECURITY DEFINER` + `REVOKE INSERT, UPDATE`** (V1–V9 en verde), que revierte para esa función la decisión 002B6.C.3.A. `discipline_metrics` queda **fuera**: producción (`main`) la escribe | Todo lo que dependa de «recibida por el servidor» (F6.2, F6.4, F6.5, F8.2) |
+| **D3** | Permisos de lectura de la evidencia | **Decidida: D3-a (§17)**: el atleta concede acceso explícito y revocable por asignación vigente; las asignaciones existentes parten **sin** permiso. Es **contrato para F6**: no se implementó nada | F6.5, F8.2, pruebas de acceso cruzado |
 | **D4** | Viabilidad de la retención y purga de 48 h (y excepción de físico) | **Pendiente**; depende de D5, de dónde viva `photo_path` y su hora de recepción, de un planificador (no hay `pg_cron`) y de un respaldo confirmado | F6.4 |
 
 Orden recomendado: **D5 y D3 primero** (son las que hoy impiden confiar en los sellos y fijar quién lee), luego el tope y el cambio de plan de D1, y por último D4 con el entorno de revisión. Hasta que D5 esté decidida no se debe crear esquema ni RPC.
@@ -163,7 +164,7 @@ Dirección de diseño (Diego): la RPC `save_daily_discipline_checkin` es la **ú
 ### 14.1 Quién escribe de forma legítima hoy
 | Escritor | `daily_logs` | `athletes_profile.discipline_metrics` | Fuente |
 |---|---|---|---|
-| RPC `save_daily_discipline_checkin` (`SECURITY DEFINER`, propietaria `postgres`; solo rol `ATHLETE` activo) | **Único `INSERT … ON CONFLICT DO UPDATE`** en todo el repositorio | `UPDATE` (copia idéntica) | `…002b5a2b2a.sql:298-317` [V] |
+| RPC `save_daily_discipline_checkin` (**`SECURITY INVOKER`** con `search_path` vacío desde `20260903012045_…_002b6c3a.sql`, **comprobado también en el remoto** en solo lectura el 20 nov; propietaria `postgres`; solo rol `ATHLETE` activo; **se ejecuta con los privilegios del llamante**) | **Único `INSERT … ON CONFLICT DO UPDATE`** en todo el repositorio | `UPDATE` (copia idéntica) | `…002b5a2b2a.sql:298-317` [V] |
 | Pantalla Disciplina (`MonitoreoDisciplina.jsx`, rama de integración y `beta`) | Solo lectura (`:150`); guarda **solo por la RPC** | Parche local del estado (`:296`), no escribe | [V `git grep`] |
 | Arquitecto/Nutrición (F5), TrainerPro, Women's, onboarding | **Ninguno** escribe | **Ninguno** escribe | [V `git grep` en `src/` y `supabase/functions/`] |
 | Funciones de borde | Solo lectura (`generate-athlete-analysis:319`) | No la usan | [V] |
@@ -174,28 +175,27 @@ Dirección de diseño (Diego): la RPC `save_daily_discipline_checkin` es la **ú
 
 Conclusión: en la rama de integración y en `beta`, **ninguna operación legítima** escribe `daily_logs` salvo la RPC. `discipline_metrics` es otra cosa: `main` todavía la usa.
 
-### 14.2 Alternativas comparadas
-| | **(A) Restricción focalizada de permisos** | **(B) Guarda de base de datos (disparador)** | (C) Validar el contenido en la tabla |
-|---|---|---|---|
-| Qué es | `REVOKE INSERT, UPDATE ON public.daily_logs FROM authenticated` (se conservan `SELECT` y `DELETE`; la RLS ya limita este último al Super Admin) | Ampliar `private.guard_daily_log_write` para rechazar, a quien no sea `postgres`/`service_role`/`supabase_admin`, cualquier `INSERT`/`UPDATE` | Disparador que replica en SQL las reglas de la RPC |
-| Alcance del cambio | **Una sentencia.** No toca cuerpos de funciones ni la RPC (su propietario conserva los privilegios) | Reemplaza una función existente (afecta a todo escritor, hoy solo la RPC); el Super Admin queda exento por la guarda actual salvo que se retire | Duplica lógica y envejece cuando cambie la RPC |
-| Impacto en flujos legítimos | Ninguno comprobado (§14.1). Pierde la escritura directa del Super Admin, que no tiene pantalla | Ninguno comprobado; el Super Admin sigue pudiendo escribir directo | Ninguno, pero deja la vía abierta |
-| Reversión | `GRANT INSERT, UPDATE …` (instantánea, sin datos) | Restaurar la función anterior | Retirar el disparador |
-| Verificable por catálogo | **Sí**, `has_table_privilege` (la huella de catálogo ya compara privilegios) | Solo por comportamiento | Solo por comportamiento |
-| Riesgo propio | Un `GRANT` futuro o el script de alineación del laboratorio (`scripts/lab/a25-lib.mjs:67`) puede reabrirlo: hay que reflejarlo ahí y en la huella | Coste por fila mínimo; superficie de código nueva | Alta |
-| Cubre `discipline_metrics` | **No** (la tabla `athletes_profile` necesita `UPDATE` del atleta para otros campos; revocar por columna obliga a reescribir los privilegios de toda la tabla) | No aplica a esa tabla | No |
+### 14.2 Alternativas comparadas (corregida el 20 nov 2026 tras la validación)
+Como la RPC es `SECURITY INVOKER`, **escribe con los privilegios del propio atleta**: no hay forma de cerrar la escritura directa por permisos sin tocar la RPC. La recomendación de la segunda pasada («solo `REVOKE`») **era incorrecta** y se descarta con evidencia (V1x).
+| | **A. Solo `REVOKE INSERT, UPDATE`** | **A2. RPC `SECURITY DEFINER` + `REVOKE`** | B. Guarda por disparador con marca de transacción | C. Escritor `DEFINER` privado que invoca la RPC |
+|---|---|---|---|---|
+| Resultado en el laboratorio | **Rompe la RPC** («permission denied»; no guarda nada) | **Funciona** (V1–V9) | No probado | No probado |
+| Cambio | 1 sentencia | 3 sentencias (`ALTER FUNCTION … SECURITY DEFINER`, `SET search_path`, `REVOKE`); sin cambiar el cuerpo de la RPC | Reemplazar el cuerpo de la RPC (poner una marca) y de la guarda; la marca la podría fijar cualquier sesión SQL | Función nueva + cambiar el cuerpo de la RPC |
+| Decisión previa que toca | — | **Revierte para esta función 002B6.C.3.A** («ejecutar bajo la identidad RLS del llamante»), que la había pasado a `INVOKER` para quitar elevación innecesaria | — | Añade una función con privilegios elevados |
+| Por qué es aceptable | — | La RPC ya valida `auth.uid()`, rol `ATHLETE` activo, contenido y ámbito de fotos, y era `DEFINER` en su diseño original; la elevación pasa a ser **necesaria** (es la que permite cerrar la tabla) | Menos fuerte que un privilegio | La elevación queda aislada |
+| Reversión | — | Instantánea (`d5-A2-definer-revoke.revert.sql`; catálogo idéntico al inicial, V8a) | Restaurar funciones | Retirar función |
+| Verificable por catálogo | — | **Sí** (`has_table_privilege`, `prosecdef`) | No | Parcial |
 
-### 14.3 Recomendación para D5
-1. **`daily_logs`: opción A** (revocar `INSERT` y `UPDATE` a `authenticated`). Es el cambio de menor impacto que preserva todos los flujos inventariados, no modifica la RPC, se revierte con un `GRANT` y se comprueba por catálogo. **B no se descarta**: es un refuerzo posterior si se teme una reconcesión accidental de privilegios, no un sustituto.
-2. **`discipline_metrics`: una condición más en la rama «self» de `private.guard_athlete_profile_authority`** (la tabla ya la guarda para el coach, `…002b1.sql:142`), **condicionada a §14.4**. La RPC pasa por la exención `current_user = 'postgres'` de esa misma guarda (patrón ya usado por las demás RPC de autoridad).
-3. **Orden:** A primero (no afecta a `main`), la guarda de `discipline_metrics` solo cuando `main` no la escriba.
-4. Nada de esto se implementa en este turno: el SQL se redactaría en `supabase/proposed-migrations/`, se instalaría primero en el entorno de revisión y no cambia el mapa maestro.
+### 14.3 Recomendación para D5 (revisada)
+1. **`daily_logs`: candidato A2**, **sujeto a tu decisión explícita** sobre revertir 002B6.C.3.A para esta función. Es el cambio mínimo que cierra la vía, conserva todos los flujos inventariados, se comprueba por catálogo y se revierte sin pérdida. Si prefieres no volver a elevar la RPC, B o C requieren cambiar su cuerpo y no se han probado.
+2. **`discipline_metrics`: no se toca.** Dos razones nuevas: (i) producción (`main`) la **escribe directo** (§14.4); (ii) como la RPC es `INVOKER`, su `UPDATE` de la copia pasa por la rama «self» de la guarda de perfil: proteger la columna **rompería también el guardado de la RPC** salvo que A2 (`DEFINER`) esté aplicado. Retomar tras A2 y tras retirar la escritura en `main`.
+3. Nada de esto se aplica fuera del laboratorio; el SQL candidato vive en `tools/local-lab/a25/d5-*.sql` (no en `migrations/` ni en `proposed-migrations/`).
 
-### 14.4 Condición bloqueante para `discipline_metrics` (hallazgo nuevo)
-`origin/main` conserva la pantalla antigua que **guarda `discipline_metrics` directo desde el navegador** y la lee en `ClientProfile.jsx:375` para la adherencia que ve el coach. Si `main` está desplegado contra el proyecto Supabase único, proteger la columna **rompería su guardado** (error «protected athlete system field») y retirar la copia **dejaría sin dato** la adherencia que muestra. Por tanto, antes de decidir esa parte: (i) confirmar en Netlify qué rama sirve producción y con qué proyecto (checklist §1, hoy **[?]**); (ii) `beta` (6764bbc) ya usa la RPC y `daily_logs`. Mientras `main` sirva la pantalla antigua: **mantener la copia y no proteger la columna**; la parte de `daily_logs` (A) sí se puede decidir ya porque `main` no escribe esa tabla.
+### 14.4 Condición bloqueante para `discipline_metrics` y resultado de P0 (20 nov 2026)
+`origin/main` (df96a09, 24 ago; despliegue verificado por Diego en Netlify, proyecto `genesis-os-pro`) conserva la pantalla antigua que **guarda `discipline_metrics` directo desde el navegador** y la lee en `ClientProfile.jsx:375` para la adherencia que ve el coach. **P0, comprobación en solo lectura del build publicado:** el JavaScript público de producción (`https://genesis-os-pro.netlify.app/`, activo `index-DOm1FK2C.js`, consultado el 20 nov 2026 ~04:24 UTC) incrusta como destino de Supabase el proyecto **`kfcprkjhlcimdfcxputm`** («Genesis Suite», el único proyecto de la cuenta); **no** contiene la llamada a `save_daily_discipline_checkin` (0 coincidencias) y sí `discipline_metrics` (2). El build de `beta` (`index-DtWEiAmE.js`) apunta al **mismo** proyecto y **sí** usa la RPC (1). Fuente: descarga pública del HTML y del activo; solo se registra el identificador del proyecto (no claves). **Límites:** el activo no identifica el commit (la coincidencia con df96a09 se apoya en la verificación de Diego y en que no contiene la RPC); no se vio la configuración de Netlify (conector sin autorizar), así que otros contextos o variables siguen sin confirmarse. Consecuencia: proteger `discipline_metrics` rompería hoy el guardado de producción, y la parte de `daily_logs` (A2) **no** afecta a `main` porque no escribe esa tabla.
 
 ### 14.5 Cómo se verificará en `genesis-a25` (cuentas ficticias; cuando se apruebe)
-Plan de pruebas, aún **no** escritas ni ejecutadas (las `DSC-02a/DSC-03a/b/c` actuales documentan el comportamiento abierto y deberán invertirse al implementar). Cada caso se prueba antes (debe fallar con la vía abierta) y después, y con una **mutación** (reconceder el privilegio) para comprobar que la prueba detecta el defecto.
+Pruebas **escritas y ejecutadas en el laboratorio** (`npm run lab:a25:d5` y `npm run lab:a25:d5browser`, resultados en §14.6); las `DSC-02a/DSC-03a/b/c` de `lab:a25:discpaths` siguen documentando el comportamiento abierto (estado inicial) y solo se invertirían al implementar. Cada caso se prueba antes (debe fallar con la vía abierta) y después, y con una **mutación** (reconceder el privilegio) para comprobar que la prueba detecta el defecto.
 | # | Qué se comprueba | Resultado esperado tras A (y la guarda) |
 |---|---|---|
 | V1 | **El guardado legítimo funciona:** RPC con 5 comidas (atleta ELITE e IGNICION), segundo guardado reemplaza, `schema_version` y copia en `discipline_metrics` como hoy | Igual que DSC-01 |
@@ -208,6 +208,23 @@ Plan de pruebas, aún **no** escritas ni ejecutadas (las `DSC-02a/DSC-03a/b/c` a
 | V8 | **Reversión:** tras el `GRANT`, vuelve el comportamiento de DSC-03; datos intactos | Reversible sin pérdida |
 | V9 | Pantalla Disciplina en navegador: guardar y recargar con la rama de integración | Guardado y rehidratación correctos |
 Fuera del laboratorio: la huella y V6 se repiten en el entorno de revisión (checklist §5) antes de cualquier decisión sobre el remoto.
+
+### 14.6 Resultado de la validación en `genesis-a25` (20 nov 2026)
+Destino confirmado antes de cada SQL (`assertTarget`: etiqueta de proyecto y puerto de `genesis-a25`); cuentas ficticias; históricos v2/v3 **ficticios con la estructura observada** (no se copió ningún dato remoto). `npm run lab:a25:d5`: **59 PASS / 0 FAIL** (run `81c222`); `npm run lab:a25:d5browser`: **7 PASS / 0 FAIL** (run `d5b6badc7`). Cada ejecución termina con el catálogo **idéntico** al inicial.
+| Caso | Resultado |
+|---|---|
+| V0 (línea base) | Antes del cambio el atleta escribe directo `daily_logs` con `received_at`/`evidence_state` inventados: INSERT y UPDATE aceptados |
+| **V1x (candidato A)** | **Solo `REVOKE`: la RPC falla con «permission denied» y no guarda nada** → candidato descartado |
+| V1 (A2) | La RPC guarda 5 comidas para el atleta ELITE y el IGNICION; sigue exigiendo 5; el segundo guardado reemplaza; `schema_version` 3; la copia en `discipline_metrics` sigue idéntica; la validación de ámbito de foto sigue activa; una cuenta que no es atleta sigue sin poder guardar |
+| V2 | INSERT, UPDATE de `habits_data`, UPDATE de `compliance_score` y upsert directos → `42501`; también para el atleta IGNICION, el coach asignado y anónimo; 0 filas con `received_at` inventado; históricos sin cambio. (Informativo: el Super Admin también pierde la escritura directa) |
+| V3 | `discipline_metrics` **sin cambios de comportamiento** (el atleta aún la escribe directo; la RPC sigue escribiendo la copia); cuerpo de la guarda de perfil intacto |
+| V4 | Históricos v2 (con `photo_url` heredada), v3 sin foto y v3 con foto: legibles por el atleta (consulta de Disciplina), el coach asignado (panel), la exportación y `get_coach_roster_activity` (última fecha 2026-01-12); coach no asignado y otro atleta, 0 filas; contenido idéntico por hash |
+| V5 | El atleta sigue sin borrar; el Super Admin sí; la baja de la cuenta elimina sus registros en cascada |
+| V6 | Solo cambian INSERT/UPDATE de `authenticated` (SIUD+TRG → S-D+TRG, tabla y columnas) y la definición de la RPC (`DEFINER`); políticas, disparadores, RLS, columnas, restricciones y las otras funciones, idénticos |
+| V7 | **Mutación:** reconceder el privilegio de tabla reabre la escritura (la prueba lo detecta); reaplicar la cierra; un `GRANT` **por columna** también reabre UPDATE (por eso V6 compara privilegios por columna) |
+| V8 | **Reversión:** el catálogo es idéntico al inicial; vuelve la escritura directa; la RPC funciona; los 3 históricos intactos (hash) |
+| V9 | Navegador (Chrome, app de la rama de integración, A2 aplicado): la pantalla Disciplina guarda por la RPC, `daily_logs` queda con 1 registro v3 de 5 comidas y tras recargar rehidrata los valores; 0 errores de página y 0 respuestas HTTP de error |
+**Hallazgos laterales:** (i) en el laboratorio `authenticated` tiene además `TRUNCATE`/`REFERENCES`/`TRIGGER` y `anon` tiene privilegios de tabla sobre `daily_logs`; en el **remoto** (catálogo, solo lectura) `authenticated` solo tiene `SELECT/INSERT/UPDATE/DELETE` y `anon` ninguno: la alineación de privilegios del laboratorio no cubre `daily_logs` en esos extremos (no afecta a INSERT/UPDATE). (ii) Hay que **mantener fuera** la propuesta SQL de coexistencia de F5 y `discipline_metrics`: ninguna se tocó. (iii) Para la pantalla, la ruta `/client/disciplina` exige la app «discipline» (plan Élite): se fijó `b2c_plan='ELITE'` en el atleta ficticio y se restauró.
 
 ## 15. D3 — quién lee la evidencia (lista para decisión)
 Propuesta de Diego: el atleta lee la propia; el coach requiere **asignación vigente y permiso explícito de evidencia**. «Evidencia» aquí = las fotos del bucket privado `athlete_evidence` y los metadatos que las acompañan (`photo_path`, y en F5.4 `received_at`/`evidence_state`). **[V]** repositorio; **[?]** sin comprobar.
@@ -235,7 +252,7 @@ Columnas: **Documentada** (regla y fuente), **Hoy** (código/RLS), **Propuesta**
 | **Coach en modo atleta Élite** (cuenta independiente) | «Modo inmersivo no concede acceso a datos de terceros» (`:76`) | Como atleta, solo lo suyo | Sin cambio | — |
 | **Super Admin** | «autoridad existente» (la cuenta maestra no se toca) | Lee todo (`is_super_admin`) | Sin cambio | Si el acceso del Super Admin debe quedar auditado |
 
-### 15.3 La decisión concreta que se necesita (D3)
+### 15.3 La decisión concreta que se necesitaba (D3) — **resuelta: D3-a, ver §17**
 No existe hoy ningún permiso explícito de evidencia (no hay tabla, columna ni función; búsqueda en el repositorio **[V]**). Hay que decidir **quién lo concede y con qué valor por defecto**:
 - **D3-a (recomendada): el atleta lo concede, por asignación, revocable.** Se otorga al aceptar la vinculación con el coach (hoy existen códigos de invitación `invite_code_ignicion/evolucion/elite` en `coaches_profile`) y el atleta puede retirarlo. Coincide con «consentimiento» del inventario (`:452`) y con la revocación del mapa.
 - **D3-b: se deriva del plan del coach** (p. ej., solo coach Élite). No requiere dato nuevo, pero el mapa no lo define y no hay consentimiento.
@@ -257,9 +274,44 @@ Cada paso tiene su compuerta; los pasos de SQL se redactan en `supabase/proposed
 |---|---|---|
 | 0 | Hecho de entorno: qué rama sirve producción y con qué proyecto Supabase (`main` aún usa `discipline_metrics`, §14.4) | Lectura en el panel de Netlify (Diego) |
 | 1 | Pruebas «en rojo» en el laboratorio: invertir DSC-02/DSC-03 y añadir V1–V9 (§14.5) y la matriz de §15.2 | D5 y D3 aprobadas |
-| 2 | SQL de D5 (A y, si procede, la guarda): archivo en `proposed-migrations/`, sin aplicar; pruebas V1–V9 en verde en el laboratorio | Paso 1 |
+| 2 | SQL de D5 (candidato **A2**, tras tu decisión sobre 002B6.C.3.A): ya validado en el laboratorio (`lab:a25:d5`, `lab:a25:d5browser`); falta redactarlo como archivo de `proposed-migrations/` y repetir V1–V9 en el entorno de revisión | Decisión sobre A2 y P1/P3 |
 | 3 | Cliente (F6.1): la pantalla genera los espacios desde el plan (1..N) y mantiene el modo de 5 para históricos (§13) | D1 (tope y cambio de plan) |
 | 4 | RPC v4 (F6.2): `plan_ref`, tiempos, 1..N y compatibilidad con 5 espacios; la copia en `discipline_metrics` se mantiene (§12, etapa B) | Pasos 2 y 3 |
 | 5 | Permiso de evidencia y lectura del coach (F6.5) según D3 y revocación (§15.4) | D3 |
 | 6 | F6.4 retención/purga: **solo diseño** hasta resolver D4 y el respaldo | D4 |
 | 7 | Revisión aislada completa (checklist) y decisión de Diego sobre el remoto | Autorizaciones del checklist §8 |
+
+## 17. D3-a adoptada — contrato de lectura de evidencia para F6 (20 nov 2026; no implementado)
+**Decisión de Diego:** el atleta concede acceso explícito y revocable **por asignación vigente**; las asignaciones existentes parten **sin permiso** hasta que el atleta lo conceda. D3 queda como **contrato para F6**: no se creó tabla, RPC, política ni pantalla, y el mapa maestro no se modificó. D4 sigue pendiente.
+
+### 17.1 Reglas
+1. **Atleta:** lee su propia evidencia (sin cambio).
+2. **Coach:** lee evidencia del atleta solo si se cumplen **a la vez** (i) asignación vigente (`athletes_profile.coach_id`) y (ii) permiso explícito del atleta **vigente** (concedido y no revocado) para **esa** asignación.
+3. **Por asignación:** el permiso pertenece al par atleta–coach de la asignación actual. Una asignación nueva (otro coach, o el mismo tras una baja) **empieza sin permiso**; no se hereda.
+4. **Estado inicial:** todas las asignaciones existentes empiezan **sin permiso** (sin migración que lo conceda por defecto).
+5. **Alcance del permiso (evidencia):** la foto, su ruta (`photo_path`), la emisión de URLs firmadas y sus metadatos de evidencia (`received_at`, `evidence_state`, formato/tamaño, hora de captura). **No cubre** lo declarado ni los números (estado declarado de cada comida, agua, sueño, pasos, entrenamiento), que siguen el acceso por asignación existente.
+6. **Super Admin:** sin cambio (autoridad existente); si su lectura debe quedar auditada, se decide aparte.
+7. El plan del coach (Ignición/Evolución/Élite) **no** condiciona el permiso en este contrato (se descartan D3-b y D3-c).
+
+### 17.2 Consecuencias de diseño (para F6; no se implementan aquí)
+- **Lectura de `daily_logs` por el coach:** la RLS actual es por fila y **no puede ocultar claves del JSON**; hoy el coach recibe `photo_path` dentro de `habits_data`. Para cumplir el alcance de §17.1.5 el coach debe leer el registro a través de una vista o RPC que **retire los campos de evidencia** si no hay permiso, y se debe retirar su `SELECT` directo a la tabla (impacta a `CoachMonitoringPanel.jsx:100`). La función de borde `generate-athlete-analysis` (rol de servicio, `index.ts:319`) debe respetar el mismo permiso o no usar fotos.
+- **Almacenamiento:** la política `storage_athlete_evidence_select_authorized` → `private.can_read_athlete_evidence_object` debe exigir el permiso además de la asignación. Como `createSignedUrl` se ejecuta bajo esa RLS, el bloqueo cubre también la emisión de URLs firmadas (a probar).
+- **Dónde vive el permiso:** sin decidir. Referencia, no compromiso: una tabla de concesiones con atleta, coach, fecha de concesión y de revocación, escrita solo por RPC del atleta (se aplicaría D5: nadie escribe directo).
+- **Pantallas:** el atleta necesita ver y cambiar el permiso (Disciplina); el coach necesita un estado «sin permiso de evidencia del atleta» y, opcionalmente, una forma de solicitarlo (sin decidir).
+
+### 17.3 Impacto en coaches que hoy ya tienen acceso
+Hoy **todo coach asignado**, de cualquier plan, firma URLs y ve fotos sin ningún permiso (`is_assigned_coach`). Al activar D3-a, **todos pierden ese acceso a la vez** hasta que cada atleta lo conceda: el panel mostrará «sin permiso de evidencia» y ningún coach verá fotos nuevas ni antiguas. Es un **cambio de comportamiento visible** (la rama `beta` ya muestra fotos al coach Élite) y exige coordinar el lanzamiento: la pantalla de concesión del atleta debe existir **antes** de activar la política, y los atletas deben ser avisados. En el remoto hay hoy 2 filas de `daily_logs` de 1 usuario (agregado), por lo que el volumen real afectado es mínimo; no se midió el número de fotos [?].
+
+### 17.4 Revocación (permiso o asignación)
+1. Si el atleta **revoca el permiso**, o la asignación **termina o cambia de coach**, la **siguiente** lectura de evidencia (fila con `photo_path`, objeto del bucket, emisión de URL firmada) es **denegada**: la RLS se evalúa por petición y no depende del navegador del coach.
+2. **Vigencia residual:** las URLs firmadas **ya emitidas** siguen sirviendo hasta su vencimiento: **15 minutos** (`DEFAULT_SIGNED_URL_TTL_SECONDS`, `evidenceStorageService.js:4`). Es el límite real de la revocación; si se exige menos, se acorta la vigencia (decisión aparte, con su coste de renovación). Lo que el coach ya tiene abierto o en caché del navegador permanece hasta recargar.
+3. La pantalla abierta del coach no se actualiza sola: al recargar o en su próxima consulta muestra el estado «sin permiso»; sin eventos manuales puede tardar un ciclo de consulta.
+4. Los datos **no se borran** y el atleta conserva todo; la retención de 48 h (D4) es independiente.
+5. Si la asignación cambia, el **nuevo** coach no recibe nada hasta que el atleta le conceda su propio permiso (§17.1.3).
+6. Re-concesión: queda por decidir si volver a conceder al mismo coach revela la evidencia anterior o solo la posterior.
+
+### 17.5 Decisiones que quedan abiertas dentro de D3-a
+Dónde se guarda y cómo se audita el permiso; si debe poder solicitarse desde el coach; si la re-concesión revela el historial; si se acorta la vigencia de 15 min; auditoría de lecturas del Super Admin; texto y momento del aviso a atletas y coaches antes de activar.
+
+### 17.6 Pruebas previstas en `genesis-a25` (cuando se implemente)
+Sin permiso, el coach asignado no obtiene `photo_path`, objeto ni URL firmada y sí lo declarado; con permiso, sí; revocar el permiso y revocar la asignación bloquean la **siguiente** lectura; una URL emitida antes de revocar sigue sirviendo hasta su vencimiento (se **mide**, no se promete); una asignación nueva parte sin permiso; coach no asignado y otro atleta, sin acceso; atleta Élite/Ignición, igual; el Super Admin conserva el acceso.

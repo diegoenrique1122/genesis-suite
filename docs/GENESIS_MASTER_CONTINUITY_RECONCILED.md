@@ -1457,3 +1457,7 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
 ## F5.4 — D5 y D3 listas para decisión (20 noviembre 2026)
 - `docs/GENESIS_F5_4_PROPUESTA_CONTRATO.md` §14–§16: D5 (RPC como única vía; recomendación de revocar `INSERT`/`UPDATE` de `authenticated` sobre `daily_logs`; `discipline_metrics` condicionada a que `main` deje de usarla), D3 (matriz por rol y plan; permiso explícito de evidencia inexistente) y plan local para F6. D4 sigue pendiente.
 - Checklist de revisión aislada con autorizaciones P0–P4 separadas (`docs/GENESIS_F5_CHECKLIST_REVISION_AISLADA.md` §8). Sin cambios de esquema, RPC, permisos, purga ni mapa. F5 NO cerrada; pendiente de revisión aislada.
+
+## F5.4 — D5 validada en laboratorio, D3-a y P0 parcial (20 noviembre 2026)
+- D5: `npm run lab:a25:d5` (59/0) y `lab:a25:d5browser` (7/0) en `genesis-a25`; solo REVOKE rompe la RPC (`SECURITY INVOKER` por 002B6.C.3.A); candidato A2 (RPC `DEFINER` + REVOKE) funciona y se revierte con catálogo idéntico. Pendiente tu decisión; nada aplicado fuera del laboratorio. `discipline_metrics` fuera.
+- D3-a documentada como contrato para F6 (`docs/GENESIS_F5_4_PROPUESTA_CONTRATO.md` §17). P0 parcial: ambos builds publicados usan el proyecto `kfcprkjhlcimdfcxputm`. D4 pendiente. F5 NO cerrada; pendiente de revisión aislada.
