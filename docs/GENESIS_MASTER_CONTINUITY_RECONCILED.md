@@ -1461,3 +1461,6 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
 ## F5.4 — D5 validada en laboratorio, D3-a y P0 parcial (20 noviembre 2026)
 - D5: `npm run lab:a25:d5` (59/0) y `lab:a25:d5browser` (7/0) en `genesis-a25`; solo REVOKE rompe la RPC (`SECURITY INVOKER` por 002B6.C.3.A); candidato A2 (RPC `DEFINER` + REVOKE) funciona y se revierte con catálogo idéntico. Pendiente tu decisión; nada aplicado fuera del laboratorio. `discipline_metrics` fuera.
 - D3-a documentada como contrato para F6 (`docs/GENESIS_F5_4_PROPUESTA_CONTRATO.md` §17). P0 parcial: ambos builds publicados usan el proyecto `kfcprkjhlcimdfcxputm`. D4 pendiente. F5 NO cerrada; pendiente de revisión aislada.
+
+## F5.4 — veredicto de A2 y P0 completo (20 noviembre 2026)
+- A2 (RPC `DEFINER` con `search_path` vacío + REVOKE) revisada: **apta para revisión aislada** (`docs/GENESIS_F5_4_PROPUESTA_CONTRATO.md` §14.7; `npm run lab:a25:d5auth` 37/0). Ajuste: no restaurar el `search_path` original. SQL candidato solo en `tools/local-lab/a25/`. P0: despliegue inmutable `6a8cdd9651901500087ee208` ↔ proyecto `kfcprkjhlcimdfcxputm`. Siguiente encargo y autorizaciones en `docs/GENESIS_F5_CHECKLIST_REVISION_AISLADA.md` §10. D3-a contrato F6; D4 pendiente. F5 NO cerrada.

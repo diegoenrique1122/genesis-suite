@@ -25,6 +25,7 @@
     "lab:a25:readerr": "node --test --test-concurrency=1 tools/local-lab/a25/f5-read-errors.test.mjs",
     "lab:a25:discpaths": "node --test --test-concurrency=1 tools/local-lab/a25/f5-discipline-paths.test.mjs",
     "lab:a25:d5": "node --test --test-concurrency=1 tools/local-lab/a25/f5-d5-direct-write.test.mjs",
+    "lab:a25:d5auth": "node --test --test-concurrency=1 tools/local-lab/a25/f5-d5-a2-authorization.test.mjs",
     "lab:a25:d5browser": "node tools/local-lab/a25/browser/f5-d5-browser.mjs",
     "lab:a25:conc": "node --test --test-concurrency=1 tools/local-lab/a25/f5-concurrency.test.mjs",
     "lab:a25:expiry": "node tools/local-lab/a25/browser/f5-expiry.mjs",
