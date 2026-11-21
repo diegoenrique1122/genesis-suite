@@ -74,7 +74,7 @@ describe('F4.3/F4.4: rutina -> sesión parcial -> historial -> lectura del coach
       [executionKey(1, 2, 1)]: { weight: '0', reps: '5' },
     };
     const plan = planOf([1]);
-    const perf = buildWorkoutPerformanceData({ routineDay: 1, routine: plan[0], executionData: data, weightUnit: 'KG' });
+    const perf = buildWorkoutPerformanceData({ routineDay: 1, routine: plan[0], executionData: data, weightUnit: 'KG', schemaVersion: 1 });
     verify('C1a', 'el constructor omite lo no capturado: ejercicio 2 entero y serie 4 del ejercicio 1 no viajan', '2 ejercicios/ej0=3 series', `${perf.exercises.length} ejercicios/ej0=${perf.exercises[0].sets.length} series`);
     const r = await call(A.ath1.client, 1, perf);
     verify('C1b', 'la RPC acepta la sesión parcial', 'OK', code(r));

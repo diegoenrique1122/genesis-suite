@@ -6,19 +6,22 @@ import { buildSessionReport } from '../utils/trainingExecutionReport';
 const HISTORY_LIMIT = 50;
 const NO_RECORD = 'Sin registro';
 
-const Cell = ({ cell, unit, testId }) => (
-  cell.state === 'RECORDED'
-    ? (
+const Cell = ({ cell, unit, testId, setState }) => {
+  if (setState === 'SKIPPED') {
+    return <span data-testid={testId} data-state="skipped" className="text-amber-300 font-bold">Omitida</span>;
+  }
+  if (setState === 'UNREADABLE') {
+    return <span data-testid={testId} data-state="unreadable" className="text-red-300 italic">No interpretable</span>;
+  }
+  if (cell.state === 'RECORDED') {
+    return (
       <span data-testid={testId} data-state="recorded" className="text-white font-bold">
         {cell.value}{unit ? ` ${unit}` : ''}
       </span>
-    )
-    : (
-      <span data-testid={testId} data-state="absent" className="text-neutral-600 italic">
-        {NO_RECORD}
-      </span>
-    )
-);
+    );
+  }
+  return <span data-testid={testId} data-state="absent" className="text-neutral-600 italic">{NO_RECORD}</span>;
+};
 
 function SessionDetail({ report }) {
   const unit = report.weightUnit;
@@ -29,6 +32,12 @@ function SessionDetail({ report }) {
         Rutina guardada en esta sesión: no cambia si después se edita el plan vigente.
         {unit ? ` Unidad de peso registrada: ${unit}.` : ' Esta sesión no registra unidad de peso.'}
       </p>
+
+      {report.format === 'V1' && report.status === 'DETAIL' && (
+        <p data-testid="legacy-format" className="rounded-xl border border-neutral-700 bg-neutral-900 px-3 py-2 text-[10px] font-mono text-neutral-400">
+          Formato anterior: no distingue series omitidas. Las series sin dato se muestran como «{NO_RECORD}» y no se sabe si se omitieron.
+        </p>
+      )}
 
       {report.status === 'NO_DETAIL' && (
         <p
@@ -75,9 +84,9 @@ function SessionDetail({ report }) {
                 {exercise.sets.map((set) => (
                   <tr key={set.setNumber} className="border-t border-neutral-900">
                     <td className="py-1 text-neutral-500">{set.setNumber}</td>
-                    <td><Cell cell={set.weight} unit={unit} testId={`w-${exercise.index}-${set.setNumber}`} /></td>
-                    <td><Cell cell={set.reps} testId={`r-${exercise.index}-${set.setNumber}`} /></td>
-                    <td><Cell cell={set.rir} testId={`i-${exercise.index}-${set.setNumber}`} /></td>
+                    <td><Cell cell={set.weight} unit={unit} setState={set.state} testId={`w-${exercise.index}-${set.setNumber}`} /></td>
+                    <td><Cell cell={set.reps} setState={set.state} testId={`r-${exercise.index}-${set.setNumber}`} /></td>
+                    <td><Cell cell={set.rir} setState={set.state} testId={`i-${exercise.index}-${set.setNumber}`} /></td>
                   </tr>
                 ))}
               </tbody>
@@ -117,7 +126,7 @@ function SessionDetail({ report }) {
       ))}
 
       <p className="text-[9px] font-mono text-neutral-600">
-        «{NO_RECORD}» significa que el atleta no dejó ese dato: el registro actual no distingue entre una serie omitida a propósito y una que no se capturó.
+        «{NO_RECORD}» significa que el atleta no dejó ese dato. «Omitida» significa que el atleta marcó que no hizo esa serie. Las sesiones en formato anterior no distinguen una de otra.
       </p>
     </div>
   );

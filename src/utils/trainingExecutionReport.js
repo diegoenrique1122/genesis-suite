@@ -25,6 +25,15 @@ const cellsOf = (set) => ({
   rir: recorded(set?.rir)
 });
 
+// Estado por serie. En el formato 1 toda serie presente es COMPLETED (el formato no distingue omisiones).
+// En el formato 2 el estado viene del registro; uno desconocido no se interpreta (UNREADABLE).
+const stateOf = (set, isV2) => {
+  if (!isV2) return 'COMPLETED';
+  if (set?.status === 'SKIPPED') return 'SKIPPED';
+  if (set?.status === 'COMPLETED') return 'COMPLETED';
+  return 'UNREADABLE';
+};
+
 const normalizeName = (value) =>
   typeof value === 'string' ? value.trim() : '';
 
@@ -69,6 +78,10 @@ export const buildSessionReport = (session) => {
   const loggedExercises = Array.isArray(performance.exercises)
     ? performance.exercises.filter(isObject)
     : [];
+
+  const schemaVersion = toInt(performance.schema_version);
+  const isV2 = schemaVersion === 2;
+  const format = schemaVersion === 2 ? 'V2' : schemaVersion === 1 ? 'V1' : null;
 
   const weightUnit = typeof performance.weight_unit === 'string' &&
     WEIGHT_UNITS.includes(performance.weight_unit.trim().toUpperCase())
@@ -135,6 +148,7 @@ export const buildSessionReport = (session) => {
       sets.push({
         setNumber,
         ...(found.length === 1 ? cellsOf(found[0]) : cellsOf(null)),
+        state: found.length === 1 ? stateOf(found[0], isV2) : 'UNRECORDED',
         ambiguous: found.length > 1
       });
     }
@@ -180,6 +194,7 @@ export const buildSessionReport = (session) => {
     timeZone: typeof session?.time_zone === 'string' ? session.time_zone : '',
     routineTitle: normalizeName(snapshot?.title),
     weightUnit,
+    format,
     status: hasDetail ? 'DETAIL' : 'NO_DETAIL',
     snapshotValid: snapshotExercises !== null,
     exercises,

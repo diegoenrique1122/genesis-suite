@@ -16,8 +16,15 @@ export const buildWorkoutPerformanceData = ({
   routineDay,
   routine,
   executionData,
-  weightUnit
+  weightUnit,
+  schemaVersion = 2
 }) => {
+  if (schemaVersion !== 1 && schemaVersion !== 2) {
+    throw new Error(
+      'La versión del formato de ejecución no es válida.'
+    );
+  }
+
   if (
     !routine ||
     !Array.isArray(routine.exercises)
@@ -98,6 +105,22 @@ export const buildWorkoutPerformanceData = ({
             setData.rir
           );
 
+        // Formato 2: una serie omitida explícitamente viaja como SKIPPED, sin valores.
+        if (
+          schemaVersion === 2 &&
+          setData.skipped === true
+        ) {
+          completedSets.push({
+            set_number:
+              setNumber,
+
+            status:
+              'SKIPPED'
+          });
+
+          continue;
+        }
+
         const hasAnyValue =
           rawWeight !== '' ||
           rawReps !== '' ||
@@ -166,6 +189,12 @@ export const buildWorkoutPerformanceData = ({
           set_number:
             setNumber,
 
+          ...(
+            schemaVersion === 2
+              ? { status: 'COMPLETED' }
+              : {}
+          ),
+
           reps
         };
 
@@ -196,13 +225,80 @@ export const buildWorkoutPerformanceData = ({
     }
   );
 
-  if (exercises.length === 0) {
-    return {};
+  if (schemaVersion === 1) {
+    if (exercises.length === 0) {
+      return {};
+    }
+
+    return {
+      schema_version: 1,
+      weight_unit: weightUnit,
+      exercises
+    };
   }
 
+  // Formato 2: sin ninguna serie registrada u omitida el payload es «sin detalle»
+  // (exercises: []). La pantalla pide confirmación explícita antes de enviarlo.
   return {
-    schema_version: 1,
+    schema_version: 2,
     weight_unit: weightUnit,
     exercises
   };
+};
+
+const hasSetValue = (setData) =>
+  ['weight', 'reps', 'rir'].some(
+    (field) => normalizedFieldValue(setData?.[field]) !== ''
+  );
+
+/**
+ * Resumen por día para el checklist: completadas (con algún dato), omitidas explícitamente
+ * y sin registrar (no tocadas). Solo cuenta las series prescritas.
+ */
+export const summarizeExecution = ({
+  routineDay,
+  routine,
+  executionData
+}) => {
+  const summary = { completed: 0, skipped: 0, unrecorded: 0 };
+
+  (routine?.exercises || []).forEach((exercise, exerciseIndex) => {
+    const total = Number.parseInt(exercise?.sets, 10);
+
+    if (!Number.isInteger(total) || total < 1) return;
+
+    for (let setNumber = 1; setNumber <= total; setNumber += 1) {
+      const setData = executionData?.[executionKey(routineDay, exerciseIndex, setNumber)] || {};
+
+      if (setData.skipped === true) summary.skipped += 1;
+      else if (hasSetValue(setData)) summary.completed += 1;
+      else summary.unrecorded += 1;
+    }
+  });
+
+  return summary;
+};
+
+/**
+ * «Omitir series restantes»: marca como omitidas las series del ejercicio que todavía no tienen
+ * ningún dato ni marca, y conserva intactas las ya completadas (y las ya omitidas).
+ */
+export const skipRemainingSets = ({
+  routineDay,
+  exerciseIndex,
+  prescribedSets,
+  executionData
+}) => {
+  const next = { ...(executionData || {}) };
+
+  for (let setNumber = 1; setNumber <= prescribedSets; setNumber += 1) {
+    const key = executionKey(routineDay, exerciseIndex, setNumber);
+    const current = next[key] || {};
+
+    if (current.skipped === true || hasSetValue(current)) continue;
+
+    next[key] = { weight: '', reps: '', rir: '', skipped: true };
+  }
+
+  return next;
 };

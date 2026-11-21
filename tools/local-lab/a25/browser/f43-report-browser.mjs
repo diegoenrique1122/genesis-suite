@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { record, results, sql, writeReport, assertTarget } from '../harness.mjs';
 import { addAthleteWithoutProgram, bootstrapLab } from '../bootstrap.mjs';
+import { applyPA, applyPB, fnDefB64, restoreDefinition } from '../pb-lab.mjs';
 import { APP_URL, evidenceDir, launch, login, newGuardedContext, startApp, watch } from './browser-harness.mjs';
 
 const RUN = `f43b${randomBytes(3).toString('hex')}`;
@@ -21,10 +22,12 @@ const planB = [{ day: 1, title: 'Rutina Beta D1', exercises: [ex('Remo B', 2)] }
 const json = (v) => JSON.stringify(v).replace(/'/g, "''");
 
 assertTarget();
-let app; let browser; let exitCode = 1; let A; let profileA; let B; let profileB; let orig;
+let app; let browser; let exitCode = 1; let A; let profileA; let B; let profileB; let orig; let def0; let pbApplied = false;
 try {
   const boot = await bootstrapLab({ run: RUN, probe: false });
   A = boot.A;
+  // Trainer Pro envía ahora el formato 2: la RPC del laboratorio necesita P-A y P-B (se restauran al terminar).
+  def0 = fnDefB64(); applyPA(); applyPB(); pbApplied = true;
   profileA = sql(`select id from public.athletes_profile where user_id='${A.ath1.id}';`)[0][0];
   orig = sql(`select coalesce(b2c_plan::text,''), coalesce(routine_status,''), coalesce(full_name,'') from public.athletes_profile where id='${profileA}';`)[0];
   sql(`delete from public.athlete_training_sessions where athlete_id='${profileA}';
@@ -74,8 +77,8 @@ try {
   ok('Z2', 'LIMITACIÓN: tras recargar, Trainer Pro no rehidrata los campos de captura (el cero queda en el historial, no en la pantalla del atleta)', '//', afterReload);
   dialogs.length = 0;
   await pa.getByRole('button', { name: /Día\s*2/ }).first().click();
-  await pa.getByRole('button', { name: /Completar Día 2/ }).click();
-  for (let i = 0; i < 40 && !dialogs.length; i++) await sleep(250);
+  await pa.getByRole('button', { name: /Completar Día 2/ }).click(); // sin series: la pantalla pide confirmación (se acepta) y luego avisa
+  for (let i = 0; i < 40 && !dialogs.some((m) => /completado y guardado/.test(m)); i++) await sleep(250);
   ok('A2', 'el día 2 se finaliza sin capturar ninguna serie', 'true', String(dialogs.some((m) => /completado y guardado/.test(m))));
   await ctxA.close();
 
@@ -202,6 +205,7 @@ try {
 } finally {
   try { await browser?.close(); } catch { /* sin acción */ }
   try { app?.stop(); } catch { /* sin acción */ }
+  try { if (pbApplied && def0) { restoreDefinition(def0); pbApplied = false; console.log(`RPC restaurada: ${fnDefB64() === def0 ? 'idéntica a la inicial' : 'DISTINTA de la inicial'}`); } } catch (e) { console.log('restauración RPC:', e.message); }
   try { if (profileA) sql(`delete from public.athlete_training_sessions where athlete_id='${profileA}'; update public.athletes_profile set b2c_plan=nullif('${orig?.[0] ?? ''}',''), routine_status=nullif('${orig?.[1] ?? ''}',''), training_plan=null, full_name=nullif('${orig?.[2] ?? ''}','') where id='${profileA}';`); } catch (e) { console.log('restauración A:', e.message); }
   try { if (profileB) sql(`delete from public.athlete_training_sessions where athlete_id='${profileB}'; delete from public.athlete_programs where athlete_id='${profileB}'; delete from public.athletes_profile where id='${profileB}'; delete from public.users_master where id='${B.id}';`); } catch (e) { console.log('limpieza B:', e.message); }
   console.log(`RESUMEN F4.3 NAVEGADOR RUN ${RUN}: ${results.filter((x) => x.ok).length} PASS, ${results.filter((x) => !x.ok).length} FAIL. Informe: ${writeReport(`f43browser-${RUN}`)}`);

@@ -14,6 +14,8 @@ import {
 } from '../utils/TrainerProEngine';
 import {
   buildWorkoutPerformanceData,
+  skipRemainingSets,
+  summarizeExecution,
   executionKey
 } from '../utils/workoutPerformanceData';
 import {
@@ -196,6 +198,34 @@ export default function AppTrainerPro() {
       }
     }));
   };
+  // Omitir / deshacer una serie. Una serie omitida no conserva valores y no se puede editar hasta deshacerla.
+  const handleToggleSkipSet = ({ routineDay, exerciseIndex, setNumber }) => {
+    const key = executionKey(routineDay, exerciseIndex, setNumber);
+
+    setExecutionData((current) => {
+      const existing = current[key] || {};
+
+      return {
+        ...current,
+        [key]: existing.skipped === true
+          ? { weight: '', reps: '', rir: '', skipped: false }
+          : { weight: '', reps: '', rir: '', skipped: true }
+      };
+    });
+  };
+
+  // «Omitir series restantes»: marca como omitidas las series sin ningún dato y conserva las ya completadas.
+  const handleSkipRemaining = ({ routineDay, exerciseIndex, prescribedSets }) => {
+    setExecutionData((current) =>
+      skipRemainingSets({
+        routineDay,
+        exerciseIndex,
+        prescribedSets,
+        executionData: current
+      })
+    );
+  };
+
   const handleSendToCoach = async () => {
     try {
       setSaving(true);
@@ -236,6 +266,16 @@ export default function AppTrainerPro() {
           executionData,
           weightUnit
         });
+
+      if (performanceData.exercises.length === 0) {
+        const confirmed = window.confirm(
+          'No registraste ninguna serie. Se guardará como sesión finalizada sin detalle. ¿Quieres finalizar de todos modos?'
+        );
+
+        if (!confirmed) {
+          return;
+        }
+      }
 
       const result =
         await completeTrainingSession({
@@ -459,7 +499,7 @@ export default function AppTrainerPro() {
 
                 {routineStatus === 'APPROVED' && (
                   <div className="border-t border-neutral-800 pt-4 space-y-2">
-                    <div className="grid grid-cols-[36px_1fr_1fr_1fr] gap-2 px-1">
+                    <div className="grid grid-cols-[36px_1fr_1fr_1fr_64px] gap-2 px-1">
                       <span className="text-[7px] font-black uppercase text-neutral-600 text-center">
                         Set
                       </span>
@@ -474,6 +514,10 @@ export default function AppTrainerPro() {
 
                       <span className="text-[7px] font-black uppercase text-neutral-600 text-center">
                         RIR
+                      </span>
+
+                      <span className="text-[7px] font-black uppercase text-neutral-600 text-center">
+                        Estado
                       </span>
                     </div>
 
@@ -502,7 +546,15 @@ export default function AppTrainerPro() {
                         return (
                           <div
                             key={setNumber}
-                            className="grid grid-cols-[36px_1fr_1fr_1fr] gap-2 items-center"
+                            data-testid={`set-row-${index}-${setNumber}`}
+                            data-state={
+                              setData.skipped === true
+                                ? 'skipped'
+                                : ['weight', 'reps', 'rir'].some((f) => String(setData[f] ?? '').trim() !== '')
+                                  ? 'completed'
+                                  : 'unrecorded'
+                            }
+                            className="grid grid-cols-[36px_1fr_1fr_1fr_64px] gap-2 items-center"
                           >
                             <div className="h-10 rounded-xl bg-black border border-neutral-800 flex items-center justify-center">
                               <span className="text-[10px] font-black text-neutral-500">
@@ -517,6 +569,7 @@ export default function AppTrainerPro() {
                               step="0.5"
                               inputMode="decimal"
                               aria-label={`${exe.name} serie ${setNumber} peso`}
+                              disabled={setData.skipped === true}
                               value={setData.weight ?? ''}
                               onChange={(event) =>
                                 handleExecutionFieldChange({
@@ -528,7 +581,7 @@ export default function AppTrainerPro() {
                                 })
                               }
                               placeholder="—"
-                              className="w-full h-10 min-w-0 rounded-xl bg-black border border-neutral-800 px-2 text-center text-[11px] font-bold font-mono text-white outline-none focus:border-neutral-600"
+                              className="w-full h-10 min-w-0 rounded-xl bg-black border border-neutral-800 px-2 text-center text-[11px] font-bold font-mono text-white outline-none focus:border-neutral-600 disabled:opacity-40"
                             />
 
                             <input
@@ -538,6 +591,7 @@ export default function AppTrainerPro() {
                               step="1"
                               inputMode="numeric"
                               aria-label={`${exe.name} serie ${setNumber} repeticiones`}
+                              disabled={setData.skipped === true}
                               value={setData.reps ?? ''}
                               onChange={(event) =>
                                 handleExecutionFieldChange({
@@ -549,7 +603,7 @@ export default function AppTrainerPro() {
                                 })
                               }
                               placeholder="—"
-                              className="w-full h-10 min-w-0 rounded-xl bg-black border border-neutral-800 px-2 text-center text-[11px] font-bold font-mono text-white outline-none focus:border-neutral-600"
+                              className="w-full h-10 min-w-0 rounded-xl bg-black border border-neutral-800 px-2 text-center text-[11px] font-bold font-mono text-white outline-none focus:border-neutral-600 disabled:opacity-40"
                             />
 
                             <input
@@ -559,6 +613,7 @@ export default function AppTrainerPro() {
                               step="0.5"
                               inputMode="decimal"
                               aria-label={`${exe.name} serie ${setNumber} RIR`}
+                              disabled={setData.skipped === true}
                               value={setData.rir ?? ''}
                               onChange={(event) =>
                                 handleExecutionFieldChange({
@@ -570,17 +625,68 @@ export default function AppTrainerPro() {
                                 })
                               }
                               placeholder="—"
-                              className="w-full h-10 min-w-0 rounded-xl bg-black border border-neutral-800 px-2 text-center text-[11px] font-bold font-mono text-white outline-none focus:border-neutral-600"
+                              className="w-full h-10 min-w-0 rounded-xl bg-black border border-neutral-800 px-2 text-center text-[11px] font-bold font-mono text-white outline-none focus:border-neutral-600 disabled:opacity-40"
                             />
+
+                            <button
+                              type="button"
+                              aria-label={`${exe.name} serie ${setNumber} ${setData.skipped === true ? 'deshacer omisión' : 'omitir'}`}
+                              onClick={() =>
+                                handleToggleSkipSet({
+                                  routineDay: activeDay,
+                                  exerciseIndex: index,
+                                  setNumber
+                                })
+                              }
+                              className={`h-10 rounded-xl border text-[8px] font-black uppercase ${
+                                setData.skipped === true
+                                  ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                                  : 'border-neutral-800 text-neutral-500'
+                              }`}
+                            >
+                              {setData.skipped === true ? 'Deshacer' : 'Omitir'}
+                            </button>
                           </div>
                         );
                       }
                     )}
+
+                    <button
+                      type="button"
+                      aria-label={`${exe.name} omitir series restantes`}
+                      onClick={() =>
+                        handleSkipRemaining({
+                          routineDay: activeDay,
+                          exerciseIndex: index,
+                          prescribedSets: Number.parseInt(exe.sets, 10)
+                        })
+                      }
+                      className="mt-1 w-full rounded-xl border border-neutral-800 py-2 text-[8px] font-black uppercase tracking-widest text-neutral-500 hover:text-white"
+                    >
+                      Omitir series restantes
+                    </button>
                   </div>
                 )}
               </div>
             ))}
           </div>
+
+          {routineStatus === 'APPROVED' && (() => {
+            const summary = summarizeExecution({
+              routineDay: activeDay,
+              routine: currentDayRoutine,
+              executionData
+            });
+
+            return (
+              <p
+                data-testid="execution-summary"
+                className="mt-4 text-center text-[9px] font-mono text-neutral-500"
+              >
+                {summary.completed} completadas · {summary.skipped} omitidas · {summary.unrecorded} sin registrar
+              </p>
+            );
+          })()}
 
           <button 
             className="w-full mt-6 py-4 rounded-2xl font-black uppercase tracking-widest text-[11px] flex items-center justify-center gap-2 transition-all hover:brightness-110 shadow-[0_0_20px_rgba(0,0,0,0.3)] disabled:opacity-50 text-white"

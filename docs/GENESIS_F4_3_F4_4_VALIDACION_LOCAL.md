@@ -133,3 +133,35 @@ Sin cambios: `weight` y `rir` siguen opcionales (ausentes o `null`), los ceros v
 
 **Decisión pendiente (fuera de alcance, sin cambios):** un ejercicio sin la clave `sets` se sigue aceptando y se guarda con `sets: []` (C2o.4). Es de la misma familia de la brecha (campo obligatorio por contrato que pasa por `NULL`), pero no estaba en la lista de P-A; endurecerlo es un cambio de una línea análoga con el código `GENESIS_TRAINING_SESSION_PERFORMANCE_EXERCISE_INVALID`. Queda para decisión de producto junto con P-B.
 **Antes de aplicarla en un proyecto real:** revisar la migración en la revisión aislada (P3a) y comprobar el registro de migraciones; F5 sigue pausada en P3-base, trozo 2.
+
+## 10. P-B, primera entrega implementada (21 nov 2026, UTC) — solo `genesis-a25`
+Contrato: `GENESIS_F4_3_F4_4_CONTRATO_P_B.md`. Alcance entregado: `schema_version: 2` con `sets` obligatorio por ejercicio, estado por serie (**completada**, **omitida explícitamente**, **sin registro** = serie ausente), «Omitir series restantes» (conserva las completadas), finalizar sin detalle con confirmación explícita y `exercises: []`, y lectura de v1 y v2 en el informe del coach y la progresión. **Fuera de esta entrega:** sustituciones (la RPC las rechaza con `…EXERCISE_INVALID`), correcciones posteriores y ampliación del historial.
+
+**Migración nueva:** `supabase/migrations/20261120120000_genesis_training_performance_contract_pb.sql` (posterior a P-A `20261110120000` y a la versión reservada `20261113120000` de coexistencia, que **no** es requisito). `CREATE OR REPLACE` solo de `private.genesis_athlete_complete_training_session_impl(integer, text, jsonb)`; construida sobre el cuerpo de P-A (7 cambios sobre él); tiene una guarda: **falla si P-A no está aplicada** (D1.3). Sin tablas, permisos ni códigos de error nuevos. v1 conserva exactamente el comportamiento de P-A (incluida la aceptación de un ejercicio sin `sets`, decisión D6: no endurecer v1).
+
+**Orden de implementación seguido:** RPC y su prueba → lectores (informe y progresión) → constructor v2 → Trainer Pro (último).
+- Archivos: migración; `src/utils/trainingExecutionReport.js` (estado por serie y formato), `src/components/TrainingExecutionReport.jsx` («Omitida», rótulo «Formato anterior»), `src/utils/TrainerProEngine.js` (las omitidas no entran), `src/utils/workoutPerformanceData.js` (constructor v2, `skipRemainingSets`, `summarizeExecution`; el constructor conserva `schemaVersion: 1`), `src/pages/AppTrainerPro.jsx` (botón «Omitir»/«Deshacer» por serie, «Omitir series restantes», resumen del día, confirmación de «sin detalle»).
+- Pruebas: `npm run lab:a25:pb` (66), `npm run lab:a25:pbbrowser` (29), `scripts/verify-workout-performance-v2.mjs` (parte de `npm test`) y los suites anteriores ajustados (`lab:a25:f43` 71, `lab:a25:f43browser` 24, `lab:a25:profileroute` 18).
+
+**Evidencia por caso [P]** (todas contra `genesis-a25`; P-A y P-B se aplican en orden y la función se restaura al terminar, comprobado byte a byte):
+| Caso | Resultado |
+|---|---|
+| Definición de la RPC | D2.1–D2.5: contiene P-A y P-B; misma firma, `SECURITY DEFINER`, `search_path` vacío; propietario, privilegios y comentario intactos; sesiones v1 previas sin cambios. D1.3: P-B sin P-A falla y no cambia nada |
+| Sesión parcial con omisión, serie sin registro y ceros | PB1.1–1.8, U1–U5, S2, R1–R5: se guarda con `status` por serie; la serie omitida no guarda valores; las sin registro no existen en lo guardado; el cero (carga, reps y RIR) se conserva y se ve como 0 en checklist e informe; carga/RIR ausentes no se inventan; el informe muestra «Omitida» y «Sin registro» por separado |
+| «Omitir series restantes» | U3, verify: conserva la serie completada (incluido el cero) y omite solo las restantes; idempotente |
+| Finalizar sin detalle | PB2.3–2.4, S3–S4, R7: sin acciones pide confirmación; descartarla no guarda nada; confirmarla guarda `exercises: []` (v2); el informe dice «Sesión finalizada sin series registradas»; la progresión no la usa |
+| Acciones ya registradas al finalizar | PB2.1–2.2, S1, S5, R8: no pide confirmación; solo omitidas también se conserva como detalle |
+| Rechazos v2 | PB3.a–y: 23 payloads inválidos (`COMPLETED` sin reps, `SKIPPED` con valores, sin/estado desconocido, sin `sets`, repetidos, fuera de rango, sustitución, versión 3, etc.) devuelven su código existente, sin filas nuevas y sin tocar sesiones ya guardadas |
+| Progresión | PB1.8, PB2.2, P1 y verify: las omitidas, las series sin registro y las sesiones sin detalle quedan fuera; la serie completada con carga sigue alimentando la referencia; v1 y v2 conviven |
+| Histórico v1 | PB4.1–4.8, N0, R9–R10: v1 válido se sigue aceptando; P-A sigue vigente; `{}` aceptado; el histórico guardado antes no cambia, el informe lo muestra como «Formato anterior» con «Sin registro» (nunca «Omitida») y la progresión devuelve las mismas recomendaciones que antes |
+| Recorrido atleta → guardado → coach en navegador | pbbrowser: N0–N1, U1–U5, S1–S5, P1, R0–R10 (29/29) |
+
+**Reversión de la RPC y lectura de una sesión v2 ya guardada (comprobadas por separado)**
+- Revertir P-B → P-A (`CREATE OR REPLACE` con la definición previa): definición idéntica a P-A byte a byte, privilegios y comentario intactos (PB5.1–5.2; V1). Reaplicar P-B es idempotente (PB5.9–5.10).
+- Con la RPC revertida, **una sesión v2 ya guardada no cambia y sigue leyéndose** por atleta y coach (lectura por tabla, no por RPC): PB5.4 y V2 en navegador.
+- **Lector anterior** (código del commit `d102689`) sobre una sesión v2: **no falla** y muestra la serie completada con sus valores (PB5.5); la serie **omitida** la muestra como «Sin registro» (pierde la distinción, sin inventar valores) (PB5.6); su progresión da las mismas recomendaciones que la nueva y 0 para sesiones solo de omitidas o sin detalle (PB5.7–5.8). Es decir, el lector anterior interpreta v2 de forma **degradada pero no incorrecta**.
+- Lo que **sí** rompe: con la RPC en P-A, la pantalla nueva (que envía v2) no puede guardar y muestra «La versión de los datos del entrenamiento no es compatible con Genesis» (V3, PB5.3).
+
+**Orden de reversión necesario.** (1) Revertir **primero la pantalla de Trainer Pro** (que deje de emitir v2); (2) después revertir la RPC de P-B a P-A; (3) **no** hace falta revertir los lectores (informe y progresión leen v1 y v2); si se revirtieran, solo se pierde la distinción visual de «Omitida». Las filas v2 ya guardadas se conservan y no requieren migración de datos. **Orden de avance:** RPC → lectores → pantalla.
+
+**Pendiente (no hecho aquí):** sustituciones (D4), correcciones de sesiones guardadas (D2), omitir un ejercicio completo con estado propio (D3, hoy son sus series omitidas), ampliación del historial (D7), hasta cuándo acepta la RPC v1 (D5), aplicación en el entorno aislado/alojado (requiere P3-base completa y autorización; F5 sigue pausada en el trozo 2) y revisar con producto el texto de la confirmación de «sin detalle».

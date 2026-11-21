@@ -512,9 +512,11 @@ const findLatestLoggedSet = ({
         setNumber: toFiniteNumber(set?.set_number),
         weight: toFiniteNumber(set?.weight),
         reps: toFiniteNumber(set?.reps),
-        rir: toFiniteNumber(set?.rir)
+        rir: toFiniteNumber(set?.rir),
+        status: set?.status
       }))
       .filter(set =>
+        set.status !== 'SKIPPED' &&
         Number.isInteger(set.setNumber) &&
         set.setNumber >= 1 &&
         set.weight !== null &&
