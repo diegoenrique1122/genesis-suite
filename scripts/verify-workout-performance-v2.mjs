@@ -1,7 +1,7 @@
 // Verificación sin base de datos de P-B (primera entrega): constructor del payload v2, «Omitir series restantes»,
 // resumen del checklist, lectura de ambos formatos en el informe y exclusión de omitidas y sesiones sin detalle en la progresión.
 import assert from 'node:assert/strict';
-import { buildWorkoutPerformanceData, executionKey, skipRemainingSets, summarizeExecution } from '../src/utils/workoutPerformanceData.js';
+import { buildWorkoutPerformanceData, executionKey, skipRemainingSets, substitutionKey, summarizeExecution } from '../src/utils/workoutPerformanceData.js';
 import { buildSessionReport } from '../src/utils/trainingExecutionReport.js';
 import { buildHistoricalProgressionRecommendations } from '../src/utils/TrainerProEngine.js';
 
@@ -81,4 +81,42 @@ assert.equal(buildHistoricalProgressionRecommendations({ routineDay: 1, exercise
 const legacy = hist('d', '2026-11-10T15:00:00Z', { schema_version: 1, weight_unit: 'KG', exercises: [{ exercise_index: 0, exercise_name: 'Press de Banca', sets: [{ set_number: 2, reps: 9, weight: 55, rir: 2 }] }] });
 const mixed = buildHistoricalProgressionRecommendations({ routineDay: 1, exercises, history: [onlySkipped, legacy], weightUnit: 'KG' });
 assert.equal(mixed[0].sourceSessionId, 'd', 'v1 sigue alimentando la progresión cuando lo más reciente es v2 sin series completadas');
+// ---- D4: sustitución de ejercicio ----
+const buildSub = (executionData, substitutions, schemaVersion) => buildWorkoutPerformanceData({ routineDay: 1, routine, executionData, weightUnit: 'KG', schemaVersion, substitutions });
+const sk = (e) => substitutionKey(1, e);
+const sub1 = buildSub({ [k(1, 1)]: { weight: '40', reps: '10', rir: '1' }, [k(1, 2)]: { skipped: true } }, { [sk(1)]: '  Remo   con	Mancuerna ' });
+assert.deepEqual(sub1.exercises, [{ exercise_index: 1, substitution: { executed_name: 'Remo con Mancuerna' }, sets: [{ set_number: 1, status: 'COMPLETED', reps: 10, weight: 40, rir: 1 }, { set_number: 2, status: 'SKIPPED' }] }], 'la entrada conserva el índice prescrito y el nombre ejecutado normalizado');
+assert.deepEqual(buildSub({}, { [sk(2)]: 'Peso Muerto Rumano' }).exercises, [{ exercise_index: 2, substitution: { executed_name: 'Peso Muerto Rumano' }, sets: [] }], 'sustitución sin series: entrada con sets []');
+assert.throws(() => buildSub({}, { [sk(1)]: '   ' }), /Escribe el nombre/, 'nombre vacío se rechaza antes de enviar');
+assert.throws(() => buildSub({}, { [sk(1)]: '  remo CON   barra ' }), /distinto del prescrito/, 'igual al prescrito (mayúsculas y espacios) no es sustitución');
+assert.throws(() => buildSub({}, { [sk(1)]: 'x'.repeat(121) }), /no es válido/, 'más de 120 caracteres');
+assert.equal(buildSub({}, { [sk(1)]: 'x'.repeat(120) }).exercises.length, 1, '120 caracteres es válido');
+assert.throws(() => buildSub({}, { [sk(1)]: 'Remo' }), /no es válido/, 'caracteres de control');
+assert.deepEqual(buildSub({ [k(1, 1)]: { reps: '5' } }, { [sk(1)]: 'Otro' }, 1), { schema_version: 1, weight_unit: 'KG', exercises: [{ exercise_index: 1, sets: [{ set_number: 1, reps: 5 }] }] }, 'v1 no emite sustituciones');
+
+const subSnapshot = { day: 1, title: 'Día 1', exercises: [ex('Press de Banca', 4), ex('Remo con Barra', 3)] };
+const subBase = { ...base, workout_snapshot: subSnapshot };
+const subStored = { ...subBase, id: 'sub', completed_at: '2026-11-25T15:00:00Z', performance_data: { schema_version: 2, weight_unit: 'KG', exercises: [{ exercise_index: 1, exercise_name: 'Remo con Barra', substitution: { executed_name: 'Remo con Mancuerna' }, sets: [{ set_number: 1, status: 'COMPLETED', reps: 10, weight: 40, rir: 1 }, { set_number: 2, status: 'SKIPPED' }] }] } };
+const rs = buildSessionReport(subStored);
+assert.equal(rs.exercises[1].name, 'Remo con Barra', 'se conserva el ejercicio prescrito');
+assert.equal(rs.exercises[1].executedName, 'Remo con Mancuerna', 'y se muestra el ejecutado aparte');
+assert.equal(rs.exercises[0].executedName, null, 'sin sustitución no hay nombre ejecutado');
+assert.deepEqual(rs.exercises[1].sets.map((x) => x.state), ['COMPLETED', 'SKIPPED', 'UNRECORDED']);
+assert.equal(rs.exercises[1].sets[0].weight.value, 40);
+assert.equal(rs.orphans.length, 0, 'una sustitución no es un dato huérfano');
+const onlySub = buildSessionReport({ ...subBase, performance_data: { schema_version: 2, weight_unit: 'KG', exercises: [{ exercise_index: 0, substitution: { executed_name: 'Otro' }, sets: [] }] } });
+assert.equal(onlySub.status, 'NO_DETAIL', 'sustituido sin series: sin series registradas');
+assert.equal(onlySub.exercises[0].executedName, 'Otro');
+assert.equal(buildSessionReport({ ...subBase, performance_data: { schema_version: 1, weight_unit: 'KG', exercises: [{ exercise_index: 0, exercise_name: 'Press de Banca', sets: [{ set_number: 1, reps: 5 }] }] } }).exercises[0].executedName, null, 'v1 nunca trae sustitución');
+
+// La progresión del original ignora las series de una entrada sustituida (no hay progresión propia del sustituto).
+const remoOriginal = { ...subBase, id: 'orig', completed_at: '2026-11-20T15:00:00Z', performance_data: { schema_version: 2, weight_unit: 'KG', exercises: [{ exercise_index: 1, exercise_name: 'Remo con Barra', sets: [{ set_number: 1, status: 'COMPLETED', reps: 10, weight: 50, rir: 2 }] }] } };
+const remoEx = [ex('Remo con Barra', 3, 2)];
+const recSub = buildHistoricalProgressionRecommendations({ routineDay: 1, exercises: remoEx, history: [subStored, remoOriginal], weightUnit: 'KG' });
+assert.equal(recSub[0].sourceSessionId, 'orig', 'la sesión sustituida más reciente se salta; se usa la del ejercicio original');
+assert.equal(recSub[0].actualWeight, 50, 'la carga del sustituto (40) no se atribuye al original');
+assert.equal(buildHistoricalProgressionRecommendations({ routineDay: 1, exercises: remoEx, history: [subStored], weightUnit: 'KG' }).length, 0, 'solo con sustituciones no hay recomendación del original');
+assert.equal(buildHistoricalProgressionRecommendations({ routineDay: 1, exercises: [ex('Remo con Mancuerna', 3, 2)], history: [subStored], weightUnit: 'KG' }).length, 0, 'tampoco hay progresión propia del sustituto');
+const mixedSub = { ...subStored, performance_data: { schema_version: 2, weight_unit: 'KG', exercises: [{ exercise_index: 0, exercise_name: 'Press de Banca', sets: [{ set_number: 1, status: 'COMPLETED', reps: 8, weight: 60, rir: 1 }] }, ...subStored.performance_data.exercises] } };
+assert.equal(buildHistoricalProgressionRecommendations({ routineDay: 1, exercises: [ex('Press de Banca', 4, 2)], history: [mixedSub], weightUnit: 'KG' })[0].actualWeight, 60, 'en la misma sesión, el ejercicio no sustituido sigue contando');
 console.log('verify-workout-performance-v2: OK');

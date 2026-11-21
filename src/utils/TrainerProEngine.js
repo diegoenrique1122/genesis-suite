@@ -489,6 +489,14 @@ const findLatestLoggedSet = ({
   }
 
   for (const loggedExercise of session.performance_data.exercises) {
+    // Una entrada sustituida registra OTRO ejercicio: sus series nunca se atribuyen al ejercicio prescrito.
+    if (
+      loggedExercise?.substitution !== undefined &&
+      loggedExercise?.substitution !== null
+    ) {
+      continue;
+    }
+
     const exerciseIndex = toFiniteNumber(loggedExercise?.exercise_index);
 
     const snapshotExercise =

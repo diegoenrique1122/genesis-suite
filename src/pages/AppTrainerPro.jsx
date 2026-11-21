@@ -15,6 +15,7 @@ import {
 import {
   buildWorkoutPerformanceData,
   skipRemainingSets,
+  substitutionKey,
   summarizeExecution,
   executionKey
 } from '../utils/workoutPerformanceData';
@@ -44,6 +45,8 @@ export default function AppTrainerPro() {
   const [routineStatus, setRoutineStatus] = useState('NEW');
   const [weightUnit, setWeightUnit] = useState('LB');
   const [executionData, setExecutionData] = useState({});
+  // «Hice otro ejercicio»: nombre ejecutado por ejercicio prescrito (clave día:índice). Indefinido = sin sustitución.
+  const [substitutionData, setSubstitutionData] = useState({});
   const [trainingHistory, setTrainingHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState(false);
@@ -226,6 +229,20 @@ export default function AppTrainerPro() {
     );
   };
 
+  const handleSubstitutionChange = ({ routineDay, exerciseIndex, value }) => {
+    const key = substitutionKey(routineDay, exerciseIndex);
+
+    setSubstitutionData((current) => {
+      if (value === undefined) {
+        const rest = { ...current };
+        delete rest[key];
+        return rest;
+      }
+
+      return { ...current, [key]: value };
+    });
+  };
+
   const handleSendToCoach = async () => {
     try {
       setSaving(true);
@@ -264,10 +281,12 @@ export default function AppTrainerPro() {
           routineDay,
           routine: currentDayRoutine,
           executionData,
-          weightUnit
+          weightUnit,
+          substitutions: substitutionData
         });
 
-      if (performanceData.exercises.length === 0) {
+      // Sin ninguna serie registrada u omitida (una sustitución sin series tampoco cuenta) se pide confirmación.
+      if (!performanceData.exercises.some((entry) => Array.isArray(entry.sets) && entry.sets.length > 0)) {
         const confirmed = window.confirm(
           'No registraste ninguna serie. Se guardará como sesión finalizada sin detalle. ¿Quieres finalizar de todos modos?'
         );
@@ -499,6 +518,63 @@ export default function AppTrainerPro() {
 
                 {routineStatus === 'APPROVED' && (
                   <div className="border-t border-neutral-800 pt-4 space-y-2">
+                    {substitutionData[substitutionKey(activeDay, index)] === undefined ? (
+                      <button
+                        type="button"
+                        aria-label={`${exe.name} hice otro ejercicio`}
+                        onClick={() =>
+                          handleSubstitutionChange({
+                            routineDay: activeDay,
+                            exerciseIndex: index,
+                            value: ''
+                          })
+                        }
+                        className="w-full rounded-xl border border-neutral-800 py-2 text-[8px] font-black uppercase tracking-widest text-neutral-500 hover:text-white"
+                      >
+                        Hice otro ejercicio
+                      </button>
+                    ) : (
+                      <div data-testid={`substitution-${index}`} className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-3 space-y-2">
+                        <p className="text-[9px] font-mono text-cyan-200/80">
+                          Prescrito: {exe.name} · Ejecutado:
+                        </p>
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            maxLength={120}
+                            aria-label={`${exe.name} ejercicio ejecutado`}
+                            value={substitutionData[substitutionKey(activeDay, index)]}
+                            onChange={(event) =>
+                              handleSubstitutionChange({
+                                routineDay: activeDay,
+                                exerciseIndex: index,
+                                value: event.target.value
+                              })
+                            }
+                            placeholder="¿Qué ejercicio hiciste?"
+                            className="w-full h-10 min-w-0 rounded-xl bg-black border border-neutral-800 px-3 text-[11px] font-bold text-white outline-none focus:border-neutral-600"
+                          />
+                          <button
+                            type="button"
+                            aria-label={`${exe.name} quitar sustitución`}
+                            onClick={() =>
+                              handleSubstitutionChange({
+                                routineDay: activeDay,
+                                exerciseIndex: index,
+                                value: undefined
+                              })
+                            }
+                            className="h-10 shrink-0 rounded-xl border border-neutral-800 px-3 text-[8px] font-black uppercase text-neutral-500"
+                          >
+                            Quitar
+                          </button>
+                        </div>
+                        <p className="text-[8px] font-mono text-cyan-200/60">
+                          Las series de abajo se registrarán como del ejercicio ejecutado.
+                        </p>
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-[36px_1fr_1fr_1fr_64px] gap-2 px-1">
                       <span className="text-[7px] font-black uppercase text-neutral-600 text-center">
                         Set

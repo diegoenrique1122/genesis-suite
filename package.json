@@ -32,6 +32,8 @@
     "lab:a25:profileroute": "node tools/local-lab/a25/browser/clientprofile-route-browser.mjs",
     "lab:a25:pb": "node --test --test-concurrency=1 tools/local-lab/a25/f43-pb-contract.test.mjs",
     "lab:a25:pbbrowser": "node tools/local-lab/a25/browser/f43-pb-browser.mjs",
+    "lab:a25:d4": "node --test --test-concurrency=1 tools/local-lab/a25/f43-d4-substitution.test.mjs",
+    "lab:a25:d4browser": "node tools/local-lab/a25/browser/f43-d4-browser.mjs",
     "lab:a25:conc": "node --test --test-concurrency=1 tools/local-lab/a25/f5-concurrency.test.mjs",
     "lab:a25:expiry": "node tools/local-lab/a25/browser/f5-expiry.mjs",
     "lab:a25:browser": "node tools/local-lab/a25/browser/f54-browser.mjs",

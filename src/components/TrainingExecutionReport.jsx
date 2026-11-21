@@ -70,6 +70,14 @@ function SessionDetail({ report }) {
             </span>
           </div>
 
+          {exercise.executedName && (
+            <p data-testid={`executed-${exercise.index}`} className="mt-2 text-[10px] font-mono text-cyan-300">
+              Ejecutado: <strong>{exercise.executedName}</strong> (sustitución del ejercicio prescrito).
+              {' '}Las series de abajo son del ejercicio ejecutado y no se comparan con lo prescrito del original.
+              {exercise.sets.every((set) => set.state === 'UNRECORDED') ? ' Sustituido, sin series registradas.' : ''}
+            </p>
+          )}
+
           {exercise.sets.length > 0 && (
             <table className="mt-3 w-full text-center text-[10px] font-mono">
               <thead>

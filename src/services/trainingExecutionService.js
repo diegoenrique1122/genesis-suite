@@ -54,6 +54,9 @@ const CODE_MESSAGES = {
   GENESIS_TRAINING_SESSION_PERFORMANCE_EXERCISE_DUPLICATE:
     'Un ejercicio aparece repetido en los datos del entrenamiento.',
 
+  GENESIS_TRAINING_SESSION_PERFORMANCE_SUBSTITUTION_INVALID:
+    'El nombre del ejercicio que hiciste en lugar del prescrito no es válido.',
+
   GENESIS_TRAINING_SESSION_PERFORMANCE_SET_INVALID:
     'Una de las series registradas contiene datos inválidos.',
 

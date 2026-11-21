@@ -110,6 +110,11 @@ export const buildSessionReport = (session) => {
       limitations.push('El registro trae este ejercicio más de una vez; se muestran todas las series sin combinarlas.');
     }
 
+    // Sustitución (formato 2): la entrada conserva el ejercicio PRESCRITO y registra aparte el ejecutado; las series
+    // de la entrada son del ejecutado. Nunca se atribuyen al prescrito ni se comparan con él.
+    const substitution = usable.map((entry) => entry.substitution).find(isObject);
+    const executedName = normalizeName(substitution?.executed_name) || null;
+
     const sets = [];
     const unassociated = [];
     const bySetNumber = new Map();
@@ -156,6 +161,7 @@ export const buildSessionReport = (session) => {
     return {
       index,
       name,
+      executedName,
       prescribed: {
         sets: prescribedSets,
         reps: exercise?.reps === undefined || exercise?.reps === null ? '' : String(exercise.reps),

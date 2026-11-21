@@ -5,6 +5,19 @@ export const executionKey = (
 ) =>
   `${routineDay}:${exerciseIndex}:${setNumber}`;
 
+export const substitutionKey = (
+  routineDay,
+  exerciseIndex
+) =>
+  `${routineDay}:${exerciseIndex}`;
+
+const MAX_EXECUTED_NAME = 120;
+
+const collapseName = (value) =>
+  String(value)
+    .replace(/\s+/g, ' ')
+    .trim();
+
 const normalizedFieldValue = (
   value
 ) =>
@@ -17,7 +30,8 @@ export const buildWorkoutPerformanceData = ({
   routine,
   executionData,
   weightUnit,
-  schemaVersion = 2
+  schemaVersion = 2,
+  substitutions = {}
 }) => {
   if (schemaVersion !== 1 && schemaVersion !== 2) {
     throw new Error(
@@ -213,10 +227,52 @@ export const buildWorkoutPerformanceData = ({
         );
       }
 
-      if (completedSets.length > 0) {
+      // Formato 2: «Hice otro ejercicio». La entrada conserva el índice del prescrito y registra aparte el ejecutado.
+      let executedName = null;
+      const rawExecuted =
+        schemaVersion === 2
+          ? substitutions?.[substitutionKey(routineDay, exerciseIndex)]
+          : undefined;
+
+      if (typeof rawExecuted === 'string') {
+        executedName = collapseName(rawExecuted);
+
+        if (executedName === '') {
+          throw new Error(
+            `Escribe el nombre del ejercicio que hiciste en lugar de ${exercise?.name || `ejercicio ${exerciseIndex + 1}`} o quita la sustitución.`
+          );
+        }
+
+        if (
+          executedName.length > MAX_EXECUTED_NAME ||
+          // eslint-disable-next-line no-control-regex
+          /[\u0000-\u001f\u007f]/.test(executedName)
+        ) {
+          throw new Error(
+            `El nombre del ejercicio ejecutado en lugar de ${exercise?.name || `ejercicio ${exerciseIndex + 1}`} no es válido (máximo ${MAX_EXECUTED_NAME} caracteres).`
+          );
+        }
+
+        if (
+          executedName.toLowerCase() ===
+          collapseName(exercise?.name || '').toLowerCase()
+        ) {
+          throw new Error(
+            `El ejercicio ejecutado debe ser distinto del prescrito (${exercise?.name}).`
+          );
+        }
+      }
+
+      if (completedSets.length > 0 || executedName !== null) {
         exercises.push({
           exercise_index:
             exerciseIndex,
+
+          ...(
+            executedName !== null
+              ? { substitution: { executed_name: executedName } }
+              : {}
+          ),
 
           sets:
             completedSets
