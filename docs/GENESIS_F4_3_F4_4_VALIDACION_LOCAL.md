@@ -107,3 +107,29 @@ Sin cambios de esquema, RPC ni permisos. Efecto colateral deliberado: al cambiar
 | A → B con la carga cortada | C3d–C3e: «No se pudo cargar el expediente» con «Reintentar» sin datos de A; al reintentar aparece B |
 | Edición legítima | C4a–C4c: tras A→B→A la edición se guarda en A y no toca a B; aprobar desde B guarda la rutina de B |
 | Aislamiento del historial de Entreno | C5a–C5b y `lab:a25:f43browser` (24/24, ajustado para reabrir Entreno tras cada cambio): B solo ve «Rutina Beta» y A solo «Rutina Alfa» |
+
+## 9. P-A: la RPC exige los campos obligatorios (21 nov 2026, UTC) — migración nueva, solo validada en `genesis-a25`
+**Migración:** `supabase/migrations/20261110120000_genesis_training_performance_required_fields_pa.sql` (no aplicada en ningún proyecto remoto; sería la migración 56). Redefine con `CREATE OR REPLACE` únicamente `private.genesis_athlete_complete_training_session_impl(integer, text, jsonb)` (misma firma; el envoltorio público, tablas, privilegios y comentarios no cambian). Definición de partida: la vigente de `20261008163601` (B.3.2), idéntica a la de `genesis-a25` y a la del remoto (hash por función de P2). El `diff` frente a esa definición son 5 sustituciones, ninguna más.
+
+**Causa de G5:** los cinco chequeos obligatorios eran `jsonb_typeof(x -> 'k') <> 'number'` o `(x ->> 'k') !~ '^[0-9]+$'`; con la clave **ausente** ambos operandos son `NULL`, la condición vale `NULL` y no se lanza el error. Un `null` JSON explícito ya se rechazaba (`jsonb_typeof` devuelve el texto `'null'`); solo se colaban las claves ausentes.
+**Cambio:** `<> 'number'`/`<> 'array'`/`<> 1` → `IS DISTINCT FROM`; `(x ->> 'k') !~ patrón` → `coalesce(x ->> 'k', '') !~ patrón`. Misma familia de códigos existentes:
+| Campo | Código |
+|---|---|
+| `schema_version` | `GENESIS_TRAINING_SESSION_PERFORMANCE_SCHEMA_UNSUPPORTED` |
+| `exercises` | `GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID` |
+| `exercise_index` | `GENESIS_TRAINING_SESSION_PERFORMANCE_EXERCISE_INVALID` |
+| `set_number`, `reps` | `GENESIS_TRAINING_SESSION_PERFORMANCE_SET_INVALID` |
+Sin cambios: `weight` y `rir` siguen opcionales (ausentes o `null`), los ceros válidos (reps 0, carga 0, RIR 0, `exercise_index` 0), las sesiones parciales, `{}` (finalizada sin detalle) y `exercises: []`.
+
+**Prueba reproducible** (`npm run lab:a25:f43`, 71/71 en dos corridas consecutivas): confirma el destino (`assertTarget`), guarda con la RPC vigente la sesión parcial «histórica» (C1), prueba la brecha **antes**, aplica el archivo de migración **solo en `genesis-a25`**, valida, y al terminar **revierte** la función a su definición previa (comparación byte a byte, `PA.rev`); el laboratorio queda como el remoto.
+| Caso | Resultado [P] |
+|---|---|
+| Antes de la migración | PA.pre.1–4: sin `schema_version`, sin `exercises`, serie sin `set_number` y serie sin `reps` se **aceptaban**; PA.pre.5: sin `exercise_index` ya se rechazaba con el mismo código (lo frenaba una comprobación posterior), es decir, ese campo no era una brecha real |
+| Aplicación | PA.apply.1–2: la definición cambió; privilegios de ejecución y comentario idénticos |
+| Histórico | PA.apply.3–4: la sesión guardada antes no cambió (misma fila y datos) y sigue legible por el coach y alimentando la progresión |
+| Obligatorios ausentes o `null` | C2n.1a–5b: 11 payloads (ausente y `null` de los cinco campos, más `schema_version` en texto) se rechazan con su código **tanto en un día nuevo como sobre una sesión ya guardada**, sin crear filas (C2n.7: siguen las 3 sesiones previas) ni tocar la existente (C2n.6, mismo hash) |
+| Opcionales, ceros y sin detalle | C2o.1–3: ceros conservados como 0; `weight`/`rir` ausentes o `null` aceptados y guardados sin esas claves; `exercises: []` aceptado. C1, C2a–C2m (parcial, sesión sin detalle, omisión y sustitución rechazadas) y C3–C6 siguen en PASS |
+| Reversión | PA.rev: función idéntica a la inicial; sin sesiones de prueba |
+
+**Decisión pendiente (fuera de alcance, sin cambios):** un ejercicio sin la clave `sets` se sigue aceptando y se guarda con `sets: []` (C2o.4). Es de la misma familia de la brecha (campo obligatorio por contrato que pasa por `NULL`), pero no estaba en la lista de P-A; endurecerlo es un cambio de una línea análoga con el código `GENESIS_TRAINING_SESSION_PERFORMANCE_EXERCISE_INVALID`. Queda para decisión de producto junto con P-B.
+**Antes de aplicarla en un proyecto real:** revisar la migración en la revisión aislada (P3a) y comprobar el registro de migraciones; F5 sigue pausada en P3-base, trozo 2.
