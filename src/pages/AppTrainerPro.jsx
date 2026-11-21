@@ -517,7 +517,7 @@ export default function AppTrainerPro() {
                               step="0.5"
                               inputMode="decimal"
                               aria-label={`${exe.name} serie ${setNumber} peso`}
-                              value={setData.weight || ''}
+                              value={setData.weight ?? ''}
                               onChange={(event) =>
                                 handleExecutionFieldChange({
                                   routineDay: activeDay,
@@ -538,7 +538,7 @@ export default function AppTrainerPro() {
                               step="1"
                               inputMode="numeric"
                               aria-label={`${exe.name} serie ${setNumber} repeticiones`}
-                              value={setData.reps || ''}
+                              value={setData.reps ?? ''}
                               onChange={(event) =>
                                 handleExecutionFieldChange({
                                   routineDay: activeDay,
@@ -559,7 +559,7 @@ export default function AppTrainerPro() {
                               step="0.5"
                               inputMode="decimal"
                               aria-label={`${exe.name} serie ${setNumber} RIR`}
-                              value={setData.rir || ''}
+                              value={setData.rir ?? ''}
                               onChange={(event) =>
                                 handleExecutionFieldChange({
                                   routineDay: activeDay,
