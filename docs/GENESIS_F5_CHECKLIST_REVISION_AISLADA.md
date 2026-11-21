@@ -194,3 +194,17 @@ El catálogo de solo lectura bastó para la comparación y el plan. Un `pg_dump 
 ### 14.1 Segundo intento del trozo 2 (20 nov 2026) — RECHAZADO de nuevo
 Antes de enviar: referencia `tmavvpogmyhecocmhrtz` verificada (ACTIVE_HEALTHY); catálogo en el punto de §14 (38 funciones en `private`, 0 en `public`, 4 enums, 0 tablas, 0 buckets, 0 usuarios); `chunks\c02.sql` (SHA-256 `6a66d2917d2e…`) coincide con el volcado registrado (19 bloques, de `genesis_nutrition_write` a `sync_coach_plan_fields`). Se envió **sin modificar**, por el flujo normal de la herramienta.
 Resultado: **`{"status":"declined","message":"SQL execution was declined."}`** (mensaje completo; sin razón explícita). Verificado en solo lectura después: sin cambios (38 funciones en `private`, 0 marcadores del trozo 2, 4 enums). No se dividió el trozo ni se cambió de canal. Último paso confirmado: trozos 0 y 1. Pendiente: trozos 2 a 8, pasos 4 a 6 y comparación final. Sin diferencias inesperadas nuevas: el único bloqueo es la aprobación de la ejecución.
+
+### 14.2 Revisión (solo lectura) del historial de aprobaciones de los dos rechazos — 21 nov 2026 (UTC)
+Fuente: registro local de la sesión de VS Code (no se consultó nada remoto).
+| Intento | Hora (UTC) | Id. de la llamada | Id. de solicitud del clasificador | Resultado |
+|---|---|---|---|---|
+| 1 (trozo 2) | 2026-11-21 00:30:32 | `toolu_01PJEt5E…` | `72761eb3-b2ea-41c0-8883-f1214f462d95` | `declined` |
+| 2 (trozo 2, sin modificar) | 2026-11-21 02:28:55 | `toolu_017Lq66k…` | `f1cf102a-8c7b-4057-a838-1c609031efe9` | `declined` |
+- **Decisión manual:** **no aparece** ninguna en el registro de ninguno de los dos intentos.
+- **Regla automática:** el permiso de Claude Code figura como `accept`, `source: config`, `reasonType: classifier` (aceptación automática por configuración), **igual** que en las llamadas que sí se aplicaron (trozos 0 y 1 y las lecturas); no hay diferencia en esa capa.
+- **Origen del rechazo:** el resultado lo devuelve el propio servidor MCP de Supabase (v0.17.0): `structuredContent {status: "declined", message: "SQL execution was declined."}`. El registro **no contiene motivo**, regla ni identificador de la decisión del servidor; solo los ids anteriores.
+- **Estado de la solicitud:** ambas **terminaron**; ninguna está pendiente, no hay nada que ver ni aprobar en VS Code.
+- **Conclusión:** el historial no explica el rechazo. **P3-base queda PAUSADO en el trozo 2.** Proyecto de revisión sin cambios desde §14 (38 funciones en `private`, 4 enums); no se reinicia ni se borra.
+- **Volcado guardado (fuera de Git, `C:\Users\diego\genesis-review-work\`; SHA-256 8 primeros caracteres de 16):** `base_dump_raw.sql` e25acd2f, `base_dump_nocoex.sql` 59288b36; trozos `chunks\c00`–`c08`: dc88509e, 002ee508, 6a66d291, c39cc739, 74f5ba2e, 079d35fd, b793e429, 12fd2c48, 086cc821.
+- **Laboratorio:** `genesis-a25` apagado (0 contenedores a25; volúmenes conservados). El laboratorio histórico (`genesis-local-lab`) no se tocó y sigue como estaba.
