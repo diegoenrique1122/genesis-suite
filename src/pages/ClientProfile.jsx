@@ -96,12 +96,21 @@ const FROZEN_NOT_SAVED = 'Este atleta ya usa el plan versionado, así que los ca
 const FROZEN_MESSAGE_CONFIRMED = `${FROZEN_NOT_SAVED}El plan que ve el atleta se edita en «Versiones del plan nutricional», que se vuelve a cargar ahora.`;
 const FROZEN_MESSAGE_UNCONFIRMED = `${FROZEN_NOT_SAVED}No se pudo confirmar la carga de «Versiones del plan nutricional»: si no aparece, guarda tus ediciones y recarga la página.`;
 
+// La ficha se monta UNA vez por atleta de la ruta (key = :id): al cambiar de atleta se descarta todo el estado anterior
+// (datos, editor, pestañas) y cualquier respuesta tardía de una carga anterior se aplica a una instancia ya desmontada,
+// por lo que no puede reintroducir datos ni acciones de otro atleta.
 export default function ClientProfile() {
+  const { id } = useParams();
+  return <ClientProfileContent key={id} />;
+}
+
+function ClientProfileContent() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { theme } = useTheme();
   
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [athlete, setAthlete] = useState(null);
   const [coachIsElite, setCoachIsElite] = useState(false);
   const [allPhotos, setAllPhotos] = useState([]);
@@ -244,6 +253,7 @@ export default function ClientProfile() {
   ]);
 
   const fetchExpediente = useCallback(async () => {
+    let athleteLoaded = false;
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const { data: coachData } = await supabase.from('coaches_profile').select('b2b_plan').eq('user_id', session.user.id).maybeSingle();
@@ -263,9 +273,12 @@ export default function ClientProfile() {
         'METRIC'
       );
 
-      const { data: profileData } = await supabase.from('athletes_profile').select('*').or(`id.eq.${id},user_id.eq.${id}`).maybeSingle();
+      const { data: profileData, error: profileError } = await supabase.from('athletes_profile').select('*').or(`id.eq.${id},user_id.eq.${id}`).maybeSingle();
+      // Un id que no es UUID (22P02) equivale a «no existe»; cualquier otro error es una carga fallida, no un atleta ausente.
+      if (profileError && profileError.code !== '22P02') throw profileError;
       if (!profileData) return setLoading(false);
 
+      athleteLoaded = true;
       setAthlete(profileData);
       setProgramPlan(profileData.b2c_plan || 'IGNICION');
       setProgramFocus(profileData.b2c_plan === 'IGNICION' ? 'TRAINING' : 'BOTH');
@@ -344,7 +357,11 @@ export default function ClientProfile() {
       const { data: photosData } = await supabase.from('athlete_photos').select('*').eq('athlete_id', profileData.id).order('week_number', { ascending: true });
       setAllPhotos(photosData || []);
 
-    } catch (error) { console.error("Error:", error); } finally { setLoading(false); }
+    } catch (error) {
+      console.error("Error:", error);
+      // Sin el atleta cargado no hay nada que mostrar: se informa la falla (con reintento) en vez de «no encontrado».
+      if (!athleteLoaded) setLoadFailed(true);
+    } finally { setLoading(false); }
   }, [id]);
 
   // La carga se difiere un microtask (mismo patrón que NutritionEffectivePlan) y se cancela al desmontar.
@@ -674,8 +691,14 @@ export default function ClientProfile() {
 
 
 
-  if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><Activity className="animate-spin text-amber-500" size={40}/></div>;
-  if (!athlete) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><p className="text-red-500">Atleta no encontrado</p></div>;
+  if (loading) return <div data-testid="profile-loading" className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><Activity className="animate-spin text-amber-500" size={40}/></div>;
+  if (loadFailed) return (
+    <div data-testid="profile-load-failed" className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center gap-4">
+      <p className="text-red-500">No se pudo cargar el expediente del atleta.</p>
+      <button type="button" data-testid="profile-retry" onClick={() => { setLoadFailed(false); setLoading(true); void fetchExpediente(); }} className="px-4 py-2 rounded-xl bg-neutral-900 border border-neutral-700 text-xs font-black uppercase tracking-widest text-white">Reintentar</button>
+    </div>
+  );
+  if (!athlete) return <div data-testid="profile-not-found" className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><p className="text-red-500">Atleta no encontrado</p></div>;
 
   const currentDayCoach = editablePlan?.find(d => d.day === activeDayCoach);
   const availablePhotoWeeks = [

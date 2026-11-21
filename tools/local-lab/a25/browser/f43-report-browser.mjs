@@ -145,9 +145,16 @@ try {
   // ---------- Cambio de atleta en la misma sesión del coach ----------
   await pc.route('**/rest/v1/athlete_training_sessions*', async (route) => { await sleep(1500); await route.continue(); });
   const nav = (id) => pc.evaluate((target) => { window.history.pushState({}, '', `/coach/client/${target}`); window.dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))); }, id);
+  // La ficha se monta de nuevo por atleta (pestaña inicial «General»): se vuelve a abrir Entreno cuando está disponible.
+  const ensureEntreno = async () => {
+    if ((await pc.getByTestId('training-report').count()) > 0) return;
+    const b = pc.getByRole('button', { name: /Entreno/ });
+    if ((await b.count()) > 0) await b.first().click().catch(() => {});
+  };
   const sample = async (ms, markerBad, markerGood) => {
     const seen = { bad: 0, good: 0, loading: 0, n: 0, badAt: [] };
     for (let t = 0; t < ms; t += 100) {
+      await ensureEntreno();
       const panel = pc.getByTestId('training-report');
       const txt = (await panel.count()) > 0 ? (await panel.first().textContent()) || '' : '';
       seen.n += 1;
@@ -172,6 +179,7 @@ try {
   await pc.route('**/rest/v1/athlete_training_sessions*', (route) => route.abort());
   const errBefore = sink.errors.length;
   await nav(profileB);
+  for (let i = 0; i < 100 && (await pc.getByTestId('report-error').count()) === 0; i++) { await ensureEntreno(); await sleep(200); }
   await pc.getByTestId('report-error').waitFor({ timeout: 20000 });
   ok('G1', 'si la lectura falla se muestra el estado de error con «Reintentar» y ninguna sesión', '1/0', `${await pc.getByTestId('report-error').count()}/${await pc.getByTestId('session-card').count()}`);
   await pc.unroute('**/rest/v1/athlete_training_sessions*');

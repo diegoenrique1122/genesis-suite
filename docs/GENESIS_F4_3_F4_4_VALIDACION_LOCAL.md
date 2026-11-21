@@ -86,3 +86,24 @@ Mínimo: (1) P-C, el informe del coach; (2) P-A, validación de campos obligator
 **Alcance:** una migración nueva (no editar las existentes) que redefina `private.genesis_athlete_complete_training_session_impl` rechazando, con los códigos ya existentes, los payloads con `schema_version`, `exercises`, `exercise_index`, `set_number` o `reps` ausentes o con tipo incorrecto (`IS DISTINCT FROM`/`coalesce` en cada comprobación; sin cambiar tablas, permisos ni el formato que ya se guarda).
 **Prueba que debe pasar** (`npm run lab:a25:f43`, invirtiendo C2n.1–C2n.4): cada uno de los cuatro payloads incompletos devuelve su `GENESIS_TRAINING_SESSION_…_INVALID`/`SCHEMA_UNSUPPORTED`, deja 0 filas, y todas las demás comprobaciones de C1–C6 y del recorrido de navegador siguen en PASS; los registros ya guardados no cambian (hash de `performance_data` previo = posterior).
 **Condiciones:** primero en `genesis-a25` y con cuentas ficticias; la migración no se aplica en ningún proyecto remoto sin autorización aparte (F5 sigue pausada en P3-base, trozo 2).
+
+## 8. Corrección: la ficha del atleta ya no retiene datos del atleta anterior (21 nov 2026, UTC)
+**Hallazgo resuelto** (el de §6). **Causa [P]:** `ClientProfile` conservaba su estado al cambiar `:id` (`loading` no volvía a `true`, `athlete` y el editor no se limpiaban) y `fetchExpediente` no era cancelable, por lo que una respuesta tardía de una navegación anterior podía sobrescribir al atleta de la ruta actual; además `if (!profileData) return setLoading(false)` dejaba al atleta anterior visible cuando el nuevo era inaccesible y un error de lectura se confundía con «no encontrado». **[R]** Por código: `setEditablePlan` solo se asignaba si el nuevo atleta tenía rutina (nunca se limpiaba), de modo que, sin remontar, un atleta sin rutina habría heredado el editor del anterior y «Guardar Override y Aprobar» habría podido escribir esa rutina en el atleta equivocado (no se ejecutó ese escenario destructivo).
+
+**Reproducción previa al cambio [P]** (`npm run lab:a25:profileroute`, código anterior): A→B con demora de 2,5 s: **28 muestras** con datos de A bajo la ruta de B y sin estado de carga (C1a/C1b FAIL); A→B→A con B lento: la ficha **terminó mostrando a B bajo la ruta de A** (47 muestras erróneas, C2a FAIL) y la prueba no pudo continuar.
+
+**Cambio (acotado a `src/pages/ClientProfile.jsx`, +27/−4):**
+1. `ClientProfile` pasa a ser un envoltorio que monta `ClientProfileContent` con `key={id}`: cada atleta de la ruta tiene su propia instancia con estado limpio; la respuesta tardía de una navegación anterior se aplica a una instancia ya desmontada y no puede reintroducir datos ni acciones.
+2. Estado de carga (`profile-loading`) sin datos ni acciones durante la transición.
+3. Nuevo estado `profile-load-failed` con «Reintentar» cuando la lectura del atleta falla; «Atleta no encontrado» (`profile-not-found`) cuando no existe o RLS no lo deja ver; un id que no es UUID (`22P02`) cuenta como no encontrado.
+Sin cambios de esquema, RPC ni permisos. Efecto colateral deliberado: al cambiar de atleta la ficha vuelve a la pestaña «General».
+
+**Evidencia por caso tras el cambio [P]** (`npm run lab:a25:profileroute`, 18/18 en 3 corridas consecutivas):
+| Caso | Resultado |
+|---|---|
+| A→B con demora (2,5 s) | C1a–C1c: 0 muestras con datos de A, estado de carga sin selector de estado ni botón de aprobar, y termina mostrando B |
+| A→B→A con respuestas fuera de orden (B tarda 3,5 s, se vuelve a A a los 300 ms) | C2a–C2b: termina en A; la respuesta tardía de B nunca la reemplaza (0 muestras erróneas) |
+| A → atleta de otro coach / id inexistente / id malformado | C3a–C3c: «Atleta no encontrado», sin datos ni acciones de A |
+| A → B con la carga cortada | C3d–C3e: «No se pudo cargar el expediente» con «Reintentar» sin datos de A; al reintentar aparece B |
+| Edición legítima | C4a–C4c: tras A→B→A la edición se guarda en A y no toca a B; aprobar desde B guarda la rutina de B |
+| Aislamiento del historial de Entreno | C5a–C5b y `lab:a25:f43browser` (24/24, ajustado para reabrir Entreno tras cada cambio): B solo ve «Rutina Beta» y A solo «Rutina Alfa» |
