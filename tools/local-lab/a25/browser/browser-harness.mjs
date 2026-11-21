@@ -1,7 +1,7 @@
 // Utilidades de la validación en navegador (F5.3/F5.4). Requisito: `npm i --no-save playwright-core` (no se
 // versiona como dependencia) y Chrome o Edge instalados. La aplicación se sirve con Vite apuntando SOLO al stack
 // local de genesis-a25; las claves viajan en el entorno del proceso hijo y nunca se imprimen ni se guardan.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -23,11 +23,23 @@ export function findBrowser() {
   return path;
 }
 
-export async function startApp(env) {
+// Variable de compilación de la compuerta de escritura v2 de Trainer Pro (ver src/utils/trainerProFlags.js).
+const V2_FLAG = 'VITE_TRAINER_PRO_V2_WRITE';
+// flag: 'true' | 'false' | 'absent' (la variable no se define). El resto de variables del proceso padre no se heredan para la compuerta.
+const flagEnv = (flag) => {
+  const e = { ...process.env };
+  delete e[V2_FLAG];
+  if (flag === 'true' || flag === 'false') e[V2_FLAG] = flag;
+  return e;
+};
+
+// Servidor de desarrollo. Las pruebas de la escritura v2 lo arrancan con la compuerta ENCENDIDA (v2Write = true, por defecto);
+// los modos apagado/ausente se verifican con el paquete compilado (buildApp + startPreview).
+export async function startApp(env, { v2Write = true } = {}) {
   if (env.API_URL !== CFG.apiUrl) throw new Error('El destino de la aplicación no es el stack local de genesis-a25.');
   const child = spawn(process.execPath, [resolve(REPO, 'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', String(APP_PORT), '--strictPort'], {
     cwd: REPO,
-    env: { ...process.env, VITE_SUPABASE_URL: env.API_URL, VITE_SUPABASE_ANON_KEY: env.ANON_KEY },
+    env: { ...flagEnv(v2Write ? 'true' : 'absent'), VITE_SUPABASE_URL: env.API_URL, VITE_SUPABASE_ANON_KEY: env.ANON_KEY },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let log = '';
@@ -44,6 +56,42 @@ export async function startApp(env) {
   }
   child.kill();
   throw new Error(`Vite no respondió a tiempo: ${redact(log).slice(-300)}`);
+}
+
+// Paquete COMPILADO para un modo de la compuerta, fuera del repositorio (.lab, ignorado por Git). La URL y la clave pública del
+// stack local de genesis-a25 se inyectan en la compilación (efímeras, solo laboratorio).
+export function buildApp(env, flag, name) {
+  if (env.API_URL !== CFG.apiUrl) throw new Error('El destino de la aplicación no es el stack local de genesis-a25.');
+  const outDir = resolve(REPO, CFG.workdir, 'dist', name);
+  const r = spawnSync(process.execPath, [resolve(REPO, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', outDir, '--emptyOutDir'], {
+    cwd: REPO,
+    env: { ...flagEnv(flag), VITE_SUPABASE_URL: env.API_URL, VITE_SUPABASE_ANON_KEY: env.ANON_KEY },
+    encoding: 'utf8',
+    maxBuffer: 50 * 1024 * 1024,
+  });
+  if (r.status !== 0) throw new Error(`La compilación (${name}) falló: ${redact(`${r.stdout}${r.stderr}`).slice(-400)}`);
+  return outDir;
+}
+
+// Sirve un paquete compilado con `vite preview` en el puerto de la aplicación de laboratorio.
+export async function startPreview(outDir) {
+  const child = spawn(process.execPath, [resolve(REPO, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(APP_PORT), '--strictPort', '--outDir', outDir], {
+    cwd: REPO,
+    env: { ...process.env },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let log = '';
+  child.stdout.on('data', (d) => { log += d; });
+  child.stderr.on('data', (d) => { log += d; });
+  let exited = false;
+  child.on('exit', () => { exited = true; });
+  for (let i = 0; i < 60; i++) {
+    if (exited) throw new Error(`vite preview terminó antes de arrancar: ${redact(log).slice(-300)}`);
+    try { if ((await fetch(APP_URL)).ok) return { stop: () => child.kill() }; } catch { /* aún arrancando */ }
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  child.kill();
+  throw new Error(`vite preview no respondió a tiempo: ${redact(log).slice(-300)}`);
 }
 
 export const launch = () => chromium.launch({ executablePath: findBrowser(), headless: true });

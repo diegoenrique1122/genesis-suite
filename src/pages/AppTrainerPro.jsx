@@ -19,6 +19,7 @@ import {
   summarizeExecution,
   executionKey
 } from '../utils/workoutPerformanceData';
+import { isTrainerProV2WriteEnabled } from '../utils/trainerProFlags';
 import {
   ArrowLeft,
   Dumbbell,
@@ -30,6 +31,14 @@ import {
   Send,
   MessageSquareQuote
 } from 'lucide-react';
+
+// Compuerta de compilación (VITE_TRAINER_PRO_V2_WRITE, apagada por defecto). Apagada: se guarda en el formato 1 y solo se
+// ofrecen acciones que ese formato puede guardar. Encendida: omisiones, sustituciones y formato 2. No hay reintento
+// automático en el formato 1 si el servidor rechaza un payload v2: perdería el significado de lo que registró el atleta.
+const V2_WRITE = isTrainerProV2WriteEnabled();
+const SET_GRID = V2_WRITE
+  ? 'grid-cols-[36px_1fr_1fr_1fr_64px]'
+  : 'grid-cols-[36px_1fr_1fr_1fr]';
 
 export default function AppTrainerPro() {
   const navigate = useNavigate();
@@ -282,11 +291,13 @@ export default function AppTrainerPro() {
           routine: currentDayRoutine,
           executionData,
           weightUnit,
-          substitutions: substitutionData
+          schemaVersion: V2_WRITE ? 2 : 1,
+          substitutions: V2_WRITE ? substitutionData : {}
         });
 
-      // Sin ninguna serie registrada u omitida (una sustitución sin series tampoco cuenta) se pide confirmación.
-      if (!performanceData.exercises.some((entry) => Array.isArray(entry.sets) && entry.sets.length > 0)) {
+      // Formato 2: sin ninguna serie registrada u omitida (una sustitución sin series tampoco cuenta) se pide confirmación.
+      // Formato 1 (compuerta apagada): se conserva el recorrido anterior, sin confirmación ({} = finalizada sin detalle).
+      if (V2_WRITE && !performanceData.exercises.some((entry) => Array.isArray(entry.sets) && entry.sets.length > 0)) {
         const confirmed = window.confirm(
           'No registraste ninguna serie. Se guardará como sesión finalizada sin detalle. ¿Quieres finalizar de todos modos?'
         );
@@ -518,7 +529,7 @@ export default function AppTrainerPro() {
 
                 {routineStatus === 'APPROVED' && (
                   <div className="border-t border-neutral-800 pt-4 space-y-2">
-                    {substitutionData[substitutionKey(activeDay, index)] === undefined ? (
+                    {V2_WRITE && (substitutionData[substitutionKey(activeDay, index)] === undefined ? (
                       <button
                         type="button"
                         aria-label={`${exe.name} hice otro ejercicio`}
@@ -573,9 +584,9 @@ export default function AppTrainerPro() {
                           Las series de abajo se registrarán como del ejercicio ejecutado.
                         </p>
                       </div>
-                    )}
+                    ))}
 
-                    <div className="grid grid-cols-[36px_1fr_1fr_1fr_64px] gap-2 px-1">
+                    <div className={`grid ${SET_GRID} gap-2 px-1`}>
                       <span className="text-[7px] font-black uppercase text-neutral-600 text-center">
                         Set
                       </span>
@@ -592,9 +603,11 @@ export default function AppTrainerPro() {
                         RIR
                       </span>
 
-                      <span className="text-[7px] font-black uppercase text-neutral-600 text-center">
-                        Estado
-                      </span>
+                      {V2_WRITE && (
+                        <span className="text-[7px] font-black uppercase text-neutral-600 text-center">
+                          Estado
+                        </span>
+                      )}
                     </div>
 
                     {Array.from(
@@ -630,7 +643,7 @@ export default function AppTrainerPro() {
                                   ? 'completed'
                                   : 'unrecorded'
                             }
-                            className="grid grid-cols-[36px_1fr_1fr_1fr_64px] gap-2 items-center"
+                            className={`grid ${SET_GRID} gap-2 items-center`}
                           >
                             <div className="h-10 rounded-xl bg-black border border-neutral-800 flex items-center justify-center">
                               <span className="text-[10px] font-black text-neutral-500">
@@ -704,6 +717,7 @@ export default function AppTrainerPro() {
                               className="w-full h-10 min-w-0 rounded-xl bg-black border border-neutral-800 px-2 text-center text-[11px] font-bold font-mono text-white outline-none focus:border-neutral-600 disabled:opacity-40"
                             />
 
+                            {V2_WRITE && (
                             <button
                               type="button"
                               aria-label={`${exe.name} serie ${setNumber} ${setData.skipped === true ? 'deshacer omisión' : 'omitir'}`}
@@ -722,11 +736,13 @@ export default function AppTrainerPro() {
                             >
                               {setData.skipped === true ? 'Deshacer' : 'Omitir'}
                             </button>
+                            )}
                           </div>
                         );
                       }
                     )}
 
+                    {V2_WRITE && (
                     <button
                       type="button"
                       aria-label={`${exe.name} omitir series restantes`}
@@ -741,6 +757,7 @@ export default function AppTrainerPro() {
                     >
                       Omitir series restantes
                     </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -759,7 +776,9 @@ export default function AppTrainerPro() {
                 data-testid="execution-summary"
                 className="mt-4 text-center text-[9px] font-mono text-neutral-500"
               >
-                {summary.completed} completadas · {summary.skipped} omitidas · {summary.unrecorded} sin registrar
+                {V2_WRITE
+                  ? `${summary.completed} completadas · ${summary.skipped} omitidas · ${summary.unrecorded} sin registrar`
+                  : `${summary.completed} con datos · ${summary.unrecorded} sin registrar`}
               </p>
             );
           })()}
