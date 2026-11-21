@@ -16,6 +16,7 @@ import {
   kilogramsToPounds,
 } from '../core/measurementUnits';
 import CoachMonitoringPanel from '../components/CoachMonitoringPanel';
+import TrainingExecutionReport from '../components/TrainingExecutionReport';
 import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
 
 // 🔥 IMPORTACIONES CLAVE CORREGIDAS PARA EL PDF Y EXCEL
@@ -1243,6 +1244,7 @@ export default function ClientProfile() {
                 </div>
               ) : (<div className="py-12 text-center border-2 border-dashed border-neutral-800 rounded-2xl"><p className="text-xs font-mono text-neutral-500">Atleta no ha generado su matriz base en Trainer Pro.</p></div>)}
             </div>
+            {athlete && (athlete.id === id || athlete.user_id === id) ? (<TrainingExecutionReport key={athlete.id} athleteId={athlete.id} coachId={athlete.coach_id} />) : null}
           </div>
         )}
 

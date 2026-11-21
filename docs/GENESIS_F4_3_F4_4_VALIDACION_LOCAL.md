@@ -53,3 +53,36 @@ Hoy el coach asignado no tiene pantalla: puede leer filas, pero la interfaz no l
 
 ## 5. Qué falta para completar F4.3/F4.4
 Mínimo: (1) P-C, el informe del coach; (2) P-A, validación de campos obligatorios; (3) decisión sobre P-B (omisión/sustitución) y sobre la corrección de sesiones. Con (1) y (2) la sesión parcial se guarda y se lee de forma coherente; (3) es necesaria para cumplir «omisiones explícitas» y «sustituciones» del mapa maestro.
+
+## 6. P-C implementado: informe de entrenamiento del coach (21 nov 2026, UTC)
+**Qué se hizo.** Panel de solo lectura «Historial de ejecución» en la pestaña **Entreno** de la ficha del atleta (`/coach/client/:id`), debajo del editor existente y fuera del bloqueo Elite del override. No toca P-A, P-B, esquema, RPC ni políticas.
+- Componente `src/components/TrainingExecutionReport.jsx`; lógica pura `src/utils/trainingExecutionReport.js`; montaje en `src/pages/ClientProfile.jsx` (solo si el atleta cargado coincide con la ruta, con `key` por atleta).
+- Lectura: `listTrainingHistory` **sin cambios** (mismo servicio, RLS actual).
+- Por sesión: fecha local, hora (en la zona de la sesión), día y título de la rutina, **rutina guardada en esa sesión** (`workout_snapshot`: series, reps, RIR, descanso) y, por ejercicio y serie, peso (con su unidad), repeticiones y RIR.
+- Reglas: serie o dato ausente → «Sin registro» (no se distingue omitida de no capturada; el panel lo dice); **0 registrado se muestra como 0**; sesión sin detalle → «Sesión finalizada sin series registradas» (con la rutina guardada visible); datos sin `set_number` válido, series repetidas, ejercicio con nombre distinto al del snapshot o índice fuera de rango → se muestran aparte con la limitación, **sin inferir** a qué serie corresponden; snapshot ilegible → aviso.
+- Estados: carga, error con «Reintentar», ausencia de sesiones.
+
+**Alcance verificable y efecto del filtro del servicio.** `listTrainingHistory` busca el programa `ACTIVE`/`SCHEDULED` de entrenamiento (`TRAINING`/`BOTH`) vigente ahora (`starts_at ≤ ahora < ends_at`) de ese atleta y coach y lee solo las sesiones de ese programa (hasta 50 más recientes en el panel). Efecto: **las sesiones de programas vencidos, pausados, cancelados o de un coach anterior no aparecen**, aunque la política de lectura las permite al coach asignado (C6a [P]: en la base el coach lee 4 sesiones; el servicio devuelve 3). El panel lo declara en pantalla. Ampliar el alcance a programas anteriores es una **decisión de producto** (continuidad al renovar o vencer, cambio de coach, F1.3) y, si se limita por coach saliente, de permisos; queda **pendiente**.
+
+**Resultados por caso** (`npm run lab:a25:f43browser`, 24 comprobaciones; 3 corridas consecutivas con 21/21 antes de añadir los estados de error y vacío, y 24/24 después; `npm run lab:a25:f43`, 48/48; `node scripts/verify-training-report.mjs`, parte de `npm test`):
+| Caso | Resultado |
+|---|---|
+| Sesión parcial guardada desde Trainer Pro (ceros, carga/RIR ausentes, ejercicio omitido) y abierta por el coach asignado | R1, R3–R7 [P]: 2 sesiones; rutina guardada «Press A»; 0 KG/0/0 como valores; carga y RIR ausentes y series sin dato como «Sin registro»; ejercicio sin nada: 6 «Sin registro» y ningún valor; prescrito del snapshot |
+| Sesión finalizada sin detalle | R8 [P]: «Sesión finalizada sin series registradas» y la rutina guardada visible |
+| Editar el plan vigente después | E1, R2, R3 [P]: el editor muestra «Press Editado A»; el informe sigue mostrando «Press A» |
+| Coach ajeno | X1, X2 [P]: ninguna respuesta de la API trae la rutina ni la ejecución, y la pantalla no muestra sesiones ni datos del atleta |
+| Cambio de atleta A→B→A en la misma sesión (con 1,5 s de retraso en la lectura) | S1–S4 [P]: el panel nunca mostró «Rutina Alfa» bajo B ni «Rutina Beta» bajo A (tras el cambio de ruta confirmado en pantalla) |
+| Error / vacío / carga | G1–G3, S2 [P]: error con «Reintentar» y recuperación; vacío con el alcance; carga visible |
+| Ceros en Trainer Pro | Z1 [P]: los ceros capturados se ven (regresión corregida). **Z2 [P] — limitación:** al recargar, Trainer Pro **no rehidrata** los campos de captura (quedan vacíos aunque la sesión existe); los ceros persisten en el historial, y se ven en el panel del coach. Rehidratar la pantalla del atleta no se hizo (no se pidió; es un cambio aparte) |
+| Lógica pura | `verify-training-report.mjs` [P]: parcial, ceros frente a ausencia, sin detalle, serie sin número, repetida, nombre distinto, snapshot ilegible |
+
+**Notas de la verificación.** En una primera corrida el chequeo de cambio de atleta marcó una muestra con «Rutina Alfa» en el primer fotograma tras cambiar la URL: era el instante anterior a que React aplicara la ruta (el panel seguía ligado al atleta A de la ruta A); se corrigió la prueba para esperar a que React aplique la ruta antes de muestrear, y quedó estable en las corridas siguientes. Capturas del recorrido, en `.lab/a25/browser/` (fuera de Git).
+
+**Hallazgo previo en `ClientProfile` (no corregido; fuera de P-C).** Al cambiar `:id` por navegación sin remontar, la ficha **mantiene los datos del atleta anterior** (incluido el editor de la rutina) hasta que termina de cargar el nuevo, y si el nuevo no se puede leer (`if (!profileData) return setLoading(false)`) los conserva indefinidamente. El panel nuevo lo evita (solo se monta si el atleta cargado coincide con la ruta), pero el resto de la ficha no. Conviene un encargo aparte.
+
+**Qué falta de F4.3/F4.4 tras P-C.** P-A (validación de campos obligatorios en la RPC, abajo), la decisión de P-B (omisión explícita y sustitución) y la de corrección de sesiones; el alcance histórico del informe y la rehidratación de Trainer Pro quedan pendientes de producto.
+
+## 7. Siguiente encargo concreto: P-A (endurecer la RPC)
+**Alcance:** una migración nueva (no editar las existentes) que redefina `private.genesis_athlete_complete_training_session_impl` rechazando, con los códigos ya existentes, los payloads con `schema_version`, `exercises`, `exercise_index`, `set_number` o `reps` ausentes o con tipo incorrecto (`IS DISTINCT FROM`/`coalesce` en cada comprobación; sin cambiar tablas, permisos ni el formato que ya se guarda).
+**Prueba que debe pasar** (`npm run lab:a25:f43`, invirtiendo C2n.1–C2n.4): cada uno de los cuatro payloads incompletos devuelve su `GENESIS_TRAINING_SESSION_…_INVALID`/`SCHEMA_UNSUPPORTED`, deja 0 filas, y todas las demás comprobaciones de C1–C6 y del recorrido de navegador siguen en PASS; los registros ya guardados no cambian (hash de `performance_data` previo = posterior).
+**Condiciones:** primero en `genesis-a25` y con cuentas ficticias; la migración no se aplica en ningún proyecto remoto sin autorización aparte (F5 sigue pausada en P3-base, trozo 2).

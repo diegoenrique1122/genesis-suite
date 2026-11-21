@@ -179,8 +179,26 @@ describe('F4.3/F4.4: rutina -> sesión parcial -> historial -> lectura del coach
     const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
     const files = walk(resolve(REPO, 'src')).filter((f) => /\.(jsx?|mjs)$/.test(f));
     const users = files.filter((f) => /athlete_training_sessions|listTrainingHistory/.test(readFileSync(f, 'utf8'))).map((f) => f.slice(REPO.length + 1).replace(/\\/g, '/')).sort();
-    verify('C5f', 'BRECHA G4: ninguna pantalla del coach lee sesiones; solo el servicio de historial y Trainer Pro (atleta)', 'src/pages/AppTrainerPro.jsx,src/services/trainingHistoryService.js', users.join(','));
+    const ficha = readFileSync(resolve(REPO, 'src/pages/ClientProfile.jsx'), 'utf8');
+    verify('C5f', 'G4 CERRADA por P-C: la ficha del coach monta TrainingExecutionReport, que lee por listTrainingHistory (mismo servicio, mismos permisos)', 'true/true/true', `${/import TrainingExecutionReport/.test(ficha)}/${/<TrainingExecutionReport /.test(ficha)}/${users.includes('src/components/TrainingExecutionReport.jsx')}`);
     const jsx = readFileSync(resolve(REPO, 'src/pages/AppTrainerPro.jsx'), 'utf8');
     verify('C5g', 'REGRESION corregida en la pantalla: los campos de serie usan ?? (un 0 capturado no se muestra vacio) y no queda || vacio sobre setData', '3/0', `${(jsx.match(/value=\{setData\.(weight|reps|rir) \?\? ''\}/g) || []).length}/${(jsx.match(/value=\{setData\.\w+ \|\| ''\}/g) || []).length}`);
+  });
+
+  test('C6 alcance del historial: el servicio solo ve el programa de entrenamiento activo; la base permite más', async () => {
+    const n0 = (await sessions(A.coachE.client)).data.length;
+    const pid = sql(`insert into public.athlete_programs (athlete_id, coach_id, package_tier, service_focus, status, duration_value, duration_unit, starts_at, ends_at)
+      values ('${athProfile}', '${coachEProfile}', 'ELITE', 'BOTH', 'EXPIRED', 4, 'WEEK', now() - interval '120 days', now() - interval '90 days') returning id;`)[0][0];
+    try {
+      sql(`insert into public.athlete_training_sessions (program_id, athlete_id, coach_id, routine_day, local_date, time_zone, workout_snapshot, performance_data, completed_at)
+        values ('${pid}', '${athProfile}', '${coachEProfile}', 1, '2026-07-20', '${TZ}', '{"day":1,"title":"Programa anterior","exercises":[]}'::jsonb, '{}'::jsonb, now() - interval '100 days');`);
+      const direct = (await sessions(A.coachE.client)).data.length;
+      const now = new Date().toISOString();
+      const prog = await A.coachE.client.from('athlete_programs').select('id').eq('athlete_id', athProfile).eq('coach_id', coachEProfile).in('status', ['ACTIVE', 'SCHEDULED']).in('service_focus', ['TRAINING', 'BOTH']).lte('starts_at', now).gt('ends_at', now).order('starts_at', { ascending: false }).limit(1).maybeSingle();
+      const viaService = prog.data ? (await A.coachE.client.from('athlete_training_sessions').select('id').eq('athlete_id', athProfile).eq('program_id', prog.data.id)).data.length : 0;
+      verify('C6a', 'el coach asignado puede leer en BD la sesión de un programa ya vencido (permiso vigente), pero la consulta del servicio (programa activo) no la incluye', `${n0 + 1}/${n0}`, `${direct}/${viaService}`);
+    } finally {
+      sql(`delete from public.athlete_training_sessions where program_id='${pid}'; delete from public.athlete_programs where id='${pid}';`);
+    }
   });
 });
