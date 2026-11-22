@@ -1,5 +1,7 @@
 # F1.4 — Alta iniciada por el coach con invitación nominal de un solo uso
 
+**Estado: LISTO EN LOCAL, PENDIENTE DE ACEPTACIÓN ALOJADA** (commit `27be327`; evidencia local: 63 comprobaciones de servidor y 30 de navegador; preparación alojada en `GENESIS_F1_4_ACEPTACION_ALOJADA.md`).
+
 Rama `integration/f5-2-a25`, sobre `862b97e`. Implementa en local el contrato de `GENESIS_F1_2_ALTA_PROGRAMA_CONTINUIDAD.md` §5 (AC1–AC9). **Validado solo en `genesis-a25` con cuentas ficticias; la migración no se aplicó en ningún proyecto remoto; sin push, despliegue, SQL remoto ni cambios en Netlify.** F5 sigue pausada en P3-base, trozo 2. Fuera de alcance: lista cerrada de duraciones, rutinas desde cero, cambio de coach.
 
 ## 1. Qué hace
