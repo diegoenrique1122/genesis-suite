@@ -38,6 +38,8 @@
     "lab:a25:f12": "node --test --test-concurrency=1 tools/local-lab/a25/f12-alta-programa.test.mjs",
     "lab:a25:renewal": "node --test --test-concurrency=1 tools/local-lab/a25/f12-renewal.test.mjs",
     "lab:a25:renewalbrowser": "node tools/local-lab/a25/browser/f12-renewal-browser.mjs",
+    "lab:a25:invitation": "node --test --test-concurrency=1 tools/local-lab/a25/f14-invitation.test.mjs",
+    "lab:a25:invitationbrowser": "node tools/local-lab/a25/browser/f14-invitation-browser.mjs",
     "lab:a25:conc": "node --test --test-concurrency=1 tools/local-lab/a25/f5-concurrency.test.mjs",
     "lab:a25:expiry": "node tools/local-lab/a25/browser/f5-expiry.mjs",
     "lab:a25:browser": "node tools/local-lab/a25/browser/f54-browser.mjs",

@@ -9,6 +9,8 @@ import {
   Dumbbell, Utensils, Droplets
 } from 'lucide-react';
 import LocaleToggle from '../components/LocaleToggle';
+import CoachInvitations from '../components/CoachInvitations';
+import { isCoachAthleteInvitationsEnabled } from '../utils/invitationFlags';
 import { useLocale } from '../contexts/LocaleContext';
 import NotificationCenter from '../components/NotificationCenter';
 import GenesisAppShell from '../components/layout/GenesisAppShell';
@@ -380,6 +382,7 @@ const fetchDashboardData = useCallback(async () => {
                 />
               </GenesisSurface>
             </div>
+            {isCoachAthleteInvitationsEnabled() && <CoachInvitations coachPlan={coachProfile?.b2b_plan ?? null} />}
             <GenesisSurface className="p-6">
               <GenesisSectionHeading
                 title={copy(

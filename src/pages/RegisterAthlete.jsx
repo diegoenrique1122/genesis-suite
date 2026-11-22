@@ -1,16 +1,28 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Dumbbell, Loader2, Mail, Lock } from 'lucide-react';
 import LocaleToggle from '../components/LocaleToggle';
 import { useLocale } from '../contexts/LocaleContext';
+import { isCoachAthleteInvitationsEnabled, readInviteFromSearch, stashInviteCode } from '../utils/invitationFlags';
 
 export default function RegisterAthlete() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useLocale();
+  const [hasInvite] = useState(() => isCoachAthleteInvitationsEnabled() && Boolean(readInviteFromSearch(location.search)));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Enlace de invitación (compuerta F1.4): el código pasa a sessionStorage y se retira de la URL; nunca se escribe en registros.
+  useEffect(() => {
+    if (!isCoachAthleteInvitationsEnabled()) return;
+    const inviteCode = readInviteFromSearch(location.search);
+    if (!inviteCode) return;
+    stashInviteCode(inviteCode);
+    navigate(location.pathname, { replace: true });
+  }, [location.pathname, location.search, navigate]);
 
   const handleRegister = async (event) => {
     event.preventDefault();
@@ -51,6 +63,11 @@ export default function RegisterAthlete() {
           <h1 className="text-2xl font-black text-white uppercase tracking-widest text-center">{t('athletePortal')}</h1>
           <p className="text-xs text-neutral-500 font-mono mt-2 text-center">{t('athleteRegistrationSubtitle')}</p>
         </div>
+        {hasInvite && (
+          <p data-testid="invite-notice" className="relative z-10 mb-4 text-center text-[11px] text-amber-400">
+            Tu coach te envió una invitación. Regístrate con el mismo correo al que te la envió; después la usaremos automáticamente.
+          </p>
+        )}
         <form onSubmit={handleRegister} className="space-y-4 relative z-10">
           <div>
             <label className="text-[10px] uppercase font-bold text-neutral-500 mb-1 block">{t('email')}</label>

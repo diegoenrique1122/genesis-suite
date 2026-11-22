@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { invokeAthleteBoundary } from '../services/athleteBoundaryService';
+import { clearStashedInviteCode, isCoachAthleteInvitationsEnabled, takeStashedInviteCode } from '../utils/invitationFlags';
 import {
   AlertTriangle,
   ArrowRight,
@@ -236,7 +237,7 @@ export default function ClientOnboarding() {
 
         if (draft) {
           setStep(draft.step);
-          setCoachCode(draft.coachCode || '');
+          setCoachCode(draft.coachCode || (isCoachAthleteInvitationsEnabled() ? takeStashedInviteCode() : null) || '');
           setFullName(draft.fullName || '');
           setAge(draft.age?.toString() || '');
           setWeight(draft.weight?.toString() || '');
@@ -250,6 +251,9 @@ export default function ClientOnboarding() {
           setBackPath(draft.backPath || null);
           setDraftStatus('Tu progreso guardado fue restaurado.');
         } else {
+          // Enlace de invitación del coach (compuerta F1.4): precarga el código guardado por el registro, sin mostrarlo en la URL.
+          const invitedCode = isCoachAthleteInvitationsEnabled() ? takeStashedInviteCode() : null;
+          if (invitedCode) setCoachCode(invitedCode);
           setDraftStatus('Tu progreso se guardará automáticamente.');
         }
       } catch (err) {
@@ -476,6 +480,7 @@ export default function ClientOnboarding() {
       );
 
       setCompleted(true);
+      clearStashedInviteCode();
 
       console.log('Genesis onboarding completed:', {
         athleteId: onboardingResult.athlete_id,

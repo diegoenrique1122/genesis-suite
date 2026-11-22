@@ -26,20 +26,22 @@ export function findBrowser() {
 // Variable de compilación de la compuerta de escritura v2 de Trainer Pro (ver src/utils/trainerProFlags.js).
 const V2_FLAG = 'VITE_TRAINER_PRO_V2_WRITE';
 // flag: 'true' | 'false' | 'absent' (la variable no se define). El resto de variables del proceso padre no se heredan para la compuerta.
+const INVITE_FLAG = 'VITE_COACH_ATHLETE_INVITATIONS';
 const flagEnv = (flag) => {
   const e = { ...process.env };
   delete e[V2_FLAG];
+  delete e[INVITE_FLAG];
   if (flag === 'true' || flag === 'false') e[V2_FLAG] = flag;
   return e;
 };
 
 // Servidor de desarrollo. Las pruebas de la escritura v2 lo arrancan con la compuerta ENCENDIDA (v2Write = true, por defecto);
 // los modos apagado/ausente se verifican con el paquete compilado (buildApp + startPreview).
-export async function startApp(env, { v2Write = true } = {}) {
+export async function startApp(env, { v2Write = true, invitations = false } = {}) {
   if (env.API_URL !== CFG.apiUrl) throw new Error('El destino de la aplicación no es el stack local de genesis-a25.');
   const child = spawn(process.execPath, [resolve(REPO, 'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', String(APP_PORT), '--strictPort'], {
     cwd: REPO,
-    env: { ...flagEnv(v2Write ? 'true' : 'absent'), VITE_SUPABASE_URL: env.API_URL, VITE_SUPABASE_ANON_KEY: env.ANON_KEY },
+    env: { ...flagEnv(v2Write ? 'true' : 'absent'), ...(invitations ? { [INVITE_FLAG]: 'true' } : {}), VITE_SUPABASE_URL: env.API_URL, VITE_SUPABASE_ANON_KEY: env.ANON_KEY },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let log = '';
@@ -60,12 +62,12 @@ export async function startApp(env, { v2Write = true } = {}) {
 
 // Paquete COMPILADO para un modo de la compuerta, fuera del repositorio (.lab, ignorado por Git). La URL y la clave pública del
 // stack local de genesis-a25 se inyectan en la compilación (efímeras, solo laboratorio).
-export function buildApp(env, flag, name) {
+export function buildApp(env, flag, name, { invitations = false } = {}) {
   if (env.API_URL !== CFG.apiUrl) throw new Error('El destino de la aplicación no es el stack local de genesis-a25.');
   const outDir = resolve(REPO, CFG.workdir, 'dist', name);
   const r = spawnSync(process.execPath, [resolve(REPO, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', outDir, '--emptyOutDir'], {
     cwd: REPO,
-    env: { ...flagEnv(flag), VITE_SUPABASE_URL: env.API_URL, VITE_SUPABASE_ANON_KEY: env.ANON_KEY },
+    env: { ...flagEnv(flag), ...(invitations ? { [INVITE_FLAG]: 'true' } : {}), VITE_SUPABASE_URL: env.API_URL, VITE_SUPABASE_ANON_KEY: env.ANON_KEY },
     encoding: 'utf8',
     maxBuffer: 50 * 1024 * 1024,
   });
