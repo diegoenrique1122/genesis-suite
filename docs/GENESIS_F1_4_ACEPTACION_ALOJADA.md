@@ -20,6 +20,19 @@ Además, antes de aplicar:
 - Existen `private.coach_can_assign_athlete_plan(text)`, `private.current_user_role()`, `private.genesis_actor_session_is_valid`, `genesis_athlete_resolve_coach_invite` y `genesis_athlete_complete_onboarding`. La migración aborta con `GENESIS_INVITATION_BASE_FUNCTIONS_MISSING` si faltan y con `GENESIS_INVITATION_ONBOARDING_BASELINE_UNEXPECTED` si el alta ya fue modificada.
 - Historial de migraciones con las versiones esperadas y ninguna posterior a `20261130120000`.
 
+**Hashes medidos en `genesis-a25` el 22 nov 2026 (`node tools/local-lab/a25/f14-hashes.mjs`, dos corridas iguales):**
+
+| Objeto | Antes | Después de aplicar `20261130120000` |
+|---|---|---|
+| `resolve_coach_invite` | `5cfbcc80dc` (1558 caracteres) | `ed4e0ab0c5` (2941) |
+| `complete_athlete_onboarding` | `5c60a2a464` (10092) | `77499ecce3` (12838) |
+| `genesis_coach_create_athlete_invitation` | — | `53a76c03b4` |
+| `genesis_coach_list_athlete_invitations` | — | `64d5035501` |
+| `genesis_coach_revoke_athlete_invitation` | — | `bc187ee4ae` |
+| `private.genesis_invitation_code_hash` | — | `2d6ab0ff78` |
+
+Propietario, ACL (`postgres` y `service_role`), comentario vacío, `SECURITY DEFINER` y `search_path` vacío de las dos funciones existentes **no cambian** con la migración. Las tres funciones del coach quedan con `EXECUTE` para `authenticated` (y `service_role` por defecto), sin `anon`; la tabla tiene RLS y ningún `SELECT` para `authenticated` ni `anon`. **Restauración comprobada:** tras volver a las definiciones previas y retirar tabla y funciones nuevas, los hashes, la definición completa (byte a byte), la ACL, el propietario y el comentario de las dos funciones son idénticos a los iniciales y no queda ningún objeto nuevo. La primera corrida marcó fallo solo por una comparación de texto del propio script (`t` frente a `true`), no por la restauración; se corrigió y se repitió con salida 0.
+
 Si algún hash difiere, **detenerse**: la migración reemplaza el cuerpo completo de `complete_athlete_onboarding` y pisaría la diferencia. Los hashes esperados tras aplicar se miden en el laboratorio con la migración aplicada y se registran antes de ejecutar (no se midieron en este encargo).
 
 ## 3. Configuración necesaria en el destino
