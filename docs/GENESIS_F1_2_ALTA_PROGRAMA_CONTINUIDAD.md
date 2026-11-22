@@ -48,7 +48,7 @@ Resumen: la cuenta, el historial del atleta y el acceso de lectura **no** depend
 ## 4. Brechas ordenadas por impacto
 | Id | Brecha | Evidencia | Impacto |
 |---|---|---|---|
-| **G1** | **Un programa vencido por fecha sigue `ACTIVE`: no se puede renovar ni la pantalla ofrece hacerlo; el panel del coach lo muestra «Activo»** | T3.2, T3.4, T3.5 | **Defecto de continuidad que aparece al primer vencimiento** (p. ej. a las 4 semanas); independiente del alta |
+| **G1 (resuelta en local, ver `GENESIS_F1_3_RENOVACION_PROGRAMA.md`)** | **Un programa vencido por fecha sigue `ACTIVE`: no se puede renovar ni la pantalla ofrece hacerlo; el panel del coach lo muestra «Activo»** | T3.2, T3.4, T3.5 | **Defecto de continuidad que aparece al primer vencimiento** (p. ej. a las 4 semanas); independiente del alta |
 | G2 | No existe el alta iniciada por el coach (códigos genéricos por plan, reutilizables, sin identidad del atleta; registros sin vincular invisibles para el coach) | §1, T0.2, T0.3 | Requisito F1.2 no cubierto |
 | G3 | La duración no se limita a 1/4/6/8/12 semanas | T1.a | Requisito de producto no cubierto |
 | G4 | El coach no prepara la rutina desde cero (la genera el atleta; edición solo Élite) | §2 [R] | Requisito «plan que él prepara» solo parcial |
@@ -86,3 +86,5 @@ Resumen: la cuenta, el historial del atleta y el acceso de lectura **no** depend
 
 ## 7. Pendiente
 La ejecución del alta completa en local (fixtures de Storage), la comprobación en el entorno alojado (F5 sigue pausada en P3-base, trozo 2), las decisiones de §3 y §6, y el informe de entrenamiento (D7).
+
+**Actualización:** G1 se resolvió en local con la renovación desde la ficha (migración `20261128120000`, 43 pruebas de servidor y 16 de pantalla). El comportamiento descrito en la matriz de §3 para vencimiento y renovación corresponde a la línea base **anterior** a ese cambio; `npm run lab:a25:f12` conserva esa línea base. Siguen abiertos el cierre automático por tiempo, el roster que rotula «Activo» un programa vencido, G2–G8 y las decisiones de §3 y §6.

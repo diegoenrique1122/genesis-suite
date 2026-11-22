@@ -25,7 +25,7 @@ const FROZEN = { message: 'GENESIS_NUTRITION_LEGACY_FROZEN', code: 'P0001', deta
 
 // Mundo simulado: servidor (respuestas configurables), estado de React (bandera, clave del panel) y registro de lo ocurrido.
 function world({ gate = { data: null, error: null }, update = { data: [{ id: 'a1' }], error: null }, rpc = { data: { ok: true, service_focus: 'BOTH', package_tier: 'ELITE', ends_at: '2027-01-31T00:00:00Z' }, error: null }, uses = false } = {}) {
-  const w = { uses, panelKey: 0, alerts: [], gateQueries: [], updates: [], rpcs: [], flagWrites: [], athleteWrites: [], programErrors: [], config: { gate, update, rpc } };
+  const w = { uses, panelKey: 0, alerts: [], gateQueries: [], updates: [], rpcs: [], flagWrites: [], athleteWrites: [], programErrors: [], confirms: [], reloads: 0, config: { gate, update, rpc } };
   const supabase = {
     from: (table) => {
       if (table === 'athlete_programs') {
@@ -40,7 +40,9 @@ function world({ gate = { data: null, error: null }, update = { data: [{ id: 'a1
   // Reconstruye los manejadores con el valor actual de la bandera, como un nuevo render.
   w.handlers = (extra = {}) => {
     const deps = {
-      supabase, requireWrittenRow, isNoRows, describeConcurrencyError, isOpenProgramExists, OPEN_PROGRAM_MESSAGE, window: { confirm: () => true },
+      supabase, requireWrittenRow, isNoRows, describeConcurrencyError, isOpenProgramExists, OPEN_PROGRAM_MESSAGE, window: { confirm: (m) => { w.confirms.push(m); return true; } },
+      // Renovación: el vencimiento lo decide la pantalla (solo para mostrar) y, tras confirmar, el estado se recarga del servidor.
+      programExpired: false, reloadProgramState: async () => { w.reloads += 1; return true; },
       usesVersionedNutrition: w.uses, athlete: { id: 'a1', coach_customizations: { alerts: [] } },
       programPlan: 'ELITE', programFocus: 'BOTH', programDurationValue: 4, programDurationUnit: 'WEEK',
       editAlerts: [{ id: 'x', title: 'EDICION NUEVA DEL COACH' }], editTools: [{ id: 't', title: 'HERRAMIENTA EDITADA' }], editChart: { enabled: true, type: 'line' },
@@ -187,4 +189,22 @@ assert.match(raw, /<NutritionVersionsPanel key=\{nutritionPanelKey\} athleteId=\
 assert.match(raw, /const gate = await queryNutritionGate\(profileData\.id\);\s+setUsesVersionedNutrition\(gate\.error \? null : gate\.has\);/, 'la carga inicial usa el mismo helper');
 assert.equal((raw.match(/setUsesVersionedNutrition\(/g) || []).length, 2, 'la bandera solo se escribe en la carga y en refreshNutritionGate');
 assert.ok(!/setTimeout|setInterval/.test(SOURCES.save + SOURCES.refresh + SOURCES.activate), 'ningún reintento automático');
+// 9. Renovación de un programa vencido: la confirmación explica el cierre (EXPIRED), el estado se recarga del servidor tras confirmar
+//    y no se recarga si el servidor rechaza.
+{
+  const w = world({ gate: { data: null, error: null }, rpc: { data: { ok: true, service_focus: 'TRAINING', package_tier: 'IGNICION', ends_at: '2027-01-31T00:00:00Z', closed_program_ids: ['old'] }, error: null } });
+  await w.handlers({ programExpired: true, programPlan: 'IGNICION', programFocus: 'TRAINING' }).handleActivateAthleteProgram();
+  assert.match(w.confirms[0], /Renovar/, 'renovación: la confirmación habla de renovar');
+  assert.match(w.confirms[0], /EXPIRED/, 'renovación: explica que el programa vencido se cierra como EXPIRED');
+  assert.equal(w.reloads, 1, 'renovación: tras confirmar el servidor, el estado se recarga del servidor');
+  const n = world({ rpc: { data: null, error: { message: 'GENESIS_PROGRAM_OPEN_PROGRAM_EXISTS' } } });
+  await n.handlers({ programExpired: true }).handleActivateAthleteProgram();
+  assert.equal(n.reloads, 0, 'renovación rechazada: no se recarga ni se anuncia éxito');
+  assert.match(n.programErrors.at(-1), /programa abierto/, 'renovación rechazada: mensaje de programa abierto');
+  const a = world({ rpc: { data: { ok: true, service_focus: 'TRAINING', package_tier: 'IGNICION', ends_at: '2027-01-31T00:00:00Z' }, error: null } });
+  await a.handlers({ programExpired: false, programPlan: 'IGNICION', programFocus: 'TRAINING' }).handleActivateAthleteProgram();
+  assert.match(a.confirms[0], /Activar/, 'activación normal: la confirmación sigue hablando de activar');
+  assert.doesNotMatch(a.confirms[0], /EXPIRED/);
+}
+
 console.log('verify-coach-nutrition-gate OK');

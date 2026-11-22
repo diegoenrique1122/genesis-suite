@@ -145,6 +145,8 @@ function ClientProfileContent() {
   const [selectedCalendarDay, setSelectedCalendarDay] = useState('Lunes');
   const [isSavingDiet, setIsSavingDiet] = useState(false);
   const [program, setProgram] = useState(null);
+  // Referencia de «ahora» solo para mostrar el vencimiento; se refresca al leer el programa del servidor.
+  const [programNowMs, setProgramNowMs] = useState(() => Date.now());
   const [programPlan, setProgramPlan] = useState('IGNICION');
   const [programFocus, setProgramFocus] = useState('TRAINING');
   const [programDurationValue, setProgramDurationValue] = useState(4);
@@ -491,6 +493,49 @@ function ClientProfileContent() {
     setProgramFocus(newPlan === 'IGNICION' ? 'TRAINING' : 'BOTH');
   };
 
+  // Vuelve a leer el programa abierto (y el plan del atleta) desde el servidor: la pantalla nunca da por hecho el resultado.
+  const reloadProgramState = useCallback(async (athleteProfileId) => {
+    const { data: programData, error: programReloadError } = await supabase
+      .from('athlete_programs')
+      .select('id, package_tier, service_focus, duration_value, duration_unit, starts_at, ends_at, status')
+      .eq('athlete_id', athleteProfileId)
+      .in('status', ['ACTIVE', 'SCHEDULED', 'PAUSED'])
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (programReloadError) return false;
+
+    const { data: profileRow, error: profileReloadError } = await supabase
+      .from('athletes_profile')
+      .select('b2c_plan, selected_app_single')
+      .eq('id', athleteProfileId)
+      .maybeSingle();
+
+    if (profileReloadError) return false;
+
+    setProgramNowMs(Date.now());
+    setProgram(programData || null);
+
+    if (programData) {
+      setProgramPlan(programData.package_tier);
+      setProgramFocus(programData.service_focus);
+      setProgramDurationValue(programData.duration_value);
+      setProgramDurationUnit(programData.duration_unit);
+    }
+
+    if (profileRow) {
+      setAthlete((current) => (current && current.id === athleteProfileId ? { ...current, ...profileRow } : current));
+    }
+
+    return true;
+  }, []);
+
+  // Vencimiento: el servidor decide al activar (cierra como EXPIRED el programa cuyo plazo terminó); aquí solo se muestra.
+  const programEndsMs = program?.ends_at ? new Date(program.ends_at).getTime() : null;
+  const programExpired = programEndsMs !== null && programEndsMs <= programNowMs;
+  const showProgramForm = !program || programExpired;
+
   const handleActivateAthleteProgram = async () => {
     const durationValue = Number.parseInt(String(programDurationValue), 10);
 
@@ -499,7 +544,11 @@ function ClientProfileContent() {
       return;
     }
 
-    if (!window.confirm(`Â¿Activar ${programPlan} durante ${durationValue} ${programDurationUnit}?`)) {
+    const confirmText = programExpired
+      ? `¿Renovar ${programPlan} durante ${durationValue} ${programDurationUnit}? El programa vencido se cerrará como EXPIRED; su historial no se modifica.`
+      : `¿Activar ${programPlan} durante ${durationValue} ${programDurationUnit}?`;
+
+    if (!window.confirm(confirmText)) {
       return;
     }
 
@@ -534,6 +583,9 @@ function ClientProfileContent() {
             ? 'NUTRITION'
             : 'TRAINING'
       });
+
+      // Con la respuesta confirmada, el estado se recarga desde el servidor (programa abierto, plan y vencimiento).
+      await reloadProgramState(athlete.id);
 
       // Solo si el programa confirmado incluye nutrición se vuelve a leer la puerta del plan versionado (no se asume: la decide el servidor).
       // Un programa solo de entrenamiento no toca la bandera. Un fallo de esta lectura no convierte la activación en error.
@@ -792,10 +844,60 @@ function ClientProfileContent() {
                 </div>
               </div>
 
-              {!program && (
+              {program && (
+                <div data-testid="program-card" className="bg-[#111] border border-neutral-800 p-6 rounded-3xl relative overflow-hidden">
+                  <h2 className="text-xs font-black uppercase text-neutral-400 mb-4 flex items-center gap-2">
+                    <Calendar size={16} /> Programa contratado
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span
+                      data-testid="program-status"
+                      data-state={
+                        programExpired
+                          ? 'expired'
+                          : program.status === 'SCHEDULED'
+                            ? 'scheduled'
+                            : program.status === 'PAUSED'
+                              ? 'paused'
+                              : 'active'
+                      }
+                      className={`text-[9px] px-3 py-1 rounded-full font-black uppercase tracking-widest border ${
+                        programExpired
+                          ? 'bg-red-500/10 border-red-500/30 text-red-400'
+                          : 'bg-green-500/10 border-green-500/30 text-green-400'
+                      }`}
+                    >
+                      {programExpired
+                        ? 'Vencido'
+                        : program.status === 'SCHEDULED'
+                          ? 'Programado'
+                          : program.status === 'PAUSED'
+                            ? 'Pausado'
+                            : 'Vigente'}
+                    </span>
+                    <span className="text-[11px] font-mono text-neutral-300">
+                      {program.package_tier} · {program.service_focus}
+                      {program.duration_value ? ` · ${program.duration_value} ${program.duration_unit}` : ''}
+                    </span>
+                  </div>
+                  {program.ends_at && (
+                    <p data-testid="program-ends" className="text-[10px] font-mono text-neutral-500 mt-3">
+                      {programExpired ? 'Venció el ' : 'Vence el '}
+                      {new Intl.DateTimeFormat('es-US', { dateStyle: 'medium' }).format(new Date(program.ends_at))}
+                    </p>
+                  )}
+                  {programExpired && (
+                    <p className="text-[10px] text-amber-400 mt-3">
+                      El plazo terminó. Renueva el programa para que el atleta pueda volver a registrar entrenamientos.
+                      Al confirmar, el programa vencido se cierra y se crea el siguiente; su historial se conserva.
+                    </p>
+                  )}
+                </div>
+              )}
+              {showProgramForm && (
                 <div className="bg-[#111] border border-green-900/50 p-6 rounded-3xl relative overflow-hidden">
                   <h2 className="text-xs font-black uppercase text-green-400 mb-4 flex items-center gap-2">
-                    <Calendar size={16} /> Configurar programa
+                    <Calendar size={16} /> {programExpired ? 'Renovar programa' : 'Configurar programa'}
                   </h2>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -851,15 +953,16 @@ function ClientProfileContent() {
                   )}
 
                   <button
+                    data-testid="program-activate"
                     onClick={handleActivateAthleteProgram}
                     disabled={programActivating}
                     className="mt-4 w-full bg-green-600 disabled:bg-neutral-700 text-white font-black uppercase text-[10px] px-4 py-3 rounded-xl"
                   >
-                    {programActivating ? 'Activando programa...' : 'Activar programa contratado'}
+                    {programActivating ? (programExpired ? 'Renovando programa...' : 'Activando programa...') : (programExpired ? 'Renovar programa' : 'Activar programa contratado')}
                   </button>
                 </div>
               )}
-              {coachIsElite && !program && (
+              {coachIsElite && showProgramForm && (
                 <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 opacity-5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" style={{ backgroundColor: theme?.brandColor || '#f59e0b' }}></div>
                   <h2 className="text-xs font-black uppercase text-neutral-400 mb-4 flex items-center gap-2 relative z-10"><Target size={16} style={{ color: theme?.brandColor || '#f59e0b' }}/> Gestión de Suscripción VIP</h2>
@@ -1267,7 +1370,7 @@ function ClientProfileContent() {
                 </div>
               ) : (<div className="py-12 text-center border-2 border-dashed border-neutral-800 rounded-2xl"><p className="text-xs font-mono text-neutral-500">Atleta no ha generado su matriz base en Trainer Pro.</p></div>)}
             </div>
-            {athlete && (athlete.id === id || athlete.user_id === id) ? (<TrainingExecutionReport key={athlete.id} athleteId={athlete.id} coachId={athlete.coach_id} />) : null}
+            {athlete && (athlete.id === id || athlete.user_id === id) ? (<TrainingExecutionReport key={`${athlete.id}:${program?.id ?? 'sin-programa'}`} athleteId={athlete.id} coachId={athlete.coach_id} />) : null}
           </div>
         )}
 
