@@ -58,7 +58,8 @@ import ClientOnboarding from './pages/ClientOnboarding';
 import ElArquitecto from './pages/ElArquitecto';
 import MonitoreoDisciplina from './pages/MonitoreoDisciplina';
 import AppTrainerPro from './pages/AppTrainerPro';
-import RegulacionHormonal from './pages/RegulacionHormonal';
+import WomensPerformance from './pages/WomensPerformance';
+import { WOMENS_PERFORMANCE_PATH } from './services/womensPerformanceService';
 
 import Chat from './pages/Chat';
 
@@ -1179,30 +1180,16 @@ export default function App() {
 
 
           {/* ============================================= */}
-          {/* REGULACIÃ“N HORMONAL */}
-          {/* ============================================= */}
-
+          {/* WOMEN'S PERFORMANCE */}
+          <Route path="/client/hormonal" element={<Navigate to={WOMENS_PERFORMANCE_PATH} replace />} />
           <Route
-            path="/client/hormonal"
+            path={WOMENS_PERFORMANCE_PATH}
             element={
-              <ProtectedRoute
-                allowedRoles={[
-                  'SUPER_ADMIN',
-                  'COACH',
-                  'ATHLETE',
-                ]}
-                requiredMode={
-                  GENESIS_MODES.ATHLETE
-                }
-                requiredApp="hormonal"
-              >
-
-                <RegulacionHormonal />
-
+              <ProtectedRoute allowedRoles={['ATHLETE']} requiredMode={GENESIS_MODES.ATHLETE} requiredApp="hormonal">
+                {(access) => <WomensPerformance apps={access?.apps} />}
               </ProtectedRoute>
             }
           />
-
 
           {/* ============================================= */}
           {/* COMMUNICATION NETWORK */}

@@ -37,21 +37,7 @@ function normalizeGender(gender) {
 }
 
 
-/**
- * Regulación Hormonal
- *
- * Requisitos:
- *
- * - estar operando en ATHLETE MODE
- * - entitlement ELITE
- * - perfil femenino
- *
- * Puede aplicar a:
- * - ATHLETE
- * - COACH ELITE inmersivo
- * - SUPER_ADMIN inmersivo
- */
-
+/** Women's Performance is reserved for an eligible athlete account. */
 export function canUseHormonal({
   role,
   mode,
@@ -63,15 +49,8 @@ export function canUseHormonal({
     normalizeGender(gender);
 
 
-  const allowedRole = [
-    'ATHLETE',
-    'COACH',
-    'SUPER_ADMIN',
-  ].includes(role);
-
-
   return (
-    allowedRole &&
+    role === 'ATHLETE' &&
     mode === 'ATHLETE' &&
     plan === 'ELITE' &&
     normalizedGender === 'FEMALE'

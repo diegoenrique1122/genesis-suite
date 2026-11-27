@@ -1,0 +1,218 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Activity, ArrowLeft, Dumbbell, HeartPulse, Utensils } from 'lucide-react';
+import GenesisAppShell from '../components/layout/GenesisAppShell';
+import { GenesisSurface } from '../components/ui/GenesisUi';
+import { supabase } from '../supabaseClient';
+import { listTrainingHistory } from '../services/trainingHistoryService';
+import { readAthleteMonitoring } from '../services/athleteMonitoringService';
+import { useWomensPerformance, womensPerformanceRequest, WOMENS_FOCUS } from '../services/womensPerformanceService';
+import { summarizeNutrition } from '../utils/athleteHistoryAnalytics';
+
+const symptoms = { CRAMPS: 'Cólicos', HEADACHE: 'Dolor de cabeza', BLOATING: 'Hinchazón', FATIGUE: 'Fatiga' };
+const inputClass = 'mt-1 block w-full rounded-xl border border-violet-400/30 bg-[#181124] p-3 text-white';
+const buttonClass = 'rounded-xl bg-violet-200 px-4 py-2.5 font-semibold text-violet-950 disabled:opacity-50';
+const todayKey = () => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const empty = { period_start: false, energy: '', recovery: '', symptoms: [] };
+
+function DailyContext({ athleteId, coachId, day, apps }) {
+  const [context, setContext] = useState(null);
+  useEffect(() => {
+    let active = true;
+    async function read() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user.id) return;
+      const [training, monitoring] = await Promise.allSettled([
+        coachId ? listTrainingHistory({ athleteId, coachId, includePastPrograms: true, limit: 50 }) : [],
+        readAthleteMonitoring({ athleteId, userId: session.user.id, limit: 90 }),
+      ]);
+      if (!active) return;
+      const manual = monitoring.status === 'fulfilled' ? monitoring.value.manual : null;
+      const wearable = monitoring.status === 'fulfilled' ? monitoring.value.wearable : null;
+      setContext({
+        athleteId,
+        sessions: training.status === 'fulfilled' ? training.value : null,
+        nutrition: manual && !manual.error ? summarizeNutrition(manual.data || []) : null,
+        manual: manual && !manual.error ? (manual.data || []).filter((row) => row.habits_data?.source === 'MANUAL_DISCIPLINE') : null,
+        wearable: wearable && !wearable.error ? wearable.data || [] : null,
+      });
+    }
+    void read();
+    return () => { active = false; };
+  }, [athleteId, coachId]);
+
+  const state = context?.athleteId === athleteId ? context : null;
+  const sessions = state?.sessions?.filter((session) => session.local_date === day).length;
+  const nutrition = state?.nutrition?.find((entry) => entry.date === day);
+  const manualSleep = state?.manual?.find((entry) => entry.log_date === day)?.habits_data?.metrics?.sleep;
+  const wearableSleep = state?.wearable?.find((entry) => entry.date === day)?.sleep_hours;
+  const modules = [
+    [apps?.trainerPro, Dumbbell, 'Entrenamiento', '/client/entrenamiento', state?.sessions === null ? 'Historial no disponible.' : sessions ? `${sessions} sesiones registradas.` : 'Sin sesiones en los registros cargados.'],
+    [apps?.architect, Utensils, 'Nutrición', '/client/arquitecto', state?.nutrition === null ? 'Registro no disponible.' : nutrition ? `${nutrition.yes} de ${nutrition.slots} comidas declaradas como cumplidas.` : 'Sin registro de comidas para este día.'],
+    [apps?.discipline, Activity, 'Disciplina', '/client/disciplina', state?.manual === null || state?.wearable === null
+      ? 'Una fuente de recuperación no está disponible.'
+      : `Sueño declarado: ${manualSleep === null || manualSleep === undefined || manualSleep === '' ? '—' : manualSleep + ' h'} · Telemetría: ${wearableSleep == null ? '—' : wearableSleep + ' h'}`],
+  ];
+
+  return (
+    <GenesisSurface className="space-y-4 p-5">
+      <div>
+        <h2 className="text-lg font-bold text-white">Tu actividad del {day}</h2>
+        <p className="text-sm text-neutral-300">Sesiones y registros de las otras apps, reunidos por fecha.</p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {modules.filter(([allowed]) => allowed).map(([, Icon, label, path, summary]) => (
+          <Link key={path} to={path} className="rounded-xl border border-violet-400/20 p-4 text-neutral-200 transition hover:border-violet-300">
+            <Icon size={19} className="mb-2 text-violet-300" aria-hidden="true" />
+            <span className="block font-bold">{label}</span>
+            <span className="mt-1 block text-xs text-neutral-300">{state ? summary : 'Cargando registros…'}</span>
+          </Link>
+        ))}
+      </div>
+    </GenesisSurface>
+  );
+}
+
+export default function WomensPerformance({ apps }) {
+  const { data, failed, loading, refresh } = useWomensPerformance();
+  const [day, setDay] = useState(todayKey);
+  const [draft, setDraft] = useState(null);
+  const [focus, setFocus] = useState('TRAINING');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState(null);
+
+  const record = data?.checkins?.find((checkin) => checkin.day === day);
+  const form = draft?.day === day ? draft.value : record ?? empty;
+  const change = (field, value) => setDraft({ day, value: { ...form, [field]: value } });
+
+  async function save(operation, args, success) {
+    if (busy) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      await womensPerformanceRequest(operation, args);
+      setMessage({ text: success });
+      refresh();
+    } catch {
+      setMessage({ error: true, text: 'No se pudo guardar el cambio. Revisa los campos e inténtalo de nuevo.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const saveCheckin = (event) => {
+    event.preventDefault();
+    if (!form.period_start && !form.energy && !form.recovery && !form.symptoms.length) {
+      setMessage({ error: true, text: 'Añade al menos una observación para guardar.' });
+      return;
+    }
+    void save('checkin', {
+      p_day: day, p_period_start: form.period_start, p_energy: form.energy ? Number(form.energy) : null,
+      p_recovery: form.recovery ? Number(form.recovery) : null, p_symptoms: form.symptoms,
+    }, 'Registro guardado.');
+  };
+
+  return (
+    <GenesisAppShell title="Women’s Performance" contextLabel="Registro privado" eyebrow="Tu evolución"
+      description="Registra cómo te sientes y revisa tus observaciones junto a tu actividad."
+      actions={<Link to="/client" className="genesis-control inline-flex items-center gap-2 px-3 py-2 text-white"><ArrowLeft size={16} aria-hidden="true" /> Mi panel</Link>}>
+      <div className="mx-auto max-w-4xl space-y-5" style={{ '--genesis-accent': '#c4b5fd' }}>
+        {loading && !busy && <p role="status" className="text-neutral-300">Cargando tu registro…</p>}
+        {failed && <p role="alert" className="text-rose-200">No se pudo cargar el registro. <button type="button" onClick={refresh} className="underline">Reintentar</button></p>}
+        {!loading && !failed && !data?.available && <p className="text-neutral-300">Women’s Performance no está disponible para tu perfil actual.</p>}
+        {data?.available && (
+          <>
+            <GenesisSurface className="p-5 sm:p-6">
+              <div className="mb-4 flex gap-3">
+                <HeartPulse size={23} className="mt-1 text-violet-300" aria-hidden="true" />
+                <div>
+                  <h2 className="text-lg font-bold text-white">Registro personal</h2>
+                  <p className="text-sm text-neutral-300">El inicio del período, los síntomas y tus valoraciones quedan en tu cuenta.</p>
+                </div>
+              </div>
+              <form onSubmit={saveCheckin} className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <label className="text-sm text-neutral-200">Fecha
+                    <input type="date" className={inputClass} value={day} max={todayKey()} min="1900-01-01" required
+                      onChange={(event) => { setDay(event.target.value); setDraft(null); }} />
+                  </label>
+                  {[['energy', 'Energía percibida'], ['recovery', 'Recuperación percibida']].map(([field, label]) => (
+                    <label key={field} className="text-sm text-neutral-200">{label}
+                      <select className={inputClass} value={form[field] ?? ''} onChange={(event) => change(field, event.target.value)}>
+                        <option value="">Sin registrar</option>
+                        {[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}{value === 1 ? ' · Muy baja' : value === 5 ? ' · Muy alta' : ''}</option>)}
+                      </select>
+                    </label>
+                  ))}
+                </div>
+                <label className="flex items-center gap-2 text-sm text-neutral-100">
+                  <input type="checkbox" checked={form.period_start} onChange={(event) => change('period_start', event.target.checked)} />
+                  Mi período empezó en esta fecha
+                </label>
+                <fieldset>
+                  <legend className="text-sm font-semibold text-white">Síntomas observados</legend>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {Object.entries(symptoms).map(([id, label]) => (
+                      <label key={id} className="flex items-center gap-2 rounded-lg border border-violet-400/25 px-3 py-2 text-sm text-neutral-200">
+                        <input type="checkbox" checked={form.symptoms.includes(id)}
+                          onChange={(event) => change('symptoms', event.target.checked ? [...form.symptoms, id] : form.symptoms.filter((value) => value !== id))} />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <button type="submit" disabled={busy || !day} className={buttonClass}>{record ? 'Actualizar registro' : 'Guardar registro'}</button>
+              </form>
+            </GenesisSurface>
+
+            {day && <DailyContext athleteId={data.athleteId} coachId={data.coachId} day={day} apps={apps} />}
+
+            <GenesisSurface className="space-y-3 p-5">
+              <h2 className="text-lg font-bold text-white">Consultar a mi entrenador</h2>
+              <p className="text-sm text-neutral-300">Si eliges compartir, tu entrenador asignado verá el tema de consulta y podrá responder. Tu registro personal permanece privado. Puedes retirar el acceso desde aquí.</p>
+              {data.share ? (
+                <>
+                  <p className="text-sm text-neutral-200">Tema compartido: <strong>{WOMENS_FOCUS[data.share.focus]}</strong></p>
+                  {data.share.response && <p className="break-words rounded-xl bg-violet-950/40 p-3 text-sm text-white">{data.share.response}</p>}
+                  <button type="button" disabled={busy} onClick={() => save('share', { p_focus: null }, 'Acceso retirado.')}
+                    className="rounded-lg border border-violet-400/40 px-4 py-2 text-sm text-violet-200">Retirar acceso</button>
+                </>
+              ) : data.coachId ? (
+                <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); void save('share', { p_focus: focus }, 'Tema compartido.'); }}>
+                  <label className="text-sm text-neutral-200">Tema de consulta
+                    <select className={inputClass} value={focus} onChange={(event) => setFocus(event.target.value)}>
+                      {Object.entries(WOMENS_FOCUS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                  </label>
+                  <button type="submit" disabled={busy} className={buttonClass}>Compartir tema</button>
+                </form>
+              ) : <p className="text-sm text-neutral-400">Aún no tienes un entrenador asignado.</p>}
+            </GenesisSurface>
+
+            <GenesisSurface className="space-y-3 p-5">
+              <h2 className="text-lg font-bold text-white">Historial privado</h2>
+              {data.legacyPeriodStart && <p className="text-sm text-neutral-300">Inicio guardado en el registro anterior: {data.legacyPeriodStart}</p>}
+              {data.checkins.length ? (
+                <ul className="divide-y divide-violet-400/15">
+                  {data.checkins.map((entry) => (
+                    <li key={entry.day} className="py-3">
+                      <button type="button" className="font-semibold text-violet-200 hover:underline"
+                        onClick={() => { setDay(entry.day); setDraft(null); }}>{entry.day}</button>
+                      <p className="mt-1 text-sm text-neutral-300">{[
+                        entry.period_start ? 'Inicio del período' : null,
+                        entry.energy != null ? `Energía ${entry.energy}/5` : null,
+                        entry.recovery != null ? `Recuperación ${entry.recovery}/5` : null,
+                        ...entry.symptoms.map((id) => symptoms[id]),
+                      ].filter(Boolean).join(' · ')}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p className="text-sm text-neutral-300">Todavía no hay registros nuevos.</p>}
+            </GenesisSurface>
+          </>
+        )}
+        {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-rose-200' : 'text-violet-200'}>{message.text}</p>}
+      </div>
+    </GenesisAppShell>
+  );
+}

@@ -4,7 +4,7 @@ import { supabase } from '../supabaseClient';
 import {
   ArrowLeft, User, Image as ImageIcon, BrainCircuit, Activity, Loader2,
   Dumbbell, CheckCircle2, Lock, Plus, MessageSquareQuote, Utensils,
-  Target, Droplets, Wind, Flame, LayoutDashboard, Camera,
+  Target, LayoutDashboard, Camera,
   Save, Calendar, FileText, FileSpreadsheet, Edit3, Bell,
   X
 } from 'lucide-react';
@@ -16,6 +16,7 @@ import {
   kilogramsToPounds,
 } from '../core/measurementUnits';
 import CoachMonitoringPanel from '../components/CoachMonitoringPanel';
+import { WomensPerformanceCoach } from '../components/WomensPerformanceContext';
 import TrainingExecutionReport from '../components/TrainingExecutionReport';
 import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
 
@@ -771,14 +772,6 @@ function ClientProfileContent({ initialTab }) {
       Number(selectedWeekFilter)
   );
 
-  const PHASE_UI = {
-    MENSTRUAL: { name: "Menstrual", color: "text-rose-500", bg: "bg-rose-500/10 border-rose-500/30", icon: <Droplets size={20} className="text-rose-500" />, desc: "Inflamación elevada.", training: "Bajar RIR. No buscar PRs.", nutrition: "Priorizar hierro y Omega-3." },
-    FOLICULAR: { name: "Folicular", color: "text-blue-500", bg: "bg-blue-500/10 border-blue-500/30", icon: <Wind size={20} className="text-blue-500" />, desc: "Alta tolerancia al dolor.", training: "Sobrecarga pesada. RIR 0-1.", nutrition: "Aumentar carbos complejos." },
-    OVULATORIA: { name: "Ovulatoria", color: "text-green-500", bg: "bg-green-500/10 border-green-500/30", icon: <Flame size={20} className="text-green-500" />, desc: "Pico de testosterona.", training: "Pico de fuerza (PRs).", nutrition: "Metabolismo basal aumenta." },
-    LUTEA: { name: "Lútea", color: "text-purple-500", bg: "bg-purple-500/10 border-purple-500/30", icon: <BrainCircuit size={20} className="text-purple-500" />, desc: "Progesterona domina.", training: "Tensión mecánica. Evitar fallo.", nutrition: "Reducir carbos, subir grasas." }
-  };
-  const hormonal = athlete?.hormonal_data;
-  const hPhase = hormonal?.currentPhase ? PHASE_UI[hormonal.currentPhase] : null;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white font-sans pb-20">
@@ -1011,25 +1004,7 @@ function ClientProfileContent({ initialTab }) {
                 </div>
               </div>
 
-              {athlete?.gender?.toUpperCase() === 'FEMENINO' && hormonal && hPhase && (
-                <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl relative overflow-hidden">
-                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-current to-transparent opacity-50" style={{ color: hPhase.color.replace('text-', 'bg-') }}></div>
-                  <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-xs font-black uppercase text-neutral-400 flex items-center gap-2"><Droplets size={16} className="text-pink-500" /> Bio-Tracker Femenino</h2>
-                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${hPhase.bg} ${hPhase.color}`}>Día {hormonal.currentDayOfCycle}</span>
-                  </div>
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className={`w-12 h-12 rounded-full flex items-center justify-center border ${hPhase.bg} shrink-0`}>{hPhase.icon}</div>
-                    <div><h3 className={`text-lg font-black uppercase tracking-tight leading-none ${hPhase.color}`}>{hPhase.name}</h3><p className="text-[10px] text-neutral-500 font-mono mt-1">Ciclo de {hormonal.cycleLength} días</p></div>
-                  </div>
-                  <div className="w-full h-1.5 bg-neutral-900 rounded-full overflow-hidden mb-5"><div className="h-full bg-pink-500 rounded-full" style={{ width: `${(hormonal.currentDayOfCycle / (hormonal.cycleLength || 28)) * 100}%` }}></div></div>
-                  <div className="space-y-3">
-                    <p className="text-[11px] font-mono text-neutral-400 leading-relaxed pb-2 border-b border-neutral-800/50">{hPhase.desc}</p>
-                    <div className="bg-black/50 border border-neutral-800 rounded-xl p-3"><h4 className="text-[9px] font-black uppercase tracking-widest text-neutral-500 mb-1.5 flex items-center gap-2"><Dumbbell size={12}/> Ajuste Biomecánico</h4><p className="text-[11px] text-neutral-300 font-mono leading-relaxed">{hPhase.training}</p></div>
-                    <div className="bg-black/50 border border-neutral-800 rounded-xl p-3"><h4 className="text-[9px] font-black uppercase tracking-widest text-neutral-500 mb-1.5 flex items-center gap-2"><Utensils size={12}/> Ajuste Metabólico</h4><p className="text-[11px] text-neutral-300 font-mono leading-relaxed">{hPhase.nutrition}</p></div>
-                  </div>
-                </div>
-              )}
+              <WomensPerformanceCoach key={athlete.id} athleteId={athlete.id} />
             </div>
           </div>
         )}

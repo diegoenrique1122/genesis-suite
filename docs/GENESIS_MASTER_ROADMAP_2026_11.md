@@ -84,7 +84,7 @@ F7.1 Consentimiento informado, privacidad, revocación y acceso autorizado.
 F7.2 Registros e historial, ciclo, síntomas y recuperación sin inferencias clínicas falsas.
 F7.3 Contexto de entrenamiento/nutrición y propuestas revisadas por coach.
 F7.4 Integración, seguridad y pruebas por elegibilidad.
-Estado: componente legacy existe; no cumple todavía el contrato completo.
+Estado: Women’s Performance sustituye la pantalla anterior. Registra inicio de período, síntomas, energía y recuperación en un historial privado. Agrupa por fecha sesiones, autorreporte de comidas y sueño, y enlaza Entrenamiento, El Arquitecto y Disciplina. La atleta Élite elegible puede compartir un tema con su entrenador asignado y recibir una respuesta en la app correspondiente. La respuesta acompaña la revisión del plan en los flujos existentes, sin alterar rutinas ni macros automáticamente. Revocación y reasignación verificadas en Supabase de revisión. El registro legacy se copió a un archivo privado y se verificó que conserva el mismo contenido.
 
 ### F8. Panel e historial numérico
 

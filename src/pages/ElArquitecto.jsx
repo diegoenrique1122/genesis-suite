@@ -1,3 +1,4 @@
+import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -492,6 +493,7 @@ export default function ElArquitecto() {
       </nav>
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 relative z-10 space-y-6">
+        <WomensPerformanceContext athlete={athlete} focus="NUTRITION" />
         
         {/* ENCABEZADO Y ESTADO */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#111] border border-neutral-800 rounded-3xl p-6 shadow-xl">

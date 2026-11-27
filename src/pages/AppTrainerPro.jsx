@@ -1,3 +1,4 @@
+import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -359,6 +360,7 @@ export default function AppTrainerPro() {
       </nav>
 
       <main className="max-w-md mx-auto px-4 py-6 space-y-6">
+        <WomensPerformanceContext athlete={athlete} focus="TRAINING" />
         
         {/* BANNER DE NOTA DEL COACH */}
         {routineStatus === 'APPROVED' && athlete?.coach_note && (

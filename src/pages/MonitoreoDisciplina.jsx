@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
+import { useCallback, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { useTheme } from '../contexts/ThemeContext';
@@ -6,7 +7,7 @@ import { uploadAthletePhoto } from '../services/storageService';
 import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
 import {
   ArrowLeft, Droplet, Moon, Footprints, Camera,
-  CheckCircle2, AlertTriangle, Loader2, Calendar, Scale, Save,
+  CheckCircle2, Loader2, Calendar, Scale, Save,
   ChevronDown, ChevronUp, Activity, Utensils, Image as ImageIcon
 } from 'lucide-react';
 
@@ -100,11 +101,7 @@ export default function MonitoreoDisciplina() {
   const [backFile, setBackFile] = useState(null);
   const [uploadingCheckIn, setUploadingCheckIn] = useState(false);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const hydrateDailyCheckin = async (payload) => {
+  const hydrateDailyCheckin = useCallback(async (payload) => {
     if (!payload || typeof payload !== 'object') {
       setWater('');
       setSleep('');
@@ -131,9 +128,9 @@ export default function MonitoreoDisciplina() {
     });
 
     setMeals(await Promise.all(mergedMeals.map(signMealEvidence)));
-  };
+  }, []);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return navigate('/');
@@ -180,7 +177,13 @@ export default function MonitoreoDisciplina() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [hydrateDailyCheckin, navigate]);
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => { if (active) void fetchData(); });
+    return () => { active = false; };
+  }, [fetchData]);
 
   // 🍎 FUNCIÓN PARA SUBIR FOTO DE COMIDA
   const handleMealPhotoUpload = async (e, mealNum) => {
@@ -198,7 +201,7 @@ export default function MonitoreoDisciplina() {
         .replace(/[^a-z0-9]/g, '');
 
       const fileName =
-        `meal_${mealNum}_${Date.now()}.${fileExt}`;
+        `meal_${mealNum}_${crypto.randomUUID()}.${fileExt}`;
 
       const filePath =
         `${athlete.id}/daily_meals/${fileName}`;
@@ -356,6 +359,7 @@ export default function MonitoreoDisciplina() {
       </nav>
 
       <main className="max-w-3xl mx-auto px-6 py-8 relative z-10 space-y-8">
+        <WomensPerformanceContext athlete={athlete} focus="RECOVERY" />
 
         {/* ENCABEZADO */}
         <div>

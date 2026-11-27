@@ -7,6 +7,7 @@ import {
   Clock,
   Dumbbell,
   Flame,
+  HeartPulse,
   LogOut,
   MessageSquare,
   Settings,
@@ -16,6 +17,7 @@ import {
 import { supabase } from '../supabaseClient';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocale } from '../contexts/LocaleContext';
+import { WOMENS_PERFORMANCE_PATH } from '../services/womensPerformanceService';
 import { evaluateBadges } from '../services/badgeService';
 import AthletePreferences from '../components/AthletePreferences';
 import NotificationCenter from '../components/NotificationCenter';
@@ -510,6 +512,17 @@ export default function ClientDashboard({ apps }) {
                     </span>
                   ) : null
                 }
+              />
+            )}
+            {apps?.hormonal && (
+              <ApplicationCard
+                icon={HeartPulse}
+                title="Women’s Performance"
+                description={locale === 'en' ? 'Private check-ins and activity context' : 'Registro privado y contexto de tu actividad'}
+                onClick={() => navigate(WOMENS_PERFORMANCE_PATH)}
+                enabled
+                accent={accent}
+                openLabel={text.open}
               />
             )}
             <ApplicationCard
