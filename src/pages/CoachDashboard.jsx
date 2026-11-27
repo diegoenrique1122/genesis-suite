@@ -580,7 +580,7 @@ const fetchDashboardData = useCallback(async () => {
                           {athlete.full_name}
                         </span>
                         <span className="flex items-center gap-2 text-sm text-neutral-300">
-                          {copy('Historial de entrenamiento', 'Training history')}
+                          {copy('Ver estadísticas e historial', 'View statistics and history')}
                           <ArrowRight size={16} aria-hidden="true" />
                         </span>
                       </GenesisSurface>

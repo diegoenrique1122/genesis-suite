@@ -30,7 +30,8 @@ const UUID_PATTERN =
 export const listTrainingHistory = async ({
   athleteId,
   coachId,
-  limit = DEFAULT_HISTORY_LIMIT
+  limit = DEFAULT_HISTORY_LIMIT,
+  includePastPrograms = false
 }) => {
   if (
     typeof athleteId !== 'string' ||
@@ -60,46 +61,55 @@ export const listTrainingHistory = async ({
     );
   }
 
-  const now = new Date().toISOString();
+  let programId;
+  if (!includePastPrograms) {
+    const now = new Date().toISOString();
 
-  const { data: program, error: programError } =
-    await supabase
-      .from(PROGRAM_TABLE)
-      .select('id')
-      .eq('athlete_id', athleteId)
-      .eq('coach_id', coachId)
-      .in('status', ['ACTIVE', 'SCHEDULED'])
-      .in('service_focus', ['TRAINING', 'BOTH'])
-      .lte('starts_at', now)
-      .gt('ends_at', now)
-      .order('starts_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const { data: program, error: programError } =
+      await supabase
+        .from(PROGRAM_TABLE)
+        .select('id')
+        .eq('athlete_id', athleteId)
+        .eq('coach_id', coachId)
+        .in('status', ['ACTIVE', 'SCHEDULED'])
+        .in('service_focus', ['TRAINING', 'BOTH'])
+        .lte('starts_at', now)
+        .gt('ends_at', now)
+        .order('starts_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
-  if (programError) {
-    throw new Error(
-      'GENESIS_TRAINING_HISTORY_PROGRAM_READ_FAILED'
-    );
+    if (programError) {
+      throw new Error(
+        'GENESIS_TRAINING_HISTORY_PROGRAM_READ_FAILED'
+      );
+    }
+
+    if (!program) {
+      return [];
+    }
+
+    if (
+      typeof program.id !== 'string' ||
+      !UUID_PATTERN.test(program.id)
+    ) {
+      throw new Error(
+        'GENESIS_TRAINING_HISTORY_PROGRAM_INVALID'
+      );
+    }
+
+    programId = program.id;
   }
 
-  if (!program) {
-    return [];
-  }
-
-  if (
-    typeof program.id !== 'string' ||
-    !UUID_PATTERN.test(program.id)
-  ) {
-    throw new Error(
-      'GENESIS_TRAINING_HISTORY_PROGRAM_INVALID'
-    );
-  }
-
-  const { data, error } = await supabase
+  const history = supabase
     .from(HISTORY_TABLE)
     .select(HISTORY_FIELDS)
-    .eq('athlete_id', athleteId)
-    .eq('program_id', program.id)
+    .eq('athlete_id', athleteId);
+  const scopedHistory = includePastPrograms
+    ? history.eq('coach_id', coachId)
+    : history.eq('program_id', programId);
+
+  const { data, error } = await scopedHistory
     .order('completed_at', { ascending: false })
     .order('id', { ascending: false })
     .limit(limit);

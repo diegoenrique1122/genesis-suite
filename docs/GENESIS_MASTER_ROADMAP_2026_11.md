@@ -87,6 +87,8 @@ F7.4 Integración, seguridad y pruebas por elegibilidad.
 Estado: componente legacy existe; no cumple todavía el contrato completo.
 
 ### F8. Panel e historial numérico
+
+Primer corte en «Seguimiento → Ver estadísticas e historial»: hasta 50 sesiones con el entrenador asignado, incluidas las de sus programas anteriores, con cobertura de series, volumen externo y pesajes fechados de los controles. Reutiliza el informe de ejecución y los permisos existentes. Quedan pendientes la analítica nutricional, la clasificación de ejercicios y series, las estimaciones comparables de fuerza, recuperación y exportación.
 F8.1 Registro duradero de peso, grasa medida cuando exista, días, fotos y cobertura; permisos.
 F8.2 Evidencia nutricional frente a tendencia, sin diagnosticar ni imputar conducta.
 F8.3 Tonelaje por grupo y evolución; series efectivas por patrón y distribución.

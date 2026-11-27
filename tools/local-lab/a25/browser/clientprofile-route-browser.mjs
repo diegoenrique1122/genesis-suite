@@ -20,7 +20,7 @@ const json = (v) => JSON.stringify(v).replace(/'/g, "''");
 const UNKNOWN = '00000000-0000-4000-8000-000000000f43';
 
 assertTarget();
-let app; let browser; let exitCode = 1; let A; let profileA; let profileB; let profileX; let B; let orig;
+let app; let browser; let exitCode = 1; let A; let profileA; let profileB; let profileX; let historicalProgram; let B; let orig;
 try {
   const boot = await bootstrapLab({ run: RUN, probe: false });
   A = boot.A;
@@ -40,6 +40,16 @@ try {
   const sessA = await A.ath1.client.rpc('genesis_athlete_complete_training_session', { p_routine_day: 1, p_time_zone: 'America/Bogota', p_performance_data: { schema_version: 1, weight_unit: 'KG', exercises: [{ exercise_index: 0, sets: [{ set_number: 1, reps: 5, weight: 40, rir: 2 }] }] } });
   const sessB = await B.client.rpc('genesis_athlete_complete_training_session', { p_routine_day: 1, p_time_zone: 'America/Bogota', p_performance_data: { schema_version: 1, weight_unit: 'LB', exercises: [{ exercise_index: 0, sets: [{ set_number: 1, reps: 7, weight: 50, rir: 2 }] }] } });
   ok('P0', 'preparación: A y B tienen una sesión propia; B tiene su propia rutina', 'sin error/sin error', `${sessA.error ? sessA.error.message : 'sin error'}/${sessB.error ? sessB.error.message : 'sin error'}`);
+
+  historicalProgram = sql(`insert into public.athlete_programs
+    (athlete_id, coach_id, package_tier, service_focus, status, duration_value, duration_unit, starts_at, ends_at)
+    values ('${profileA}', '${coachEProfile}', 'ELITE', 'BOTH', 'EXPIRED', 4, 'WEEK', now() - interval '70 days', now() - interval '42 days')
+    returning id;`)[0][0];
+  sql(`insert into public.athlete_training_sessions
+    (program_id, athlete_id, coach_id, routine_day, local_date, time_zone, workout_snapshot, performance_data, completed_at)
+    select '${historicalProgram}', athlete_id, coach_id, routine_day, local_date - 60, time_zone,
+      jsonb_set(workout_snapshot, '{title}', '"Rutina Alfa anterior"'), performance_data, completed_at - interval '60 days'
+    from public.athlete_training_sessions where athlete_id='${profileA}';`);
 
   app = await startApp(boot.env);
   browser = await launch();
@@ -88,7 +98,7 @@ try {
   await login(pc, A.coachE.email, boot.credentials.coachE);
   await pc.goto(`${APP_URL}/coach`);
   await pc.getByRole('button', { name: 'Seguimiento', exact: true }).click();
-  await pc.getByRole('button', { name: 'Atleta A RT Historial de entrenamiento' }).click();
+  await pc.getByRole('button', { name: 'Atleta A RT Ver estadísticas e historial' }).click();
   await pc.waitForURL(`**/coach/client/${profileA}?tab=training`);
   await pc.getByText('Atleta A RT').first().waitFor({ timeout: 30000 });
   await pc.getByTestId('session-card').first().waitFor({ timeout: 30000 });
@@ -172,6 +182,8 @@ try {
   await pc.getByTestId('session-card').first().waitFor({ timeout: 30000 });
   const panelA = (await pc.getByTestId('training-report').first().textContent()) || '';
   ok('C5b', 'de vuelta en A, su historial muestra «Rutina Alfa» y nada de B', 'true/false', `${/Rutina Alfa/.test(panelA)}/${/Rutina Beta/.test(panelA)}`);
+  ok('C5c', 'el informe incluye la sesión del programa vencido y sus estadísticas', '2/true/true',
+    `${await pc.getByTestId('session-card').count()}/${/Rutina Alfa anterior/.test(panelA)}/${/Volumen externo por sesión/.test(panelA)}`);
   await pc.screenshot({ path: join(shots, 'ficha-a-final.png'), fullPage: true });
 
   const intentional = sink.bad.filter((b) => !/athletes_profile|22P02| 400 /.test(b));
@@ -184,6 +196,7 @@ try {
   try { await browser?.close(); } catch { /* sin acción */ }
   try { app?.stop(); } catch { /* sin acción */ }
   try { if (profileA) sql(`delete from public.athlete_training_sessions where athlete_id='${profileA}'; update public.athletes_profile set b2c_plan=nullif('${orig?.[0] ?? ''}',''), routine_status=nullif('${orig?.[1] ?? ''}',''), training_plan=null, coach_note=null, full_name=nullif('${orig?.[2] ?? ''}','') where id='${profileA}';`); } catch (e) { console.log('restauración A:', e.message); }
+  try { if (historicalProgram) sql(`delete from public.athlete_programs where id='${historicalProgram}';`); } catch (e) { console.log('limpieza historial:', e.message); }
   try { if (profileB) sql(`delete from public.athlete_training_sessions where athlete_id='${profileB}'; delete from public.athlete_programs where athlete_id='${profileB}'; delete from public.athletes_profile where id='${profileB}'; delete from public.users_master where id='${B.id}';`); } catch (e) { console.log('limpieza B:', e.message); }
   console.log(`RESUMEN CLIENTPROFILE RUTA RUN ${RUN}: ${results.filter((x) => x.ok).length} PASS, ${results.filter((x) => !x.ok).length} FAIL. Informe: ${writeReport(`clientprofile-route-${RUN}`)}`);
   process.exit(results.every((r) => r.ok) && exitCode === 0 ? 0 : 1);

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, ClipboardList, Loader2 } from 'lucide-react';
 import { listTrainingHistory } from '../services/trainingHistoryService';
-import { buildSessionReport } from '../utils/trainingExecutionReport';
+import { buildSessionReport, summarizeTrainingHistory } from '../utils/trainingExecutionReport';
+
+import { kilogramsToPounds } from '../core/measurementUnits';
 
 const HISTORY_LIMIT = 50;
 const NO_RECORD = 'Sin registro';
@@ -145,7 +147,7 @@ function SessionDetail({ report }) {
  * historial existente y los permisos actuales (RLS); no escribe nada. El estado se asocia al atleta cargado
  * para que, al cambiar de atleta, nunca se muestre el historial del anterior.
  */
-export default function TrainingExecutionReport({ athleteId, coachId }) {
+export default function TrainingExecutionReport({ athleteId, coachId, weighIns, unitSystem }) {
   const [state, setState] = useState({ key: null, status: 'loading', sessions: [] });
   const [expanded, setExpanded] = useState(null);
   const [revision, setRevision] = useState(0);
@@ -156,7 +158,7 @@ export default function TrainingExecutionReport({ athleteId, coachId }) {
     queueMicrotask(async () => {
       if (!active) return;
       try {
-        const sessions = await listTrainingHistory({ athleteId, coachId, limit: HISTORY_LIMIT });
+        const sessions = await listTrainingHistory({ athleteId, coachId, limit: HISTORY_LIMIT, includePastPrograms: true });
         if (active) setState({ key: requestKey, status: 'ready', sessions });
       } catch (error) {
         console.error('Genesis training report:', error?.message);
@@ -175,15 +177,33 @@ export default function TrainingExecutionReport({ athleteId, coachId }) {
   const current = state.key === requestKey ? state : { status: 'loading', sessions: [] };
   const reports = current.status === 'ready' ? current.sessions.map(buildSessionReport) : [];
 
+  const sessions = summarizeTrainingHistory(reports);
+  const weights = (weighIns ?? [])
+    .filter((entry) => Number.isFinite(Number(entry.weight_recorded))
+      && Number(entry.weight_recorded) > 0 && Number.isFinite(Date.parse(entry.created_at)))
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .slice(0, 8);
+  const weightChange = weights.length >= 2
+    ? Number(weights[0].weight_recorded) - Number(weights.at(-1).weight_recorded)
+    : null;
+  const unit = unitSystem === 'IMPERIAL' ? 'lb' : 'kg';
+  const formatValue = (kg) => new Intl.NumberFormat('es', { maximumFractionDigits: 1 })
+    .format(unit === 'lb' ? kilogramsToPounds(kg) : kg);
+  const completedSets = sessions.reduce((sum, session) => sum + session.completedSets, 0);
+  const skippedSets = sessions.reduce((sum, session) => sum + session.skippedSets, 0);
+  const volumeSets = sessions.reduce((sum, session) => sum + session.volumeSets, 0);
+  const recentVolume = sessions.filter((session) => session.volumeSets > 0).slice(0, 8);
+  const maxVolume = Math.max(1, ...recentVolume.map((session) => session.volumeKg));
+  const formatWeightDate = new Intl.DateTimeFormat('es', { dateStyle: 'medium' });
+
   return (
-    <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl max-w-4xl mx-auto mt-6" data-testid="training-report">
+    <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl max-w-4xl mx-auto" data-testid="training-report">
       <div className="mb-4 flex items-center gap-2">
         <ClipboardList size={16} className="text-cyan-400" />
-        <h2 className="text-xs font-black uppercase text-neutral-400">Historial de ejecución (solo lectura)</h2>
+        <h2 className="text-lg font-bold tracking-tight text-white">Estadísticas e historial del atleta</h2>
       </div>
       <p className="mb-4 text-[9px] font-mono text-neutral-500">
-        Alcance: sesiones guardadas del programa de entrenamiento activo del atleta (hasta {HISTORY_LIMIT}, las más recientes primero).
-        Las sesiones de programas anteriores no se muestran aquí.
+        Hasta {HISTORY_LIMIT} sesiones recientes guardadas con el entrenador asignado, incluidos sus programas anteriores.
       </p>
 
       {current.status === 'loading' && (
@@ -201,8 +221,73 @@ export default function TrainingExecutionReport({ athleteId, coachId }) {
 
       {current.status === 'ready' && reports.length === 0 && (
         <p data-testid="report-empty" className="rounded-2xl border-2 border-dashed border-neutral-800 py-8 text-center text-[11px] font-mono text-neutral-500">
-          No hay sesiones guardadas en el programa de entrenamiento activo (o el atleta no tiene uno activo).
+          No hay sesiones guardadas con este entrenador.
         </p>
+      )}
+
+      <section className="mb-5 rounded-xl border border-neutral-800 p-4" aria-label="Historial de peso">
+        <h3 className="text-sm font-bold text-white">Peso en los controles de progreso</h3>
+        {weighIns === null ? (
+          <p className="mt-2 text-sm text-neutral-400">No se pudieron cargar los pesajes.</p>
+        ) : weights.length === 0 ? (
+          <p className="mt-2 text-sm text-neutral-400">No hay pesajes fechados en los controles.</p>
+        ) : (
+          <div>
+            {weightChange !== null && (
+              <p className="mt-2 text-sm text-neutral-300">
+                Cambio entre el primer y el último control mostrado: <strong>{weightChange > 0 ? '+' : ''}{formatValue(weightChange)} {unit}</strong>
+              </p>
+            )}
+            <ul className="mt-2 divide-y divide-neutral-800">
+              {weights.map((entry) => (
+                <li key={entry.id} className="flex justify-between gap-3 py-2 text-sm text-neutral-300">
+                  <time dateTime={entry.created_at}>{formatWeightDate.format(new Date(entry.created_at))}</time>
+                  <strong>{formatValue(entry.weight_recorded)} {unit}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+
+      {reports.length > 0 && (
+        <section aria-label="Estadísticas de entrenamiento" className="mb-6 space-y-4">
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {[
+              ['Sesiones guardadas', reports.length],
+              ['Series completadas', completedSets],
+              ['Omisiones registradas', skippedSets],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl border border-neutral-800 p-3">
+                <dt className="text-xs text-neutral-400">{label}</dt>
+                <dd className="text-xl font-bold tabular-nums text-white">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="rounded-xl border border-neutral-800 p-4">
+            <h3 className="text-sm font-bold text-white">Volumen externo por sesión</h3>
+            <p className="mt-1 text-xs text-neutral-400">
+              {volumeSets} de {completedSets} series completadas tienen carga, unidad y repeticiones válidas.
+              Las sesiones sin datos calculables quedan fuera de la gráfica.
+            </p>
+            {recentVolume.length > 0 ? (
+              <ol className="mt-4 space-y-3">
+                {recentVolume.map((session) => (
+                  <li key={session.id}>
+                    <div className="mb-1 flex justify-between gap-3 text-xs text-neutral-300">
+                      <span>{session.label}</span>
+                      <span>{formatValue(session.volumeKg)} {unit}·rep</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded bg-neutral-800" aria-hidden="true">
+                      <div className="h-full rounded bg-cyan-400" style={{ width: `${session.volumeKg / maxVolume * 100}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            ) : <p className="mt-3 text-sm text-neutral-400">Aún no hay volumen calculable.</p>}
+          </div>
+          <h3 className="text-sm font-bold text-white">Detalle de sesiones</h3>
+        </section>
       )}
 
       {reports.length > 0 && (

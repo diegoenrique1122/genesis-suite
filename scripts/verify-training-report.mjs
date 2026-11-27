@@ -2,7 +2,7 @@
 // Casos: sesión parcial, ceros registrados frente a ausencias, sesión sin detalle, datos no asociables a una serie,
 // ejercicio con nombre distinto al de la rutina guardada y snapshot ilegible. No se infiere nada.
 import assert from 'node:assert/strict';
-import { buildSessionReport, formatLocalDate } from '../src/utils/trainingExecutionReport.js';
+import { buildSessionReport, formatLocalDate, summarizeTrainingHistory } from '../src/utils/trainingExecutionReport.js';
 
 const ex = (name, sets) => ({ name, muscle: 'X', sets, reps: '8', rir: 2, restSets: '90s' });
 const base = { id: 's1', routine_day: 1, local_date: '2026-11-20', time_zone: 'America/Bogota', completed_at: '2026-11-20T15:00:00Z', workout_snapshot: { day: 1, title: 'Día 1', exercises: [ex('Press de Banca', 4), ex('Remo con Barra', 3)] } };
@@ -59,4 +59,26 @@ assert.equal(broken.orphans.length, 1);
 
 assert.equal(formatLocalDate('2026-11-20'), '20/11/2026');
 assert.equal(formatLocalDate('x'), 'Fecha no disponible');
+const mixed = buildSessionReport({
+  ...base,
+  performance_data: {
+    schema_version: 2,
+    weight_unit: 'LB',
+    exercises: [{ exercise_index: 0, sets: [
+      { set_number: 1, status: 'COMPLETED', weight: 44.092452436, reps: 10 },
+      { set_number: 2, status: 'SKIPPED' },
+      { set_number: 3, status: 'COMPLETED', reps: 8 },
+      { set_number: 4, status: 'COMPLETED', weight: 0, reps: 10 },
+    ] }],
+  },
+});
+const [stats, incomplete, ambiguous, unsupported] = summarizeTrainingHistory([mixed, partial, dup, broken]);
+assert.equal(stats.completedSets, 3);
+assert.equal(stats.skippedSets, 1);
+assert.equal(stats.volumeSets, 2, 'la carga cero cuenta como dato; la carga ausente no');
+assert.ok(Math.abs(stats.volumeKg - 200) < 0.000001, 'convierte lb a kg antes de sumar');
+assert.equal(incomplete.volumeSets, 0);
+assert.equal(ambiguous.completedSets, 0);
+assert.equal(unsupported.volumeSets, 0);
+
 console.log('verify-training-report: OK');

@@ -116,6 +116,7 @@ function ClientProfileContent({ initialTab }) {
   const [athlete, setAthlete] = useState(null);
   const [coachIsElite, setCoachIsElite] = useState(false);
   const [allPhotos, setAllPhotos] = useState([]);
+  const [photoLoadFailed, setPhotoLoadFailed] = useState(false);
   const [signedGalleryUrls, setSignedGalleryUrls] = useState({
     front: null,
     side: null,
@@ -358,7 +359,8 @@ function ClientProfileContent({ initialTab }) {
         if (diffDays >= 0) { setCalculatedCurrentDay((diffDays % 6) + 1); setActiveDayCoach((diffDays % 6) + 1); }
       }
       
-      const { data: photosData } = await supabase.from('athlete_photos').select('*').eq('athlete_id', profileData.id).order('week_number', { ascending: true });
+      const { data: photosData, error: photosError } = await supabase.from('athlete_photos').select('*').eq('athlete_id', profileData.id).order('week_number', { ascending: true });
+      setPhotoLoadFailed(Boolean(photosError));
       setAllPhotos(photosData || []);
 
     } catch (error) {
@@ -1296,7 +1298,16 @@ function ClientProfileContent({ initialTab }) {
         {/* 🏋️ PESTAÑA: ENTRENAMIENTO (DONDE SE APRUEBA LA RUTINA TAMBIÉN)                      */}
         {/* =================================================================================== */}
         {activeTab === 'TRAINING' && (
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
+            {athlete && (athlete.id === id || athlete.user_id === id) ? (
+              <TrainingExecutionReport
+                key={`${athlete.id}:${program?.id ?? 'sin-programa'}`}
+                athleteId={athlete.id}
+                coachId={athlete.coach_id}
+                weighIns={photoLoadFailed ? null : allPhotos}
+                unitSystem={coachUnitSystem}
+              />
+            ) : null}
             <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl relative overflow-hidden max-w-4xl mx-auto">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <div className="flex items-center gap-3">
@@ -1365,7 +1376,6 @@ function ClientProfileContent({ initialTab }) {
                 </div>
               ) : (<div className="py-12 text-center border-2 border-dashed border-neutral-800 rounded-2xl"><p className="text-xs font-mono text-neutral-500">Atleta no ha generado su matriz base en Trainer Pro.</p></div>)}
             </div>
-            {athlete && (athlete.id === id || athlete.user_id === id) ? (<TrainingExecutionReport key={`${athlete.id}:${program?.id ?? 'sin-programa'}`} athleteId={athlete.id} coachId={athlete.coach_id} />) : null}
           </div>
         )}
 

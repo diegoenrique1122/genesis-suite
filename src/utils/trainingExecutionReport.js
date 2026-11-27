@@ -1,3 +1,5 @@
+import { poundsToKilograms } from '../core/measurementUnits.js';
+
 // Informe de ejecución de entrenamiento (solo lectura). Función pura: convierte una fila de
 // athlete_training_sessions (workout_snapshot + performance_data) en lo que se muestra al coach.
 // Regla de fondo: no se infiere nada. Una serie sin dato es «sin registro» (no se distingue entre omitida
@@ -207,3 +209,31 @@ export const buildSessionReport = (session) => {
     orphans
   };
 };
+
+export function summarizeTrainingHistory(reports) {
+  return reports.map((report) => {
+    let completedSets = 0;
+    let skippedSets = 0;
+    let volumeSets = 0;
+    let volumeKg = 0;
+
+    // A snapshot association and a supported format are required for statistics.
+    if (report.format && report.snapshotValid) {
+      for (const exercise of report.exercises) {
+        for (const set of exercise.sets) {
+          if (set.state === 'SKIPPED') skippedSets++;
+          if (set.state !== 'COMPLETED') continue;
+          completedSets++;
+          const weight = set.weight.value;
+          const reps = set.reps.value;
+          if (!report.weightUnit || weight === null || weight < 0 || !Number.isInteger(reps) || reps <= 0) continue;
+          const kilograms = report.weightUnit === 'LB' ? poundsToKilograms(weight) : weight;
+          volumeKg += kilograms * reps;
+          volumeSets++;
+        }
+      }
+    }
+
+    return { id: report.id, label: report.dateLabel, completedSets, skippedSets, volumeSets, volumeKg };
+  });
+}
