@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -10,7 +10,7 @@ import {
   Utensils,
   Watch,
 } from 'lucide-react';
-import { supabase } from '../supabaseClient';
+import { readAthleteMonitoring } from '../services/athleteMonitoringService';
 import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
 
 const STATUS_LABELS = {
@@ -95,20 +95,9 @@ export default function CoachMonitoringPanel({ athlete }) {
       setError('');
 
       try {
-        const [disciplineResult, wearableResult] = await Promise.all([
-          supabase
-            .from('daily_logs')
-            .select('log_date, compliance_score, habits_data, created_at')
-            .eq('user_id', athlete.user_id)
-            .order('log_date', { ascending: false })
-            .limit(7),
-          supabase
-            .from('athlete_daily_metrics')
-            .select('date, steps, sleep_hours, hrv, rhr, created_at')
-            .eq('athlete_id', athlete.id)
-            .order('date', { ascending: false })
-            .limit(7),
-        ]);
+        const { manual: disciplineResult, wearable: wearableResult } = await readAthleteMonitoring({
+          athleteId: athlete.id, userId: athlete.user_id, limit: 7,
+        });
 
         if (disciplineResult.error) throw disciplineResult.error;
         if (wearableResult.error) throw wearableResult.error;

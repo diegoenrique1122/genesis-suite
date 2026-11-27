@@ -1303,6 +1303,7 @@ function ClientProfileContent({ initialTab }) {
               <TrainingExecutionReport
                 key={`${athlete.id}:${program?.id ?? 'sin-programa'}`}
                 athleteId={athlete.id}
+                userId={athlete.user_id}
                 coachId={athlete.coach_id}
                 weighIns={photoLoadFailed ? null : allPhotos}
                 unitSystem={coachUnitSystem}

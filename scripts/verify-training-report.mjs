@@ -2,9 +2,10 @@
 // Casos: sesión parcial, ceros registrados frente a ausencias, sesión sin detalle, datos no asociables a una serie,
 // ejercicio con nombre distinto al de la rutina guardada y snapshot ilegible. No se infiere nada.
 import assert from 'node:assert/strict';
+import { analyzeTraining, summarizeNutrition } from '../src/utils/athleteHistoryAnalytics.js';
 import { buildSessionReport, formatLocalDate, summarizeTrainingHistory } from '../src/utils/trainingExecutionReport.js';
 
-const ex = (name, sets) => ({ name, muscle: 'X', sets, reps: '8', rir: 2, restSets: '90s' });
+const ex = (name, sets) => ({ name, muscle: 'X', movement_pattern: 'Empuje', sets, reps: '8', rir: 2, restSets: '90s' });
 const base = { id: 's1', routine_day: 1, local_date: '2026-11-20', time_zone: 'America/Bogota', completed_at: '2026-11-20T15:00:00Z', workout_snapshot: { day: 1, title: 'Día 1', exercises: [ex('Press de Banca', 4), ex('Remo con Barra', 3)] } };
 
 // Sesión parcial: serie 1 con ceros registrados, serie 2 sin carga ni RIR, series 3 y 4 sin registro, ejercicio 2 sin nada.
@@ -65,7 +66,7 @@ const mixed = buildSessionReport({
     schema_version: 2,
     weight_unit: 'LB',
     exercises: [{ exercise_index: 0, sets: [
-      { set_number: 1, status: 'COMPLETED', weight: 44.092452436, reps: 10 },
+      { set_number: 1, status: 'COMPLETED', weight: 44.092452436, reps: 10, rir: 2 },
       { set_number: 2, status: 'SKIPPED' },
       { set_number: 3, status: 'COMPLETED', reps: 8 },
       { set_number: 4, status: 'COMPLETED', weight: 0, reps: 10 },
@@ -80,5 +81,38 @@ assert.ok(Math.abs(stats.volumeKg - 200) < 0.000001, 'convierte lb a kg antes de
 assert.equal(incomplete.volumeSets, 0);
 assert.equal(ambiguous.completedSets, 0);
 assert.equal(unsupported.volumeSets, 0);
+
+const manual = [{
+  log_date: base.local_date,
+  habits_data: { source: 'MANUAL_DISCIPLINE', metrics: { sleep: '7.5' }, meals: [
+    { meal_num: 1, status: 'YES', photo_path: 'ruta' },
+    { meal_num: 2, status: 'NO' },
+    { meal_num: 3, status: 'PENDING', photo_url: 'referencia' },
+  ] },
+}];
+assert.deepEqual(summarizeNutrition(manual), [
+  { date: base.local_date, yes: 1, partial: 0, no: 1, pending: 1, evidence: 2, slots: 3 },
+]);
+assert.deepEqual(summarizeNutrition([{ ...manual[0], habits_data: { source: 'OTHER' } }]), []);
+
+const analysis = analyzeTraining([mixed], [stats], manual, [
+  { date: base.local_date, sleep_hours: 6.25, hrv: null, rhr: 60 },
+  { date: '2026-11-21', sleep_hours: 10 },
+]);
+assert.equal(analysis.groups[0].group, 'X');
+assert.equal(analysis.patterns[0].group, 'Empuje');
+assert.deepEqual([analysis.groups[0].completed, analysis.groups[0].withRir, analysis.groups[0].lowRir], [3, 1, 1]);
+assert.equal(analysis.estimates.length, 1);
+assert.ok(Math.abs(analysis.estimates[0].e1rmKg - 20 * (1 + 10 / 30)) < 0.000001);
+assert.deepEqual(analysis.recovered.map(({ manualSleep, wearableSleep, hrv }) => [manualSleep, wearableSleep, hrv]), [[7.5, 6.25, null]]);
+
+const substituted = {
+  ...mixed,
+  exercises: [{ ...mixed.exercises[0], substituted: true, executedName: 'Otro ejercicio' }],
+};
+const substitutedAnalysis = analyzeTraining([substituted], [stats], [], []);
+assert.equal(substitutedAnalysis.groups[0].group, 'Sin clasificar');
+assert.equal(substitutedAnalysis.patterns[0].group, 'Sin clasificar');
+assert.equal(substitutedAnalysis.estimates.length, 0);
 
 console.log('verify-training-report: OK');

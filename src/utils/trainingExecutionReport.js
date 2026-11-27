@@ -164,6 +164,11 @@ export const buildSessionReport = (session) => {
       index,
       name,
       executedName,
+      substituted: Boolean(substitution),
+      namedInSnapshot: Boolean(normalizeName(exercise?.name)),
+      muscle: normalizeName(exercise?.muscle),
+      pattern: normalizeName(exercise?.movement_pattern ?? exercise?.pattern),
+      equipment: normalizeName(exercise?.equipment),
       prescribed: {
         sets: prescribedSets,
         reps: exercise?.reps === undefined || exercise?.reps === null ? '' : String(exercise.reps),
@@ -197,6 +202,7 @@ export const buildSessionReport = (session) => {
   return {
     id: String(session?.id ?? ''),
     routineDay: toInt(session?.routine_day),
+    localDate: session?.local_date ?? null,
     dateLabel: formatLocalDate(session?.local_date),
     timeLabel: formatCompletedAt(session?.completed_at, session?.time_zone),
     timeZone: typeof session?.time_zone === 'string' ? session.time_zone : '',
@@ -209,6 +215,13 @@ export const buildSessionReport = (session) => {
     orphans
   };
 };
+
+export function recordedLoadKg(set, unit) {
+  const weight = set.weight.value;
+  const reps = set.reps.value;
+  if (!WEIGHT_UNITS.includes(unit) || weight === null || weight < 0 || !Number.isInteger(reps) || reps <= 0) return null;
+  return unit === 'LB' ? poundsToKilograms(weight) : weight;
+}
 
 export function summarizeTrainingHistory(reports) {
   return reports.map((report) => {
@@ -224,11 +237,9 @@ export function summarizeTrainingHistory(reports) {
           if (set.state === 'SKIPPED') skippedSets++;
           if (set.state !== 'COMPLETED') continue;
           completedSets++;
-          const weight = set.weight.value;
-          const reps = set.reps.value;
-          if (!report.weightUnit || weight === null || weight < 0 || !Number.isInteger(reps) || reps <= 0) continue;
-          const kilograms = report.weightUnit === 'LB' ? poundsToKilograms(weight) : weight;
-          volumeKg += kilograms * reps;
+          const kilograms = recordedLoadKg(set, report.weightUnit);
+          if (kilograms === null) continue;
+          volumeKg += kilograms * set.reps.value;
           volumeSets++;
         }
       }

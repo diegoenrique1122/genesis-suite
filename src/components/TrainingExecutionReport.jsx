@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, ClipboardList, Loader2 } from 'lucide-react'
 import { listTrainingHistory } from '../services/trainingHistoryService';
 import { buildSessionReport, summarizeTrainingHistory } from '../utils/trainingExecutionReport';
 
+import AthleteHistoryAnalytics from './AthleteHistoryAnalytics';
 import { kilogramsToPounds } from '../core/measurementUnits';
 
 const HISTORY_LIMIT = 50;
@@ -147,7 +148,7 @@ function SessionDetail({ report }) {
  * historial existente y los permisos actuales (RLS); no escribe nada. El estado se asocia al atleta cargado
  * para que, al cambiar de atleta, nunca se muestre el historial del anterior.
  */
-export default function TrainingExecutionReport({ athleteId, coachId, weighIns, unitSystem }) {
+export default function TrainingExecutionReport({ athleteId, userId, coachId, weighIns, unitSystem }) {
   const [state, setState] = useState({ key: null, status: 'loading', sessions: [] });
   const [expanded, setExpanded] = useState(null);
   const [revision, setRevision] = useState(0);
@@ -187,8 +188,8 @@ export default function TrainingExecutionReport({ athleteId, coachId, weighIns, 
     ? Number(weights[0].weight_recorded) - Number(weights.at(-1).weight_recorded)
     : null;
   const unit = unitSystem === 'IMPERIAL' ? 'lb' : 'kg';
-  const formatValue = (kg) => new Intl.NumberFormat('es', { maximumFractionDigits: 1 })
-    .format(unit === 'lb' ? kilogramsToPounds(kg) : kg);
+  const measurement = (kg) => unit === 'lb' ? kilogramsToPounds(kg) : kg;
+  const formatValue = (kg) => new Intl.NumberFormat('es', { maximumFractionDigits: 1 }).format(measurement(kg));
   const completedSets = sessions.reduce((sum, session) => sum + session.completedSets, 0);
   const skippedSets = sessions.reduce((sum, session) => sum + session.skippedSets, 0);
   const volumeSets = sessions.reduce((sum, session) => sum + session.volumeSets, 0);
@@ -249,6 +250,19 @@ export default function TrainingExecutionReport({ athleteId, coachId, weighIns, 
           </div>
         )}
       </section>
+
+      <AthleteHistoryAnalytics
+        key={athleteId}
+        athleteId={athleteId}
+        userId={userId}
+        reports={reports}
+        sessions={sessions}
+        weights={weights}
+        weightsFailed={weighIns === null}
+        unit={unit}
+        measurement={measurement}
+        trainingStatus={current.status}
+      />
 
       {reports.length > 0 && (
         <section aria-label="Estadísticas de entrenamiento" className="mb-6 space-y-4">

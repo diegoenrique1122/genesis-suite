@@ -88,7 +88,7 @@ Estado: componente legacy existe; no cumple todavía el contrato completo.
 
 ### F8. Panel e historial numérico
 
-Primer corte en «Seguimiento → Ver estadísticas e historial»: hasta 50 sesiones con el entrenador asignado, incluidas las de sus programas anteriores, con cobertura de series, volumen externo y pesajes fechados de los controles. Reutiliza el informe de ejecución y los permisos existentes. Quedan pendientes la analítica nutricional, la clasificación de ejercicios y series, las estimaciones comparables de fuerza, recuperación y exportación.
+Primer corte en «Seguimiento → Ver estadísticas e historial»: hasta 50 sesiones con el entrenador asignado, incluidas las de sus programas anteriores, con cobertura de series, volumen externo y pesajes fechados de los controles. Reutiliza el informe de ejecución y los permisos existentes. La misma vista incorpora auto-reportes por fecha y referencias de evidencia, series y carga por grupo y patrón registrados, e1RM por sesión con protocolo explícito, cruce por fecha con sueño/VFC/FC en reposo y exportación Excel. Mantiene fuentes separadas y deja visibles los datos faltantes. El historial actual no registra por comida las horas de captura, recepción o consumo, ni estrés con una escala estable; esos análisis dependen de ampliar el registro. Los grupos sin clasificación y el equipo ausente se muestran sin inferencias.
 F8.1 Registro duradero de peso, grasa medida cuando exista, días, fotos y cobertura; permisos.
 F8.2 Evidencia nutricional frente a tendencia, sin diagnosticar ni imputar conducta.
 F8.3 Tonelaje por grupo y evolución; series efectivas por patrón y distribución.

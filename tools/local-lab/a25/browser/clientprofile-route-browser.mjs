@@ -4,6 +4,8 @@
 // historial de Entreno. Uso: node tools/local-lab/a25/browser/clientprofile-route-browser.mjs
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { read, utils } from 'xlsx';
 import { record, results, sql, writeReport, assertTarget } from '../harness.mjs';
 import { addAthleteWithoutProgram, bootstrapLab } from '../bootstrap.mjs';
 import { APP_URL, evidenceDir, launch, login, newGuardedContext, startApp, watch } from './browser-harness.mjs';
@@ -184,6 +186,14 @@ try {
   ok('C5b', 'de vuelta en A, su historial muestra «Rutina Alfa» y nada de B', 'true/false', `${/Rutina Alfa/.test(panelA)}/${/Rutina Beta/.test(panelA)}`);
   ok('C5c', 'el informe incluye la sesión del programa vencido y sus estadísticas', '2/true/true',
     `${await pc.getByTestId('session-card').count()}/${/Rutina Alfa anterior/.test(panelA)}/${/Volumen externo por sesión/.test(panelA)}`);
+  const exportButton = pc.getByRole('button', { name: 'Exportar historial (.xlsx)' });
+  const downloadPromise = pc.waitForEvent('download');
+  await exportButton.click({ timeout: 15000 });
+  const downloaded = await downloadPromise;
+  const workbook = read(readFileSync(await downloaded.path()), { type: 'buffer' });
+  const exportedSessions = utils.sheet_to_json(workbook.Sheets.Sesiones);
+  ok('C5d', 'Excel incluye las sesiones del atleta y hojas de estímulo y fuerza sin datos de B', '2/true/true/false',
+    `${exportedSessions.length}/${workbook.SheetNames.includes('Estimulos')}/${workbook.SheetNames.includes('Fuerza estimada')}/${JSON.stringify(exportedSessions).includes('Rutina Beta')}`);
   await pc.screenshot({ path: join(shots, 'ficha-a-final.png'), fullPage: true });
 
   const intentional = sink.bad.filter((b) => !/athletes_profile|22P02| 400 /.test(b));
