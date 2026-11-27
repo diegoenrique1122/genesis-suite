@@ -1,4 +1,4 @@
-// Lints only the .js/.jsx/.mjs files that differ from origin/beta:
+// Lints only the .js/.jsx/.mjs files that differ from origin/main:
 // committed changes, staged/unstaged changes and new untracked files.
 // Run `npm run lint` for the full-repo lint.
 //
@@ -6,16 +6,15 @@
 // only to `**/*.{js,jsx}`. `.mjs` files are passed to ESLint too, but no config object with rules matches them, so for
 // `.mjs` ESLint only PARSES them: syntax errors fail, unused/undefined variables and the other rules are NOT checked.
 //
-// The base ref is required (default `origin/beta`, override with LINT_CHANGED_BASE=<ref>). If the base ref is not available (shallow or single-branch clone, no fetch) this script
+// The base ref is required (default `origin/main`, override with LINT_CHANGED_BASE=<ref>). If the base ref is not available (shallow or single-branch clone, no fetch) this script
 // FAILS with exit code 1 instead of silently checking only uncommitted files, because that would approve confirmed
-// committed changes without looking at them. Fix: `git fetch origin beta`.
+// committed changes without looking at them. Fix: `git fetch origin main`.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-// Base de comparación: por defecto origin/beta. Otra rama (p. ej. el tronco de desarrollo origin/rebuild/core-architecture) se elige con la
-// variable de entorno LINT_CHANGED_BASE; el script nunca adivina una base alternativa si la elegida no existe.
-const BASE_REF = (process.env.LINT_CHANGED_BASE || '').trim() || 'origin/beta';
+// Usa origin/main por defecto. LINT_CHANGED_BASE permite fijar una referencia explícita para una candidata.
+const BASE_REF = (process.env.LINT_CHANGED_BASE || '').trim() || 'origin/main';
 const LINTABLE = /\.(?:js|jsx|mjs)$/;
 
 function git(args, cwd) {

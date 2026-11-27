@@ -1,5 +1,5 @@
 // Verificación de scripts/lint-changed.mjs sin tocar este repositorio: se ejecuta en repositorios Git temporales.
-// Caso principal: si falta la referencia base (origin/beta), debe FALLAR con un mensaje claro, aunque haya cambios confirmados,
+// Caso principal: si falta la referencia base (origin/main), debe FALLAR con un mensaje claro, aunque haya cambios confirmados,
 // en lugar de aprobar mirando solo los archivos sin confirmar.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -32,25 +32,25 @@ const commitFile = (dir, name, text) => {
 
 const dirs = [];
 try {
-  // 1. Falta origin/beta y hay un cambio .js CONFIRMADO: falla, con mensaje claro y sin aprobar.
+  // 1. Falta origin/main y hay un cambio .js CONFIRMADO: falla, con mensaje claro y sin aprobar.
   const a = tempRepo(); dirs.push(a);
   commitFile(a, 'src/changed.js', 'export const x = 1;\n');
   const ra = lint(a);
-  assert.equal(ra.status, 1, 'sin origin/beta debe terminar con código 1');
+  assert.equal(ra.status, 1, 'sin origin/main debe terminar con código 1');
   assert.match(ra.stderr, /FAILED/, 'el mensaje debe decir que falló');
-  assert.match(ra.stderr, /origin\/beta/, 'el mensaje debe nombrar la referencia que falta');
-  assert.match(ra.stderr, /git fetch origin beta/, 'el mensaje debe indicar cómo corregirlo');
+  assert.match(ra.stderr, /origin\/main/, 'el mensaje debe nombrar la referencia que falta');
+  assert.match(ra.stderr, /git fetch origin main/, 'el mensaje debe indicar cómo corregirlo');
   assert.doesNotMatch(ra.stdout, /nothing to lint|linting/, 'no debe aprobar ni listar archivos sin la referencia');
 
-  // 2. Falta origin/beta y no hay ningún cambio .js: también falla (no se puede afirmar que no hay cambios).
+  // 2. Falta origin/main y no hay ningún cambio .js: también falla (no se puede afirmar que no hay cambios).
   const b = tempRepo(); dirs.push(b);
   const rb = lint(b);
-  assert.equal(rb.status, 1, 'sin origin/beta falla aunque no haya archivos .js');
+  assert.equal(rb.status, 1, 'sin origin/main falla aunque no haya archivos .js');
   assert.doesNotMatch(rb.stdout, /nothing to lint/);
 
   // 3. Con la referencia presente y solo cambios no lintables, aprueba con el mensaje esperado.
   const c = tempRepo(); dirs.push(c);
-  run(c, 'update-ref', 'refs/remotes/origin/beta', 'HEAD');
+  run(c, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   commitFile(c, 'notes.txt', 'solo texto\n');
   const rc = lint(c);
   assert.equal(rc.status, 0, 'con la referencia y sin .js/.jsx/.mjs cambiados debe aprobar');
@@ -58,7 +58,7 @@ try {
 
   // 4. Con la referencia presente, el cambio .js confirmado SÍ se considera (aquí falla después por no haber ESLint instalado en el repositorio temporal).
   const d = tempRepo(); dirs.push(d);
-  run(d, 'update-ref', 'refs/remotes/origin/beta', 'HEAD');
+  run(d, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   commitFile(d, 'src/changed.js', 'export const x = 1;\n');
   const rd = lint(d);
   assert.match(rd.stdout, /linting 1 file\(s\)/, 'el archivo confirmado debe entrar en la lista');
@@ -73,10 +73,10 @@ try {
   const re = lint(e, { LINT_CHANGED_BASE: 'origin/rebuild/core-architecture' });
   assert.match(re.stdout, /linting 1 file\(s\) changed vs origin\/rebuild\/core-architecture/, 'usa la base elegida');
   assert.match(re.stdout, /src\/changed\.js/);
-  // Sin origin/beta en ese repositorio y SIN la variable: sigue fallando (la base por defecto no se sustituye sola).
+  // Sin origin/main en ese repositorio y SIN la variable: sigue fallando (la base por defecto no se sustituye sola).
   const reDefault = lint(e);
-  assert.equal(reDefault.status, 1, 'sin la variable se exige origin/beta');
-  assert.match(reDefault.stderr, /origin\/beta/);
+  assert.equal(reDefault.status, 1, 'sin la variable se exige origin/main');
+  assert.match(reDefault.stderr, /origin\/main/);
   // Base elegida que NO existe: falla nombrando esa base, nunca recurre a otra.
   const rMissing = lint(e, { LINT_CHANGED_BASE: 'origin/no-existe' });
   assert.equal(rMissing.status, 1);
@@ -84,7 +84,7 @@ try {
   assert.match(rMissing.stderr, /git fetch origin no-existe/);
   assert.doesNotMatch(rMissing.stdout, /nothing to lint|linting/);
   // Variable vacía o con espacios: equivale a no definirla.
-  assert.match(lint(e, { LINT_CHANGED_BASE: '   ' }).stderr, /base ref origin\/beta is not available/);
+  assert.match(lint(e, { LINT_CHANGED_BASE: '   ' }).stderr, /base ref origin\/main is not available/);
 
   // 5. La documentación del propio script dice cómo se tratan los .mjs (solo análisis sintáctico).
   const text = execFileSync(process.execPath, ['-e', `process.stdout.write(require('node:fs').readFileSync(${JSON.stringify(SCRIPT)}, 'utf8'))`], { encoding: 'utf8' });
