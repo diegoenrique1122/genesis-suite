@@ -355,6 +355,7 @@ export default function ClientDashboard() {
 
   return (
     <GenesisAppShell
+      className="genesis-profile-dashboard"
       brandName="Genesis OS"
       contextLabel={`${text.team} ${coachFirstName}`}
       eyebrow={text.activePlan}
@@ -414,12 +415,12 @@ export default function ClientDashboard() {
           </GenesisSurface>
         ) : isActive ? (
           <GenesisSurface
-            className="relative overflow-hidden p-6"
+            className="genesis-profile-summary p-6"
             style={{
               '--genesis-accent': fenixUnlocked ? '#eab308' : accent,
             }}
           >
-            <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:gap-6">
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-neutral-500">
                   {fenixUnlocked ? text.cycleCompleted : text.progress}
@@ -437,7 +438,7 @@ export default function ClientDashboard() {
 
               <GenesisProgressRing
                 value={progress}
-                size={86}
+                size={102}
                 accent={fenixUnlocked ? '#eab308' : accent}
                 label={`${text.progress}: ${progress}%`}
               />

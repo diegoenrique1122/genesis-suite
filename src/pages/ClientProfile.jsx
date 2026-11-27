@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import {
   ArrowLeft, User, Image as ImageIcon, BrainCircuit, Activity, Loader2,
@@ -101,10 +101,12 @@ const FROZEN_MESSAGE_UNCONFIRMED = `${FROZEN_NOT_SAVED}No se pudo confirmar la c
 // por lo que no puede reintroducir datos ni acciones de otro atleta.
 export default function ClientProfile() {
   const { id } = useParams();
-  return <ClientProfileContent key={id} />;
+  const [searchParams] = useSearchParams();
+  const initialTab = searchParams.get('tab') === 'training' ? 'TRAINING' : 'OVERVIEW';
+  return <ClientProfileContent key={`${id}:${initialTab}`} initialTab={initialTab} />;
 }
 
-function ClientProfileContent() {
+function ClientProfileContent({ initialTab }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const { theme } = useTheme();
@@ -134,7 +136,7 @@ function ClientProfileContent() {
   const [activeDayCoach, setActiveDayCoach] = useState(1);
   const [calculatedCurrentDay, setCalculatedCurrentDay] = useState(1);
   
-  const [activeTab, setActiveTab] = useState('OVERVIEW'); 
+  const [activeTab, setActiveTab] = useState(initialTab);
 
   // 🍎 ESTADOS NUTRICIÓN
   const [editProtein, setEditProtein] = useState(0);

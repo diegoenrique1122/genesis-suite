@@ -86,9 +86,11 @@ try {
   const toEntreno = async () => { await pc.getByRole('button', { name: /Entreno/ }).first().click(); };
 
   await login(pc, A.coachE.email, boot.credentials.coachE);
-  await pc.goto(`${APP_URL}/coach/client/${profileA}`);
+  await pc.goto(`${APP_URL}/coach`);
+  await pc.getByRole('button', { name: 'Seguimiento', exact: true }).click();
+  await pc.getByRole('button', { name: 'Atleta A RT Historial de entrenamiento' }).click();
+  await pc.waitForURL(`**/coach/client/${profileA}?tab=training`);
   await pc.getByText('Atleta A RT').first().waitFor({ timeout: 30000 });
-  await toEntreno();
   await pc.getByTestId('session-card').first().waitFor({ timeout: 30000 });
   ok('T0', 'línea base: el coach asignado ve a A con su sesión y su editor', 'true/true', `${(await probe()).text.includes('Atleta A RT')}/${(await probe()).text.includes('Rutina Alfa')}`);
 

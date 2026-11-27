@@ -1,4 +1,3 @@
-import UpcomingSports from '../components/UpcomingSports';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -6,7 +5,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { 
   Users, Activity, Loader2, ArrowRight, ShieldCheck, 
   Settings, UserPlus, LogOut, MessageSquare, Globe, Copy, Check, X, Lock,
-  Dumbbell, Utensils, Droplets
+  ChartNoAxesCombined
 } from 'lucide-react';
 import LocaleToggle from '../components/LocaleToggle';
 import CoachInvitations from '../components/CoachInvitations';
@@ -42,8 +41,7 @@ export default function CoachDashboard() {
   const [roster, setRoster] = useState([]);
   const [stats, setStats] = useState({ total: 0, pending: 0, active: 0, waiting: 0 });
 
-  // 🚀 NUEVA ARQUITECTURA DE PESTAÑAS
-  const [activeTab, setActiveTab] = useState('ROSTER'); // 'ROSTER' | 'MY_APPS'
+  const [activeTab, setActiveTab] = useState('ROSTER');
 
   const [showAcquisitionModal, setShowAcquisitionModal] = useState(false);
   const [copiedCode, setCopiedCode] = useState(null);
@@ -196,11 +194,11 @@ const fetchDashboardData = useCallback(async () => {
       onSelect: () => setActiveTab('ROSTER'),
     },
     {
-      id: 'MY_APPS',
-      label: copy('Mis Apps', 'My Apps'),
-      icon: Dumbbell,
-      active: activeTab === 'MY_APPS',
-      onSelect: () => setActiveTab('MY_APPS'),
+      id: 'TRACKING',
+      label: copy('Seguimiento', 'Tracking'),
+      icon: ChartNoAxesCombined,
+      active: activeTab === 'TRACKING',
+      onSelect: () => setActiveTab('TRACKING'),
     },
   ];
 
@@ -235,6 +233,7 @@ const fetchDashboardData = useCallback(async () => {
   );
   return (
     <GenesisAppShell
+      className="genesis-profile-dashboard"
       brandName="Genesis OS"
       contextLabel={copy('Centro de Control', 'Command Center')}
       eyebrow={copy('Portal Coach', 'Coach Portal')}
@@ -253,7 +252,7 @@ const fetchDashboardData = useCallback(async () => {
         {activeTab === 'ROSTER' && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
             <div className="grid gap-4 md:grid-cols-5">
-              <GenesisSurface className="p-6 md:col-span-2">
+              <GenesisSurface className="genesis-profile-summary p-6 md:col-span-2">
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-neutral-500">
                   {copy('Prioridad operativa', 'Operational priority')}
                 </p>
@@ -268,9 +267,28 @@ const fetchDashboardData = useCallback(async () => {
                     'athletes are waiting for activation.'
                   )}
                 </p>
+                {stats.total > 0 && (
+                  <div className="mt-5">
+                    <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
+                      <span className="text-neutral-300">
+                        {copy('Programas activos', 'Active programs')}
+                      </span>
+                      <span className="font-semibold tabular-nums text-white">
+                        {stats.active} / {stats.total}
+                      </span>
+                    </div>
+                    <meter
+                      className="genesis-roster-meter"
+                      min={0}
+                      max={stats.total}
+                      value={stats.active}
+                      aria-label={copy('Atletas con programa activo', 'Athletes with an active program')}
+                    />
+                  </div>
+                )}
               </GenesisSurface>
 
-              <div className="grid grid-cols-3 gap-3 md:col-span-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:col-span-3">
                 <GenesisMetric
                   label={copy('Roster', 'Roster')}
                   value={stats.total}
@@ -524,178 +542,57 @@ const fetchDashboardData = useCallback(async () => {
             </GenesisSurface>
           </div>
         )}
-        {/* ========================================================= */}
-        {/* PESTAÑA 2: MIS APPS (USO PERSONAL DEL COACH) */}
-        {/* ========================================================= */}
-        {activeTab === 'MY_APPS' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
-            <GenesisSurface
-              className="relative overflow-hidden p-6 sm:p-8"
-              style={{ '--genesis-accent': brand }}
-            >
-              <div
-                className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-amber-500/10 blur-3xl"
-                aria-hidden="true"
-              />
+        {activeTab === 'TRACKING' && (
+          <section className="space-y-4">
+            <GenesisSectionHeading title={copy('Seguimiento de atletas', 'Athlete tracking')} />
 
-              <div className="relative">
-                <GenesisSectionHeading
-                  title={copy(
-                    'Mi Ecosistema Personal',
-                    'My Personal Ecosystem'
-                  )}
-                  description={copy(
-                    'Como Entrenador Élite, tienes acceso total e inmersivo a todas las aplicaciones B2C de Genesis OS para llevar tu propio progreso al más alto nivel.',
-                    'As an Elite Coach, you have full immersive access to all Genesis OS B2C applications to take your own progress to the next level.'
-                  )}
+            {roster.length === 0 ? (
+              <GenesisSurface className="p-5">
+                <GenesisEmptyState
+                  icon={Users}
+                  title={copy('Aún no tienes atletas asignados.', 'You have no athletes assigned yet.')}
                 />
-
-                <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <GenesisSurface
-                    as="button"
-                    type="button"
-                    onClick={() => navigate('/client/arquitecto')}
-                    className="group flex w-full items-start gap-4 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-amber-500/50"
-                    style={{ '--genesis-accent': brand }}
-                  >
-                    <div
-                      className="genesis-metric__icon shrink-0"
-                      aria-hidden="true"
-                    >
-                      <Utensils size={20} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-bold text-white">
-                        {copy('El Arquitecto', 'The Architect')}
-                      </h3>
-
-                      <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-                        {copy(
-                          'Laboratorio de macros, dieta y suplementación personal.',
-                          'Personal macros, nutrition, and supplement lab.'
-                        )}
-                      </p>
-                    </div>
-
-                    <ArrowRight
-                      size={17}
-                      className="mt-1 shrink-0 text-neutral-600 transition-colors group-hover:text-white"
-                      aria-hidden="true"
-                    />
-                  </GenesisSurface>
-
-                  <GenesisSurface
-                    as="button"
-                    type="button"
-                    onClick={() => navigate('/client/entrenamiento')}
-                    className="group flex w-full items-start gap-4 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-amber-500/50"
-                    style={{ '--genesis-accent': brand }}
-                  >
-                    <div
-                      className="genesis-metric__icon shrink-0"
-                      aria-hidden="true"
-                    >
-                      <Dumbbell size={20} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-bold text-white">
-                        Trainer Pro
-                      </h3>
-
-                      <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-                        {copy(
-                          'Tu rutina biomecánica adaptativa y registros de peso.',
-                          'Adaptive biomechanics routine and weight logs.'
-                        )}
-                      </p>
-                    </div>
-
-                    <ArrowRight
-                      size={17}
-                      className="mt-1 shrink-0 text-neutral-600 transition-colors group-hover:text-white"
-                      aria-hidden="true"
-                    />
-                  </GenesisSurface>
-
-                  <GenesisSurface
-                    as="button"
-                    type="button"
-                    onClick={() => navigate('/client/disciplina')}
-                    className="group flex w-full items-start gap-4 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-amber-500/50"
-                    style={{ '--genesis-accent': brand }}
-                  >
-                    <div
-                      className="genesis-metric__icon shrink-0"
-                      aria-hidden="true"
-                    >
-                      <Activity size={20} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-bold text-white">
-                        {copy(
-                          'Monitoreo de Disciplina',
-                          'Discipline Monitoring'
-                        )}
-                      </h3>
-
-                      <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-                        {copy(
-                          'Subida de check-ins diarios, fotos y métricas de sueño.',
-                          'Daily check-ins, photos, and sleep metrics.'
-                        )}
-                      </p>
-                    </div>
-
-                    <ArrowRight
-                      size={17}
-                      className="mt-1 shrink-0 text-neutral-600 transition-colors group-hover:text-white"
-                      aria-hidden="true"
-                    />
-                  </GenesisSurface>
-
-                  <GenesisSurface
-                    as="button"
-                    type="button"
-                    onClick={() => navigate('/client/hormonal')}
-                    className="group flex w-full items-start gap-4 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-pink-500/50"
-                    style={{ '--genesis-accent': brand }}
-                  >
-                    <div
-                      className="genesis-metric__icon shrink-0"
-                      aria-hidden="true"
-                    >
-                      <Droplets size={20} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-sm font-bold text-white">
-                        {copy(
-                          'Sync Hormonal (Opcional)',
-                          'Hormonal Sync (Optional)'
-                        )}
-                      </h3>
-
-                      <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-                        {copy(
-                          'Acceso a la modulación de ciclo (Solo atletas femeninas).',
-                          'Cycle modulation access (female athletes only).'
-                        )}
-                      </p>
-                    </div>
-
-                    <ArrowRight
-                      size={17}
-                      className="mt-1 shrink-0 text-neutral-600 transition-colors group-hover:text-white"
-                      aria-hidden="true"
-                    />
-                  </GenesisSurface>
+              </GenesisSurface>
+            ) : (
+              <>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <GenesisMetric
+                    label={copy('Atletas con autorreporte', 'Athletes with a self-report')}
+                    value={`${roster.filter((athlete) => athlete.activity?.last_manual_date).length} / ${stats.total}`}
+                    icon={Users}
+                    accent={brand}
+                  />
+                  <GenesisMetric
+                    label={copy('Atletas con datos de wearable', 'Athletes with wearable data')}
+                    value={`${roster.filter((athlete) => athlete.activity?.last_wearable_date).length} / ${stats.total}`}
+                    icon={Activity}
+                    accent={brand}
+                  />
                 </div>
-              </div>
-            </GenesisSurface>
-          </div>
+
+                <ul className="space-y-3">
+                  {roster.map((athlete) => (
+                    <li key={athlete.id}>
+                      <GenesisSurface
+                        as="button"
+                        type="button"
+                        onClick={() => navigate(`/coach/client/${athlete.id}?tab=training`)}
+                        className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 text-left"
+                      >
+                        <span className="min-w-0 break-words font-bold text-white">
+                          {athlete.full_name}
+                        </span>
+                        <span className="flex items-center gap-2 text-sm text-neutral-300">
+                          {copy('Historial de entrenamiento', 'Training history')}
+                          <ArrowRight size={16} aria-hidden="true" />
+                        </span>
+                      </GenesisSurface>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
         )}
       {/* MODAL CÓDIGOS (Se mantiene intacto) */}
       {showAcquisitionModal && (
@@ -906,7 +803,6 @@ const fetchDashboardData = useCallback(async () => {
           </GenesisSurface>
         </div>
       )}
-      {activeTab === 'MY_APPS' ? <UpcomingSports /> : null}
     </GenesisAppShell>
   );
 }

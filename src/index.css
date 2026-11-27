@@ -580,6 +580,70 @@ svg {
   }
 }
 
+.genesis-profile-dashboard .genesis-app-shell__intro,
+.genesis-profile-dashboard .genesis-profile-summary {
+  border: 1px solid var(--genesis-border);
+  background:
+    linear-gradient(125deg, color-mix(in srgb, var(--genesis-accent) 15%, transparent), transparent 72%),
+    var(--genesis-surface);
+}
+
+.genesis-profile-dashboard .genesis-app-shell__intro {
+  border-radius: 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.genesis-profile-dashboard button.genesis-surface-panel:not(:disabled) {
+  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+.genesis-profile-dashboard button.genesis-surface-panel:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--genesis-accent) 60%, var(--genesis-border));
+}
+
+.genesis-profile-dashboard button.genesis-surface-panel:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+.genesis-profile-dashboard button:focus-visible {
+  outline: 2px solid var(--genesis-accent);
+  outline-offset: 3px;
+}
+
+.genesis-profile-summary .genesis-progress-ring__track {
+  stroke: rgb(255 255 255 / 14%);
+}
+
+.genesis-profile-summary .genesis-progress-ring__label {
+  font-size: 1rem;
+}
+
+.genesis-roster-meter {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 14%);
+  overflow: hidden;
+}
+
+.genesis-roster-meter::-webkit-meter-bar {
+  border: 0;
+  background: transparent;
+}
+
+.genesis-roster-meter::-webkit-meter-optimum-value {
+  border-radius: 999px;
+  background: var(--genesis-accent);
+}
+
+.genesis-roster-meter::-moz-meter-bar {
+  border-radius: 999px;
+  background: var(--genesis-accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -39,6 +39,8 @@ F2.4 Migrar experiencia inmersiva existente; retirar pestañas/acciones y adapta
 Estado: nuevo alcance pendiente; existen componentes y RPC de inmersión que requieren migración.
 
 ### F3. Experiencia visual y perfiles
+
+En el portal del entrenador, «Seguimiento» reemplaza «Mis Apps». El primer corte reutiliza la actividad del roster y enlaza al informe de entrenamiento de cada atleta en su ficha. La autogestión personal del coach Élite sigue la cuenta independiente de F2. Los análisis longitudinales y la exportación siguen en F8.
 F3.1 Super Admin: resumen, coaches, atletas, solicitudes, marca global y una apariencia.
 F3.2 Coach: tablero, roster, detalle, preferencias, marca según plan, comunicaciones y solicitudes.
 F3.3 Atleta: inicio, tareas, perfil, progreso y navegación móvil.
@@ -52,6 +54,13 @@ F4.2 Rutinas, progresión, equivalencias, edición y aprobación según plan.
 F4.3 Ejecución por series, RIR, cargas y unidades; ledger e historial.
 F4.4 Simetría VIP y sincronización con coach; revisión de contratos y prueba integrada.
 Estado: B.2/B.3/B.3.5 implementados históricamente; validación residual.
+
+#### Requisitos de producto para la aceptación de Entrenamiento
+
+- **F1.2 / F4.2 — Alta y programa acordado.** Cada coach gestiona el alta o la invitación de sus propios atletas y les asigna un plan de entrenamiento que él prepara según lo acordado con cada atleta. Debe poder elegir una vigencia de 1, 4, 6, 8 o 12 semanas. La vigencia del programa y la cuenta Auth son conceptos distintos. El flujo exacto de alta por el coach queda por validar con las invitaciones y la autoridad de cuentas existentes.
+- **F4.3 — Checklist de ejecución.** Durante la sesión el atleta registra qué completó y los datos reales de cada serie, como repeticiones, carga y RIR cuando correspondan. Al finalizar, el historial conserva la ejecución y su relación con la rutina prescrita, incluidas las omisiones cuando se registren.
+- **F4.4 / F8.3 / F8.7 — Informe y progresión.** El coach autorizado debe poder ver por atleta y sesión qué estaba previsto, qué se completó y qué se registró realmente. El módulo de Entrenamiento usa esa ejecución para alimentar el historial y las propuestas de progresión. Cualquier cambio automático de una rutina aprobada requiere una regla de producto propia.
+- **F4.3 / F4.4 — Fidelidad del historial.** Comparar la ejecución con la rutina guardada en esa sesión, incluso si después se edita el plan. Distinguir lo completado, lo omitido explícitamente y lo que quedó sin registrar. Validar una sesión parcial, una sustitución de ejercicio y una carga o RIR ausentes. El informe y la progresión deben respetar esas diferencias y las unidades registradas. Queda por decidir si el atleta puede corregir una sesión ya guardada y cómo se conserva la trazabilidad de esa corrección.
 
 ### F5. Arquitecto y nutrición
 F5.1 Reutilizar A2.1–A2.4 instalados/versionados; no recrear tablas.
@@ -107,6 +116,23 @@ Estado: pendiente; no mezclar con bloqueos beta salvo decisión posterior.
 
 Criterios de todo cierre: evidencia, permisos, estados de carga/error, datos reales o fixtures identificados, integración afectada, build y pruebas proporcionales. Mantener memoria en Git y registrar cambios de alcance.
 
+## Flujos integrados pendientes de aceptación
+
+- **F1.2–F1.3 / F4.2 — Continuidad del atleta.** Definir y probar qué se mantiene accesible al vencer o renovar un programa, cambiar de coach o bajar de plan. Verificar por separado la cuenta, el historial del atleta y los permisos del coach saliente y entrante.
+- **F5.4 / F6.2 / F6.5 — De la comida prevista al informe del coach.** Definir qué versión vincular si el plan cambia durante el día. Mostrar por separado lo previsto, lo declarado y la evidencia recibida, con visibilidad por consentimiento de la asignación.
+- **F6.3–F6.4 / F8.1 — Progreso después de la purga.** Definir qué fotos de físico quedan protegidas, qué confirma un ZIP utilizable y qué métricas e historial permanecen disponibles al vencer la evidencia.
+- **F7.1–F7.4 — Women’s Performance en el flujo del coach.** Definir qué datos puede compartir la atleta y qué puede usar el coach para sugerir ajustes de entrenamiento o nutrición. Validar elegibilidad, revocación y revisión de las propuestas.
+- **F8.1–F8.7 — Informe longitudinal y exportación.** Verificar que el historial conserva unidades, fechas, cobertura y versiones. Mostrar datos faltantes de forma explícita y distinguir métricas calculadas de registros originales.
+- **F2.4 / F3.5 / F10.2 — Retiro de inmersión y aceptación por perfil.** Verificar que los datos y flujos existentes siguen accesibles por las nuevas rutas y probar los siete perfiles en escritorio y móvil, incluidos cambios de plan y permisos cruzados.
+
+
+## Ruta de trabajo tras el checkpoint 9fe6539
+
+1. **F5 alojada.** P3-base queda pausada en el trozo 2 tras tres rechazos del MCP. Conservar el proyecto de revisión y el volcado. Confirmar un flujo admitido que muestre la confirmación SQL antes de reanudar. Completar la comparación con P2 antes de solicitar P3a para A2. Revisar la coexistencia por separado.
+2. **F4.3/F4.4 en local.** Mientras se resuelve P3-base, validar el recorrido del atleta desde la rutina prescrita hasta una sesión parcial guardada y comprobar cómo la lee el coach autorizado. Reutilizar el historial existente y documentar dónde falta distinguir omisión, dato ausente o sustitución. Usar ese resultado para delimitar el informe y la progresión.
+3. **F1/F2/F4.2.** Acordar cómo inicia el coach el alta y qué ocurre al vencer, renovar, cambiar de coach o bajar de plan. Validar asignación del programa propio de 1, 4, 6, 8 o 12 semanas y continuidad del historial.
+4. **F5.4/F6 y F7.** Conectar plan de comidas, registro y evidencia con permisos y respaldo verificados. Cerrar el contrato de consentimiento de Women’s Performance y validar cómo sus datos autorizados informan las propuestas de entrenamiento y nutrición.
+5. **F8/F10.** Integrar el historial y los informes del coach, y validar el prelanzamiento de Nutrición / Arquitecto, Entrenamiento, Women’s Performance y Disciplina con los siete perfiles. Running e Iron Man quedan en F11.
 
 ## Identidad en la pestaña del navegador
 
