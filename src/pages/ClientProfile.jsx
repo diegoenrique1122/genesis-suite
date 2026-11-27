@@ -1006,13 +1006,6 @@ function ClientProfileContent({ initialTab }) {
                     Genesis no calcula un porcentaje de adherencia hasta que exista una regla formal server-authoritative.
                   </p>
 
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('DISCIPLINE')}
-                    className="w-full bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 rounded-xl px-4 py-3 text-[10px] font-black uppercase tracking-widest text-white transition-colors"
-                  >
-                    Ver seguimiento de disciplina y wearable
-                  </button>
                 </div>
               </div>
 

@@ -41,6 +41,8 @@ Estado: nuevo alcance pendiente; existen componentes y RPC de inmersión que req
 ### F3. Experiencia visual y perfiles
 
 En el portal del entrenador, «Seguimiento» reemplaza «Mis Apps». El primer corte reutiliza la actividad del roster y enlaza al informe de entrenamiento de cada atleta en su ficha. La autogestión personal del coach Élite sigue la cuenta independiente de F2. Los análisis longitudinales y la exportación siguen en F8.
+
+Revisión de controles (27 noviembre 2026). «Mi Tribu» y el chat quedan en el panel del coach, y Ajustes concentra preferencias, identidad visual, invitación de entrenadores y licencia. Se retiraron los accesos de inmersión de Ajustes del coach y de la consola de Super Admin. Super Admin utiliza «Red Global» para mensajes directos y un solo botón de Ajustes. El portal del atleta muestra los accesos existentes según los permisos de las rutas y presenta Running y Triatlón como próximos módulos. Verificado con los siete perfiles en un navegador móvil simulado frente al Supabase aislado, sin cambios al esquema ni a los datos de producción.
 F3.1 Super Admin: resumen, coaches, atletas, solicitudes, marca global y una apariencia.
 F3.2 Coach: tablero, roster, detalle, preferencias, marca según plan, comunicaciones y solicitudes.
 F3.3 Atleta: inicio, tareas, perfil, progreso y navegación móvil.

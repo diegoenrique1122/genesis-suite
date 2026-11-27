@@ -1,12 +1,11 @@
-import UpcomingSports from '../components/UpcomingSports';
-import React, { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { 
-  Users, ShieldAlert, TrendingUp, Radio, CheckCircle2, XCircle, 
+  Users, ShieldAlert, CheckCircle2,
   Trash2, PauseCircle, PlayCircle, Loader2, LogOut, ShieldCheck, 
-  Eye, Palette, Clock, UserCheck, Activity, RefreshCcw, Settings, 
-  Upload, AtSign, MessageCircle, X, Send, LayoutDashboard, Globe, Copy, Check, Edit3, Save, Dumbbell, Utensils, Droplets
+  Eye, Palette, UserCheck, RefreshCcw, Settings,
+  Upload, AtSign, LayoutDashboard, Globe, Copy, Check, Edit3
 } from 'lucide-react';
 import LocaleToggle from '../components/LocaleToggle';
 import { useLocale } from '../contexts/LocaleContext';
@@ -28,7 +27,6 @@ export default function SuperAdminDashboard() {
   const { locale } = useLocale();
   const copy = (es, en) => (locale === 'en' ? en : es);
   const [loading, setLoading] = useState(true);
-  const [currentUser, setCurrentUser] = useState(null);
   
   // PESTAÑAS MAESTRAS
   const [activeTab, setActiveTab] = useState('DASHBOARD');
@@ -78,32 +76,16 @@ export default function SuperAdminDashboard() {
   const [editCodes, setEditCodes] = useState({ ign: '', evo: '', pro: '' });
   const [expandedCoachId, setExpandedCoachId] = useState(null);
 
-  // --- ESTADOS CHAT FLOTANTE 1-a-1 ---
-  const [isChatOpen, setIsChatOpen] = useState(false);
-  const [selectedCoachChat, setSelectedCoachChat] = useState(null);
-  const [chatMessages, setChatMessages] = useState([]);
-  const [newChatMessage, setNewChatMessage] = useState('');
-  const chatEndRef = useRef(null);
-  const [chatSubscription, setChatSubscription] = useState(null);
-
-  useEffect(() => {
-    loadSuperAdminData();
-    return () => {
-      if (chatSubscription) supabase.removeChannel(chatSubscription);
-    }
-  }, []);
-
   const changeTheme = (themeConfig) => {
     setActiveTheme(themeConfig);
     localStorage.setItem('genesis_admin_theme', themeConfig.id);
   };
 
-  const loadSuperAdminData = async () => {
+  const loadSuperAdminData = useCallback(async () => {
     try {
       setLoading(true);
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return navigate('/');
-      setCurrentUser(session.user);
 
       const { data: setts } = await supabase.from('super_admin_settings').select('*').eq('id', 1).maybeSingle();
       if (setts) setGlobalSettings(setts);
@@ -158,7 +140,15 @@ export default function SuperAdminDashboard() {
 
       setStats({ totalCoaches: activeList.length, totalAthletes: athletesCount || 0, pendingCoaches: pendingList.length, pendingRequests: mappedRequests.length });
     } catch (err) { console.error("Error:", err); } finally { setLoading(false); }
-  };
+  }, [navigate]);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) void loadSuperAdminData();
+    });
+    return () => { cancelled = true; };
+  }, [loadSuperAdminData]);
 
   const handleNotificationInboxChange = () => {
     loadSuperAdminData();
@@ -219,7 +209,7 @@ export default function SuperAdminDashboard() {
   const handleApproveCoach = async (coach) => {
     try {
       const targetUserId = coach.user_id || coach.id;
-      const baseNum = Math.floor(100000 + Math.random() * 900000);
+      const baseNum = 100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
       await invokeAccountLifecycle({
         targetUserId,
         action: 'APPROVE'
@@ -234,7 +224,7 @@ export default function SuperAdminDashboard() {
       if (profileError) throw profileError;
       alert(`✅ Licencia Aprobada. Códigos generados exitosamente.`);
       loadSuperAdminData();
-    } catch (err) { alert("❌ Error al aprobar."); }
+    } catch { alert("❌ Error al aprobar."); }
   };
 
   const rememberLifecycleRecovery = (payload) => {
@@ -399,10 +389,6 @@ export default function SuperAdminDashboard() {
     }
   };
 
-  const handleChangeCoachPlan = async (coachId, newPlan) => {
-    try { await supabase.from('coaches_profile').update({ b2b_plan: newPlan }).eq('id', coachId); loadSuperAdminData(); } catch (err) { alert("Error."); }
-  };
-
   const handleResumeLifecycleRecovery = async () => {
     const recovery = lifecycleRecovery;
 
@@ -509,14 +495,14 @@ export default function SuperAdminDashboard() {
         await supabase.from('coaches_profile').update({ b2b_plan: requestedPlan }).or(`id.eq.${coachId},user_id.eq.${coachId}`);
       }
       loadSuperAdminData();
-    } catch (err) { alert("Error procesando solicitud."); }
+    } catch { alert("Error procesando solicitud."); }
   };
 
   const handleSaveCustomCodes = async (userId) => {
     try {
       await supabase.from('coaches_profile').upsert({ user_id: userId, invite_code_ignicion: editCodes.ign.toUpperCase(), invite_code_evolucion: editCodes.evo.toUpperCase(), invite_code_elite: editCodes.pro.toUpperCase() }, { onConflict: 'user_id' });
       alert("✅ Códigos actualizados correctamente."); setEditingCoachId(null); loadSuperAdminData();
-    } catch (err) { alert("❌ Error guardando códigos."); }
+    } catch { alert("❌ Error guardando códigos."); }
   };
 
   const handleCopyCode = (code) => {
@@ -630,56 +616,6 @@ export default function SuperAdminDashboard() {
       setSavingSettings(false);
     }
   };
-  // 🔥 LÓGICA DEL CHAT FLOTANTE RECONSTRUIDA PARA 1-A-1 🔥
-  const openChatWithCoach = async (coach) => {
-    setSelectedCoachChat(coach);
-    setIsChatOpen(true);
-    const targetUserId = coach.user_id || coach.id;
-    
-    const { data } = await supabase.from('chat_messages').select('*').eq('channel_type', 'PRIVATE')
-      .or(`and(sender_id.eq.${currentUser.id},recipient_id.eq.${targetUserId}),and(sender_id.eq.${targetUserId},recipient_id.eq.${currentUser.id})`)
-      .order('created_at', { ascending: true });
-    
-    setChatMessages(data || []);
-    setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
-    
-    if (chatSubscription) supabase.removeChannel(chatSubscription);
-    
-    const sub = supabase.channel(`admin-private-${targetUserId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, (payload) => {
-        const newMsg = payload.new;
-        if (newMsg.channel_type === 'PRIVATE') {
-          const isRelevant = (newMsg.sender_id === currentUser.id && newMsg.recipient_id === targetUserId) || 
-                             (newMsg.sender_id === targetUserId && newMsg.recipient_id === currentUser.id);
-          if (isRelevant) {
-            setChatMessages((prev) => {
-              if (prev.some(m => m.id === newMsg.id)) return prev;
-              return [...prev, newMsg];
-            });
-            setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
-          }
-        }
-      }).subscribe();
-    setChatSubscription(sub);
-  };
-
-  const sendChatMessage = async (e) => {
-    e.preventDefault();
-    if (!newChatMessage.trim() || !selectedCoachChat) return;
-    try {
-      const targetUserId = selectedCoachChat.user_id || selectedCoachChat.id;
-      await supabase.from('chat_messages').insert({
-        sender_id: currentUser.id,
-        sender_name: 'Súper Admin (Soporte)',
-        sender_role: 'SUPER_ADMIN',
-        channel_type: 'PRIVATE',
-        message: newChatMessage.trim(),
-        recipient_id: targetUserId
-      });
-      setNewChatMessage('');
-    } catch (err) { console.error("Error enviando mensaje:", err); }
-  };
-
   const handleLogout = async () => { await supabase.auth.signOut(); navigate('/'); };
 
   if (loading) return <div className={`min-h-screen ${activeTheme.bg} flex items-center justify-center`}><Loader2 className={`animate-spin ${activeTheme.accent}`} size={50} /></div>;
@@ -741,15 +677,11 @@ export default function SuperAdminDashboard() {
               onNotificationOpen={handleNotificationOpen}
             />
             <div className="flex min-w-0 items-center gap-2 overflow-x-auto scrollbar-hide pb-2 sm:pb-0">
-            {/* LAS 4 PESTAÑAS DEL SÚPER ADMIN */}
             <button onClick={() => setActiveTab('DASHBOARD')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'DASHBOARD' ? 'bg-white text-black shadow-lg' : 'text-neutral-500 hover:text-white bg-black/30 border border-transparent hover:border-neutral-700'}`}>
               <LayoutDashboard size={14}/> {copy("SaaS Global", "Global SaaS")}
             </button>
             <button onClick={() => setActiveTab('MY_ROSTER')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'MY_ROSTER' ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20' : 'text-neutral-500 hover:text-amber-500 bg-black/30 border border-transparent hover:border-amber-500/30'}`}>
               <Users size={14}/> {copy("Mi Roster VIP", "My VIP Roster")}
-            </button>
-            <button onClick={() => setActiveTab('MY_APPS')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'MY_APPS' ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/20' : 'text-neutral-500 hover:text-blue-400 bg-black/30 border border-transparent hover:border-blue-500/30'}`}>
-              <Dumbbell size={14}/> {copy("Mis Apps", "My Apps")}
             </button>
             <button onClick={() => setActiveTab('SETTINGS')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'SETTINGS' ? 'bg-white text-black shadow-lg' : 'text-neutral-500 hover:text-white bg-black/30 border border-transparent hover:border-neutral-700'}`}>
               <Settings size={14}/> {copy("Ajustes", "Settings")}
@@ -758,13 +690,12 @@ export default function SuperAdminDashboard() {
             <div className="w-px h-6 bg-neutral-800 mx-2 hidden sm:block"></div>
             
             {/* BOTÓN GOD MODE CHAT */}
-            <button onClick={() => navigate('/chat')} className={`hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border ${activeTheme.border} hover:bg-blue-500/20 text-blue-500 transition-colors`}>
+            <button onClick={() => navigate('/chat')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border ${activeTheme.border} hover:bg-blue-500/20 text-blue-500 transition-colors`}>
               <Globe size={16}/> {copy("Red Global", "Global Network")}
             </button>
             
-            <button type="button" aria-label={copy('Abrir ajustes de apariencia', 'Open appearance settings')} onClick={() => setActiveTab('SETTINGS')} className={`p-2 rounded-xl border ${activeTheme.border} hover:bg-black/10 transition-colors`}><Palette size={18}/></button>
             <LocaleToggle compact className="hidden sm:inline-flex" />
-            <button onClick={handleLogout} className="text-red-500 hover:text-red-400 transition-colors p-2"><LogOut size={20} /></button>
+            <button type="button" aria-label={copy('Cerrar sesión', 'Sign out')} onClick={handleLogout} className="text-red-500 hover:text-red-400 transition-colors p-2"><LogOut size={20} /></button>
             </div>
           </div>
         </div>
@@ -1036,7 +967,6 @@ export default function SuperAdminDashboard() {
                             >
                               <Eye size={16}/>
                             </button>
-                            <button onClick={() => openChatWithCoach(c)} className={`p-2.5 rounded-xl border ${activeTheme.border} hover:bg-blue-500/20 text-blue-500 transition-colors bg-black/30`} title="Chat Privado 1-a-1"><MessageCircle size={16}/></button>
                             <button
                               onClick={() => handleToggleCoachStatus(accountUserId, c.account_status)}
                               disabled={Boolean(lifecycleAction)}
@@ -1136,46 +1066,6 @@ export default function SuperAdminDashboard() {
         )}
 
         {/* ======================================================== */}
-        {/* =================== TAB: MY APPS ======================= */}
-        {/* ======================================================== */}
-        {activeTab === 'MY_APPS' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="bg-[#111] border border-blue-500/30 genesis-panel rounded-3xl p-8 relative overflow-hidden shadow-[0_0_30px_rgba(37,99,235,0.1)]">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-              <h2 className="text-2xl font-black uppercase tracking-tight text-white mb-2 flex items-center gap-2">
-                <Dumbbell className="text-blue-500" /> Mi Ecosistema de Atleta
-              </h2>
-              <p className="text-xs text-neutral-400 font-mono mb-8 max-w-2xl relative z-10">
-                Modo Inmersivo activado. Entrena, registra tu nutrición y evalúa la experiencia B2C del usuario final sin tener que crear una cuenta adicional.
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
-                <button onClick={() => navigate('/client/arquitecto')} className="bg-black border border-neutral-800 hover:border-blue-500/50 rounded-2xl p-6 text-left group transition-all">
-                  <div className="w-12 h-12 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-center mb-4 group-hover:bg-blue-500/10 group-hover:text-blue-500 transition-colors"><Utensils size={24}/></div>
-                  <h3 className="text-sm font-black uppercase tracking-widest text-white">{copy("El Arquitecto", "The Architect")}</h3>
-                  <p className="text-[10px] text-neutral-500 font-mono mt-2">{copy("Laboratorio de macros, dieta y suplementación personal.", "Personal macros, nutrition, and supplement lab.")}</p>
-                </button>
-                <button onClick={() => navigate('/client/entrenamiento')} className="bg-black border border-neutral-800 hover:border-blue-500/50 rounded-2xl p-6 text-left group transition-all">
-                  <div className="w-12 h-12 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-center mb-4 group-hover:bg-blue-500/10 group-hover:text-blue-500 transition-colors"><Dumbbell size={24}/></div>
-                  <h3 className="text-sm font-black uppercase tracking-widest text-white">{copy("Trainer Pro", "Trainer Pro")}</h3>
-                  <p className="text-[10px] text-neutral-500 font-mono mt-2">{copy("Tu rutina biomecánica adaptativa y registros de peso.", "Your adaptive biomechanics routine and weight logs.")}</p>
-                </button>
-                <button onClick={() => navigate('/client/disciplina')} className="bg-black border border-neutral-800 hover:border-blue-500/50 rounded-2xl p-6 text-left group transition-all">
-                  <div className="w-12 h-12 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-center mb-4 group-hover:bg-blue-500/10 group-hover:text-blue-500 transition-colors"><Activity size={24}/></div>
-                  <h3 className="text-sm font-black uppercase tracking-widest text-white">{copy("Monitoreo de Disciplina", "Discipline Monitoring")}</h3>
-                  <p className="text-[10px] text-neutral-500 font-mono mt-2">{copy("Subida de check-ins diarios, fotos y métricas de sueño.", "Daily check-ins, photos, and sleep metrics.")}</p>
-                </button>
-                <button onClick={() => navigate('/client/hormonal')} className="bg-black border border-neutral-800 hover:border-pink-500/50 rounded-2xl p-6 text-left group transition-all">
-                  <div className="w-12 h-12 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-center mb-4 group-hover:bg-pink-500/10 group-hover:text-pink-500 transition-colors"><Droplets size={24}/></div>
-                  <h3 className="text-sm font-black uppercase tracking-widest text-white">{copy("Sync Hormonal", "Hormonal Sync")}</h3>
-                  <p className="text-[10px] text-neutral-500 font-mono mt-2">{copy("Acceso a la modulación de ciclo (Atletas femeninas).", "Cycle modulation access (female athletes).")}</p>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ======================================================== */}
         {/* =================== TAB: SETTINGS ====================== */}
         {/* ======================================================== */}
         {activeTab === 'SETTINGS' && (
@@ -1254,43 +1144,7 @@ export default function SuperAdminDashboard() {
             </div>
           </div>
         )}
-        {activeTab === 'MY_APPS' ? <UpcomingSports /> : null}
       </main>
-
-      {/* --- WIDGET CHAT FLOTANTE (ESTILO FACEBOOK) --- */}
-      {isChatOpen && selectedCoachChat && (
-        <div className={`fixed bottom-0 right-4 w-80 md:w-96 ${activeTheme.card} border border-b-0 ${activeTheme.border} rounded-t-2xl shadow-2xl flex flex-col z-50 animate-in slide-in-from-bottom-10 duration-300`} style={{ height: '450px' }}>
-          <div className="flex justify-between items-center p-4 border-b border-neutral-800 bg-black/20">
-            <div>
-              <h3 className="font-bold text-sm leading-tight flex items-center gap-2">
-                <MessageCircle size={14} className={activeTheme.accent}/> Chat Privado
-              </h3>
-              <p className="text-[10px] font-mono opacity-60 uppercase">{selectedCoachChat.full_name}</p>
-            </div>
-            <button onClick={() => setIsChatOpen(false)} className="text-neutral-500 hover:text-red-500 transition-colors"><X size={18}/></button>
-          </div>
-          
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-black/40">
-            {chatMessages.map(msg => {
-              const isMe = msg.sender_role === 'SUPER_ADMIN';
-              return (
-                <div key={msg.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                  <span className="text-[8px] font-black uppercase text-neutral-600 mb-0.5">{msg.sender_name}</span>
-                  <div className={`px-3 py-2 rounded-xl text-xs font-mono max-w-[85%] ${isMe ? `bg-blue-600 text-white rounded-br-sm` : 'bg-neutral-800 text-neutral-300 rounded-bl-sm'}`}>
-                    {msg.message}
-                  </div>
-                </div>
-              );
-            })}
-            <div ref={chatEndRef}/>
-          </div>
-          
-          <form onSubmit={sendChatMessage} className="p-3 border-t border-neutral-800 bg-black/20 flex gap-2">
-            <input type="text" value={newChatMessage} onChange={(e) => setNewChatMessage(e.target.value)} placeholder={copy('Escribir mensaje...', 'Write a message...')} className={`flex-1 bg-black border ${activeTheme.border} rounded-xl px-3 text-xs font-mono outline-none focus:border-blue-500`}/>
-            <button type="submit" className="bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-xl transition-colors"><Send size={16}/></button>
-          </form>
-        </div>
-      )}
 
     </div>
   );

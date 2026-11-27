@@ -7,7 +7,6 @@ import {
   Settings, UserPlus, LogOut, MessageSquare, Globe, Copy, Check, X, Lock,
   ChartNoAxesCombined
 } from 'lucide-react';
-import LocaleToggle from '../components/LocaleToggle';
 import CoachInvitations from '../components/CoachInvitations';
 import { isCoachAthleteInvitationsEnabled } from '../utils/invitationFlags';
 import { useLocale } from '../contexts/LocaleContext';
@@ -218,8 +217,6 @@ const fetchDashboardData = useCallback(async () => {
         borderClass="border-neutral-800"
         accentClass="text-blue-400"
       />
-
-      <LocaleToggle compact className="hidden sm:inline-flex" />
 
       <button
         type="button"

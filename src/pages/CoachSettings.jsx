@@ -6,9 +6,9 @@ import { useLocale } from '../contexts/LocaleContext';
 import GenesisTabs from '../components/ui/GenesisTabs';
 import { loadCoachSettings, coachRegistrationLink } from '../services/coachSettingsService';
 import { 
-  ArrowLeft, User, Lock, Send, Eye, 
+  ArrowLeft, User, Lock, Send,
   CheckCircle2, Loader2, Building2, Upload, Palette, AtSign, CreditCard,
-  Users, GitMerge, MessageSquare, Layers, Copy, AlertTriangle, RotateCcw
+  GitMerge, Layers, Copy, AlertTriangle, RotateCcw
 } from 'lucide-react';
 
 const COACH_THEMES = [
@@ -27,13 +27,11 @@ export default function CoachSettings() {
   
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [immersionLoading, setImmersiveLoading] = useState(false);
   
   const [coach, setCoach] = useState(null);
   const [globalSettings, setGlobalSettings] = useState(null);
   
   // NUEVOS ESTADOS B2B
-  const [athletes, setAthletes] = useState([]);
   const [referredCoaches, setReferredCoaches] = useState([]);
   
   const [activeTab, setActiveTab] = useState('PREFERENCES'); 
@@ -86,7 +84,6 @@ export default function CoachSettings() {
         setGlobalSettings(result.globalSettings);
         setPreferredLocale(preferences?.preferred_locale || 'es');
         setCoachAdminUnitSystem(preferences?.coach_admin_unit_system || preferences?.preferred_unit_system || 'METRIC');
-        setAthletes(result.athletes);
         setReferredCoaches(result.referredCoaches);
       } catch (error) {
         if (!cancelled) setLoadError(error.message || 'No fue posible cargar los ajustes.');
@@ -239,58 +236,6 @@ export default function CoachSettings() {
     } catch (error) { setNotice({ type: 'error', message: copy('No se envió la solicitud: ', 'Request was not sent: ') + error.message }); } finally { setSendingReq(false); }
   };
 
-const handleImmersiveMode = async () => {
-  try {
-    setImmersiveLoading(true);
-
-    const {
-      data,
-      error,
-    } = await supabase.rpc(
-      'ensure_immersive_athlete_profile'
-    );
-
-    if (error) {
-      throw error;
-    }
-
-    const result =
-      Array.isArray(data)
-        ? data[0]
-        : data;
-
-    if (!result?.athlete_id) {
-      throw new Error(
-        'Genesis no pudo preparar el perfil inmersivo.'
-      );
-    }
-
-    console.log(
-      'Genesis Immersive Athlete Mode:',
-      {
-        athleteId: result.athlete_id,
-        plan: result.athlete_plan,
-        created: result.created,
-      }
-    );
-
-    navigate('/client');
-
-  } catch (err) {
-    console.error(
-      'Genesis immersive mode error:',
-      err
-    );
-
-    alert(
-      `❌ Error al iniciar ${copy('Modo Inmersivo', 'Immersive Mode')}: ${err.message}`
-    );
-
-  } finally {
-    setImmersiveLoading(false);
-  }
-};
-
   const copyRegistrationLink = async () => {
     if (copying) return;
     setCopying(true);
@@ -321,9 +266,7 @@ const handleImmersiveMode = async () => {
   const tabs = [
     { id: 'PREFERENCES', label: copy('Preferencias', 'Preferences'), description: copy('Idioma y unidades', 'Language and units'), icon: User },
     { id: 'BRANDING', label: copy('Identidad visual', 'Visual identity'), description: copy('Marca y apariencia · Élite', 'Brand and appearance · Elite'), icon: Palette },
-    { id: 'ROSTER', label: copy('Mis atletas', 'My athletes'), description: copy('Atletas vinculados', 'Linked athletes'), icon: Users },
-    { id: 'COMM', label: copy('Comunicaciones', 'Communications'), description: copy('Chat privado y comunidad', 'Private chat and community'), icon: MessageSquare },
-    { id: 'MULTILEVEL', label: copy('Invitaciones', 'Invitations'), description: copy('Registro y red existente', 'Registration and existing network'), icon: GitMerge },
+    { id: 'MULTILEVEL', label: copy('Invitar entrenadores', 'Invite coaches'), description: copy('Registro y red de coaches', 'Coach registration and network'), icon: GitMerge },
     { id: 'LICENSE', label: copy('Mi licencia', 'My license'), description: copy('Solicitudes al administrador', 'Administrator requests'), icon: CreditCard },
   ];
 
@@ -356,11 +299,6 @@ const handleImmersiveMode = async () => {
               <Building2 size={16} className={activeTheme.accent}/> {copy('Configuración del coach', 'Coach settings')}
             </h1>
           </div>
-          {isElite && (
-            <button onClick={handleImmersiveMode} disabled={immersionLoading} className={`bg-neutral-900 border ${activeTheme.border} px-3 py-1.5 rounded-xl text-[10px] font-black uppercase ${activeTheme.accent} hover:text-white flex items-center gap-1.5 transition-colors disabled:opacity-50`}>
-              {immersionLoading ? <Loader2 size={12} className="animate-spin"/> : <Eye size={12}/>} {copy('Modo Inmersivo', 'Immersive Mode')}
-            </button>
-          )}
         </div>
       </nav>
 
@@ -491,43 +429,6 @@ const handleImmersiveMode = async () => {
           </div>
         )}
 
-        {/* 2. PESTAÑA: ORGANIZACIÓN ROSTER (NUEVO) */}
-        {activeTab === 'ROSTER' && (
-          <div className={`${activeTheme.card} bg-opacity-70 backdrop-blur-xl border ${activeTheme.border} p-6 sm:p-8 rounded-3xl space-y-6 shadow-xl`}>
-            <div className="flex justify-between items-center border-b border-neutral-800/50 pb-6">
-              <h2 className="text-xl font-black uppercase tracking-tight flex items-center gap-2">
-                <Users size={20} className={activeTheme.accent} /> {copy('Pirámide de Atletas', 'Athlete Roster')}
-              </h2>
-              <span className={`text-xs font-mono font-bold px-3 py-1 rounded-full border ${activeTheme.border} ${activeTheme.accent}`}>
-                Total: {athletes.length}
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              {athletes.length === 0 ? (
-                <p className="text-xs text-neutral-500 font-mono text-center py-8">{copy('No tienes atletas vinculados todavía.', 'You do not have linked athletes yet.')}</p>
-              ) : (
-                athletes.map((ath, index) => (
-                  <div key={ath.id} className={`p-4 rounded-2xl bg-black/5 border ${activeTheme.border} flex items-center justify-between`}>
-                    <div className="flex items-center gap-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs border ${activeTheme.border} ${activeTheme.accent}`}>
-                        #{index + 1}
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-bold">{ath.full_name || copy('Sin Nombre', 'Unnamed')}</h4>
-                        <p className="text-[10px] text-neutral-500 font-mono">{copy('Ingreso:', 'Joined:')} {new Date(ath.created_at).toLocaleDateString()}</p>
-                      </div>
-                    </div>
-                    <span className="text-[9px] font-black uppercase px-3 py-1 rounded-full bg-black/5 border border-neutral-500/40">
-                      {copy('Plan', 'Plan')} {ath.b2c_plan}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        )}
-
         {/* 3. PESTAÑA: RED MULTINIVEL (NUEVO) */}
         {activeTab === 'MULTILEVEL' && (
           <div className={`${activeTheme.card} bg-opacity-70 backdrop-blur-xl border ${activeTheme.border} p-6 sm:p-8 rounded-3xl space-y-6 shadow-xl`}>
@@ -566,31 +467,6 @@ const handleImmersiveMode = async () => {
                 ))
               )}
             </div>
-          </div>
-        )}
-
-        {activeTab === 'COMM' && (
-          <div className={`${activeTheme.card} border ${activeTheme.border} p-6 sm:p-6 sm:p-8 rounded-3xl space-y-6 shadow-xl`}>
-            <div className="flex items-center gap-4">
-              <div className={`rounded-2xl p-3 border ${activeTheme.border}`}><MessageSquare size={24} className={activeTheme.accent}/></div>
-              <div>
-                <h2 className="text-xl font-bold">{copy('Tu centro de mensajes', 'Your message center')}</h2>
-                <p className="text-sm opacity-65 mt-1">{copy('Comunícate con los atletas vinculados a tu cuenta.', 'Stay in touch with the athletes linked to your account.')}</p>
-              </div>
-            </div>
-            <div className="grid sm:grid-cols-2 gap-3">
-              <div className={`rounded-2xl border ${activeTheme.border} p-5`}>
-                <MessageSquare size={20} className={activeTheme.accent}/>
-                <h3 className="font-bold mt-3">{copy('Mensajería privada', 'Private messaging')}</h3>
-                <p className="text-sm opacity-65 mt-2">{copy('Conversaciones directas con tus atletas desde el directorio.', 'Direct conversations with your athletes from the directory.')}</p>
-              </div>
-              <div className={`rounded-2xl border ${activeTheme.border} p-5`}>
-                <Users size={20} className={activeTheme.accent}/>
-                <h3 className="font-bold mt-3">{copy('Canales de comunidad', 'Community channels')}</h3>
-                <p className="text-sm opacity-65 mt-2">{isElite ? copy('Tu plan Élite incluye el muro global y la sala de coaches.', 'Your Elite plan includes the global wall and coaches room.') : copy('El muro global y la sala de coaches están incluidos en el plan Élite.', 'The global wall and coaches room are included in the Elite plan.')}</p>
-              </div>
-            </div>
-            <button type="button" onClick={() => navigate('/chat')} className="inline-flex items-center gap-2 bg-white text-black rounded-xl px-5 py-3 text-sm font-bold"><MessageSquare size={16}/>{copy('Abrir mensajería', 'Open messages')}</button>
           </div>
         )}
 

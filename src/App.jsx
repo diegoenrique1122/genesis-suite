@@ -1,4 +1,4 @@
-import React, {
+import {
   useEffect,
   useMemo,
   useState,
@@ -895,7 +895,7 @@ const ProtectedRoute = ({
   // ACCESS GRANTED
   // ====================================================
 
-  return children;
+  return typeof children === 'function' ? children(entitlements) : children;
 };
 
 
@@ -1063,7 +1063,7 @@ export default function App() {
                 }
               >
 
-                <ClientDashboard />
+                {(access) => <ClientDashboard apps={access?.apps} />}
 
               </ProtectedRoute>
             }

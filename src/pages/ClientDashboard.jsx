@@ -149,7 +149,7 @@ function ApplicationCard({
   );
 }
 
-export default function ClientDashboard() {
+export default function ClientDashboard({ apps }) {
   const navigate = useNavigate();
   const { theme } = useTheme();
   const { locale } = useLocale();
@@ -469,43 +469,49 @@ export default function ClientDashboard() {
           />
 
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <ApplicationCard
-              icon={Dumbbell}
-              title={text.trainingName}
-              description={text.trainingHint}
-              onClick={() => navigate('/client/entrenamiento')}
-              enabled={isActive}
-              accent={accent}
-              availabilityLabel={text.accessProgram}
-              openLabel={text.open}
-            />
-            <ApplicationCard
-              icon={Utensils}
-              title={text.nutritionName}
-              description={text.nutritionHint}
-              onClick={() => navigate('/client/arquitecto')}
-              enabled={isActive}
-              accent={accent}
-              availabilityLabel={text.accessProgram}
-              openLabel={text.open}
-            />
-            <ApplicationCard
-              icon={Activity}
-              title={text.disciplineName}
-              description={text.disciplineHint}
-              onClick={() => navigate('/client/disciplina')}
-              enabled={isActive}
-              accent={accent}
-              availabilityLabel={text.accessProgram}
-              openLabel={text.open}
-              badge={
-                isActive && new Date().getDay() === 0 ? (
-                  <span className="rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-red-300">
-                    {text.pendingTask}
-                  </span>
-                ) : null
-              }
-            />
+            {apps?.trainerPro && (
+              <ApplicationCard
+                icon={Dumbbell}
+                title={text.trainingName}
+                description={text.trainingHint}
+                onClick={() => navigate('/client/entrenamiento')}
+                enabled={isActive}
+                accent={accent}
+                availabilityLabel={text.accessProgram}
+                openLabel={text.open}
+              />
+            )}
+            {apps?.architect && (
+              <ApplicationCard
+                icon={Utensils}
+                title={text.nutritionName}
+                description={text.nutritionHint}
+                onClick={() => navigate('/client/arquitecto')}
+                enabled={isActive}
+                accent={accent}
+                availabilityLabel={text.accessProgram}
+                openLabel={text.open}
+              />
+            )}
+            {apps?.discipline && (
+              <ApplicationCard
+                icon={Activity}
+                title={text.disciplineName}
+                description={text.disciplineHint}
+                onClick={() => navigate('/client/disciplina')}
+                enabled={isActive}
+                accent={accent}
+                availabilityLabel={text.accessProgram}
+                openLabel={text.open}
+                badge={
+                  isActive && new Date().getDay() === 0 ? (
+                    <span className="rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-red-300">
+                      {text.pendingTask}
+                    </span>
+                  ) : null
+                }
+              />
+            )}
             <ApplicationCard
               icon={MessageSquare}
               title={text.chatName}

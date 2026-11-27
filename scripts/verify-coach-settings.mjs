@@ -22,7 +22,6 @@ function clientWith({ failTable = '', missingProfile = false } = {}) {
             data = call.filters.some(([field]) => field === 'referred_by_coach_id')
               ? [] : missingProfile ? null : { id: 'coach-one', user_id: 'user-one' };
           }
-          if (table === 'athletes_profile') data = [];
           return Promise.resolve({ data, error }).then(resolve, reject);
         },
       };
@@ -35,14 +34,13 @@ const unauthenticated = clientWith();
 await assert.rejects(loadCoachSettings(unauthenticated, null));
 assert.equal(unauthenticated.calls.length, 0);
 await assert.rejects(loadCoachSettings(clientWith({ missingProfile: true }), 'user-one'));
-for (const failTable of ['coaches_profile', 'super_admin_settings', 'user_preferences', 'athletes_profile']) {
+for (const failTable of ['coaches_profile', 'super_admin_settings', 'user_preferences']) {
   await assert.rejects(loadCoachSettings(clientWith({ failTable }), 'user-one'), /Connection unavailable/);
 }
 const client = clientWith();
 const result = await loadCoachSettings(client, 'user-one');
-assert.deepEqual(result.athletes, []);
 assert.deepEqual(result.referredCoaches, []);
-assert.deepEqual(client.calls.find((q) => q.table === 'athletes_profile').filters, [['coach_id', 'coach-one']]);
+assert.equal(client.calls.some((q) => q.table === 'athletes_profile'), false);
 assert.ok(client.calls.filter((q) => q.table === 'user_preferences').every((q) => q.filters.some(([k,v]) => k === 'user_id' && v === 'user-one')));
 assert.equal(coachRegistrationLink('https://beta.example'), 'https://beta.example/register/coach');
 console.log('GENESIS_COACH_SETTINGS_CONTRACT_PASS');
