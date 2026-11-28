@@ -1,3 +1,4 @@
+import NutritionSurvey from '../components/NutritionSurvey';
 import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -493,6 +494,7 @@ export default function ElArquitecto() {
       </nav>
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 relative z-10 space-y-6">
+        {athlete?.id && <NutritionSurvey key={athlete.id} athleteId={athlete.id} />}
         <WomensPerformanceContext athlete={athlete} focus="NUTRITION" />
         
         {/* ENCABEZADO Y ESTADO */}

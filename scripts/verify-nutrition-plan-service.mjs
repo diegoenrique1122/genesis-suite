@@ -1,3 +1,4 @@
+import { surveyDraft } from '../src/utils/nutritionSurvey.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -354,3 +355,15 @@ assert.deepEqual(act('PENDING_REVIEW', 'v-x', { program: { status: 'ACTIVE', end
 }
 
 console.log('GENESIS_NUTRITION_PLAN_SERVICE_PASS');
+
+const surveySeed = { pending: false, latest: { revision: 2, answeredAt: '2026-11-28', answers: {
+ goal: 'Objetivo revisado', foods: 'Pollo, arroz, lentejas, avena', allergies: 'Lácteos',
+ avoid: 'Leche', schedule: 'Mañana y tarde', meals: '2',
+} } };
+const surveyForm = surveyDraft(surveySeed);
+assert.equal(surveyForm.meals.length, 2);
+assert.equal(surveyForm.meals[0].items[0].foodName, 'Pollo');
+assert.equal(surveyForm.meals[0].items[0].quantity, '');
+assert.equal(surveyForm.calories, '');
+assert.ok(surveyForm.note.includes('Lácteos'));
+assert.equal(surveyDraft({ ...surveySeed, pending: true }), null);

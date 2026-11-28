@@ -1,3 +1,4 @@
+import NutritionEffectivePlan from './NutritionEffectivePlan';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Activity,
@@ -239,6 +240,11 @@ export default function CoachMonitoringPanel({ athlete }) {
 
   return (
     <div className="space-y-6">
+      <section className="rounded-2xl border border-emerald-500/25 p-4">
+        <h2 className="font-bold text-white">Comidas previstas</h2>
+        <p className="mt-2 text-sm text-neutral-300">Plan efectivo en este momento. Los autorreportes inferiores conservan la fecha declarada. Los registros anteriores no guardan el identificador de la versión ni de la comida prescrita.</p>
+        <NutritionEffectivePlan athleteId={athlete.id} />
+      </section>
       <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
           <div>

@@ -69,6 +69,8 @@ F5.1 Reutilizar A2.1–A2.4 instalados/versionados; no recrear tablas.
 F5.2 A2.5 pruebas autenticadas de propietario, coach, terceros, estados y concurrencia.
 F5.3 Autoría, revisión, aprobación, selección, plan efectivo y sincronización.
 F5.4 Comidas, objetivos y registro de evidencia y horarios con fuentes diferenciadas.
+Encuesta nutricional independiente por revisiones: el atleta declara objetivo, gustos, disponibilidad, restricciones y comidas; el entrenador recibe un prellenado editable y puede pedir una nueva respuesta conservando las anteriores y el plan vigente. La preparación desde la encuesta deja cantidades y nutrientes para revisión del entrenador antes de aprobar y seleccionar. Plan efectivo, declaración y evidencia se distinguen en seguimiento. Contrato de horarios y límites históricos en GENESIS_F5_SYNC_Y_EVIDENCIA.md. Validado en Supabase de revisión con servicios reales y navegador.
+
 Estado: integración y aceptación pendientes, base existente.
 
 ### F6. Disciplina y evidencia

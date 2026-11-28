@@ -20,8 +20,8 @@ function Field({ label, error, children }) {
 
 // Editor mínimo de un borrador del plan nutricional: crea (versionId nulo) o reemplaza un borrador mediante
 // genesis_save_nutrition_draft. La zona horaria no se asume: el coach la elige y se confirma para el atleta.
-export default function NutritionDraftEditor({ service, programId, versionId = null, onSaved, onCancel }) {
-  const [form, setForm] = useState(versionId ? null : emptyDraftForm());
+export default function NutritionDraftEditor({ service, programId, versionId = null, initialForm = null, onSaved, onCancel }) {
+  const [form, setForm] = useState(versionId ? null : initialForm ?? emptyDraftForm());
   const [revision, setRevision] = useState(null);
   const [loading, setLoading] = useState(Boolean(versionId));
   const [loadError, setLoadError] = useState('');
@@ -29,7 +29,7 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
   const [attempted, setAttempted] = useState(false);
   const [notice, setNotice] = useState(null);
   const [stale, setStale] = useState(false);
-  const [initial, setInitial] = useState(() => JSON.stringify(versionId ? null : emptyDraftForm()));
+  const [initial, setInitial] = useState(() => JSON.stringify(versionId ? null : initialForm ?? emptyDraftForm()));
   const device = useMemo(() => deviceTimeZone(), []);
 
   const loadDraft = useCallback(async () => {

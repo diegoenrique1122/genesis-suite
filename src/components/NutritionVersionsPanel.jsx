@@ -1,3 +1,4 @@
+import NutritionSurvey from './NutritionSurvey';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, ClipboardCheck, Clock3, Loader2, Lock, Plus } from 'lucide-react';
 import { supabase } from '../supabaseClient';
@@ -44,6 +45,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState(null); // { versionId, action }
+  const [surveyForm, setSurveyForm] = useState(null);
   const [editor, setEditor] = useState(null); // { versionId: string | null }
   const [note, setNote] = useState('');
   const [notice, setNotice] = useState(null); // { tone: 'ok' | 'warn', text }
@@ -115,7 +117,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
       </div>
     );
   }
-  if (!data?.program) return null;
+  if (!data?.program) return <NutritionSurvey key={athleteId} athleteId={athleteId} coach />;
 
   const { program, plan, versions, canManage } = data;
   const writable = programWritable(program);
@@ -136,7 +138,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
           </p>
         </div>
         {canManage && writable && editor === null ? (
-          <button type="button" disabled={busy} onClick={() => { setNotice(null); setPending(null); setEditor({ versionId: null }); }} className="flex items-center gap-1 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200 disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => { setNotice(null); setPending(null); setSurveyForm(null); setEditor({ versionId: null }); }} className="flex items-center gap-1 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200 disabled:opacity-50">
             <Plus size={14} aria-hidden="true" /> Nuevo borrador
           </button>
         ) : null}
@@ -144,6 +146,13 @@ export default function NutritionVersionsPanel({ athleteId }) {
       <p className="mt-2 text-[11px] text-neutral-500">
         El atleta ve la versión seleccionada solo mientras esté dentro de su vigencia y el programa esté efectivo (lo decide el servidor). Para cambiarla: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo.
       </p>
+
+      <NutritionSurvey key={athleteId} athleteId={athleteId} coach onPrefill={canManage && writable ? (form) => {
+        if (!form) return;
+        if (editor && !window.confirm('¿Cerrar el borrador abierto y preparar uno nuevo desde la encuesta?')) return;
+        setSurveyForm(form);
+        setEditor({ versionId: null });
+      } : null} />
 
       {!canManage ? (
         <p className="mt-3 flex items-center gap-2 text-xs text-neutral-400"><Lock size={13} aria-hidden="true" /> Solo lectura: tu plan de coach no permite gestionar la nutrición.</p>
@@ -161,8 +170,9 @@ export default function NutritionVersionsPanel({ athleteId }) {
       {editor !== null ? (
         <div className="mt-4">
           <NutritionDraftEditor
-            key={editor.versionId ?? 'new'}
+            key={editor.versionId ?? (surveyForm?.note || 'new')}
             service={service}
+            initialForm={surveyForm}
             programId={program.id}
             versionId={editor.versionId}
             onSaved={onDraftSaved}

@@ -360,7 +360,7 @@ const ProtectedRoute = ({
          * COACH OPERATIONAL PROFILE
          * -----------------------------------------------
          *
-         * SUPER_ADMIN tambiÃ©n puede tener perfil Coach.
+         * SUPER_ADMIN también puede tener perfil Coach.
          */
 
         if (
@@ -550,7 +550,7 @@ const ProtectedRoute = ({
    * El plan Athlete real se obtiene exclusivamente
    * del perfil operacional.
    *
-   * SUPER_ADMIN recibe Elite por diseÃ±o cuando
+   * SUPER_ADMIN recibe Elite por diseño cuando
    * entra en Athlete Mode.
    */
 
@@ -660,7 +660,7 @@ const ProtectedRoute = ({
   // localStorage NO autoriza.
   //
   // Solo recuerda el modo visual una vez que Genesis
-  // confirma que ese modo estÃ¡ permitido.
+  // confirma que ese modo está permitido.
   // ====================================================
 
   useEffect(() => {
@@ -1195,7 +1195,7 @@ export default function App() {
           {/* COMMUNICATION NETWORK */}
           {/* ============================================= */}
           {/*
-              Chat todavÃ­a utiliza el ROLE real internamente.
+              Chat todavía utiliza el ROLE real internamente.
 
               En una fase posterior lo volveremos
               MODE-AWARE para que un Coach Elite

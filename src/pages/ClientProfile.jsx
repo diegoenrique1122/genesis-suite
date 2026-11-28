@@ -545,7 +545,7 @@ function ClientProfileContent({ initialTab }) {
     const durationValue = Number.parseInt(String(programDurationValue), 10);
 
     if (!Number.isInteger(durationValue) || durationValue < 1 || durationValue > 1200) {
-      alert('La duraciÃ³n debe ser un nÃºmero entero entre 1 y 1200.');
+      alert('La duración debe ser un número entero entre 1 y 1200.');
       return;
     }
 
@@ -907,17 +907,17 @@ function ClientProfileContent({ initialTab }) {
                           className="mt-2 w-full bg-black border border-neutral-700 rounded-xl p-3 text-xs text-white"
                         >
                           <option value="TRAINING">Entrenamiento</option>
-                          <option value="NUTRITION">NutriciÃ³n</option>
+                          <option value="NUTRITION">Nutrición</option>
                         </select>
                       ) : (
                         <div className="mt-2 w-full bg-black border border-neutral-800 rounded-xl p-3 text-xs text-white">
-                          NutriciÃ³n + Entrenamiento
+                          Nutrición + Entrenamiento
                         </div>
                       )}
                     </label>
 
                     <label className="text-[10px] font-black uppercase tracking-widest text-neutral-500">
-                      DuraciÃ³n
+                      Duración
                       <div className="mt-2 grid grid-cols-2 gap-2">
                         <input
                           type="number"
@@ -932,17 +932,17 @@ function ClientProfileContent({ initialTab }) {
                           onChange={(event) => setProgramDurationUnit(event.target.value)}
                           className="w-full bg-black border border-neutral-700 rounded-xl p-3 text-xs text-white"
                         >
-                          <option value="DAY">DÃ­as</option>
+                          <option value="DAY">Días</option>
                           <option value="WEEK">Semanas</option>
                           <option value="MONTH">Meses</option>
-                          <option value="YEAR">AÃ±os</option>
+                          <option value="YEAR">Años</option>
                         </select>
                       </div>
                     </label>
                   </div>
 
                   <p className="text-[10px] text-neutral-500 mt-4">
-                    El servidor calcularÃ¡ la fecha de vencimiento. El atleta no puede modificar estos valores.
+                    El servidor calculará la fecha de vencimiento. El atleta no puede modificar estos valores.
                   </p>
 
                   {programError && (

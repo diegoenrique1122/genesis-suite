@@ -141,3 +141,28 @@ Qué muestra: (1) el servidor cambia de estado exactamente al cruzar el límite;
 Consulta `select` al único proyecto remoto (sin cambios): la publicación `supabase_realtime` contiene solo **2 tablas**, `public.chat_messages` y `public.system_notifications` (la otra publicación, `supabase_realtime_messages_publication`, es de mensajes de Realtime). **`athletes_profile`, `athlete_programs` y las tablas del plan nutricional no están publicadas.**
 Consecuencias: (1) el canal `athlete_sync` de `ElArquitecto` (cambios de `athletes_profile`) **no recibiría eventos en el proyecto remoto** tal como está hoy [V por la publicación; no se probó el canal en remoto]; (2) la opción B de §1 (Realtime sobre el plan) exige **añadir tablas a la publicación y revisar la RLS de Realtime**, es decir un cambio de configuración remota que solo debe hacerse y validarse en un entorno de revisión; (3) la revalidación por consulta no depende de la publicación, por eso es el mecanismo que funciona hoy en cualquier entorno.
 También se confirma que no hay `pg_cron` (extensiones: `pg_stat_statements`, `pgcrypto`, `plpgsql`, `supabase_vault`, `uuid-ossp`), dato usado en la viabilidad de la purga de 48 h de la propuesta F5.4.
+
+## Encuesta y trazabilidad nutricional — actualización operativa
+
+La encuesta nutricional se conserva por revisiones. El atleta declara objetivo, alimentos disponibles y preferidos, alergias/intolerancias, alimentos a evitar, horarios y número de comidas. El entrenador asignado puede solicitar otra revisión. Las respuestas previas permanecen guardadas y el plan aprobado sigue vigente hasta que otro borrador sea revisado, aprobado y seleccionado. El objetivo de la encuesta se incorpora al borrador para discusión; cambiarlo no reescribe el perfil ni la rutina del atleta.
+
+El prellenado distribuye los alimentos declarados en el número de comidas solicitado. El entrenador comprueba compatibilidad con restricciones, cantidades, preparaciones, nutrientes, fechas y horarios antes de enviar a revisión. Las cantidades y los objetivos nutricionales requieren esa revisión. El borrador identifica la revisión de encuesta de origen.
+
+### Contrato de horarios con las fuentes actuales
+
+| Dato | Fuente existente | Interpretación |
+|---|---|---|
+| Hora prevista | athlete_nutrition_meals.local_time y versión.time_zone | Hora del plan seleccionado según el servidor |
+| Día declarado | daily_logs.log_date y habits_data.time_zone | Día al que corresponde el autorreporte |
+| Estado declarado | habits_data.meals[].status | YES, PARTIAL, NO o PENDING |
+| Referencia de evidencia | photo_path o photo_url | Referencia guardada; su lectura exige autorización de Storage |
+| Creación del registro diario | daily_logs.created_at | Creación de la fila diaria; no equivale a recepción de cada comida |
+| Captura de la imagen | No persistida por comida | No se infiere de created_at, del archivo ni del número de comida |
+| Consumo efectivo | No persistido por comida | No se infiere de la subida de la foto |
+| Versión y comida histórica | No persistidas en los autorreportes actuales | No se emparejan por posición con una versión posterior |
+
+El seguimiento del entrenador muestra el plan efectivo actual junto al autorreporte fechado y la evidencia autorizada existente. Esta presentación no certifica qué versión estaba prescrita al hacer un autorreporte histórico.
+
+Para cerrar la trazabilidad histórica de F5.4/F6.2 se requiere persistir, mediante la frontera de servidor, version_id, meal_id, received_at de cada evidencia y consumed_at/captured_at declarados por el atleta con su zona horaria. Los registros anteriores conservan esos datos como ausentes. El contrato deberá definir qué ocurre cuando cambia la versión durante el día antes de aplicar esa ampliación.
+
+La retención de 48 horas sigue pendiente de decisión sobre fotos protegidas y prueba de respaldo ZIP. No se habilitó ninguna purga como parte de la encuesta.
