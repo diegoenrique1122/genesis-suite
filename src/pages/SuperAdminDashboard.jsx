@@ -1,18 +1,22 @@
+import AdminChatDock from '../components/AdminChatDock';
+import AdminAnalytics from '../components/AdminAnalytics';
+import { normalizeAdminPlan } from '../services/adminAnalytics';
+import GenesisLoading from '../components/GenesisLoading';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
-import { 
+import {
   Users, ShieldAlert, CheckCircle2,
-  Trash2, PauseCircle, PlayCircle, Loader2, LogOut, ShieldCheck, 
+  Trash2, PauseCircle, PlayCircle, Loader2, LogOut,
   Eye, Palette, UserCheck, RefreshCcw, Settings,
-  Upload, AtSign, LayoutDashboard, Globe, Copy, Check, Edit3
+  Upload, AtSign, LayoutDashboard, Globe, Edit3
 } from 'lucide-react';
 import LocaleToggle from '../components/LocaleToggle';
 import { useLocale } from '../contexts/LocaleContext';
 import NotificationCenter from '../components/NotificationCenter';
 
 const ADMIN_THEMES = [
-  { id: 'dark', name: 'Dark Genesis', bg: 'bg-[#0a0a0a]', card: 'bg-[#111111]', border: 'border-neutral-800', text: 'text-white', accent: 'text-amber-500' },
+  { id: 'dark', name: 'Dark Genesis', bg: 'bg-[#0a0a0a]', card: 'bg-[#111111]', border: 'border-neutral-800', text: 'text-white', accent: 'text-[#dfff00]' },
   { id: 'midnight', name: 'Midnight Blue', bg: 'bg-[#050B14]', card: 'bg-[#0A192F]', border: 'border-blue-900/50', text: 'text-blue-50', accent: 'text-blue-400' },
   { id: 'crimson', name: 'Crimson Force', bg: 'bg-[#1a0505]', card: 'bg-[#2a0808]', border: 'border-red-900/50', text: 'text-red-50', accent: 'text-red-500' },
   { id: 'cyberpunk', name: 'Cyberpunk Neon', bg: 'bg-[#0d0221]', card: 'bg-[#1a053a]', border: 'border-purple-500/30', text: 'text-pink-50', accent: 'text-cyan-400' },
@@ -27,7 +31,7 @@ export default function SuperAdminDashboard() {
   const { locale } = useLocale();
   const copy = (es, en) => (locale === 'en' ? en : es);
   const [loading, setLoading] = useState(true);
-  
+
   // PESTAÑAS MAESTRAS
   const [activeTab, setActiveTab] = useState('DASHBOARD');
 
@@ -39,11 +43,16 @@ export default function SuperAdminDashboard() {
 
   const [stats, setStats] = useState({ totalCoaches: 0, totalAthletes: 0, pendingCoaches: 0, pendingRequests: 0 });
   const [analyticsPlan, setAnalyticsPlan] = useState('ALL');
+  const [athletes, setAthletes] = useState([]);
+  const [athleteCoach, setAthleteCoach] = useState('ALL');
+  const [athleteSearch, setAthleteSearch] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [loadedAt, setLoadedAt] = useState(null);
   const [pendingCoaches, setPendingCoaches] = useState([]);
   const [activeCoaches, setActiveCoaches] = useState([]);
   const [requests, setRequests] = useState([]);
   const [highlightedRequestId, setHighlightedRequestId] = useState(null);
-  
+
   const [globalSettings, setGlobalSettings] = useState({ watermark_url: '', instagram_handle: '@GenesisTech', watermark_opacity: 10, watermark_size: 50 });
   const [watermarkFile, setWatermarkFile] = useState(null);
   const [savingSettings, setSavingSettings] = useState(false);
@@ -71,7 +80,6 @@ export default function SuperAdminDashboard() {
   });
 
   // Estados Edición Códigos
-  const [copiedCode, setCopiedCode] = useState(null);
   const [editingCoachId, setEditingCoachId] = useState(null);
   const [editCodes, setEditCodes] = useState({ ign: '', evo: '', pro: '' });
   const [expandedCoachId, setExpandedCoachId] = useState(null);
@@ -82,64 +90,43 @@ export default function SuperAdminDashboard() {
   };
 
   const loadSuperAdminData = useCallback(async () => {
+    setLoading(true);
+    setLoadError('');
     try {
-      setLoading(true);
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
       if (!session) return navigate('/');
-
-      const { data: setts } = await supabase.from('super_admin_settings').select('*').eq('id', 1).maybeSingle();
-      if (setts) setGlobalSettings(setts);
-
-      const { data: coachesData } = await supabase.from('coaches_profile').select('*').order('created_at', { ascending: false });
-      const { data: masterUsers } = await supabase.from('users_master').select('*');
-      const { data: allAthletes } = await supabase.from('athletes_profile').select('*');
-      
-      const masterMap = {};
-      masterUsers?.forEach(u => { masterMap[u.id] = u; });
-
-      const fullCoaches = (coachesData || []).map(c => {
-        const masterObj = masterMap[c.user_id] || masterMap[c.id];
-        const myAthletes = (allAthletes || []).filter(a => a.coach_id === c.id);
-        const ignicionCount = myAthletes.filter(a => a.b2c_plan === 'IGNICION').length;
-        const evolucionCount = myAthletes.filter(a => a.b2c_plan === 'EVOLUCION').length;
-        const eliteCount = myAthletes.filter(a => a.b2c_plan === 'ELITE').length;
-
-        return {
-          ...c,
-          full_name: c.full_name || 'Coach Sin Nombre',
-          account_status: masterObj?.account_status || 'PENDING',
-          email: masterObj?.email || c.email || 'N/A',
-          total_athletes: myAthletes.length,
-          stats_ignicion: ignicionCount,
-          stats_evolucion: evolucionCount,
-          stats_elite: eliteCount
-        };
+      const results = await Promise.all([
+        supabase.from('super_admin_settings').select('*').eq('id',1).maybeSingle(),
+        supabase.from('coaches_profile').select('*').order('created_at',{ascending:false}),
+        supabase.from('users_master').select('id, role, account_status, email'),
+        supabase.from('athletes_profile').select('id, user_id, coach_id, full_name, b2c_plan, created_at'),
+        supabase.from('admin_requests').select('*').eq('status','PENDING').order('created_at',{ascending:false}),
+      ]);
+      for (const result of results) if (result.error) throw result.error;
+      const [settings,coaches,masters,athleteRows,requestRows] = results.map(result => result.data);
+      if (settings) setGlobalSettings(settings);
+      const users = new Map((masters || []).map(user => [user.id,user]));
+      const fullCoaches = (coaches || []).filter(coach => (users.get(coach.user_id) || users.get(coach.id))?.role === 'COACH').map(coach => {
+        const master = users.get(coach.user_id) || users.get(coach.id);
+        const roster = (athleteRows || []).filter(athlete => athlete.coach_id === coach.id);
+        return { ...coach, full_name:coach.full_name || 'Coach', account_status:master?.account_status || 'UNKNOWN',
+          email:master?.email || coach.email || '—', total_athletes:roster.length,
+          stats_ignicion:roster.filter(athlete => normalizeAdminPlan(athlete.b2c_plan)==='IGNICION').length,
+          stats_evolucion:roster.filter(athlete => normalizeAdminPlan(athlete.b2c_plan)==='EVOLUCION').length,
+          stats_elite:roster.filter(athlete => normalizeAdminPlan(athlete.b2c_plan)==='ELITE').length };
       });
-
-      const pendingList = fullCoaches
-        .filter(c => c.account_status === 'PENDING')
-        .sort((a, b) => a.full_name.localeCompare(b.full_name));
-
-      const activeList = fullCoaches
-        .filter(c => c.account_status !== 'PENDING')
-        .sort((a, b) => (
-          b.total_athletes - a.total_athletes ||
-          a.full_name.localeCompare(b.full_name)
-        ));
-
-      setPendingCoaches(pendingList);
-      setActiveCoaches(activeList);
-
-      const { count: athletesCount } = await supabase.from('athletes_profile').select('*', { count: 'exact', head: true });
-      const { data: rawRequests } = await supabase.from('admin_requests').select('*').eq('status', 'PENDING').order('created_at', { ascending: false });
-      const mappedRequests = (rawRequests || []).map(req => {
-        const coach = fullCoaches.find(c => c.id === req.coach_id || c.user_id === req.coach_id);
-        return { ...req, coach_data: coach }; 
-      });
+      const pending = fullCoaches.filter(coach => coach.account_status === 'PENDING').sort((a,b)=>a.full_name.localeCompare(b.full_name));
+      const directory = fullCoaches.filter(coach => coach.account_status !== 'PENDING').sort((a,b)=>b.total_athletes-a.total_athletes || a.full_name.localeCompare(b.full_name));
+      const mappedRequests = (requestRows || []).map(request => ({ ...request, coach_data:fullCoaches.find(coach => coach.id===request.coach_id || coach.user_id===request.coach_id) }));
+      setPendingCoaches(pending);
+      setActiveCoaches(directory);
+      setAthletes(athleteRows || []);
       setRequests(mappedRequests);
-
-      setStats({ totalCoaches: activeList.length, totalAthletes: athletesCount || 0, pendingCoaches: pendingList.length, pendingRequests: mappedRequests.length });
-    } catch (err) { console.error("Error:", err); } finally { setLoading(false); }
+      setStats({totalCoaches:fullCoaches.filter(coach=>coach.account_status==='ACTIVE').length,totalAthletes:(athleteRows || []).length,pendingCoaches:pending.length,pendingRequests:mappedRequests.length});
+      setLoadedAt(new Date());
+    } catch (error) { setLoadError(error.message); }
+    finally { setLoading(false); }
   }, [navigate]);
 
   useEffect(() => {
@@ -505,10 +492,6 @@ export default function SuperAdminDashboard() {
     } catch { alert("❌ Error guardando códigos."); }
   };
 
-  const handleCopyCode = (code) => {
-    if (!code) return; navigator.clipboard.writeText(code); setCopiedCode(code); setTimeout(() => setCopiedCode(null), 2000);
-  };
-
   const handleSaveGlobalSettings = async (e) => {
     e.preventDefault();
 
@@ -618,37 +601,24 @@ export default function SuperAdminDashboard() {
   };
   const handleLogout = async () => { await supabase.auth.signOut(); navigate('/'); };
 
-  if (loading) return <div className={`min-h-screen ${activeTheme.bg} flex items-center justify-center`}><Loader2 className={`animate-spin ${activeTheme.accent}`} size={50} /></div>;
+  if (loading) return <div className={`min-h-screen ${activeTheme.bg} flex items-center justify-center`}><GenesisLoading /></div>;
 
-  const analyticsCoaches = activeCoaches.filter((coach) => (
-    analyticsPlan === 'ALL' || coach.b2b_plan === analyticsPlan
-  ));
-
-  const managedAthletes = analyticsCoaches.reduce(
-    (total, coach) => total + (coach.total_athletes || 0),
-    0
-  );
-
-  const averageAthletes = analyticsCoaches.length
-    ? Math.round(managedAthletes / analyticsCoaches.length)
-    : 0;
-
-  const planTotals = ['IGNICION', 'EVOLUCION', 'ELITE'].map((plan) => ({
-    plan,
-    value: analyticsCoaches.reduce(
-      (total, coach) => total + (coach[`stats_${plan.toLowerCase()}`] || 0),
-      0
-    ),
-  }));
-
-  const maxCoachAthletes = Math.max(
-    1,
-    ...analyticsCoaches.map((coach) => coach.total_athletes || 0)
-  );
+  const allCoaches = [...activeCoaches, ...pendingCoaches];
+  const knownCoachIds = new Set(allCoaches.map(coach => coach.id));
+  const directoryAthletes = athletes.filter(athlete =>
+    (athleteCoach === 'ALL' || (athleteCoach === 'UNASSIGNED' ? !knownCoachIds.has(athlete.coach_id) : athlete.coach_id === athleteCoach)) &&
+    (athlete.full_name || '').toLocaleLowerCase().includes(athleteSearch.trim().toLocaleLowerCase()));
+  const viewAthletes = (coachId) => { setAthleteCoach(coachId); setAthleteSearch(''); setActiveTab('ATHLETES'); window.scrollTo({top:0,behavior:'smooth'}); };
+  if (loadError) return <div className="min-h-screen p-8 flex flex-col items-center justify-center gap-4" role="alert">
+    <img src="/genesis-transformation.svg" alt="Genesis OS" className="w-16 h-16" />
+    <h1>{copy('No pudimos actualizar el panel','Could not refresh the dashboard')}</h1>
+    <p className="text-sm opacity-70">{loadError}</p>
+    <button type="button" onClick={() => void loadSuperAdminData()} className="rounded-xl border border-current px-5 py-3">{copy('Reintentar','Retry')}</button>
+  </div>;
 
   return (
-    <div className={`min-h-screen ${activeTheme.bg} ${activeTheme.text} font-sans pb-24 transition-colors duration-500 relative overflow-hidden`}>
-      
+    <div className={`genesis-admin min-h-screen ${activeTheme.bg} ${activeTheme.text} font-sans pb-24 transition-colors duration-500 relative overflow-hidden`}>
+
       {/* MARCA DE AGUA */}
       {globalSettings.watermark_url && (
         <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-0" style={{ opacity: globalSettings.watermark_opacity / 100 }}>
@@ -661,12 +631,12 @@ export default function SuperAdminDashboard() {
 
       {/* NAVBAR */}
       <nav className={`${activeTheme.card} ${activeTheme.border} border-b sticky top-0 z-40 shadow-lg bg-opacity-80 backdrop-blur-md`}>
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+        <div className="genesis-admin-nav max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-black/30 border ${activeTheme.border}`}><ShieldCheck size={28} className={activeTheme.accent} /></div>
+            <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-black/30 border ${activeTheme.border}`}><img src="/genesis-transformation.svg" alt="" className="w-10 h-10" /></div>
             <div><h1 className="text-xl sm:text-2xl font-black uppercase tracking-widest leading-none">Genesis OS</h1><span className={`text-[10px] font-mono uppercase tracking-widest ${activeTheme.accent}`}>{copy("Súper Administrador", "Super Administrator")}</span></div>
           </div>
-          
+
           <div className="flex min-w-0 items-center gap-2">
             <NotificationCenter
               showSystemActivity
@@ -678,22 +648,17 @@ export default function SuperAdminDashboard() {
             />
             <div className="flex min-w-0 items-center gap-2 overflow-x-auto scrollbar-hide pb-2 sm:pb-0">
             <button onClick={() => setActiveTab('DASHBOARD')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'DASHBOARD' ? 'bg-white text-black shadow-lg' : 'text-neutral-500 hover:text-white bg-black/30 border border-transparent hover:border-neutral-700'}`}>
-              <LayoutDashboard size={14}/> {copy("SaaS Global", "Global SaaS")}
+              <LayoutDashboard size={14}/> {copy("Resumen", "Overview")}
             </button>
-            <button onClick={() => setActiveTab('MY_ROSTER')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'MY_ROSTER' ? 'bg-amber-500 text-black shadow-lg shadow-amber-500/20' : 'text-neutral-500 hover:text-amber-500 bg-black/30 border border-transparent hover:border-amber-500/30'}`}>
-              <Users size={14}/> {copy("Mi Roster VIP", "My VIP Roster")}
+            <button onClick={() => setActiveTab('ATHLETES')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'ATHLETES' ? 'bg-[#dfff00] text-black shadow-lg' : 'text-neutral-500 hover:text-amber-500 bg-black/30 border border-transparent hover:border-amber-500/30'}`}>
+              <Users size={14}/> {copy("Atletas", "Athletes")}
             </button>
             <button onClick={() => setActiveTab('SETTINGS')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'SETTINGS' ? 'bg-white text-black shadow-lg' : 'text-neutral-500 hover:text-white bg-black/30 border border-transparent hover:border-neutral-700'}`}>
               <Settings size={14}/> {copy("Ajustes", "Settings")}
             </button>
-            
+
             <div className="w-px h-6 bg-neutral-800 mx-2 hidden sm:block"></div>
-            
-            {/* BOTÓN GOD MODE CHAT */}
-            <button onClick={() => navigate('/chat')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest border ${activeTheme.border} hover:bg-blue-500/20 text-blue-500 transition-colors`}>
-              <Globe size={16}/> {copy("Red Global", "Global Network")}
-            </button>
-            
+
             <LocaleToggle compact className="hidden sm:inline-flex" />
             <button type="button" aria-label={copy('Cerrar sesión', 'Sign out')} onClick={handleLogout} className="text-red-500 hover:text-red-400 transition-colors p-2"><LogOut size={20} /></button>
             </div>
@@ -741,8 +706,8 @@ export default function SuperAdminDashboard() {
                   {copy('Supervisa actividad, solicitudes y crecimiento de tus coaches desde un solo lugar.', 'Monitor activity, requests, and coach growth from one place.')}
                 </p>
               </div>
-              <div className="rounded-full border border-neutral-800 bg-black/20 px-4 py-2 text-[10px] font-black uppercase tracking-widest opacity-70">
-                {copy('Actualización en tiempo real', 'Live operations')}
+              <div className="flex items-center gap-3 text-xs opacity-80"><button type="button" onClick={() => void loadSuperAdminData()} className="rounded-xl border border-current/25 p-3 flex items-center gap-2"><RefreshCcw size={14}/>{copy('Actualizar','Refresh')}</button>
+                {copy('Actualizado:', 'Updated:')} {loadedAt?.toLocaleTimeString(locale)}
               </div>
             </div>
 
@@ -754,92 +719,7 @@ export default function SuperAdminDashboard() {
               <div className={`${activeTheme.card} bg-opacity-70 backdrop-blur-xl border ${activeTheme.border} p-6 genesis-panel rounded-3xl shadow-xl`}><p className="text-[11px] font-black uppercase tracking-widest opacity-60">{copy("Peticiones Licencia", "License Requests")}</p><h2 className="genesis-kpi-value text-4xl font-black font-mono text-purple-400 mt-2">{stats.pendingRequests}</h2></div>
             </div>
 
-            <section className={`${activeTheme.card} border ${activeTheme.border} genesis-panel p-6 shadow-xl`}>
-              <div className="flex flex-col gap-4 border-b border-neutral-800/60 pb-5 md:flex-row md:items-end md:justify-between">
-                <div>
-                  <p className={`text-[10px] font-black uppercase tracking-[0.2em] ${activeTheme.accent}`}>{copy('Analítica operativa', 'Operational analytics')}</p>
-                  <h3 className="mt-2 text-lg font-black uppercase tracking-tight">{copy('Rendimiento del ecosistema', 'Ecosystem performance')}</h3>
-                  <p className="mt-1 text-xs font-mono opacity-60">{copy('Comparación basada en datos actuales, sin métricas inventadas.', 'Comparison based on current data, with no fabricated metrics.')}</p>
-                </div>
-                <select
-                  value={analyticsPlan}
-                  onChange={(event) => setAnalyticsPlan(event.target.value)}
-                  className={`genesis-control border ${activeTheme.border} bg-black/30 px-3 text-[10px] font-black uppercase tracking-widest outline-none`}
-                  aria-label={copy('Filtrar analítica por plan', 'Filter analytics by plan')}
-                >
-                  <option value="ALL" className="text-black">{copy('Todos los planes', 'All plans')}</option>
-                  <option value="IGNICION" className="text-black">IGNICION</option>
-                  <option value="EVOLUCION" className="text-black">EVOLUCION</option>
-                  <option value="ELITE" className="text-black">ELITE</option>
-                </select>
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-                <div className="rounded-2xl border border-neutral-800/70 bg-black/20 p-4">
-                  <p className="text-[10px] font-black uppercase tracking-widest opacity-60">{copy('Coaches comparados', 'Coaches compared')}</p>
-                  <p className="genesis-kpi-value mt-2 text-3xl font-black">{analyticsCoaches.length}</p>
-                </div>
-                <div className="rounded-2xl border border-neutral-800/70 bg-black/20 p-4">
-                  <p className="text-[10px] font-black uppercase tracking-widest opacity-60">{copy('Atletas gestionados', 'Managed athletes')}</p>
-                  <p className="genesis-kpi-value mt-2 text-3xl font-black text-blue-400">{managedAthletes}</p>
-                </div>
-                <div className="rounded-2xl border border-neutral-800/70 bg-black/20 p-4">
-                  <p className="text-[10px] font-black uppercase tracking-widest opacity-60">{copy('Promedio por coach', 'Average per coach')}</p>
-                  <p className="genesis-kpi-value mt-2 text-3xl font-black text-amber-500">{averageAthletes}</p>
-                </div>
-              </div>
-
-              <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <div>
-                  <div className="mb-3 flex items-center justify-between">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest">{copy('Atletas por coach', 'Athletes per coach')}</h4>
-                    <span className="text-[10px] font-mono opacity-50">{copy('Top 8', 'Top 8')}</span>
-                  </div>
-                  <div className="space-y-3">
-                    {analyticsCoaches.slice(0, 8).map((coach) => (
-                      <div key={coach.id} className="space-y-1">
-                        <div className="flex items-center justify-between gap-3 text-[10px] font-mono">
-                          <span className="truncate">{coach.full_name}</span>
-                          <span className="font-black">{coach.total_athletes || 0}</span>
-                        </div>
-                        <div className="h-2 overflow-hidden rounded-full bg-black/40">
-                          <div
-                            className="h-full rounded-full bg-blue-500 transition-all"
-                            style={{ width: `${Math.round(((coach.total_athletes || 0) / maxCoachAthletes) * 100)}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                    {analyticsCoaches.length === 0 && (
-                      <p className="py-6 text-xs font-mono opacity-60">{copy('No hay datos para este filtro.', 'No data for this filter.')}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <div className="mb-3 flex items-center justify-between">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest">{copy('Distribución B2C', 'B2C distribution')}</h4>
-                    <span className="text-[10px] font-mono opacity-50">{copy('Atletas actuales', 'Current athletes')}</span>
-                  </div>
-                  <div className="space-y-3">
-                    {planTotals.map(({ plan, value }) => (
-                      <div key={plan} className="space-y-1">
-                        <div className="flex items-center justify-between text-[10px] font-mono">
-                          <span>{plan}</span>
-                          <span className="font-black">{value}</span>
-                        </div>
-                        <div className="h-2 overflow-hidden rounded-full bg-black/40">
-                          <div
-                            className={`h-full rounded-full transition-all ${plan === 'ELITE' ? 'bg-amber-500' : plan === 'EVOLUCION' ? 'bg-blue-500' : 'bg-neutral-500'}`}
-                            style={{ width: `${managedAthletes ? Math.round((value / managedAthletes) * 100) : 0}%` }}
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </section>
+            <AdminAnalytics coaches={allCoaches} athletes={athletes} plan={analyticsPlan} onPlanChange={setAnalyticsPlan} onViewAthletes={viewAthletes} className={`${activeTheme.card} border ${activeTheme.border}`} />
 
             <div id="genesis-admin-request-queue" className="scroll-mt-28 flex items-center justify-between border-b border-neutral-800/60 pb-3">
               <div>
@@ -854,7 +734,7 @@ export default function SuperAdminDashboard() {
             {/* PETICIONES DE CAMBIO DE PLAN */}
             {requests.length > 0 && (
               <div className={`bg-gradient-to-r from-amber-500/10 to-transparent border border-amber-500/30 p-8 genesis-panel rounded-3xl shadow-2xl backdrop-blur-lg`}>
-                <h2 className="text-sm font-black uppercase tracking-widest text-amber-500 flex items-center gap-2 mb-6"><ShieldAlert size={20}/> {copy("Peticiones de Modificación B2B", "B2B Modification Requests")}</h2>
+                <h2 className="text-sm font-black uppercase tracking-widest text-amber-500 flex items-center gap-2 mb-6"><ShieldAlert size={20}/> {copy("Solicitudes de licencia", "License requests")}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {requests.map((r) => {
                     const isHighlighted = highlightedRequestId === r.id;
@@ -915,12 +795,12 @@ export default function SuperAdminDashboard() {
 
             {/* COACHES ACTIVOS (ROSTER GLOBAL) */}
             <div className={`${activeTheme.card} bg-opacity-70 backdrop-blur-xl border ${activeTheme.border} p-8 genesis-panel rounded-3xl shadow-xl`}>
-              <h2 className="text-sm font-black uppercase tracking-widest opacity-80 flex items-center gap-2 mb-6"><Users size={20}/> {copy("Ecosistema de Entrenadores Activos", "Active Coach Ecosystem")}</h2>
+              <h2 className="text-sm font-black uppercase tracking-widest opacity-80 flex items-center gap-2 mb-6"><Users size={20}/> {copy("Directorio de entrenadores", "Coach directory")}</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-left font-mono text-xs">
                   <thead>
                     <tr className={`border-b ${activeTheme.border} opacity-50 uppercase text-[10px] font-black tracking-widest`}>
-                      <th className="pb-4 pl-2">{copy("Entrenador", "Coach")}</th><th className="pb-4">{copy("Matriz Códigos B2C", "B2C Code Matrix")}</th><th className="pb-4">{copy("Nivel B2B", "B2B Tier")}</th><th className="pb-4">{copy("Roster", "Roster")}</th><th className="pb-4 text-center">{copy("Estado", "Status")}</th><th className="pb-4 text-right pr-2">{copy("Acciones", "Actions")}</th>
+                      <th className="pb-4 pl-2">{copy("Entrenador", "Coach")}</th><th className="pb-4">{copy("Códigos de acceso", "Access codes")}</th><th className="pb-4">{copy("Licencia", "B2B Tier")}</th><th className="pb-4">{copy("Atletas", "Athletes")}</th><th className="pb-4 text-center">{copy("Estado", "Status")}</th><th className="pb-4 text-right pr-2">{copy("Acciones", "Actions")}</th>
                     </tr>
                   </thead>
                   <tbody className={`divide-y ${activeTheme.border} divide-opacity-30`}>
@@ -963,6 +843,7 @@ export default function SuperAdminDashboard() {
                               onClick={() => setExpandedCoachId((current) => current === c.id ? null : c.id)}
                               className={`p-2.5 rounded-xl border ${activeTheme.border} hover:bg-white/10 transition-colors bg-black/30`}
                               title={copy('Ver detalle', 'View details')}
+                              aria-label={`${copy('Ver detalle de', 'View details for')} ${c.full_name}`}
                               aria-expanded={expandedCoachId === c.id}
                             >
                               <Eye size={16}/>
@@ -972,6 +853,7 @@ export default function SuperAdminDashboard() {
                               disabled={Boolean(lifecycleAction)}
                               className={`p-2.5 rounded-xl border ${activeTheme.border} hover:bg-black/50 bg-black/30 disabled:cursor-not-allowed disabled:opacity-40`}
                               title={c.account_status === 'ACTIVE' ? 'Suspender cuenta' : 'Reactivar cuenta'}
+                              aria-label={`${c.account_status === 'ACTIVE' ? copy('Suspender', 'Suspend') : copy('Reactivar', 'Reactivate')} ${c.full_name}`}
                             >
                               {lifecycleBusy && lifecycleAction.action !== 'HARD_DELETE'
                                 ? <Loader2 size={16} className="animate-spin"/>
@@ -984,6 +866,7 @@ export default function SuperAdminDashboard() {
                               disabled={Boolean(lifecycleAction)}
                               className={`p-2.5 rounded-xl border ${activeTheme.border} hover:bg-red-500/20 hover:border-red-500/50 text-red-500 bg-black/30 transition-colors disabled:cursor-not-allowed disabled:opacity-40`}
                               title="Eliminar cuenta permanentemente"
+                              aria-label={`${copy('Eliminar cuenta de', 'Delete account for')} ${c.full_name}`}
                             >
                               {lifecycleBusy && lifecycleAction.action === 'HARD_DELETE'
                                 ? <Loader2 size={16} className="animate-spin"/>
@@ -1036,38 +919,22 @@ export default function SuperAdminDashboard() {
         {/* ======================================================== */}
         {/* =================== TAB: MY ROSTER ===================== */}
         {/* ======================================================== */}
-        {activeTab === 'MY_ROSTER' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="bg-[#111] border border-amber-500/30 genesis-panel rounded-3xl p-8 relative overflow-hidden shadow-xl">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
-              <h2 className="text-2xl font-black uppercase tracking-tight text-white mb-2 flex items-center gap-2">
-                <ShieldCheck className="text-amber-500" /> Mi Despacho de Coach Élite
-              </h2>
-              <p className="text-xs text-neutral-400 font-mono mb-6 max-w-2xl">{copy('Como Súper Admin, posees el código', 'As Super Admin, you have the code')} <strong className="text-amber-500">CEO-PRO</strong>. {copy("Los atletas que se registren con este código aparecerán aquí para que los gestiones como un Coach Élite.", "Athletes who register with this code will appear here so you can manage them as an Elite Coach.")}
-              </p>
-              
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-black border border-neutral-800 p-5 rounded-2xl flex items-center justify-between z-10 relative">
-                  <div>
-                    <p className="text-[10px] font-black uppercase text-neutral-500">{copy('Mi Código Élite', 'My Elite Code')}</p>
-                    <p className="text-lg font-mono text-amber-500 font-bold">CEO-PRO</p>
-                  </div>
-                  <button onClick={() => handleCopyCode('CEO-PRO')} className="p-3 bg-neutral-900 rounded-xl hover:text-white transition-colors">{copiedCode === 'CEO-PRO' ? <Check size={18} className="text-green-500"/> : <Copy size={18}/>}</button>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-[#111] border border-neutral-800 genesis-panel rounded-3xl p-8 shadow-xl text-center py-20">
-              <Users size={48} className="text-neutral-700 mx-auto mb-4" />
-              <h3 className="text-lg font-black uppercase text-white mb-2">{copy("Tu Roster VIP está vacío", "Your VIP roster is empty")}</h3>
-              <p className="text-xs font-mono text-neutral-500">{copy("Comparte tu código CEO-PRO. Tus atletas directos aparecerán aquí para que audites sus dietas y rutinas.", "Share your CEO-PRO code. Your direct athletes will appear here so you can review their nutrition and routines.")}</p>
-            </div>
+        {activeTab === 'ATHLETES' && <section className={`${activeTheme.card} border ${activeTheme.border} rounded-2xl p-5 space-y-5`}>
+          <div><h2 className="text-xl font-black">{copy('Directorio de atletas','Athlete directory')}</h2><p className="mt-2 text-sm opacity-70">{copy('Vista administrativa de vinculación y plan. El seguimiento clínico permanece en la ficha autorizada del entrenador.','Administrative view of assignment and plan. Clinical monitoring remains in the authorized coach profile.')}</p></div>
+          <div className="flex flex-wrap gap-3">
+            <input className="admin-filter flex-1 min-w-0" aria-label={copy('Buscar atleta','Search athlete')} placeholder={copy('Buscar por nombre','Search by name')} value={athleteSearch} onChange={event=>setAthleteSearch(event.target.value)}/>
+            <select className="admin-filter" aria-label={copy('Filtrar por entrenador','Filter by coach')} value={athleteCoach} onChange={event=>setAthleteCoach(event.target.value)}>
+              <option value="ALL">{copy('Todos los entrenadores','All coaches')}</option><option value="UNASSIGNED">{copy('Sin entrenador disponible','No available coach')}</option>
+              {allCoaches.map(coach=><option key={coach.id} value={coach.id}>{coach.full_name}</option>)}
+            </select>
           </div>
-        )}
+          <p className="text-sm opacity-70">{directoryAthletes.length} / {athletes.length} {copy('atletas','athletes')}</p>
+          <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-current/20"><th className="p-3">{copy('Atleta','Athlete')}</th><th className="p-3">{copy('Entrenador','Coach')}</th><th className="p-3">{copy('Plan del atleta','Athlete plan')}</th></tr></thead><tbody>
+            {directoryAthletes.map(athlete=><tr key={athlete.id} className="border-b border-current/10"><td className="p-3">{athlete.full_name || copy('Sin nombre','Unnamed')}</td><td className="p-3">{allCoaches.find(coach=>coach.id===athlete.coach_id)?.full_name || copy('Sin entrenador disponible','No available coach')}</td><td className="p-3">{normalizeAdminPlan(athlete.b2c_plan)}</td></tr>)}
+          </tbody></table></div>
+          {!directoryAthletes.length && <p className="py-8 text-center text-sm opacity-70">{copy('No hay atletas que coincidan con este filtro.','No athletes match this filter.')}</p>}
+        </section>}
 
-        {/* ======================================================== */}
-        {/* =================== TAB: SETTINGS ====================== */}
-        {/* ======================================================== */}
         {activeTab === 'SETTINGS' && (
            <div className="animate-in fade-in slide-in-from-right-4 duration-500 max-w-5xl mx-auto space-y-8">
             <div className={`${activeTheme.card} bg-opacity-70 backdrop-blur-xl border ${activeTheme.border} p-8 genesis-panel rounded-3xl shadow-xl`}>
@@ -1080,9 +947,9 @@ export default function SuperAdminDashboard() {
               </div>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {ADMIN_THEMES.map(t => (
-                  <button 
-                    key={t.id} 
-                    onClick={() => changeTheme(t)} 
+                  <button
+                    key={t.id}
+                    onClick={() => changeTheme(t)}
                     className={`p-5 rounded-2xl text-left transition-all duration-300 border ${activeTheme.id === t.id ? `${t.bg} border-white shadow-[0_0_20px_rgba(255,255,255,0.1)] scale-[1.02]` : `${activeTheme.card} ${activeTheme.border} hover:border-white/50 opacity-70 hover:opacity-100`}`}
                   >
                     <p className={`text-xs font-black uppercase tracking-widest ${activeTheme.id === t.id ? t.accent : ''}`}>{t.name}</p>
@@ -1137,7 +1004,7 @@ export default function SuperAdminDashboard() {
 
                 <div className="pt-6 border-t border-neutral-800/50">
                   <button type="submit" disabled={savingSettings} className="bg-white hover:bg-neutral-200 text-black font-black uppercase tracking-widest text-[11px] py-4 px-8 rounded-xl transition-all shadow-xl disabled:opacity-50 flex items-center justify-center gap-2">
-                    {savingSettings ? <Loader2 size={16} className="animate-spin"/> : <><CheckCircle2 size={16}/> {copy("Guardar e Inyectar en el Sistema", "Save and Inject into System")}</>}
+                    {savingSettings ? <Loader2 size={16} className="animate-spin"/> : <><CheckCircle2 size={16}/> {copy("Guardar marca global", "Save global branding")}</>}
                   </button>
                 </div>
               </form>
@@ -1145,7 +1012,7 @@ export default function SuperAdminDashboard() {
           </div>
         )}
       </main>
-
+      <AdminChatDock />
     </div>
   );
 }

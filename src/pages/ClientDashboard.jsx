@@ -1,3 +1,4 @@
+import GenesisLoading from '../components/GenesisLoading';
 import UpcomingSports from '../components/UpcomingSports';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -309,12 +310,7 @@ export default function ClientDashboard({ apps }) {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center genesis-bg">
-        <div
-          className="h-10 w-10 animate-spin rounded-full border-4 border-neutral-800 border-t-current"
-          style={{ color: accent }}
-          aria-label="Loading"
-          role="status"
-        />
+        <GenesisLoading />
       </div>
     );
   }

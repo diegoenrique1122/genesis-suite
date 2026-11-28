@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import GenesisLoading from '../components/GenesisLoading';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocale } from '../contexts/LocaleContext';
 import {
   ArrowLeft, Send, Globe, MessageSquare,
-  ShieldCheck, Loader2, User, Users, Trash2, Ban, AlertTriangle
+  Loader2, User, Users, Trash2, Ban, AlertTriangle
 } from 'lucide-react';
 
 const CHAT_COPY = {
@@ -25,7 +26,7 @@ const buildGenesisChatTopic = (channelType, userId, recipientId = null) => {
   return null;
 };
 
-export default function Chat() {
+export default function Chat({ embedded = false }) {
   const navigate = useNavigate();
   const { theme } = useTheme();
   const { locale } = useLocale();
@@ -57,143 +58,7 @@ export default function Chat() {
     });
   };
 
-  useEffect(() => {
-    initChat();
-
-    return () => {
-      if (chatSubscriptionRef.current) {
-        supabase.removeChannel(chatSubscriptionRef.current);
-        chatSubscriptionRef.current = null;
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!profile) return undefined;
-
-    if (activeTab === 'GLOBAL_WALL' && !profile.canUseGlobal) {
-      setMessages([]);
-      setRealtimeReady(false);
-      return undefined;
-    }
-
-    if (activeTab === 'COACHES_ROOM' && !profile.canUseCoachesRoom) {
-      setMessages([]);
-      setRealtimeReady(false);
-      return undefined;
-    }
-
-    if (activeTab === 'PRIVATE' && !selectedContactId) {
-      setMessages([]);
-      setRealtimeReady(false);
-      return undefined;
-    }
-
-    const topic = buildGenesisChatTopic(
-      activeTab,
-      profile.userId,
-      activeTab === 'PRIVATE' ? selectedContactId : null
-    );
-
-    if (!topic) {
-      setRealtimeReady(false);
-      return undefined;
-    }
-
-    let cancelled = false;
-
-    setRealtimeReady(false);
-    fetchMessages();
-
-    if (chatSubscriptionRef.current) {
-      supabase.removeChannel(chatSubscriptionRef.current);
-      chatSubscriptionRef.current = null;
-    }
-
-    const connect = async () => {
-      try {
-        await supabase.realtime.setAuth();
-
-        if (cancelled) return;
-
-        const channel = supabase
-          .channel(topic, {
-            config: { private: true },
-          })
-          .on(
-            'broadcast',
-            { event: 'INSERT' },
-            ({ payload }) => {
-              const newMsg = payload?.record;
-              appendMessage(newMsg);
-            }
-          )
-          .on(
-            'broadcast',
-            { event: 'DELETE' },
-            ({ payload }) => {
-              const deletedMsg = payload?.old_record;
-
-              if (!deletedMsg?.id) return;
-
-              setMessages((curr) =>
-                curr.filter((message) => message.id !== deletedMsg.id)
-              );
-            }
-          )
-          .subscribe((status, error) => {
-            if (cancelled) return;
-
-            if (status === 'SUBSCRIBED') {
-              setRealtimeReady(true);
-
-              // Cierra la pequeña ventana entre el SELECT inicial y el join del WebSocket.
-              fetchMessages();
-              return;
-            }
-
-            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-              setRealtimeReady(false);
-              console.error('Genesis chat realtime:', status, error);
-              return;
-            }
-
-            if (status === 'CLOSED') {
-              setRealtimeReady(false);
-            }
-          });
-
-        chatSubscriptionRef.current = channel;
-      } catch (error) {
-        if (!cancelled) {
-          setRealtimeReady(false);
-          console.error('Genesis chat realtime auth:', error);
-        }
-      }
-    };
-
-    connect();
-
-    return () => {
-      cancelled = true;
-      setRealtimeReady(false);
-
-      const channel = chatSubscriptionRef.current;
-
-      if (channel) {
-        supabase.removeChannel(channel);
-        if (chatSubscriptionRef.current === channel) {
-          chatSubscriptionRef.current = null;
-        }
-      }
-    };
-  }, [activeTab, selectedContactId, profile]);
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
-
-  const initChat = async () => {
+  const initChat = useCallback(async () => {
     try {
       const {
         data: { session },
@@ -342,9 +207,9 @@ export default function Chat() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [navigate]);
 
-  const fetchMessages = async () => {
+  const fetchMessages = useCallback(async (isCurrent = () => true) => {
     if (!profile) return;
 
     if (activeTab === 'GLOBAL_WALL' && !profile.canUseGlobal) {
@@ -387,8 +252,144 @@ export default function Chat() {
       return;
     }
 
-    setMessages(data || []);
-  };
+    if (isCurrent()) setMessages(data || []);
+  }, [profile, activeTab, selectedContactId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => { if (!cancelled) void initChat(); });
+
+    return () => {
+      cancelled = true;
+      if (chatSubscriptionRef.current) {
+        supabase.removeChannel(chatSubscriptionRef.current);
+        chatSubscriptionRef.current = null;
+      }
+    };
+  }, [initChat]);
+
+  useEffect(() => {
+    if (!profile) return undefined;
+
+    if (activeTab === 'GLOBAL_WALL' && !profile.canUseGlobal) {
+      queueMicrotask(() => { setMessages([]); setRealtimeReady(false); });
+      return undefined;
+    }
+
+    if (activeTab === 'COACHES_ROOM' && !profile.canUseCoachesRoom) {
+      queueMicrotask(() => { setMessages([]); setRealtimeReady(false); });
+      return undefined;
+    }
+
+    if (activeTab === 'PRIVATE' && !selectedContactId) {
+      queueMicrotask(() => { setMessages([]); setRealtimeReady(false); });
+      return undefined;
+    }
+
+    const topic = buildGenesisChatTopic(
+      activeTab,
+      profile.userId,
+      activeTab === 'PRIVATE' ? selectedContactId : null
+    );
+
+    if (!topic) {
+      queueMicrotask(() => setRealtimeReady(false));
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    queueMicrotask(() => { if (!cancelled) { setRealtimeReady(false); void fetchMessages(() => !cancelled); } });
+
+    if (chatSubscriptionRef.current) {
+      supabase.removeChannel(chatSubscriptionRef.current);
+      chatSubscriptionRef.current = null;
+    }
+
+    const connect = async () => {
+      try {
+        await supabase.realtime.setAuth();
+
+        if (cancelled) return;
+
+        const channel = supabase
+          .channel(topic, {
+            config: { private: true },
+          })
+          .on(
+            'broadcast',
+            { event: 'INSERT' },
+            ({ payload }) => {
+              const newMsg = payload?.record;
+              appendMessage(newMsg);
+            }
+          )
+          .on(
+            'broadcast',
+            { event: 'DELETE' },
+            ({ payload }) => {
+              const deletedMsg = payload?.old_record;
+
+              if (!deletedMsg?.id) return;
+
+              setMessages((curr) =>
+                curr.filter((message) => message.id !== deletedMsg.id)
+              );
+            }
+          )
+          .subscribe((status, error) => {
+            if (cancelled) return;
+
+            if (status === 'SUBSCRIBED') {
+              setRealtimeReady(true);
+
+              // Cierra la pequeña ventana entre el SELECT inicial y el join del WebSocket.
+              void fetchMessages(() => !cancelled);
+              return;
+            }
+
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+              setRealtimeReady(false);
+              console.error('Genesis chat realtime:', status, error);
+              return;
+            }
+
+            if (status === 'CLOSED') {
+              setRealtimeReady(false);
+            }
+          });
+
+        chatSubscriptionRef.current = channel;
+      } catch (error) {
+        if (!cancelled) {
+          setRealtimeReady(false);
+          console.error('Genesis chat realtime auth:', error);
+        }
+      }
+    };
+
+    connect();
+
+    return () => {
+      cancelled = true;
+      setRealtimeReady(false);
+
+      const channel = chatSubscriptionRef.current;
+
+      if (channel) {
+        supabase.removeChannel(channel);
+        if (chatSubscriptionRef.current === channel) {
+          chatSubscriptionRef.current = null;
+        }
+      }
+    };
+  }, [activeTab, selectedContactId, profile, fetchMessages]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
+
+
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
@@ -479,7 +480,7 @@ export default function Chat() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <Loader2 className="animate-spin text-amber-500" size={40} />
+        <GenesisLoading />
       </div>
     );
   }
@@ -488,13 +489,13 @@ export default function Chat() {
   const isGodMode = profile?.role === 'SUPER_ADMIN';
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white font-sans flex flex-col relative overflow-hidden">
+    <div className={`min-h-screen bg-[#0a0a0a] text-white font-sans flex flex-col relative overflow-hidden ${embedded ? 'genesis-chat-embedded' : ''}`}>
       <div
         className="absolute top-0 right-0 w-96 h-96 opacity-10 pointer-events-none rounded-full blur-3xl"
         style={{ backgroundColor: isGodMode ? '#3b82f6' : brand }}
       />
 
-      <nav className="border-b border-neutral-800 bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-30 shrink-0">
+      <nav hidden={embedded} className="border-b border-neutral-800 bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-30 shrink-0">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <button
             onClick={handleBackNavigation}
@@ -504,12 +505,9 @@ export default function Chat() {
           </button>
 
           <div className="flex items-center gap-2">
-            <ShieldCheck
-              size={18}
-              style={{ color: isGodMode ? '#3b82f6' : brand }}
-            />
+            {theme?.showPlatformSignature !== false && <img src="/genesis-transformation.svg" alt="" className="w-7 h-7" />}
             <span className="text-xs font-black uppercase tracking-widest text-neutral-200">
-              Genesis Network
+              {theme?.coachBrandName || 'Genesis Network'}
               {isGodMode && (
                 <span className="text-blue-500 ml-1">({text.adminMode})</span>
               )}
@@ -692,6 +690,7 @@ export default function Chat() {
             >
               <input
                 type="text"
+                aria-label={locale === 'en' ? 'Message' : 'Mensaje'}
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 placeholder={
@@ -711,6 +710,7 @@ export default function Chat() {
 
               <button
                 type="submit"
+                aria-label={locale === 'en' ? 'Send message' : 'Enviar mensaje'}
                 disabled={
                   !realtimeReady ||
                   !newMessage.trim() ||

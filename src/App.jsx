@@ -1,3 +1,4 @@
+import PlatformSignature from './components/PlatformSignature';
 import {
   useEffect,
   useMemo,
@@ -1236,6 +1237,7 @@ export default function App() {
 
 
         </Routes>
+        <PlatformSignature />
 
       </BrowserRouter>
 

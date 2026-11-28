@@ -1,9 +1,10 @@
+import GenesisLoading from '../components/GenesisLoading';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { useTheme } from '../contexts/ThemeContext';
-import { 
-  Users, Activity, Loader2, ArrowRight, ShieldCheck, 
+import {
+  Users, Activity, ArrowRight, ShieldCheck,
   Settings, UserPlus, LogOut, MessageSquare, Globe, Copy, Check, X, Lock,
   ChartNoAxesCombined
 } from 'lucide-react';
@@ -34,7 +35,7 @@ export default function CoachDashboard() {
   const { theme } = useTheme();
   const { locale } = useLocale();
   const copy = (es, en) => (locale === 'en' ? en : es);
-  
+
   const [loading, setLoading] = useState(true);
   const [coachProfile, setCoachProfile] = useState(null);
   const [roster, setRoster] = useState([]);
@@ -169,7 +170,7 @@ const fetchDashboardData = useCallback(async () => {
 
   const handleLogout = async () => { await supabase.auth.signOut(); navigate('/'); };
 
-  if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><Loader2 className="animate-spin text-blue-500" size={40} /></div>;
+  if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
 
   const brand = theme?.brandColor || '#3b82f6';
   const isElite = coachProfile?.b2b_plan === 'ELITE';

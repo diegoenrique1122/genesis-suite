@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { Dumbbell, Loader2, Mail, Lock } from 'lucide-react';
+import { Loader2, Mail, Lock } from 'lucide-react';
 import LocaleToggle from '../components/LocaleToggle';
 import { useLocale } from '../contexts/LocaleContext';
 import { isCoachAthleteInvitationsEnabled, readInviteFromSearch, stashInviteCode } from '../utils/invitationFlags';
@@ -59,7 +59,7 @@ export default function RegisterAthlete() {
         <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500 opacity-5 rounded-full blur-3xl pointer-events-none -translate-y-1/2 translate-x-1/3" />
         <div className="absolute right-6 top-6"><LocaleToggle /></div>
         <div className="flex flex-col items-center mb-8 relative z-10">
-          <Dumbbell size={48} className="text-amber-500 mb-4" />
+          <img src="/genesis-transformation.svg" alt="Genesis OS" className="w-16 h-16 mb-4" />
           <h1 className="text-2xl font-black text-white uppercase tracking-widest text-center">{t('athletePortal')}</h1>
           <p className="text-xs text-neutral-500 font-mono mt-2 text-center">{t('athleteRegistrationSubtitle')}</p>
         </div>

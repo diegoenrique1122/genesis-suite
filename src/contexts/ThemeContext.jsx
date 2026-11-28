@@ -49,6 +49,10 @@ const THEME_PRESETS = {
 };
 
 const DEFAULT_THEME = {
+  signatureReady: false,
+  showPlatformSignature: true,
+  coachBrandName: '',
+  eliteBrand: false,
   themeId: 'dark',
   branded: false,
   ...THEME_PRESETS.dark,
@@ -93,7 +97,7 @@ export default function ThemeProviderComponent({ children }) {
       if (userMaster.role === 'COACH' || userMaster.role === 'SUPER_ADMIN') {
         const { data, error } = await supabase
           .from('coaches_profile')
-          .select('b2b_plan, theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle')
+          .select('full_name, b2b_plan, theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle')
           .eq('user_id', session.user.id)
           .maybeSingle();
 
@@ -108,7 +112,7 @@ export default function ThemeProviderComponent({ children }) {
         if (!athleteError && athlete?.coach_id) {
           const { data, error } = await supabase
             .from('coaches_profile')
-            .select('b2b_plan, theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle')
+            .select('full_name, b2b_plan, theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle')
             .eq('id', athlete.coach_id)
             .maybeSingle();
 
@@ -128,7 +132,13 @@ export default function ThemeProviderComponent({ children }) {
       const themeId = eliteBrand ? coachData?.theme_id || 'dark' : 'dark';
       const preset = THEME_PRESETS[themeId] || THEME_PRESETS.dark;
 
+      const signature = await supabase.rpc('genesis_platform_signature');
+      if (signature.error) throw signature.error;
       apply({
+        signatureReady: true,
+        showPlatformSignature: signature.data?.visible !== false,
+        eliteBrand,
+        coachBrandName: eliteBrand ? coachData?.full_name || '' : '',
         themeId,
         branded,
         ...preset,

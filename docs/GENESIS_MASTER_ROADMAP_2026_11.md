@@ -49,6 +49,8 @@ F3.3 Atleta: inicio, tareas, perfil, progreso y navegación móvil.
 F3.4 Botones reales, errores/reintentos, accesibilidad, inglés/español, unidades, ventanas y gráficos reales.
 Marca compartida: tema, imagen, tamaño y opacidad del coach Élite aplicados a su panel, ficha y aplicaciones de sus atletas. La carga se actualiza al guardar, volver a la ventana y cada minuto mientras la página está visible. Las pantallas antiguas usan las superficies del tema global. Prueba alojada aislada de Crimson y claro en ocho rutas por tema, con comprobación de carga de imagen y cambio de marca en la sesión abierta del atleta.
 
+Acuerdo de marca blanca (27 noviembre): firma mínima de Genesis en rutas autenticadas, con opción Élite para ocultarla en coach y atletas; avatares y logos del entrenador se conservan. Cargadores de entrada verde eléctrico. Consola administrativa con resumen actual, directorio de atletas filtrable y chat inferior; validado en revisión aislada con servicios reales.
+
 F3.5 Matriz de siete perfiles y variantes de plan y género; pruebas escritorio/móvil.
 Estado: sistema visual existente y ajustes coach E1 implementados con fixtures; aceptación real pendiente.
 

@@ -39,12 +39,12 @@ export default function GenesisAppShell({
               {theme?.logoUrl ? (
                 <img src={theme.logoUrl} alt="" />
               ) : (
-                <Layers3 size={18} />
+                theme?.showPlatformSignature === false ? <Layers3 size={18} /> : <img src="/genesis-transformation.svg" alt="" />
               )}
             </div>
 
             <div className="genesis-app-shell__brand-copy">
-              <p className="genesis-app-shell__brand-name">{brandName}</p>
+              <p className="genesis-app-shell__brand-name">{theme?.coachBrandName || brandName}</p>
               {contextLabel ? (
                 <p className="genesis-app-shell__brand-context">
                   {contextLabel}

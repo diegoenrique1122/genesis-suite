@@ -1,39 +1,22 @@
-import React, { useEffect, useState } from 'react';
+import GenesisLoading from '../components/GenesisLoading';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { useTheme } from '../contexts/ThemeContext';
-import { 
-  Bell, AlertTriangle, Info, CheckCircle, Clock, 
-  CheckCheck, Loader2, ArrowLeft, Trash2, Filter
+import {
+  Bell, AlertTriangle, Info, CheckCircle, Clock,
+  CheckCheck, ArrowLeft, Trash2, Filter
 } from 'lucide-react';
 
 export default function CoachNotifications() {
   const navigate = useNavigate();
   const { theme } = useTheme();
-  
+
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState([]);
   const [filter, setFilter] = useState('ALL'); // ALL, HIGH, MEDIUM, LOW
 
-  useEffect(() => {
-    fetchNotifications();
-
-    // Suscripción en Tiempo Real (Realtime) a nuevas alertas
-    const subscription = supabase
-      .channel('system_notifications_changes')
-      .on('postgres_changes', { 
-        event: 'INSERT', 
-        schema: 'public', 
-        table: 'system_notifications' 
-      }, payload => {
-        setNotifications(prev => [payload.new, ...prev]);
-      })
-      .subscribe();
-
-    return () => { supabase.removeChannel(subscription); };
-  }, []);
-
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return navigate('/');
@@ -51,7 +34,26 @@ export default function CoachNotifications() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [navigate]);
+
+  useEffect(() => {
+    queueMicrotask(() => { void fetchNotifications(); });
+
+    // Suscripción en Tiempo Real (Realtime) a nuevas alertas
+    const subscription = supabase
+      .channel('system_notifications_changes')
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'system_notifications'
+      }, payload => {
+        setNotifications(prev => [payload.new, ...prev]);
+      })
+      .subscribe();
+
+    return () => { supabase.removeChannel(subscription); };
+  }, [fetchNotifications]);
+
 
   const markAsRead = async (id) => {
     try {
@@ -95,7 +97,7 @@ export default function CoachNotifications() {
   const unreadCount = notifications.filter(n => !n.read).length;
 
   if (loading) {
-    return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><Loader2 className="animate-spin text-amber-500" size={40} /></div>;
+    return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
   }
 
   return (
@@ -151,8 +153,8 @@ export default function CoachNotifications() {
               const config = getTypeConfig(notif.type);
               const Icon = config.icon;
               return (
-                <div 
-                  key={notif.id} 
+                <div
+                  key={notif.id}
                   className={`p-5 rounded-2xl border transition-all flex flex-col md:flex-row gap-4 md:items-center justify-between ${
                     notif.read ? 'bg-black/50 border-neutral-800 opacity-60' : `bg-[#111] ${config.border} shadow-lg`
                   }`}

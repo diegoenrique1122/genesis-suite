@@ -1,3 +1,4 @@
+import GenesisLoading from '../components/GenesisLoading';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -5,7 +6,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useLocale } from '../contexts/LocaleContext';
 import GenesisTabs from '../components/ui/GenesisTabs';
 import { loadCoachSettings, coachRegistrationLink } from '../services/coachSettingsService';
-import { 
+import {
   ArrowLeft, User, Lock, Send,
   CheckCircle2, Loader2, Building2, Upload, Palette, AtSign, CreditCard,
   GitMerge, Layers, Copy, AlertTriangle, RotateCcw
@@ -22,18 +23,20 @@ const COACH_THEMES = [
 
 export default function CoachSettings() {
   const navigate = useNavigate();
-  const { refreshTheme } = useTheme();
+  const { theme, refreshTheme } = useTheme();
   const { locale, setLocale } = useLocale();
-  
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  
+  const [signatureSaving, setSignatureSaving] = useState(false);
+  const [signatureDraft, setSignatureDraft] = useState(null);
+
   const [coach, setCoach] = useState(null);
-  
+
   // NUEVOS ESTADOS B2B
   const [referredCoaches, setReferredCoaches] = useState([]);
-  
-  const [activeTab, setActiveTab] = useState('PREFERENCES'); 
+
+  const [activeTab, setActiveTab] = useState('PREFERENCES');
   const [activeTheme, setActiveTheme] = useState(COACH_THEMES[0]);
 
   // Estados Formulario
@@ -58,7 +61,7 @@ export default function CoachSettings() {
   const [copying, setCopying] = useState(false);
   const uiLocale = preferredLocale || locale;
   const copy = (es, en) => (uiLocale === 'en' ? en : es);
-  const busy = saving || preferencesSaving || sendingReq;
+  const busy = saving || preferencesSaving || sendingReq || signatureSaving;
 
 
   useEffect(() => {
@@ -92,6 +95,20 @@ export default function CoachSettings() {
     load();
     return () => { cancelled = true; };
   }, [navigate, loadAttempt]);
+
+  const saveSignature = async (visible) => {
+    setSignatureDraft(visible);
+    setSignatureSaving(true);
+    setNotice(null);
+    try {
+      const result = await supabase.rpc('genesis_platform_signature', { p_visible: visible });
+      if (result.error) throw result.error;
+      await refreshTheme();
+      setNotice({ type: 'success', message: copy('Firma de Genesis actualizada para ti y tus atletas.', 'Genesis signature updated for you and your athletes.') });
+    } catch (error) {
+      setNotice({ type: 'error', message: error.message });
+    } finally { setSignatureDraft(null); setSignatureSaving(false); }
+  };
 
   const handleSaveBrand = async (e) => {
     e.preventDefault();
@@ -160,17 +177,17 @@ export default function CoachSettings() {
         logoUrl = data.publicUrl;
       }
       const { data: savedBrand, error } = await supabase.from('coaches_profile').update({
-        full_name: fullName, 
-        theme_id: themeId, 
-        brand_logo_url: logoUrl, 
-        watermark_opacity: Number(watermarkOpacity), 
-        watermark_size: Number(watermarkSize), 
+        full_name: fullName,
+        theme_id: themeId,
+        brand_logo_url: logoUrl,
+        watermark_opacity: Number(watermarkOpacity),
+        watermark_size: Number(watermarkSize),
         instagram_handle: instagramHandle
       }).eq('id', coach.id).eq('user_id', coach.user_id)
         .select('id, full_name, theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle').single();
 
       if (error) throw error;
-      
+
       if (savedBrand?.id !== coach.id) throw new Error(copy('No se confirmó el guardado de la marca.', 'Brand settings were not confirmed.'));
       const t = COACH_THEMES.find(th => th.id === themeId) || COACH_THEMES[0];
       setActiveTheme(t);
@@ -246,7 +263,7 @@ export default function CoachSettings() {
     } finally { setCopying(false); }
   };
 
-  if (loading) return <div className={`min-h-screen ${activeTheme.bg} flex items-center justify-center`} role="status" aria-label={copy('Cargando ajustes', 'Loading settings')}><Loader2 className={`animate-spin ${activeTheme.accent}`} size={40}/></div>;
+  if (loading) return <div className={`min-h-screen ${activeTheme.bg} flex items-center justify-center`} role="status" aria-label={copy('Cargando ajustes', 'Loading settings')}><GenesisLoading /></div>;
   if (loadError) return (
     <main className={`min-h-screen ${activeTheme.bg} ${activeTheme.text} p-6 flex items-center justify-center`}>
       <div className={`max-w-lg w-full rounded-3xl border ${activeTheme.border} ${activeTheme.card} p-8 space-y-4`}>
@@ -270,7 +287,7 @@ export default function CoachSettings() {
 
   return (
     <div style={{ colorScheme: activeTheme.id === 'light' ? 'light' : 'dark' }} className={`min-h-screen ${activeTheme.bg} ${activeTheme.text} font-sans pb-24 relative overflow-hidden transition-colors duration-500`}>
-      
+
       {/* 🔮 RENDERIZADOR DE MARCA DE AGUA INTACTO */}
       {/* NAVBAR INTACTO */}
       <nav className={`${activeTheme.card} ${activeTheme.border} border-b sticky top-0 z-40 shadow-lg backdrop-blur-md bg-opacity-80`}>
@@ -285,7 +302,7 @@ export default function CoachSettings() {
       </nav>
 
       <main className="max-w-4xl mx-auto px-6 py-8 space-y-8 relative z-10">
-        
+
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
             <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${activeTheme.accent}`}>Genesis OS · {copy('Configuración', 'Settings')}</p>
@@ -373,7 +390,16 @@ export default function CoachSettings() {
               <div className={`w-12 h-12 rounded-xl bg-black/5 flex items-center justify-center border ${activeTheme.border}`}><Palette className={activeTheme.accent} size={24}/></div>
               <div><h2 className="text-xl font-black uppercase tracking-tight">{copy('Personalización de Marca', 'Brand Customization')}</h2><p className="text-[11px] font-mono opacity-60 mt-1">{copy('Estos ajustes se reflejarán en tu panel y en la app de todos tus atletas.', 'These settings apply to your dashboard and all of your athletes’ apps.')}</p></div>
             </div>
-            
+
+            <div className="mb-6 rounded-2xl border border-current/20 p-4">
+              <label className="flex items-start gap-3 text-sm cursor-pointer">
+                <input type="checkbox" checked={signatureDraft ?? theme.showPlatformSignature !== false} disabled={!isElite || busy || !theme.signatureReady}
+                  onChange={(event) => void saveSignature(event.target.checked)} className="mt-1 h-5 w-5 accent-[#dfff00]" />
+                <span><strong>{copy('Mostrar «Tecnología Genesis OS»', 'Show “Powered by Genesis OS”')}</strong>
+                  <span className="block mt-1 text-xs opacity-70">{copy('Firma discreta en tu espacio y el de tus atletas. En Élite puedes ocultarla sin cambiar tu logo, avatar ni fondo.', 'A discreet signature in your space and your athletes’ space. Elite can hide it without changing your logo, avatar or background.')}</span>
+                </span>
+              </label>
+            </div>
             <form onSubmit={handleSaveBrand}>
               <fieldset disabled={busy || !isElite} className="space-y-6 min-w-0">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -400,7 +426,7 @@ export default function CoachSettings() {
                 <div className="bg-black/5 border border-neutral-800 rounded-2xl p-5"><label className="text-[10px] font-black uppercase opacity-60 flex justify-between mb-3"><span>{copy('Tamaño', 'Size')}</span> <span className={activeTheme.accent}>{watermarkSize}%</span></label><input aria-label={copy('Tamaño de marca', 'Brand size')} type="range" min="10" max="150" value={watermarkSize} onChange={(e) => setWatermarkSize(e.target.value)} className="w-full accent-current"/></div>
               </div>
               <div><label className="text-[10px] font-black uppercase opacity-60 block mb-2">{copy('Firma Digital (Usuario de Instagram)', 'Digital Signature (Instagram handle)')}</label><div className="relative"><AtSign className="absolute left-4 top-1/2 -translate-y-1/2 opacity-50" size={18}/><input aria-label={copy('Usuario de Instagram', 'Instagram handle')} type="text" value={instagramHandle} onChange={(e) => setInstagramHandle(e.target.value)} placeholder="@TuUsuario" className={`w-full bg-black/5 border ${activeTheme.border} rounded-2xl pl-12 pr-4 py-4 text-sm font-mono outline-none focus:border-white transition-colors`}/></div></div>
-              
+
               <div className="pt-4 border-t border-neutral-800/50">
                 <button type="submit" disabled={busy || !isElite} className="bg-white hover:bg-neutral-200 text-black font-black uppercase text-[11px] tracking-widest px-8 py-4 rounded-xl transition-all shadow-xl disabled:opacity-50 flex items-center justify-center gap-2">
                   {saving ? <Loader2 size={16} className="animate-spin"/> : <><CheckCircle2 size={16}/> {copy('Guardar identidad visual', 'Save visual identity')}</>}
@@ -417,7 +443,7 @@ export default function CoachSettings() {
             <h2 className="text-xl font-black uppercase tracking-tight flex items-center gap-2 mb-2">
               <GitMerge size={20} className={activeTheme.accent} /> {copy('Invitaciones y red de entrenadores', 'Invitations and coach network')}
             </h2>
-            
+
             <div className={`p-6 border ${activeTheme.border} bg-black/5 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4`}>
               <div>
                 <h3 className={`text-sm font-bold uppercase ${activeTheme.accent}`}>{copy('Invitar a otro coach', 'Invite another coach')}</h3>

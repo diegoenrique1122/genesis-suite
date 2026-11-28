@@ -1,3 +1,4 @@
+import { useTheme } from '../contexts/ThemeContext';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -11,7 +12,6 @@ import {
   Loader2,
   LogOut,
   Scale,
-  ShieldCheck,
 } from 'lucide-react';
 import {
   centimetersToFeetInches,
@@ -77,6 +77,7 @@ function PhotoSlot({ label, path, uploading, onSelect }) {
 }
 
 export default function ClientOnboarding() {
+  const { theme } = useTheme();
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
@@ -528,9 +529,9 @@ export default function ClientOnboarding() {
 
         <div className="flex justify-between items-center mb-6 border-b border-neutral-800/60 pb-4 relative z-20">
           <div className="flex items-center gap-2">
-            <ShieldCheck size={28} className="text-amber-500" />
+            {(theme.logoUrl || theme.showPlatformSignature !== false) && <img src={theme.logoUrl || '/genesis-transformation.svg'} alt="" className="w-10 h-10 object-contain" />}
             <span className="text-xs font-black uppercase tracking-widest text-neutral-300">
-              Genesis OS
+              {theme.coachBrandName || 'Genesis OS'}
             </span>
           </div>
 

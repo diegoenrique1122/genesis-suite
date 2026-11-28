@@ -1,3 +1,4 @@
+import GenesisLoading from '../components/GenesisLoading';
 import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -44,12 +45,12 @@ const SET_GRID = V2_WRITE
 export default function AppTrainerPro() {
   const navigate = useNavigate();
   const { theme } = useTheme();
-  
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [completingTraining, setCompletingTraining] = useState(false);
   const [athlete, setAthlete] = useState(null);
-  
+
   const [environment, setEnvironment] = useState('GYM');
   const [activeDay, setActiveDay] = useState(1);
   const [routineStatus, setRoutineStatus] = useState('NEW');
@@ -171,8 +172,8 @@ export default function AppTrainerPro() {
   const isElite = athlete?.b2c_plan?.toUpperCase() === 'ELITE';
 
   // 🔑 CRÍTICO: Si el status NO es NEW, leemos de la Base de Datos.
-  const displayRoutine = (routineStatus !== 'NEW' && athlete?.training_plan) 
-    ? athlete.training_plan 
+  const displayRoutine = (routineStatus !== 'NEW' && athlete?.training_plan)
+    ? athlete.training_plan
     : generateWeeklyRoutine({ environment, isElite });
 
   const currentDayRoutine = displayRoutine.find(d => d.day === activeDay) || displayRoutine[0];
@@ -258,9 +259,9 @@ export default function AppTrainerPro() {
       setSaving(true);
       const { error } = await supabase
         .from('athletes_profile')
-        .update({ 
-          training_plan: displayRoutine, 
-          routine_status: 'PENDING_AUDIT' 
+        .update({
+          training_plan: displayRoutine,
+          routine_status: 'PENDING_AUDIT'
         })
         .eq('id', athlete.id);
 
@@ -341,11 +342,11 @@ export default function AppTrainerPro() {
     }
   };
 
-  if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><Loader2 className="animate-spin" color={theme.brandColor} size={40} /></div>;
+  if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white font-sans pb-24 overflow-x-hidden">
-      
+
       {/* NAVBAR CON LOGO */}
       <nav className="border-b border-neutral-800 bg-[#0a0a0a]/80 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
@@ -361,7 +362,7 @@ export default function AppTrainerPro() {
 
       <main className="max-w-md mx-auto px-4 py-6 space-y-6">
         <WomensPerformanceContext athlete={athlete} focus="TRAINING" />
-        
+
         {/* BANNER DE NOTA DEL COACH */}
         {routineStatus === 'APPROVED' && athlete?.coach_note && (
            <div className="bg-gradient-to-r from-blue-900/40 to-blue-600/10 border border-blue-500/30 rounded-2xl p-5 shadow-[0_0_20px_rgba(59,130,246,0.1)] relative overflow-hidden">
@@ -412,7 +413,7 @@ export default function AppTrainerPro() {
         <div className={routineStatus === 'NEW' ? 'opacity-50 pointer-events-none' : ''}>
           <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-hide snap-x">
             {displayRoutine.map(day => (
-              <button 
+              <button
                 key={day.day} onClick={() => setActiveDay(day.day)}
                 className={`snap-center shrink-0 w-20 flex flex-col items-center justify-center p-3 rounded-2xl border transition-all ${activeDay === day.day ? 'bg-[#111] border-neutral-600 shadow-lg' : 'bg-black border-neutral-800 opacity-60'}`}
               >
@@ -785,7 +786,7 @@ export default function AppTrainerPro() {
             );
           })()}
 
-          <button 
+          <button
             className="w-full mt-6 py-4 rounded-2xl font-black uppercase tracking-widest text-[11px] flex items-center justify-center gap-2 transition-all hover:brightness-110 shadow-[0_0_20px_rgba(0,0,0,0.3)] disabled:opacity-50 text-white"
             style={{ backgroundColor: theme.brandColor }}
             disabled={routineStatus !== 'APPROVED' || completingTraining}

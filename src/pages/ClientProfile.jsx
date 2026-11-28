@@ -1,3 +1,4 @@
+import GenesisLoading from '../components/GenesisLoading';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -52,7 +53,7 @@ const DEFAULT_CHART = {
 };
 
 const calculateBaseMacros = (weightKg, goal) => {
-  let proMultiplier = 2.2; let fatMultiplier = 0.8; let carbMultiplier = 3.0; 
+  let proMultiplier = 2.2; let fatMultiplier = 0.8; let carbMultiplier = 3.0;
   if (goal === 'Pérdida de Grasa') { carbMultiplier = 1.5; proMultiplier = 2.5; } else if (goal === 'Ganancia Muscular') { carbMultiplier = 4.5; fatMultiplier = 1.0; }
   const protein = Math.round((weightKg || 70) * proMultiplier); const fats = Math.round((weightKg || 70) * fatMultiplier); const carbs = Math.round((weightKg || 70) * carbMultiplier);
   return { calories: Math.round((protein * 4) + (carbs * 4) + (fats * 9)), protein, carbs, fats };
@@ -111,7 +112,7 @@ function ClientProfileContent({ initialTab }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const { theme } = useTheme();
-  
+
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [athlete, setAthlete] = useState(null);
@@ -128,7 +129,7 @@ function ClientProfileContent({ initialTab }) {
   const [selectedWeekFilter, setSelectedWeekFilter] = useState(0);
   const [aiLoading, setAiLoading] = useState(false);
   const [diagnosis, setDiagnosis] = useState('');
-  
+
   // ⚡ ANCHOR V4: ESTADO GLOBAL DEL PROTOCOLO
   const [routineStatus, setRoutineStatus] = useState('NEW');
 
@@ -137,7 +138,7 @@ function ClientProfileContent({ initialTab }) {
   const [coachNote, setCoachNote] = useState('');
   const [activeDayCoach, setActiveDayCoach] = useState(1);
   const [calculatedCurrentDay, setCalculatedCurrentDay] = useState(1);
-  
+
   const [activeTab, setActiveTab] = useState(initialTab);
 
   // 🍎 ESTADOS NUTRICIÓN
@@ -308,7 +309,7 @@ function ClientProfileContent({ initialTab }) {
         setProgramDurationValue(programData.duration_value);
         setProgramDurationUnit(programData.duration_unit);
       }
-      
+
       // Misma puerta que El Arquitecto: cualquier programa con nutrición (NUTRITION o BOTH, en cualquier estado)
       // lleva al atleta al plan versionado.
       const gate = await queryNutritionGate(profileData.id);
@@ -318,7 +319,7 @@ function ClientProfileContent({ initialTab }) {
       if (profileData.ai_diagnosis) setDiagnosis(profileData.ai_diagnosis);
       if (profileData.training_plan) setEditablePlan(profileData.training_plan);
       if (profileData.coach_note) setCoachNote(profileData.coach_note);
-      
+
       // ANCHOR V4: Única fuente de verdad
       setRoutineStatus(profileData.routine_status || 'NEW');
 
@@ -359,7 +360,7 @@ function ClientProfileContent({ initialTab }) {
         const diffDays = Math.floor((new Date().setHours(0,0,0,0) - start) / (1000 * 60 * 60 * 24));
         if (diffDays >= 0) { setCalculatedCurrentDay((diffDays % 6) + 1); setActiveDayCoach((diffDays % 6) + 1); }
       }
-      
+
       const { data: photosData, error: photosError } = await supabase.from('athlete_photos').select('*').eq('athlete_id', profileData.id).order('week_number', { ascending: true });
       setPhotoLoadFailed(Boolean(photosError));
       setAllPhotos(photosData || []);
@@ -622,24 +623,24 @@ function ClientProfileContent({ initialTab }) {
     if (!coachIsElite) return;
     const newPlan = [...editablePlan]; newPlan[dayIndex].exercises[exIndex][field] = value; setEditablePlan(newPlan);
   };
-  
+
   const handleAddExercise = (dayIndex) => {
     if (!coachIsElite) return;
     const newPlan = [...editablePlan]; newPlan[dayIndex].exercises.push({ name: 'Nuevo Ejercicio', muscle: 'Personalizado', type: 'Adicional', sets: 3, reps: '10', rir: '1', restSets: '90s', technique: 'Coach', execution: 'Focus' }); setEditablePlan(newPlan);
   };
-  
+
   const handleRemoveExercise = (dayIndex, exIndex) => {
     if (!coachIsElite) return;
     const newPlan = [...editablePlan]; newPlan[dayIndex].exercises.splice(exIndex, 1); setEditablePlan(newPlan);
   };
-  
+
   const handleApproveRoutine = async () => {
     try {
       // Un guardado cuenta solo si el servidor actualizó exactamente una fila: con 0 filas (RLS, atleta reasignado) no hubo guardado.
-      requireWrittenRow(await supabase.from('athletes_profile').update({ 
-        routine_status: 'APPROVED', 
-        training_plan: editablePlan, 
-        coach_note: coachNote 
+      requireWrittenRow(await supabase.from('athletes_profile').update({
+        routine_status: 'APPROVED',
+        training_plan: editablePlan,
+        coach_note: coachNote
       }).eq('id', athlete.id).select('id'));
       setAthlete({ ...athlete, routine_status: 'APPROVED' });
       setRoutineStatus('APPROVED');
@@ -748,7 +749,7 @@ function ClientProfileContent({ initialTab }) {
 
 
 
-  if (loading) return <div data-testid="profile-loading" className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><Activity className="animate-spin text-amber-500" size={40}/></div>;
+  if (loading) return <div data-testid="profile-loading" className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
   if (loadFailed) return (
     <div data-testid="profile-load-failed" className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center gap-4">
       <p className="text-red-500">No se pudo cargar el expediente del atleta.</p>
@@ -775,12 +776,12 @@ function ClientProfileContent({ initialTab }) {
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white font-sans pb-20">
-      
+
       {/* NAVBAR B2B */}
       <div className="sticky top-0 z-40 bg-[#0a0a0a]/90 backdrop-blur-md border-b border-neutral-800 px-4 py-4 sm:px-8">
         <div className="max-w-6xl mx-auto">
           <button onClick={() => navigate('/coach')} className="flex items-center gap-2 text-neutral-500 hover:text-white mb-2 text-[10px] font-black uppercase tracking-widest"><ArrowLeft size={14} /> Volver al Roster</button>
-          
+
           {/* PANEL DE CONTROL SUPERIOR */}
           <div className="flex flex-col md:flex-row justify-between items-center bg-[#111] border border-neutral-800 rounded-3xl p-4 shadow-xl gap-4 mb-6 mt-4">
             <div>
@@ -789,7 +790,7 @@ function ClientProfileContent({ initialTab }) {
               </h2>
             </div>
             <div className="flex items-center gap-3 w-full md:w-auto">
-              <select 
+              <select
                 value={routineStatus}
                 onChange={(e) => handleStatusChange(e.target.value)}
                 className={`w-full md:w-auto text-xs font-black uppercase tracking-widest p-3 rounded-xl outline-none appearance-none cursor-pointer transition-colors ${routineStatus === 'APPROVED' ? 'bg-green-500/10 text-green-500 border border-green-500/30' : routineStatus === 'PENDING_AUDIT' ? 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/30' : 'bg-red-500/10 text-red-500 border border-red-500/30'}`}
@@ -822,7 +823,7 @@ function ClientProfileContent({ initialTab }) {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-8">
-        
+
         {/* ================================================== */}
         {/* 📊 PESTAÑA: VISTA GENERAL (OVERVIEW COMPLETO)       */}
         {/* ================================================== */}
@@ -969,9 +970,9 @@ function ClientProfileContent({ initialTab }) {
                       <p className="text-sm font-bold text-white">{athlete.b2c_plan}</p>
                     </div>
                     <div>
-                      <select 
+                      <select
                         value={programPlan}
-                        onChange={(e) => handleChangeAthletePlan(e.target.value)} 
+                        onChange={(e) => handleChangeAthletePlan(e.target.value)}
                         className="bg-black border border-neutral-700 rounded-xl p-2 text-xs font-mono font-bold uppercase text-white outline-none cursor-pointer"
                       >
                         <option value="IGNICION">Plan Ignición</option>
@@ -1033,7 +1034,7 @@ function ClientProfileContent({ initialTab }) {
             </div>
             {usesVersionedNutrition !== null && (
             <div className={`grid grid-cols-1 gap-6 ${usesVersionedNutrition === false ? 'lg:grid-cols-2' : ''}`}>
-              
+
               {/* 1. MACROS GLOBALES (heredado: solo sin programa de nutrición) */}
               {usesVersionedNutrition === false && (
               <div className="bg-[#111] border border-neutral-800 rounded-3xl p-6 shadow-xl">
@@ -1089,7 +1090,7 @@ function ClientProfileContent({ initialTab }) {
                 {editTools.map(tool => (
                   <div key={tool.id} className="bg-black border border-neutral-800 rounded-2xl p-4 relative group">
                     <button onClick={() => handleRemoveTool(tool.id)} className="absolute top-2 right-2 text-neutral-600 hover:text-red-500"><X size={16}/></button>
-                    
+
                     <div className="flex gap-2 mb-3">
                       <div className="w-1/3">
                         <label className="text-[8px] uppercase font-bold text-neutral-500 block mb-1">Ícono</label>
@@ -1205,26 +1206,26 @@ function ClientProfileContent({ initialTab }) {
               {/* 🔥 BOTÓN DE PDF CORREGIDO */}
               <div className="flex gap-2">
                 <button onClick={() => {
-                  const doc = new jsPDF('landscape'); 
-                  doc.setFillColor(10, 10, 10); doc.rect(0, 0, 300, 30, 'F'); 
+                  const doc = new jsPDF('landscape');
+                  doc.setFillColor(10, 10, 10); doc.rect(0, 0, 300, 30, 'F');
                   doc.setTextColor(245, 158, 11); doc.setFontSize(18); doc.text('CALENDARIO NUTRICIONAL VIP', 14, 20);
                   const rows = weeklyCalendar.map(r => [r.day, r.meal, r.food, r.scale, r.macros, r.reason]);
-                  
+
                   // Sintaxis correcta para autoTable
-                  autoTable(doc, { 
-                    startY: 40, 
-                    head: [['Día', 'Comida', 'Alimentos Sugeridos', 'Gr. Báscula', 'Aporte Macros', 'Justificación Clínica']], 
-                    body: rows, 
-                    theme: 'grid', 
-                    styles: { fontSize: 8, cellPadding: 3 }, 
-                    headStyles: { fillColor: [20, 20, 20], textColor: [245, 158, 11] }, 
-                    columnStyles: { 0: { fontStyle: 'bold' }, 4: { fontStyle: 'bold', textColor: [59, 130, 246] } } 
+                  autoTable(doc, {
+                    startY: 40,
+                    head: [['Día', 'Comida', 'Alimentos Sugeridos', 'Gr. Báscula', 'Aporte Macros', 'Justificación Clínica']],
+                    body: rows,
+                    theme: 'grid',
+                    styles: { fontSize: 8, cellPadding: 3 },
+                    headStyles: { fillColor: [20, 20, 20], textColor: [245, 158, 11] },
+                    columnStyles: { 0: { fontStyle: 'bold' }, 4: { fontStyle: 'bold', textColor: [59, 130, 246] } }
                   });
                   doc.save(`Calendario_VIP_${athlete?.full_name?.replace(/\s+/g, '_')}.pdf`);
                 }} className="bg-red-500/10 text-red-500 border border-red-500/30 hover:bg-red-500 hover:text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2">
                   <FileText size={14}/> PDF
                 </button>
-                
+
                 <button onClick={() => {
                   const rows = weeklyCalendar.map(r => ({ 'Día': r.day, 'Comida': r.meal, 'Alimentos Recomendados': r.food, 'Gramaje en Báscula': r.scale, 'Aporte Real (Macros)': r.macros, 'Propósito Clínico': r.reason }));
                   const ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{wch: 10}, {wch: 10}, {wch: 35}, {wch: 25}, {wch: 20}, {wch: 40}];
@@ -1344,7 +1345,7 @@ function ClientProfileContent({ initialTab }) {
                       })}
                     </div>
                   )}
-                  
+
                   {/* ANCHOR V4: BOTÓN DE GUARDADO Y APROBACIÓN GLOBAL DEL PROTOCOLO */}
                   <button onClick={handleApproveRoutine} className="w-full mt-4 flex justify-center gap-2 bg-green-600 hover:bg-green-500 text-white font-black uppercase tracking-widest text-[10px] py-4 rounded-xl shadow-[0_0_15px_rgba(34,197,94,0.3)]">
                     <CheckCircle2 size={16}/> Guardar Override y Aprobar Protocolo General
@@ -1369,7 +1370,7 @@ function ClientProfileContent({ initialTab }) {
         {/* =================================================================================== */}
         {activeTab === 'GALLERY' && (
           <div className="space-y-6 animate-in fade-in duration-300 max-w-5xl mx-auto">
-            
+
             <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-neutral-800 pb-4">
                 <div>
@@ -1454,7 +1455,7 @@ function ClientProfileContent({ initialTab }) {
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-300 max-w-3xl mx-auto">
             <div className="bg-neutral-900/50 border border-blue-900/30 p-1 rounded-3xl relative overflow-hidden shadow-[0_0_50px_rgba(37,99,235,0.1)]">
               <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none -translate-y-1/2 translate-x-1/2"></div>
-              
+
               <div className="bg-[#0a0a0a] p-8 rounded-[1.3rem] h-full relative z-10">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8 border-b border-neutral-800/50 pb-6">
                   <div className="flex items-center gap-4">
@@ -1464,7 +1465,7 @@ function ClientProfileContent({ initialTab }) {
                       <p className="text-[11px] text-blue-400 font-mono mt-1">Google Gemini 3.7 Flash · Perfil + telemetría de 7 días</p>
                     </div>
                   </div>
-                  
+
                   <button onClick={handleGenerateDiagnosis} disabled={aiLoading} className="w-full md:w-auto bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-[0_0_20px_rgba(37,99,235,0.4)] disabled:opacity-50 flex items-center justify-center gap-2">
                     {aiLoading ? <Loader2 size={16} className="animate-spin"/> : 'Generar Auditoría IA'}
                   </button>

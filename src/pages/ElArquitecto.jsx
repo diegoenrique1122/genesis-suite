@@ -1,3 +1,4 @@
+import GenesisLoading from '../components/GenesisLoading';
 import NutritionSurvey from '../components/NutritionSurvey';
 import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -5,9 +6,9 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import NutritionEffectivePlan from '../components/NutritionEffectivePlan';
 import { useTheme } from '../contexts/ThemeContext';
-import { 
+import {
   ArrowLeft, Utensils, Activity, Flame, Zap,
-  Target, Beaker, Calendar, ShoppingCart, 
+  Target, Beaker, Calendar, ShoppingCart,
   ShieldCheck, FileText, FileSpreadsheet, ChevronDown, ChevronUp, Lock, Timer,
   Bell, X, Info, Loader2, CheckCircle2, Scale
 } from 'lucide-react';
@@ -72,7 +73,7 @@ const legacyWriteMessage = (error) => (isLegacyFrozen(error)
 export default function ElArquitecto() {
   const navigate = useNavigate();
   const { theme } = useTheme();
-  
+
   const [loading, setLoading] = useState(true);
   const [athlete, setAthlete] = useState(null);
   const [coachName, setCoachName] = useState('Coach Élite');
@@ -82,8 +83,8 @@ export default function ElArquitecto() {
   const [nutritionProgramResolved, setNutritionProgramResolved] = useState(false);
   // Lo escrito en las pantallas heredadas que no se pudo guardar porque se activó un programa con plan versionado ({ items } | null).
   const [legacyEditsNotice, setLegacyEditsNotice] = useState(null);
-  
-  const [vipExpanded, setVipExpanded] = useState(true); 
+
+  const [vipExpanded, setVipExpanded] = useState(true);
   const [routineStatus, setRoutineStatus] = useState('NEW');
 
   // ⚖️ ESTADOS DE RECALIBRACIÓN BIOMÉTRICA (NUEVO)
@@ -138,7 +139,7 @@ export default function ElArquitecto() {
         setNutritionProgramAvailable(hasNutritionProgram);
         setNutritionProgramResolved(true);
         setRoutineStatus(profile.routine_status || 'NEW');
-        
+
         if(profile.coach_id) {
           const { data: coachData } = await supabase.from('coaches_profile').select('full_name').eq('id', profile.coach_id).maybeSingle();
           if(coachData) setCoachName(coachData.full_name);
@@ -250,7 +251,7 @@ export default function ElArquitecto() {
 
       setAthlete({...athlete, weight: recalWeight, goal: recalGoal});
       setShowRecalibration(false);
-      
+
       // Si es élite, el siguiente paso es el laboratorio. Si no, directo a auditoría.
       if (athlete.b2c_plan === 'ELITE') {
         setShowFoodLab(true);
@@ -283,7 +284,7 @@ export default function ElArquitecto() {
     setIsGeneratingDiet(true);
     try {
       // Usamos los macros ya recalibrados en memoria (athlete.weight, athlete.goal)
-      let proMultiplier = 2.2; let fatMultiplier = 0.8; let carbMultiplier = 3.0; 
+      let proMultiplier = 2.2; let fatMultiplier = 0.8; let carbMultiplier = 3.0;
       if (athlete.goal === 'Pérdida de Grasa') { carbMultiplier = 1.5; proMultiplier = 2.5; } else if (athlete.goal === 'Ganancia Muscular') { carbMultiplier = 4.5; fatMultiplier = 1.0; }
       const protein = Math.round(athlete.weight * proMultiplier); const fats = Math.round(athlete.weight * fatMultiplier); const carbs = Math.round(athlete.weight * carbMultiplier);
       const newMacros = { calories: Math.round((protein * 4) + (carbs * 4) + (fats * 9)), protein, carbs, fats };
@@ -310,7 +311,7 @@ export default function ElArquitecto() {
       });
 
       const custom_macros = { totals: newMacros, meals: meals, weekly_calendar: generatedCalendar };
-      
+
       requireWrittenRow(await supabase.from('athletes_profile').update({
         food_preferences: selectedFoods,
         custom_macros: custom_macros,
@@ -318,7 +319,7 @@ export default function ElArquitecto() {
       }).eq('id', athlete.id).select('id'));
 
       setMacros(newMacros);
-      setCustomWeeklyCalendar(generatedCalendar); 
+      setCustomWeeklyCalendar(generatedCalendar);
       setRoutineStatus('PENDING_AUDIT');
       setShowFoodLab(false);
       alert("✅ Datos Recalibrados. Dieta enviada al Coach para auditoría final.");
@@ -342,7 +343,7 @@ export default function ElArquitecto() {
   const dynamicChartOptions = {
     responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
     plugins: { legend: { position: 'top', labels: { color: '#cbd5e1', font: { size: 10 } } } },
-    scales: { 
+    scales: {
       y: { title: { display: true, text: coachChart?.yAxisLabel || '', color: '#cbd5e1' }, grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#888' } },
       x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#888' } }
     }
@@ -356,7 +357,7 @@ export default function ElArquitecto() {
       {coachAlerts.map(alert => {
         const colors = getAlertClasses(alert.color);
         return (
-          <button 
+          <button
             key={alert.id}
             onClick={() => setSelectedAlertModal(alert)}
             className={`text-left rounded-2xl p-4 flex items-center gap-4 transition-all hover:scale-[1.02] shadow-lg border ${colors.bg} ${colors.border} ${colors.text}`}
@@ -372,11 +373,11 @@ export default function ElArquitecto() {
     </div>
   ) : null;
 
-  if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><Activity className="animate-spin" color={theme?.brandColor || '#f59e0b'} size={40}/></div>;
+  if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white font-sans pb-24 relative overflow-hidden">
-      
+
       {/* ⚖️ PANTALLA RECALIBRACIÓN BIOMÉTRICA (INTERCEPTOR CUANDO ES 'NEW') */}
       {showRecalibration && !nutritionProgramAvailable && (
         <div className="fixed inset-0 z-[60] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-4">
@@ -388,7 +389,7 @@ export default function ElArquitecto() {
               <h1 className="text-2xl font-black uppercase tracking-widest text-white">Recalibración Biométrica</h1>
               <p className="text-xs text-neutral-400 font-mono mt-2">Tu coach ha solicitado una actualización de protocolo. Ingresa tu peso actual y nuevo objetivo para recalcular tus algoritmos.</p>
             </div>
-            
+
             <div className="space-y-4 mb-8">
               <div className="bg-black border border-neutral-800 rounded-xl p-4">
                 <label className="text-[10px] font-black uppercase tracking-widest text-blue-400 block mb-2">Peso Actual (KG)</label>
@@ -466,7 +467,7 @@ export default function ElArquitecto() {
             <h2 className="text-xl font-black uppercase text-blue-400 mb-6 flex items-center gap-3">
               <DynamicIcon name={selectedToolModal.icon} size={24}/> {selectedToolModal.title}
             </h2>
-            
+
             {selectedToolModal.showChart && coachChart?.enabled && activeChartData && (
               <div className="w-full h-[300px] bg-black/50 rounded-2xl p-4 border border-neutral-800 mb-6">
                 {coachChart.type === 'bar' ? (
@@ -496,7 +497,7 @@ export default function ElArquitecto() {
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 relative z-10 space-y-6">
         {athlete?.id && <NutritionSurvey key={athlete.id} athleteId={athlete.id} />}
         <WomensPerformanceContext athlete={athlete} focus="NUTRITION" />
-        
+
         {/* ENCABEZADO Y ESTADO */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#111] border border-neutral-800 rounded-3xl p-6 shadow-xl">
           <div className="text-center sm:text-left">
@@ -568,7 +569,7 @@ export default function ElArquitecto() {
 
           {vipExpanded && athlete?.b2c_plan === 'ELITE' && (
             <div className="relative p-6 pt-0 animate-in slide-in-from-top-4 duration-300 border-t border-amber-500/20 mt-2">
-              
+
               {routineStatus !== 'APPROVED' && (
                 <div className="absolute inset-0 z-20 bg-[#0a0a0a]/80 backdrop-blur-[8px] flex flex-col items-center justify-center rounded-b-3xl">
                   <div className="bg-black/90 border border-amber-500/30 p-8 rounded-3xl text-center shadow-2xl max-w-md mx-4 relative overflow-hidden">
@@ -633,9 +634,9 @@ export default function ElArquitecto() {
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {coachTools.map(tool => (
-                <button 
-                  key={tool.id} 
-                  onClick={() => setSelectedToolModal(tool)} 
+                <button
+                  key={tool.id}
+                  onClick={() => setSelectedToolModal(tool)}
                   className="bg-neutral-900 border border-neutral-800 hover:border-blue-500 hover:bg-blue-500/10 rounded-xl p-4 flex flex-col items-center justify-center gap-2 transition-all group"
                 >
                   <DynamicIcon name={tool.icon} className="text-neutral-500 group-hover:text-blue-400" />
