@@ -7,14 +7,14 @@
 .genesis-platform-signature img { width:24px; height:24px; object-fit:contain; }
 .genesis-platform-signature strong { color:#fff; font-size:9px; letter-spacing:.06em; }
 .genesis-loading { display:grid; place-items:center; min-width:56px; min-height:56px; }
-.genesis-loading__ring { width:44px; height:44px; border:4px solid #353a40; border-top-color:#dfff00 !important; border-radius:50%; animation:genesis-load .8s linear infinite; }
+.genesis-loading__ring { width:44px; height:44px; border:4px solid #353a40; border-top-color:var(--genesis-accent,#dfff00) !important; border-radius:50%; animation:genesis-load .8s linear infinite; }
 @keyframes genesis-load { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce) { .genesis-loading__ring { animation:none; } }
 .admin-chat-dock { position:fixed; right:20px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:60; color:#fff; }
-.admin-chat-dock__trigger { display:flex; align-items:center; gap:10px; margin-left:auto; min-height:48px; padding:12px 20px; border-radius:14px; background:#dfff00; color:#080a0b; font-size:13px; font-weight:850; box-shadow:0 8px 28px #0005; }
-.admin-chat-dock__panel { width:min(620px,calc(100vw - 24px)); height:min(650px,calc(100svh - 100px)); margin-bottom:10px; border:1px solid #444a52; border-radius:18px; overflow:hidden; background:#0a0a0a; box-shadow:0 15px 70px #0009; }
+.admin-chat-dock__trigger { display:flex; align-items:center; gap:10px; margin-left:auto; min-height:48px; padding:12px 20px; border-radius:14px; background:var(--genesis-accent,#dfff00); color:var(--genesis-accent-ink,#080a0b); font-size:13px; font-weight:850; box-shadow:0 8px 28px #0005; }
+.admin-chat-dock__panel { width:min(620px,calc(100vw - 24px)); height:min(650px,calc(100svh - 100px)); margin-bottom:10px; border:1px solid var(--genesis-border); border-radius:18px; overflow:hidden; background:var(--genesis-bg); color:var(--genesis-text); box-shadow:0 15px 70px #0009; }
 .admin-chat-dock__panel[hidden] { display:none; }
-.admin-chat-dock__header { display:flex; height:48px; align-items:center; justify-content:space-between; padding:0 14px; background:#191c20; border-bottom:1px solid #34383e; font-size:13px; }
+.admin-chat-dock__header { display:flex; height:48px; align-items:center; justify-content:space-between; padding:0 14px; background:var(--genesis-surface); color:var(--genesis-text); border-bottom:1px solid var(--genesis-border); font-size:13px; }
 .admin-chat-dock__header > div { display:flex; gap:3px; }
 .admin-chat-dock__header button { display:grid; place-items:center; width:36px; height:36px; border-radius:8px; }
 .admin-chat-dock__header button:hover { background:#ffffff18; }
@@ -28,7 +28,33 @@
 .genesis-admin-nav > div:last-child { flex-wrap:wrap; }
 .genesis-admin .admin-filter { border:1px solid currentColor; border-radius:10px; background:transparent; padding:10px 12px; font-size:12px; max-width:100%; }
 .genesis-admin .admin-filter option { background:#fff; color:#111; }
-.genesis-admin :is(button,a,input,select):focus-visible,.admin-chat-dock :is(button,input,textarea):focus-visible { outline:2px solid #dfff00; outline-offset:3px; }
+
+/* Access keeps the platform identity; workspaces inherit their authorized palette. */
+.genesis-locale-toggle__selected { background:var(--genesis-accent,#dfff00); color:var(--genesis-accent-ink,#080a0b); }
+.genesis-locale-toggle { background:var(--genesis-surface); border-color:var(--genesis-border); }
+.genesis-locale-toggle button[aria-pressed="false"]:hover { background:color-mix(in srgb,var(--genesis-text) 10%,transparent); color:var(--genesis-text); }
+.genesis-theme-root[data-brand-theme="true"] img[src="/genesis-transformation.svg"] { background:#08090a; border-radius:8px; }
+.genesis-brand-button { background:var(--genesis-accent); color:var(--genesis-accent-ink); }
+.genesis-brand-border { border-color:color-mix(in srgb,var(--genesis-accent) 35%,transparent); }
+.genesis-brand-text { color:var(--genesis-accent); }
+.genesis-brand-tint { background:color-mix(in srgb,var(--genesis-accent) 12%,transparent); }
+.genesis-public-auth { font-family:var(--genesis-font-body); --genesis-accent:#dfff00; --genesis-accent-ink:#080a0b; color-scheme:dark; }
+.genesis-public-auth :is(.bg-amber-500,button[type="submit"]) { background:#dfff00; color:#080a0b; }
+.genesis-public-auth :is(.text-amber-400,.text-amber-500) { color:#dfff00; }
+.genesis-public-auth :is(input,button,a):focus-visible { outline:2px solid #dfff00; outline-offset:3px; }
+.genesis-public-auth input:focus { border-color:#dfff00; }
+.genesis-public-auth button[type="submit"] { transition:background-color .18s,transform .18s; }
+.genesis-public-auth button[type="submit"]:hover:not(:disabled) { background:#edff80; transform:translateY(-1px); }
+.genesis-public-auth > div { border-top:3px solid #dfff00; }
+.genesis-public-auth a:hover { color:#dfff00; }
+.genesis-theme-root[data-brand-theme="true"] :is(.text-amber-500,[class~="text-[#dfff00]"]) { color:var(--genesis-accent) !important; }
+.genesis-theme-root[data-brand-theme="true"] :is(.bg-amber-500,.bg-amber-400,[class~="bg-[#dfff00]"]) { background-color:var(--genesis-accent) !important; color:var(--genesis-accent-ink) !important; }
+.genesis-theme-root[data-brand-theme="true"] :is([class~="bg-amber-500/5"],[class~="bg-amber-500/10"],[class~="bg-amber-500/20"]) { background-color:color-mix(in srgb,var(--genesis-accent) 12%,transparent) !important; }
+.genesis-theme-root[data-brand-theme="true"] :is([class~="border-amber-500/20"],[class~="border-amber-500/30"],[class~="border-amber-500/50"]) { border-color:color-mix(in srgb,var(--genesis-accent) 40%,transparent) !important; }
+.genesis-theme-root[data-brand-theme="true"] [class~="hover:text-amber-500"]:hover { color:var(--genesis-accent) !important; }
+.genesis-theme-root[data-brand-theme="true"] :is([class~="hover:bg-amber-400"],[class~="hover:bg-amber-500"]):hover { background-color:var(--genesis-accent) !important; color:var(--genesis-accent-ink) !important; }
+.genesis-theme-root[data-brand-theme="true"] :is(input,select,textarea):focus { border-color:var(--genesis-accent); }
+.genesis-admin :is(button,a,input,select):focus-visible,.admin-chat-dock :is(button,input,textarea):focus-visible { outline:2px solid var(--genesis-accent,#dfff00); outline-offset:3px; }
 @media(max-width:640px) { .admin-chat-dock { right:12px; } .genesis-admin-nav > div:last-child { width:100%; } .genesis-admin-nav .overflow-x-auto { flex:1; } }
 
 :root {
@@ -692,7 +718,7 @@ svg {
 
 .genesis-theme-root[data-brand-theme="true"] :is(
   .genesis-surface-panel, .genesis-surface,
-  [class~="bg-[#111]"], [class~="bg-[#111111]"], [class~="bg-[#181124]"],
+  [class~="bg-[#111]"], [class~="bg-[#111111]"], [class~="bg-[#181124]"], [class~="bg-[#161616]"], [class~="bg-black/60"],
   [class~="bg-[#15120d]"], [class~="bg-[#171222]"], [class~="bg-neutral-900"],
   [class~="bg-neutral-950"], [class~="bg-black"]
 ) {

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 const COACH_THEMES = [
-  { id: 'dark', name: 'Dark Genesis', bg: 'bg-[#0a0a0a]', card: 'bg-[#111111]', border: 'border-neutral-800', text: 'text-white', accent: 'text-amber-500' },
+  { id: 'dark', name: 'Dark Genesis', bg: 'bg-[#0a0a0a]', card: 'bg-[#111111]', border: 'border-neutral-800', text: 'text-white', accent: 'text-[#dfff00]' },
   { id: 'midnight', name: 'Midnight Blue', bg: 'bg-[#050B14]', card: 'bg-[#0A192F]', border: 'border-blue-900/50', text: 'text-blue-50', accent: 'text-blue-400' },
   { id: 'crimson', name: 'Crimson Force', bg: 'bg-[#1a0505]', card: 'bg-[#2a0808]', border: 'border-red-900/50', text: 'text-red-50', accent: 'text-red-500' },
   { id: 'cyberpunk', name: 'Cyberpunk Neon', bg: 'bg-[#0d0221]', card: 'bg-[#1a053a]', border: 'border-purple-500/30', text: 'text-pink-50', accent: 'text-cyan-400' },
@@ -394,7 +394,7 @@ export default function CoachSettings() {
             <div className="mb-6 rounded-2xl border border-current/20 p-4">
               <label className="flex items-start gap-3 text-sm cursor-pointer">
                 <input type="checkbox" checked={signatureDraft ?? theme.showPlatformSignature !== false} disabled={!isElite || busy || !theme.signatureReady}
-                  onChange={(event) => void saveSignature(event.target.checked)} className="mt-1 h-5 w-5 accent-[#dfff00]" />
+                  onChange={(event) => void saveSignature(event.target.checked)} className="mt-1 h-5 w-5 accent-[var(--genesis-accent)]" />
                 <span><strong>{copy('Mostrar «Tecnología Genesis OS»', 'Show “Powered by Genesis OS”')}</strong>
                   <span className="block mt-1 text-xs opacity-70">{copy('Firma discreta en tu espacio y el de tus atletas. En Élite puedes ocultarla sin cambiar tu logo, avatar ni fondo.', 'A discreet signature in your space and your athletes’ space. Elite can hide it without changing your logo, avatar or background.')}</span>
                 </span>

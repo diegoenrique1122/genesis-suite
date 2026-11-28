@@ -485,14 +485,14 @@ export default function Chat({ embedded = false }) {
     );
   }
 
-  const brand = theme?.brandColor || '#f59e0b';
+  const brand = theme?.brandColor || '#dfff00';
   const isGodMode = profile?.role === 'SUPER_ADMIN';
 
   return (
     <div className={`min-h-screen bg-[#0a0a0a] text-white font-sans flex flex-col relative overflow-hidden ${embedded ? 'genesis-chat-embedded' : ''}`}>
       <div
         className="absolute top-0 right-0 w-96 h-96 opacity-10 pointer-events-none rounded-full blur-3xl"
-        style={{ backgroundColor: isGodMode ? '#3b82f6' : brand }}
+        style={{ backgroundColor: brand }}
       />
 
       <nav hidden={embedded} className="border-b border-neutral-800 bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-30 shrink-0">
@@ -716,8 +716,8 @@ export default function Chat({ embedded = false }) {
                   !newMessage.trim() ||
                   (activeTab === 'PRIVATE' && !selectedContactId)
                 }
-                className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all disabled:opacity-40 text-black font-black"
-                style={{ backgroundColor: isGodMode ? '#3b82f6' : brand }}
+                className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all disabled:opacity-40 font-black"
+                style={{ backgroundColor: brand, color: 'var(--genesis-accent-ink)' }}
               >
                 {realtimeReady ? <Send size={16} /> : <Loader2 size={16} className="animate-spin" />}
               </button>

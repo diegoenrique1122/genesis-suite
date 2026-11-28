@@ -909,11 +909,11 @@ export default function App() {
 
   return (
 
-    <ThemeProvider>
+    <BrowserRouter>
 
-      <LocaleProvider>
+      <ThemeProvider>
 
-        <BrowserRouter>
+        <LocaleProvider>
 
         <Routes>
 
@@ -1239,10 +1239,10 @@ export default function App() {
         </Routes>
         <PlatformSignature />
 
-      </BrowserRouter>
-
       </LocaleProvider>
 
-    </ThemeProvider>
+      </ThemeProvider>
+
+    </BrowserRouter>
   );
 }

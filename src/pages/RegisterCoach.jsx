@@ -45,7 +45,7 @@ export default function RegisterCoach() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-4">
+    <div className="genesis-public-auth min-h-screen bg-[#0a0a0a] flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-[#111] border border-neutral-800 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
         <div className="absolute right-6 top-6"><LocaleToggle /></div>
         <div className="flex flex-col items-center mb-8 text-center"><img src="/genesis-transformation.svg" alt="Genesis OS" className="w-16 h-16 mb-4" /><h1 className="text-2xl font-black text-white uppercase tracking-widest">{t('coachPortal')}</h1><p className="text-xs text-neutral-500 font-mono mt-2">{t('coachRegistrationSubtitle')}</p></div>

@@ -51,6 +51,8 @@ Marca compartida: tema, imagen, tamaño y opacidad del coach Élite aplicados a 
 
 Acuerdo de marca blanca (27 noviembre): firma mínima de Genesis en rutas autenticadas, con opción Élite para ocultarla en coach y atletas; avatares y logos del entrenador se conservan. Cargadores de entrada verde eléctrico. Consola administrativa con resumen actual, directorio de atletas filtrable y chat inferior; validado en revisión aislada con servicios reales.
 
+Paletas: acceso y registros públicos siempre verde eléctrico; personalización interna de Super Admin/coach Élite, heredada por sus atletas. Selector de idioma y chat usan la misma paleta. Women’s Performance deja de fijar violeta propio; se preservan los colores semánticos de estado y datos.
+
 F3.5 Matriz de siete perfiles y variantes de plan y género; pruebas escritorio/móvil.
 Estado: sistema visual existente y ajustes coach E1 implementados con fixtures; aceptación real pendiente.
 

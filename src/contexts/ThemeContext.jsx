@@ -1,3 +1,5 @@
+import GenesisLoading from '../components/GenesisLoading';
+import { useLocation } from 'react-router-dom';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
 
@@ -5,7 +7,7 @@ const ThemeContext = createContext();
 
 const THEME_PRESETS = {
   dark: {
-    brandColor: '#f59e0b',
+    brandColor: '#dfff00',
     bgColor: '#0a0a0a',
     cardColor: '#111111',
     borderColor: '#262626',
@@ -49,6 +51,8 @@ const THEME_PRESETS = {
 };
 
 const DEFAULT_THEME = {
+  appearanceReady: false,
+  role: null,
   signatureReady: false,
   showPlatformSignature: true,
   coachBrandName: '',
@@ -69,12 +73,21 @@ const clamp = (value, minimum, maximum, fallback) => {
 };
 
 export default function ThemeProviderComponent({ children }) {
-  const [theme, setTheme] = useState(DEFAULT_THEME);
+  const [storedTheme, setTheme] = useState(DEFAULT_THEME);
+  const { pathname } = useLocation();
+  const publicAccess = pathname === '/' || pathname.startsWith('/register/');
+  const theme = publicAccess ? DEFAULT_THEME : storedTheme;
 
   const request = useRef(0);
+  const loadedIdentity = useRef(undefined);
   const loadTheme = useCallback(async (session) => {
     const ticket = ++request.current;
-    const apply = (value) => { if (ticket === request.current) setTheme(value); };
+    const identity = session?.user?.id || null;
+    if (loadedIdentity.current !== identity) {
+      loadedIdentity.current = identity;
+      setTheme(current => ({ ...current, appearanceReady: false }));
+    }
+    const apply = (value) => { if (ticket === request.current) setTheme({ ...value, appearanceReady: true }); };
     try {
       if (!session) {
         apply(DEFAULT_THEME);
@@ -94,7 +107,7 @@ export default function ThemeProviderComponent({ children }) {
 
       let coachData = null;
 
-      if (userMaster.role === 'COACH' || userMaster.role === 'SUPER_ADMIN') {
+      if (userMaster.role === 'COACH') {
         const { data, error } = await supabase
           .from('coaches_profile')
           .select('full_name, b2b_plan, theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle')
@@ -120,21 +133,23 @@ export default function ThemeProviderComponent({ children }) {
         }
       }
 
-      const branded = userMaster.role === 'COACH' || userMaster.role === 'ATHLETE';
-      const eliteBrand = coachData?.b2b_plan === 'ELITE';
+      const isAdmin = userMaster.role === 'SUPER_ADMIN';
+      const branded = true;
+      const eliteBrand = !isAdmin && coachData?.b2b_plan === 'ELITE';
       let inheritedBrand = coachData;
-      if (branded && !eliteBrand) {
+      if (!eliteBrand) {
         const { data, error } = await supabase.from('super_admin_settings')
           .select('watermark_url, watermark_opacity, watermark_size, instagram_handle').eq('id', 1).maybeSingle();
         if (error) throw error;
         inheritedBrand = data ? { ...data, brand_logo_url: data.watermark_url } : null;
       }
-      const themeId = eliteBrand ? coachData?.theme_id || 'dark' : 'dark';
+      const themeId = isAdmin ? localStorage.getItem('genesis_admin_theme') || 'dark' : eliteBrand ? coachData?.theme_id || 'dark' : 'dark';
       const preset = THEME_PRESETS[themeId] || THEME_PRESETS.dark;
 
       const signature = await supabase.rpc('genesis_platform_signature');
       if (signature.error) throw signature.error;
       apply({
+        role: userMaster.role,
         signatureReady: true,
         showPlatformSignature: signature.data?.visible !== false,
         eliteBrand,
@@ -169,6 +184,12 @@ export default function ThemeProviderComponent({ children }) {
     await loadTheme(data.session);
   }, [loadTheme]);
 
+  const setAdminTheme = useCallback((themeId) => {
+    if (storedTheme.role !== 'SUPER_ADMIN' || !THEME_PRESETS[themeId]) return;
+    localStorage.setItem('genesis_admin_theme', themeId);
+    setTheme(current => ({ ...current, themeId, ...THEME_PRESETS[themeId] }));
+  }, [storedTheme.role]);
+
   useEffect(() => {
     const requests = request;
     void refreshTheme();
@@ -176,12 +197,15 @@ export default function ThemeProviderComponent({ children }) {
       queueMicrotask(() => { void loadTheme(session); });
     });
     const refreshVisible = () => { if (document.visibilityState === 'visible') void refreshTheme(); };
+    const refreshStorage = event => { if (event.key === 'genesis_admin_theme') refreshVisible(); };
+    window.addEventListener('storage', refreshStorage);
     window.addEventListener('focus', refreshVisible);
     document.addEventListener('visibilitychange', refreshVisible);
     const timer = window.setInterval(refreshVisible, 60000);
     return () => {
       requests.current++;
       subscription.unsubscribe();
+      window.removeEventListener('storage', refreshStorage);
       window.removeEventListener('focus', refreshVisible);
       document.removeEventListener('visibilitychange', refreshVisible);
       window.clearInterval(timer);
@@ -196,6 +220,7 @@ export default function ThemeProviderComponent({ children }) {
 
   const themeVariables = {
     '--genesis-accent': theme.brandColor,
+    '--genesis-accent-ink': theme.brandColor === '#2563eb' ? '#ffffff' : '#080a0b',
     '--genesis-surface-raised': theme.cardColor,
     '--genesis-bg': theme.bgColor,
     '--genesis-surface': theme.cardColor,
@@ -209,12 +234,14 @@ export default function ThemeProviderComponent({ children }) {
         theme,
         setTheme,
         refreshTheme,
+        setAdminTheme,
       }}
     >
       <div
         className="genesis-theme-root relative z-10 w-full min-h-screen"
         data-theme-id={theme.themeId}
-        data-brand-theme={theme.branded}
+        data-brand-theme={!publicAccess}
+        data-public-access={publicAccess}
         style={{ ...themeVariables, backgroundColor: theme.bgColor, color: theme.textColor }}
       >
         <style>{`
@@ -249,7 +276,7 @@ export default function ThemeProviderComponent({ children }) {
             </div>
           </div>
         ) : null}
-        <div className="genesis-theme-content relative z-10 min-h-screen">{children}</div>
+        <div className="genesis-theme-content relative z-10 min-h-screen">{!publicAccess && !theme.appearanceReady ? <div className="min-h-screen grid place-items-center"><GenesisLoading /></div> : children}</div>
       </div>
     </ThemeContext.Provider>
   );

@@ -10,8 +10,8 @@ import { useWomensPerformance, womensPerformanceRequest, WOMENS_FOCUS } from '..
 import { summarizeNutrition } from '../utils/athleteHistoryAnalytics';
 
 const symptoms = { CRAMPS: 'Cólicos', HEADACHE: 'Dolor de cabeza', BLOATING: 'Hinchazón', FATIGUE: 'Fatiga' };
-const inputClass = 'mt-1 block w-full rounded-xl border border-violet-400/30 bg-[#181124] p-3 text-white';
-const buttonClass = 'rounded-xl bg-violet-200 px-4 py-2.5 font-semibold text-violet-950 disabled:opacity-50';
+const inputClass = 'mt-1 block w-full rounded-xl border genesis-brand-border bg-[var(--genesis-surface)] p-3 text-white';
+const buttonClass = 'rounded-xl genesis-brand-button px-4 py-2.5 font-semibold disabled:opacity-50';
 const todayKey = () => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const empty = { period_start: false, energy: '', recovery: '', symptoms: [] };
 
@@ -62,8 +62,8 @@ function DailyContext({ athleteId, coachId, day, apps }) {
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {modules.filter(([allowed]) => allowed).map(([, Icon, label, path, summary]) => (
-          <Link key={path} to={path} className="rounded-xl border border-violet-400/20 p-4 text-neutral-200 transition hover:border-violet-300">
-            <Icon size={19} className="mb-2 text-violet-300" aria-hidden="true" />
+          <Link key={path} to={path} className="rounded-xl border genesis-brand-border p-4 text-neutral-200 transition hover:border-[var(--genesis-accent)]">
+            <Icon size={19} className="mb-2 genesis-brand-text" aria-hidden="true" />
             <span className="block font-bold">{label}</span>
             <span className="mt-1 block text-xs text-neutral-300">{state ? summary : 'Cargando registros…'}</span>
           </Link>
@@ -116,7 +116,7 @@ export default function WomensPerformance({ apps }) {
     <GenesisAppShell title="Women’s Performance" contextLabel="Registro privado" eyebrow="Tu evolución"
       description="Registra cómo te sientes y revisa tus observaciones junto a tu actividad."
       actions={<Link to="/client" className="genesis-control inline-flex items-center gap-2 px-3 py-2 text-white"><ArrowLeft size={16} aria-hidden="true" /> Mi panel</Link>}>
-      <div className="mx-auto max-w-4xl space-y-5" style={{ '--genesis-accent': '#c4b5fd' }}>
+      <div className="mx-auto max-w-4xl space-y-5">
         {loading && !busy && <p role="status" className="text-neutral-300">Cargando tu registro…</p>}
         {failed && <p role="alert" className="text-rose-200">No se pudo cargar el registro. <button type="button" onClick={refresh} className="underline">Reintentar</button></p>}
         {!loading && !failed && !data?.available && <p className="text-neutral-300">Women’s Performance no está disponible para tu perfil actual.</p>}
@@ -124,7 +124,7 @@ export default function WomensPerformance({ apps }) {
           <>
             <GenesisSurface className="p-5 sm:p-6">
               <div className="mb-4 flex gap-3">
-                <HeartPulse size={23} className="mt-1 text-violet-300" aria-hidden="true" />
+                <HeartPulse size={23} className="mt-1 genesis-brand-text" aria-hidden="true" />
                 <div>
                   <h2 className="text-lg font-bold text-white">Registro personal</h2>
                   <p className="text-sm text-neutral-300">El inicio del período, los síntomas y tus valoraciones quedan en tu cuenta.</p>
@@ -153,7 +153,7 @@ export default function WomensPerformance({ apps }) {
                   <legend className="text-sm font-semibold text-white">Síntomas observados</legend>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {Object.entries(symptoms).map(([id, label]) => (
-                      <label key={id} className="flex items-center gap-2 rounded-lg border border-violet-400/25 px-3 py-2 text-sm text-neutral-200">
+                      <label key={id} className="flex items-center gap-2 rounded-lg border genesis-brand-border px-3 py-2 text-sm text-neutral-200">
                         <input type="checkbox" checked={form.symptoms.includes(id)}
                           onChange={(event) => change('symptoms', event.target.checked ? [...form.symptoms, id] : form.symptoms.filter((value) => value !== id))} />
                         {label}
@@ -173,9 +173,9 @@ export default function WomensPerformance({ apps }) {
               {data.share ? (
                 <>
                   <p className="text-sm text-neutral-200">Tema compartido: <strong>{WOMENS_FOCUS[data.share.focus]}</strong></p>
-                  {data.share.response && <p className="break-words rounded-xl bg-violet-950/40 p-3 text-sm text-white">{data.share.response}</p>}
+                  {data.share.response && <p className="break-words rounded-xl genesis-brand-tint p-3 text-sm text-white">{data.share.response}</p>}
                   <button type="button" disabled={busy} onClick={() => save('share', { p_focus: null }, 'Acceso retirado.')}
-                    className="rounded-lg border border-violet-400/40 px-4 py-2 text-sm text-violet-200">Retirar acceso</button>
+                    className="rounded-lg border genesis-brand-border px-4 py-2 text-sm genesis-brand-text">Retirar acceso</button>
                 </>
               ) : data.coachId ? (
                 <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); void save('share', { p_focus: focus }, 'Tema compartido.'); }}>
@@ -193,10 +193,10 @@ export default function WomensPerformance({ apps }) {
               <h2 className="text-lg font-bold text-white">Historial privado</h2>
               {data.legacyPeriodStart && <p className="text-sm text-neutral-300">Inicio guardado en el registro anterior: {data.legacyPeriodStart}</p>}
               {data.checkins.length ? (
-                <ul className="divide-y divide-violet-400/15">
+                <ul className="divide-y divide-[var(--genesis-border)]">
                   {data.checkins.map((entry) => (
                     <li key={entry.day} className="py-3">
-                      <button type="button" className="font-semibold text-violet-200 hover:underline"
+                      <button type="button" className="font-semibold genesis-brand-text hover:underline"
                         onClick={() => { setDay(entry.day); setDraft(null); }}>{entry.day}</button>
                       <p className="mt-1 text-sm text-neutral-300">{[
                         entry.period_start ? 'Inicio del período' : null,
@@ -211,7 +211,7 @@ export default function WomensPerformance({ apps }) {
             </GenesisSurface>
           </>
         )}
-        {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-rose-200' : 'text-violet-200'}>{message.text}</p>}
+        {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-rose-200' : 'genesis-brand-text'}>{message.text}</p>}
       </div>
     </GenesisAppShell>
   );

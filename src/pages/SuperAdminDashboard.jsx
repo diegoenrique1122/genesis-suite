@@ -1,3 +1,4 @@
+import { useTheme } from '../contexts/ThemeContext';
 import AdminChatDock from '../components/AdminChatDock';
 import AdminAnalytics from '../components/AdminAnalytics';
 import { normalizeAdminPlan } from '../services/adminAnalytics';
@@ -35,10 +36,8 @@ export default function SuperAdminDashboard() {
   // PESTAÑAS MAESTRAS
   const [activeTab, setActiveTab] = useState('DASHBOARD');
 
-  const [activeTheme, setActiveTheme] = useState(() => {
-    const saved = localStorage.getItem('genesis_admin_theme');
-    return ADMIN_THEMES.find(t => t.id === saved) || ADMIN_THEMES[0];
-  });
+  const { theme, setAdminTheme, refreshTheme } = useTheme();
+  const activeTheme = ADMIN_THEMES.find(item => item.id === theme.themeId) || ADMIN_THEMES[0];
 
 
   const [stats, setStats] = useState({ totalCoaches: 0, totalAthletes: 0, pendingCoaches: 0, pendingRequests: 0 });
@@ -85,8 +84,7 @@ export default function SuperAdminDashboard() {
   const [expandedCoachId, setExpandedCoachId] = useState(null);
 
   const changeTheme = (themeConfig) => {
-    setActiveTheme(themeConfig);
-    localStorage.setItem('genesis_admin_theme', themeConfig.id);
+    setAdminTheme(themeConfig.id);
   };
 
   const loadSuperAdminData = useCallback(async () => {
@@ -578,6 +576,7 @@ export default function SuperAdminDashboard() {
       }
 
       setWatermarkFile(null);
+      await refreshTheme();
 
       alert(
         '✅ Configuración Global Guardada.'
@@ -618,16 +617,6 @@ export default function SuperAdminDashboard() {
 
   return (
     <div className={`genesis-admin min-h-screen ${activeTheme.bg} ${activeTheme.text} font-sans pb-24 transition-colors duration-500 relative overflow-hidden`}>
-
-      {/* MARCA DE AGUA */}
-      {globalSettings.watermark_url && (
-        <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center z-0" style={{ opacity: globalSettings.watermark_opacity / 100 }}>
-          <img src={globalSettings.watermark_url} alt="Watermark" style={{ width: `${globalSettings.watermark_size}%`, objectFit: 'contain' }} className="blur-[1px] drop-shadow-2xl"/>
-          {globalSettings.instagram_handle && (
-            <div className="flex items-center gap-3 mt-6 text-4xl sm:text-6xl font-black tracking-widest text-white/40 drop-shadow-lg"><AtSign size={48} /> {globalSettings.instagram_handle.replace('@', '')}</div>
-          )}
-        </div>
-      )}
 
       {/* NAVBAR */}
       <nav className={`${activeTheme.card} ${activeTheme.border} border-b sticky top-0 z-40 shadow-lg bg-opacity-80 backdrop-blur-md`}>

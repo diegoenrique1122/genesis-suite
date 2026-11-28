@@ -39,7 +39,7 @@ export default function AdminAnalytics({ coaches, athletes, plan, onPlanChange, 
         <div className="mt-4 space-y-5">{data.plans.map(({key,count,percent}) => <div key={key}>
           <div className="flex justify-between text-xs"><span>{key === 'SIN_PLAN' ? copy('Sin plan','No plan') : key}</span><strong>{count} · {format(percent)} %</strong></div>
           <div className="mt-2 h-3 rounded bg-current/10" role="meter" aria-label={key} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-valuetext={`${count} / ${data.managedCount}`}>
-            <div className="h-full rounded" style={{width:`${percent}%`,background:key==='ELITE'?'#dfff00':key==='EVOLUCION'?'#60a5fa':'#9ca3af'}}/>
+            <div className="h-full rounded" style={{width:`${percent}%`,background:key==='ELITE'?'var(--genesis-accent)':key==='EVOLUCION'?'#60a5fa':'#9ca3af'}}/>
           </div>
         </div>)}</div>
         {!data.managedCount && <p className="mt-4 text-sm opacity-70">{copy('Todavía no hay atletas vinculados en este filtro.','No linked athletes in this filter yet.')}</p>}
