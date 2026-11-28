@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
 
 const ThemeContext = createContext();
@@ -50,6 +50,7 @@ const THEME_PRESETS = {
 
 const DEFAULT_THEME = {
   themeId: 'dark',
+  branded: false,
   ...THEME_PRESETS.dark,
   logoUrl: null,
   watermarkText: '',
@@ -66,10 +67,13 @@ const clamp = (value, minimum, maximum, fallback) => {
 export default function ThemeProviderComponent({ children }) {
   const [theme, setTheme] = useState(DEFAULT_THEME);
 
-  const loadTheme = async (session) => {
+  const request = useRef(0);
+  const loadTheme = useCallback(async (session) => {
+    const ticket = ++request.current;
+    const apply = (value) => { if (ticket === request.current) setTheme(value); };
     try {
       if (!session) {
-        setTheme(DEFAULT_THEME);
+        apply(DEFAULT_THEME);
         return;
       }
 
@@ -80,7 +84,7 @@ export default function ThemeProviderComponent({ children }) {
         .single();
 
       if (roleError || !userMaster) {
-        setTheme(DEFAULT_THEME);
+        apply(DEFAULT_THEME);
         return;
       }
 
@@ -89,7 +93,7 @@ export default function ThemeProviderComponent({ children }) {
       if (userMaster.role === 'COACH' || userMaster.role === 'SUPER_ADMIN') {
         const { data, error } = await supabase
           .from('coaches_profile')
-          .select('theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle')
+          .select('b2b_plan, theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle')
           .eq('user_id', session.user.id)
           .maybeSingle();
 
@@ -104,7 +108,7 @@ export default function ThemeProviderComponent({ children }) {
         if (!athleteError && athlete?.coach_id) {
           const { data, error } = await supabase
             .from('coaches_profile')
-            .select('theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle')
+            .select('b2b_plan, theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle')
             .eq('id', athlete.coach_id)
             .maybeSingle();
 
@@ -112,22 +116,32 @@ export default function ThemeProviderComponent({ children }) {
         }
       }
 
-      const themeId = coachData?.theme_id || 'dark';
+      const branded = userMaster.role === 'COACH' || userMaster.role === 'ATHLETE';
+      const eliteBrand = coachData?.b2b_plan === 'ELITE';
+      let inheritedBrand = coachData;
+      if (branded && !eliteBrand) {
+        const { data, error } = await supabase.from('super_admin_settings')
+          .select('watermark_url, watermark_opacity, watermark_size, instagram_handle').eq('id', 1).maybeSingle();
+        if (error) throw error;
+        inheritedBrand = data ? { ...data, brand_logo_url: data.watermark_url } : null;
+      }
+      const themeId = eliteBrand ? coachData?.theme_id || 'dark' : 'dark';
       const preset = THEME_PRESETS[themeId] || THEME_PRESETS.dark;
 
-      setTheme({
+      apply({
         themeId,
+        branded,
         ...preset,
-        logoUrl: coachData?.brand_logo_url || null,
-        watermarkText: coachData?.instagram_handle || '',
+        logoUrl: inheritedBrand?.brand_logo_url || null,
+        watermarkText: inheritedBrand?.instagram_handle || '',
         watermarkOpacity: clamp(
-          coachData?.watermark_opacity,
+          inheritedBrand?.watermark_opacity,
           0,
           100,
           DEFAULT_THEME.watermarkOpacity
         ),
         watermarkSize: clamp(
-          coachData?.watermark_size,
+          inheritedBrand?.watermark_size,
           10,
           150,
           DEFAULT_THEME.watermarkSize
@@ -135,27 +149,44 @@ export default function ThemeProviderComponent({ children }) {
       });
     } catch (err) {
       console.error('Error cargando ThemeContext:', err);
-      setTheme(DEFAULT_THEME);
+      apply(DEFAULT_THEME);
     }
-  };
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => loadTheme(session));
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      loadTheme(session);
-    });
-
-    return () => subscription.unsubscribe();
   }, []);
 
+  const refreshTheme = useCallback(async () => {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    await loadTheme(data.session);
+  }, [loadTheme]);
+
   useEffect(() => {
-    document.documentElement.style.setProperty('--primary-color', theme.brandColor);
-  }, [theme]);
+    const requests = request;
+    void refreshTheme();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      queueMicrotask(() => { void loadTheme(session); });
+    });
+    const refreshVisible = () => { if (document.visibilityState === 'visible') void refreshTheme(); };
+    window.addEventListener('focus', refreshVisible);
+    document.addEventListener('visibilitychange', refreshVisible);
+    const timer = window.setInterval(refreshVisible, 60000);
+    return () => {
+      requests.current++;
+      subscription.unsubscribe();
+      window.removeEventListener('focus', refreshVisible);
+      document.removeEventListener('visibilitychange', refreshVisible);
+      window.clearInterval(timer);
+    };
+  }, [loadTheme, refreshTheme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--primary-color', theme.brandColor);
+    root.style.colorScheme = theme.themeId === 'light' ? 'light' : 'dark';
+  }, [theme.brandColor, theme.themeId]);
 
   const themeVariables = {
+    '--genesis-accent': theme.brandColor,
+    '--genesis-surface-raised': theme.cardColor,
     '--genesis-bg': theme.bgColor,
     '--genesis-surface': theme.cardColor,
     '--genesis-border': theme.borderColor,
@@ -167,13 +198,13 @@ export default function ThemeProviderComponent({ children }) {
       value={{
         theme,
         setTheme,
-        refreshTheme: () =>
-          supabase.auth.getSession().then(({ data }) => loadTheme(data.session)),
+        refreshTheme,
       }}
     >
       <div
         className="genesis-theme-root relative z-10 w-full min-h-screen"
         data-theme-id={theme.themeId}
+        data-brand-theme={theme.branded}
         style={{ ...themeVariables, backgroundColor: theme.bgColor, color: theme.textColor }}
       >
         <style>{`
@@ -187,7 +218,7 @@ export default function ThemeProviderComponent({ children }) {
         `}</style>
         {theme.logoUrl ? (
           <div
-            className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden"
+            data-testid="brand-watermark" className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden"
             style={{ opacity: theme.watermarkOpacity / 100 }}
           >
             <img
@@ -200,7 +231,7 @@ export default function ThemeProviderComponent({ children }) {
           </div>
         ) : theme.watermarkText ? (
           <div
-            className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden"
+            data-testid="brand-watermark" className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden"
             style={{ opacity: theme.watermarkOpacity / 100 }}
           >
             <div className="select-none whitespace-nowrap text-[15vw] font-black text-white/50 -rotate-45">
@@ -208,11 +239,12 @@ export default function ThemeProviderComponent({ children }) {
             </div>
           </div>
         ) : null}
-        {children}
+        <div className="genesis-theme-content relative z-10 min-h-screen">{children}</div>
       </div>
     </ThemeContext.Provider>
   );
 }
 
 export const ThemeProvider = ThemeProviderComponent;
+// eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => useContext(ThemeContext);

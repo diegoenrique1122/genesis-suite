@@ -29,7 +29,6 @@ export default function CoachSettings() {
   const [saving, setSaving] = useState(false);
   
   const [coach, setCoach] = useState(null);
-  const [globalSettings, setGlobalSettings] = useState(null);
   
   // NUEVOS ESTADOS B2B
   const [referredCoaches, setReferredCoaches] = useState([]);
@@ -81,7 +80,6 @@ export default function CoachSettings() {
         setWatermarkSize(data.watermark_size ?? 50);
         setInstagramHandle(data.instagram_handle || '');
         setActiveTheme(COACH_THEMES.find(th => th.id === data.theme_id) || COACH_THEMES[0]);
-        setGlobalSettings(result.globalSettings);
         setPreferredLocale(preferences?.preferred_locale || 'es');
         setCoachAdminUnitSystem(preferences?.coach_admin_unit_system || preferences?.preferred_unit_system || 'METRIC');
         setReferredCoaches(result.referredCoaches);
@@ -274,22 +272,6 @@ export default function CoachSettings() {
     <div style={{ colorScheme: activeTheme.id === 'light' ? 'light' : 'dark' }} className={`min-h-screen ${activeTheme.bg} ${activeTheme.text} font-sans pb-24 relative overflow-hidden transition-colors duration-500`}>
       
       {/* 🔮 RENDERIZADOR DE MARCA DE AGUA INTACTO */}
-      {isElite && coach?.brand_logo_url ? (
-         <div className="fixed inset-0 pointer-events-none flex flex-col items-center justify-center z-0" style={{ opacity: watermarkOpacity / 100 }}>
-           <img src={coach.brand_logo_url} alt="Coach Logo" style={{ width: `${watermarkSize}%`, objectFit: 'contain' }} className="blur-[1px] drop-shadow-2xl" />
-           {instagramHandle && (
-             <div className="flex items-center gap-3 mt-6 text-4xl sm:text-6xl font-black tracking-widest text-white/40 drop-shadow-lg"><AtSign size={48} /> {instagramHandle.replace('@', '')}</div>
-           )}
-         </div>
-      ) : (!isElite && globalSettings?.watermark_url) ? (
-         <div className="fixed inset-0 pointer-events-none flex flex-col items-center justify-center z-0" style={{ opacity: (globalSettings.watermark_opacity || 15) / 100 }}>
-           <img src={globalSettings.watermark_url} alt="Genesis Global" style={{ width: `${globalSettings.watermark_size || 50}%`, objectFit: 'contain' }} className="blur-[1px] drop-shadow-2xl" />
-           {globalSettings.instagram_handle && (
-             <div className="flex items-center gap-3 mt-6 text-4xl sm:text-6xl font-black tracking-widest text-white/40 drop-shadow-lg"><AtSign size={48} /> {globalSettings.instagram_handle.replace('@', '')}</div>
-           )}
-         </div>
-      ) : null}
-
       {/* NAVBAR INTACTO */}
       <nav className={`${activeTheme.card} ${activeTheme.border} border-b sticky top-0 z-40 shadow-lg backdrop-blur-md bg-opacity-80`}>
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">

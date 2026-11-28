@@ -352,7 +352,7 @@ export default function AppTrainerPro() {
           <div className="flex items-center gap-3">
             <button onClick={() => navigate('/client')} className="text-neutral-500 hover:text-white transition-colors"><ArrowLeft size={20} /></button>
             <div className="flex items-center gap-2">
-              {theme.logo_url ? <img src={theme.logo_url} alt="Coach Logo" className="h-6 object-contain" /> : <Dumbbell size={16} style={{ color: theme.brandColor }} />}
+              {theme.logoUrl ? <img src={theme.logoUrl} alt="Coach Logo" className="h-6 object-contain" /> : <Dumbbell size={16} style={{ color: theme.brandColor }} />}
               <h1 className="text-sm font-black uppercase tracking-widest">Trainer Pro</h1>
             </div>
           </div>

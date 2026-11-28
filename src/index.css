@@ -654,3 +654,57 @@ svg {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Shared brand surfaces also cover pages built before GenesisAppShell. */
+.genesis-theme-root[data-brand-theme="true"] .min-h-screen:not(.genesis-theme-root),
+.genesis-theme-root[data-brand-theme="true"] .genesis-app-shell {
+  background: transparent !important;
+}
+
+.genesis-theme-root[data-brand-theme="true"] :is(
+  .genesis-surface-panel, .genesis-surface,
+  [class~="bg-[#111]"], [class~="bg-[#111111]"], [class~="bg-[#181124]"],
+  [class~="bg-[#15120d]"], [class~="bg-[#171222]"], [class~="bg-neutral-900"],
+  [class~="bg-neutral-950"], [class~="bg-black"]
+) {
+  background-color: color-mix(in srgb, var(--genesis-surface) 96%, transparent) !important;
+}
+
+.genesis-theme-root[data-brand-theme="true"] :is(
+  [class~="bg-[#0a0a0a]/80"], [class~="bg-[#0a0a0a]/90"],
+  [class~="bg-black/50"], [class~="bg-black/30"], [class~="bg-neutral-900/40"]
+) {
+  background-color: color-mix(in srgb, var(--genesis-bg) 88%, transparent) !important;
+}
+
+.genesis-theme-root[data-brand-theme="true"] :is(
+  [class~="border-neutral-700"], [class~="border-neutral-800"], [class~="border-neutral-900"]
+) {
+  border-color: var(--genesis-border) !important;
+}
+
+.genesis-theme-root[data-theme-id="light"][data-brand-theme="true"] :is(
+  input, select, textarea, .text-neutral-50, .text-neutral-100, .text-neutral-200, .text-neutral-300,
+  .text-neutral-400, .text-neutral-500, .text-neutral-600
+) {
+  color: var(--genesis-text) !important;
+}
+
+/* Light buttons keep their deliberately dark labels for contrast. */
+.genesis-theme-root[data-theme-id="light"][data-brand-theme="true"] .text-white:is(
+  [class~="bg-blue-600"], [class~="bg-green-600"], [class~="bg-red-600"]
+) {
+  color: white !important;
+}
+
+.genesis-theme-root[data-theme-id="light"][data-brand-theme="true"] {
+  --genesis-muted: #525252;
+  --genesis-subtle: #525252;
+}
+
+.genesis-theme-root[data-theme-id="light"][data-brand-theme="true"] :is(
+  .text-violet-200, .text-violet-300, .text-cyan-200, .text-cyan-300,
+  .text-blue-200, .text-blue-300, .text-amber-200, .text-emerald-200
+) {
+  color: var(--genesis-accent) !important;
+}

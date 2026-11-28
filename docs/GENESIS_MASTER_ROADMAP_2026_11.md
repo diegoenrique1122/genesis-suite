@@ -47,6 +47,8 @@ F3.1 Super Admin: resumen, coaches, atletas, solicitudes, marca global y una apa
 F3.2 Coach: tablero, roster, detalle, preferencias, marca según plan, comunicaciones y solicitudes.
 F3.3 Atleta: inicio, tareas, perfil, progreso y navegación móvil.
 F3.4 Botones reales, errores/reintentos, accesibilidad, inglés/español, unidades, ventanas y gráficos reales.
+Marca compartida: tema, imagen, tamaño y opacidad del coach Élite aplicados a su panel, ficha y aplicaciones de sus atletas. La carga se actualiza al guardar, volver a la ventana y cada minuto mientras la página está visible. Las pantallas antiguas usan las superficies del tema global. Prueba alojada aislada de Crimson y claro en ocho rutas por tema, con comprobación de carga de imagen y cambio de marca en la sesión abierta del atleta.
+
 F3.5 Matriz de siete perfiles y variantes de plan y género; pruebas escritorio/móvil.
 Estado: sistema visual existente y ajustes coach E1 implementados con fixtures; aceptación real pendiente.
 
