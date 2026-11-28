@@ -27,6 +27,7 @@ Estado: base amplia documentada; auditoría de línea base y ponderación pendie
 ### F1. Núcleo, seguridad y ciclo de cuentas
 F1.1 Preservar Core y entitlements, planes B2B/B2C y límites (Ignición/Evolución/Élite).
 F1.2 Auth, signup, onboarding, relaciones, invitaciones, perfiles, recuperación y estados.
+Alta (decisión 27 noviembre): las fotos iniciales son opcionales, con confirmación al omitir y continuidad mediante peso, sesiones y hábitos. Cada foto aportada conserva validación privada de pertenencia y existencia. No se infiere compromiso a partir de la ausencia de imágenes.
 F1.3 RLS, RPC, ownership, revocación, bajas y pruebas de acceso cruzado.
 F1.4 Programas, versiones y flujo NEW → PENDING_AUDIT → APPROVED; auditoría.
 Estado: contratos y migraciones históricas existentes; validar cambios afectados.
@@ -52,6 +53,8 @@ Marca compartida: tema, imagen, tamaño y opacidad del coach Élite aplicados a 
 Acuerdo de marca blanca (27 noviembre): firma mínima de Genesis en rutas autenticadas, con opción Élite para ocultarla en coach y atletas; avatares y logos del entrenador se conservan. Cargadores de entrada verde eléctrico. Consola administrativa con resumen actual, directorio de atletas filtrable y chat inferior; validado en revisión aislada con servicios reales.
 
 Paletas: acceso y registros públicos siempre verde eléctrico; personalización interna de Super Admin/coach Élite, heredada por sus atletas. Selector de idioma y chat usan la misma paleta. Women’s Performance deja de fijar violeta propio; se preservan los colores semánticos de estado y datos.
+
+Estadísticas e historial del atleta: ubicados en General; Entreno conserva el constructor y la aprobación de rutinas. Seguimiento enlaza a General.
 
 F3.5 Matriz de siete perfiles y variantes de plan y género; pruebas escritorio/móvil.
 Estado: sistema visual existente y ajustes coach E1 implementados con fixtures; aceptación real pendiente.

@@ -1,7 +1,7 @@
 // Ficha del atleta (ClientProfile): el contenido y las acciones deben corresponder SIEMPRE al atleta de la ruta actual.
 // Reproduce en navegador (genesis-a25, cuentas ficticias): A->B con demora, A->B->A con respuestas fuera de orden, cambio
 // hacia un atleta inaccesible / inexistente / de id malformado / con la carga fallida, edición legítima y aislamiento del
-// historial de Entreno. Uso: node tools/local-lab/a25/browser/clientprofile-route-browser.mjs
+// historial en General. Uso: node tools/local-lab/a25/browser/clientprofile-route-browser.mjs
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -101,10 +101,10 @@ try {
   await pc.goto(`${APP_URL}/coach`);
   await pc.getByRole('button', { name: 'Seguimiento', exact: true }).click();
   await pc.getByRole('button', { name: 'Atleta A RT Ver estadísticas e historial' }).click();
-  await pc.waitForURL(`**/coach/client/${profileA}?tab=training`);
+  await pc.waitForURL(`**/coach/client/${profileA}?tab=overview`);
   await pc.getByText('Atleta A RT').first().waitFor({ timeout: 30000 });
   await pc.getByTestId('session-card').first().waitFor({ timeout: 30000 });
-  ok('T0', 'línea base: el coach asignado ve a A con su sesión y su editor', 'true/true', `${(await probe()).text.includes('Atleta A RT')}/${(await probe()).text.includes('Rutina Alfa')}`);
+  ok('T0', 'línea base: el coach asignado ve a A con su sesión y estadísticas', 'true/true', `${(await probe()).text.includes('Atleta A RT')}/${(await probe()).text.includes('Rutina Alfa')}`);
 
   // ---- Caso 1: A -> B con demora ----
   delays.set(profileB, 2500);
@@ -168,19 +168,21 @@ try {
   // B tiene rutina propia: aprobar desde B no debe escribir la de A.
   await nav(profileB); await pc.getByText('Atleta B RT').first().waitFor({ timeout: 30000 });
   await toEntreno();
-  await pc.getByTestId('session-card').first().waitFor({ timeout: 30000 });
+  await pc.getByRole('button', { name: /Guardar Override y Aprobar/ }).waitFor();
   dialogs.length = 0;
   await pc.getByRole('button', { name: /Guardar Override y Aprobar/ }).click();
   for (let i = 0; i < 40 && !dialogs.length; i++) await sleep(250);
   const planBNow = sql(`select training_plan->0->>'title' || '/' || (training_plan->0->'exercises'->0->>'name') from public.athletes_profile where id='${profileB}';`)[0][0];
   ok('C4c', 'aprobar desde B guarda la rutina de B (no la de A)', 'Rutina Beta D1/Remo B', planBNow);
 
-  // ---- Caso 5: aislamiento del historial de Entreno ----
+  // ---- Caso 5: aislamiento del historial en General ----
+  await pc.getByRole('button', { name: /^General$/ }).first().click();
+  await pc.getByTestId('training-report').waitFor();
   const panel = (await pc.getByTestId('training-report').first().textContent()) || '';
   const cards = await pc.getByTestId('session-card').count();
-  ok('C5a', 'el historial de Entreno de B muestra solo su sesión (1 tarjeta, «Rutina Beta», sin «Rutina Alfa»)', '1/true/false', `${cards}/${/Rutina Beta/.test(panel)}/${/Rutina Alfa/.test(panel)}`);
+  ok('C5a', 'el historial en General de B muestra solo su sesión (1 tarjeta, «Rutina Beta», sin «Rutina Alfa»)', '1/true/false', `${cards}/${/Rutina Beta/.test(panel)}/${/Rutina Alfa/.test(panel)}`);
   await nav(profileA); await pc.getByText('Atleta A RT').first().waitFor({ timeout: 30000 });
-  await toEntreno();
+  await pc.getByRole('button', { name: /^General$/ }).first().click();
   await pc.getByTestId('session-card').first().waitFor({ timeout: 30000 });
   const panelA = (await pc.getByTestId('training-report').first().textContent()) || '';
   ok('C5b', 'de vuelta en A, su historial muestra «Rutina Alfa» y nada de B', 'true/false', `${/Rutina Alfa/.test(panelA)}/${/Rutina Beta/.test(panelA)}`);

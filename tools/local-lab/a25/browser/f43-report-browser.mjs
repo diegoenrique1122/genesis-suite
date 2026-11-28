@@ -92,15 +92,18 @@ try {
   watch(pc, sink, 'coach');
   await login(pc, A.coachE.email, boot.credentials.coachE);
   await pc.goto(`${APP_URL}/coach/client/${profileA}`);
-  await pc.getByRole('button', { name: /Entreno/ }).first().click();
+  await pc.getByRole('button', { name: /^General$/ }).first().click();
   await pc.getByTestId('training-report').waitFor({ timeout: 30000 });
   await pc.locator('[data-testid="session-card"]').first().waitFor({ timeout: 30000 });
   const cards = await pc.getByTestId('session-card').count();
   ok('R1', 'el coach asignado ve las 2 sesiones del atleta en la ficha', '2', String(cards));
+  await pc.getByRole('button', { name: /Entreno/ }).first().click();
   await pc.getByRole('button', { name: /^Día 1$/ }).first().click();
   const editor = await pc.locator('input').evaluateAll((els) => els.filter((e) => e.value === 'Press Editado A').length);
   ok('R2', 'el plan vigente del editor sí cambió (Press Editado A)', '1', String(editor));
 
+  await pc.getByRole('button', { name: /^General$/ }).first().click();
+  await pc.getByTestId('training-report').waitFor();
   const cardOf = (n) => pc.getByTestId('session-card').filter({ hasText: `Día ${n}` }).first();
   await cardOf(1).getByRole('button').first().click();
   await pc.getByTestId('exercise-0').waitFor({ timeout: 10000 });
@@ -136,7 +139,7 @@ try {
   await login(px, A.coachE2.email, boot.credentials.coachE2);
   await px.goto(`${APP_URL}/coach/client/${profileA}`);
   await sleep(6000);
-  const tabBtn = px.getByRole('button', { name: /Entreno/ });
+  const tabBtn = px.getByRole('button', { name: /^General$/ });
   if (await tabBtn.count()) await tabBtn.first().click().catch(() => {});
   await sleep(2500);
   const xText = (await px.locator('body').textContent()) || '';
@@ -148,16 +151,16 @@ try {
   // ---------- Cambio de atleta en la misma sesión del coach ----------
   await pc.route('**/rest/v1/athlete_training_sessions*', async (route) => { await sleep(1500); await route.continue(); });
   const nav = (id) => pc.evaluate((target) => { window.history.pushState({}, '', `/coach/client/${target}`); window.dispatchEvent(new PopStateEvent('popstate')); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))); }, id);
-  // La ficha se monta de nuevo por atleta (pestaña inicial «General»): se vuelve a abrir Entreno cuando está disponible.
-  const ensureEntreno = async () => {
+  // La ficha se monta de nuevo por atleta (pestaña inicial «General»): se vuelve a abrir General cuando está disponible.
+  const ensureGeneral = async () => {
     if ((await pc.getByTestId('training-report').count()) > 0) return;
-    const b = pc.getByRole('button', { name: /Entreno/ });
+    const b = pc.getByRole('button', { name: /^General$/ });
     if ((await b.count()) > 0) await b.first().click().catch(() => {});
   };
   const sample = async (ms, markerBad, markerGood) => {
     const seen = { bad: 0, good: 0, loading: 0, n: 0, badAt: [] };
     for (let t = 0; t < ms; t += 100) {
-      await ensureEntreno();
+      await ensureGeneral();
       const panel = pc.getByTestId('training-report');
       const txt = (await panel.count()) > 0 ? (await panel.first().textContent()) || '' : '';
       seen.n += 1;
@@ -182,7 +185,7 @@ try {
   await pc.route('**/rest/v1/athlete_training_sessions*', (route) => route.abort());
   const errBefore = sink.errors.length;
   await nav(profileB);
-  for (let i = 0; i < 100 && (await pc.getByTestId('report-error').count()) === 0; i++) { await ensureEntreno(); await sleep(200); }
+  for (let i = 0; i < 100 && (await pc.getByTestId('report-error').count()) === 0; i++) { await ensureGeneral(); await sleep(200); }
   await pc.getByTestId('report-error').waitFor({ timeout: 20000 });
   ok('G1', 'si la lectura falla se muestra el estado de error con «Reintentar» y ninguna sesión', '1/0', `${await pc.getByTestId('report-error').count()}/${await pc.getByTestId('session-card').count()}`);
   await pc.unroute('**/rest/v1/athlete_training_sessions*');
@@ -191,7 +194,7 @@ try {
   ok('G2', 'al reintentar con la red restablecida aparece la sesión de B', '1', String(await pc.getByTestId('session-card').count()));
   sql(`delete from public.athlete_training_sessions where athlete_id='${profileB}';`);
   await pc.reload();
-  await pc.getByRole('button', { name: /Entreno/ }).first().click();
+  await pc.getByRole('button', { name: /^General$/ }).first().click();
   await pc.getByTestId('report-empty').waitFor({ timeout: 20000 });
   ok('G3', 'sin sesiones guardadas se muestra el estado vacío con el alcance', '1/0', `${await pc.getByTestId('report-empty').count()}/${await pc.getByTestId('session-card').count()}`);
   sink.errors.splice(errBefore, sink.errors.length); // los errores de red provocados a propósito en G1 no cuentan

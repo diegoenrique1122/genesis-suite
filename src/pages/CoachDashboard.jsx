@@ -574,7 +574,7 @@ const fetchDashboardData = useCallback(async () => {
                       <GenesisSurface
                         as="button"
                         type="button"
-                        onClick={() => navigate(`/coach/client/${athlete.id}?tab=training`)}
+                        onClick={() => navigate(`/coach/client/${athlete.id}?tab=overview`)}
                         className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 text-left"
                       >
                         <span className="min-w-0 break-words font-bold text-white">

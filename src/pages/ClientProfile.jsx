@@ -828,6 +828,17 @@ function ClientProfileContent({ initialTab }) {
         {/* 📊 PESTAÑA: VISTA GENERAL (OVERVIEW COMPLETO)       */}
         {/* ================================================== */}
         {activeTab === 'OVERVIEW' && (
+          <div className="space-y-6">
+            {athlete && (athlete.id === id || athlete.user_id === id) ? (
+              <TrainingExecutionReport
+                key={`${athlete.id}:${program?.id ?? 'sin-programa'}`}
+                athleteId={athlete.id}
+                userId={athlete.user_id}
+                coachId={athlete.coach_id}
+                weighIns={photoLoadFailed ? null : allPhotos}
+                unitSystem={coachUnitSystem}
+              />
+            ) : null}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
             <div className="space-y-6">
               <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl h-fit">
@@ -986,27 +997,20 @@ function ClientProfileContent({ initialTab }) {
             </div>
 
             <div className="space-y-6">
-              <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 opacity-5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" style={{ backgroundColor: theme?.brandColor || '#f59e0b' }}></div>
-                <h2 className="text-xs font-black uppercase text-neutral-400 mb-4 flex items-center gap-2">
-                  <Activity size={16} style={{ color: theme?.brandColor || '#f59e0b' }}/> Seguimiento Canónico
-                </h2>
-
-                <div className="bg-black/50 border border-neutral-800 rounded-2xl p-4 space-y-4">
-                  <div>
-                    <p className="text-[9px] font-black uppercase tracking-widest text-neutral-500 mb-1">Compliance formal</p>
-                    <p className="text-sm font-bold text-neutral-300">Pendiente de motor canónico</p>
-                  </div>
-
-                  <p className="text-[10px] text-neutral-500 font-mono leading-relaxed">
-                    Genesis no calcula un porcentaje de adherencia hasta que exista una regla formal server-authoritative.
-                  </p>
-
-                </div>
+              <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl">
+                <h2 className="text-sm font-bold flex items-center gap-2"><Camera size={16}/> Registro visual inicial</h2>
+                {photoLoadFailed ? <p className="mt-3 text-sm text-red-300">No fue posible consultar las fotos iniciales. Su estado no está confirmado.</p> : <>
+                  <p className="mt-3 text-2xl font-black" data-testid="initial-photo-count">{['front','side','back'].filter(view => {
+                    const baseline = allPhotos.find(row => row.week_number === 0);
+                    return baseline?.[`${view}_path`] || baseline?.[`${view}_url`];
+                  }).length}/3 <span className="text-sm font-normal text-neutral-400">vistas registradas</span></p>
+                  <p className="mt-3 text-xs leading-relaxed text-neutral-400">Las fotos son opcionales. Complementa la evaluación con el peso, el rendimiento y los hábitos registrados.</p>
+                </>}
               </div>
 
               <WomensPerformanceCoach key={athlete.id} athleteId={athlete.id} />
             </div>
+          </div>
           </div>
         )}
 
@@ -1275,16 +1279,6 @@ function ClientProfileContent({ initialTab }) {
         {/* =================================================================================== */}
         {activeTab === 'TRAINING' && (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
-            {athlete && (athlete.id === id || athlete.user_id === id) ? (
-              <TrainingExecutionReport
-                key={`${athlete.id}:${program?.id ?? 'sin-programa'}`}
-                athleteId={athlete.id}
-                userId={athlete.user_id}
-                coachId={athlete.coach_id}
-                weighIns={photoLoadFailed ? null : allPhotos}
-                unitSystem={coachUnitSystem}
-              />
-            ) : null}
             <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl relative overflow-hidden max-w-4xl mx-auto">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <div className="flex items-center gap-3">
@@ -1377,7 +1371,7 @@ function ClientProfileContent({ initialTab }) {
                   <h2 className="text-sm font-black uppercase text-white flex items-center gap-2">
                     <Camera size={18} style={{ color: theme?.brandColor || '#f59e0b' }}/> Galería de Evaluación Corporal
                   </h2>
-                  <p className="text-[10px] text-neutral-500 font-mono mt-1">Registros fotográficos obligatorios de Frente, Perfil y Espalda.</p>
+                  <p className="text-[10px] text-neutral-500 font-mono mt-1">Fotos opcionales de frente, perfil y espalda. Un espacio vacío indica que no se compartió esa vista.</p>
                 </div>
 
                 <div className="flex gap-2 overflow-x-auto w-full md:w-auto pb-1 scrollbar-hide">
@@ -1417,21 +1411,21 @@ function ClientProfileContent({ initialTab }) {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="bg-black border border-neutral-800 rounded-2xl p-3 relative group">
                       <div className="aspect-[3/4] rounded-xl overflow-hidden bg-neutral-900 mb-2">
-                        <img src={signedGalleryUrls.front || undefined} alt="Frente" className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" onClick={() => signedGalleryUrls.front && window.open(signedGalleryUrls.front, '_blank', 'noopener,noreferrer')} />
+                        {signedGalleryUrls.front ? (<img src={signedGalleryUrls.front || undefined} alt="Frente" className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" onClick={() => signedGalleryUrls.front && window.open(signedGalleryUrls.front, '_blank', 'noopener,noreferrer')} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? 'Cargando foto…' : currentPhotoSet.front_path || currentPhotoSet.front_url ? 'Foto no disponible' : 'Sin foto de frente'}</div>}
                       </div>
                       <span className="text-[10px] font-black uppercase text-neutral-400 tracking-widest block text-center">1. Frente</span>
                     </div>
 
                     <div className="bg-black border border-neutral-800 rounded-2xl p-3 relative group">
                       <div className="aspect-[3/4] rounded-xl overflow-hidden bg-neutral-900 mb-2">
-                        <img src={signedGalleryUrls.side || undefined} alt="Perfil" className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" onClick={() => signedGalleryUrls.side && window.open(signedGalleryUrls.side, '_blank', 'noopener,noreferrer')} />
+                        {signedGalleryUrls.side ? (<img src={signedGalleryUrls.side || undefined} alt="Perfil" className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" onClick={() => signedGalleryUrls.side && window.open(signedGalleryUrls.side, '_blank', 'noopener,noreferrer')} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? 'Cargando foto…' : currentPhotoSet.side_path || currentPhotoSet.side_url ? 'Foto no disponible' : 'Sin foto de perfil'}</div>}
                       </div>
                       <span className="text-[10px] font-black uppercase text-neutral-400 tracking-widest block text-center">2. Perfil / Lado</span>
                     </div>
 
                     <div className="bg-black border border-neutral-800 rounded-2xl p-3 relative group">
                       <div className="aspect-[3/4] rounded-xl overflow-hidden bg-neutral-900 mb-2">
-                        <img src={signedGalleryUrls.back || undefined} alt="Espalda" className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" onClick={() => signedGalleryUrls.back && window.open(signedGalleryUrls.back, '_blank', 'noopener,noreferrer')} />
+                        {signedGalleryUrls.back ? (<img src={signedGalleryUrls.back || undefined} alt="Espalda" className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" onClick={() => signedGalleryUrls.back && window.open(signedGalleryUrls.back, '_blank', 'noopener,noreferrer')} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? 'Cargando foto…' : currentPhotoSet.back_path || currentPhotoSet.back_url ? 'Foto no disponible' : 'Sin foto de espalda'}</div>}
                       </div>
                       <span className="text-[10px] font-black uppercase text-neutral-400 tracking-widest block text-center">3. Espalda</span>
                     </div>

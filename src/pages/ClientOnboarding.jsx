@@ -1,5 +1,5 @@
 import { useTheme } from '../contexts/ThemeContext';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { invokeAthleteBoundary } from '../services/athleteBoundaryService';
@@ -100,6 +100,9 @@ export default function ClientOnboarding() {
   const [goal, setGoal] = useState('Pérdida de Grasa');
   const [injuries, setInjuries] = useState('');
   const [legalAccepted, setLegalAccepted] = useState(false);
+  const [photosDeferred, setPhotosDeferred] = useState(false);
+  const [skipDialogOpen, setSkipDialogOpen] = useState(false);
+  const skipDialogRef = useRef(null);
   const [frontPath, setFrontPath] = useState(null);
   const [sidePath, setSidePath] = useState(null);
   const [backPath, setBackPath] = useState(null);
@@ -107,6 +110,13 @@ export default function ClientOnboarding() {
   const [unitSystem, setUnitSystem] = useState('METRIC');
   const [heightFeet, setHeightFeet] = useState('');
   const [heightInches, setHeightInches] = useState('');
+  const photoCount = [frontPath, sidePath, backPath].filter(Boolean).length;
+  useEffect(() => {
+    const dialog = skipDialogRef.current;
+    if (!dialog) return;
+    if (skipDialogOpen && !dialog.open) dialog.showModal();
+    if (!skipDialogOpen && dialog.open) dialog.close();
+  }, [skipDialogOpen]);
 
   const getCanonicalWeight = useCallback(() => {
     const parsed = asDraftNumber(weight);
@@ -238,6 +248,7 @@ export default function ClientOnboarding() {
 
         if (draft) {
           setStep(draft.step);
+          setPhotosDeferred(draft.step >= 4 && ![draft.frontPath, draft.sidePath, draft.backPath].every(Boolean));
           setCoachCode(draft.coachCode || (isCoachAthleteInvitationsEnabled() ? takeStashedInviteCode() : null) || '');
           setFullName(draft.fullName || '');
           setAge(draft.age?.toString() || '');
@@ -387,6 +398,7 @@ export default function ClientOnboarding() {
 
     if (!file) return;
 
+    setPhotosDeferred(false);
     setUploadingView(viewName);
     setDraftStatus('Guardando fotografía de forma privada...');
 
@@ -416,8 +428,9 @@ export default function ClientOnboarding() {
   const handleCompleteOnboarding = async (event) => {
     event.preventDefault();
 
-    if (!frontPath || !sidePath || !backPath) {
-      alert('⚠️ ALERTA INNEGOCIABLE: Debes adjuntar las 3 fotos de inicio.');
+    if (photoCount < 3 && !photosDeferred) {
+      setStep(3);
+      setSkipDialogOpen(true);
       return;
     }
 
@@ -446,7 +459,7 @@ export default function ClientOnboarding() {
         canonicalWeight <= 0 ||
         canonicalHeight <= 0
       ) {
-        throw new Error('Ingresa peso y altura validos antes de continuar.');
+        throw new Error('Ingresa peso y altura válidos antes de continuar.');
       }
 
       const { error: preferenceError } = await supabase
@@ -477,6 +490,7 @@ export default function ClientOnboarding() {
           sidePath,
           backPath,
           legalAccepted,
+          photosDeferred,
         }
       );
 
@@ -558,6 +572,17 @@ export default function ClientOnboarding() {
           {draftStatus}
         </p>
 
+        <dialog ref={skipDialogRef} onCancel={() => setSkipDialogOpen(false)} aria-labelledby="photo-choice-title" className="genesis-photo-choice">
+          <h2 id="photo-choice-title" className="text-xl font-black">El cambio se demuestra con constancia.</h2>
+          <p className="mt-4 text-sm leading-relaxed">Las fotos ayudan a tu entrenador a comparar cambios visibles, pero compartirlas es tu decisión y tu privacidad se respeta.</p>
+          <p className="mt-3 text-sm leading-relaxed">Si hoy las omites, registra tu peso, tus sesiones y tus hábitos con constancia. Sin registros, será más difícil evaluar tu progreso y ajustar el plan.</p>
+          {photoCount > 0 && <p className="mt-3 text-xs">Las {photoCount} fotos que ya compartiste se conservarán.</p>}
+          <div className="mt-6 flex flex-col gap-3">
+            <button type="button" onClick={() => { setPhotosDeferred(true); setSkipDialogOpen(false); setStep(4); }} className="genesis-brand-button rounded-xl px-4 py-3 font-bold">{photoCount ? 'Continuar con estas fotos' : 'Continuar sin fotos'}</button>
+            <button type="button" onClick={() => setSkipDialogOpen(false)} className="rounded-xl border border-current/30 px-4 py-3">Volver a las fotos</button>
+          </div>
+        </dialog>
+
         <form
           onSubmit={
             step === 1
@@ -570,7 +595,8 @@ export default function ClientOnboarding() {
                 : step === 3
                   ? (event) => {
                       event.preventDefault();
-                      setStep(4);
+                      if (photoCount === 3) setStep(4);
+                      else setSkipDialogOpen(true);
                     }
                   : handleCompleteOnboarding
           }
@@ -802,10 +828,16 @@ export default function ClientOnboarding() {
                   className="text-amber-500 shrink-0 mt-0.5"
                 />
                 <p className="text-[11px] text-amber-200/90 font-mono leading-relaxed">
-                  <strong>Requisito Innegociable:</strong> Adjunta las 3 fotos
-                  para que tu entrenador pueda evaluar tu punto de partida corporal.
+                  <strong>Tu punto de partida, a tu ritmo.</strong> Las fotos son opcionales y privadas.
+                  Ayudan a tu entrenador a comparar cambios visibles; también puedes avanzar con tu peso, tus sesiones y tus hábitos.
                 </p>
               </div>
+
+              {photoCount < 3 && <button type="button" disabled={uploadingView !== null} onClick={() => setSkipDialogOpen(true)}
+                className="w-full rounded-2xl border border-current/30 p-4 text-left hover:bg-white/5 disabled:opacity-50" data-testid="defer-onboarding-photos">
+                <strong className="block text-sm text-white">{photoCount ? 'Continuar con estas fotos' : 'Omitir por ahora'}</strong>
+                <span className="mt-1 block text-xs text-neutral-400">Podrás compartir nuevos registros más adelante. {photoCount}/3 fotos registradas.</span>
+              </button>}
 
               <div className="grid grid-cols-3 gap-3">
                 <PhotoSlot
@@ -874,6 +906,8 @@ export default function ClientOnboarding() {
                   </p>
                 </div>
               </div>
+
+              {photoCount < 3 && <p role="note" className="rounded-xl border border-current/20 p-3 text-xs text-neutral-300">Fotos iniciales: {photoCount}/3. Has elegido continuar sin completarlas. Tu peso y tus datos de inicio quedarán registrados.</p>}
 
               <div className="bg-black border border-neutral-800 rounded-2xl p-4 h-48 overflow-y-auto font-mono text-[10px] text-neutral-400 space-y-3 scrollbar-hide shadow-inner">
                 <p>

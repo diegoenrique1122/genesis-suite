@@ -20,6 +20,7 @@ type RequestBody = {
   gender?: unknown;
   goal?: unknown;
   injuries?: unknown;
+  photosDeferred?: unknown;
   frontPath?: unknown;
   sidePath?: unknown;
   backPath?: unknown;
@@ -684,9 +685,9 @@ export default {
     const gender = asBoundedString(body.gender, 64);
     const goal = asBoundedString(body.goal, 2_000);
     const injuries = asOptionalString(body.injuries, 4_000);
-    const frontPath = asBoundedString(body.frontPath, 1_024);
-    const sidePath = asBoundedString(body.sidePath, 1_024);
-    const backPath = asBoundedString(body.backPath, 1_024);
+    const frontPath = parseNullableString(body.frontPath, 1_024);
+    const sidePath = parseNullableString(body.sidePath, 1_024);
+    const backPath = parseNullableString(body.backPath, 1_024);
     const legalAccepted = body.legalAccepted === true;
 
     if (
@@ -697,9 +698,10 @@ export default {
       height === null ||
       !gender ||
       !goal ||
-      !frontPath ||
-      !sidePath ||
-      !backPath
+      frontPath === undefined ||
+      sidePath === undefined ||
+      backPath === undefined ||
+      ((!frontPath || !sidePath || !backPath) && body.photosDeferred !== true)
     ) {
       return json(
         {

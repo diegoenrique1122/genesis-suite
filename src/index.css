@@ -763,3 +763,6 @@ svg {
 ) {
   color: var(--genesis-accent) !important;
 }
+
+.genesis-photo-choice { width:min(480px,calc(100vw - 32px)); max-height:calc(100svh - 40px); overflow:auto; padding:28px; border:1px solid var(--genesis-border); border-radius:20px; background:var(--genesis-surface); color:var(--genesis-text); }
+.genesis-photo-choice::backdrop { background:#000b; backdrop-filter:blur(4px); }

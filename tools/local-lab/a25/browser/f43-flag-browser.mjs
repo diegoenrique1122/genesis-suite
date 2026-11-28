@@ -82,7 +82,7 @@ try {
     watch(page, sink, 'coach');
     await login(page, A.coachE.email, credentials.coachE);
     await page.goto(`${APP_URL}/coach/client/${profileA}`);
-    await page.getByRole('button', { name: /Entreno/ }).first().click();
+    await page.getByRole('button', { name: /^General$/ }).first().click();
     await page.getByTestId('session-card').first().waitFor({ timeout: 30000 });
     return { ctx, page };
   };

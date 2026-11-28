@@ -126,7 +126,7 @@ try {
   await login(pc, A.coachE.email, boot.credentials.coachE);
   const openCoach = async () => {
     await pc.goto(`${APP_URL}/coach/client/${profileA}`);
-    await pc.getByRole('button', { name: /Entreno/ }).first().click();
+    await pc.getByRole('button', { name: /^General$/ }).first().click();
     await pc.getByTestId('session-card').first().waitFor({ timeout: 30000 });
   };
   await openCoach();
