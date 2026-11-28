@@ -186,3 +186,8 @@ Sustituir el favicon violeta predeterminado por el logotipo oficial de Genesis S
 - Interfaz ES/EN integrada en módulos, formularios, encuestas, historial y controles pendientes; conserva contenido de usuarios y valores internos. Comprobación de cobertura incluida en `npm run verify`.
 - Guía desplegable de NEW / PENDING_AUDIT / APPROVED junto al selector: revisión de rutina separada de activación/renovación del programa, nutrición versionada y cambio de objetivo. Cambiar el selector no guarda cambios de ejercicios.
 - Evidencia y contrato en `GENESIS_MASTER_CONTINUITY_RECONCILED.md`, sección «F3.4 — traducción de interfaz y guía del protocolo». Pendiente aceptación visual de Diego; no se declara cierre global de F5/F6.
+
+## Biblioteca de ejercicios del coach · 28 noviembre 2026
+- Ficha → Entreno: catálogo inicial de 101 ejercicios / 13 grupos; búsqueda por músculo/nombre, zonas de énfasis y filtros por equipo/entorno. Añadir o sustituir con dosis conservada; prellenado editable y ejercicios personalizados.
+- Rutina desde cero y días adicionales; borrador local hasta guardar/aprobar. Conserva historial, generador y permiso Élite. Zonas prácticas sin promesas de aislamiento muscular.
+- Contrato y evidencia de navegador con servicios reales del aislado en `GENESIS_MASTER_CONTINUITY_RECONCILED.md`, sección «F4.3 — biblioteca de ejercicios para el coach». Pendiente aceptación visual de Diego en producción.

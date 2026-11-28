@@ -1,3 +1,4 @@
+import { exerciseDisplayName } from '../data/coachExerciseCatalog';
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import GenesisLoading from '../components/GenesisLoading';
@@ -509,7 +510,8 @@ export default function AppTrainerPro() {
                 <div className="flex items-start justify-between mb-4">
                   <div className="pr-8">
                     <span className="genesis-muscle-label text-[8px] font-black uppercase px-2 py-0.5 rounded mb-2 inline-block border">{exe.muscle}</span>
-                    <h4 className="font-bold text-sm text-white leading-tight">{exe.name}</h4>
+                    <h4 className="font-bold text-sm text-white leading-tight">{exerciseDisplayName(exe,locale)}</h4>
+                    {exe.execution&&<p className="mt-2 whitespace-pre-wrap text-xs text-neutral-400">{exe.execution}</p>}
                   </div>
                   <div className="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center shrink-0"><span className="text-xs font-black text-neutral-500">{index + 1}</span></div>
                 </div>

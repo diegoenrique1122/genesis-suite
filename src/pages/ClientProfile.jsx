@@ -1,3 +1,6 @@
+import CoachExerciseLibrary from '../components/CoachExerciseLibrary';
+import { MUSCLE_GROUPS, exerciseDisplayName, groupLabel, regionLabel } from '../data/coachExerciseCatalog';
+import { insertCatalogExercise, routineDayAtOffset, routineDraftIssue, updateDraftExercise } from '../utils/coachRoutineDraft';
 import ProtocolStatusHelp from '../components/ProtocolStatusHelp';
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
@@ -143,6 +146,7 @@ function ClientProfileContent({ initialTab }) {
   const [editablePlan, setEditablePlan] = useState(null);
   const [coachNote, setCoachNote] = useState('');
   const [activeDayCoach, setActiveDayCoach] = useState(1);
+  const [exerciseLibraryTarget, setExerciseLibraryTarget] = useState(null);
   const [calculatedCurrentDay, setCalculatedCurrentDay] = useState(1);
 
   const [activeTab, setActiveTab] = useState(initialTab);
@@ -364,7 +368,7 @@ function ClientProfileContent({ initialTab }) {
       if (programData?.starts_at) {
         const start = new Date(programData.starts_at); start.setHours(0,0,0,0);
         const diffDays = Math.floor((new Date().setHours(0,0,0,0) - start) / (1000 * 60 * 60 * 24));
-        if (diffDays >= 0) { setCalculatedCurrentDay((diffDays % 6) + 1); setActiveDayCoach((diffDays % 6) + 1); }
+        if (diffDays >= 0) { const day=routineDayAtOffset(profileData.training_plan,diffDays);setCalculatedCurrentDay(day);setActiveDayCoach(day); }
       }
 
       const { data: photosData, error: photosError } = await supabase.from('athlete_photos').select('*').eq('athlete_id', profileData.id).order('week_number', { ascending: true });
@@ -627,20 +631,35 @@ function ClientProfileContent({ initialTab }) {
 
   const handleExChange = (dayIndex, exIndex, field, value) => {
     if (!coachIsElite) return;
-    const newPlan = [...editablePlan]; newPlan[dayIndex].exercises[exIndex][field] = value; setEditablePlan(newPlan);
+    setEditablePlan(plan=>updateDraftExercise(plan,dayIndex,exIndex,field,value));
   };
-
   const handleAddExercise = (dayIndex) => {
     if (!coachIsElite) return;
-    const newPlan = [...editablePlan]; newPlan[dayIndex].exercises.push({ name: 'Nuevo Ejercicio', muscle: 'Personalizado', type: 'Adicional', sets: 3, reps: '10', rir: '1', restSets: '90s', technique: 'Coach', execution: 'Focus' }); setEditablePlan(newPlan);
+    setEditablePlan(plan=>plan.map((day,index)=>index!==dayIndex?day:{...day,exercises:[...(day.exercises||[]),{name:'Nuevo Ejercicio',muscle:'Personalizado',type:'Adicional',sets:3,reps:'10',rir:1,restSets:'90s',technique:'Coach',execution:''}]}));
+    setExerciseLibraryTarget(null);
   };
-
   const handleRemoveExercise = (dayIndex, exIndex) => {
     if (!coachIsElite) return;
-    const newPlan = [...editablePlan]; newPlan[dayIndex].exercises.splice(exIndex, 1); setEditablePlan(newPlan);
+    setEditablePlan(plan=>plan.map((day,index)=>index!==dayIndex?day:{...day,exercises:day.exercises.filter((_,i)=>i!==exIndex)}));
+    setExerciseLibraryTarget(null);
+  };
+  const handleCatalogPick = entry => {
+    if (!coachIsElite || !exerciseLibraryTarget) return;
+    setEditablePlan(plan=>insertCatalogExercise(plan,exerciseLibraryTarget.dayNumber,entry,exerciseLibraryTarget.replaceIndex));
+    if(exerciseLibraryTarget.replaceIndex!==null)setExerciseLibraryTarget(null);
+  };
+  const handleCreateDay = () => {
+    if(!coachIsElite)return;
+    const next=editablePlan?.length?Math.max(...editablePlan.map(day=>Number(day.day)||0))+1:1;
+    if(next>7)return;
+    setEditablePlan(plan=>[...(plan||[]),{day:next,title:uiText('Día',locale)+' '+next,exercises:[]}]);
+    setActiveDayCoach(next);
+    setExerciseLibraryTarget({dayNumber:next,replaceIndex:null});
   };
 
   const handleApproveRoutine = async () => {
+    const issue=routineDraftIssue(editablePlan);
+    if(issue){alert(uiText(issue,locale));return;}
     try {
       // Un guardado cuenta solo si el servidor actualizó exactamente una fila: con 0 filas (RLS, atleta reasignado) no hubo guardado.
       requireWrittenRow(await supabase.from('athletes_profile').update({
@@ -764,7 +783,7 @@ function ClientProfileContent({ initialTab }) {
   );
   if (!athlete) return <div data-testid="profile-not-found" className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><p className="text-red-500">{uiText("Atleta no encontrado", locale)}</p></div>;
 
-  const currentDayCoach = editablePlan?.find(d => d.day === activeDayCoach);
+  const currentDayCoach = editablePlan?.find(d => d.day === activeDayCoach) || editablePlan?.[0];
   const availablePhotoWeeks = [
     ...new Set(
       allPhotos
@@ -1291,7 +1310,7 @@ function ClientProfileContent({ initialTab }) {
               )}
 
               {editablePlan ? (
-                <div className={`space-y-6 ${!coachIsElite ? 'opacity-30 pointer-events-none blur-sm' : ''}`}>
+                <fieldset disabled={!coachIsElite} className={`space-y-6 min-w-0 ${!coachIsElite ? 'opacity-30 pointer-events-none blur-sm' : ''}`}>
                   <div className="bg-neutral-900/50 border border-neutral-800 rounded-2xl p-4">
                     <label className="text-[10px] font-black uppercase text-neutral-500 flex items-center gap-2 mb-2"><MessageSquareQuote size={14} style={{ color: theme?.brandColor || '#f59e0b' }}/>{uiText(" Anuncio Especial para la Rutina", locale)}</label>
                     <textarea value={coachNote} onChange={(e) => setCoachNote(e.target.value)} placeholder={uiText("Escribe instrucciones especiales que el atleta verá como un banner en su app...", locale)} className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-xs font-mono text-white outline-none h-20 resize-none" />
@@ -1299,31 +1318,39 @@ function ClientProfileContent({ initialTab }) {
 
                   <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-hide border-b border-neutral-800">
                     {editablePlan.map(day => (
-                      <button key={day.day} onClick={() => setActiveDayCoach(day.day)} className={`px-4 py-3 rounded-t-xl text-[10px] font-bold uppercase transition-all ${activeDayCoach === day.day ? 'bg-neutral-800 text-white border-b-2 border-white' : day.day === calculatedCurrentDay ? 'bg-blue-900/20 text-blue-400' : 'bg-transparent text-neutral-500 hover:text-white'}`}>{uiText("Día ", locale)}{day.day} {day.day === calculatedCurrentDay && uiText("(Hoy)", locale)}
+                      <button key={day.day} onClick={() => {setActiveDayCoach(day.day);setExerciseLibraryTarget(null);}} className={`px-4 py-3 rounded-t-xl text-[10px] font-bold uppercase transition-all ${activeDayCoach === day.day ? 'bg-neutral-800 text-white border-b-2 border-white' : day.day === calculatedCurrentDay ? 'bg-blue-900/20 text-blue-400' : 'bg-transparent text-neutral-500 hover:text-white'}`}>{uiText("Día ", locale)}{day.day} {day.day === calculatedCurrentDay && uiText("(Hoy)", locale)}
                       </button>
                     ))}
+                    {coachIsElite&&editablePlan.length<7&&<button type="button" onClick={handleCreateDay} className="genesis-workflow-secondary shrink-0 text-xs">{uiText('Añadir día',locale)}</button>}
                   </div>
 
                   {currentDayCoach && (
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between mb-2">
+                      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
                         <span className="text-[11px] font-bold text-white uppercase">{currentDayCoach.title}</span>
-                        <button onClick={() => handleAddExercise(editablePlan.indexOf(currentDayCoach))} className="text-[10px] flex items-center gap-1 bg-neutral-900 border border-neutral-800 px-3 py-1.5 rounded-lg text-neutral-300 hover:bg-white"><Plus size={12}/>{uiText(" Añadir Ejercicio", locale)}</button>
+                        <button type="button" onClick={() => setExerciseLibraryTarget({dayNumber:currentDayCoach.day,replaceIndex:null})} className="genesis-workflow-secondary flex items-center gap-1 text-xs"><Plus size={14}/>{uiText('Biblioteca de ejercicios',locale)}</button>
                       </div>
+                      {coachIsElite&&exerciseLibraryTarget?.dayNumber===currentDayCoach.day&&<CoachExerciseLibrary key={`${athlete.id}:${currentDayCoach.day}:${exerciseLibraryTarget.replaceIndex??'add'}`} dayNumber={currentDayCoach.day} exercises={currentDayCoach.exercises||[]} replaceIndex={exerciseLibraryTarget.replaceIndex} onSelect={handleCatalogPick} onCustom={()=>handleAddExercise(editablePlan.indexOf(currentDayCoach))} onClose={()=>setExerciseLibraryTarget(null)}/>}
                       {(currentDayCoach.exercises || []).map((exe, exIndex) => {
                         const dayIndex = editablePlan.indexOf(currentDayCoach);
                         return (
-                          <div key={exIndex} className="bg-black border border-neutral-800 rounded-2xl p-4 flex gap-4">
-                            <div className="flex-1 space-y-3">
-                              <input value={exe.name} onChange={(e) => handleExChange(dayIndex, exIndex, 'name', e.target.value)} className="bg-transparent text-sm font-bold text-white outline-none w-full border-b border-neutral-800 pb-1 focus:border-neutral-500"/>
+                          <div key={exIndex} data-testid="coach-exercise-row" className="bg-black border border-neutral-800 rounded-2xl p-4 flex gap-4">
+                            <div className="flex-1 min-w-0 space-y-3">
+                              <input aria-label={uiText('Nombre del ejercicio',locale)+' '+(exIndex+1)} value={exerciseDisplayName(exe,locale)} onChange={(e) => handleExChange(dayIndex, exIndex, 'name', e.target.value)} className="bg-transparent text-sm font-bold text-white outline-none w-full border-b border-neutral-800 pb-1 focus:border-neutral-500"/>
+                              <div className="flex flex-wrap items-end gap-3">
+                                <label className="min-w-40 flex-1 text-xs text-neutral-400">{uiText('Grupo muscular',locale)}<select aria-label={uiText('Grupo muscular del ejercicio',locale)+' '+(exIndex+1)} value={exe.muscle||'Personalizado'} onChange={e=>handleExChange(dayIndex,exIndex,'muscle',e.target.value)} className="genesis-workflow-input"><option value="Personalizado">{uiText('Personalizado',locale)}</option>{exe.muscle&&!MUSCLE_GROUPS.some(group=>group.id===exe.muscle)&&exe.muscle!=='Personalizado'&&<option value={exe.muscle}>{exe.muscle}</option>}{MUSCLE_GROUPS.map(group=><option key={group.id} value={group.id}>{groupLabel(group.id,locale)}</option>)}</select></label>
+                                <button type="button" onClick={()=>setExerciseLibraryTarget({dayNumber:currentDayCoach.day,replaceIndex:exIndex})} className="genesis-workflow-secondary text-xs">{uiText('Sustituir desde biblioteca',locale)}</button>
+                              </div>
+                              {exe.catalog_id&&<p className="text-xs text-neutral-400">{regionLabel(exe.muscle,exe.muscle_region,locale)}</p>}
                               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                 <div><label className="text-[8px] uppercase text-neutral-500 font-bold block mb-1">{uiText("Sets", locale)}</label><input value={exe.sets} onChange={(e) => handleExChange(dayIndex, exIndex, 'sets', e.target.value)} className="w-full bg-neutral-900 rounded p-1.5 text-xs text-center border border-neutral-800 outline-none text-white"/></div>
                                 <div><label className="text-[8px] uppercase text-neutral-500 font-bold block mb-1">{uiText("Reps", locale)}</label><input value={exe.reps} onChange={(e) => handleExChange(dayIndex, exIndex, 'reps', e.target.value)} className="w-full bg-neutral-900 rounded p-1.5 text-xs text-center border border-neutral-800 outline-none text-white"/></div>
                                 <div><label className="text-[8px] uppercase text-neutral-500 font-bold block mb-1">{uiText("RIR (Fallo)", locale)}</label><input value={exe.rir} onChange={(e) => handleExChange(dayIndex, exIndex, 'rir', e.target.value)} className="w-full bg-neutral-900 rounded p-1.5 text-xs text-center border border-neutral-800 outline-none text-white"/></div>
                                 <div><label className="text-[8px] uppercase text-neutral-500 font-bold block mb-1">{uiText("Descanso", locale)}</label><input value={exe.restSets} onChange={(e) => handleExChange(dayIndex, exIndex, 'restSets', e.target.value)} className="w-full bg-neutral-900 rounded p-1.5 text-xs text-center border border-neutral-800 outline-none text-white"/></div>
                               </div>
+                              <label className="block text-xs text-neutral-400">{uiText('Indicaciones del ejercicio',locale)}<textarea value={exe.execution||''} onChange={e=>handleExChange(dayIndex,exIndex,'execution',e.target.value)} className="genesis-workflow-input" rows={2}/></label>
                             </div>
-                            <button onClick={() => handleRemoveExercise(dayIndex, exIndex)} className="text-neutral-600 hover:text-red-500 mt-2"><X size={16}/></button>
+                            <button type="button" aria-label={uiText('Quitar ejercicio',locale)+' '+(exIndex+1)} onClick={() => handleRemoveExercise(dayIndex, exIndex)} className="text-neutral-600 hover:text-red-500 mt-2"><X size={16}/></button>
                           </div>
                         );
                       })}
@@ -1333,8 +1360,8 @@ function ClientProfileContent({ initialTab }) {
                   {/* ANCHOR V4: BOTÓN DE GUARDADO Y APROBACIÓN GLOBAL DEL PROTOCOLO */}
                   <button onClick={handleApproveRoutine} className="w-full mt-4 flex justify-center gap-2 bg-green-600 hover:bg-green-500 text-white font-black uppercase tracking-widest text-[10px] py-4 rounded-xl shadow-[0_0_15px_rgba(34,197,94,0.3)]">
                     <CheckCircle2 size={16}/>{uiText(" Guardar Override y Aprobar Protocolo General", locale)}</button>
-                </div>
-              ) : (<div className="py-12 text-center border-2 border-dashed border-neutral-800 rounded-2xl"><p className="text-xs font-mono text-neutral-500">{uiText("Atleta no ha generado su matriz base en Trainer Pro.", locale)}</p></div>)}
+                </fieldset>
+              ) : (<div className="py-12 text-center border-2 border-dashed border-neutral-800 rounded-2xl"><p className="text-xs font-mono text-neutral-500">{uiText("Atleta no ha generado su matriz base en Trainer Pro.", locale)}</p>{coachIsElite&&<button type="button" onClick={handleCreateDay} className="genesis-workflow-primary mt-4">{uiText('Preparar rutina desde biblioteca',locale)}</button>}</div>)}
             </div>
           </div>
         )}
