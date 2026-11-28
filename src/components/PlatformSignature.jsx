@@ -1,3 +1,4 @@
+import { uiText } from '../i18n/interfaceText.js';
 import { Link, useLocation } from 'react-router-dom';
 import { ExternalLink, MessageSquare } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
@@ -13,6 +14,6 @@ export default function PlatformSignature() {
   if(shortcut?.label && shortcut.destination==='MESSAGES') return <Link className="genesis-platform-signature" data-testid="platform-signature" to="/chat"><MessageSquare size={18}/><span>{shortcut.label}</span></Link>;
   return <div className="genesis-platform-signature" data-testid="platform-signature">
     <img src="/genesis-transformation.svg" alt="" />
-    <span>{locale === 'en' ? 'Powered by' : 'Tecnología'} <strong>GENESIS OS</strong></span>
+    <span>{locale === 'en' ? uiText("Powered by", locale) : uiText("Tecnología", locale)} <strong>{uiText("GENESIS OS", locale)}</strong></span>
   </div>;
 }

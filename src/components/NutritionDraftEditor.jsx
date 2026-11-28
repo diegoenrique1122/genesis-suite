@@ -1,3 +1,5 @@
+import { uiText } from '../i18n/interfaceText.js';
+import { useLocale } from '../contexts/LocaleContext.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import {
@@ -9,11 +11,12 @@ const UNIT_LABELS = { G: 'g', ML: 'ml', SERVING: 'porción', UNIT: 'unidad' };
 const INPUT = 'mt-1 w-full rounded-lg border bg-black px-2 py-2 text-sm text-white';
 
 function Field({ label, error, children }) {
+ const { locale } = useLocale();
   return (
     <label className="block text-xs text-neutral-300">
-      {label}
+      {uiText(label, locale)}
       {children}
-      {error ? <span role="alert" className="mt-1 block text-[11px] text-rose-300">{error}</span> : null}
+      {error ? <span role="alert" className="mt-1 block text-[11px] text-rose-300">{uiText(error, locale)}</span> : null}
     </label>
   );
 }
@@ -21,6 +24,7 @@ function Field({ label, error, children }) {
 // Editor mínimo de un borrador del plan nutricional: crea (versionId nulo) o reemplaza un borrador mediante
 // genesis_save_nutrition_draft. La zona horaria no se asume: el coach la elige y se confirma para el atleta.
 export default function NutritionDraftEditor({ service, programId, versionId = null, initialForm = null, onSaved, onCancel }) {
+  const { locale } = useLocale();
   const [form, setForm] = useState(versionId ? null : initialForm ?? emptyDraftForm());
   const [revision, setRevision] = useState(null);
   const [loading, setLoading] = useState(Boolean(versionId));
@@ -99,22 +103,22 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
   };
 
   const cancel = () => {
-    if (dirty && !window.confirm('Hay cambios sin guardar. ¿Descartarlos?')) return;
+    if (dirty && !window.confirm(uiText("Hay cambios sin guardar. ¿Descartarlos?", locale))) return;
     onCancel();
   };
   const reloadFromServer = () => {
-    if (dirty && !window.confirm('Se perderán tus cambios sin guardar y se cargará la versión del servidor. ¿Continuar?')) return;
+    if (dirty && !window.confirm(uiText("Se perderán tus cambios sin guardar y se cargará la versión del servidor. ¿Continuar?", locale))) return;
     void loadDraft();
   };
 
-  if (loading) return <p role="status" className="text-sm text-neutral-400">Cargando borrador…</p>;
+  if (loading) return <p role="status" className="text-sm text-neutral-400">{uiText("Cargando borrador…", locale)}</p>;
   if (loadError) {
     return (
       <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-amber-200">
-        <span>{loadError}</span>
+        <span>{uiText(loadError, locale)}</span>
         <span className="flex gap-2">
-          <button type="button" onClick={() => void loadDraft()} className="rounded-lg border border-amber-500/30 px-3 py-2 font-bold">Reintentar</button>
-          <button type="button" onClick={onCancel} className="rounded-lg border border-neutral-600 px-3 py-2 font-bold text-neutral-300">Cerrar</button>
+          <button type="button" onClick={() => void loadDraft()} className="rounded-lg border border-amber-500/30 px-3 py-2 font-bold">{uiText("Reintentar", locale)}</button>
+          <button type="button" onClick={onCancel} className="rounded-lg border border-neutral-600 px-3 py-2 font-bold text-neutral-300">{uiText("Cerrar", locale)}</button>
         </span>
       </div>
     );
@@ -122,89 +126,87 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
 
   return (
     <form className="space-y-5 rounded-xl border border-emerald-500/30 bg-black/40 p-4" onSubmit={(event) => { event.preventDefault(); void save(); }} noValidate>
-      <h4 className="text-sm font-black uppercase tracking-widest text-white">{versionId ? 'Editar borrador' : 'Nuevo borrador'}</h4>
+      <h4 className="text-sm font-black uppercase tracking-widest text-white">{versionId ? uiText("Editar borrador", locale) : uiText("Nuevo borrador", locale)}</h4>
 
       {notice ? (
         <p role="status" className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-200">
-          <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" /><span>{notice.text}</span>
+          <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" /><span>{uiText(notice.text, locale)}</span>
         </p>
       ) : null}
       {stale ? (
         <div className="rounded-xl border border-amber-500/30 p-3 text-sm text-amber-200">
-          <p>Otra sesión modificó este borrador. Tus cambios siguen en pantalla pero no se guardaron.</p>
-          <button type="button" onClick={reloadFromServer} className="mt-2 rounded-lg border border-amber-500/40 px-3 py-2 text-xs font-bold">Cargar la versión del servidor</button>
+          <p>{uiText("Otra sesión modificó este borrador. Tus cambios siguen en pantalla pero no se guardaron.", locale)}</p>
+          <button type="button" onClick={reloadFromServer} className="mt-2 rounded-lg border border-amber-500/40 px-3 py-2 text-xs font-bold">{uiText("Cargar la versión del servidor", locale)}</button>
         </div>
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Título del plan" error={err("title")}>
+        <Field label={uiText("Título del plan", locale)} error={err("title")}>
           <input value={form.title} onChange={(e) => patch({ title: e.target.value })} maxLength={120} aria-invalid={Boolean(err('title'))} className={`${INPUT} ${border('title')}`} />
         </Field>
         <div>
-          <Field label="Zona horaria del plan (obligatoria)" error={err("timeZone")}>
+          <Field label={uiText("Zona horaria del plan (obligatoria)", locale)} error={err("timeZone")}>
             <select value={form.timeZone} onChange={(e) => patch({ timeZone: e.target.value })} aria-invalid={Boolean(err('timeZone'))} className={`${INPUT} ${border('timeZone')}`}>
-              <option value="">Selecciona la zona del atleta…</option>
+              <option value="">{uiText("Selecciona la zona del atleta…", locale)}</option>
               {zones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
             </select>
           </Field>
-          <p className="mt-1 text-[11px] text-neutral-400">
-            Genesis no tiene una zona horaria guardada del atleta; elige la de su ubicación. Define cuándo empieza y termina cada día del plan.
-          </p>
+          <p className="mt-1 text-[11px] text-neutral-400">{uiText("Genesis no tiene una zona horaria guardada del atleta; elige la de su ubicación. Define cuándo empieza y termina cada día del plan.", locale)}</p>
           {device && form.timeZone !== device ? (
             <div className="mt-2 rounded-lg border border-neutral-700 p-3 text-[11px] text-neutral-300">
-              <p>La zona de este dispositivo es <strong className="text-neutral-100">{device}</strong>: es la del dispositivo del coach, no la del atleta; confírmala para el atleta antes de usarla.</p>
-              <button type="button" onClick={() => patch({ timeZone: device })} className="mt-2 min-h-[36px] rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200">Usar {device}</button>
+              <p>{uiText("La zona de este dispositivo es ", locale)}<strong className="text-neutral-100">{device}</strong>{uiText(": es la del dispositivo del coach, no la del atleta; confírmala para el atleta antes de usarla.", locale)}</p>
+              <button type="button" onClick={() => patch({ timeZone: device })} className="mt-2 min-h-[36px] rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200">{uiText("Usar ", locale)}{device}</button>
             </div>
           ) : null}
         </div>
-        <Field label="Inicio de vigencia" error={err("startsOn")}>
+        <Field label={uiText("Inicio de vigencia", locale)} error={err("startsOn")}>
           <input type="date" value={form.startsOn} onChange={(e) => patch({ startsOn: e.target.value })} aria-invalid={Boolean(err('startsOn'))} className={`${INPUT} ${border('startsOn')}`} />
         </Field>
-        <Field label="Fin de vigencia (opcional, no incluido)" error={err("endsOn")}>
+        <Field label={uiText("Fin de vigencia (opcional, no incluido)", locale)} error={err("endsOn")}>
           <input type="date" value={form.endsOn} onChange={(e) => patch({ endsOn: e.target.value })} aria-invalid={Boolean(err('endsOn'))} className={`${INPUT} ${border('endsOn')}`} />
         </Field>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[['calories', 'Calorías objetivo (kcal)'], ['protein', 'Proteína objetivo (g)'], ['carbs', 'Carbohidratos objetivo (g)'], ['fat', 'Grasas objetivo (g)']].map(([field, label]) => (
-          <Field key={field} label={label} error={err(field)}>
+        {[['calories', uiText("Calorías objetivo (kcal)", locale)], ['protein', uiText("Proteína objetivo (g)", locale)], ['carbs', uiText("Carbohidratos objetivo (g)", locale)], ['fat', uiText("Grasas objetivo (g)", locale)]].map(([field, label]) => (
+          <Field key={field} label={uiText(label, locale)} error={err(field)}>
             <input inputMode="decimal" value={form[field]} onChange={(e) => patch({ [field]: e.target.value })} aria-invalid={Boolean(err(field))} className={`${INPUT} ${border(field)}`} />
           </Field>
         ))}
       </div>
 
-      <Field label="Nota del plan (opcional)" error={err("note")}>
+      <Field label={uiText("Nota del plan (opcional)", locale)} error={err("note")}>
         <textarea value={form.note} onChange={(e) => patch({ note: e.target.value })} rows={2} maxLength={4000} className={`${INPUT} ${border('note')}`} />
       </Field>
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h5 className="text-xs font-black uppercase tracking-widest text-neutral-300">Comidas</h5>
-          <button type="button" onClick={() => patch({ meals: [...form.meals, emptyMeal()] })} className="flex items-center gap-1 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200"><Plus size={14} aria-hidden="true" /> Agregar comida</button>
+          <h5 className="text-xs font-black uppercase tracking-widest text-neutral-300">{uiText("Comidas", locale)}</h5>
+          <button type="button" onClick={() => patch({ meals: [...form.meals, emptyMeal()] })} className="flex items-center gap-1 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200"><Plus size={14} aria-hidden="true" />{uiText(" Agregar comida", locale)}</button>
         </div>
         {err('meals') ? <p role="alert" className="text-[11px] text-rose-300">{err('meals')}</p> : null}
-        {warnings.map((w) => <p key={w} className="text-[11px] text-amber-300">{w}</p>)}
+        {warnings.map((w) => <p key={w} className="text-[11px] text-amber-300">{uiText(w,locale)}</p>)}
 
         {form.meals.map((meal, mi) => (
           <fieldset key={mi} className="space-y-3 rounded-xl border border-neutral-800 p-3">
-            <legend className="px-1 text-xs font-bold text-neutral-400">Comida {mi + 1}</legend>
+            <legend className="px-1 text-xs font-bold text-neutral-400">{uiText("Comida ", locale)}{mi + 1}</legend>
             <div className="grid gap-3 sm:grid-cols-4">
-              <Field label="Tipo de día" error={err(`meals.${mi}.dayType`)}>
+              <Field label={uiText("Tipo de día", locale)} error={err(`meals.${mi}.dayType`)}>
                 <select value={meal.dayType} onChange={(e) => patchMeal(mi, { dayType: e.target.value })} className={`${INPUT} ${border(`meals.${mi}.dayType`)}`}>
-                  {DAY_TYPES.map((d) => <option key={d} value={d}>{DAY_LABELS[d]}</option>)}
+                  {DAY_TYPES.map((d) => <option key={d} value={d}>{uiText(DAY_LABELS[d],locale)}</option>)}
                 </select>
               </Field>
-              <Field label="Nombre" error={err(`meals.${mi}.title`)}>
+              <Field label={uiText("Nombre", locale)} error={err(`meals.${mi}.title`)}>
                 <input value={meal.title} onChange={(e) => patchMeal(mi, { title: e.target.value })} maxLength={120} className={`${INPUT} ${border(`meals.${mi}.title`)}`} />
               </Field>
-              <Field label="Hora (HH:MM, opcional)" error={err(`meals.${mi}.localTime`)}>
+              <Field label={uiText("Hora (HH:MM, opcional)", locale)} error={err(`meals.${mi}.localTime`)}>
                 <input type="time" value={meal.localTime} onChange={(e) => patchMeal(mi, { localTime: e.target.value })} className={`${INPUT} ${border(`meals.${mi}.localTime`)}`} />
               </Field>
               <div className="flex items-end">
-                <button type="button" onClick={() => patch({ meals: form.meals.filter((_, i) => i !== mi) })} className="flex items-center gap-1 rounded-lg border border-neutral-600 px-3 py-2 text-xs font-bold text-neutral-300"><Trash2 size={14} aria-hidden="true" /> Quitar comida</button>
+                <button type="button" onClick={() => patch({ meals: form.meals.filter((_, i) => i !== mi) })} className="flex items-center gap-1 rounded-lg border border-neutral-600 px-3 py-2 text-xs font-bold text-neutral-300"><Trash2 size={14} aria-hidden="true" />{uiText(" Quitar comida", locale)}</button>
               </div>
             </div>
-            <Field label="Indicaciones (opcional)" error={err(`meals.${mi}.instructions`)}>
+            <Field label={uiText("Indicaciones (opcional)", locale)} error={err(`meals.${mi}.instructions`)}>
               <textarea value={meal.instructions} onChange={(e) => patchMeal(mi, { instructions: e.target.value })} rows={2} maxLength={4000} className={`${INPUT} ${border(`meals.${mi}.instructions`)}`} />
             </Field>
             {err(`meals.${mi}.items`) ? <p role="alert" className="text-[11px] text-rose-300">{err(`meals.${mi}.items`)}</p> : null}
@@ -214,45 +216,44 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
               return (
                 <div key={ii} className="space-y-2 rounded-lg border border-neutral-800 bg-black/30 p-3">
                   <div className="grid gap-3 sm:grid-cols-4">
-                    <Field label="Alimento" error={err(`${p}.foodName`)}>
+                    <Field label={uiText("Alimento", locale)} error={err(`${p}.foodName`)}>
                       <input value={item.foodName} onChange={(e) => patchItem(mi, ii, { foodName: e.target.value })} maxLength={200} className={`${INPUT} ${border(`${p}.foodName`)}`} />
                     </Field>
-                    <Field label="Cantidad" error={err(`${p}.quantity`)}>
+                    <Field label={uiText("Cantidad", locale)} error={err(`${p}.quantity`)}>
                       <input inputMode="decimal" value={item.quantity} onChange={(e) => patchItem(mi, ii, { quantity: e.target.value })} className={`${INPUT} ${border(`${p}.quantity`)}`} />
                     </Field>
-                    <Field label="Unidad" error={err(`${p}.unit`)}>
+                    <Field label={uiText("Unidad", locale)} error={err(`${p}.unit`)}>
                       <select value={item.unit} onChange={(e) => patchItem(mi, ii, { unit: e.target.value })} className={`${INPUT} ${border(`${p}.unit`)}`}>
-                        {QUANTITY_UNITS.map((u) => <option key={u} value={u}>{UNIT_LABELS[u]}</option>)}
+                        {QUANTITY_UNITS.map((u) => <option key={u} value={u}>{uiText(UNIT_LABELS[u],locale)}</option>)}
                       </select>
                     </Field>
-                    <Field label={item.unit === 'SERVING' || item.unit === 'UNIT' ? 'Descripción de la porción (obligatoria)' : 'Descripción de la porción (opcional)'} error={err(`${p}.portion`)}>
+                    <Field label={item.unit === 'SERVING' || item.unit === 'UNIT' ? uiText("Descripción de la porción (obligatoria)", locale) : uiText("Descripción de la porción (opcional)", locale)} error={err(`${p}.portion`)}>
                       <input value={item.portion} onChange={(e) => patchItem(mi, ii, { portion: e.target.value })} maxLength={500} className={`${INPUT} ${border(`${p}.portion`)}`} />
                     </Field>
                   </div>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                    {[['calories', 'Calorías (kcal)'], ['protein', 'Proteína (g)'], ['carbs', 'Carbohidratos (g)'], ['fat', 'Grasas (g)']].map(([field, label]) => (
-                      <Field key={field} label={label} error={err(`${p}.${field}`)}>
+                    {[['calories', uiText("Calorías (kcal)", locale)], ['protein', uiText("Proteína (g)", locale)], ['carbs', uiText("Carbohidratos (g)", locale)], ['fat', uiText("Grasas (g)", locale)]].map(([field, label]) => (
+                      <Field key={field} label={uiText(label, locale)} error={err(`${p}.${field}`)}>
                         <input inputMode="decimal" value={item[field]} onChange={(e) => patchItem(mi, ii, { [field]: e.target.value })} className={`${INPUT} ${border(`${p}.${field}`)}`} />
                       </Field>
                     ))}
                     <div className="flex items-end">
-                      <button type="button" onClick={() => patchMeal(mi, { items: meal.items.filter((_, j) => j !== ii) })} className="flex items-center gap-1 rounded-lg border border-neutral-600 px-3 py-2 text-xs font-bold text-neutral-300"><Trash2 size={14} aria-hidden="true" /> Quitar</button>
+                      <button type="button" onClick={() => patchMeal(mi, { items: meal.items.filter((_, j) => j !== ii) })} className="flex items-center gap-1 rounded-lg border border-neutral-600 px-3 py-2 text-xs font-bold text-neutral-300"><Trash2 size={14} aria-hidden="true" />{uiText(" Quitar", locale)}</button>
                     </div>
                   </div>
-                  <p className="text-[11px] text-neutral-500">Nutrientes del alimento para la cantidad indicada. Déjalos vacíos si no se conocen: vacío significa desconocido, no cero. Fuente: declarado por el coach.</p>
+                  <p className="text-[11px] text-neutral-500">{uiText("Nutrientes del alimento para la cantidad indicada. Déjalos vacíos si no se conocen: vacío significa desconocido, no cero. Fuente: declarado por el coach.", locale)}</p>
                 </div>
               );
             })}
-            <button type="button" onClick={() => patchMeal(mi, { items: [...meal.items, emptyItem()] })} className="flex items-center gap-1 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200"><Plus size={14} aria-hidden="true" /> Agregar alimento</button>
+            <button type="button" onClick={() => patchMeal(mi, { items: [...meal.items, emptyItem()] })} className="flex items-center gap-1 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200"><Plus size={14} aria-hidden="true" />{uiText(" Agregar alimento", locale)}</button>
           </fieldset>
         ))}
       </div>
 
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={saving} className="flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-black text-black disabled:opacity-50">
-          {saving ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Save size={14} aria-hidden="true" />} Guardar borrador
-        </button>
-        <button type="button" disabled={saving} onClick={cancel} className="rounded-lg border border-neutral-600 px-4 py-2 text-xs font-bold text-neutral-300 disabled:opacity-50">Cancelar</button>
+          {saving ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Save size={14} aria-hidden="true" />}{uiText(" Guardar borrador", locale)}</button>
+        <button type="button" disabled={saving} onClick={cancel} className="rounded-lg border border-neutral-600 px-4 py-2 text-xs font-bold text-neutral-300 disabled:opacity-50">{uiText("Cancelar", locale)}</button>
       </div>
     </form>
   );

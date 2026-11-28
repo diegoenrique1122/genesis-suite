@@ -1,3 +1,5 @@
+import { uiText } from '../i18n/interfaceText.js';
+import { useLocale } from '../contexts/LocaleContext.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CalendarClock, CheckCircle2, Clock3, Utensils } from 'lucide-react';
 import { supabase } from '../supabaseClient';
@@ -21,13 +23,14 @@ const LABELS = {
 };
 
 // Hora local del dispositivo del último resultado recibido del servidor (statement_timestamp de la RPC).
-const clock = (iso) => {
+const clock = (iso, locale) => {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat('es-US', { hour: '2-digit', minute: '2-digit' }).format(date);
+  return Number.isNaN(date.getTime()) ? '—' : new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'es-US', { hour: '2-digit', minute: '2-digit' }).format(date);
 };
-const number = (value) => value == null ? '—' : new Intl.NumberFormat('es-US', { maximumFractionDigits: 1 }).format(Number(value));
+const number = (value, locale) => value == null ? '—' : new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-US', { maximumFractionDigits: 1 }).format(Number(value));
 
 export default function NutritionEffectivePlan({ athleteId }) {
+  const { locale } = useLocale();
   const [dayType, setDayType] = useState('EVERY_DAY');
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -124,60 +127,55 @@ export default function NutritionEffectivePlan({ athleteId }) {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-white">
-            <Utensils size={18} className="text-emerald-400" /> Plan nutricional aprobado
-          </h2>
-          <p className="mt-2 text-xs text-neutral-400">Información del programa y versión seleccionados por tu coach.</p>
+            <Utensils size={18} className="text-emerald-400" />{uiText(" Plan nutricional aprobado", locale)}</h2>
+          <p className="mt-2 text-xs text-neutral-400">{uiText("Información del programa y versión seleccionados por tu coach.", locale)}</p>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-neutral-500">
-            {updatedAt ? <span data-testid="nutrition-updated">Actualizado a las {clock(updatedAt)}</span> : null}
-            <button type="button" data-testid="nutrition-refresh" onClick={() => void load({ silent: true })} className="underline">Actualizar</button>
+            {updatedAt ? <span data-testid="nutrition-updated">{uiText("Actualizado a las ", locale)}{clock(updatedAt,locale)}</span> : null}
+            <button type="button" data-testid="nutrition-refresh" onClick={() => void load({ silent: true })} className="underline">{uiText("Actualizar", locale)}</button>
           </p>
           {refreshFailed ? (
-            <p role="status" data-testid="nutrition-stale" className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-200">
-              No pudimos actualizar. Se muestra lo último recibido a las {clock(updatedAt)}; puede estar desactualizado.
-            </p>
+            <p role="status" data-testid="nutrition-stale" className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-200">{uiText("No pudimos actualizar. Se muestra lo último recibido a las ", locale)}{clock(updatedAt,locale)}{uiText("; puede estar desactualizado.", locale)}</p>
           ) : null}
         </div>
-        <label className="text-xs text-neutral-400">
-          Tipo de día
-          <select value={dayType} onChange={(event) => setDayType(event.target.value)} className="ml-2 rounded-lg border border-neutral-700 bg-black px-2 py-2 text-white">
-            <option value="EVERY_DAY">Diario</option>
-            <option value="TRAINING_DAY">Entrenamiento</option>
-            <option value="REST_DAY">Descanso</option>
+        <label className="text-xs text-neutral-400">{uiText("Tipo de día", locale)}<select value={dayType} onChange={(event) => setDayType(event.target.value)} className="ml-2 rounded-lg border border-neutral-700 bg-black px-2 py-2 text-white">
+            <option value="EVERY_DAY">{uiText("Diario", locale)}</option>
+            <option value="TRAINING_DAY">{uiText("Entrenamiento", locale)}</option>
+            <option value="REST_DAY">{uiText("Descanso", locale)}</option>
           </select>
         </label>
       </div>
 
-      {loading ? <p role="status" className="mt-5 text-sm text-neutral-400">Cargando plan…</p> : null}
+      {loading ? <p role="status" className="mt-5 text-sm text-neutral-400">{uiText("Cargando plan…", locale)}</p> : null}
       {!loading && error ? (
         <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-amber-200">
-          <span data-testid={`nutrition-error-${error.kind}`}>{error.message}</span><button type="button" onClick={() => void load()} className="rounded-lg border border-amber-500/30 px-3 py-2 font-bold">Reintentar</button>
+          <span data-testid={`nutrition-error-${error.kind}`}>{uiText(error.message,locale)}</span><button type="button" onClick={() => void load()} className="rounded-lg border border-amber-500/30 px-3 py-2 font-bold">{uiText("Reintentar", locale)}</button>
         </div>
       ) : null}
       {!loading && !error && !plan ? (
         <div className={`mt-5 flex items-center gap-3 rounded-xl border border-white/5 bg-black/30 p-4 text-sm ${color}`}>
-          <Icon size={18} aria-hidden="true" /><p>{message}</p>
+          <Icon size={18} aria-hidden="true" /><p>{uiText(message,locale)}</p>
         </div>
       ) : null}
 
       {!loading && !error && plan ? (
         <div className="mt-5 space-y-5">
           <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-emerald-300"><CheckCircle2 size={15} /> {message}</p>
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-emerald-300"><CheckCircle2 size={15} /> {uiText(message,locale)}</p>
             <h3 className="mt-2 text-lg font-black text-white">{plan.title}</h3>
-            <p className="mt-1 text-xs text-neutral-400">Versión {plan.version_number} · Fecha local: {plan.local_date} · {plan.time_zone}</p>
+            <p className="mt-1 text-xs text-neutral-400">{uiText("Versión ", locale)}{plan.version_number}{uiText(" · Fecha local: ", locale)}{plan.local_date} · {plan.time_zone}</p>
             {plan.plan_note ? <p className="mt-3 whitespace-pre-wrap text-sm text-neutral-300">{plan.plan_note}</p> : null}
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
-              ['Calorías', plan.target_calories_kcal, 'kcal'],
-              ['Proteína', plan.target_protein_g, 'g'],
-              ['Carbohidratos', plan.target_carbs_g, 'g'],
-              ['Grasas', plan.target_fat_g, 'g'],
+              [uiText("Calorías", locale), plan.target_calories_kcal, 'kcal'],
+              [uiText("Proteína", locale), plan.target_protein_g, 'g'],
+              [uiText("Carbohidratos", locale), plan.target_carbs_g, 'g'],
+              [uiText("Grasas", locale), plan.target_fat_g, 'g'],
             ].map(([label, value, unit]) => (
               <div key={label} className="rounded-xl border border-neutral-800 bg-black/40 p-3 text-center">
                 <span className="block text-[10px] font-bold uppercase tracking-wide text-neutral-500">{label}</span>
-                <span className="mt-1 block font-mono text-lg font-black text-white">{number(value)} <small className="text-[10px] text-neutral-500">{unit}</small></span>
+                <span className="mt-1 block font-mono text-lg font-black text-white">{number(value,locale)} <small className="text-[10px] text-neutral-500">{unit}</small></span>
               </div>
             ))}
           </div>
@@ -187,14 +185,14 @@ export default function NutritionEffectivePlan({ athleteId }) {
               <article key={meal.id} className="rounded-xl border border-neutral-800 bg-black/30 p-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h4 className="font-bold text-white">{meal.meal_number}. {meal.title}</h4>
-                  <span className="text-xs text-neutral-500">{meal.local_time || 'Hora no especificada'}</span>
+                  <span className="text-xs text-neutral-500">{meal.local_time || uiText("Hora no especificada", locale)}</span>
                 </div>
                 {meal.instructions ? <p className="mt-2 text-xs text-neutral-400">{meal.instructions}</p> : null}
                 <ul className="mt-3 space-y-2">
                   {(meal.items || []).map((item) => (
                     <li key={item.id} className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-white/5 pt-2 text-sm">
                       <span className="text-neutral-200">{item.food_name}{item.preparation ? ` · ${item.preparation}` : ''}</span>
-                      <span className="text-neutral-400">{number(item.quantity)} {item.quantity_unit}{item.portion_description ? ` · ${item.portion_description}` : ''}</span>
+                      <span className="text-neutral-400">{number(item.quantity,locale)} {item.quantity_unit}{item.portion_description ? ` · ${item.portion_description}` : ''}</span>
                     </li>
                   ))}
                 </ul>

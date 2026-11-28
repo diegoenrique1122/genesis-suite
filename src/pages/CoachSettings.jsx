@@ -1,3 +1,4 @@
+import { uiText } from '../i18n/interfaceText.js';
 import CoachShortcutSettings from '../components/CoachShortcutSettings';
 import GenesisLoading from '../components/GenesisLoading';
 import { useEffect, useState } from 'react';
@@ -306,11 +307,11 @@ export default function CoachSettings() {
 
         <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${activeTheme.accent}`}>Genesis OS · {copy('Configuración', 'Settings')}</p>
+            <p className={`text-[11px] font-bold uppercase tracking-[0.2em] ${activeTheme.accent}`}>{uiText("Genesis OS · ", locale)}{copy('Configuración', 'Settings')}</p>
             <h2 className="text-3xl font-bold tracking-tight mt-2">{copy('Tu espacio de trabajo', 'Your workspace')}</h2>
             <p className="text-sm opacity-60 mt-2">{copy('Administra tu experiencia, comunicación e identidad en un solo lugar.', 'Manage your experience, communication and identity in one place.')}</p>
           </div>
-          <span className={`rounded-full border ${activeTheme.border} px-4 py-2 text-xs font-bold self-start`}>Plan {coach.b2b_plan}</span>
+          <span className={`rounded-full border ${activeTheme.border} px-4 py-2 text-xs font-bold self-start`}>{uiText("Plan ", locale)}{coach.b2b_plan}</span>
         </header>
         {notice ? (
           <div role={notice.type === 'error' ? 'alert' : 'status'} className={`rounded-2xl border p-4 text-sm flex items-start gap-3 ${notice.type === 'error' ? 'border-red-500/40 bg-red-500/10' : 'border-green-500/40 bg-green-500/10'}`}>
@@ -345,7 +346,7 @@ export default function CoachSettings() {
                     className={`w-full bg-black/5 border ${activeTheme.border} rounded-xl p-4 text-xs font-mono outline-none`}
                   >
                     <option value="es" className="text-black">{copy('Español', 'Spanish')}</option>
-                    <option value="en" className="text-black">English</option>
+                    <option value="en" className="text-black">{uiText("English", locale)}</option>
                   </select>
                 </div>
 
@@ -417,7 +418,7 @@ export default function CoachSettings() {
                 <label className="text-[10px] font-black uppercase opacity-60 block mb-3">{copy('Logo Empresarial (Marca de Agua)', 'Business Logo (Watermark)')}</label>
                 <div className="flex items-center gap-6">
                   <div className={`w-32 h-32 border-2 border-dashed ${activeTheme.border} rounded-2xl flex items-center justify-center bg-black/5 overflow-hidden relative group hover:border-white transition-colors`}>
-                    {coach?.brand_logo_url ? <img src={coach?.brand_logo_url} alt="Logo" className="w-full h-full object-contain p-2 opacity-50"/> : <Upload size={24} className="opacity-50"/>}
+                    {coach?.brand_logo_url ? <img src={coach?.brand_logo_url} alt={uiText("Logo", locale)} className="w-full h-full object-contain p-2 opacity-50"/> : <Upload size={24} className="opacity-50"/>}
                     <input aria-label={copy('Logo empresarial', 'Business logo')} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setLogoFile(e.target.files[0])} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"/>
                   </div>
                   <p className="text-xs font-mono opacity-70 max-w-xs">{copy('Sube una imagen PNG con transparencia para inyectarla en el fondo del ecosistema.', 'Upload a transparent PNG to place your brand across the ecosystem.')}</p>
@@ -427,7 +428,7 @@ export default function CoachSettings() {
                 <div className="bg-black/5 border border-neutral-800 rounded-2xl p-5"><label className="text-[10px] font-black uppercase opacity-60 flex justify-between mb-3"><span>{copy('Opacidad', 'Opacity')}</span> <span className={activeTheme.accent}>{watermarkOpacity}%</span></label><input aria-label={copy('Opacidad de marca', 'Brand opacity')} type="range" min="1" max="100" value={watermarkOpacity} onChange={(e) => setWatermarkOpacity(e.target.value)} className="w-full accent-current"/></div>
                 <div className="bg-black/5 border border-neutral-800 rounded-2xl p-5"><label className="text-[10px] font-black uppercase opacity-60 flex justify-between mb-3"><span>{copy('Tamaño', 'Size')}</span> <span className={activeTheme.accent}>{watermarkSize}%</span></label><input aria-label={copy('Tamaño de marca', 'Brand size')} type="range" min="10" max="150" value={watermarkSize} onChange={(e) => setWatermarkSize(e.target.value)} className="w-full accent-current"/></div>
               </div>
-              <div><label className="text-[10px] font-black uppercase opacity-60 block mb-2">{copy('Firma Digital (Usuario de Instagram)', 'Digital Signature (Instagram handle)')}</label><div className="relative"><AtSign className="absolute left-4 top-1/2 -translate-y-1/2 opacity-50" size={18}/><input aria-label={copy('Usuario de Instagram', 'Instagram handle')} type="text" value={instagramHandle} onChange={(e) => setInstagramHandle(e.target.value)} placeholder="@TuUsuario" className={`w-full bg-black/5 border ${activeTheme.border} rounded-2xl pl-12 pr-4 py-4 text-sm font-mono outline-none focus:border-white transition-colors`}/></div></div>
+              <div><label className="text-[10px] font-black uppercase opacity-60 block mb-2">{copy('Firma Digital (Usuario de Instagram)', 'Digital Signature (Instagram handle)')}</label><div className="relative"><AtSign className="absolute left-4 top-1/2 -translate-y-1/2 opacity-50" size={18}/><input aria-label={copy('Usuario de Instagram', 'Instagram handle')} type="text" value={instagramHandle} onChange={(e) => setInstagramHandle(e.target.value)} placeholder={uiText("@TuUsuario", locale)} className={`w-full bg-black/5 border ${activeTheme.border} rounded-2xl pl-12 pr-4 py-4 text-sm font-mono outline-none focus:border-white transition-colors`}/></div></div>
 
               <div className="pt-4 border-t border-neutral-800/50">
                 <button type="submit" disabled={busy || !isElite} className="bg-white hover:bg-neutral-200 text-black font-black uppercase text-[11px] tracking-widest px-8 py-4 rounded-xl transition-all shadow-xl disabled:opacity-50 flex items-center justify-center gap-2">
@@ -485,7 +486,7 @@ export default function CoachSettings() {
           <div className={`${activeTheme.card} bg-opacity-70 backdrop-blur-xl border ${activeTheme.border} p-6 sm:p-8 rounded-3xl space-y-6 shadow-xl`}>
             <div className="flex items-center justify-between border-b border-neutral-800/50 pb-6">
               <div className="flex items-center gap-4"><div className={`w-12 h-12 rounded-xl bg-black/5 flex items-center justify-center border ${activeTheme.border}`}><CreditCard className={activeTheme.accent} size={24}/></div><div><h2 className="text-xl font-black uppercase tracking-tight">{copy('Licencia & Facturación', 'License & Billing')}</h2><p className="text-[11px] font-mono opacity-60 mt-1">{copy('Solicita modificaciones de tu plan B2B.', 'Request changes to your B2B plan.')}</p></div></div>
-              <span className={`text-[10px] bg-black/5 border ${activeTheme.border} px-4 py-2 rounded-full ${activeTheme.accent} font-black uppercase tracking-widest`}>Plan: {coach?.b2b_plan}</span>
+              <span className={`text-[10px] bg-black/5 border ${activeTheme.border} px-4 py-2 rounded-full ${activeTheme.accent} font-black uppercase tracking-widest`}>{uiText("Plan: ", locale)}{coach?.b2b_plan}</span>
             </div>
             <form onSubmit={handleSendAdminRequest} >
               <fieldset disabled={busy} className="space-y-6 min-w-0">

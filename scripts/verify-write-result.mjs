@@ -1,3 +1,4 @@
+import { uiText } from '../src/i18n/interfaceText.js';
 // Verificación sin base de datos: resultado real de una escritura (0 filas no es un guardado) y ausencia de alertas o
 // herramientas de ejemplo sembradas como si fueran del coach.
 import assert from 'node:assert/strict';
@@ -56,8 +57,8 @@ for (const file of ['src/pages/ElArquitecto.jsx', 'src/pages/ClientProfile.jsx']
   const build = (response) => {
     const seen = { alerts: [], athlete: null, status: null, update: null, filters: [], selected: null };
     const supabase = { from: (table) => ({ update: (values) => { seen.update = { table, values }; return { eq: (f, v) => { seen.filters.push([f, v]); return { select: (cols) => { seen.selected = cols; return Promise.resolve(response); } }; } }; } }) };
-    const run = new AsyncFunction('supabase', 'requireWrittenRow', 'isNoRows', 'editablePlan', 'coachNote', 'athlete', 'setAthlete', 'setRoutineStatus', 'alert', `return (${source})();`);
-    return { seen, call: () => run(supabase, requireWrittenRow, isNoRows, [{ day: 1 }], 'nota', { id: 'a1', routine_status: 'PENDING_AUDIT' }, (v) => { seen.athlete = v; }, (v) => { seen.status = v; }, (m) => seen.alerts.push(m)) };
+    const run = new AsyncFunction('supabase', 'requireWrittenRow', 'isNoRows', 'uiText', 'locale', 'editablePlan', 'coachNote', 'athlete', 'setAthlete', 'setRoutineStatus', 'alert', `return (${source})();`);
+    return { seen, call: () => run(supabase, requireWrittenRow, isNoRows, uiText, 'es', [{ day: 1 }], 'nota', { id: 'a1', routine_status: 'PENDING_AUDIT' }, (v) => { seen.athlete = v; }, (v) => { seen.status = v; }, (m) => seen.alerts.push(m)) };
   };
   const ok = build({ data: [{ id: 'a1' }], error: null });
   await ok.call();

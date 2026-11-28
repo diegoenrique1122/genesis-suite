@@ -1,3 +1,4 @@
+import { uiText } from '../i18n/interfaceText.js';
 import GenesisLoading from '../components/GenesisLoading';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -476,9 +477,7 @@ const fetchDashboardData = useCallback(async () => {
                           </div>
 
                           <div className="bg-neutral-950 border border-blue-900/30 rounded-xl px-3 py-2">
-                            <p className="text-[8px] font-black uppercase tracking-widest text-blue-400 mb-1">
-                              Wearable
-                            </p>
+                            <p className="text-[8px] font-black uppercase tracking-widest text-blue-400 mb-1">{uiText("Wearable", locale)}</p>
 
                             <p className="text-[10px] font-mono text-white">
                               {copy('Último:', 'Last:')} {formatRosterActivityDate(
@@ -633,9 +632,7 @@ const fetchDashboardData = useCallback(async () => {
                   </div>
 
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">
-                      Genesis B2C
-                    </p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">{uiText("Genesis B2C", locale)}</p>
 
                     <h2
                       id="coach-acquisition-title"

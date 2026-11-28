@@ -1,3 +1,5 @@
+import { uiText } from '../i18n/interfaceText.js';
+import { useLocale } from '../contexts/LocaleContext.jsx';
 import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { utils, writeFile } from 'xlsx';
@@ -15,25 +17,26 @@ const columns = {
   recovery: ['Fecha de la sesión', 'Sueño declarado (h)', 'Sueño en telemetría (h)', 'VFC (ms)', 'FC en reposo (lpm)', 'Volumen de la sesión'],
 };
 
-const displayNumber = new Intl.NumberFormat('es', { maximumFractionDigits: 2 });
-const display = (value) => typeof value === 'number' ? displayNumber.format(value) : value ?? '—';
+
+const display = (value,locale) => typeof value === 'number' ? new Intl.NumberFormat(locale,{maximumFractionDigits:2}).format(value) : value ?? '—';
 const dated = (value) => value ? formatLocalDate(value) : null;
 
 function HistoryTable({ headings, rows }) {
-  if (!rows.length) return <p className="mt-3 text-sm text-neutral-400">No hay registros suficientes para este análisis.</p>;
+  const { locale } = useLocale();
+  if (!rows.length) return <p className="mt-3 text-sm text-neutral-400">{uiText("No hay registros suficientes para este análisis.", locale)}</p>;
 
   return (
-    <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Tabla de resultados">
+    <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label={uiText("Tabla de resultados", locale)}>
       <table className="w-full text-left text-xs text-neutral-300">
         <thead className="border-b border-neutral-700 text-neutral-400">
           <tr>{headings.map((heading) => (
-            <th key={heading} scope="col" className="p-2">{heading}</th>
+            <th key={uiText(heading, locale)} scope="col" className="p-2">{uiText(heading, locale)}</th>
           ))}</tr>
         </thead>
         <tbody>
           {rows.map(({ id, cells }) => (
             <tr key={id} className="border-b border-neutral-800">
-              {cells.map((cell, index) => <td key={headings[index]} className="whitespace-nowrap p-2">{display(cell)}</td>)}
+              {cells.map((cell, index) => <td key={headings[index]} className="whitespace-nowrap p-2">{display(cell,locale)}</td>)}
             </tr>
           ))}
         </tbody>
@@ -55,6 +58,7 @@ function downloadHistory(sheets, athleteId) {
 export default function AthleteHistoryAnalytics({
   athleteId, userId, reports, sessions, weights, weightsFailed, unit, measurement, trainingStatus,
 }) {
+  const { locale } = useLocale();
   const [monitoring, setMonitoring] = useState(null);
   const [revision, setRevision] = useState(0);
   const [exportFailed, setExportFailed] = useState(false);
@@ -141,31 +145,29 @@ export default function AthleteHistoryAnalytics({
   ];
 
   return (
-    <section className="my-6 space-y-3" aria-label="Análisis longitudinales">
+    <section className="my-6 space-y-3" aria-label={uiText("Análisis longitudinales", locale)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-sm font-bold text-white">Analítica del atleta</h3>
+        <h3 className="text-sm font-bold text-white">{uiText("Analítica del atleta", locale)}</h3>
         <button type="button" disabled={!exportReady} onClick={exportWorkbook}
           className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-cyan-700 px-3 text-xs font-bold text-cyan-200 disabled:opacity-45">
-          <Download size={15} aria-hidden="true" /> Exportar historial (.xlsx)
-        </button>
+          <Download size={15} aria-hidden="true" />{uiText(" Exportar historial (.xlsx)", locale)}</button>
       </div>
-      <p className="text-xs text-neutral-400">Hasta {DATA_LIMIT} registros diarios por fuente, además de las sesiones y pesajes cargados.</p>
-      {exportFailed && <p role="alert" className="text-sm text-red-300">No se pudo generar el Excel. Intenta exportar de nuevo.</p>}
-      {!monitoring && <p role="status" className="text-xs text-neutral-400">Cargando registros diarios…</p>}
+      <p className="text-xs text-neutral-400">{uiText("Hasta ", locale)}{DATA_LIMIT}{uiText(" registros diarios por fuente, además de las sesiones y pesajes cargados.", locale)}</p>
+      {exportFailed && <p role="alert" className="text-sm text-red-300">{uiText("No se pudo generar el Excel. Intenta exportar de nuevo.", locale)}</p>}
+      {!monitoring && <p role="status" className="text-xs text-neutral-400">{uiText("Cargando registros diarios…", locale)}</p>}
       {monitoringFailed && (
-        <p role="alert" className="text-sm text-red-300">
-          No se pudieron cargar todas las fuentes.{' '}
-          <button type="button" className="underline" onClick={() => { setMonitoring(null); setRevision((current) => current + 1); }}>Reintentar</button>
+        <p role="alert" className="text-sm text-red-300">{uiText("No se pudieron cargar todas las fuentes.", locale)}{' '}
+          <button type="button" className="underline" onClick={() => { setMonitoring(null); setRevision((current) => current + 1); }}>{uiText("Reintentar", locale)}</button>
         </p>
       )}
       {sections.map(([key, title, description, rows]) => (
         <details key={key} className="rounded-xl border border-neutral-800 p-4">
-          <summary className="cursor-pointer text-sm font-bold text-white">{title}</summary>
-          <p className="mt-2 text-xs text-neutral-400">{description}</p>
+          <summary className="cursor-pointer text-sm font-bold text-white">{uiText(title, locale)}</summary>
+          <p className="mt-2 text-xs text-neutral-400">{uiText(description, locale)}</p>
           <HistoryTable headings={key === 'patterns' ? ['Patrón registrado', ...headings.groups.slice(1)] : headings[key]} rows={rows.slice(0, DISPLAY_LIMIT).map((row) => ({
             ...row, cells: ['estimates', 'nutrition', 'recovery'].includes(key) ? [dated(row.cells[0]), ...row.cells.slice(1)] : row.cells,
           }))} />
-          {rows.length > DISPLAY_LIMIT && <p className="mt-2 text-xs text-neutral-400">Se muestran {DISPLAY_LIMIT} de {rows.length} filas. El Excel incluye todas las filas cargadas.</p>}
+          {rows.length > DISPLAY_LIMIT && <p className="mt-2 text-xs text-neutral-400">{uiText("Se muestran ", locale)}{DISPLAY_LIMIT}{uiText(" de ", locale)}{rows.length}{uiText(" filas. El Excel incluye todas las filas cargadas.", locale)}</p>}
         </details>
       ))}
     </section>

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n/interfaceText.js';
 import { useCallback, useState } from 'react';
 import { Check, Copy, Loader2, Send, UserPlus, X } from 'lucide-react';
 import { supabase } from '../supabaseClient';
@@ -152,7 +153,7 @@ export default function CoachInvitations({ coachPlan = null }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="atleta@correo.com"
+                placeholder={uiText("atleta@correo.com", locale)}
                 className="w-full rounded-xl border border-neutral-800 bg-black px-3 py-2.5 text-sm text-white outline-none focus:border-amber-500"
               />
             </label>

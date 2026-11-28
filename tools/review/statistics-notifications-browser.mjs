@@ -40,7 +40,7 @@ try {
  browser=await chromium.launch({executablePath:['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync)});
  const errors=[];
  async function login(who){
-  const context=await browser.newContext({viewport:{width:1280,height:900}}),page=await context.newPage();
+  const context=await browser.newContext({locale:'es-ES',viewport:{width:1280,height:900}}),page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(app);await page.locator('input[type=email]').fill(who.email);await page.locator('input[type=password]').fill(password);await page.locator('button[type=submit]').click();await page.waitForURL(/\/(coach|client)$/);return page;
  }

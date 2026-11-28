@@ -1,3 +1,5 @@
+import { uiText } from '../i18n/interfaceText.js';
+import { useLocale } from '../contexts/LocaleContext.jsx';
 import { FOOD_DATABASE } from '../utils/nutritionFoodCatalog';
 import GenesisLoading from '../components/GenesisLoading';
 import NutritionSurvey from '../components/NutritionSurvey';
@@ -68,6 +70,7 @@ const legacyWriteMessage = (error) => (isLegacyFrozen(error)
     : describeConcurrencyError(error) || 'Error: ' + (error?.message || 'No se pudo guardar.'));
 
 export default function ElArquitecto() {
+  const { locale } = useLocale();
   const navigate = useNavigate();
   const { theme } = useTheme();
 
@@ -234,8 +237,8 @@ export default function ElArquitecto() {
 
   // ⚖️ GUARDAR RECALIBRACIÓN (Paso 1 del Reset)
   const handleUpdateBiometrics = async () => {
-    if (nutritionProgramAvailable) return alert('Tu programa nutricional se gestiona desde el plan aprobado por tu coach.');
-    if (!recalWeight || !recalGoal) return alert("Completa tus datos biológicos.");
+    if (nutritionProgramAvailable) return alert(uiText("Tu programa nutricional se gestiona desde el plan aprobado por tu coach.", locale));
+    if (!recalWeight || !recalGoal) return alert(uiText("Completa tus datos biológicos.", locale));
     setIsGeneratingDiet(true);
     try {
       // Actualizamos datos y reseteamos preferencias para obligar a crearlas de nuevo
@@ -257,12 +260,12 @@ export default function ElArquitecto() {
           requireWrittenRow(await supabase.from('athletes_profile').update({ routine_status: 'PENDING_AUDIT' }).eq('id', athlete.id).select('id'));
         } catch (statusError) {
           // Los datos biométricos ya se guardaron, pero el envío a auditoría no: no se muestra éxito ni se cambia el estado local.
-          alert('Tus datos biométricos se guardaron, pero no se pudo enviar a auditoría (' + (isNoRows(statusError) ? 'el servidor no aplicó el cambio' : (statusError?.message || 'error')) + '). Recarga la página e inténtalo de nuevo.');
+          alert(uiText("Tus datos biométricos se guardaron, pero no se pudo enviar a auditoría (", locale) + (isNoRows(statusError) ? uiText("el servidor no aplicó el cambio", locale) : (statusError?.message || 'error')) + uiText("). Recarga la página e inténtalo de nuevo.", locale));
           void fetchAthleteData();
           return;
         }
         setRoutineStatus('PENDING_AUDIT');
-        alert("✅ Biometría actualizada. El Coach preparará tu nueva estructura.");
+        alert(uiText("✅ Biometría actualizada. El Coach preparará tu nueva estructura.", locale));
       }
     } catch(e) { alert(legacyWriteMessage(e)); if (isLegacyFrozen(e)) { setLegacyEditsNotice(summarizeLegacyEdits(formRef.current)); void fetchAthleteData(); } } finally { setIsGeneratingDiet(false); }
   };
@@ -276,8 +279,8 @@ export default function ElArquitecto() {
 
   // 🧪 GENERAR DIETA DESDE LABORATORIO (Paso 2 del Reset)
   const handleCompileDiet = async () => {
-    if (nutritionProgramAvailable) return alert('Tu programa nutricional se gestiona desde el plan aprobado por tu coach.');
-    if (selectedFoods.proteins.length < 2 || selectedFoods.carbs.length < 2 || selectedFoods.fats.length < 2) return alert("Selecciona al menos 2 opciones de cada categoría.");
+    if (nutritionProgramAvailable) return alert(uiText("Tu programa nutricional se gestiona desde el plan aprobado por tu coach.", locale));
+    if (selectedFoods.proteins.length < 2 || selectedFoods.carbs.length < 2 || selectedFoods.fats.length < 2) return alert(uiText("Selecciona al menos 2 opciones de cada categoría.", locale));
     setIsGeneratingDiet(true);
     try {
       // Usamos los macros ya recalibrados en memoria (athlete.weight, athlete.goal)
@@ -319,7 +322,7 @@ export default function ElArquitecto() {
       setCustomWeeklyCalendar(generatedCalendar);
       setRoutineStatus('PENDING_AUDIT');
       setShowFoodLab(false);
-      alert("✅ Datos Recalibrados. Dieta enviada al Coach para auditoría final.");
+      alert(uiText("✅ Datos Recalibrados. Dieta enviada al Coach para auditoría final.", locale));
     } catch (error) { alert(legacyWriteMessage(error)); if (isLegacyFrozen(error)) { setLegacyEditsNotice(summarizeLegacyEdits(formRef.current)); void fetchAthleteData(); } } finally { setIsGeneratingDiet(false); }
   };
 
@@ -362,7 +365,7 @@ export default function ElArquitecto() {
             <div className="shrink-0"><Bell size={24} /></div>
             <div className="flex-1 truncate">
               <h3 className="text-xs font-black uppercase tracking-widest truncate">{alert.title}</h3>
-              <p className="text-[10px] font-mono opacity-80 truncate mt-0.5">Toca para leer el mensaje...</p>
+              <p className="text-[10px] font-mono opacity-80 truncate mt-0.5">{uiText("Toca para leer el mensaje...", locale)}</p>
             </div>
           </button>
         );
@@ -383,27 +386,23 @@ export default function ElArquitecto() {
               <div className="w-16 h-16 rounded-full bg-blue-500/10 border border-blue-500/50 flex items-center justify-center mx-auto mb-4 animate-pulse">
                 <Scale className="text-blue-500" size={32}/>
               </div>
-              <h1 className="text-2xl font-black uppercase tracking-widest text-white">Recalibración Biométrica</h1>
-              <p className="text-xs text-neutral-400 font-mono mt-2">Tu coach ha solicitado una actualización de protocolo. Ingresa tu peso actual y nuevo objetivo para recalcular tus algoritmos.</p>
+              <h1 className="text-2xl font-black uppercase tracking-widest text-white">{uiText("Recalibración Biométrica", locale)}</h1>
+              <p className="text-xs text-neutral-400 font-mono mt-2">{uiText("Revisa tu peso actual para preparar el protocolo. Para cambiar el objetivo, solicita una evaluación a tu entrenador.", locale)}</p>
             </div>
 
             <div className="space-y-4 mb-8">
               <div className="bg-black border border-neutral-800 rounded-xl p-4">
-                <label className="text-[10px] font-black uppercase tracking-widest text-blue-400 block mb-2">Peso Actual (KG)</label>
-                <input type="number" value={recalWeight} onChange={(e) => setRecalWeight(e.target.value)} className="w-full bg-transparent text-2xl font-mono text-white outline-none border-b border-neutral-800 focus:border-blue-500 transition-colors" placeholder="Ej: 75.5"/>
+                <label className="text-[10px] font-black uppercase tracking-widest text-blue-400 block mb-2">{uiText("Peso Actual (KG)", locale)}</label>
+                <input type="number" value={recalWeight} onChange={(e) => setRecalWeight(e.target.value)} className="w-full bg-transparent text-2xl font-mono text-white outline-none border-b border-neutral-800 focus:border-blue-500 transition-colors" placeholder={uiText("Ej: 75.5", locale)}/>
               </div>
               <div className="bg-black border border-neutral-800 rounded-xl p-4">
-                <label className="text-[10px] font-black uppercase tracking-widest text-amber-500 block mb-2">Nuevo Objetivo Clínico</label>
-                <select value={recalGoal} onChange={(e) => setRecalGoal(e.target.value)} className="w-full bg-transparent text-sm font-bold text-white outline-none cursor-pointer py-2 border-b border-neutral-800 focus:border-amber-500">
-                  <option value="Pérdida de Grasa" className="bg-neutral-900">🔥 Pérdida de Grasa (Déficit Calórico)</option>
-                  <option value="Ganancia Muscular" className="bg-neutral-900">💪 Ganancia Muscular (Superávit)</option>
-                  <option value="Recomposición Corporal" className="bg-neutral-900">⚖️ Recomposición Corporal (Mantenimiento)</option>
-                </select>
+                <label className="text-[10px] font-black uppercase tracking-widest text-amber-500 block mb-2">{uiText("Objetivo vigente", locale)}</label>
+                <input readOnly aria-label={uiText("Objetivo vigente",locale)} value={uiText(athlete?.goal || recalGoal,locale)} className="w-full bg-transparent text-sm font-bold text-white py-2 border-b border-neutral-800"/>
               </div>
             </div>
 
             <button onClick={handleUpdateBiometrics} disabled={isGeneratingDiet} className="w-full bg-blue-600 hover:bg-blue-500 text-white font-black uppercase tracking-widest text-xs py-4 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2">
-              {isGeneratingDiet ? <Loader2 size={16} className="animate-spin"/> : <><Activity size={16}/> Iniciar Recalibración</>}
+              {isGeneratingDiet ? <Loader2 size={16} className="animate-spin"/> : <><Activity size={16}/>{uiText(" Iniciar Recalibración", locale)}</>}
             </button>
           </div>
         </div>
@@ -415,19 +414,19 @@ export default function ElArquitecto() {
           <div className="max-w-5xl w-full bg-[#111] border border-amber-500/30 rounded-3xl p-8 mt-10 mb-10 shadow-[0_0_50px_rgba(245,158,11,0.1)] relative">
             <div className="text-center mb-8">
               <div className="w-16 h-16 rounded-full bg-amber-500/10 border border-amber-500/50 flex items-center justify-center mx-auto mb-4 animate-pulse"><Beaker className="text-amber-500" size={32}/></div>
-              <h1 className="text-3xl font-black uppercase tracking-widest text-white">Laboratorio Biológico</h1>
-              <p className="text-sm text-neutral-400 font-mono mt-2 max-w-xl mx-auto">Selecciona de 2 a 5 opciones por categoría. Nuestro algoritmo cruzará tu biometría con tus gustos para ensamblar tu Calendario Semanal automático.</p>
+              <h1 className="text-3xl font-black uppercase tracking-widest text-white">{uiText("Laboratorio Biológico", locale)}</h1>
+              <p className="text-sm text-neutral-400 font-mono mt-2 max-w-xl mx-auto">{uiText("Selecciona de 2 a 5 opciones por categoría. Nuestro algoritmo cruzará tu biometría con tus gustos para ensamblar tu Calendario Semanal automático.", locale)}</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
               {['proteins', 'carbs', 'fats'].map(cat => (
                 <div key={cat} className={`bg-black/50 border rounded-2xl p-5 ${cat==='proteins'?'border-blue-900/30':cat==='carbs'?'border-amber-900/30':'border-red-900/30'}`}>
                   <h2 className={`text-sm font-black uppercase tracking-widest mb-4 border-b pb-2 ${cat==='proteins'?'text-blue-400 border-blue-900/30':cat==='carbs'?'text-amber-500 border-amber-900/30':'text-red-400 border-red-900/30'}`}>
-                    {cat==='proteins'?'Proteínas':cat==='carbs'?'Carbohidratos':'Grasas'} ({selectedFoods[cat].length}/5)
+                    {cat==='proteins'?uiText("Proteínas", locale):cat==='carbs'?uiText("Carbohidratos", locale):uiText("Grasas", locale)} ({selectedFoods[cat].length}/5)
                   </h2>
                   <div className="space-y-3">
                     {FOOD_DATABASE[cat].map(f => (
                       <label key={f.id} className={`flex flex-col p-3 rounded-xl cursor-pointer border transition-all ${selectedFoods[cat].includes(f.id) ? (cat==='proteins'?'bg-blue-900/20 border-blue-500':cat==='carbs'?'bg-amber-900/20 border-amber-500':'bg-red-900/20 border-red-500') : 'bg-neutral-900 border-neutral-800 hover:border-neutral-600'}`}>
-                        <div className="flex items-center justify-between"><span className="text-xs font-bold text-white uppercase">{f.name}</span>
+                        <div className="flex items-center justify-between"><span className="text-xs font-bold text-white uppercase">{uiText(f.name, locale)}</span>
                         <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${selectedFoods[cat].includes(f.id) ? (cat==='proteins'?'bg-blue-500 border-blue-500':cat==='carbs'?'bg-amber-500 border-amber-500':'bg-red-500 border-red-500') : 'border-neutral-600'}`}>{selectedFoods[cat].includes(f.id) && <CheckCircle2 size={10} className="text-black"/>}</div></div>
                         <span className="text-[9px] font-mono text-neutral-500 mt-1">{f.bv}</span>
                         <input type="checkbox" className="hidden" checked={selectedFoods[cat].includes(f.id)} onChange={() => toggleFoodSelection(cat, f.id)} />
@@ -438,7 +437,7 @@ export default function ElArquitecto() {
               ))}
             </div>
             <button onClick={handleCompileDiet} disabled={isGeneratingDiet || selectedFoods.proteins.length < 2 || selectedFoods.carbs.length < 2 || selectedFoods.fats.length < 2} className="w-full bg-amber-500 hover:bg-amber-400 text-black font-black uppercase tracking-widest text-sm py-5 rounded-2xl transition-all shadow-[0_0_30px_rgba(245,158,11,0.3)] disabled:opacity-50 flex items-center justify-center gap-3">
-              {isGeneratingDiet ? <Loader2 size={24} className="animate-spin"/> : <><Utensils size={24}/> Generar Mi Dieta y Enviar a Coach</>}
+              {isGeneratingDiet ? <Loader2 size={24} className="animate-spin"/> : <><Utensils size={24}/>{uiText(" Generar Mi Dieta y Enviar a Coach", locale)}</>}
             </button>
           </div>
         </div>
@@ -487,7 +486,7 @@ export default function ElArquitecto() {
       <div className="absolute top-0 left-0 w-full h-96 opacity-10 pointer-events-none z-0" style={{ background: `linear-gradient(180deg, ${theme?.brandColor || '#f59e0b'} 0%, transparent 100%)` }}></div>
       <nav className="relative z-10 border-b border-neutral-800 bg-[#0a0a0a]/80 backdrop-blur-md sticky top-0">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-          <button onClick={() => navigate('/client')} className="flex items-center gap-2 text-neutral-400 hover:text-white transition-colors text-[10px] font-black uppercase tracking-widest"><ArrowLeft size={16} /> Volver al Portal</button>
+          <button onClick={() => navigate('/client')} className="flex items-center gap-2 text-neutral-400 hover:text-white transition-colors text-[10px] font-black uppercase tracking-widest"><ArrowLeft size={16} />{uiText(" Volver al Portal", locale)}</button>
         </div>
       </nav>
 
@@ -499,26 +498,22 @@ export default function ElArquitecto() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#111] border border-neutral-800 rounded-3xl p-6 shadow-xl">
           <div className="text-center sm:text-left">
             <h1 className="text-2xl font-black uppercase tracking-tight flex items-center justify-center sm:justify-start gap-2">
-              <Utensils style={{ color: theme?.brandColor || '#f59e0b' }} size={24}/> El Arquitecto
-            </h1>
-            <p className="text-xs text-neutral-400 font-mono mt-1">Coach: <strong className="text-white">{coachName}</strong></p>
+              <Utensils style={{ color: theme?.brandColor || '#f59e0b' }} size={24}/>{uiText(" El Arquitecto", locale)}</h1>
+            <p className="text-xs text-neutral-400 font-mono mt-1">{uiText("Coach: ", locale)}<strong className="text-white">{coachName}</strong></p>
           </div>
           <div className={`px-4 py-2 rounded-full flex items-center gap-2 text-[10px] font-black uppercase tracking-widest border ${routineStatus === 'APPROVED' ? 'bg-green-500/10 text-green-500 border-green-500/30' : 'bg-yellow-500/10 text-yellow-500 border-yellow-500/30'}`}>
-            {routineStatus === 'APPROVED' ? <><ShieldCheck size={14}/> Aprobado por Coach</> : <><Timer size={14}/> En Auditoría Clínica</>}
+            {routineStatus === 'APPROVED' ? <><ShieldCheck size={14}/>{uiText(" Aprobado por Coach", locale)}</> : <><Timer size={14}/>{uiText(" En Auditoría Clínica", locale)}</>}
           </div>
         </div>
 
         {nutritionProgramResolved && nutritionProgramAvailable && legacyEditsNotice ? (
           <div role="status" data-testid="legacy-edits-notice" className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-amber-100">
-            <p className="font-bold">Tu coach activó un programa de nutrición mientras editabas.</p>
-            <p className="mt-1 text-xs text-amber-200">
-              Lo que habías escrito en la recalibración o en el laboratorio de alimentos NO se guardó y ya no se puede guardar desde esta pantalla: tu plan ahora es el que aprueba tu coach.
-              Si algún dato te importa, díselo a tu coach.
-            </p>
+            <p className="font-bold">{uiText("Tu coach activó un programa de nutrición mientras editabas.", locale)}</p>
+            <p className="mt-1 text-xs text-amber-200">{uiText("Lo que habías escrito en la recalibración o en el laboratorio de alimentos NO se guardó y ya no se puede guardar desde esta pantalla: tu plan ahora es el que aprueba tu coach. Si algún dato te importa, díselo a tu coach.", locale)}</p>
             <ul className="mt-2 list-disc pl-5 text-xs text-amber-200">
               {legacyEditsNotice.items.map((item) => <li key={item}>{item}</li>)}
             </ul>
-            <button type="button" data-testid="legacy-edits-dismiss" onClick={() => setLegacyEditsNotice(null)} className="mt-3 rounded-lg border border-amber-500/40 px-3 py-1 text-xs font-bold">Entendido</button>
+            <button type="button" data-testid="legacy-edits-dismiss" onClick={() => setLegacyEditsNotice(null)} className="mt-3 rounded-lg border border-amber-500/40 px-3 py-1 text-xs font-bold">{uiText("Entendido", locale)}</button>
           </div>
         ) : null}
 
@@ -535,17 +530,17 @@ export default function ElArquitecto() {
           {routineStatus !== 'APPROVED' && (
              <div className="absolute inset-0 z-20 bg-[#0a0a0a]/60 backdrop-blur-sm flex flex-col items-center justify-center rounded-3xl">
                 <ShieldCheck size={32} className="text-yellow-500 mb-2" />
-                <span className="text-[10px] font-black text-yellow-500 uppercase tracking-widest bg-yellow-500/10 px-3 py-1 rounded-full border border-yellow-500/20">Auditando Algoritmo...</span>
+                <span className="text-[10px] font-black text-yellow-500 uppercase tracking-widest bg-yellow-500/10 px-3 py-1 rounded-full border border-yellow-500/20">{uiText("Auditando Algoritmo...", locale)}</span>
              </div>
           )}
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-sm font-black uppercase tracking-widest text-neutral-400 flex items-center gap-2"><Target size={18} style={{ color: theme?.brandColor || '#f59e0b' }}/> Requerimiento Base Diario</h2>
-            <span className="text-xl font-black font-mono text-white bg-neutral-900 px-4 py-1 rounded-xl border border-neutral-800">{macros.calories} <span className="text-[10px] text-neutral-500">KCAL</span></span>
+            <h2 className="text-sm font-black uppercase tracking-widest text-neutral-400 flex items-center gap-2"><Target size={18} style={{ color: theme?.brandColor || '#f59e0b' }}/>{uiText(" Requerimiento Base Diario", locale)}</h2>
+            <span className="text-xl font-black font-mono text-white bg-neutral-900 px-4 py-1 rounded-xl border border-neutral-800">{macros.calories} <span className="text-[10px] text-neutral-500">{uiText("KCAL", locale)}</span></span>
           </div>
           <div className="grid grid-cols-3 gap-4">
-            <div className="bg-black border border-neutral-800 rounded-2xl p-4 text-center"><span className="text-[9px] font-black uppercase tracking-widest text-blue-400 block mb-1">Proteína</span><span className="text-xl font-black font-mono text-white">{macros.protein}g</span></div>
-            <div className="bg-black border border-neutral-800 rounded-2xl p-4 text-center"><span className="text-[9px] font-black uppercase tracking-widest text-amber-500 block mb-1">Carbos</span><span className="text-xl font-black font-mono text-white">{macros.carbs}g</span></div>
-            <div className="bg-black border border-neutral-800 rounded-2xl p-4 text-center"><span className="text-[9px] font-black uppercase tracking-widest text-red-400 block mb-1">Grasas</span><span className="text-xl font-black font-mono text-white">{macros.fats}g</span></div>
+            <div className="bg-black border border-neutral-800 rounded-2xl p-4 text-center"><span className="text-[9px] font-black uppercase tracking-widest text-blue-400 block mb-1">{uiText("Proteína", locale)}</span><span className="text-xl font-black font-mono text-white">{macros.protein}g</span></div>
+            <div className="bg-black border border-neutral-800 rounded-2xl p-4 text-center"><span className="text-[9px] font-black uppercase tracking-widest text-amber-500 block mb-1">{uiText("Carbos", locale)}</span><span className="text-xl font-black font-mono text-white">{macros.carbs}g</span></div>
+            <div className="bg-black border border-neutral-800 rounded-2xl p-4 text-center"><span className="text-[9px] font-black uppercase tracking-widest text-red-400 block mb-1">{uiText("Grasas", locale)}</span><span className="text-xl font-black font-mono text-white">{macros.fats}g</span></div>
           </div>
         </div>
 
@@ -553,12 +548,12 @@ export default function ElArquitecto() {
 
         {/* CALENDARIO VIP */}
         <div className={`border rounded-3xl transition-all duration-500 shadow-xl overflow-hidden ${athlete?.b2c_plan === 'ELITE' ? 'bg-[#111] border-amber-500/30' : 'bg-black/50 border-neutral-800 opacity-60'}`}>
-          <div onClick={() => athlete?.b2c_plan === 'ELITE' ? setVipExpanded(!vipExpanded) : alert("Función exclusiva VIP.")} className="p-6 flex items-center justify-between cursor-pointer hover:bg-white/5 transition-colors">
+          <div onClick={() => athlete?.b2c_plan === 'ELITE' ? setVipExpanded(!vipExpanded) : alert(uiText("Función exclusiva VIP.", locale))} className="p-6 flex items-center justify-between cursor-pointer hover:bg-white/5 transition-colors">
             <div className="flex items-center gap-4">
               <div className={`w-12 h-12 rounded-full flex items-center justify-center border shrink-0 ${athlete?.b2c_plan === 'ELITE' ? 'bg-amber-500/10 border-amber-500/30 text-amber-500' : 'bg-neutral-900 border-neutral-700 text-neutral-500'}`}><Calendar size={24}/></div>
               <div>
-                <h2 className="text-sm font-black uppercase tracking-widest text-white flex items-center gap-2">Calendario Nutricional Semanal {athlete?.b2c_plan === 'ELITE' && <span className="bg-amber-500 text-black text-[8px] px-2 py-0.5 rounded-sm">VIP</span>}</h2>
-                <p className="text-[10px] font-mono text-neutral-400 mt-1">El detalle exacto de tus comidas, días y pesos en báscula.</p>
+                <h2 className="text-sm font-black uppercase tracking-widest text-white flex items-center gap-2">{uiText("Calendario Nutricional Semanal ", locale)}{athlete?.b2c_plan === 'ELITE' && <span className="bg-amber-500 text-black text-[8px] px-2 py-0.5 rounded-sm">{uiText("VIP", locale)}</span>}</h2>
+                <p className="text-[10px] font-mono text-neutral-400 mt-1">{uiText("El detalle exacto de tus comidas, días y pesos en báscula.", locale)}</p>
               </div>
             </div>
             {athlete?.b2c_plan === 'ELITE' && (vipExpanded ? <ChevronUp className="text-amber-500" /> : <ChevronDown className="text-amber-500" />)}
@@ -572,13 +567,11 @@ export default function ElArquitecto() {
                   <div className="bg-black/90 border border-amber-500/30 p-8 rounded-3xl text-center shadow-2xl max-w-md mx-4 relative overflow-hidden">
                     <div className="absolute top-0 left-0 w-full h-1 bg-amber-500 animate-pulse"></div>
                     <Lock size={48} className="text-amber-500 mx-auto mb-4 opacity-80" />
-                    <h3 className="text-lg font-black text-white uppercase tracking-widest mb-2">Protocolo en Auditoría</h3>
-                    <p className="text-xs font-mono text-neutral-400 leading-relaxed mb-4">
-                      Hemos recibido tus datos y la IA generó el borrador. <br/><br/>El Coach <strong>{coachName}</strong> está evaluándolo para asegurar que las porciones sean perfectas y seguras para ti.
-                    </p>
+                    <h3 className="text-lg font-black text-white uppercase tracking-widest mb-2">{uiText("Protocolo en Auditoría", locale)}</h3>
+                    <p className="text-xs font-mono text-neutral-400 leading-relaxed mb-4">{uiText("Hemos recibido tus datos y la IA generó el borrador. ", locale)}<br/><br/>{uiText("El Coach ", locale)}<strong>{coachName}</strong>{uiText(" está evaluándolo para asegurar que las porciones sean perfectas y seguras para ti.", locale)}</p>
                     <div className="inline-flex items-center gap-2 bg-amber-500/10 text-amber-500 border border-amber-500/30 px-4 py-2 rounded-full">
                       <Loader2 size={14} className="animate-spin" />
-                      <span className="text-[10px] font-bold uppercase tracking-widest">Esperando Aprobación</span>
+                      <span className="text-[10px] font-bold uppercase tracking-widest">{uiText("Esperando Aprobación", locale)}</span>
                     </div>
                   </div>
                 </div>
@@ -590,18 +583,18 @@ export default function ElArquitecto() {
                   const rows = customWeeklyCalendar.map(r => [r.day, r.meal, r.food, r.scale, r.macros, r.reason]);
                   doc.autoTable({ startY: 40, head: [['Día', 'Comida', 'Alimentos Sugeridos', 'Gr. Báscula', 'Aporte Macros', 'Justificación Clínica']], body: rows, theme: 'grid', styles: { fontSize: 8, cellPadding: 3 }, headStyles: { fillColor: [20, 20, 20], textColor: [245, 158, 11] }, columnStyles: { 0: { fontStyle: 'bold' }, 4: { fontStyle: 'bold', textColor: [59, 130, 246] } } });
                   doc.save(`Calendario_VIP_${athlete?.full_name?.replace(/\s+/g, '_')}.pdf`);
-                }} disabled={routineStatus !== 'APPROVED'} className="bg-red-500/10 text-red-500 border border-red-500/30 hover:bg-red-500 hover:text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed"><FileText size={14}/> PDF</button>
+                }} disabled={routineStatus !== 'APPROVED'} className="bg-red-500/10 text-red-500 border border-red-500/30 hover:bg-red-500 hover:text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed"><FileText size={14}/>{uiText(" PDF", locale)}</button>
                 <button onClick={() => {
                   const rows = customWeeklyCalendar.map(r => ({ 'Día': r.day, 'Comida': r.meal, 'Alimentos Recomendados': r.food, 'Gramaje en Báscula': r.scale, 'Aporte Real (Macros)': r.macros, 'Propósito Clínico': r.reason }));
                   const ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{wch: 10}, {wch: 10}, {wch: 35}, {wch: 25}, {wch: 20}, {wch: 40}];
                   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Calendario VIP"); XLSX.writeFile(wb, `Calendario_VIP_${athlete?.full_name?.replace(/\s+/g, '_')}.xlsx`);
-                }} disabled={routineStatus !== 'APPROVED'} className="bg-green-500/10 text-green-500 border border-green-500/30 hover:bg-green-500 hover:text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed"><FileSpreadsheet size={14}/> Excel</button>
+                }} disabled={routineStatus !== 'APPROVED'} className="bg-green-500/10 text-green-500 border border-green-500/30 hover:bg-green-500 hover:text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed"><FileSpreadsheet size={14}/>{uiText(" Excel", locale)}</button>
               </div>
 
               <div className="overflow-x-auto rounded-xl border border-neutral-800">
                 <table className="w-full text-left font-mono text-[10px] whitespace-nowrap min-w-[800px]">
                   <thead className="bg-neutral-900 text-neutral-400 uppercase tracking-widest">
-                    <tr><th className="p-4">Día</th><th className="p-4">Comida</th><th className="p-4">Alimentos (Tus Favoritos)</th><th className="p-4">Peso Estimado</th><th className="p-4 text-amber-500">Macros</th><th className="p-4">Justificación</th></tr>
+                    <tr><th className="p-4">{uiText("Día", locale)}</th><th className="p-4">{uiText("Comida", locale)}</th><th className="p-4">{uiText("Alimentos (Tus Favoritos)", locale)}</th><th className="p-4">{uiText("Peso Estimado", locale)}</th><th className="p-4 text-amber-500">{uiText("Macros", locale)}</th><th className="p-4">{uiText("Justificación", locale)}</th></tr>
                   </thead>
                   <tbody className="divide-y divide-neutral-800/50">
                     {(customWeeklyCalendar || []).map((row, i) => (
@@ -625,9 +618,9 @@ export default function ElArquitecto() {
 
         {/* 5️⃣ CAJA DE HERRAMIENTAS DINÁMICA (CREADAS POR EL COACH) */}
         <div>
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-neutral-500 mb-3 px-2">Caja de Herramientas Clínicas</h3>
+          <h3 className="text-[10px] font-black uppercase tracking-widest text-neutral-500 mb-3 px-2">{uiText("Caja de Herramientas Clínicas", locale)}</h3>
           {coachTools.length === 0 ? (
-            <p className="text-xs text-neutral-600 font-mono italic px-2">El coach aún no ha añadido herramientas.</p>
+            <p className="text-xs text-neutral-600 font-mono italic px-2">{uiText("El coach aún no ha añadido herramientas.", locale)}</p>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {coachTools.map(tool => (

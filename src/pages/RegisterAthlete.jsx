@@ -1,3 +1,4 @@
+import { uiText } from '../i18n/interfaceText.js';
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
@@ -7,6 +8,7 @@ import { useLocale } from '../contexts/LocaleContext';
 import { isCoachAthleteInvitationsEnabled, readInviteFromSearch, stashInviteCode } from '../utils/invitationFlags';
 
 export default function RegisterAthlete() {
+  const { locale } = useLocale();
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useLocale();
@@ -59,19 +61,17 @@ export default function RegisterAthlete() {
         <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500 opacity-5 rounded-full blur-3xl pointer-events-none -translate-y-1/2 translate-x-1/3" />
         <div className="absolute right-6 top-6"><LocaleToggle /></div>
         <div className="flex flex-col items-center mb-8 relative z-10">
-          <img src="/genesis-transformation.svg" alt="Genesis OS" className="w-16 h-16 mb-4" />
+          <img src="/genesis-transformation.svg" alt={uiText("Genesis OS", locale)} className="w-16 h-16 mb-4" />
           <h1 className="text-2xl font-black text-white uppercase tracking-widest text-center">{t('athletePortal')}</h1>
           <p className="text-xs text-neutral-500 font-mono mt-2 text-center">{t('athleteRegistrationSubtitle')}</p>
         </div>
         {hasInvite && (
-          <p data-testid="invite-notice" className="relative z-10 mb-4 text-center text-[11px] text-amber-400">
-            Tu coach te envió una invitación. Regístrate con el mismo correo al que te la envió; después la usaremos automáticamente.
-          </p>
+          <p data-testid="invite-notice" className="relative z-10 mb-4 text-center text-[11px] text-amber-400">{uiText("Tu coach te envió una invitación. Regístrate con el mismo correo al que te la envió; después la usaremos automáticamente.", locale)}</p>
         )}
         <form onSubmit={handleRegister} className="space-y-4 relative z-10">
           <div>
             <label className="text-[10px] uppercase font-bold text-neutral-500 mb-1 block">{t('email')}</label>
-            <div className="relative"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600" size={16} /><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder="athlete@example.com" /></div>
+            <div className="relative"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600" size={16} /><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder={uiText("athlete@example.com", locale)} /></div>
           </div>
           <div>
             <label className="text-[10px] uppercase font-bold text-neutral-500 mb-1 block">{t('password')}</label>

@@ -1,7 +1,9 @@
+import { uiText } from '../i18n/interfaceText.js';
+import { useLocale } from '../contexts/LocaleContext.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, ClipboardList, Loader2 } from 'lucide-react';
 import { listTrainingHistory } from '../services/trainingHistoryService';
-import { buildSessionReport, summarizeTrainingHistory } from '../utils/trainingExecutionReport';
+import { buildSessionReport, formatLocalDate, summarizeTrainingHistory } from '../utils/trainingExecutionReport';
 
 import AthleteHistoryAnalytics from './AthleteHistoryAnalytics';
 import { kilogramsToPounds } from '../core/measurementUnits';
@@ -10,11 +12,12 @@ const HISTORY_LIMIT = 50;
 const NO_RECORD = 'Sin registro';
 
 const Cell = ({ cell, unit, testId, setState }) => {
+  const { locale } = useLocale();
   if (setState === 'SKIPPED') {
-    return <span data-testid={testId} data-state="skipped" className="text-amber-300 font-bold">Omitida</span>;
+    return <span data-testid={testId} data-state="skipped" className="text-amber-300 font-bold">{uiText("Omitida", locale)}</span>;
   }
   if (setState === 'UNREADABLE') {
-    return <span data-testid={testId} data-state="unreadable" className="text-red-300 italic">No interpretable</span>;
+    return <span data-testid={testId} data-state="unreadable" className="text-red-300 italic">{uiText("No interpretable", locale)}</span>;
   }
   if (cell.state === 'RECORDED') {
     return (
@@ -23,38 +26,31 @@ const Cell = ({ cell, unit, testId, setState }) => {
       </span>
     );
   }
-  return <span data-testid={testId} data-state="absent" className="text-neutral-600 italic">{NO_RECORD}</span>;
+  return <span data-testid={testId} data-state="absent" className="text-neutral-600 italic">{uiText(NO_RECORD, locale)}</span>;
 };
 
 function SessionDetail({ report }) {
+  const { locale } = useLocale();
   const unit = report.weightUnit;
 
   return (
     <div className="mt-4 space-y-4" data-testid="session-detail">
-      <p className="text-[9px] font-mono text-neutral-500">
-        Rutina guardada en esta sesión: no cambia si después se edita el plan vigente.
-        {unit ? ` Unidad de peso registrada: ${unit}.` : ' Esta sesión no registra unidad de peso.'}
+      <p className="text-[9px] font-mono text-neutral-500">{uiText("Rutina guardada en esta sesión: no cambia si después se edita el plan vigente.", locale)}{unit ? ` Unidad de peso registrada: ${unit}.` : uiText(" Esta sesión no registra unidad de peso.", locale)}
       </p>
 
       {report.format === 'V1' && report.status === 'DETAIL' && (
-        <p data-testid="legacy-format" className="rounded-xl border border-neutral-700 bg-neutral-900 px-3 py-2 text-[10px] font-mono text-neutral-400">
-          Formato anterior: no distingue series omitidas. Las series sin dato se muestran como «{NO_RECORD}» y no se sabe si se omitieron.
-        </p>
+        <p data-testid="legacy-format" className="rounded-xl border border-neutral-700 bg-neutral-900 px-3 py-2 text-[10px] font-mono text-neutral-400">{uiText("Formato anterior: no distingue series omitidas. Las series sin dato se muestran como «", locale)}{uiText(NO_RECORD, locale)}{uiText("» y no se sabe si se omitieron.", locale)}</p>
       )}
 
       {report.status === 'NO_DETAIL' && (
         <p
           data-testid="no-detail"
           className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[10px] font-mono text-amber-300"
-        >
-          Sesión finalizada sin series registradas
-        </p>
+        >{uiText("Sesión finalizada sin series registradas", locale)}</p>
       )}
 
       {!report.snapshotValid && (
-        <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-[10px] font-mono text-red-300">
-          La rutina guardada en esta sesión no tiene una estructura legible; no se puede comparar lo prescrito.
-        </p>
+        <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-[10px] font-mono text-red-300">{uiText("La rutina guardada en esta sesión no tiene una estructura legible; no se puede comparar lo prescrito.", locale)}</p>
       )}
 
       {report.exercises.map((exercise) => (
@@ -65,19 +61,14 @@ function SessionDetail({ report }) {
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h4 className="text-xs font-bold text-white">{exercise.index + 1}. {exercise.name}</h4>
-            <span className="text-[9px] font-mono text-neutral-500">
-              Prescrito: {exercise.prescribed.sets ?? '—'} series
-              {exercise.prescribed.reps ? ` · ${exercise.prescribed.reps} reps` : ''}
+            <span className="text-[9px] font-mono text-neutral-500">{uiText("Prescrito: ", locale)}{exercise.prescribed.sets ?? '—'}{uiText(" series", locale)}{exercise.prescribed.reps ? ` · ${exercise.prescribed.reps} reps` : ''}
               {exercise.prescribed.rir ? ` · RIR ${exercise.prescribed.rir}` : ''}
               {exercise.prescribed.rest ? ` · descanso ${exercise.prescribed.rest}` : ''}
             </span>
           </div>
 
           {exercise.executedName && (
-            <p data-testid={`executed-${exercise.index}`} className="mt-2 text-[10px] font-mono text-cyan-300">
-              Ejecutado: <strong>{exercise.executedName}</strong> (sustitución del ejercicio prescrito).
-              {' '}Las series de abajo son del ejercicio ejecutado y no se comparan con lo prescrito del original.
-              {exercise.sets.every((set) => set.state === 'UNRECORDED') ? ' Sustituido, sin series registradas.' : ''}
+            <p data-testid={`executed-${exercise.index}`} className="mt-2 text-[10px] font-mono text-cyan-300">{uiText("Ejecutado: ", locale)}<strong>{exercise.executedName}</strong>{uiText(" (sustitución del ejercicio prescrito).", locale)}{' '}{uiText("Las series de abajo son del ejercicio ejecutado y no se comparan con lo prescrito del original.", locale)}{exercise.sets.every((set) => set.state === 'UNRECORDED') ? uiText(" Sustituido, sin series registradas.", locale) : ''}
             </p>
           )}
 
@@ -85,10 +76,10 @@ function SessionDetail({ report }) {
             <table className="mt-3 w-full text-center text-[10px] font-mono">
               <thead>
                 <tr className="text-[8px] uppercase text-neutral-600">
-                  <th className="py-1">Serie</th>
-                  <th>Peso{unit ? ` (${unit})` : ''}</th>
-                  <th>Reps</th>
-                  <th>RIR</th>
+                  <th className="py-1">{uiText("Serie", locale)}</th>
+                  <th>{uiText("Peso", locale)}{unit ? ` (${unit})` : ''}</th>
+                  <th>{uiText("Reps", locale)}</th>
+                  <th>{uiText("RIR", locale)}</th>
                 </tr>
               </thead>
               <tbody>
@@ -107,10 +98,9 @@ function SessionDetail({ report }) {
           {exercise.unassociated.length > 0 && (
             <div data-testid={`unassociated-${exercise.index}`} className="mt-3 text-[10px] font-mono text-amber-300">
               {exercise.unassociated.map((cells, i) => (
-                <p key={i}>
-                  Dato sin serie asociable: peso {cells.weight.state === 'RECORDED' ? `${cells.weight.value}${unit ? ` ${unit}` : ''}` : NO_RECORD}
-                  {' · '}reps {cells.reps.state === 'RECORDED' ? cells.reps.value : NO_RECORD}
-                  {' · '}RIR {cells.rir.state === 'RECORDED' ? cells.rir.value : NO_RECORD}
+                <p key={i}>{uiText("Dato sin serie asociable: peso ", locale)}{cells.weight.state === 'RECORDED' ? `${cells.weight.value}${unit ? ` ${unit}` : ''}` : NO_RECORD}
+                  {' · '}{uiText("reps ", locale)}{cells.reps.state === 'RECORDED' ? cells.reps.value : NO_RECORD}
+                  {' · '}{uiText("RIR ", locale)}{cells.rir.state === 'RECORDED' ? cells.rir.value : NO_RECORD}
                 </p>
               ))}
             </div>
@@ -127,18 +117,16 @@ function SessionDetail({ report }) {
           <h4 className="text-xs font-bold text-amber-300">{orphan.label}</h4>
           <p className="mt-1 text-[9px] font-mono text-amber-300">{orphan.reason}</p>
           {orphan.sets.map((set, i) => (
-            <p key={i} className="mt-1 text-[10px] font-mono text-neutral-300">
-              Serie {set.setNumber ?? '—'}: peso {set.weight.state === 'RECORDED' ? `${set.weight.value}${unit ? ` ${unit}` : ''}` : NO_RECORD}
-              {' · '}reps {set.reps.state === 'RECORDED' ? set.reps.value : NO_RECORD}
-              {' · '}RIR {set.rir.state === 'RECORDED' ? set.rir.value : NO_RECORD}
+            <p key={i} className="mt-1 text-[10px] font-mono text-neutral-300">{uiText("Serie ", locale)}{set.setNumber ?? '—'}{uiText(": peso ", locale)}{set.weight.state === 'RECORDED' ? `${set.weight.value}${unit ? ` ${unit}` : ''}` : NO_RECORD}
+              {' · '}{uiText("reps ", locale)}{set.reps.state === 'RECORDED' ? set.reps.value : NO_RECORD}
+              {' · '}{uiText("RIR ", locale)}{set.rir.state === 'RECORDED' ? set.rir.value : NO_RECORD}
             </p>
           ))}
         </div>
       ))}
 
       <p className="text-[9px] font-mono text-neutral-600">
-        «{NO_RECORD}» significa que el atleta no dejó ese dato. «Omitida» significa que el atleta marcó que no hizo esa serie. Las sesiones en formato anterior no distinguen una de otra.
-      </p>
+        «{uiText(NO_RECORD, locale)}{uiText("» significa que el atleta no dejó ese dato. «Omitida» significa que el atleta marcó que no hizo esa serie. Las sesiones en formato anterior no distinguen una de otra.", locale)}</p>
     </div>
   );
 }
@@ -149,6 +137,7 @@ function SessionDetail({ report }) {
  * para que, al cambiar de atleta, nunca se muestre el historial del anterior.
  */
 export default function TrainingExecutionReport({ athleteId, userId, coachId, weighIns, unitSystem }) {
+  const { locale } = useLocale();
   const [state, setState] = useState({ key: null, status: 'loading', sessions: [] });
   const [expanded, setExpanded] = useState(null);
   const [revision, setRevision] = useState(0);
@@ -201,42 +190,35 @@ export default function TrainingExecutionReport({ athleteId, userId, coachId, we
     <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl max-w-4xl mx-auto" data-testid="training-report">
       <div className="mb-4 flex items-center gap-2">
         <ClipboardList size={16} className="text-cyan-400" />
-        <h2 className="text-lg font-bold tracking-tight text-white">Estadísticas e historial del atleta</h2>
+        <h2 className="text-lg font-bold tracking-tight text-white">{uiText("Estadísticas e historial del atleta", locale)}</h2>
       </div>
-      <p className="mb-4 text-[9px] font-mono text-neutral-500">
-        Hasta {HISTORY_LIMIT} sesiones recientes guardadas con el entrenador asignado, incluidos sus programas anteriores.
-      </p>
+      <p className="mb-4 text-[9px] font-mono text-neutral-500">{uiText("Hasta ", locale)}{HISTORY_LIMIT}{uiText(" sesiones recientes guardadas con el entrenador asignado, incluidos sus programas anteriores.", locale)}</p>
 
       {current.status === 'loading' && (
         <p data-testid="report-loading" className="flex items-center gap-2 text-[10px] font-mono text-neutral-400">
-          <Loader2 size={12} className="animate-spin" /> Cargando sesiones...
-        </p>
+          <Loader2 size={12} className="animate-spin" />{uiText(" Cargando sesiones...", locale)}</p>
       )}
 
       {current.status === 'error' && (
-        <div data-testid="report-error" className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-3 text-[10px] font-mono text-red-300">
-          No se pudo cargar el historial de entrenamiento.{' '}
-          <button type="button" onClick={retry} className="underline">Reintentar</button>
+        <div data-testid="report-error" className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-3 text-[10px] font-mono text-red-300">{uiText("No se pudo cargar el historial de entrenamiento.", locale)}{' '}
+          <button type="button" onClick={retry} className="underline">{uiText("Reintentar", locale)}</button>
         </div>
       )}
 
       {current.status === 'ready' && reports.length === 0 && (
-        <p data-testid="report-empty" className="rounded-2xl border-2 border-dashed border-neutral-800 py-8 text-center text-[11px] font-mono text-neutral-500">
-          No hay sesiones guardadas con este entrenador.
-        </p>
+        <p data-testid="report-empty" className="rounded-2xl border-2 border-dashed border-neutral-800 py-8 text-center text-[11px] font-mono text-neutral-500">{uiText("No hay sesiones guardadas con este entrenador.", locale)}</p>
       )}
 
-      <section className="mb-5 rounded-xl border border-neutral-800 p-4" aria-label="Historial de peso">
-        <h3 className="text-sm font-bold text-white">Peso en los controles de progreso</h3>
+      <section className="mb-5 rounded-xl border border-neutral-800 p-4" aria-label={uiText("Historial de peso", locale)}>
+        <h3 className="text-sm font-bold text-white">{uiText("Peso en los controles de progreso", locale)}</h3>
         {weighIns === null ? (
-          <p className="mt-2 text-sm text-neutral-400">No se pudieron cargar los pesajes.</p>
+          <p className="mt-2 text-sm text-neutral-400">{uiText("No se pudieron cargar los pesajes.", locale)}</p>
         ) : weights.length === 0 ? (
-          <p className="mt-2 text-sm text-neutral-400">No hay pesajes fechados en los controles.</p>
+          <p className="mt-2 text-sm text-neutral-400">{uiText("No hay pesajes fechados en los controles.", locale)}</p>
         ) : (
           <div>
             {weightChange !== null && (
-              <p className="mt-2 text-sm text-neutral-300">
-                Cambio entre el primer y el último control mostrado: <strong>{weightChange > 0 ? '+' : ''}{formatValue(weightChange)} {unit}</strong>
+              <p className="mt-2 text-sm text-neutral-300">{uiText("Cambio entre el primer y el último control mostrado: ", locale)}<strong>{weightChange > 0 ? '+' : ''}{formatValue(weightChange)} {unit}</strong>
               </p>
             )}
             <ul className="mt-2 divide-y divide-neutral-800">
@@ -265,32 +247,30 @@ export default function TrainingExecutionReport({ athleteId, userId, coachId, we
       />
 
       {reports.length > 0 && (
-        <section aria-label="Estadísticas de entrenamiento" className="mb-6 space-y-4">
+        <section aria-label={uiText("Estadísticas de entrenamiento", locale)} className="mb-6 space-y-4">
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[
               ['Sesiones guardadas', reports.length],
-              ['Series completadas', completedSets],
+              [uiText("Series completadas", locale), completedSets],
               ['Omisiones registradas', skippedSets],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-xl border border-neutral-800 p-3">
-                <dt className="text-xs text-neutral-400">{label}</dt>
+              <div key={uiText(label, locale)} className="rounded-xl border border-neutral-800 p-3">
+                <dt className="text-xs text-neutral-400">{uiText(label, locale)}</dt>
                 <dd className="text-xl font-bold tabular-nums text-white">{value}</dd>
               </div>
             ))}
           </dl>
           <div className="rounded-xl border border-neutral-800 p-4">
-            <h3 className="text-sm font-bold text-white">Volumen externo por sesión</h3>
+            <h3 className="text-sm font-bold text-white">{uiText("Volumen externo por sesión", locale)}</h3>
             <p className="mt-1 text-xs text-neutral-400">
-              {volumeSets} de {completedSets} series completadas tienen carga, unidad y repeticiones válidas.
-              Las sesiones sin datos calculables quedan fuera de la gráfica.
-            </p>
+              {volumeSets}{uiText(" de ", locale)}{completedSets}{uiText(" series completadas tienen carga, unidad y repeticiones válidas. Las sesiones sin datos calculables quedan fuera de la gráfica.", locale)}</p>
             {recentVolume.length > 0 ? (
               <ol className="mt-4 space-y-3">
                 {recentVolume.map((session) => (
                   <li key={session.id}>
                     <div className="mb-1 flex justify-between gap-3 text-xs text-neutral-300">
                       <span>{session.label}</span>
-                      <span>{formatValue(session.volumeKg)} {unit}·rep</span>
+                      <span>{formatValue(session.volumeKg)} {unit}{uiText("·rep", locale)}</span>
                     </div>
                     <div className="h-2 overflow-hidden rounded bg-neutral-800" aria-hidden="true">
                       <div className="h-full rounded bg-cyan-400" style={{ width: `${session.volumeKg / maxVolume * 100}%` }} />
@@ -298,9 +278,9 @@ export default function TrainingExecutionReport({ athleteId, userId, coachId, we
                   </li>
                 ))}
               </ol>
-            ) : <p className="mt-3 text-sm text-neutral-400">Aún no hay volumen calculable.</p>}
+            ) : <p className="mt-3 text-sm text-neutral-400">{uiText("Aún no hay volumen calculable.", locale)}</p>}
           </div>
-          <h3 className="text-sm font-bold text-white">Detalle de sesiones</h3>
+          <h3 className="text-sm font-bold text-white">{uiText("Detalle de sesiones", locale)}</h3>
         </section>
       )}
 
@@ -318,11 +298,11 @@ export default function TrainingExecutionReport({ athleteId, userId, coachId, we
                 >
                   <span className="text-[11px] font-bold text-white">
                     {open ? <ChevronDown size={14} className="mr-1 inline" /> : <ChevronRight size={14} className="mr-1 inline" />}
-                    {report.dateLabel}{report.timeLabel ? ` · ${report.timeLabel}` : ''} · Día {report.routineDay ?? '—'}
+                    {formatLocalDate(report.localDate,locale)}{report.timeLabel ? ` · ${report.timeLabel}` : ''}{uiText(" · Día ", locale)}{report.routineDay ?? '—'}
                     {report.routineTitle ? ` · ${report.routineTitle}` : ''}
                   </span>
                   <span className={`text-[9px] font-mono ${report.status === 'NO_DETAIL' ? 'text-amber-300' : 'text-neutral-500'}`}>
-                    {report.status === 'NO_DETAIL' ? 'Sesión finalizada sin series registradas' : 'Con series registradas'}
+                    {report.status === 'NO_DETAIL' ? uiText("Sesión finalizada sin series registradas", locale) : uiText("Con series registradas", locale)}
                   </span>
                 </button>
                 {open && <SessionDetail report={report} />}

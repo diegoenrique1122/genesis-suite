@@ -1,3 +1,5 @@
+import { uiText } from '../i18n/interfaceText.js';
+import { useLocale } from '../contexts/LocaleContext.jsx';
 import GenesisLoading from '../components/GenesisLoading';
 import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
 import { useEffect, useState } from 'react';
@@ -43,6 +45,7 @@ const SET_GRID = V2_WRITE
   : 'grid-cols-[36px_1fr_1fr_1fr]';
 
 export default function AppTrainerPro() {
+  const { locale } = useLocale();
   const navigate = useNavigate();
   const { theme } = useTheme();
 
@@ -267,9 +270,9 @@ export default function AppTrainerPro() {
 
       if (error) throw error;
       setRoutineStatus('PENDING_AUDIT');
-      alert('✅ Plan enviado con éxito al Coach.');
+      alert(uiText("✅ Plan enviado con éxito al Coach.", locale));
     } catch (err) {
-      alert('❌ Error al conectar con el servidor.');
+      alert(uiText("❌ Error al conectar con el servidor.", locale));
       console.error(err);
     } finally {
       setSaving(false);
@@ -301,7 +304,7 @@ export default function AppTrainerPro() {
       // Formato 1 (compuerta apagada): se conserva el recorrido anterior, sin confirmación ({} = finalizada sin detalle).
       if (V2_WRITE && !performanceData.exercises.some((entry) => Array.isArray(entry.sets) && entry.sets.length > 0)) {
         const confirmed = window.confirm(
-          'No registraste ninguna serie. Se guardará como sesión finalizada sin detalle. ¿Quieres finalizar de todos modos?'
+          uiText("No registraste ninguna serie. Se guardará como sesión finalizada sin detalle. ¿Quieres finalizar de todos modos?", locale)
         );
 
         if (!confirmed) {
@@ -320,13 +323,13 @@ export default function AppTrainerPro() {
 
       if (result.already_completed) {
         alert(
-          `✅ El Día ${routineDay} ya estaba registrado en tu historial.`
+          [uiText("✅ El Día ", locale), (routineDay), " ya estaba registrado en tu historial."].join('')
         );
         return;
       }
 
       alert(
-        `✅ Día ${routineDay} completado y guardado en tu historial.`
+        [uiText("✅ Día ", locale), (routineDay), " completado y guardado en tu historial."].join('')
       );
     } catch (error) {
       console.error(
@@ -353,8 +356,8 @@ export default function AppTrainerPro() {
           <div className="flex items-center gap-3">
             <button onClick={() => navigate('/client')} className="text-neutral-500 hover:text-white transition-colors"><ArrowLeft size={20} /></button>
             <div className="flex items-center gap-2">
-              {theme.logoUrl ? <img src={theme.logoUrl} alt="Coach Logo" className="h-6 object-contain" /> : <Dumbbell size={16} style={{ color: theme.brandColor }} />}
-              <h1 className="text-sm font-black uppercase tracking-widest">Trainer Pro</h1>
+              {theme.logoUrl ? <img src={theme.logoUrl} alt={uiText("Coach Logo", locale)} className="h-6 object-contain" /> : <Dumbbell size={16} style={{ color: theme.brandColor }} />}
+              <h1 className="text-sm font-black uppercase tracking-widest">{uiText("Trainer Pro", locale)}</h1>
             </div>
           </div>
         </div>
@@ -369,21 +372,21 @@ export default function AppTrainerPro() {
               <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
               <div className="flex gap-3 mb-2">
                 <MessageSquareQuote size={18} className="text-blue-400 shrink-0" />
-                <h3 className="text-xs font-black uppercase tracking-widest text-blue-400 mt-0.5">Nota de tu Entrenador</h3>
+                <h3 className="text-xs font-black uppercase tracking-widest text-blue-400 mt-0.5">{uiText("Nota de tu Entrenador", locale)}</h3>
               </div>
               <p className="text-[11px] text-white font-mono leading-relaxed pl-7 italic">"{athlete.coach_note}"</p>
            </div>
         )}
 
         <div className="space-y-4">
-          <div><h2 className="text-2xl font-black uppercase tracking-tight">Matriz Biomecánica</h2></div>
+          <div><h2 className="text-2xl font-black uppercase tracking-tight">{uiText("Matriz Biomecánica", locale)}</h2></div>
 
           {routineStatus === 'NEW' && (
             <div className="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-4">
-              <h3 className="text-xs font-black uppercase tracking-widest text-blue-500 mb-1">Estructura Generada</h3>
-              <p className="text-[10px] text-blue-300/70 font-mono mb-3">Revisa el plan y envíalo a tu Coach para su auditoría.</p>
+              <h3 className="text-xs font-black uppercase tracking-widest text-blue-500 mb-1">{uiText("Estructura Generada", locale)}</h3>
+              <p className="text-[10px] text-blue-300/70 font-mono mb-3">{uiText("Revisa el plan y envíalo a tu Coach para su auditoría.", locale)}</p>
               <button onClick={handleSendToCoach} disabled={saving} className="w-full py-3 rounded-xl font-black uppercase text-[10px] flex items-center justify-center gap-2 genesis-brand-button" style={{ backgroundColor: theme.brandColor }}>
-                {saving ? <Loader2 size={14} className="animate-spin" /> : <><Send size={14}/> Enviar al Coach para Auditoría</>}
+                {saving ? <Loader2 size={14} className="animate-spin" /> : <><Send size={14}/>{uiText(" Enviar al Coach para Auditoría", locale)}</>}
               </button>
             </div>
           )}
@@ -392,8 +395,8 @@ export default function AppTrainerPro() {
             <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-4 flex gap-3">
               <Clock size={18} className="text-yellow-500 shrink-0" />
               <div>
-                <h3 className="text-xs font-black uppercase text-yellow-500 mb-1">Auditoría Pendiente</h3>
-                <p className="text-[10px] text-yellow-500/70 font-mono">Plan en la mesa de tu Coach. Te notificaremos cuando esté 100% aprobada.</p>
+                <h3 className="text-xs font-black uppercase text-yellow-500 mb-1">{uiText("Auditoría Pendiente", locale)}</h3>
+                <p className="text-[10px] text-yellow-500/70 font-mono">{uiText("Plan en la mesa de tu Coach. Te notificaremos cuando esté 100% aprobada.", locale)}</p>
               </div>
             </div>
           )}
@@ -402,8 +405,8 @@ export default function AppTrainerPro() {
              <div className="bg-green-500/10 border border-green-500/30 rounded-2xl p-4 flex gap-3">
                <ShieldCheck size={18} className="text-green-500 shrink-0" />
                <div>
-                 <h3 className="text-xs font-black uppercase text-green-500 mb-1">Aprobada por tu Coach</h3>
-                 <p className="text-[10px] text-green-500/70 font-mono">Rutina validada. Sigue estrictamente los descansos y RIR.</p>
+                 <h3 className="text-xs font-black uppercase text-green-500 mb-1">{uiText("Aprobada por tu Coach", locale)}</h3>
+                 <p className="text-[10px] text-green-500/70 font-mono">{uiText("Rutina validada. Sigue estrictamente los descansos y RIR.", locale)}</p>
                </div>
              </div>
           )}
@@ -417,7 +420,7 @@ export default function AppTrainerPro() {
                 key={day.day} onClick={() => setActiveDay(day.day)}
                 className={`snap-center shrink-0 w-20 flex flex-col items-center justify-center p-3 rounded-2xl border transition-all ${activeDay === day.day ? 'bg-[#111] border-neutral-600 shadow-lg' : 'bg-black border-neutral-800 opacity-60'}`}
               >
-                <span className="text-[9px] font-black uppercase text-neutral-500 mb-1">Día</span>
+                <span className="text-[9px] font-black uppercase text-neutral-500 mb-1">{uiText("Día", locale)}</span>
                 <span className="text-xl font-black font-mono" style={{ color: activeDay === day.day ? theme.brandColor : 'white' }}>{day.day}</span>
               </button>
             ))}
@@ -430,14 +433,12 @@ export default function AppTrainerPro() {
             <div className="flex items-end justify-between gap-4">
               <div>
                 <h3 className="text-lg font-black uppercase text-white">{currentDayRoutine.title}</h3>
-                <p className="text-[10px] text-neutral-500 font-mono mt-1">{currentDayRoutine.exercises.length} Ejercicios Asignados</p>
+                <p className="text-[10px] text-neutral-500 font-mono mt-1">{currentDayRoutine.exercises.length}{uiText(" Ejercicios Asignados", locale)}</p>
               </div>
 
               {routineStatus === 'APPROVED' && (
                 <div className="shrink-0">
-                  <span className="text-[7px] font-black uppercase tracking-widest text-neutral-600 block mb-1 text-center">
-                    Peso
-                  </span>
+                  <span className="text-[7px] font-black uppercase tracking-widest text-neutral-600 block mb-1 text-center">{uiText("Peso", locale)}</span>
 
                   <div className="flex rounded-xl overflow-hidden border border-neutral-800 bg-black">
                     {['LB', 'KG'].map((unit) => (
@@ -468,19 +469,13 @@ export default function AppTrainerPro() {
                   size={16}
                   className="text-cyan-400"
                 />
-                <h3 className="text-[10px] font-black uppercase tracking-widest text-cyan-300">
-                  Referencia de progreso
-                </h3>
+                <h3 className="text-[10px] font-black uppercase tracking-widest text-cyan-300">{uiText("Referencia de progreso", locale)}</h3>
               </div>
 
               {historyLoading ? (
-                <p className="mt-2 text-[10px] font-mono text-cyan-200/70">
-                  Analizando tus sesiones compatibles...
-                </p>
+                <p className="mt-2 text-[10px] font-mono text-cyan-200/70">{uiText("Analizando tus sesiones compatibles...", locale)}</p>
               ) : historyError ? (
-                <p className="mt-2 text-[10px] font-mono text-amber-300">
-                  No pudimos consultar tu historial. Intenta abrir esta pantalla nuevamente.
-                </p>
+                <p className="mt-2 text-[10px] font-mono text-amber-300">{uiText("No pudimos consultar tu historial. Intenta abrir esta pantalla nuevamente.", locale)}</p>
               ) : historicalRecommendations.length > 0 ? (
                 <div className="mt-3 space-y-2">
                   {historicalRecommendations.map(
@@ -492,24 +487,19 @@ export default function AppTrainerPro() {
                         <p className="text-[10px] font-bold text-white">
                           {recommendation.exercise}: {recommendation.message}
                         </p>
-                        <p className="mt-1 text-[9px] font-mono text-neutral-500">
-                          Última serie: {recommendation.actualWeight} {recommendation.weightUnit}
+                        <p className="mt-1 text-[9px] font-mono text-neutral-500">{uiText("Última serie: ", locale)}{recommendation.actualWeight} {recommendation.weightUnit}
                           {' × '}
-                          {recommendation.actualReps} reps · RIR {recommendation.actualRIR}
+                          {recommendation.actualReps}{uiText(" reps · RIR ", locale)}{recommendation.actualRIR}
                         </p>
                       </div>
                     )
                   )}
                 </div>
               ) : (
-                <p className="mt-2 text-[10px] font-mono text-neutral-500">
-                  Aún no hay historial compatible para este día y unidad de peso.
-                </p>
+                <p className="mt-2 text-[10px] font-mono text-neutral-500">{uiText("Aún no hay historial compatible para este día y unidad de peso.", locale)}</p>
               )}
 
-              <p className="mt-3 text-[9px] font-mono text-cyan-200/60">
-                Referencia informativa: tu rutina aprobada no se modifica automáticamente.
-              </p>
+              <p className="mt-3 text-[9px] font-mono text-cyan-200/60">{uiText("Referencia informativa: tu rutina aprobada no se modifica automáticamente.", locale)}</p>
             </section>
           )}
 
@@ -525,10 +515,10 @@ export default function AppTrainerPro() {
                 </div>
 
                 <div className="grid grid-cols-4 gap-2 text-[10px] font-mono mb-4">
-                  <div className="bg-black rounded-xl p-2 text-center border border-neutral-800/50"><span className="text-neutral-500 font-black uppercase text-[7px] block mb-1">Sets</span><span className="text-white font-bold">{exe.sets}</span></div>
-                  <div className="bg-black rounded-xl p-2 text-center border border-neutral-800/50"><span className="text-neutral-500 font-black uppercase text-[7px] block mb-1">Reps</span><span className="text-white font-bold">{exe.reps}</span></div>
-                  <div className="bg-black rounded-xl p-2 text-center border border-neutral-800/50"><span className="text-neutral-500 font-black uppercase text-[7px] block mb-1">RIR</span><span className="text-white font-bold">{exe.rir}</span></div>
-                  <div className="bg-black rounded-xl p-2 text-center border border-neutral-800/50"><span className="text-neutral-500 font-black uppercase text-[7px] block mb-1">Desc.</span><span className="text-white font-bold">{exe.restSets}</span></div>
+                  <div className="bg-black rounded-xl p-2 text-center border border-neutral-800/50"><span className="text-neutral-500 font-black uppercase text-[7px] block mb-1">{uiText("Sets", locale)}</span><span className="text-white font-bold">{exe.sets}</span></div>
+                  <div className="bg-black rounded-xl p-2 text-center border border-neutral-800/50"><span className="text-neutral-500 font-black uppercase text-[7px] block mb-1">{uiText("Reps", locale)}</span><span className="text-white font-bold">{exe.reps}</span></div>
+                  <div className="bg-black rounded-xl p-2 text-center border border-neutral-800/50"><span className="text-neutral-500 font-black uppercase text-[7px] block mb-1">{uiText("RIR", locale)}</span><span className="text-white font-bold">{exe.rir}</span></div>
+                  <div className="bg-black rounded-xl p-2 text-center border border-neutral-800/50"><span className="text-neutral-500 font-black uppercase text-[7px] block mb-1">{uiText("Desc.", locale)}</span><span className="text-white font-bold">{exe.restSets}</span></div>
                 </div>
 
                 {routineStatus === 'APPROVED' && (
@@ -545,14 +535,10 @@ export default function AppTrainerPro() {
                           })
                         }
                         className="w-full rounded-xl border border-neutral-800 py-2 text-[8px] font-black uppercase tracking-widest text-neutral-500 hover:text-white"
-                      >
-                        Hice otro ejercicio
-                      </button>
+                      >{uiText("Hice otro ejercicio", locale)}</button>
                     ) : (
                       <div data-testid={`substitution-${index}`} className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-3 space-y-2">
-                        <p className="text-[9px] font-mono text-cyan-200/80">
-                          Prescrito: {exe.name} · Ejecutado:
-                        </p>
+                        <p className="text-[9px] font-mono text-cyan-200/80">{uiText("Prescrito: ", locale)}{exe.name}{uiText(" · Ejecutado:", locale)}</p>
                         <div className="flex gap-2">
                           <input
                             type="text"
@@ -566,12 +552,12 @@ export default function AppTrainerPro() {
                                 value: event.target.value
                               })
                             }
-                            placeholder="¿Qué ejercicio hiciste?"
+                            placeholder={uiText("¿Qué ejercicio hiciste?", locale)}
                             className="w-full h-10 min-w-0 rounded-xl bg-black border border-neutral-800 px-3 text-[11px] font-bold text-white outline-none focus:border-neutral-600"
                           />
                           <button
                             type="button"
-                            aria-label={`${exe.name} quitar sustitución`}
+                            aria-label={[(exe.name), uiText(" quitar sustitución", locale)].join('')}
                             onClick={() =>
                               handleSubstitutionChange({
                                 routineDay: activeDay,
@@ -580,37 +566,24 @@ export default function AppTrainerPro() {
                               })
                             }
                             className="h-10 shrink-0 rounded-xl border border-neutral-800 px-3 text-[8px] font-black uppercase text-neutral-500"
-                          >
-                            Quitar
-                          </button>
+                          >{uiText("Quitar", locale)}</button>
                         </div>
-                        <p className="text-[8px] font-mono text-cyan-200/60">
-                          Las series de abajo se registrarán como del ejercicio ejecutado.
-                        </p>
+                        <p className="text-[8px] font-mono text-cyan-200/60">{uiText("Las series de abajo se registrarán como del ejercicio ejecutado.", locale)}</p>
                       </div>
                     ))}
 
                     <div className={`grid ${SET_GRID} gap-2 px-1`}>
-                      <span className="text-[7px] font-black uppercase text-neutral-600 text-center">
-                        Set
+                      <span className="text-[7px] font-black uppercase text-neutral-600 text-center">{uiText("Set", locale)}</span>
+
+                      <span className="text-[7px] font-black uppercase text-neutral-600 text-center">{uiText("Peso ", locale)}{weightUnit}
                       </span>
 
-                      <span className="text-[7px] font-black uppercase text-neutral-600 text-center">
-                        Peso {weightUnit}
-                      </span>
+                      <span className="text-[7px] font-black uppercase text-neutral-600 text-center">{uiText("Reps", locale)}</span>
 
-                      <span className="text-[7px] font-black uppercase text-neutral-600 text-center">
-                        Reps
-                      </span>
-
-                      <span className="text-[7px] font-black uppercase text-neutral-600 text-center">
-                        RIR
-                      </span>
+                      <span className="text-[7px] font-black uppercase text-neutral-600 text-center">{uiText("RIR", locale)}</span>
 
                       {V2_WRITE && (
-                        <span className="text-[7px] font-black uppercase text-neutral-600 text-center">
-                          Estado
-                        </span>
+                        <span className="text-[7px] font-black uppercase text-neutral-600 text-center">{uiText("Estado", locale)}</span>
                       )}
                     </div>
 
@@ -738,7 +711,7 @@ export default function AppTrainerPro() {
                                   : 'border-neutral-800 text-neutral-500'
                               }`}
                             >
-                              {setData.skipped === true ? 'Deshacer' : 'Omitir'}
+                              {setData.skipped === true ? uiText("Deshacer", locale) : uiText("Omitir", locale)}
                             </button>
                             )}
                           </div>
@@ -749,7 +722,7 @@ export default function AppTrainerPro() {
                     {V2_WRITE && (
                     <button
                       type="button"
-                      aria-label={`${exe.name} omitir series restantes`}
+                      aria-label={[(exe.name), uiText(" omitir series restantes", locale)].join('')}
                       onClick={() =>
                         handleSkipRemaining({
                           routineDay: activeDay,
@@ -758,9 +731,7 @@ export default function AppTrainerPro() {
                         })
                       }
                       className="mt-1 w-full rounded-xl border border-neutral-800 py-2 text-[8px] font-black uppercase tracking-widest text-neutral-500 hover:text-white"
-                    >
-                      Omitir series restantes
-                    </button>
+                    >{uiText("Omitir series restantes", locale)}</button>
                     )}
                   </div>
                 )}
@@ -781,8 +752,8 @@ export default function AppTrainerPro() {
                 className="mt-4 text-center text-[9px] font-mono text-neutral-500"
               >
                 {V2_WRITE
-                  ? `${summary.completed} completadas · ${summary.skipped} omitidas · ${summary.unrecorded} sin registrar`
-                  : `${summary.completed} con datos · ${summary.unrecorded} sin registrar`}
+                  ? [(summary.completed), uiText(" completadas · ", locale), (summary.skipped), uiText(" omitidas · ", locale), (summary.unrecorded), uiText(" sin registrar", locale)].join('')
+                  : [(summary.completed), " con datos · ", (summary.unrecorded), uiText(" sin registrar", locale)].join('')}
               </p>
             );
           })()}
@@ -794,9 +765,9 @@ export default function AppTrainerPro() {
             onClick={handleCompleteDay}
           >
             {routineStatus === 'APPROVED' ? (
-               <><CheckCircle2 size={16} /> Completar Día {activeDay}</>
+               <><CheckCircle2 size={16} />{uiText(" Completar Día ", locale)}{activeDay}</>
             ) : (
-               <><AlertCircle size={16} /> Bloqueado: Esperando Auditoría del Coach</>
+               <><AlertCircle size={16} />{uiText(" Bloqueado: Esperando Auditoría del Coach", locale)}</>
             )}
           </button>
         </div>

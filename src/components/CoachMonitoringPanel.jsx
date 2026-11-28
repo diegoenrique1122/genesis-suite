@@ -1,3 +1,5 @@
+import { uiText } from '../i18n/interfaceText.js';
+import { useLocale } from '../contexts/LocaleContext.jsx';
 import NutritionEffectivePlan from './NutritionEffectivePlan';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -75,6 +77,7 @@ const parseManualRow = (row) => {
 };
 
 export default function CoachMonitoringPanel({ athlete }) {
+  const { locale } = useLocale();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [manualRows, setManualRows] = useState([]);
@@ -222,7 +225,7 @@ export default function CoachMonitoringPanel({ athlete }) {
     return (
       <div className="bg-[#111] border border-neutral-800 p-8 rounded-3xl flex items-center justify-center gap-3 text-neutral-400">
         <Loader2 size={18} className="animate-spin" />
-        <span className="text-xs font-mono">Cargando seguimiento canónico...</span>
+        <span className="text-xs font-mono">{uiText("Cargando seguimiento canónico...", locale)}</span>
       </div>
     );
   }
@@ -231,9 +234,8 @@ export default function CoachMonitoringPanel({ athlete }) {
     return (
       <div className="bg-red-500/10 border border-red-500/30 p-6 rounded-3xl">
         <div className="flex items-center gap-2 text-red-400 font-black uppercase text-xs tracking-widest mb-2">
-          <AlertTriangle size={16} /> Error de seguimiento
-        </div>
-        <p className="text-xs font-mono text-red-200/80">{error}</p>
+          <AlertTriangle size={16} />{uiText(" Error de seguimiento", locale)}</div>
+        <p className="text-xs font-mono text-red-200/80">{uiText(error, locale)}</p>
       </div>
     );
   }
@@ -241,26 +243,21 @@ export default function CoachMonitoringPanel({ athlete }) {
   return (
     <div className="space-y-6">
       <section className="rounded-2xl border border-emerald-500/25 p-4">
-        <h2 className="font-bold text-white">Comidas previstas</h2>
-        <p className="mt-2 text-sm text-neutral-300">Plan efectivo en este momento. Los autorreportes inferiores conservan la fecha declarada. Los registros anteriores no guardan el identificador de la versión ni de la comida prescrita.</p>
+        <h2 className="font-bold text-white">{uiText("Comidas previstas", locale)}</h2>
+        <p className="mt-2 text-sm text-neutral-300">{uiText("Plan efectivo en este momento. Los autorreportes inferiores conservan la fecha declarada. Los registros anteriores no guardan el identificador de la versión ni de la comida prescrita.", locale)}</p>
         <NutritionEffectivePlan athleteId={athlete.id} />
       </section>
       <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
           <div>
             <h2 className="text-xs font-black uppercase text-neutral-300 flex items-center gap-2">
-              <Activity size={16} className="text-amber-500" /> Seguimiento de Disciplina
-            </h2>
-            <p className="text-[10px] text-neutral-500 font-mono mt-1">
-              Fuente: daily_logs · auto-reporte manual del atleta · últimos 7 registros
-            </p>
+              <Activity size={16} className="text-amber-500" />{uiText(" Seguimiento de Disciplina", locale)}</h2>
+            <p className="text-[10px] text-neutral-500 font-mono mt-1">{uiText("Fuente: daily_logs · auto-reporte manual del atleta · últimos 7 registros", locale)}</p>
           </div>
           <div className="flex gap-2 text-[9px] font-black uppercase tracking-widest">
             <span className="px-3 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300">
-              {manualSummary.days} día(s) reportados
-            </span>
-            <span className="px-3 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400">
-              Compliance evaluado: {manualSummary.evaluatedComplianceDays}
+              {manualSummary.days}{uiText(" día(s) reportados", locale)}</span>
+            <span className="px-3 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-400">{uiText("Compliance evaluado: ", locale)}{manualSummary.evaluatedComplianceDays}
             </span>
           </div>
         </div>
@@ -268,17 +265,15 @@ export default function CoachMonitoringPanel({ athlete }) {
         {latestManual ? (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-white">
-                Último check-in: {displayDate(latestManual.logDate)}
+              <span className="text-[10px] font-black uppercase tracking-widest text-white">{uiText("Último check-in: ", locale)}{displayDate(latestManual.logDate)}
               </span>
               {latestManual.timeZone && (
                 <span className="text-[9px] font-mono text-neutral-500 border border-neutral-800 rounded-full px-2 py-1">
                   {latestManual.timeZone}
                 </span>
               )}
-              <span className="text-[9px] font-mono text-neutral-500 border border-neutral-800 rounded-full px-2 py-1">
-                Cumplimiento formal: {latestManual.complianceScore === null || latestManual.complianceScore === undefined
-                  ? 'No evaluado'
+              <span className="text-[9px] font-mono text-neutral-500 border border-neutral-800 rounded-full px-2 py-1">{uiText("Cumplimiento formal: ", locale)}{latestManual.complianceScore === null || latestManual.complianceScore === undefined
+                  ? uiText("No evaluado", locale)
                   : `${latestManual.complianceScore}%`}
               </span>
             </div>
@@ -287,32 +282,30 @@ export default function CoachMonitoringPanel({ athlete }) {
               <div className="bg-black border border-neutral-800 rounded-2xl p-4">
                 <Droplet size={18} className="text-blue-400 mb-3" />
                 <span className="text-xl font-black font-mono block text-white">{valueOrDash(latestManual.water, ' L')}</span>
-                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">Agua reportada</span>
+                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">{uiText("Agua reportada", locale)}</span>
               </div>
               <div className="bg-black border border-neutral-800 rounded-2xl p-4">
                 <Moon size={18} className="text-purple-400 mb-3" />
                 <span className="text-xl font-black font-mono block text-white">{valueOrDash(latestManual.sleep, ' h')}</span>
-                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">Sueño reportado</span>
+                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">{uiText("Sueño reportado", locale)}</span>
               </div>
               <div className="bg-black border border-neutral-800 rounded-2xl p-4">
                 <Footprints size={18} className="text-green-400 mb-3" />
                 <span className="text-xl font-black font-mono block text-white">{valueOrDash(latestManual.steps)}</span>
-                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">Pasos reportados</span>
+                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">{uiText("Pasos reportados", locale)}</span>
               </div>
               <div className="bg-black border border-neutral-800 rounded-2xl p-4">
                 <Activity size={18} className="text-amber-400 mb-3" />
                 <span className={`inline-flex text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded border ${statusClass(latestManual.training)}`}>
-                  {STATUS_LABELS[latestManual.training] || 'Sin reporte'}
+                  {uiText(STATUS_LABELS[latestManual.training],locale) || uiText("Sin reporte", locale)}
                 </span>
-                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500 block mt-3">Entrenamiento reportado</span>
+                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500 block mt-3">{uiText("Entrenamiento reportado", locale)}</span>
               </div>
             </div>
 
             {latestManual.difficultyNote && (
               <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-4">
-                <span className="text-[9px] uppercase font-black tracking-widest text-yellow-500 block mb-2">
-                  Nota de dificultad del atleta
-                </span>
+                <span className="text-[9px] uppercase font-black tracking-widest text-yellow-500 block mb-2">{uiText("Nota de dificultad del atleta", locale)}</span>
                 <p className="text-xs text-yellow-100/80 font-mono">{latestManual.difficultyNote}</p>
               </div>
             )}
@@ -320,16 +313,15 @@ export default function CoachMonitoringPanel({ athlete }) {
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <Utensils size={14} className="text-neutral-400" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Comidas del último check-in</span>
+                <span className="text-[10px] font-black uppercase tracking-widest text-neutral-400">{uiText("Comidas del último check-in", locale)}</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 {latestManual.meals.map((meal, index) => (
                   <div key={meal?.meal_num ?? index} className="bg-black border border-neutral-800 rounded-xl p-3">
-                    <span className="text-[9px] font-black uppercase tracking-widest text-neutral-500 block mb-2">
-                      Comida {meal?.meal_num ?? index + 1}
+                    <span className="text-[9px] font-black uppercase tracking-widest text-neutral-500 block mb-2">{uiText("Comida ", locale)}{meal?.meal_num ?? index + 1}
                     </span>
                     <span className={`inline-flex text-[9px] font-bold uppercase tracking-widest px-2 py-1 rounded border ${statusClass(meal?.status)}`}>
-                      {STATUS_LABELS[meal?.status] || 'Sin estado'}
+                      {uiText(STATUS_LABELS[meal?.status],locale) || uiText("Sin estado", locale)}
                     </span>
                     {mealEvidenceSource(meal) && (
                       <button
@@ -363,10 +355,10 @@ export default function CoachMonitoringPanel({ athlete }) {
                         {mealEvidenceUrls[
                           String(meal?.meal_num ?? index + 1)
                         ]
-                          ? 'Ver evidencia'
+                          ? uiText("Ver evidencia", locale)
                           : mealEvidenceSigning
-                            ? 'Autorizando...'
-                            : 'Evidencia no disponible'}
+                            ? uiText("Autorizando...", locale)
+                            : uiText("Evidencia no disponible", locale)}
                       </button>
                     )}
                   </div>
@@ -375,17 +367,16 @@ export default function CoachMonitoringPanel({ athlete }) {
             </div>
 
             <div className="border-t border-neutral-800 pt-5">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-3">Histórico manual reciente</h3>
+              <h3 className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-3">{uiText("Histórico manual reciente", locale)}</h3>
               <div className="space-y-2">
                 {manualRows.map((row) => (
                   <div key={row.logDate} className="bg-black/60 border border-neutral-800 rounded-xl p-3 grid grid-cols-2 md:grid-cols-6 gap-2 items-center text-[10px] font-mono">
                     <span className="text-white font-bold">{displayDate(row.logDate)}</span>
-                    <span className="text-neutral-400">Agua {valueOrDash(row.water, 'L')}</span>
-                    <span className="text-neutral-400">Sueño {valueOrDash(row.sleep, 'h')}</span>
-                    <span className="text-neutral-400">Pasos {valueOrDash(row.steps)}</span>
-                    <span className={statusClass(row.training).split(' ')[0]}>Entreno {STATUS_LABELS[row.training] || '—'}</span>
-                    <span className="text-neutral-500">
-                      Comidas ✓{row.mealCounts.YES} / ½{row.mealCounts.PARTIAL} / ✕{row.mealCounts.NO}
+                    <span className="text-neutral-400">{uiText("Agua ", locale)}{valueOrDash(row.water, 'L')}</span>
+                    <span className="text-neutral-400">{uiText("Sueño ", locale)}{valueOrDash(row.sleep, 'h')}</span>
+                    <span className="text-neutral-400">{uiText("Pasos ", locale)}{valueOrDash(row.steps)}</span>
+                    <span className={statusClass(row.training).split(' ')[0]}>{uiText("Entreno ", locale)}{uiText(STATUS_LABELS[row.training],locale) || '—'}</span>
+                    <span className="text-neutral-500">{uiText("Comidas ✓", locale)}{row.mealCounts.YES} / ½{row.mealCounts.PARTIAL} / ✕{row.mealCounts.NO}
                     </span>
                   </div>
                 ))}
@@ -394,7 +385,7 @@ export default function CoachMonitoringPanel({ athlete }) {
           </div>
         ) : (
           <div className="py-10 text-center border-2 border-dashed border-neutral-800 rounded-2xl">
-            <p className="text-xs font-mono text-neutral-500">Sin check-ins manuales en daily_logs.</p>
+            <p className="text-xs font-mono text-neutral-500">{uiText("Sin check-ins manuales en daily_logs.", locale)}</p>
           </div>
         )}
       </div>
@@ -403,43 +394,38 @@ export default function CoachMonitoringPanel({ athlete }) {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
           <div>
             <h2 className="text-xs font-black uppercase text-neutral-300 flex items-center gap-2">
-              <Watch size={16} className="text-blue-400" /> Telemetría Wearable
-            </h2>
-            <p className="text-[10px] text-neutral-500 font-mono mt-1">
-              Fuente: athlete_daily_metrics · nunca fusionada con auto-reporte manual
-            </p>
+              <Watch size={16} className="text-blue-400" />{uiText(" Telemetría Wearable", locale)}</h2>
+            <p className="text-[10px] text-neutral-500 font-mono mt-1">{uiText("Fuente: athlete_daily_metrics · nunca fusionada con auto-reporte manual", locale)}</p>
           </div>
           <span className="text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full bg-blue-500/10 border border-blue-900/40 text-blue-300 w-fit">
-            {wearableRows.length} día(s) con telemetría
-          </span>
+            {wearableRows.length}{uiText(" día(s) con telemetría", locale)}</span>
         </div>
 
         {latestWearable ? (
           <div className="space-y-5">
-            <div className="text-[10px] font-black uppercase tracking-widest text-white">
-              Última telemetría: {displayDate(latestWearable.date)}
+            <div className="text-[10px] font-black uppercase tracking-widest text-white">{uiText("Última telemetría: ", locale)}{displayDate(latestWearable.date)}
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="bg-black border border-neutral-800 rounded-2xl p-4">
                 <Footprints size={18} className="text-green-400 mb-2" />
                 <span className="text-lg font-black font-mono text-white block">{valueOrDash(latestWearable.steps)}</span>
-                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">Pasos wearable</span>
+                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">{uiText("Pasos wearable", locale)}</span>
               </div>
               <div className="bg-black border border-neutral-800 rounded-2xl p-4">
                 <Moon size={18} className="text-purple-400 mb-2" />
                 <span className="text-lg font-black font-mono text-white block">{valueOrDash(latestWearable.sleep_hours, ' h')}</span>
-                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">Sueño wearable</span>
+                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">{uiText("Sueño wearable", locale)}</span>
               </div>
               <div className="bg-black border border-neutral-800 rounded-2xl p-4">
                 <Activity size={18} className="text-blue-400 mb-2" />
                 <span className="text-lg font-black font-mono text-white block">{valueOrDash(latestWearable.hrv, ' ms')}</span>
-                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">HRV</span>
+                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">{uiText("HRV", locale)}</span>
               </div>
               <div className="bg-black border border-neutral-800 rounded-2xl p-4">
                 <HeartPulse size={18} className="text-red-400 mb-2" />
                 <span className="text-lg font-black font-mono text-white block">{valueOrDash(latestWearable.rhr, ' bpm')}</span>
-                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">RHR</span>
+                <span className="text-[9px] uppercase font-black tracking-widest text-neutral-500">{uiText("RHR", locale)}</span>
               </div>
             </div>
 
@@ -447,17 +433,17 @@ export default function CoachMonitoringPanel({ athlete }) {
               {wearableRows.map((row) => (
                 <div key={row.date} className="bg-black/60 border border-neutral-800 rounded-xl p-3 grid grid-cols-2 md:grid-cols-5 gap-2 text-[10px] font-mono">
                   <span className="text-white font-bold">{displayDate(row.date)}</span>
-                  <span className="text-neutral-400">Pasos {valueOrDash(row.steps)}</span>
-                  <span className="text-neutral-400">Sueño {valueOrDash(row.sleep_hours, 'h')}</span>
-                  <span className="text-neutral-400">HRV {valueOrDash(row.hrv, 'ms')}</span>
-                  <span className="text-neutral-400">RHR {valueOrDash(row.rhr, 'bpm')}</span>
+                  <span className="text-neutral-400">{uiText("Pasos ", locale)}{valueOrDash(row.steps)}</span>
+                  <span className="text-neutral-400">{uiText("Sueño ", locale)}{valueOrDash(row.sleep_hours, 'h')}</span>
+                  <span className="text-neutral-400">{uiText("HRV ", locale)}{valueOrDash(row.hrv, 'ms')}</span>
+                  <span className="text-neutral-400">{uiText("RHR ", locale)}{valueOrDash(row.rhr, 'bpm')}</span>
                 </div>
               ))}
             </div>
           </div>
         ) : (
           <div className="py-10 text-center border-2 border-dashed border-blue-900/20 rounded-2xl">
-            <p className="text-xs font-mono text-neutral-500">Sin telemetría wearable registrada.</p>
+            <p className="text-xs font-mono text-neutral-500">{uiText("Sin telemetría wearable registrada.", locale)}</p>
           </div>
         )}
       </div>

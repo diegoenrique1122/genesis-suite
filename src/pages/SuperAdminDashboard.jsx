@@ -1,3 +1,4 @@
+import { uiText } from '../i18n/interfaceText.js';
 import { useTheme } from '../contexts/ThemeContext';
 import AdminChatDock from '../components/AdminChatDock';
 import AdminAnalytics from '../components/AdminAnalytics';
@@ -207,9 +208,9 @@ export default function SuperAdminDashboard() {
         invite_code_elite: `PRO-${baseNum}`
       }, { onConflict: 'user_id' });
       if (profileError) throw profileError;
-      alert(`✅ Licencia Aprobada. Códigos generados exitosamente.`);
+      alert([uiText("✅ Licencia Aprobada. Códigos generados exitosamente.", locale)].join(''));
       loadSuperAdminData();
-    } catch { alert("❌ Error al aprobar."); }
+    } catch { alert(uiText("❌ Error al aprobar.", locale)); }
   };
 
   const rememberLifecycleRecovery = (payload) => {
@@ -341,7 +342,7 @@ export default function SuperAdminDashboard() {
 
     if (
       !window.confirm(
-        `¿Confirmas que deseas ${actionLabel} esta cuenta?`
+        [uiText("¿Confirmas que deseas ", locale), (actionLabel), " esta cuenta?"].join('')
       )
     ) {
       return;
@@ -367,7 +368,7 @@ export default function SuperAdminDashboard() {
       await loadSuperAdminData();
 
     } catch (err) {
-      alert(`Error: ${err.message}`);
+      alert([uiText("Error: ", locale), (err.message)].join(''));
 
     } finally {
       setLifecycleAction(null);
@@ -395,7 +396,7 @@ export default function SuperAdminDashboard() {
     }
 
     if (confirmation.trim() !== expectedConfirmation) {
-      alert('La confirmación no coincide. La operación pendiente no fue modificada.');
+      alert(uiText("La confirmación no coincide. La operación pendiente no fue modificada.", locale));
       return;
     }
 
@@ -414,7 +415,7 @@ export default function SuperAdminDashboard() {
       clearLifecycleRecovery();
 
       alert(
-        'Reconciliación completada. Archivos retirados: ' +
+        uiText("Reconciliación completada. Archivos retirados: ", locale) +
           (result.storageObjectsDeleted || 0) + '.'
       );
 
@@ -422,7 +423,7 @@ export default function SuperAdminDashboard() {
 
     } catch (err) {
       rememberLifecycleRecovery(err?.lifecyclePayload);
-      alert('Error: ' + err.message);
+      alert(uiText("Error: ", locale) + err.message);
 
     } finally {
       setLifecycleAction(null);
@@ -442,7 +443,7 @@ export default function SuperAdminDashboard() {
     }
 
     if (confirmation.trim() !== expectedConfirmation) {
-      alert('La confirmación no coincide. No se eliminó ninguna cuenta.');
+      alert(uiText("La confirmación no coincide. No se eliminó ninguna cuenta.", locale));
       return;
     }
 
@@ -466,7 +467,7 @@ export default function SuperAdminDashboard() {
 
     } catch (err) {
       rememberLifecycleRecovery(err?.lifecyclePayload);
-      alert(`Error: ${err.message}`);
+      alert([uiText("Error: ", locale), (err.message)].join(''));
 
     } finally {
       setLifecycleAction(null);
@@ -480,14 +481,14 @@ export default function SuperAdminDashboard() {
         await supabase.from('coaches_profile').update({ b2b_plan: requestedPlan }).or(`id.eq.${coachId},user_id.eq.${coachId}`);
       }
       loadSuperAdminData();
-    } catch { alert("Error procesando solicitud."); }
+    } catch { alert(uiText("Error procesando solicitud.", locale)); }
   };
 
   const handleSaveCustomCodes = async (userId) => {
     try {
       await supabase.from('coaches_profile').upsert({ user_id: userId, invite_code_ignicion: editCodes.ign.toUpperCase(), invite_code_evolucion: editCodes.evo.toUpperCase(), invite_code_elite: editCodes.pro.toUpperCase() }, { onConflict: 'user_id' });
-      alert("✅ Códigos actualizados correctamente."); setEditingCoachId(null); loadSuperAdminData();
-    } catch { alert("❌ Error guardando códigos."); }
+      alert(uiText("✅ Códigos actualizados correctamente.", locale)); setEditingCoachId(null); loadSuperAdminData();
+    } catch { alert(uiText("❌ Error guardando códigos.", locale)); }
   };
 
   const handleSaveGlobalSettings = async (e) => {
@@ -579,7 +580,7 @@ export default function SuperAdminDashboard() {
       await refreshTheme();
 
       alert(
-        '✅ Configuración Global Guardada.'
+        uiText("✅ Configuración Global Guardada.", locale)
       );
 
       await loadSuperAdminData();
@@ -591,7 +592,7 @@ export default function SuperAdminDashboard() {
       );
 
       alert(
-        `❌ Error guardando ajustes: ${err.message}`
+        [uiText("❌ Error guardando ajustes: ", locale), (err.message)].join('')
       );
 
     } finally {
@@ -609,7 +610,7 @@ export default function SuperAdminDashboard() {
     (athlete.full_name || '').toLocaleLowerCase().includes(athleteSearch.trim().toLocaleLowerCase()));
   const viewAthletes = (coachId) => { setAthleteCoach(coachId); setAthleteSearch(''); setActiveTab('ATHLETES'); window.scrollTo({top:0,behavior:'smooth'}); };
   if (loadError) return <div className="min-h-screen p-8 flex flex-col items-center justify-center gap-4" role="alert">
-    <img src="/genesis-transformation.svg" alt="Genesis OS" className="w-16 h-16" />
+    <img src="/genesis-transformation.svg" alt={uiText("Genesis OS", locale)} className="w-16 h-16" />
     <h1>{copy('No pudimos actualizar el panel','Could not refresh the dashboard')}</h1>
     <p className="text-sm opacity-70">{loadError}</p>
     <button type="button" onClick={() => void loadSuperAdminData()} className="rounded-xl border border-current px-5 py-3">{copy('Reintentar','Retry')}</button>
@@ -623,7 +624,7 @@ export default function SuperAdminDashboard() {
         <div className="genesis-admin-nav max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-black/30 border ${activeTheme.border}`}><img src="/genesis-transformation.svg" alt="" className="w-10 h-10" /></div>
-            <div><h1 className="text-xl sm:text-2xl font-black uppercase tracking-widest leading-none">Genesis OS</h1><span className={`text-[10px] font-mono uppercase tracking-widest ${activeTheme.accent}`}>{copy("Súper Administrador", "Super Administrator")}</span></div>
+            <div><h1 className="text-xl sm:text-2xl font-black uppercase tracking-widest leading-none">{uiText("Genesis OS", locale)}</h1><span className={`text-[10px] font-mono uppercase tracking-widest ${activeTheme.accent}`}>{copy("Súper Administrador", "Super Administrator")}</span></div>
           </div>
 
           <div className="flex min-w-0 items-center gap-2">
@@ -676,9 +677,7 @@ export default function SuperAdminDashboard() {
             >
               {lifecycleAction?.action === 'HARD_DELETE'
                 ? <Loader2 size={15} className="animate-spin" />
-                : <RefreshCcw size={15} />}
-              Reconciliar eliminación
-            </button>
+                : <RefreshCcw size={15} />}{uiText("Reconciliar eliminación", locale)}</button>
           </section>
         )}
 
@@ -738,8 +737,8 @@ export default function SuperAdminDashboard() {
                             : ''
                         }`}
                       >
-                      <h3 className="font-bold text-base">{r.coach_data?.full_name || 'Desconocido'}</h3>
-                      <p className="text-[10px] opacity-60 font-mono mb-3">ID: {r.coach_data?.coach_code || '---'}</p>
+                      <h3 className="font-bold text-base">{r.coach_data?.full_name || uiText("Desconocido", locale)}</h3>
+                      <p className="text-[10px] opacity-60 font-mono mb-3">{uiText("ID: ", locale)}{r.coach_data?.coach_code || '---'}</p>
                       <p className="text-xs font-mono mb-4">{copy("Solicita:", "Requests:")} <strong className="text-amber-500 uppercase bg-amber-500/10 px-2 py-1 rounded">{r.request_type} {r.requested_plan}</strong></p>
                       <div className="flex gap-2 w-full">
                         <button onClick={() => handleResolveRequest(r.id, r.coach_id, r.requested_plan, 'REJECTED')} className="flex-1 py-2 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors text-[10px] font-bold uppercase tracking-wider">{copy("Rechazar", "Reject")}</button>
@@ -807,9 +806,9 @@ export default function SuperAdminDashboard() {
                           <td className="py-4 pr-4">
                             {editingCoachId === c.user_id ? (
                               <div className="flex flex-col gap-2 bg-black/50 p-3 rounded-xl border border-neutral-700">
-                                <input value={editCodes.ign} onChange={e => setEditCodes({...editCodes, ign: e.target.value})} className="bg-black text-xs text-white p-2 border border-neutral-700 rounded" placeholder="IGN" />
-                                <input value={editCodes.evo} onChange={e => setEditCodes({...editCodes, evo: e.target.value})} className="bg-black text-xs text-white p-2 border border-neutral-700 rounded" placeholder="EVO" />
-                                <input value={editCodes.pro} onChange={e => setEditCodes({...editCodes, pro: e.target.value})} className="bg-black text-xs text-white p-2 border border-neutral-700 rounded" placeholder="PRO" />
+                                <input value={editCodes.ign} onChange={e => setEditCodes({...editCodes, ign: e.target.value})} className="bg-black text-xs text-white p-2 border border-neutral-700 rounded" placeholder={uiText("IGN", locale)} />
+                                <input value={editCodes.evo} onChange={e => setEditCodes({...editCodes, evo: e.target.value})} className="bg-black text-xs text-white p-2 border border-neutral-700 rounded" placeholder={uiText("EVO", locale)} />
+                                <input value={editCodes.pro} onChange={e => setEditCodes({...editCodes, pro: e.target.value})} className="bg-black text-xs text-white p-2 border border-neutral-700 rounded" placeholder={uiText("PRO", locale)} />
                                 <div className="flex gap-2 mt-1">
                                   <button onClick={() => handleSaveCustomCodes(c.user_id)} className="flex-1 bg-green-600 text-white font-black py-2 rounded">{copy("Guardar", "Save")}</button>
                                   <button onClick={() => setEditingCoachId(null)} className="flex-1 bg-neutral-800 text-white font-black py-2 rounded">{copy("Cerrar", "Close")}</button>
@@ -817,9 +816,9 @@ export default function SuperAdminDashboard() {
                               </div>
                             ) : (
                               <div className="flex flex-col gap-1 text-[10px] font-mono">
-                                <span className="text-neutral-300">IGN: {codeIGN}</span>
-                                <span className="text-blue-300">EVO: {codeEVO}</span>
-                                <span className="text-amber-400">PRO: {codePRO}</span>
+                                <span className="text-neutral-300">{uiText("IGN: ", locale)}{codeIGN}</span>
+                                <span className="text-blue-300">{uiText("EVO: ", locale)}{codeEVO}</span>
+                                <span className="text-amber-400">{uiText("PRO: ", locale)}{codePRO}</span>
                                 <button onClick={() => { setEditingCoachId(c.user_id); setEditCodes({ ign: codeIGN, evo: codeEVO, pro: codePRO }); }} className="text-[9px] text-blue-500 mt-1 flex items-center gap-1"><Edit3 size={10}/> {copy("Editar", "Edit")}</button>
                               </div>
                             )}
@@ -841,7 +840,7 @@ export default function SuperAdminDashboard() {
                               onClick={() => handleToggleCoachStatus(accountUserId, c.account_status)}
                               disabled={Boolean(lifecycleAction)}
                               className={`p-2.5 rounded-xl border ${activeTheme.border} hover:bg-black/50 bg-black/30 disabled:cursor-not-allowed disabled:opacity-40`}
-                              title={c.account_status === 'ACTIVE' ? 'Suspender cuenta' : 'Reactivar cuenta'}
+                              title={c.account_status === 'ACTIVE' ? uiText("Suspender cuenta", locale) : uiText("Reactivar cuenta", locale)}
                               aria-label={`${c.account_status === 'ACTIVE' ? copy('Suspender', 'Suspend') : copy('Reactivar', 'Reactivate')} ${c.full_name}`}
                             >
                               {lifecycleBusy && lifecycleAction.action !== 'HARD_DELETE'
@@ -854,7 +853,7 @@ export default function SuperAdminDashboard() {
                               onClick={() => handleDeleteCoach(accountUserId)}
                               disabled={Boolean(lifecycleAction)}
                               className={`p-2.5 rounded-xl border ${activeTheme.border} hover:bg-red-500/20 hover:border-red-500/50 text-red-500 bg-black/30 transition-colors disabled:cursor-not-allowed disabled:opacity-40`}
-                              title="Eliminar cuenta permanentemente"
+                              title={uiText("Eliminar cuenta permanentemente", locale)}
                               aria-label={`${copy('Eliminar cuenta de', 'Delete account for')} ${c.full_name}`}
                             >
                               {lifecycleBusy && lifecycleAction.action === 'HARD_DELETE'
@@ -876,15 +875,15 @@ export default function SuperAdminDashboard() {
                                   <p className="genesis-kpi-value mt-1 text-sm font-black">{c.total_athletes || 0}</p>
                                 </div>
                                 <div>
-                                  <p className="text-[9px] font-black uppercase tracking-widest text-neutral-400">IGNICION</p>
+                                  <p className="text-[9px] font-black uppercase tracking-widest text-neutral-400">{uiText("IGNICION", locale)}</p>
                                   <p className="genesis-kpi-value mt-1 text-sm font-black">{c.stats_ignicion || 0}</p>
                                 </div>
                                 <div>
-                                  <p className="text-[9px] font-black uppercase tracking-widest text-blue-400">EVOLUCION</p>
+                                  <p className="text-[9px] font-black uppercase tracking-widest text-blue-400">{uiText("EVOLUCION", locale)}</p>
                                   <p className="genesis-kpi-value mt-1 text-sm font-black text-blue-300">{c.stats_evolucion || 0}</p>
                                 </div>
                                 <div>
-                                  <p className="text-[9px] font-black uppercase tracking-widest text-amber-400">ELITE</p>
+                                  <p className="text-[9px] font-black uppercase tracking-widest text-amber-400">{uiText("ELITE", locale)}</p>
                                   <p className="genesis-kpi-value mt-1 text-sm font-black text-amber-300">{c.stats_elite || 0}</p>
                                 </div>
                                 <div>
@@ -987,7 +986,7 @@ export default function SuperAdminDashboard() {
                   <label className="text-[10px] font-black uppercase opacity-60 block mb-2">{copy("Firma Digital (Redes Sociales)", "Digital Signature (Social Media)")}</label>
                   <div className="relative">
                     <AtSign className="absolute left-4 top-1/2 -translate-y-1/2 opacity-50" size={18}/>
-                    <input type="text" value={globalSettings.instagram_handle} onChange={(e) => setGlobalSettings({...globalSettings, instagram_handle: e.target.value})} placeholder="@TuUsuario" className={`w-full bg-black/50 border ${activeTheme.border} rounded-2xl pl-12 pr-4 py-4 text-sm font-mono outline-none focus:border-white transition-colors`}/>
+                    <input type="text" value={globalSettings.instagram_handle} onChange={(e) => setGlobalSettings({...globalSettings, instagram_handle: e.target.value})} placeholder={uiText("@TuUsuario", locale)} className={`w-full bg-black/50 border ${activeTheme.border} rounded-2xl pl-12 pr-4 py-4 text-sm font-mono outline-none focus:border-white transition-colors`}/>
                   </div>
                 </div>
 

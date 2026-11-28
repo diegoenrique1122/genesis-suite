@@ -1,3 +1,5 @@
+import { uiText } from '../../i18n/interfaceText.js';
+import { useLocale } from '../../contexts/LocaleContext.jsx';
 import { Layers3 } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -16,6 +18,7 @@ export default function GenesisAppShell({
   actions = null,
   className = '',
 }) {
+  const { locale } = useLocale();
   const { theme } = useTheme();
   const accent = theme?.brandColor || '#f59e0b';
 
@@ -79,7 +82,7 @@ export default function GenesisAppShell({
           </div>
 
           {navigation.length > 0 ? (
-            <nav className="genesis-app-shell__nav" aria-label="Primary">
+            <nav className="genesis-app-shell__nav" aria-label={uiText("Primary", locale)}>
               {navigation.map((item) => {
                 const Icon = item.icon;
 

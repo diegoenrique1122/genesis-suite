@@ -39,9 +39,9 @@ const stateOf = (set, isV2) => {
 const normalizeName = (value) =>
   typeof value === 'string' ? value.trim() : '';
 
-export const formatLocalDate = (localDate) => {
+export const formatLocalDate = (localDate, locale = 'es') => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(typeof localDate === 'string' ? localDate : '');
-  return match ? `${match[3]}/${match[2]}/${match[1]}` : 'Fecha no disponible';
+  return match ? (locale === 'en' ? `${match[2]}/${match[3]}/${match[1]}` : `${match[3]}/${match[2]}/${match[1]}`) : (locale === 'en' ? 'Date unavailable' : 'Fecha no disponible');
 };
 
 export const formatCompletedAt = (completedAt, timeZone) => {

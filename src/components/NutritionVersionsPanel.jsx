@@ -1,3 +1,5 @@
+import { uiText } from '../i18n/interfaceText.js';
+import { useLocale } from '../contexts/LocaleContext.jsx';
 import NutritionSurvey from './NutritionSurvey';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, ClipboardCheck, Clock3, Loader2, Lock, Plus } from 'lucide-react';
@@ -26,12 +28,12 @@ const SELECTION_TEXT = {
   VERSION_SCHEDULED: 'seleccionada, pero su vigencia todavía no comienza (versión futura)',
   VERSION_EXPIRED: 'seleccionada, pero su vigencia ya terminó (versión vencida)',
 };
-const selectionLine = (selection, active) => {
-  if (selection.kind === 'NONE' || !active) return 'Todavía no hay una versión seleccionada para el atleta.';
-  const head = `Versión seleccionada: ${active.version_number} · ${active.title}`;
-  if (selection.kind === 'PROGRAM_NOT_EFFECTIVE') return `${head} — seleccionada, pero ${selection.reason}; el atleta no la ve ahora.`;
-  if (selection.kind === 'UNKNOWN') return `${head} — seleccionada; no se pudo comprobar su vigencia ahora.`;
-  return `${head} — ${SELECTION_TEXT[selection.kind]}.`;
+const selectionLine = (selection, active, locale) => {
+  if (selection.kind === 'NONE' || !active) return uiText('Todavía no hay una versión seleccionada para el atleta.',locale);
+  const head = `${uiText('Versión seleccionada:',locale)} ${active.version_number} · ${active.title}`;
+  if (selection.kind === 'PROGRAM_NOT_EFFECTIVE') return `${head} — ${uiText('seleccionada, pero',locale)} ${uiText(selection.reason,locale)}; ${uiText('el atleta no la ve ahora.',locale)}`;
+  if (selection.kind === 'UNKNOWN') return `${head} — ${uiText('seleccionada; no se pudo comprobar su vigencia ahora.',locale)}`;
+  return `${head} — ${uiText(SELECTION_TEXT[selection.kind],locale)}.`;
 };
 
 const ACTION_LABELS = { EDIT: 'Editar borrador', SUBMIT: 'Enviar a revisión', APPROVE: 'Aprobar', REJECT: 'Rechazar', SELECT: 'Seleccionar' };
@@ -39,6 +41,7 @@ const ACTION_LABELS = { EDIT: 'Editar borrador', SUBMIT: 'Enviar a revisión', A
 // Panel del coach para crear y editar borradores, enviarlos, revisarlos y seleccionarlos. Toda decisión de
 // autoridad la toma el servidor; aquí solo se decide qué mostrar.
 export default function NutritionVersionsPanel({ athleteId }) {
+  const { locale } = useLocale();
   const service = useMemo(() => createNutritionPlanService(supabase), []);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -108,12 +111,12 @@ export default function NutritionVersionsPanel({ athleteId }) {
     });
   };
 
-  if (loading) return <p role="status" className="text-sm text-neutral-400">Cargando versiones del plan nutricional…</p>;
+  if (loading) return <p role="status" className="text-sm text-neutral-400">{uiText("Cargando versiones del plan nutricional…", locale)}</p>;
   if (error) {
     return (
       <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-amber-200">
-        <span>{error}</span>
-        <button type="button" onClick={() => void load()} className="rounded-lg border border-amber-500/30 px-3 py-2 font-bold">Reintentar</button>
+        <span>{uiText(error, locale)}</span>
+        <button type="button" onClick={() => void load()} className="rounded-lg border border-amber-500/30 px-3 py-2 font-bold">{uiText("Reintentar", locale)}</button>
       </div>
     );
   }
@@ -131,39 +134,35 @@ export default function NutritionVersionsPanel({ athleteId }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-white">
-            <ClipboardCheck size={16} className="text-emerald-400" /> Versiones del plan nutricional
-          </h3>
+            <ClipboardCheck size={16} className="text-emerald-400" />{uiText(" Versiones del plan nutricional", locale)}</h3>
           <p className="mt-2 text-xs text-neutral-400">
-            {selectionLine(selection, active)}
+            {selectionLine(selection, active, locale)}
           </p>
         </div>
         {canManage && writable && editor === null ? (
           <button type="button" disabled={busy} onClick={() => { setNotice(null); setPending(null); setSurveyForm(null); setEditor({ versionId: null }); }} className="flex items-center gap-1 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200 disabled:opacity-50">
-            <Plus size={14} aria-hidden="true" /> Nuevo borrador
-          </button>
+            <Plus size={14} aria-hidden="true" />{uiText(" Nuevo borrador", locale)}</button>
         ) : null}
       </div>
-      <p className="mt-2 text-[11px] text-neutral-500">
-        El atleta ve la versión seleccionada solo mientras esté dentro de su vigencia y el programa esté efectivo (lo decide el servidor). Para cambiarla: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo.
-      </p>
+      <p className="mt-2 text-[11px] text-neutral-500">{uiText("El atleta ve la versión seleccionada solo mientras esté dentro de su vigencia y el programa esté efectivo (lo decide el servidor). Para cambiarla: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo.", locale)}</p>
 
       <NutritionSurvey key={athleteId} athleteId={athleteId} coach onPrefill={canManage && writable ? (form) => {
         if (!form) return;
-        if (editor && !window.confirm('¿Cerrar el borrador abierto y preparar uno nuevo desde la encuesta?')) return;
+        if (editor && !window.confirm(uiText("¿Cerrar el borrador abierto y preparar uno nuevo desde la encuesta?", locale))) return;
         setSurveyForm(form);
         setEditor({ versionId: null });
       } : null} />
 
       {!canManage ? (
-        <p className="mt-3 flex items-center gap-2 text-xs text-neutral-400"><Lock size={13} aria-hidden="true" /> Solo lectura: tu plan de coach no permite gestionar la nutrición.</p>
+        <p className="mt-3 flex items-center gap-2 text-xs text-neutral-400"><Lock size={13} aria-hidden="true" />{uiText(" Solo lectura: tu plan de coach no permite gestionar la nutrición.", locale)}</p>
       ) : null}
       {canManage && !writable ? (
-        <p className="mt-3 flex items-center gap-2 text-xs text-amber-300"><Clock3 size={13} aria-hidden="true" /> El programa no admite cambios ahora (debe estar programado o activo y dentro de su vigencia).</p>
+        <p className="mt-3 flex items-center gap-2 text-xs text-amber-300"><Clock3 size={13} aria-hidden="true" />{uiText(" El programa no admite cambios ahora (debe estar programado o activo y dentro de su vigencia).", locale)}</p>
       ) : null}
       {notice ? (
         <p role="status" className={`mt-3 flex items-start gap-2 rounded-xl border p-3 text-sm ${notice.tone === 'ok' ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-200' : 'border-amber-500/30 bg-amber-500/5 text-amber-200'}`}>
           {notice.tone === 'ok' ? <CheckCircle2 size={16} className="mt-0.5 shrink-0" aria-hidden="true" /> : <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />}
-          <span>{notice.text}</span>
+          <span>{uiText(notice.text,locale)}</span>
         </p>
       ) : null}
 
@@ -184,8 +183,8 @@ export default function NutritionVersionsPanel({ athleteId }) {
       {versions.length === 0 ? (
         <p className="mt-4 rounded-xl border border-white/5 bg-black/30 p-4 text-sm text-neutral-300">
           {canManage && writable
-            ? 'Aún no hay versiones del plan. Crea el primer borrador con «Nuevo borrador».'
-            : 'Aún no hay versiones del plan.'}
+            ? uiText("Aún no hay versiones del plan. Crea el primer borrador con «Nuevo borrador».", locale)
+            : uiText("Aún no hay versiones del plan.", locale)}
         </p>
       ) : (
         <ul className="mt-4 space-y-3">
@@ -197,22 +196,21 @@ export default function NutritionVersionsPanel({ athleteId }) {
             return (
               <li key={version.id} className="rounded-xl border border-neutral-800 bg-black/30 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-bold text-white">Versión {version.version_number} · {version.title}</p>
+                  <p className="font-bold text-white">{uiText("Versión ", locale)}{version.version_number} · {version.title}</p>
                   <span className="flex items-center gap-2">
                     {isActive ? (
                       <span className={`rounded-full border px-2 py-1 text-[10px] font-black uppercase ${selection.kind === 'EFFECTIVE' ? 'border-emerald-500/40 text-emerald-300' : 'border-sky-500/40 text-sky-300'}`}>
-                        {selection.kind === 'EFFECTIVE' ? 'Vigente' : 'Seleccionada'}
+                        {selection.kind === 'EFFECTIVE' ? uiText("Vigente", locale) : uiText("Seleccionada", locale)}
                       </span>
                     ) : null}
-                    {isActive && selection.kind === 'VERSION_SCHEDULED' ? <span className="rounded-full border border-sky-500/40 px-2 py-1 text-[10px] font-black uppercase text-sky-300">Futura</span> : null}
-                    {isActive && selection.kind === 'VERSION_EXPIRED' ? <span className="rounded-full border border-amber-500/40 px-2 py-1 text-[10px] font-black uppercase text-amber-300">Vencida</span> : null}
-                    <span className={`rounded-full border px-2 py-1 text-[10px] font-black uppercase ${tone}`}>{label}</span>
+                    {isActive && selection.kind === 'VERSION_SCHEDULED' ? <span className="rounded-full border border-sky-500/40 px-2 py-1 text-[10px] font-black uppercase text-sky-300">{uiText("Futura", locale)}</span> : null}
+                    {isActive && selection.kind === 'VERSION_EXPIRED' ? <span className="rounded-full border border-amber-500/40 px-2 py-1 text-[10px] font-black uppercase text-amber-300">{uiText("Vencida", locale)}</span> : null}
+                    <span className={`rounded-full border px-2 py-1 text-[10px] font-black uppercase ${tone}`}>{uiText(label,locale)}</span>
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-neutral-500">
-                  Vigencia: {version.starts_on || 'sin inicio'} → {version.ends_on || 'sin fin'} · {version.time_zone}
+                <p className="mt-1 text-xs text-neutral-500">{uiText("Vigencia: ", locale)}{version.starts_on || uiText("sin inicio", locale)} → {version.ends_on || uiText("sin fin", locale)} · {version.time_zone}
                 </p>
-                {version.review_note ? <p className="mt-2 whitespace-pre-wrap text-xs text-neutral-300">Nota de revisión: {version.review_note}</p> : null}
+                {version.review_note ? <p className="mt-2 whitespace-pre-wrap text-xs text-neutral-300">{uiText("Nota de revisión: ", locale)}{version.review_note}</p> : null}
 
                 {actions.length > 0 && !open ? (
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -229,7 +227,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
                         }}
                         className="rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200 disabled:opacity-50"
                       >
-                        {ACTION_LABELS[action]}
+                        {uiText(ACTION_LABELS[action],locale)}
                       </button>
                     ))}
                   </div>
@@ -238,9 +236,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
                 {open ? (
                   <div className="mt-3 space-y-3 rounded-lg border border-neutral-700 bg-black/40 p-3">
                     {open === 'APPROVE' || open === 'REJECT' ? (
-                      <label className="block text-xs text-neutral-300">
-                        Nota de revisión (obligatoria)
-                        <textarea
+                      <label className="block text-xs text-neutral-300">{uiText("Nota de revisión (obligatoria)", locale)}<textarea
                           value={note}
                           onChange={(event) => setNote(event.target.value)}
                           maxLength={4000}
@@ -250,7 +246,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
                       </label>
                     ) : (
                       <p className="text-sm text-neutral-200">
-                        {open === 'SUBMIT' ? `¿Enviar la versión ${version.version_number} a revisión? Ya no podrá editarse.` : `¿Seleccionar la versión ${version.version_number}? El atleta la verá mientras esté dentro de su vigencia y el programa esté efectivo.`}
+                        {open === 'SUBMIT' ? [uiText("¿Enviar la versión ", locale), (version.version_number), uiText(" a revisión? Ya no podrá editarse.", locale)].join('') : [uiText("¿Seleccionar la versión ", locale), (version.version_number), uiText("? El atleta la verá mientras esté dentro de su vigencia y el programa esté efectivo.", locale)].join('')}
                       </p>
                     )}
                     <div className="flex gap-2">
@@ -260,9 +256,8 @@ export default function NutritionVersionsPanel({ athleteId }) {
                         onClick={() => void run(version, open)}
                         className="flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-black text-black disabled:opacity-50"
                       >
-                        {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : null} Confirmar
-                      </button>
-                      <button type="button" disabled={busy} onClick={() => { setPending(null); setNote(''); }} className="rounded-lg border border-neutral-600 px-3 py-2 text-xs font-bold text-neutral-300 disabled:opacity-50">Cancelar</button>
+                        {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : null}{uiText(" Confirmar", locale)}</button>
+                      <button type="button" disabled={busy} onClick={() => { setPending(null); setNote(''); }} className="rounded-lg border border-neutral-600 px-3 py-2 text-xs font-bold text-neutral-300 disabled:opacity-50">{uiText("Cancelar", locale)}</button>
                     </div>
                   </div>
                 ) : null}

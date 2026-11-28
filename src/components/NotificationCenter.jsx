@@ -50,6 +50,11 @@ const notificationTypeLabel = (type, copy) => {
 
 const notificationMessage = (type, copy, fallback) => {
   const messages = {
+    NUTRITION_SURVEY_REQUEST: copy('Tu entrenador solicitó una nueva encuesta nutricional.', 'Your coach requested a new nutrition survey. Open The Architect to respond.'),
+    GOAL_CHANGE_REQUEST: copy('Tu entrenador solicitó una evaluación para revisar tu objetivo.', 'Your coach requested a new goal assessment. Open your dashboard to respond.'),
+    GOAL_CHANGE_REVIEW: copy('Un atleta respondió la evaluación de cambio de objetivo.', 'An athlete submitted a goal-change assessment. Open their record to review it.'),
+    GOAL_CHANGE_APPROVED: copy('Tu entrenador revisó el cambio de objetivo.', 'Your coach reviewed your goal change. Check the decision and instructions on your dashboard.'),
+    GOAL_CHANGE_UPDATED: copy('Hay una actualización en tu cambio de objetivo.', 'Your goal-change request has been updated. Check the decision on your dashboard.'),
     PROGRAM_UPDATED: copy('Tu programa fue actualizado. Revisa su estado y fechas.', 'Your program changed. Review its status and dates.'),
     ROUTINE_APPROVED: copy('Tu entrenador aprobó la rutina. Ya puedes revisarla.', 'Your coach approved the routine. You can now review it.'),
     NUTRITION_REVIEW: copy('Hay un plan nutricional listo para revisión.', 'A nutrition plan is ready for review.'),

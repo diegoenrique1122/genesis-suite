@@ -1,3 +1,4 @@
+import { uiText } from '../i18n/interfaceText.js';
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../supabaseClient';
 import { useNavigate, Link } from 'react-router-dom';
@@ -7,6 +8,7 @@ import LocaleToggle from '../components/LocaleToggle';
 import { useLocale } from '../contexts/LocaleContext';
 
 export default function Login() {
+  const { locale } = useLocale();
   const navigate = useNavigate();
   const { t } = useLocale();
   const [email, setEmail] = useState('');
@@ -78,7 +80,7 @@ export default function Login() {
   return (
     <main className="genesis-access">
       <header className="access-topbar">
-        <div className="access-wordmark"><img src="/genesis-transformation.svg" alt="" /><span>GENESIS <span>OS</span></span></div>
+        <div className="access-wordmark"><img src="/genesis-transformation.svg" alt="" /><span>{uiText("GENESIS ", locale)}<span>{uiText("OS", locale)}</span></span></div>
         <LocaleToggle compact />
       </header>
       <div className="access-layout">
@@ -103,7 +105,7 @@ export default function Login() {
               <label className="text-[10px] uppercase font-bold text-neutral-500 mb-1 block" htmlFor="login-email">{t('email')}</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
-                <input id={view === 'LOGIN' ? 'login-email' : 'recovery-email'} name="email" autoComplete="username" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder="athlete@genesis.com" />
+                <input id={view === 'LOGIN' ? 'login-email' : 'recovery-email'} name="email" autoComplete="username" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder={uiText("athlete@genesis.com", locale)} />
               </div>
             </div>
             <div>
@@ -135,7 +137,7 @@ export default function Login() {
               <label className="text-[10px] uppercase font-bold text-neutral-500 mb-1 block" htmlFor="recovery-email">{t('accountEmail')}</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
-                <input id={view === 'LOGIN' ? 'login-email' : 'recovery-email'} name="email" autoComplete="username" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder="you@example.com" />
+                <input id={view === 'LOGIN' ? 'login-email' : 'recovery-email'} name="email" autoComplete="username" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder={uiText("you@example.com", locale)} />
               </div>
             </div>
             <div className="flex gap-3 mt-6">
@@ -160,7 +162,7 @@ export default function Login() {
         )}
         </section>
       </div>
-      <footer className="access-footnote">GENESIS OS · {t('transformationSystem')}</footer>
+      <footer className="access-footnote">{uiText("GENESIS OS · ", locale)}{t('transformationSystem')}</footer>
     </main>
   );
 }

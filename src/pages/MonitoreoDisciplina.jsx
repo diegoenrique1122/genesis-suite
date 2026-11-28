@@ -1,3 +1,5 @@
+import { uiText } from '../i18n/interfaceText.js';
+import { useLocale } from '../contexts/LocaleContext.jsx';
 import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
 import { useCallback, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -74,6 +76,7 @@ const signMealEvidence = async (meal) => {
   }
 };
 export default function MonitoreoDisciplina() {
+  const { locale } = useLocale();
   const navigate = useNavigate();
   const { theme } = useTheme();
 
@@ -247,7 +250,7 @@ export default function MonitoreoDisciplina() {
       );
 
       alert(
-        '❌ Error subiendo foto de comida: ' +
+        uiText("❌ Error subiendo foto de comida: ", locale) +
         error.message
       );
 
@@ -301,10 +304,10 @@ export default function MonitoreoDisciplina() {
         );
       }
 
-      alert('✅ Auditoría Diaria guardada exitosamente.');
+      alert(uiText("✅ Auditoría Diaria guardada exitosamente.", locale));
     } catch (err) {
       console.error('Error guardando disciplina:', err);
-      alert('❌ Error guardando métricas: ' + err.message);
+      alert(uiText("❌ Error guardando métricas: ", locale) + err.message);
     } finally {
       setSaving(false);
     }
@@ -313,7 +316,7 @@ export default function MonitoreoDisciplina() {
   const handlePhotoReportSubmit = async (e) => {
     e.preventDefault();
     if (!frontFile || !sideFile || !backFile || !weight) {
-      return alert('⚠️ Faltan fotos o el peso para completar el Informe Fotográfico.');
+      return alert(uiText("⚠️ Faltan fotos o el peso para completar el Informe Fotográfico.", locale));
     }
 
     setUploadingCheckIn(true);
@@ -322,14 +325,14 @@ export default function MonitoreoDisciplina() {
       if (sideFile) await uploadAthletePhoto(sideFile, athlete.id, athlete.coach_id, 'side', currentWeek, weight);
       if (backFile) await uploadAthletePhoto(backFile, athlete.id, athlete.coach_id, 'back', currentWeek, weight);
 
-      alert('✅ Informe Fotográfico enviado exitosamente. Tu Coach ha recibido tu actualización.');
+      alert(uiText("✅ Informe Fotográfico enviado exitosamente. Tu Coach ha recibido tu actualización.", locale));
       setFrontFile(null);
       setSideFile(null);
       setBackFile(null);
       setWeight('');
       setShowPhotoPanel(false);
     } catch (err) {
-      alert('❌ Error enviando informe: ' + err.message);
+      alert(uiText("❌ Error enviando informe: ", locale) + err.message);
     } finally {
       setUploadingCheckIn(false);
     }
@@ -353,8 +356,7 @@ export default function MonitoreoDisciplina() {
       <nav className="relative z-10 border-b border-neutral-800 bg-[#0a0a0a]/80 backdrop-blur-md sticky top-0">
         <div className="max-w-3xl mx-auto px-6 h-16 flex items-center justify-between">
           <button onClick={() => navigate('/client')} className="flex items-center gap-2 text-neutral-400 hover:text-white transition-colors text-[10px] font-black uppercase tracking-widest">
-            <ArrowLeft size={16} /> Volver al Portal
-          </button>
+            <ArrowLeft size={16} />{uiText(" Volver al Portal", locale)}</button>
         </div>
       </nav>
 
@@ -364,10 +366,8 @@ export default function MonitoreoDisciplina() {
         {/* ENCABEZADO */}
         <div>
           <h1 className="text-2xl font-black uppercase tracking-tight flex items-center gap-3">
-            <Activity style={{ color: theme?.brandColor || '#f59e0b' }} size={28}/>
-            Auditoría de Disciplina
-          </h1>
-          <p className="text-xs text-neutral-400 font-mono mt-2">Semana de Protocolo: <strong className="text-white">{currentWeek} de 12</strong></p>
+            <Activity style={{ color: theme?.brandColor || '#f59e0b' }} size={28}/>{uiText("Auditoría de Disciplina", locale)}</h1>
+          <p className="text-xs text-neutral-400 font-mono mt-2">{uiText("Semana de Protocolo: ", locale)}<strong className="text-white">{currentWeek}{uiText(" de 12", locale)}</strong></p>
         </div>
 
         {/* 📸 FOTO INFORME (ACORDEÓN DESPLEGABLE) */}
@@ -381,8 +381,8 @@ export default function MonitoreoDisciplina() {
                 <Camera className="text-amber-500" size={24}/>
               </div>
               <div>
-                <h2 className="text-sm font-black uppercase tracking-widest text-white">Foto Informe para Coach</h2>
-                <p className="text-[10px] font-mono text-neutral-400 mt-1">Despliega este panel solo cuando tu Coach te solicite el informe visual corporal.</p>
+                <h2 className="text-sm font-black uppercase tracking-widest text-white">{uiText("Foto Informe para Coach", locale)}</h2>
+                <p className="text-[10px] font-mono text-neutral-400 mt-1">{uiText("Despliega este panel solo cuando tu Coach te solicite el informe visual corporal.", locale)}</p>
               </div>
             </div>
             {showPhotoPanel ? <ChevronUp className="text-neutral-500" /> : <ChevronDown className="text-neutral-500" />}
@@ -392,27 +392,27 @@ export default function MonitoreoDisciplina() {
             <div className="p-6 pt-0 animate-in fade-in slide-in-from-top-4 duration-300 border-t border-neutral-800/50 mt-2">
               <form onSubmit={handlePhotoReportSubmit} className="space-y-6 pt-6">
                 <div className="bg-black/50 border border-neutral-800 rounded-2xl p-4 w-1/2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-amber-500/70 block mb-2 flex items-center gap-2"><Scale size={14}/> Peso Actual (KG)</label>
-                  <input type="number" step="0.1" value={weight} onChange={(e) => setWeight(e.target.value)} required placeholder="Ej: 72.5" className="w-full bg-transparent border-b border-amber-500/30 text-white font-mono text-xl outline-none focus:border-amber-500 pb-1 transition-colors"/>
+                  <label className="text-[10px] font-black uppercase tracking-widest text-amber-500/70 block mb-2 flex items-center gap-2"><Scale size={14}/>{uiText(" Peso Actual (KG)", locale)}</label>
+                  <input type="number" step="0.1" value={weight} onChange={(e) => setWeight(e.target.value)} required placeholder={uiText("Ej: 72.5", locale)} className="w-full bg-transparent border-b border-amber-500/30 text-white font-mono text-xl outline-none focus:border-amber-500 pb-1 transition-colors"/>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3">
                   <div className="bg-black/50 border border-neutral-800 rounded-2xl p-3 text-center flex flex-col items-center">
-                    <span className="text-[9px] font-black uppercase text-neutral-400 mb-2">1. Frente</span>
+                    <span className="text-[9px] font-black uppercase text-neutral-400 mb-2">{uiText("1. Frente", locale)}</span>
                     <label className={`w-full aspect-[3/4] rounded-xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all ${frontFile ? 'border-amber-500 bg-amber-500/10' : 'border-neutral-700 hover:border-amber-500'}`}>
                       {frontFile ? <CheckCircle2 size={24} className="text-amber-500" /> : <Camera size={20} className="text-neutral-600" />}
                       <input type="file" accept="image/*" onChange={(e) => setFrontFile(e.target.files[0])} className="hidden" />
                     </label>
                   </div>
                   <div className="bg-black/50 border border-neutral-800 rounded-2xl p-3 text-center flex flex-col items-center">
-                    <span className="text-[9px] font-black uppercase text-neutral-400 mb-2">2. Perfil</span>
+                    <span className="text-[9px] font-black uppercase text-neutral-400 mb-2">{uiText("2. Perfil", locale)}</span>
                     <label className={`w-full aspect-[3/4] rounded-xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all ${sideFile ? 'border-amber-500 bg-amber-500/10' : 'border-neutral-700 hover:border-amber-500'}`}>
                       {sideFile ? <CheckCircle2 size={24} className="text-amber-500" /> : <Camera size={20} className="text-neutral-600" />}
                       <input type="file" accept="image/*" onChange={(e) => setSideFile(e.target.files[0])} className="hidden" />
                     </label>
                   </div>
                   <div className="bg-black/50 border border-neutral-800 rounded-2xl p-3 text-center flex flex-col items-center">
-                    <span className="text-[9px] font-black uppercase text-neutral-400 mb-2">3. Espalda</span>
+                    <span className="text-[9px] font-black uppercase text-neutral-400 mb-2">{uiText("3. Espalda", locale)}</span>
                     <label className={`w-full aspect-[3/4] rounded-xl border-2 border-dashed flex flex-col items-center justify-center cursor-pointer transition-all ${backFile ? 'border-amber-500 bg-amber-500/10' : 'border-neutral-700 hover:border-amber-500'}`}>
                       {backFile ? <CheckCircle2 size={24} className="text-amber-500" /> : <Camera size={20} className="text-neutral-600" />}
                       <input type="file" accept="image/*" onChange={(e) => setBackFile(e.target.files[0])} className="hidden" />
@@ -421,7 +421,7 @@ export default function MonitoreoDisciplina() {
                 </div>
 
                 <button type="submit" disabled={uploadingCheckIn || !frontFile || !sideFile || !backFile || !weight} className="w-full bg-amber-500 hover:bg-amber-400 text-black font-black uppercase tracking-widest text-[11px] py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(245,158,11,0.2)] disabled:opacity-40 flex items-center justify-center gap-2">
-                  {uploadingCheckIn ? <Loader2 size={16} className="animate-spin"/> : <><CheckCircle2 size={16}/> Enviar Expediente a mi Coach</>}
+                  {uploadingCheckIn ? <Loader2 size={16} className="animate-spin"/> : <><CheckCircle2 size={16}/>{uiText(" Enviar Expediente a mi Coach", locale)}</>}
                 </button>
               </form>
             </div>
@@ -431,30 +431,29 @@ export default function MonitoreoDisciplina() {
         {/* 🍎 EVIDENCIA NUTRICIONAL (COMIDAS) */}
         <div className="bg-[#111] border border-neutral-800 rounded-3xl p-6 md:p-8 shadow-xl relative backdrop-blur-md">
           <h2 className="text-sm font-black uppercase tracking-widest text-neutral-400 mb-6 flex items-center gap-2">
-            <Utensils size={18} style={{ color: theme?.brandColor || '#f59e0b' }}/> Evidencia Nutricional
-          </h2>
+            <Utensils size={18} style={{ color: theme?.brandColor || '#f59e0b' }}/>{uiText(" Evidencia Nutricional", locale)}</h2>
 
           <div className="space-y-4">
             {meals.map((meal) => (
               <div key={meal.meal_num} className="bg-black border border-neutral-800 rounded-2xl p-4 flex flex-col md:flex-row md:items-center gap-4">
 
                 <div className="flex-1">
-                  <h3 className="text-xs font-black uppercase tracking-widest text-white mb-1">Comida {meal.meal_num}</h3>
-                  <p className="text-[10px] text-neutral-500 font-mono">Sube la foto de tu plato antes de ingerirlo.</p>
+                  <h3 className="text-xs font-black uppercase tracking-widest text-white mb-1">{uiText("Comida ", locale)}{meal.meal_num}</h3>
+                  <p className="text-[10px] text-neutral-500 font-mono">{uiText("Sube la foto de tu plato antes de ingerirlo.", locale)}</p>
                 </div>
 
                 <div className="flex items-center gap-4">
                   <label className={`w-14 h-14 rounded-xl border border-dashed flex items-center justify-center cursor-pointer transition-colors shrink-0 overflow-hidden ${(meal.photo_path || meal.photo_url) ? 'border-green-500 bg-green-500/10' : 'border-neutral-600 bg-neutral-900 hover:border-white'}`}>
                     {uploadingMeal ? <Loader2 size={16} className="animate-spin text-neutral-500" /> :
-                     meal.signed_photo_url ? <img src={meal.signed_photo_url} alt={`Comida ${meal.meal_num}`} className="w-full h-full object-cover" /> :
+                     meal.signed_photo_url ? <img src={meal.signed_photo_url} alt={[uiText("Comida ", locale), (meal.meal_num)].join('')} className="w-full h-full object-cover" /> :
                      <ImageIcon size={16} className="text-neutral-500" />}
                     <input type="file" accept="image/*" onChange={(e) => handleMealPhotoUpload(e, meal.meal_num)} className="hidden" disabled={uploadingMeal} />
                   </label>
 
                   <div className="flex flex-col sm:flex-row gap-2">
-                    <button type="button" onClick={() => handleMealStatus(meal.meal_num, 'YES')} className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${meal.status === 'YES' ? 'bg-green-500/20 text-green-500 border border-green-500/50' : 'bg-neutral-900 text-neutral-500 border border-neutral-800'}`}>Cumplí</button>
-                    <button type="button" onClick={() => handleMealStatus(meal.meal_num, 'PARTIAL')} className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${meal.status === 'PARTIAL' ? 'bg-yellow-500/20 text-yellow-500 border border-yellow-500/50' : 'bg-neutral-900 text-neutral-500 border border-neutral-800'}`}>A Medias</button>
-                    <button type="button" onClick={() => handleMealStatus(meal.meal_num, 'NO')} className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${meal.status === 'NO' ? 'bg-red-500/20 text-red-500 border border-red-500/50' : 'bg-neutral-900 text-neutral-500 border border-neutral-800'}`}>Fallé</button>
+                    <button type="button" onClick={() => handleMealStatus(meal.meal_num, 'YES')} className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${meal.status === 'YES' ? 'bg-green-500/20 text-green-500 border border-green-500/50' : 'bg-neutral-900 text-neutral-500 border border-neutral-800'}`}>{uiText("Cumplí", locale)}</button>
+                    <button type="button" onClick={() => handleMealStatus(meal.meal_num, 'PARTIAL')} className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${meal.status === 'PARTIAL' ? 'bg-yellow-500/20 text-yellow-500 border border-yellow-500/50' : 'bg-neutral-900 text-neutral-500 border border-neutral-800'}`}>{uiText("A Medias", locale)}</button>
+                    <button type="button" onClick={() => handleMealStatus(meal.meal_num, 'NO')} className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest transition-all ${meal.status === 'NO' ? 'bg-red-500/20 text-red-500 border border-red-500/50' : 'bg-neutral-900 text-neutral-500 border border-neutral-800'}`}>{uiText("Fallé", locale)}</button>
                   </div>
                 </div>
               </div>
@@ -465,37 +464,36 @@ export default function MonitoreoDisciplina() {
         {/* 📊 FORMULARIO DIARIO (PASOS, AGUA, SUEÑO) */}
         <div className="bg-[#111] border border-neutral-800 rounded-3xl p-6 md:p-8 shadow-xl relative backdrop-blur-md">
           <h2 className="text-sm font-black uppercase tracking-widest text-neutral-400 mb-6 flex items-center gap-2">
-            <Calendar size={18} style={{ color: theme?.brandColor || '#f59e0b' }}/> Reporte de Hábitos de Hoy
-          </h2>
+            <Calendar size={18} style={{ color: theme?.brandColor || '#f59e0b' }}/>{uiText(" Reporte de Hábitos de Hoy", locale)}</h2>
 
           <form onSubmit={handleSaveDailyMetrics} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-black/50 border border-neutral-800 rounded-2xl p-4">
-                <label className="text-[10px] font-black uppercase tracking-widest text-blue-400 mb-3 flex items-center gap-2"><Droplet size={14}/> Agua (Litros)</label>
-                <input type="number" min="0" max="20" step="0.1" value={water} onChange={(e) => setWater(e.target.value)} required placeholder="Ej: 2.5" className="w-full bg-transparent border-b border-neutral-800 text-white font-mono text-xl outline-none focus:border-blue-500 pb-1 transition-colors"/>
+                <label className="text-[10px] font-black uppercase tracking-widest text-blue-400 mb-3 flex items-center gap-2"><Droplet size={14}/>{uiText(" Agua (Litros)", locale)}</label>
+                <input type="number" min="0" max="20" step="0.1" value={water} onChange={(e) => setWater(e.target.value)} required placeholder={uiText("Ej: 2.5", locale)} className="w-full bg-transparent border-b border-neutral-800 text-white font-mono text-xl outline-none focus:border-blue-500 pb-1 transition-colors"/>
               </div>
               <div className="bg-black/50 border border-neutral-800 rounded-2xl p-4">
-                <label className="text-[10px] font-black uppercase tracking-widest text-purple-400 mb-3 flex items-center gap-2"><Moon size={14}/> Sueño Reportado (Horas)</label>
-                <input type="number" min="0" max="24" step="0.1" value={sleep} onChange={(e) => setSleep(e.target.value)} required placeholder="Ej: 7.5" className="w-full bg-transparent border-b border-neutral-800 text-white font-mono text-xl outline-none focus:border-purple-500 pb-1 transition-colors"/>
+                <label className="text-[10px] font-black uppercase tracking-widest text-purple-400 mb-3 flex items-center gap-2"><Moon size={14}/>{uiText(" Sueño Reportado (Horas)", locale)}</label>
+                <input type="number" min="0" max="24" step="0.1" value={sleep} onChange={(e) => setSleep(e.target.value)} required placeholder={uiText("Ej: 7.5", locale)} className="w-full bg-transparent border-b border-neutral-800 text-white font-mono text-xl outline-none focus:border-purple-500 pb-1 transition-colors"/>
               </div>
               <div className="bg-black/50 border border-neutral-800 rounded-2xl p-4">
-                <label className="text-[10px] font-black uppercase tracking-widest text-green-400 mb-3 flex items-center gap-2"><Footprints size={14}/> Pasos Reportados (NEAT)</label>
-                <input type="number" min="0" max="200000" step="1" value={steps} onChange={(e) => setSteps(e.target.value)} required placeholder="Ej: 10000" className="w-full bg-transparent border-b border-neutral-800 text-white font-mono text-xl outline-none focus:border-green-500 pb-1 transition-colors"/>
+                <label className="text-[10px] font-black uppercase tracking-widest text-green-400 mb-3 flex items-center gap-2"><Footprints size={14}/>{uiText(" Pasos Reportados (NEAT)", locale)}</label>
+                <input type="number" min="0" max="200000" step="1" value={steps} onChange={(e) => setSteps(e.target.value)} required placeholder={uiText("Ej: 10000", locale)} className="w-full bg-transparent border-b border-neutral-800 text-white font-mono text-xl outline-none focus:border-green-500 pb-1 transition-colors"/>
               </div>
             </div>
 
             <div className="bg-black/50 border border-neutral-800 rounded-2xl p-5">
-              <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-4 block">Cumplimiento del Entrenamiento</label>
+              <label className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-4 block">{uiText("Cumplimiento del Entrenamiento", locale)}</label>
               <div className="flex gap-2">
-                <button type="button" onClick={() => setTrainingDone('YES')} className={`flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${trainingDone === 'YES' ? 'bg-green-500/20 text-green-500 border border-green-500/50' : 'bg-neutral-900 text-neutral-500 border border-neutral-800'}`}>Completado</button>
-                <button type="button" onClick={() => setTrainingDone('PARTIAL')} className={`flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${trainingDone === 'PARTIAL' ? 'bg-yellow-500/20 text-yellow-500 border border-yellow-500/50' : 'bg-neutral-900 text-neutral-500 border border-neutral-800'}`}>A Medias</button>
-                <button type="button" onClick={() => setTrainingDone('NO')} className={`flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${trainingDone === 'NO' ? 'bg-red-500/20 text-red-500 border border-red-500/50' : 'bg-neutral-900 text-neutral-500 border border-neutral-800'}`}>Fallé</button>
+                <button type="button" onClick={() => setTrainingDone('YES')} className={`flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${trainingDone === 'YES' ? 'bg-green-500/20 text-green-500 border border-green-500/50' : 'bg-neutral-900 text-neutral-500 border border-neutral-800'}`}>{uiText("Completado", locale)}</button>
+                <button type="button" onClick={() => setTrainingDone('PARTIAL')} className={`flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${trainingDone === 'PARTIAL' ? 'bg-yellow-500/20 text-yellow-500 border border-yellow-500/50' : 'bg-neutral-900 text-neutral-500 border border-neutral-800'}`}>{uiText("A Medias", locale)}</button>
+                <button type="button" onClick={() => setTrainingDone('NO')} className={`flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all ${trainingDone === 'NO' ? 'bg-red-500/20 text-red-500 border border-red-500/50' : 'bg-neutral-900 text-neutral-500 border border-neutral-800'}`}>{uiText("Fallé", locale)}</button>
               </div>
-              <textarea value={difficultyNote} maxLength={1000} onChange={(e) => setDifficultyNote(e.target.value)} placeholder="Nota para el coach (Opcional): Sentí molestia en el hombro, no tuve energía hoy..." className="w-full bg-neutral-900 border border-neutral-800 rounded-xl mt-4 p-3 text-xs font-mono text-white outline-none h-16 resize-none focus:border-neutral-500"/>
+              <textarea value={difficultyNote} maxLength={1000} onChange={(e) => setDifficultyNote(e.target.value)} placeholder={uiText("Nota para el coach (Opcional): Sentí molestia en el hombro, no tuve energía hoy...", locale)} className="w-full bg-neutral-900 border border-neutral-800 rounded-xl mt-4 p-3 text-xs font-mono text-white outline-none h-16 resize-none focus:border-neutral-500"/>
             </div>
 
             <button type="submit" disabled={saving} className="w-full bg-white hover:bg-neutral-200 text-black font-black uppercase tracking-widest text-[11px] py-4 rounded-xl transition-all shadow-xl disabled:opacity-50 flex items-center justify-center gap-2">
-              {saving ? <Loader2 size={16} className="animate-spin"/> : <><Save size={16}/> Guardar Auditoría Diaria</>}
+              {saving ? <Loader2 size={16} className="animate-spin"/> : <><Save size={16}/>{uiText(" Guardar Auditoría Diaria", locale)}</>}
             </button>
           </form>
 

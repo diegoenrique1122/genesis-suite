@@ -181,3 +181,8 @@ Sustituir el favicon violeta predeterminado por el logotipo oficial de Genesis S
 - Cambio de objetivo confirmado por Diego: solicitud del coach, evaluación del atleta y decisión del coach con historial; el plan vigente se conserva hasta su revisión, sin reiniciar el alta.
 - Encuesta legible y contraste de paletas compartido. Evidencia y límites en `GENESIS_MASTER_CONTINUITY_RECONCILED.md`, sección «F3.4 / F5 — estadísticas compactas, avisos y revisión de objetivos».
 - Pendiente: aceptación de Diego en producción. No se declara cierre general de F5/F6 ni del piloto completo.
+
+## Traducción y uso del protocolo · 28 noviembre 2026
+- Interfaz ES/EN integrada en módulos, formularios, encuestas, historial y controles pendientes; conserva contenido de usuarios y valores internos. Comprobación de cobertura incluida en `npm run verify`.
+- Guía desplegable de NEW / PENDING_AUDIT / APPROVED junto al selector: revisión de rutina separada de activación/renovación del programa, nutrición versionada y cambio de objetivo. Cambiar el selector no guarda cambios de ejercicios.
+- Evidencia y contrato en `GENESIS_MASTER_CONTINUITY_RECONCILED.md`, sección «F3.4 — traducción de interfaz y guía del protocolo». Pendiente aceptación visual de Diego; no se declara cierre global de F5/F6.

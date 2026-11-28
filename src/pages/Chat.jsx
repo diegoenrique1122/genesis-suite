@@ -1,3 +1,4 @@
+import { uiText } from '../i18n/interfaceText.js';
 import GenesisLoading from '../components/GenesisLoading';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -454,7 +455,7 @@ export default function Chat({ embedded = false }) {
   const handleBanUser = async (userId, userName) => {
     if (
       !window.confirm(
-        `🚫 ¿Bloquear a ${userName} de la red de comunicaciones? No podrá enviar más mensajes.`
+        [uiText("🚫 ¿Bloquear a ", locale), (userName), uiText(" de la red de comunicaciones? No podrá enviar más mensajes.", locale)].join('')
       )
     ) return;
 
@@ -507,7 +508,7 @@ export default function Chat({ embedded = false }) {
           <div className="flex items-center gap-2">
             {theme?.showPlatformSignature !== false && <img src="/genesis-transformation.svg" alt="" className="w-7 h-7" />}
             <span className="text-xs font-black uppercase tracking-widest text-neutral-200">
-              {theme?.coachBrandName || 'Genesis Network'}
+              {theme?.coachBrandName || uiText("Genesis Network", locale)}
               {isGodMode && (
                 <span className="text-blue-500 ml-1">({text.adminMode})</span>
               )}
@@ -626,7 +627,7 @@ export default function Chat({ embedded = false }) {
                       </span>
 
                       <span className={`text-[8px] font-bold uppercase ${roleColor}`}>
-                        [{msg.sender_role === 'SUPER_ADMIN' ? 'Admin' : msg.sender_role}]
+                        [{msg.sender_role === 'SUPER_ADMIN' ? uiText("Admin", locale) : msg.sender_role}]
                       </span>
 
                       {isGodMode && !isMe && (
@@ -690,7 +691,7 @@ export default function Chat({ embedded = false }) {
             >
               <input
                 type="text"
-                aria-label={locale === 'en' ? 'Message' : 'Mensaje'}
+                aria-label={locale === 'en' ? uiText("Message", locale) : uiText("Mensaje", locale)}
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 placeholder={
@@ -710,7 +711,7 @@ export default function Chat({ embedded = false }) {
 
               <button
                 type="submit"
-                aria-label={locale === 'en' ? 'Send message' : 'Enviar mensaje'}
+                aria-label={locale === 'en' ? uiText("Send message", locale) : uiText("Enviar mensaje", locale)}
                 disabled={
                   !realtimeReady ||
                   !newMessage.trim() ||

@@ -1,3 +1,4 @@
+import { uiText } from '../src/i18n/interfaceText.js';
 // Verificación sin base de datos de la pantalla del coach (ClientProfile) cuando el programa de nutrición se activa mientras la pantalla está abierta.
 // Se ejecuta el cuerpo REAL de queryNutritionGate, refreshNutritionGate, handleActivateAthleteProgram y handleSaveNutritionOverride con un cliente
 // simulado, y se comprueba qué se envía al servidor, qué aviso aparece, qué estado cambia y qué NO se reintenta. Un estado de React se simula
@@ -40,6 +41,7 @@ function world({ gate = { data: null, error: null }, update = { data: [{ id: 'a1
   // Reconstruye los manejadores con el valor actual de la bandera, como un nuevo render.
   w.handlers = (extra = {}) => {
     const deps = {
+      uiText, locale: 'es',
       supabase, requireWrittenRow, isNoRows, describeConcurrencyError, isOpenProgramExists, OPEN_PROGRAM_MESSAGE, window: { confirm: (m) => { w.confirms.push(m); return true; } },
       // Renovación: el vencimiento lo decide la pantalla (solo para mostrar) y, tras confirmar, el estado se recarga del servidor.
       programExpired: false, reloadProgramState: async () => { w.reloads += 1; return true; },

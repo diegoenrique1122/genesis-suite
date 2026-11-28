@@ -1,3 +1,4 @@
+import { uiText } from '../i18n/interfaceText.js';
 import { useEffect, useState } from 'react';
 import { Check, Globe2, Loader2, Ruler, X } from 'lucide-react';
 import { supabase } from '../supabaseClient';
@@ -71,7 +72,7 @@ export default function AthletePreferences({ onClose }) {
         }
       } catch (error) {
         console.error('Genesis athlete preferences:', error);
-        if (mounted) setMessage(labels.loadError);
+        if (mounted) setMessage((COPY[locale] || COPY.es).loadError);
       } finally {
         if (mounted) setLoading(false);
       }
@@ -134,7 +135,7 @@ export default function AthletePreferences({ onClose }) {
               <div className="grid grid-cols-2 gap-3">
                 {['es', 'en'].map((option) => (
                   <button key={option} type="button" onClick={() => setSelectedLocale(option)} className={`min-h-[52px] rounded-xl border px-4 text-sm font-black transition-colors ${selectedLocale === option ? 'text-black' : 'border-neutral-700 bg-black text-neutral-300 hover:border-neutral-500 hover:text-white'}`} style={selectedLocale === option ? { borderColor: brandColor, backgroundColor: brandColor } : undefined}>
-                    {option === 'es' ? 'Español' : 'English'}
+                    {option === 'es' ? uiText("Español", locale) : uiText("English", locale)}
                   </button>
                 ))}
               </div>

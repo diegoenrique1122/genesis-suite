@@ -1,3 +1,4 @@
+import { uiText } from '../i18n/interfaceText.js';
 import GoalChangePanel from '../components/GoalChangePanel';
 import GenesisLoading from '../components/GenesisLoading';
 import UpcomingSports from '../components/UpcomingSports';
@@ -515,8 +516,8 @@ export default function ClientDashboard({ apps }) {
             {apps?.hormonal && (
               <ApplicationCard
                 icon={HeartPulse}
-                title="Women’s Performance"
-                description={locale === 'en' ? 'Private check-ins and activity context' : 'Registro privado y contexto de tu actividad'}
+                title={uiText("Women’s Performance", locale)}
+                description={locale === 'en' ? uiText("Private check-ins and activity context", locale) : uiText("Registro privado y contexto de tu actividad", locale)}
                 onClick={() => navigate(WOMENS_PERFORMANCE_PATH)}
                 enabled
                 accent={accent}

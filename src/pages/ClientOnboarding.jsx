@@ -1,3 +1,5 @@
+import { uiText } from '../i18n/interfaceText.js';
+import { useLocale } from '../contexts/LocaleContext.jsx';
 import { useTheme } from '../contexts/ThemeContext';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -38,6 +40,7 @@ const asDraftNumber = (value) => {
 };
 
 function PhotoSlot({ label, path, uploading, onSelect }) {
+  const { locale } = useLocale();
   return (
     <div className="bg-black border border-neutral-800 rounded-2xl p-3 text-center flex flex-col items-center">
       <span className="text-[9px] font-black uppercase text-neutral-400 mb-2">
@@ -61,7 +64,7 @@ function PhotoSlot({ label, path, uploading, onSelect }) {
         )}
 
         <span className="text-[8px] font-mono text-neutral-400 mt-1">
-          {uploading ? 'Guardando...' : path ? 'Cargada' : 'Seleccionar'}
+          {uploading ? uiText("Guardando...", locale) : path ? uiText("Cargada", locale) : uiText("Seleccionar", locale)}
         </span>
 
         <input
@@ -77,6 +80,7 @@ function PhotoSlot({ label, path, uploading, onSelect }) {
 }
 
 export default function ClientOnboarding() {
+  const { locale, setLocale } = useLocale();
   const { theme } = useTheme();
   const navigate = useNavigate();
 
@@ -106,7 +110,7 @@ export default function ClientOnboarding() {
   const [frontPath, setFrontPath] = useState(null);
   const [sidePath, setSidePath] = useState(null);
   const [backPath, setBackPath] = useState(null);
-  const [preferredLocale, setPreferredLocale] = useState('es');
+  const preferredLocale = locale;
   const [unitSystem, setUnitSystem] = useState('METRIC');
   const [heightFeet, setHeightFeet] = useState('');
   const [heightInches, setHeightInches] = useState('');
@@ -373,7 +377,7 @@ export default function ClientOnboarding() {
     const code = coachCode.trim().toUpperCase();
 
     if (!code) {
-      alert('Debes ingresar el código de invitación proporcionado por tu Coach.');
+      alert(uiText("Debes ingresar el código de invitación proporcionado por tu Coach.", locale));
       return;
     }
 
@@ -385,7 +389,7 @@ export default function ClientOnboarding() {
       setStep(2);
     } catch (err) {
       console.error('Genesis coach invite resolution:', err);
-      alert('❌ Error: ' + err.message);
+      alert(uiText("❌ Error: ", locale) + err.message);
     } finally {
       setLoading(false);
     }
@@ -418,7 +422,7 @@ export default function ClientOnboarding() {
       setDraftStatus('Fotografía guardada. Puedes continuar cuando quieras.');
     } catch (err) {
       console.error('Genesis onboarding photo draft:', err);
-      alert('❌ Error: ' + err.message);
+      alert(uiText("❌ Error: ", locale) + err.message);
       setDraftStatus('No se pudo guardar la fotografía. Intenta nuevamente.');
     } finally {
       setUploadingView(null);
@@ -436,7 +440,7 @@ export default function ClientOnboarding() {
 
     if (!legalAccepted) {
       alert(
-        '⚠️ ALERTA LEGAL: Debes aceptar los Términos de Servicio para continuar.'
+        uiText("⚠️ ALERTA LEGAL: Debes aceptar los Términos de Servicio para continuar.", locale)
       );
       return;
     }
@@ -504,13 +508,13 @@ export default function ClientOnboarding() {
       });
 
       alert(
-        '✅ Contrato firmado y datos registrados con éxito. Redirigiendo a tu Portal...'
+        uiText("✅ Contrato firmado y datos registrados con éxito. Redirigiendo a tu Portal...", locale)
       );
 
       navigate('/client');
     } catch (err) {
       console.error('Client onboarding error:', err);
-      alert('❌ Error: ' + err.message);
+      alert(uiText("❌ Error: ", locale) + err.message);
     } finally {
       setLoading(false);
     }
@@ -520,9 +524,7 @@ export default function ClientOnboarding() {
     return (
       <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center p-4">
         <div className="flex items-center gap-3 text-sm font-mono text-neutral-300">
-          <Loader2 size={18} className="animate-spin text-amber-500" />
-          Restaurando tu configuración segura...
-        </div>
+          <Loader2 size={18} className="animate-spin text-amber-500" />{uiText("Restaurando tu configuración segura...", locale)}</div>
       </div>
     );
   }
@@ -545,7 +547,7 @@ export default function ClientOnboarding() {
           <div className="flex items-center gap-2">
             {(theme.logoUrl || theme.showPlatformSignature !== false) && <img src={theme.logoUrl || '/genesis-transformation.svg'} alt="" className="w-10 h-10 object-contain" />}
             <span className="text-xs font-black uppercase tracking-widest text-neutral-300">
-              {theme.coachBrandName || 'Genesis OS'}
+              {theme.coachBrandName || uiText("Genesis OS", locale)}
             </span>
           </div>
 
@@ -554,32 +556,27 @@ export default function ClientOnboarding() {
             onClick={handleLogout}
             className="flex items-center gap-1.5 text-xs text-neutral-400 hover:text-red-400 transition-colors font-mono bg-neutral-900/50 px-3 py-1.5 rounded-lg border border-neutral-800"
           >
-            <LogOut size={14} />
-            Cerrar Sesión
-          </button>
+            <LogOut size={14} />{uiText("Cerrar Sesión", locale)}</button>
         </div>
 
         <div className="text-center mb-4 relative z-10">
-          <h1 className="text-2xl font-black uppercase tracking-widest">
-            Configuración Inicial
-          </h1>
-          <p className="text-xs text-neutral-500 font-mono mt-2">
-            Paso {step} de 4: {stepTitle}
+          <h1 className="text-2xl font-black uppercase tracking-widest">{uiText("Configuración Inicial", locale)}</h1>
+          <p className="text-xs text-neutral-500 font-mono mt-2">{uiText("Paso ", locale)}{step}{uiText(" de 4: ", locale)}{uiText(stepTitle, locale)}
           </p>
         </div>
 
         <p className="text-center text-[10px] font-mono text-neutral-500 mb-5">
-          {draftStatus}
+          {uiText(draftStatus, locale)}
         </p>
 
         <dialog ref={skipDialogRef} onCancel={() => setSkipDialogOpen(false)} aria-labelledby="photo-choice-title" className="genesis-photo-choice">
-          <h2 id="photo-choice-title" className="text-xl font-black">El cambio se demuestra con constancia.</h2>
-          <p className="mt-4 text-sm leading-relaxed">Las fotos ayudan a tu entrenador a comparar cambios visibles, pero compartirlas es tu decisión y tu privacidad se respeta.</p>
-          <p className="mt-3 text-sm leading-relaxed">Si hoy las omites, registra tu peso, tus sesiones y tus hábitos con constancia. Sin registros, será más difícil evaluar tu progreso y ajustar el plan.</p>
-          {photoCount > 0 && <p className="mt-3 text-xs">Las {photoCount} fotos que ya compartiste se conservarán.</p>}
+          <h2 id="photo-choice-title" className="text-xl font-black">{uiText("El cambio se demuestra con constancia.", locale)}</h2>
+          <p className="mt-4 text-sm leading-relaxed">{uiText("Las fotos ayudan a tu entrenador a comparar cambios visibles, pero compartirlas es tu decisión y tu privacidad se respeta.", locale)}</p>
+          <p className="mt-3 text-sm leading-relaxed">{uiText("Si hoy las omites, registra tu peso, tus sesiones y tus hábitos con constancia. Sin registros, será más difícil evaluar tu progreso y ajustar el plan.", locale)}</p>
+          {photoCount > 0 && <p className="mt-3 text-xs">{uiText("Las ", locale)}{photoCount}{uiText(" fotos que ya compartiste se conservarán.", locale)}</p>}
           <div className="mt-6 flex flex-col gap-3">
-            <button type="button" onClick={() => { setPhotosDeferred(true); setSkipDialogOpen(false); setStep(4); }} className="genesis-brand-button rounded-xl px-4 py-3 font-bold">{photoCount ? 'Continuar con estas fotos' : 'Continuar sin fotos'}</button>
-            <button type="button" onClick={() => setSkipDialogOpen(false)} className="rounded-xl border border-current/30 px-4 py-3">Volver a las fotos</button>
+            <button type="button" onClick={() => { setPhotosDeferred(true); setSkipDialogOpen(false); setStep(4); }} className="genesis-brand-button rounded-xl px-4 py-3 font-bold">{photoCount ? uiText("Continuar con estas fotos", locale) : uiText("Continuar sin fotos", locale)}</button>
+            <button type="button" onClick={() => setSkipDialogOpen(false)} className="rounded-xl border border-current/30 px-4 py-3">{uiText("Volver a las fotos", locale)}</button>
           </div>
         </dialog>
 
@@ -605,9 +602,7 @@ export default function ClientOnboarding() {
           {step === 1 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-500">
               <div>
-                <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
-                  Código de Invitación del Coach
-                </label>
+                <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Código de Invitación del Coach", locale)}</label>
                 <input
                   type="text"
                   value={coachCode}
@@ -615,30 +610,26 @@ export default function ClientOnboarding() {
                     setCoachCode(event.target.value.toUpperCase())
                   }
                   required
-                  placeholder="Ej: PRO-123456"
+                  placeholder={uiText("Ej: PRO-123456", locale)}
                   className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-sm font-mono text-amber-500 outline-none focus:border-amber-500 uppercase"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
-                  Nombre Completo Real
-                </label>
+                <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Nombre Completo Real", locale)}</label>
                 <input
                   type="text"
                   value={fullName}
                   onChange={(event) => setFullName(event.target.value)}
                   required
-                  placeholder="Nombre y Apellido"
+                  placeholder={uiText("Nombre y Apellido", locale)}
                   className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-sm text-white outline-none focus:border-amber-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
-                    Edad
-                  </label>
+                  <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Edad", locale)}</label>
                   <input
                     type="number"
                     value={age}
@@ -652,45 +643,39 @@ export default function ClientOnboarding() {
                 </div>
 
                 <div>
-                  <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
-                    Género Biológico
-                  </label>
+                  <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Género Biológico", locale)}</label>
                   <select
                     value={gender}
                     onChange={(event) => setGender(event.target.value)}
                     className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-sm text-white outline-none focus:border-amber-500"
                   >
-                    <option value="Masculino">Masculino</option>
-                    <option value="Femenino">Femenino</option>
+                    <option value="Masculino">{uiText("Masculino", locale)}</option>
+                    <option value="Femenino">{uiText("Femenino", locale)}</option>
                   </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
-                    Idioma / Language
-                  </label>
+                  <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Idioma / Language", locale)}</label>
                   <select
                     value={preferredLocale}
-                    onChange={(event) => setPreferredLocale(event.target.value)}
+                    onChange={(event) => void setLocale(event.target.value)}
                     className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-sm text-white outline-none focus:border-amber-500"
                   >
-                    <option value="es">Español</option>
-                    <option value="en">English</option>
+                    <option value="es">{uiText("Español", locale)}</option>
+                    <option value="en">{uiText("English", locale)}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
-                    Medidas / Units
-                  </label>
+                  <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Medidas / Units", locale)}</label>
                   <select
                     value={unitSystem}
                     onChange={(event) => handleUnitSystemChange(event.target.value)}
                     className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-sm text-white outline-none focus:border-amber-500"
                   >
-                    <option value="METRIC">Métrico (kg / cm)</option>
-                    <option value="IMPERIAL">American (lb / ft)</option>
+                    <option value="METRIC">{uiText("Métrico (kg / cm)", locale)}</option>
+                    <option value="IMPERIAL">{uiText("American (lb / ft)", locale)}</option>
                   </select>
                 </div>
               </div>
@@ -700,9 +685,7 @@ export default function ClientOnboarding() {
                 disabled={loading}
                 className="w-full bg-amber-500 hover:bg-amber-400 text-black font-black uppercase text-xs tracking-widest py-4 rounded-xl transition-all flex items-center justify-center gap-2 mt-4 shadow-lg disabled:opacity-40"
               >
-                {loading ? <Loader2 size={16} className="animate-spin" /> : null}
-                Siguiente
-                <ArrowRight size={16} />
+                {loading ? <Loader2 size={16} className="animate-spin" /> : null}{uiText("Siguiente", locale)}<ArrowRight size={16} />
               </button>
             </div>
           )}
@@ -712,7 +695,7 @@ export default function ClientOnboarding() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
-                    {unitSystem === 'IMPERIAL' ? 'Weight (lb)' : 'Peso (kg)'}
+                    {unitSystem === 'IMPERIAL' ? uiText("Weight (lb)", locale) : uiText("Peso (kg)", locale)}
                   </label>
                   <input
                     type="number"
@@ -727,9 +710,7 @@ export default function ClientOnboarding() {
 
                 {unitSystem === 'IMPERIAL' ? (
                   <div>
-                    <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
-                      Height (ft / in)
-                    </label>
+                    <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Height (ft / in)", locale)}</label>
                     <div className="grid grid-cols-2 gap-2">
                       <input
                         type="number"
@@ -739,7 +720,7 @@ export default function ClientOnboarding() {
                         min="1"
                         max="8"
                         placeholder="5"
-                        aria-label="Feet"
+                        aria-label={uiText("Feet", locale)}
                         className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-sm text-white outline-none focus:border-amber-500"
                       />
                       <input
@@ -750,16 +731,14 @@ export default function ClientOnboarding() {
                         min="0"
                         max="11"
                         placeholder="9"
-                        aria-label="Inches"
+                        aria-label={uiText("Inches", locale)}
                         className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-sm text-white outline-none focus:border-amber-500"
                       />
                     </div>
                   </div>
                 ) : (
                   <div>
-                    <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
-                      Altura (cm)
-                    </label>
+                    <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Altura (cm)", locale)}</label>
                     <input
                       type="number"
                       value={height}
@@ -773,31 +752,25 @@ export default function ClientOnboarding() {
               </div>
 
               <div>
-                <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
-                  Objetivo Físico
-                </label>
+                <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Objetivo Físico", locale)}</label>
                 <select
                   value={goal}
                   onChange={(event) => setGoal(event.target.value)}
                   className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-sm text-white outline-none focus:border-amber-500"
                 >
-                  <option value="Pérdida de Grasa">Pérdida de Grasa</option>
-                  <option value="Ganancia Muscular">Ganancia Muscular</option>
-                  <option value="Recomposición">
-                    Recomposición (Mantenimiento)
-                  </option>
+                  <option value="Pérdida de Grasa">{uiText("Pérdida de Grasa", locale)}</option>
+                  <option value="Ganancia Muscular">{uiText("Ganancia Muscular", locale)}</option>
+                  <option value="Recomposición">{uiText("Recomposición (Mantenimiento)", locale)}</option>
                 </select>
               </div>
 
               <div>
-                <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
-                  Lesiones o Patologías (Opcional)
-                </label>
+                <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Lesiones o Patologías (Opcional)", locale)}</label>
                 <textarea
                   value={injuries}
                   onChange={(event) => setInjuries(event.target.value)}
                   className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-xs font-mono text-white outline-none h-16 resize-none focus:border-amber-500"
-                  placeholder="Ej: Dolor en rodilla derecha, asma..."
+                  placeholder={uiText("Ej: Dolor en rodilla derecha, asma...", locale)}
                 />
               </div>
 
@@ -806,15 +779,11 @@ export default function ClientOnboarding() {
                   type="button"
                   onClick={() => setStep(1)}
                   className="w-1/3 bg-neutral-900 text-neutral-400 font-bold uppercase text-[10px] py-4 rounded-xl hover:text-white transition-colors"
-                >
-                  Atrás
-                </button>
+                >{uiText("Atrás", locale)}</button>
                 <button
                   type="submit"
                   className="w-2/3 bg-amber-500 hover:bg-amber-400 text-black font-black uppercase text-[10px] tracking-widest py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg"
-                >
-                  Siguiente
-                  <ArrowRight size={16} />
+                >{uiText("Siguiente", locale)}<ArrowRight size={16} />
                 </button>
               </div>
             </div>
@@ -828,20 +797,18 @@ export default function ClientOnboarding() {
                   className="text-amber-500 shrink-0 mt-0.5"
                 />
                 <p className="text-[11px] text-amber-200/90 font-mono leading-relaxed">
-                  <strong>Tu punto de partida, a tu ritmo.</strong> Las fotos son opcionales y privadas.
-                  Ayudan a tu entrenador a comparar cambios visibles; también puedes avanzar con tu peso, tus sesiones y tus hábitos.
-                </p>
+                  <strong>{uiText("Tu punto de partida, a tu ritmo.", locale)}</strong>{uiText(" Las fotos son opcionales y privadas. Ayudan a tu entrenador a comparar cambios visibles; también puedes avanzar con tu peso, tus sesiones y tus hábitos.", locale)}</p>
               </div>
 
               {photoCount < 3 && <button type="button" disabled={uploadingView !== null} onClick={() => setSkipDialogOpen(true)}
                 className="w-full rounded-2xl border border-current/30 p-4 text-left hover:bg-white/5 disabled:opacity-50" data-testid="defer-onboarding-photos">
-                <strong className="block text-sm text-white">{photoCount ? 'Continuar con estas fotos' : 'Omitir por ahora'}</strong>
-                <span className="mt-1 block text-xs text-neutral-400">Podrás compartir nuevos registros más adelante. {photoCount}/3 fotos registradas.</span>
+                <strong className="block text-sm text-white">{photoCount ? uiText("Continuar con estas fotos", locale) : uiText("Omitir por ahora", locale)}</strong>
+                <span className="mt-1 block text-xs text-neutral-400">{uiText("Podrás compartir nuevos registros más adelante. ", locale)}{photoCount}{uiText("/3 fotos registradas.", locale)}</span>
               </button>}
 
               <div className="grid grid-cols-3 gap-3">
                 <PhotoSlot
-                  label="1. Frente"
+                  label={uiText("1. Frente", locale)}
                   path={frontPath}
                   uploading={uploadingView === 'front'}
                   onSelect={(event) => {
@@ -849,7 +816,7 @@ export default function ClientOnboarding() {
                   }}
                 />
                 <PhotoSlot
-                  label="2. Perfil"
+                  label={uiText("2. Perfil", locale)}
                   path={sidePath}
                   uploading={uploadingView === 'side'}
                   onSelect={(event) => {
@@ -857,7 +824,7 @@ export default function ClientOnboarding() {
                   }}
                 />
                 <PhotoSlot
-                  label="3. Espalda"
+                  label={uiText("3. Espalda", locale)}
                   path={backPath}
                   uploading={uploadingView === 'back'}
                   onSelect={(event) => {
@@ -871,9 +838,7 @@ export default function ClientOnboarding() {
                   type="button"
                   onClick={() => setStep(2)}
                   className="w-1/3 bg-neutral-900 text-neutral-400 font-bold uppercase text-[10px] py-4 rounded-xl hover:text-white transition-colors"
-                >
-                  Atrás
-                </button>
+                >{uiText("Atrás", locale)}</button>
                 <button
                   type="submit"
                   disabled={
@@ -883,9 +848,7 @@ export default function ClientOnboarding() {
                     uploadingView !== null
                   }
                   className="w-2/3 bg-amber-500 hover:bg-amber-400 text-black font-black uppercase tracking-widest text-[10px] py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(245,158,11,0.3)] disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                >
-                  Siguiente
-                  <ArrowRight size={16} />
+                >{uiText("Siguiente", locale)}<ArrowRight size={16} />
                 </button>
               </div>
             </div>
@@ -898,46 +861,26 @@ export default function ClientOnboarding() {
                   <Scale className="text-white" size={20} />
                 </div>
                 <div>
-                  <h2 className="text-sm font-black uppercase tracking-widest text-white">
-                    Términos de Servicio
-                  </h2>
-                  <p className="text-[10px] text-neutral-500 font-mono">
-                    Jurisdicción: Estado de Florida, EE.UU.
-                  </p>
+                  <h2 className="text-sm font-black uppercase tracking-widest text-white">{uiText("Términos de Servicio", locale)}</h2>
+                  <p className="text-[10px] text-neutral-500 font-mono">{uiText("Jurisdicción: Estado de Florida, EE.UU.", locale)}</p>
                 </div>
               </div>
 
-              {photoCount < 3 && <p role="note" className="rounded-xl border border-current/20 p-3 text-xs text-neutral-300">Fotos iniciales: {photoCount}/3. Has elegido continuar sin completarlas. Tu peso y tus datos de inicio quedarán registrados.</p>}
+              {photoCount < 3 && <p role="note" className="rounded-xl border border-current/20 p-3 text-xs text-neutral-300">{uiText("Fotos iniciales: ", locale)}{photoCount}{uiText("/3. Has elegido continuar sin completarlas. Tu peso y tus datos de inicio quedarán registrados.", locale)}</p>}
 
               <div className="bg-black border border-neutral-800 rounded-2xl p-4 h-48 overflow-y-auto font-mono text-[10px] text-neutral-400 space-y-3 scrollbar-hide shadow-inner">
                 <p>
-                  <strong className="text-white">
-                    1. MEDICAL DISCLAIMER & ASSUMPTION OF RISK
-                  </strong>
-                  <br />
-                  The information provided by Genesis OS and its affiliated coaches is for educational and informational purposes only and is not intended as medical advice. You acknowledge that participating in exercise and diet programs involves inherent risks of physical injury. You assume all responsibility for your own health and safety.
-                </p>
+                  <strong className="text-white">{uiText("1. MEDICAL DISCLAIMER & ASSUMPTION OF RISK", locale)}</strong>
+                  <br />{uiText("The information provided by Genesis OS and its affiliated coaches is for educational and informational purposes only and is not intended as medical advice. You acknowledge that participating in exercise and diet programs involves inherent risks of physical injury. You assume all responsibility for your own health and safety.", locale)}</p>
                 <p>
-                  <strong className="text-white">
-                    2. WAIVER OF LIABILITY
-                  </strong>
-                  <br />
-                  By checking the box below, you release, waive, and discharge Genesis OS, its creators, and your assigned coach from any and all liability, claims, or causes of action arising out of or related to any loss, damage, or injury sustained while participating in the programs.
-                </p>
+                  <strong className="text-white">{uiText("2. WAIVER OF LIABILITY", locale)}</strong>
+                  <br />{uiText("By checking the box below, you release, waive, and discharge Genesis OS, its creators, and your assigned coach from any and all liability, claims, or causes of action arising out of or related to any loss, damage, or injury sustained while participating in the programs.", locale)}</p>
                 <p>
-                  <strong className="text-white">
-                    3. NO REFUND POLICY (TIME-BOXING)
-                  </strong>
-                  <br />
-                  You acknowledge that all payments made to your coach or the platform are final. Programs are strictly time-boxed (e.g., 12 weeks). Pauses, extensions, or refunds are not permitted under any circumstances.
-                </p>
+                  <strong className="text-white">{uiText("3. NO REFUND POLICY (TIME-BOXING)", locale)}</strong>
+                  <br />{uiText("You acknowledge that all payments made to your coach or the platform are final. Programs are strictly time-boxed (e.g., 12 weeks). Pauses, extensions, or refunds are not permitted under any circumstances.", locale)}</p>
                 <p>
-                  <strong className="text-white">
-                    4. GOVERNING LAW
-                  </strong>
-                  <br />
-                  This agreement shall be governed by and construed in accordance with the laws of the State of Florida, United States, without giving effect to any principles of conflicts of law.
-                </p>
+                  <strong className="text-white">{uiText("4. GOVERNING LAW", locale)}</strong>
+                  <br />{uiText("This agreement shall be governed by and construed in accordance with the laws of the State of Florida, United States, without giving effect to any principles of conflicts of law.", locale)}</p>
               </div>
 
               <label className="flex items-start gap-3 cursor-pointer group p-2 rounded-xl hover:bg-neutral-900/50 transition-colors">
@@ -953,11 +896,8 @@ export default function ClientOnboarding() {
                     <CheckCircle2 size={14} className="text-black" />
                   ) : null}
                 </div>
-                <span className="text-[11px] font-mono text-neutral-300 leading-relaxed">
-                  He leído cuidadosamente, entiendo y acepto voluntariamente el{' '}
-                  <strong>Descargo de Responsabilidad Médica</strong> y la
-                  Renuncia de Responsabilidad.
-                </span>
+                <span className="text-[11px] font-mono text-neutral-300 leading-relaxed">{uiText("He leído cuidadosamente, entiendo y acepto voluntariamente el", locale)}{' '}
+                  <strong>{uiText("Descargo de Responsabilidad Médica", locale)}</strong>{uiText(" y la Renuncia de Responsabilidad.", locale)}</span>
                 <input
                   type="checkbox"
                   className="hidden"
@@ -971,9 +911,7 @@ export default function ClientOnboarding() {
                   type="button"
                   onClick={() => setStep(3)}
                   className="w-1/3 bg-neutral-900 text-neutral-400 font-bold uppercase text-[10px] py-4 rounded-xl hover:text-white transition-colors"
-                >
-                  Atrás
-                </button>
+                >{uiText("Atrás", locale)}</button>
                 <button
                   type="submit"
                   disabled={loading || !legalAccepted}
@@ -983,9 +921,7 @@ export default function ClientOnboarding() {
                     <Loader2 size={16} className="animate-spin" />
                   ) : (
                     <>
-                      <Scale size={16} />
-                      Firmar y Acceder
-                    </>
+                      <Scale size={16} />{uiText("Firmar y Acceder", locale)}</>
                   )}
                 </button>
               </div>

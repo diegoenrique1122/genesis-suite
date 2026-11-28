@@ -1,3 +1,5 @@
+import { uiText } from '../i18n/interfaceText.js';
+import { useLocale } from '../contexts/LocaleContext.jsx';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, ArrowLeft, Dumbbell, HeartPulse, Utensils } from 'lucide-react';
@@ -16,6 +18,7 @@ const todayKey = () => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month
 const empty = { period_start: false, energy: '', recovery: '', symptoms: [] };
 
 function DailyContext({ athleteId, coachId, day, apps }) {
+  const { locale } = useLocale();
   const [context, setContext] = useState(null);
   useEffect(() => {
     let active = true;
@@ -57,15 +60,15 @@ function DailyContext({ athleteId, coachId, day, apps }) {
   return (
     <GenesisSurface className="space-y-4 p-5">
       <div>
-        <h2 className="text-lg font-bold text-white">Tu actividad del {day}</h2>
-        <p className="text-sm text-neutral-300">Sesiones y registros de las otras apps, reunidos por fecha.</p>
+        <h2 className="text-lg font-bold text-white">{uiText("Tu actividad del ", locale)}{day}</h2>
+        <p className="text-sm text-neutral-300">{uiText("Sesiones y registros de las otras apps, reunidos por fecha.", locale)}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {modules.filter(([allowed]) => allowed).map(([, Icon, label, path, summary]) => (
           <Link key={path} to={path} className="rounded-xl border genesis-brand-border p-4 text-neutral-200 transition hover:border-[var(--genesis-accent)]">
             <Icon size={19} className="mb-2 genesis-brand-text" aria-hidden="true" />
-            <span className="block font-bold">{label}</span>
-            <span className="mt-1 block text-xs text-neutral-300">{state ? summary : 'Cargando registros…'}</span>
+            <span className="block font-bold">{uiText(label, locale)}</span>
+            <span className="mt-1 block text-xs text-neutral-300">{state ? summary : uiText("Cargando registros…", locale)}</span>
           </Link>
         ))}
       </div>
@@ -74,6 +77,7 @@ function DailyContext({ athleteId, coachId, day, apps }) {
 }
 
 export default function WomensPerformance({ apps }) {
+  const { locale } = useLocale();
   const { data, failed, loading, refresh } = useWomensPerformance();
   const [day, setDay] = useState(todayKey);
   const [draft, setDraft] = useState(null);
@@ -113,85 +117,81 @@ export default function WomensPerformance({ apps }) {
   };
 
   return (
-    <GenesisAppShell title="Women’s Performance" contextLabel="Registro privado" eyebrow="Tu evolución"
-      description="Registra cómo te sientes y revisa tus observaciones junto a tu actividad."
-      actions={<Link to="/client" className="genesis-control inline-flex items-center gap-2 px-3 py-2 text-white"><ArrowLeft size={16} aria-hidden="true" /> Mi panel</Link>}>
+    <GenesisAppShell title={uiText("Women’s Performance", locale)} contextLabel={uiText("Registro privado", locale)} eyebrow={uiText("Tu evolución", locale)}
+      description={uiText("Registra cómo te sientes y revisa tus observaciones junto a tu actividad.", locale)}
+      actions={<Link to="/client" className="genesis-control inline-flex items-center gap-2 px-3 py-2 text-white"><ArrowLeft size={16} aria-hidden="true" />{uiText(" Mi panel", locale)}</Link>}>
       <div className="mx-auto max-w-4xl space-y-5">
-        {loading && !busy && <p role="status" className="text-neutral-300">Cargando tu registro…</p>}
-        {failed && <p role="alert" className="text-rose-200">No se pudo cargar el registro. <button type="button" onClick={refresh} className="underline">Reintentar</button></p>}
-        {!loading && !failed && !data?.available && <p className="text-neutral-300">Women’s Performance no está disponible para tu perfil actual.</p>}
+        {loading && !busy && <p role="status" className="text-neutral-300">{uiText("Cargando tu registro…", locale)}</p>}
+        {failed && <p role="alert" className="text-rose-200">{uiText("No se pudo cargar el registro. ", locale)}<button type="button" onClick={refresh} className="underline">{uiText("Reintentar", locale)}</button></p>}
+        {!loading && !failed && !data?.available && <p className="text-neutral-300">{uiText("Women’s Performance no está disponible para tu perfil actual.", locale)}</p>}
         {data?.available && (
           <>
             <GenesisSurface className="p-5 sm:p-6">
               <div className="mb-4 flex gap-3">
                 <HeartPulse size={23} className="mt-1 genesis-brand-text" aria-hidden="true" />
                 <div>
-                  <h2 className="text-lg font-bold text-white">Registro personal</h2>
-                  <p className="text-sm text-neutral-300">El inicio del período, los síntomas y tus valoraciones quedan en tu cuenta.</p>
+                  <h2 className="text-lg font-bold text-white">{uiText("Registro personal", locale)}</h2>
+                  <p className="text-sm text-neutral-300">{uiText("El inicio del período, los síntomas y tus valoraciones quedan en tu cuenta.", locale)}</p>
                 </div>
               </div>
               <form onSubmit={saveCheckin} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <label className="text-sm text-neutral-200">Fecha
-                    <input type="date" className={inputClass} value={day} max={todayKey()} min="1900-01-01" required
+                  <label className="text-sm text-neutral-200">{uiText("Fecha", locale)}<input type="date" className={inputClass} value={day} max={todayKey()} min="1900-01-01" required
                       onChange={(event) => { setDay(event.target.value); setDraft(null); }} />
                   </label>
-                  {[['energy', 'Energía percibida'], ['recovery', 'Recuperación percibida']].map(([field, label]) => (
-                    <label key={field} className="text-sm text-neutral-200">{label}
+                  {[['energy', uiText("Energía percibida", locale)], ['recovery', uiText("Recuperación percibida", locale)]].map(([field, label]) => (
+                    <label key={field} className="text-sm text-neutral-200">{uiText(label, locale)}
                       <select className={inputClass} value={form[field] ?? ''} onChange={(event) => change(field, event.target.value)}>
-                        <option value="">Sin registrar</option>
-                        {[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}{value === 1 ? ' · Muy baja' : value === 5 ? ' · Muy alta' : ''}</option>)}
+                        <option value="">{uiText("Sin registrar", locale)}</option>
+                        {[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}{value === 1 ? uiText(" · Muy baja", locale) : value === 5 ? uiText(" · Muy alta", locale) : ''}</option>)}
                       </select>
                     </label>
                   ))}
                 </div>
                 <label className="flex items-center gap-2 text-sm text-neutral-100">
-                  <input type="checkbox" checked={form.period_start} onChange={(event) => change('period_start', event.target.checked)} />
-                  Mi período empezó en esta fecha
-                </label>
+                  <input type="checkbox" checked={form.period_start} onChange={(event) => change('period_start', event.target.checked)} />{uiText("Mi período empezó en esta fecha", locale)}</label>
                 <fieldset>
-                  <legend className="text-sm font-semibold text-white">Síntomas observados</legend>
+                  <legend className="text-sm font-semibold text-white">{uiText("Síntomas observados", locale)}</legend>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {Object.entries(symptoms).map(([id, label]) => (
                       <label key={id} className="flex items-center gap-2 rounded-lg border genesis-brand-border px-3 py-2 text-sm text-neutral-200">
                         <input type="checkbox" checked={form.symptoms.includes(id)}
                           onChange={(event) => change('symptoms', event.target.checked ? [...form.symptoms, id] : form.symptoms.filter((value) => value !== id))} />
-                        {label}
+                        {uiText(label, locale)}
                       </label>
                     ))}
                   </div>
                 </fieldset>
-                <button type="submit" disabled={busy || !day} className={buttonClass}>{record ? 'Actualizar registro' : 'Guardar registro'}</button>
+                <button type="submit" disabled={busy || !day} className={buttonClass}>{record ? uiText("Actualizar registro", locale) : uiText("Guardar registro", locale)}</button>
               </form>
             </GenesisSurface>
 
             {day && <DailyContext athleteId={data.athleteId} coachId={data.coachId} day={day} apps={apps} />}
 
             <GenesisSurface className="space-y-3 p-5">
-              <h2 className="text-lg font-bold text-white">Consultar a mi entrenador</h2>
-              <p className="text-sm text-neutral-300">Si eliges compartir, tu entrenador asignado verá el tema de consulta y podrá responder. Tu registro personal permanece privado. Puedes retirar el acceso desde aquí.</p>
+              <h2 className="text-lg font-bold text-white">{uiText("Consultar a mi entrenador", locale)}</h2>
+              <p className="text-sm text-neutral-300">{uiText("Si eliges compartir, tu entrenador asignado verá el tema de consulta y podrá responder. Tu registro personal permanece privado. Puedes retirar el acceso desde aquí.", locale)}</p>
               {data.share ? (
                 <>
-                  <p className="text-sm text-neutral-200">Tema compartido: <strong>{WOMENS_FOCUS[data.share.focus]}</strong></p>
+                  <p className="text-sm text-neutral-200">{uiText("Tema compartido: ", locale)}<strong>{uiText(WOMENS_FOCUS[data.share.focus], locale)}</strong></p>
                   {data.share.response && <p className="break-words rounded-xl genesis-brand-tint p-3 text-sm text-white">{data.share.response}</p>}
                   <button type="button" disabled={busy} onClick={() => save('share', { p_focus: null }, 'Acceso retirado.')}
-                    className="rounded-lg border genesis-brand-border px-4 py-2 text-sm genesis-brand-text">Retirar acceso</button>
+                    className="rounded-lg border genesis-brand-border px-4 py-2 text-sm genesis-brand-text">{uiText("Retirar acceso", locale)}</button>
                 </>
               ) : data.coachId ? (
                 <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); void save('share', { p_focus: focus }, 'Tema compartido.'); }}>
-                  <label className="text-sm text-neutral-200">Tema de consulta
-                    <select className={inputClass} value={focus} onChange={(event) => setFocus(event.target.value)}>
-                      {Object.entries(WOMENS_FOCUS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  <label className="text-sm text-neutral-200">{uiText("Tema de consulta", locale)}<select className={inputClass} value={focus} onChange={(event) => setFocus(event.target.value)}>
+                      {Object.entries(WOMENS_FOCUS).map(([value, label]) => <option key={value} value={value}>{uiText(label, locale)}</option>)}
                     </select>
                   </label>
-                  <button type="submit" disabled={busy} className={buttonClass}>Compartir tema</button>
+                  <button type="submit" disabled={busy} className={buttonClass}>{uiText("Compartir tema", locale)}</button>
                 </form>
-              ) : <p className="text-sm text-neutral-400">Aún no tienes un entrenador asignado.</p>}
+              ) : <p className="text-sm text-neutral-400">{uiText("Aún no tienes un entrenador asignado.", locale)}</p>}
             </GenesisSurface>
 
             <GenesisSurface className="space-y-3 p-5">
-              <h2 className="text-lg font-bold text-white">Historial privado</h2>
-              {data.legacyPeriodStart && <p className="text-sm text-neutral-300">Inicio guardado en el registro anterior: {data.legacyPeriodStart}</p>}
+              <h2 className="text-lg font-bold text-white">{uiText("Historial privado", locale)}</h2>
+              {data.legacyPeriodStart && <p className="text-sm text-neutral-300">{uiText("Inicio guardado en el registro anterior: ", locale)}{data.legacyPeriodStart}</p>}
               {data.checkins.length ? (
                 <ul className="divide-y divide-[var(--genesis-border)]">
                   {data.checkins.map((entry) => (
@@ -199,19 +199,19 @@ export default function WomensPerformance({ apps }) {
                       <button type="button" className="font-semibold genesis-brand-text hover:underline"
                         onClick={() => { setDay(entry.day); setDraft(null); }}>{entry.day}</button>
                       <p className="mt-1 text-sm text-neutral-300">{[
-                        entry.period_start ? 'Inicio del período' : null,
-                        entry.energy != null ? `Energía ${entry.energy}/5` : null,
-                        entry.recovery != null ? `Recuperación ${entry.recovery}/5` : null,
-                        ...entry.symptoms.map((id) => symptoms[id]),
+                        entry.period_start ? uiText("Inicio del período", locale) : null,
+                        entry.energy != null ? [uiText("Energía ", locale), (entry.energy), "/5"].join('') : null,
+                        entry.recovery != null ? [uiText("Recuperación ", locale), (entry.recovery), "/5"].join('') : null,
+                        ...entry.symptoms.map((id) => uiText(symptoms[id],locale)),
                       ].filter(Boolean).join(' · ')}</p>
                     </li>
                   ))}
                 </ul>
-              ) : <p className="text-sm text-neutral-300">Todavía no hay registros nuevos.</p>}
+              ) : <p className="text-sm text-neutral-300">{uiText("Todavía no hay registros nuevos.", locale)}</p>}
             </GenesisSurface>
           </>
         )}
-        {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-rose-200' : 'genesis-brand-text'}>{message.text}</p>}
+        {message && <p role={message.error ? 'alert' : 'status'} className={message.error ? 'text-rose-200' : 'genesis-brand-text'}>{uiText(message.text, locale)}</p>}
       </div>
     </GenesisAppShell>
   );

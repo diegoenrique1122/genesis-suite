@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
 
 const STORAGE_KEY = 'genesis.preferred-locale';
@@ -122,10 +122,11 @@ function getInitialLocale() {
 
 export function LocaleProvider({ children }) {
   const [locale, setLocaleState] = useState(getInitialLocale);
+  const request = useRef(0);
 
   const saveLocale = useCallback(async (nextLocale) => {
     if (!SUPPORTED_LOCALES.has(nextLocale)) return;
-
+    request.current += 1;
     setLocaleState(nextLocale);
     window.localStorage.setItem(STORAGE_KEY, nextLocale);
 
@@ -149,6 +150,7 @@ export function LocaleProvider({ children }) {
     let mounted = true;
 
     const loadStoredPreference = async (session) => {
+      const ticket = ++request.current;
       if (!session?.user?.id) return;
 
       const { data, error } = await supabase
@@ -162,7 +164,7 @@ export function LocaleProvider({ children }) {
         return;
       }
 
-      if (mounted && SUPPORTED_LOCALES.has(data?.preferred_locale)) {
+      if (mounted && ticket === request.current && SUPPORTED_LOCALES.has(data?.preferred_locale)) {
         setLocaleState(data.preferred_locale);
         window.localStorage.setItem(STORAGE_KEY, data.preferred_locale);
       }
@@ -171,7 +173,7 @@ export function LocaleProvider({ children }) {
     supabase.auth.getSession().then(({ data }) => loadStoredPreference(data.session));
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      loadStoredPreference(session);
+      queueMicrotask(() => { void loadStoredPreference(session); });
     });
 
     return () => {
@@ -179,6 +181,8 @@ export function LocaleProvider({ children }) {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
 
   const value = useMemo(() => ({
     locale,

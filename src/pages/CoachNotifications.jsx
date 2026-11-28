@@ -1,3 +1,5 @@
+import { uiText } from '../i18n/interfaceText.js';
+import { useLocale } from '../contexts/LocaleContext.jsx';
 import GenesisLoading from '../components/GenesisLoading';
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -9,6 +11,7 @@ import {
 } from 'lucide-react';
 
 export default function CoachNotifications() {
+  const { locale } = useLocale();
   const navigate = useNavigate();
   const { theme } = useTheme();
 
@@ -110,16 +113,13 @@ export default function CoachNotifications() {
               <ArrowLeft size={20} />
             </button>
             <h1 className="text-sm font-black uppercase tracking-widest flex items-center gap-2">
-              <Bell size={16} style={{ color: theme.brandColor }}/> Centro de Alertas
-            </h1>
+              <Bell size={16} style={{ color: theme.brandColor }}/>{uiText(" Centro de Alertas", locale)}</h1>
           </div>
           <div className="flex items-center gap-4">
             <span className="text-[10px] font-black uppercase tracking-widest bg-amber-500/10 text-amber-500 px-3 py-1 rounded-full border border-amber-500/20">
-              {unreadCount} Sin Leer
-            </span>
+              {unreadCount}{uiText(" Sin Leer", locale)}</span>
             <button onClick={markAllAsRead} className="text-[10px] font-bold text-neutral-400 hover:text-white flex items-center gap-1 transition-colors">
-              <CheckCheck size={14} /> Marcar Todo
-            </button>
+              <CheckCheck size={14} />{uiText(" Marcar Todo", locale)}</button>
           </div>
         </div>
       </nav>
@@ -128,17 +128,13 @@ export default function CoachNotifications() {
         {/* FILTROS INTELIGENTES */}
         <div className="flex gap-2 overflow-x-auto scrollbar-hide mb-6 border-b border-neutral-800 pb-4">
           <button onClick={() => setFilter('ALL')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap flex items-center gap-2 ${filter === 'ALL' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}>
-            <Filter size={14} /> Todas
-          </button>
+            <Filter size={14} />{uiText(" Todas", locale)}</button>
           <button onClick={() => setFilter('HIGH')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap flex items-center gap-2 ${filter === 'HIGH' ? 'bg-red-500/20 text-red-500 border border-red-500/50 shadow-[0_0_15px_rgba(239,68,68,0.2)]' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}>
-            <AlertTriangle size={14} /> 🔴 Alta Prioridad
-          </button>
+            <AlertTriangle size={14} />{uiText(" 🔴 Alta Prioridad", locale)}</button>
           <button onClick={() => setFilter('MEDIUM')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap flex items-center gap-2 ${filter === 'MEDIUM' ? 'bg-yellow-500/20 text-yellow-500 border border-yellow-500/50' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}>
-            <Clock size={14} /> 🟠 Operativas
-          </button>
+            <Clock size={14} />{uiText(" 🟠 Operativas", locale)}</button>
           <button onClick={() => setFilter('LOW')} className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap flex items-center gap-2 ${filter === 'LOW' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/50' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}>
-            <Info size={14} /> 🟢 Silentes
-          </button>
+            <Info size={14} />{uiText(" 🟢 Silentes", locale)}</button>
         </div>
 
         {/* LISTA DE NOTIFICACIONES */}
@@ -146,7 +142,7 @@ export default function CoachNotifications() {
           {filteredNotifs.length === 0 ? (
             <div className="py-16 text-center border-2 border-dashed border-neutral-800 rounded-3xl">
               <Bell size={32} className="text-neutral-700 mx-auto mb-3" />
-              <p className="text-xs font-mono text-neutral-500">Bandeja limpia. No hay alertas en esta categoría.</p>
+              <p className="text-xs font-mono text-neutral-500">{uiText("Bandeja limpia. No hay alertas en esta categoría.", locale)}</p>
             </div>
           ) : (
             filteredNotifs.map((notif) => {
@@ -166,7 +162,7 @@ export default function CoachNotifications() {
                     <div>
                       <div className="flex items-center gap-2 mb-1">
                         <h3 className={`text-sm font-bold ${notif.read ? 'text-neutral-400' : 'text-white'}`}>{notif.title}</h3>
-                        {!notif.read && <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded-full ${config.bg} ${config.color}`}>{config.label}</span>}
+                        {!notif.read && <span className={`text-[8px] font-black uppercase px-2 py-0.5 rounded-full ${config.bg} ${config.color}`}>{uiText(config.label,locale)}</span>}
                       </div>
                       <p className="text-[11px] font-mono text-neutral-400 leading-relaxed mb-2">{notif.message}</p>
                       <span className="text-[9px] text-neutral-600 font-bold uppercase">{new Date(notif.created_at).toLocaleString()}</span>
@@ -176,8 +172,7 @@ export default function CoachNotifications() {
                   <div className="flex items-center gap-2 shrink-0 md:flex-col lg:flex-row">
                     {!notif.read && (
                       <button onClick={() => markAsRead(notif.id)} className="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-colors flex items-center gap-2">
-                        <CheckCircle size={14} /> Leído
-                      </button>
+                        <CheckCircle size={14} />{uiText(" Leído", locale)}</button>
                     )}
                     <button onClick={() => deleteNotification(notif.id)} className="p-2 text-neutral-600 hover:text-red-500 transition-colors bg-neutral-900 rounded-lg border border-neutral-800">
                       <Trash2 size={16} />

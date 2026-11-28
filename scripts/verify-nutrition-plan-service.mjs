@@ -350,7 +350,7 @@ assert.deepEqual(act('PENDING_REVIEW', 'v-x', { program: { status: 'ACTIVE', end
   assert.match(panel, /describeSelection\(\{ plan, effective: data\.effective \}\)/, 'el panel traduce el estado con describeSelection');
   assert.doesNotMatch(panel, /Versión vigente:/, 'el panel ya no afirma «Versión vigente» por active_version_id');
   assert.doesNotMatch(panel, /como vigente/, 'ni «seleccionar como vigente»');
-  assert.match(panel, /selection\.kind === 'EFFECTIVE' \? 'Vigente' : 'Seleccionada'/, 'la insignia «Vigente» exige el estado EFFECTIVE del servidor');
+  assert.match(panel, /selection\.kind === 'EFFECTIVE' \? uiText\("Vigente", locale\) : uiText\("Seleccionada", locale\)/, 'la insignia «Vigente» exige el estado EFFECTIVE del servidor');
   for (const word of ['versión futura', 'versión vencida', 'no se pudo comprobar su vigencia']) assert.ok(panel.includes(word), `el panel explica: ${word}`);
 }
 
