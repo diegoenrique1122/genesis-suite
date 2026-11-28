@@ -1,0 +1,37 @@
+.genesis-access { --access-accent:#dfff00; min-height:100svh; background:#08090a; color:#fff; font-family:var(--genesis-font-body); padding:clamp(20px,4vw,56px); position:relative; isolation:isolate; }
+.genesis-access ::selection { background:var(--access-accent); color:#08090a; }
+.access-topbar { max-width:1280px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.access-wordmark { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:950; letter-spacing:.07em; }
+.access-wordmark img { width:48px; height:44px; }
+.access-wordmark span span { color:var(--access-accent); }
+.access-layout { max-width:1180px; margin:clamp(30px,5vh,70px) auto 0; display:grid; grid-template-columns:1.2fr 1fr; align-items:center; gap:clamp(40px,7vw,100px); }
+.access-story { position:relative; padding-bottom:20px; }
+.access-emblem { width:clamp(150px,21vw,255px); display:block; margin:0 0 20px -10px; }
+.access-eyebrow { color:var(--access-accent); font-family:var(--genesis-font-mono); font-size:11px; font-weight:700; letter-spacing:.17em; margin-bottom:16px; }
+.access-headline { font-size:clamp(48px,5.9vw,82px); line-height:.98; letter-spacing:-.055em; font-weight:950; margin:0 0 24px; text-transform:uppercase; }
+.access-headline span { display:block; }
+.access-headline span:last-child { color:var(--access-accent); }
+.access-description { color:#aeb1b7; font-size:15px; line-height:1.7; max-width:410px; margin:0; }
+.access-pillars { display:flex; flex-wrap:wrap; gap:12px; color:#e5e7eb; font-family:var(--genesis-font-mono); font-size:10px; letter-spacing:.12em; margin-top:28px; }
+.access-pillars span+span::before { content:'·'; color:var(--access-accent); margin-right:12px; }
+.access-panel { background:#111315; border:1px solid #2b2e31; border-radius:22px; padding:clamp(24px,3vw,40px); box-shadow:0 25px 70px #0004; border-top:3px solid var(--access-accent); animation:access-enter .5s ease-out both; }
+.access-panel h2 { font-size:26px; font-weight:850; letter-spacing:-.035em; margin:0 0 9px; }
+.access-panel-intro { font-size:13px; line-height:1.6; color:#aeb1b7; margin:0 0 28px; }
+.genesis-access .access-panel label { color:#bfc2c7; font-size:11px; letter-spacing:.05em; }
+.genesis-access .access-panel input { background:#090a0c; border-color:#34383d; min-height:52px; font-size:15px; }
+.genesis-access .access-panel input:focus { border-color:var(--access-accent); box-shadow:0 0 0 3px #dfff0018; }
+.genesis-access :is(a,button,input):focus-visible { outline:2px solid var(--access-accent); outline-offset:4px; }
+.genesis-access .text-amber-500 { color:var(--access-accent); }
+.genesis-access .bg-amber-500 { background:var(--access-accent); color:#08090a; }
+.genesis-access .access-panel button[type=submit] { min-height:52px; letter-spacing:.08em; transition:transform .18s,background .18s; }
+.genesis-access .access-panel button[type=submit]:hover:not(:disabled) { background:#ecff80; transform:translateY(-2px); }
+.genesis-access button:disabled { opacity:.6; cursor:wait; }
+.genesis-access .border-amber-500\/50 { border-color:#dfff0060; }
+.genesis-access .bg-amber-500\/10 { background:#dfff0010; }
+.access-footnote { max-width:1180px; margin:36px auto 0; color:#777e86; font-size:10px; font-family:var(--genesis-font-mono); letter-spacing:.12em; }
+@keyframes access-enter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:760px) { .access-layout { grid-template-columns:1fr; gap:28px; max-width:480px; margin-top:32px; } .access-story { padding-bottom:0; } .access-emblem { width:125px; margin-bottom:12px; } .access-headline { font-size:clamp(43px,10vw,62px); margin-bottom:16px; } .access-headline span { display:inline; } .access-headline span::after { content:' '; } .access-description { font-size:13px; } .access-pillars { margin-top:18px; } .access-footnote { max-width:480px; } }
+@media(prefers-reduced-motion:reduce) { .access-panel { animation:none; } .genesis-access .access-panel button[type=submit] { transition:none; transform:none !important; } }
+
+.genesis-access .access-panel :is(a,button[type=button]) { font-size:12px; }
+.genesis-access .access-panel form > div:last-child > p { font-size:11px; color:#aeb1b7; }
