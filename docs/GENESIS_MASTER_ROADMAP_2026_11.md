@@ -173,3 +173,11 @@ Sustituir el favicon violeta predeterminado por el logotipo oficial de Genesis S
 - Los hashes Git de A2.1, A2.2, A2.3 y la prueba A2.3 coinciden con desarrollo: 37375e1ddadb0a3554f5b0bef65b2a0406e68c0f, 086b64787f25f305bc0762a507dda1d4fbb47693, 4db005f696d49c2634c825f89052ef53c791d4dd y fda969a3e8d315b75ead4f8fbc8418231c9fe3b4, respectivamente.
 - La prueba histórica A2.3 inserta migraciones en una transacción y hace rollback; por ello la ausencia actual de objetos de nutrición es compatible con ese procedimiento y no prueba pérdida ni fallo. A2.5 REST autenticada, concurrencia y aceptación visual siguen pendientes. No se ejecutaron migraciones ni pruebas en esta revisión.
 - Para probar REST, los objetos deben ser visibles desde sesiones de API; las migraciones no confirmadas de una transacción ajena no bastan. Diseñar entorno aislado y verificable antes de aplicar cambios, preservando el laboratorio y sus credenciales. La opción experimental de múltiples stacks requiere CLI >=2.119.0; el proyecto tiene fijada 2.116.0, por lo que no se asume disponible ni se actualiza automáticamente.
+
+## Actualización de producto · 28 noviembre 2026
+- General: estadísticas compactas con expansión; un solo informe, sin duplicación en Entreno.
+- Avisos: restauración de configuración push y despacho automático; navegación y bandejas de coach/atleta, conservando el motor existente.
+- Élite: firma/acceso configurable a Instagram o Mensajes, heredado por sus atletas; conserva marca blanca.
+- Cambio de objetivo confirmado por Diego: solicitud del coach, evaluación del atleta y decisión del coach con historial; el plan vigente se conserva hasta su revisión, sin reiniciar el alta.
+- Encuesta legible y contraste de paletas compartido. Evidencia y límites en `GENESIS_MASTER_CONTINUITY_RECONCILED.md`, sección «F3.4 / F5 — estadísticas compactas, avisos y revisión de objetivos».
+- Pendiente: aceptación de Diego en producción. No se declara cierre general de F5/F6 ni del piloto completo.

@@ -127,6 +127,7 @@ try {
   const openCoach = async () => {
     await pc.goto(`${APP_URL}/coach/client/${profileA}`);
     await pc.getByRole('button', { name: /^General$/ }).first().click();
+  await pc.getByTestId('athlete-statistics').locator(':scope > summary').click();
     await pc.getByTestId('session-card').first().waitFor({ timeout: 30000 });
   };
   await openCoach();

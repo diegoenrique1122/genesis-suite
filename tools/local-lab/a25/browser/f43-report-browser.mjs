@@ -93,6 +93,7 @@ try {
   await login(pc, A.coachE.email, boot.credentials.coachE);
   await pc.goto(`${APP_URL}/coach/client/${profileA}`);
   await pc.getByRole('button', { name: /^General$/ }).first().click();
+  await pc.getByTestId('athlete-statistics').locator(':scope > summary').click();
   await pc.getByTestId('training-report').waitFor({ timeout: 30000 });
   await pc.locator('[data-testid="session-card"]').first().waitFor({ timeout: 30000 });
   const cards = await pc.getByTestId('session-card').count();
@@ -103,6 +104,7 @@ try {
   ok('R2', 'el plan vigente del editor sí cambió (Press Editado A)', '1', String(editor));
 
   await pc.getByRole('button', { name: /^General$/ }).first().click();
+  await pc.getByTestId('athlete-statistics').locator(':scope > summary').click();
   await pc.getByTestId('training-report').waitFor();
   const cardOf = (n) => pc.getByTestId('session-card').filter({ hasText: `Día ${n}` }).first();
   await cardOf(1).getByRole('button').first().click();
@@ -156,6 +158,8 @@ try {
     if ((await pc.getByTestId('training-report').count()) > 0) return;
     const b = pc.getByRole('button', { name: /^General$/ });
     if ((await b.count()) > 0) await b.first().click().catch(() => {});
+    const stats = pc.getByTestId('athlete-statistics');
+    if (await stats.count() && !await stats.evaluate(e => e.open)) await stats.locator(':scope > summary').click().catch(() => {});
   };
   const sample = async (ms, markerBad, markerGood) => {
     const seen = { bad: 0, good: 0, loading: 0, n: 0, badAt: [] };
@@ -195,6 +199,7 @@ try {
   sql(`delete from public.athlete_training_sessions where athlete_id='${profileB}';`);
   await pc.reload();
   await pc.getByRole('button', { name: /^General$/ }).first().click();
+  await pc.getByTestId('athlete-statistics').locator(':scope > summary').click();
   await pc.getByTestId('report-empty').waitFor({ timeout: 20000 });
   ok('G3', 'sin sesiones guardadas se muestra el estado vacío con el alcance', '1/0', `${await pc.getByTestId('report-empty').count()}/${await pc.getByTestId('session-card').count()}`);
   sink.errors.splice(errBefore, sink.errors.length); // los errores de red provocados a propósito en G1 no cuentan

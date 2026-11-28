@@ -1,3 +1,4 @@
+import CoachShortcutSettings from '../components/CoachShortcutSettings';
 import GenesisLoading from '../components/GenesisLoading';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -395,11 +396,12 @@ export default function CoachSettings() {
               <label className="flex items-start gap-3 text-sm cursor-pointer">
                 <input type="checkbox" checked={signatureDraft ?? theme.showPlatformSignature !== false} disabled={!isElite || busy || !theme.signatureReady}
                   onChange={(event) => void saveSignature(event.target.checked)} className="mt-1 h-5 w-5 accent-[var(--genesis-accent)]" />
-                <span><strong>{copy('Mostrar «Tecnología Genesis OS»', 'Show “Powered by Genesis OS”')}</strong>
+                <span><strong>{copy('Mostrar firma o acceso personalizado', 'Show signature or custom shortcut')}</strong>
                   <span className="block mt-1 text-xs opacity-70">{copy('Firma discreta en tu espacio y el de tus atletas. En Élite puedes ocultarla sin cambiar tu logo, avatar ni fondo.', 'A discreet signature in your space and your athletes’ space. Elite can hide it without changing your logo, avatar or background.')}</span>
                 </span>
               </label>
             </div>
+            <CoachShortcutSettings />
             <form onSubmit={handleSaveBrand}>
               <fieldset disabled={busy || !isElite} className="space-y-6 min-w-0">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -4,6 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # Public browser key recovered from the original project; never a private VAPID key.
+  VITE_GENESIS_VAPID_PUBLIC_KEY = "BNer_NO3rGYWG_C3dKcLOKVSr3JHMYdwAsioqicGYAmAD0JUU8HZruy0YRaSzSvAgGAuzbGpk9_45UsSeJvvPq4"
 
 # Enable the beta branch deploy in Netlify before using its URL for review.
 # Configure Supabase public client variables in Netlify, never in this file.

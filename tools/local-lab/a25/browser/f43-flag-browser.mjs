@@ -83,6 +83,7 @@ try {
     await login(page, A.coachE.email, credentials.coachE);
     await page.goto(`${APP_URL}/coach/client/${profileA}`);
     await page.getByRole('button', { name: /^General$/ }).first().click();
+  await page.getByTestId('athlete-statistics').locator(':scope > summary').click();
     await page.getByTestId('session-card').first().waitFor({ timeout: 30000 });
     return { ctx, page };
   };

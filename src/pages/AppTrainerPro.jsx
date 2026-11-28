@@ -444,11 +444,12 @@ export default function AppTrainerPro() {
                       <button
                         key={unit}
                         type="button"
+                        aria-pressed={weightUnit === unit}
                         onClick={() => setWeightUnit(unit)}
                         className={`px-3 py-2 text-[9px] font-black transition-colors ${
                           weightUnit === unit
-                            ? 'text-white bg-neutral-800'
-                            : 'text-neutral-600'
+                            ? 'genesis-unit-selected'
+                            : 'genesis-unit-option'
                         }`}
                       >
                         {unit}
@@ -517,7 +518,7 @@ export default function AppTrainerPro() {
               <div key={index} className="bg-[#111] border border-neutral-800 rounded-3xl p-5 relative overflow-hidden">
                 <div className="flex items-start justify-between mb-4">
                   <div className="pr-8">
-                    <span className="text-[8px] font-black uppercase px-2 py-0.5 rounded bg-neutral-800 text-neutral-400 mb-2 inline-block border border-neutral-700">{exe.muscle}</span>
+                    <span className="genesis-muscle-label text-[8px] font-black uppercase px-2 py-0.5 rounded mb-2 inline-block border">{exe.muscle}</span>
                     <h4 className="font-bold text-sm text-white leading-tight">{exe.name}</h4>
                   </div>
                   <div className="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center shrink-0"><span className="text-xs font-black text-neutral-500">{index + 1}</span></div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { surveyDraft } from '../utils/nutritionSurvey';
+import { legacyFoodPreferences } from '../utils/legacyFoodPreferences';
 
 const fields = [
  ['goal','¿Qué objetivo quieres acordar con tu entrenador?',250],
@@ -35,6 +36,7 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill })
     finally {setBusy(false);}
   }
   const answers=survey?.latest?.answers;
+  const previousFoods=legacyFoodPreferences(survey?.legacyPreferences);
   const values=draft ?? answers ?? {goal:survey?.profileGoal||'',foods:'',allergies:'',avoid:'',schedule:'',meals:'4'};
   return <section className="my-4 space-y-3 rounded-2xl border border-amber-500/30 bg-[#15120d] p-5 text-white">
     <h2 className="font-bold">Encuesta nutricional</h2>
@@ -42,10 +44,10 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill })
     {error && <p role="alert">{error} <button type="button" onClick={load} className="underline">Recargar</button></p>}
     {!survey ? <p>Cargando encuesta…</p> : <>
       <p className="text-sm text-neutral-300">{survey.pending?'Pendiente de respuesta · revisión '+survey.revision:'Respondida · revisión '+survey.latest?.revision}</p>
-      {!answers && survey.legacyPreferences && <details className="text-sm"><summary>Preferencias de la encuesta anterior</summary><pre className="whitespace-pre-wrap break-words">{JSON.stringify(survey.legacyPreferences,null,2)}</pre></details>}
+      {!answers && previousFoods.length>0 && <details className="text-sm"><summary className="cursor-pointer">Preferencias de la encuesta anterior</summary><dl className="mt-3 space-y-3">{previousFoods.map(group=><div key={group.key}><dt className="font-semibold">{group.label}</dt><dd className="mt-1 leading-relaxed">{group.foods.join(' · ')}</dd></div>)}</dl></details>}
       {answers && <dl className="space-y-2 text-sm">{fields.map(([key,label])=><div key={key}><dt className="text-neutral-400">{label}</dt><dd className="whitespace-pre-wrap break-words">{answers[key]||'Sin respuesta'}</dd></div>)}<div><dt>Comidas al día</dt><dd>{answers.meals}</dd></div></dl>}
       {coach ? <>
-        <p className="text-xs text-neutral-300">El objetivo declarado se revisa con el atleta. Las alergias requieren comprobar cada alimento y su preparación.</p>
+        <p className="text-xs text-neutral-300">Para cambiar el objetivo, usa «Cambio de objetivo» en General. Aquí reabres únicamente la encuesta nutricional. Las alergias requieren comprobar cada alimento y su preparación.</p>
         {onPrefill && !survey.pending && answers && <button type="button" onClick={()=>onPrefill(surveyDraft(survey))} className="rounded-lg bg-amber-200 px-4 py-2 font-bold text-black">Preparar borrador desde respuestas</button>}
         <button type="button" disabled={busy||survey.pending} onClick={()=>{if(window.confirm('¿Solicitar una nueva encuesta? Se conserva la respuesta anterior y el plan vigente.')) void action('RESET');}} className="ml-2 rounded-lg border px-3 py-2 disabled:opacity-40">Solicitar nueva encuesta</button>
       </> : survey.pending ? <form onSubmit={(event)=>{event.preventDefault();void action('SAVE');}} className="space-y-3">

@@ -75,6 +75,7 @@ try {
   ok('R5', 'la pantalla se recarga desde el servidor: el programa pasa a «Vigente», muestra 6 WEEK y su nuevo vencimiento, y desaparece el formulario', 'active/true/true/0', `${await c.page.getByTestId('program-status').getAttribute('data-state')}/${/Vence el/.test((await c.page.getByTestId('program-ends').innerText()) || '')}/${/6 WEEK/.test((await c.page.getByTestId('program-card').innerText()) || '')}/${await c.page.getByTestId('program-activate').count()}`);
   ok('R6', 'la cuenta y la vinculación no cambian', 'ACTIVE/true', `${sql(`select account_status::text from public.users_master where id='${X1.id}';`)[0][0]}/${sql(`select (coach_id='${coachEId}')::text from public.athletes_profile where id='${X1.profileId}';`)[0][0]}`);
   await c.page.getByRole('button', { name: /^General$/ }).first().click();
+  await c.page.getByTestId('athlete-statistics').locator(':scope > summary').click();
   await c.page.getByTestId('report-empty').waitFor({ timeout: 20000 });
   ok('R7', 'REGLA DEL INFORME SIN CAMBIOS: muestra solo el programa activo (vacío: el programa nuevo aún no tiene sesiones) y la sesión del programa vencido sigue guardada', '0/1', `${await c.page.getByTestId('session-card').count()}/${sql(`select count(*) from public.athlete_training_sessions where athlete_id='${X1.profileId}';`)[0][0]}`);
 

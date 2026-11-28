@@ -44,6 +44,14 @@ const resolveNotificationTarget = (payload) => {
 
   const recipientRole = safeText(payload?.recipient_role, 32).toUpperCase();
 
+  if (recipientRole === "ATHLETE" && notificationType === "ROUTINE_APPROVED") return "/client/entrenamiento";
+  if (recipientRole === "ATHLETE" && (notificationType === "NUTRITION_UPDATED" || notificationType === "NUTRITION_SURVEY_REQUEST")) return "/client/arquitecto";
+  if (recipientRole === "COACH" && GENESIS_UUID_RE.test(resourceId)) {
+    if (notificationType === "ROUTINE_REVIEW" && resourceType === "ROUTINE") return `/coach/client/${encodeURIComponent(resourceId)}?tab=training`;
+    if (notificationType.startsWith("GOAL_CHANGE_") && resourceType === "ATHLETE") return `/coach/client/${encodeURIComponent(resourceId)}?tab=overview`;
+    if (notificationType === "NUTRITION_REVIEW" && resourceType === "ATHLETE") return `/coach/client/${encodeURIComponent(resourceId)}?tab=nutrition`;
+  }
+
   if (
     notificationType === "NEW_ATHLETE" &&
     resourceType === "ATHLETE" &&

@@ -147,11 +147,13 @@ export default function ThemeProviderComponent({ children }) {
       const preset = THEME_PRESETS[themeId] || THEME_PRESETS.dark;
 
       const signature = await supabase.rpc('genesis_platform_signature');
+      const shortcut = await supabase.rpc('genesis_coach_shortcut');
       if (signature.error) throw signature.error;
       apply({
         role: userMaster.role,
         signatureReady: true,
         showPlatformSignature: signature.data?.visible !== false,
+        shortcut: shortcut.error ? null : shortcut.data,
         eliteBrand,
         coachBrandName: eliteBrand ? coachData?.full_name || '' : '',
         themeId,

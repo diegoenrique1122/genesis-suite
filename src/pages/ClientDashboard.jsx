@@ -1,3 +1,4 @@
+import GoalChangePanel from '../components/GoalChangePanel';
 import GenesisLoading from '../components/GenesisLoading';
 import UpcomingSports from '../components/UpcomingSports';
 import { useCallback, useEffect, useState } from 'react';
@@ -367,6 +368,7 @@ export default function ClientDashboard({ apps }) {
       ) : null}
 
       <div className="mx-auto grid w-full max-w-3xl gap-6">
+        <GoalChangePanel athleteId={athlete?.id} onChanged={profile=>setAthlete(current=>({...current,goal:profile.goal}))}/>
         {fenixUnlocked ? (
           <GenesisSurface
             className="flex items-start gap-4 border-yellow-500/40 bg-yellow-500/10 p-5"

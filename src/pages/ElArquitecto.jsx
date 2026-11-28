@@ -1,3 +1,4 @@
+import { FOOD_DATABASE } from '../utils/nutritionFoodCatalog';
 import GenesisLoading from '../components/GenesisLoading';
 import NutritionSurvey from '../components/NutritionSurvey';
 import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
@@ -56,11 +57,7 @@ const DynamicIcon = ({ name, size = 20, className = "" }) => {
 };
 
 // Base de datos de alimentos
-const FOOD_DATABASE = {
-  proteins: [ { id: 'whey', name: 'Aislado de Suero (Whey)', bv: 'Inmediata' }, { id: 'egg_whites', name: 'Claras de Huevo', bv: 'Rápida' }, { id: 'white_fish', name: 'Pescado Blanco', bv: 'Rápida' }, { id: 'chicken', name: 'Pechuga de Pollo', bv: 'Media' }, { id: 'turkey', name: 'Pechuga de Pavo', bv: 'Media' }, { id: 'beef', name: 'Carne Magra de Res', bv: 'Lenta' }, { id: 'salmon', name: 'Salmón Salvaje', bv: 'Lenta' }, { id: 'cottage', name: 'Queso Cottage', bv: 'Ultra Lenta' } ],
-  carbs: [ { id: 'cream_rice', name: 'Crema de Arroz', bv: 'Inmediata' }, { id: 'white_rice', name: 'Arroz Blanco / Jazmín', bv: 'Rápida' }, { id: 'potato', name: 'Papa Blanca', bv: 'Rápida' }, { id: 'pasta', name: 'Pasta Tradicional', bv: 'Media' }, { id: 'sweet_potato', name: 'Camote / Batata', bv: 'Media' }, { id: 'oats', name: 'Avena en Hojuelas', bv: 'Lenta' }, { id: 'lentils', name: 'Lentejas / Frijoles', bv: 'Muy Lenta' } ],
-  fats: [ { id: 'olive_oil', name: 'Aceite de Oliva Extra Virgen', bv: 'Monoinsaturada' }, { id: 'avocado', name: 'Aguacate', bv: 'Monoinsaturada' }, { id: 'almonds', name: 'Almendras / Nueces', bv: 'Poliinsaturada' }, { id: 'peanut_butter', name: 'Crema de Maní', bv: 'Mixta' }, { id: 'egg_yolks', name: 'Yemas de Huevo', bv: 'Saturada' } ]
-};
+
 
 // Mensaje para una escritura heredada rechazada: el servidor ya no deja guardar lo heredado con programa de nutrición.
 const isLegacyFrozen = (error) => /GENESIS_NUTRITION_LEGACY_FROZEN/.test(error?.message || '');

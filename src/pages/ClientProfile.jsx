@@ -1,4 +1,6 @@
+import GoalChangePanel from '../components/GoalChangePanel';
 import GenesisLoading from '../components/GenesisLoading';
+import AthleteStatisticsCard from '../components/AthleteStatisticsCard';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -104,7 +106,7 @@ const FROZEN_MESSAGE_UNCONFIRMED = `${FROZEN_NOT_SAVED}No se pudo confirmar la c
 export default function ClientProfile() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'training' ? 'TRAINING' : 'OVERVIEW';
+  const initialTab = { training:'TRAINING', nutrition:'NUTRITION' }[searchParams.get('tab')] || 'OVERVIEW';
   return <ClientProfileContent key={`${id}:${initialTab}`} initialTab={initialTab} />;
 }
 
@@ -788,6 +790,7 @@ function ClientProfileContent({ initialTab }) {
               <h2 className="text-sm md:text-lg font-black uppercase tracking-widest text-white flex items-center gap-2">
                 <Target size={18} className="text-amber-500"/> Estado Global del Protocolo
               </h2>
+              <p className="mt-2 text-xs text-neutral-400">Controla la revisión y el acceso al protocolo. Para cambiar la meta, usa «Cambio de objetivo» en General.</p>
             </div>
             <div className="flex items-center gap-3 w-full md:w-auto">
               <select
@@ -830,6 +833,7 @@ function ClientProfileContent({ initialTab }) {
         {activeTab === 'OVERVIEW' && (
           <div className="space-y-6">
             {athlete && (athlete.id === id || athlete.user_id === id) ? (
+              <AthleteStatisticsCard key={athlete.id}>
               <TrainingExecutionReport
                 key={`${athlete.id}:${program?.id ?? 'sin-programa'}`}
                 athleteId={athlete.id}
@@ -838,8 +842,10 @@ function ClientProfileContent({ initialTab }) {
                 weighIns={photoLoadFailed ? null : allPhotos}
                 unitSystem={coachUnitSystem}
               />
+              </AthleteStatisticsCard>
             ) : null}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <GoalChangePanel athleteId={athlete.id} coach onChanged={profile=>setAthlete(current=>({...current,goal:profile.goal}))}/>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
             <div className="space-y-6">
               <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl h-fit">
                 <h2 className="text-xs font-black uppercase text-neutral-400 mb-6 flex items-center gap-2"><User size={16} style={{ color: theme?.brandColor || '#f59e0b' }}/> Biometría Base</h2>

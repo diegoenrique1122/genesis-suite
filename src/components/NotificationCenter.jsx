@@ -1,5 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Bell, BellRing, CheckCheck, Circle, Inbox, Radio, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../contexts/ThemeContext';
+import { notificationTarget } from '../services/notificationTarget';
+import { Bell, BellRing, CheckCheck, Circle, Inbox, Radio, Trash2, X, RefreshCw } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { useLocale } from '../contexts/LocaleContext';
 import {
@@ -23,7 +27,17 @@ const formatNotificationDate = (value, locale) => {
 
 const notificationTypeLabel = (type, copy) => {
   const labels = {
+    NUTRITION_SURVEY_REQUEST: copy('Nueva encuesta nutricional', 'New nutrition survey'),
+    GOAL_CHANGE_REQUEST: copy('Nueva evaluación', 'New assessment'),
+    GOAL_CHANGE_REVIEW: copy('Revisar objetivo', 'Review objective'),
+    GOAL_CHANGE_APPROVED: copy('Objetivo aprobado', 'Objective approved'),
+    GOAL_CHANGE_UPDATED: copy('Revisión de objetivo', 'Objective review'),
+    PROGRAM_UPDATED: copy('Programa actualizado', 'Program updated'),
     NEW_ATHLETE: copy('Nuevo atleta', 'New athlete'),
+    ROUTINE_APPROVED: copy('Rutina aprobada', 'Routine approved'),
+    NUTRITION_REVIEW: copy('Revisar nutrición', 'Nutrition review'),
+    NUTRITION_UPDATED: copy('Plan nutricional actualizado', 'Nutrition plan updated'),
+    CHAT_MESSAGE: copy('Nuevo mensaje', 'New message'),
     PROGRAM_ACTIVATED: copy('Programa activado', 'Program activated'),
     PROGRAM_EXPIRING: copy('Programa por vencer', 'Program expiring'),
     ROUTINE_REVIEW: copy('Auditor\u00eda requerida', 'Review required'),
@@ -36,6 +50,11 @@ const notificationTypeLabel = (type, copy) => {
 
 const notificationMessage = (type, copy, fallback) => {
   const messages = {
+    PROGRAM_UPDATED: copy('Tu programa fue actualizado. Revisa su estado y fechas.', 'Your program changed. Review its status and dates.'),
+    ROUTINE_APPROVED: copy('Tu entrenador aprobó la rutina. Ya puedes revisarla.', 'Your coach approved the routine. You can now review it.'),
+    NUTRITION_REVIEW: copy('Hay un plan nutricional listo para revisión.', 'A nutrition plan is ready for review.'),
+    NUTRITION_UPDATED: copy('Tu plan nutricional seleccionado cambió.', 'Your selected nutrition plan changed.'),
+    CHAT_MESSAGE: copy('Tienes un mensaje privado nuevo.', 'You have a new private message.'),
     NEW_ATHLETE: copy(
       'Se registr\u00f3 un atleta nuevo. Revisa el roster para consultar la informaci\u00f3n autorizada.',
       'A new athlete registered. Review the roster for authorized information.'
@@ -65,162 +84,143 @@ const notificationMessage = (type, copy, fallback) => {
   return messages[type] || fallback;
 };
 export default function NotificationCenter({
-  showSystemActivity = false,
-  panelClass = 'bg-[#111] text-white',
-  borderClass = 'border-neutral-800',
-  accentClass = 'text-amber-500',
-  className = '',
-  onInboxChange = null,
-  onNotificationOpen = null,
+  showSystemActivity = false, className = '', onInboxChange = null, onNotificationOpen = null,
 }) {
   const { locale } = useLocale();
-  const copy = (es, en) => (locale === 'en' ? en : es);
+  const { theme } = useTheme();
+  const navigate = useNavigate();
+  const copy = (es, en) => locale === 'en' ? en : es;
+  const panelId = useId();
+  const trigger = useRef(null), panel = useRef(null), alive = useRef(false), request = useRef(0), identity = useRef(null);
+  const inboxCallback = useRef(onInboxChange);
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [inbox, setInbox] = useState([]);
   const [systemActivity, setSystemActivity] = useState([]);
   const [currentUserId, setCurrentUserId] = useState(null);
   const [activeView, setActiveView] = useState('INBOX');
-
-  const [pushStatus, setPushStatus] = useState({
-    supported: false,
-    permission: 'default',
-    subscribed: false,
-    vapidConfigured: false,
-  });
-
+  const [loadError, setLoadError] = useState(false);
+  const [actionError, setActionError] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [placement, setPlacement] = useState({ top:70, left:16, width:352, maxHeight:600 });
+  const [pushStatus, setPushStatus] = useState({ supported:false, permission:'default', subscribed:false, vapidConfigured:false });
   const [pushBusy, setPushBusy] = useState(false);
   const [pushMessage, setPushMessage] = useState(null);
+  const unreadCount = useMemo(() => inbox.filter(item => !item.read).length, [inbox]);
+  const readCount = useMemo(() => inbox.filter(item => item.read).length, [inbox]);
+  useEffect(() => { inboxCallback.current = onInboxChange; }, [onInboxChange]);
 
-  const readCount = useMemo(
-    () => inbox.filter((notification) => notification.read).length,
-    [inbox]
-  );
-
-  const unreadCount = useMemo(
-    () => inbox.filter((notification) => !notification.read).length,
-    [inbox]
-  );
-
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async ({ quiet = false } = {}) => {
+    const ticket = ++request.current;
+    if (!quiet) setLoading(true);
     try {
-      setLoading(true);
-
-      const { data: { session } } = await supabase.auth.getSession();
-
-      if (!session?.user?.id) {
-        setInbox([]);
-        setSystemActivity([]);
-        setCurrentUserId(null);
-        return;
+      const sessionResult = await supabase.auth.getSession();
+      if (sessionResult.error) throw sessionResult.error;
+      if (!alive.current || ticket !== request.current) return;
+      const userId = sessionResult.data.session?.user?.id || null;
+      if (identity.current !== userId) {
+        identity.current = userId;
+        setInbox([]); setSystemActivity([]); setCurrentUserId(userId);
       }
-
-      setCurrentUserId(session.user.id);
-
-      const { data: ownNotifications, error: ownError } = await supabase
-        .from('system_notifications')
-        .select('id, recipient_role, recipient_id, title, message, type, resource_type, resource_id, read, created_at')
-        .eq('recipient_id', session.user.id)
-        .order('created_at', { ascending: false })
-        .limit(30);
-
-      if (ownError) throw ownError;
-
-      setInbox(ownNotifications || []);
-
+      if (!userId) return;
+      const columns = 'id, recipient_role, recipient_id, title, message, type, resource_type, resource_id, read, created_at';
+      const own = await supabase.from('system_notifications').select(columns).eq('recipient_id',userId).order('created_at',{ascending:false}).limit(30);
+      if (own.error) throw own.error;
+      let observed = [];
       if (showSystemActivity) {
-        const { data: observedNotifications, error: observedError } = await supabase
-          .from('system_notifications')
-          .select('id, recipient_role, recipient_id, title, message, type, resource_type, resource_id, read, created_at')
-          .neq('recipient_id', session.user.id)
-          .order('created_at', { ascending: false })
-          .limit(12);
-
-        if (observedError) throw observedError;
-
-        setSystemActivity(observedNotifications || []);
-      } else {
-        setSystemActivity([]);
+        const result = await supabase.from('system_notifications').select(columns).neq('recipient_id',userId).order('created_at',{ascending:false}).limit(12);
+        if (result.error) throw result.error;
+        observed = result.data || [];
       }
+      if (!alive.current || ticket !== request.current) return;
+      setInbox(own.data || []); setSystemActivity(observed); setLoadError(false);
     } catch (error) {
-      console.error('Genesis notification center error:', error);
-      setInbox([]);
-      setSystemActivity([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadNotifications();
+      console.error('Genesis notification center:', error);
+      if (alive.current && ticket === request.current) setLoadError(true);
+    } finally { if (alive.current && ticket === request.current) setLoading(false); }
   }, [showSystemActivity]);
 
   useEffect(() => {
-    if (!currentUserId) return undefined;
-
-    const channel = supabase
-      .channel(`genesis-notifications:${currentUserId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'system_notifications',
-          filter: `recipient_id=eq.${currentUserId}`,
-        },
-        (payload) => {
-          loadNotifications();
-
-          if (payload.eventType === 'INSERT') {
-            onInboxChange?.();
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [currentUserId, showSystemActivity]);
-
-  const loadPushStatus = async () => {
-    try {
-      const status =
-        await getGenesisPushStatus();
-
-      setPushStatus(status);
-    } catch (error) {
-      console.error(
-        'Genesis push status error:',
-        error
-      );
-
-      setPushStatus({
-        supported: false,
-        permission: 'unsupported',
-        subscribed: false,
-        vapidConfigured: false,
-      });
-    }
-  };
+    alive.current = true;
+    const requests = request;
+    queueMicrotask(() => { if (alive.current) void loadNotifications(); });
+    const { data:{subscription} } = supabase.auth.onAuthStateChange(event => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') queueMicrotask(() => { if (alive.current) void loadNotifications(); });
+    });
+    return () => { alive.current = false; requests.current++; subscription.unsubscribe(); };
+  }, [loadNotifications]);
 
   useEffect(() => {
-    if (!currentUserId) {
-      setPushStatus({
-        supported: false,
-        permission: 'default',
-        subscribed: false,
-        vapidConfigured: false,
-      });
+    if (!currentUserId) return;
+    const refresh = () => { if (document.visibilityState === 'visible') void loadNotifications({quiet:true}); };
+    const channel = supabase.channel(`genesis-notifications:${currentUserId}`).on('postgres_changes', {
+      event:'*',schema:'public',table:'system_notifications',filter:`recipient_id=eq.${currentUserId}`,
+    }, payload => { refresh(); if (payload.eventType === 'INSERT') inboxCallback.current?.(); }).subscribe(status => { if (status === 'SUBSCRIBED') refresh(); });
+    const timer = window.setInterval(refresh,30000);
+    window.addEventListener('focus',refresh); document.addEventListener('visibilitychange',refresh);
+    return () => { clearInterval(timer); window.removeEventListener('focus',refresh); document.removeEventListener('visibilitychange',refresh); void supabase.removeChannel(channel); };
+  }, [currentUserId,loadNotifications]);
 
-      setPushMessage(null);
+  const loadPushStatus = useCallback(async () => {
+    try { const status = await getGenesisPushStatus(); if (alive.current) setPushStatus(status); }
+    catch (error) { console.error('Genesis push status:',error); }
+  }, []);
+  useEffect(() => { if (currentUserId) queueMicrotask(() => { if (alive.current) void loadPushStatus(); }); }, [currentUserId,loadPushStatus]);
 
-      return;
-    }
+  const positionPanel = useCallback(() => {
+    const rect = trigger.current?.getBoundingClientRect();
+    if (!rect) return;
+    const width = Math.min(384,window.innerWidth-24);
+    const top = Math.max(8,Math.min(rect.bottom+10,window.innerHeight-160));
+    setPlacement({top,left:Math.max(12,Math.min(rect.right-width,window.innerWidth-width-12)),width,maxHeight:Math.max(130,window.innerHeight-top-12)});
+  }, []);
+  const closeCenter = useCallback((restoreFocus = false) => { setIsOpen(false); if (restoreFocus) trigger.current?.focus(); }, []);
+  useEffect(() => {
+    if (!isOpen) return;
+    panel.current?.focus();
+    const outside = event => { if (!panel.current?.contains(event.target) && !trigger.current?.contains(event.target)) closeCenter(); };
+    const escape = event => { if (event.key === 'Escape') closeCenter(true); };
+    window.addEventListener('resize',positionPanel); window.addEventListener('scroll',positionPanel,true);
+    document.addEventListener('pointerdown',outside); document.addEventListener('keydown',escape);
+    return () => { window.removeEventListener('resize',positionPanel); window.removeEventListener('scroll',positionPanel,true); document.removeEventListener('pointerdown',outside); document.removeEventListener('keydown',escape); };
+  }, [isOpen,closeCenter,positionPanel]);
+  const openCenter = () => {
+    if (isOpen) return closeCenter();
+    positionPanel(); setIsOpen(true); setActionError(false); void loadNotifications(); void loadPushStatus();
+  };
 
-    loadPushStatus();
-  }, [currentUserId]);
-
+  const updateRead = async (notification = null) => {
+    const userId = identity.current;
+    if (!userId) return;
+    try {
+      let query = supabase.from('system_notifications').update({read:true}).eq('recipient_id',userId);
+      query = notification ? query.eq('id',notification.id) : query.or('read.eq.false,read.is.null');
+      const result = await query.select('id');
+      if (result.error) throw result.error;
+      if (alive.current && identity.current === userId) {
+        const ids = new Set((result.data || []).map(item=>item.id));
+        setInbox(items=>items.map(item=>ids.has(item.id)?{...item,read:true}:item));
+        if (!ids.size) void loadNotifications({quiet:true});
+      }
+    } catch (error) { console.error('Genesis notification read:',error); if (alive.current) setActionError(true); }
+  };
+  const clearReadNotifications = async () => {
+    if (!currentUserId || actionBusy || !window.confirm(copy('¿Eliminar las alertas leídas de tu bandeja?','Remove read alerts from your inbox?'))) return;
+    setActionBusy(true); setActionError(false);
+    try {
+      const result = await supabase.from('system_notifications').delete().eq('recipient_id',currentUserId).eq('read',true).select('id');
+      if (result.error) throw result.error;
+      if (alive.current) { const ids = new Set((result.data || []).map(item=>item.id)); setInbox(items=>items.filter(item=>!ids.has(item.id))); }
+    } catch (error) { console.error('Genesis notification clear:',error); if (alive.current) setActionError(true); }
+    finally { if (alive.current) setActionBusy(false); }
+  };
+  const openNotification = notification => {
+    if (activeView !== 'INBOX' || notification.recipient_id !== currentUserId) return;
+    if (!notification.read) void updateRead(notification);
+    closeCenter();
+    if (onNotificationOpen) onNotificationOpen(notification);
+    else { const target = notificationTarget(notification); if (target) navigate(target); }
+  };
   const getPushFailureMessage = (code) => {
     const messages = {
       PUSH_UNSUPPORTED: copy(
@@ -274,389 +274,57 @@ export default function NotificationCenter({
     );
   };
 
+
   const handlePushToggle = async () => {
-    if (
-      pushBusy ||
-      !currentUserId
-    ) {
-      return;
-    }
-
-    setPushBusy(true);
-    setPushMessage(null);
-
+    if (pushBusy || !currentUserId) return;
+    setPushBusy(true); setPushMessage(null);
+    const disabling = pushStatus.subscribed;
     try {
-      const result =
-        pushStatus.subscribed
-          ? await disableGenesisPush()
-          : await enableGenesisPush();
-
-      if (!result?.ok) {
-        setPushMessage(
-          getPushFailureMessage(
-            result?.code
-          )
-        );
-
-        await loadPushStatus();
-
-        return;
-      }
-
+      const result = disabling ? await disableGenesisPush() : await enableGenesisPush();
+      setPushMessage(result?.ok ? (disabling ? copy('Push desactivado en este navegador.','Push disabled in this browser.') : copy('Dispositivo registrado para Push.','Device registered for Push.')) : getPushFailureMessage(result?.code));
       await loadPushStatus();
-
-      setPushMessage(
-        pushStatus.subscribed
-          ? copy(
-              'Push fue desactivado para este dispositivo.',
-              'Push was disabled for this device.'
-            )
-          : copy(
-              'Este dispositivo quedó registrado para Push.',
-              'This device is registered for Push.'
-            )
-      );
-    } catch (error) {
-      console.error(
-        'Genesis push toggle error:',
-        error
-      );
-
-      setPushMessage(
-        copy(
-          'Ocurrió un error al actualizar Push.',
-          'An error occurred while updating Push.'
-        )
-      );
-
-      await loadPushStatus();
-    } finally {
-      setPushBusy(false);
-    }
+    } catch (error) { console.error('Genesis push toggle:',error); setPushMessage(copy('No se pudo actualizar Push. Intenta de nuevo.','Could not update Push. Please retry.')); }
+    finally { if (alive.current) setPushBusy(false); }
   };
-
-  const pushStatusText = (() => {
-    if (!pushStatus.supported) {
-      return copy(
-        'Push no disponible en este navegador.',
-        'Push is unavailable in this browser.'
-      );
-    }
-
-    if (!pushStatus.vapidConfigured) {
-      return copy(
-        'Push no está configurado para este entorno.',
-        'Push is not configured for this environment.'
-      );
-    }
-
-    if (pushStatus.permission === 'denied') {
-      return copy(
-        'Bloqueado por los permisos del navegador.',
-        'Blocked by browser permissions.'
-      );
-    }
-
-    if (pushStatus.subscribed) {
-      return copy(
-        'Este dispositivo está registrado.',
-        'This device is registered.'
-      );
-    }
-
-    return copy(
-      'Push está disponible para este dispositivo.',
-      'Push is available for this device.'
-    );
-  })();
-
-  const pushActionDisabled =
-    pushBusy ||
-    !currentUserId ||
-    !pushStatus.supported ||
-    !pushStatus.vapidConfigured ||
-    (
-      pushStatus.permission === 'denied' &&
-      !pushStatus.subscribed
-    );
-
-  const openCenter = () => {
-    setIsOpen((current) => !current);
-
-    if (!isOpen) {
-      loadNotifications();
-    }
-  };
-
-  const markAllAsRead = async () => {
-    if (!currentUserId || unreadCount === 0) return;
-
-    const { error } = await supabase
-      .from('system_notifications')
-      .update({ read: true })
-      .eq('recipient_id', currentUserId)
-      .eq('read', false);
-
-    if (error) {
-      console.error('Genesis notification read-all error:', error);
-      return;
-    }
-
-    setInbox((current) =>
-      current.map((notification) => ({ ...notification, read: true }))
-    );
-  };
-
-  const markAsRead = async (notification) => {
-    if (!currentUserId || notification.recipient_id !== currentUserId || notification.read) {
-      return;
-    }
-
-    const { error } = await supabase
-      .from('system_notifications')
-      .update({ read: true })
-      .eq('id', notification.id)
-      .eq('recipient_id', currentUserId);
-
-    if (error) {
-      console.error('Genesis notification read error:', error);
-      return;
-    }
-
-    setInbox((current) =>
-      current.map((item) =>
-        item.id === notification.id ? { ...item, read: true } : item
-      )
-    );
-  };
-
-  const clearReadNotifications = async () => {
-    if (!currentUserId || readCount === 0) return;
-
-    const confirmed = window.confirm(
-      copy(
-        'Eliminar todas las alertas leídas de tu bandeja?',
-        'Remove all read alerts from your inbox?'
-      )
-    );
-
-    if (!confirmed) return;
-
-    const { error } = await supabase
-      .from('system_notifications')
-      .delete()
-      .eq('recipient_id', currentUserId)
-      .eq('read', true);
-
-    if (error) {
-      console.error('Genesis notification clear-read error:', error);
-      return;
-    }
-
-    setInbox((current) =>
-      current.filter((notification) => !notification.read)
-    );
-  };
-  const visibleNotifications =
-    activeView === 'SYSTEM' ? systemActivity : inbox;
-
-  return (
-    <div className={'relative ' + className}>
-      <button
-        type="button"
-        onClick={openCenter}
-        className={'relative inline-flex h-10 w-10 items-center justify-center rounded-xl border bg-black/20 transition-colors hover:bg-black/10 ' + borderClass}
-        title={copy('Notificaciones', 'Notifications')}
-        aria-label={copy('Abrir notificaciones', 'Open notifications')}
-        aria-expanded={isOpen}
-      >
-        {unreadCount > 0 ? (
-          <BellRing size={18} className={accentClass} />
-        ) : (
-          <Bell size={18} />
-        )}
-        {unreadCount > 0 && (
-          <span className={'absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border border-black px-1 text-[9px] font-black text-black ' + (accentClass === 'text-amber-500' ? 'bg-amber-500' : 'bg-white')}>
-            {unreadCount > 9 ? '9+' : unreadCount}
-          </span>
-        )}
-      </button>
-
-      {isOpen && (
-        <section
-          className={'absolute right-0 top-full z-50 mt-3 w-[min(24rem,calc(100vw-2rem))] overflow-hidden border genesis-panel shadow-2xl ' + borderClass + ' ' + panelClass}
-          aria-label={copy('Centro de notificaciones', 'Notification center')}
-        >
-          <div className={'flex items-start justify-between border-b px-5 py-4 ' + borderClass}>
-            <div>
-              <p className={'text-[10px] font-black uppercase tracking-[0.18em] ' + accentClass}>
-                {copy('Centro de notificaciones', 'Notification center')}
-              </p>
-              <h2 className="mt-1 text-sm font-black uppercase tracking-tight">
-                {copy('Actividad que requiere atenci\u00f3n', 'Activity requiring attention')}
-              </h2>
-            </div>
-            {activeView === 'INBOX' && unreadCount > 0 && (
-              <button
-                type="button"
-                onClick={markAllAsRead}
-                className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider opacity-70 transition hover:opacity-100"
-              >
-                <CheckCheck size={14} />
-                {copy('Le\u00eddas', 'Read')}
-              </button>
-            )}
-          </div>
-
-          {activeView === 'INBOX' && (
-            <div className={'border-b px-4 py-3 ' + borderClass}>
-              <div className="flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-[10px] font-black uppercase tracking-[0.14em]">
-                    {copy('Push del dispositivo', 'Device Push')}
-                  </p>
-
-                  <p className="mt-1 text-[9px] font-mono leading-relaxed opacity-60">
-                    {pushStatusText}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handlePushToggle}
-                  disabled={pushActionDisabled}
-                  className={
-                    'shrink-0 rounded-lg border px-3 py-2 text-[9px] font-black uppercase tracking-wider transition ' +
-                    borderClass +
-                    (
-                      pushActionDisabled
-                        ? ' cursor-not-allowed opacity-35'
-                        : ' hover:bg-black/10'
-                    )
-                  }
-                >
-                  {pushBusy
-                    ? copy('Procesando...', 'Working...')
-                    : pushStatus.subscribed
-                      ? copy('Desactivar', 'Disable')
-                      : copy('Activar', 'Enable')}
-                </button>
-              </div>
-
-              {pushMessage && (
-                <p className={'mt-2 text-[9px] font-mono leading-relaxed ' + accentClass}>
-                  {pushMessage}
-                </p>
-              )}
-            </div>
-          )}
-
-          {activeView === 'INBOX' && readCount > 0 && (
-            <div className={'border-b px-4 py-2 text-right ' + borderClass}>
-              <button
-                type="button"
-                onClick={clearReadNotifications}
-                className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider opacity-70 transition hover:opacity-100"
-              >
-                <Trash2 size={13} />
-                {copy('Limpiar le\u00eddas', 'Clear read')}
-              </button>
-            </div>
-          )}
-          {showSystemActivity && (
-            <div className={'flex gap-2 border-b px-4 py-3 ' + borderClass}>
-              <button
-                type="button"
-                onClick={() => setActiveView('INBOX')}
-                className={'rounded-lg px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-colors ' + (activeView === 'INBOX' ? 'bg-black/20' : 'opacity-50 hover:opacity-100')}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Inbox size={13} />
-                  {copy('Mi bandeja', 'My inbox')}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveView('SYSTEM')}
-                className={'rounded-lg px-3 py-2 text-[10px] font-black uppercase tracking-wider transition-colors ' + (activeView === 'SYSTEM' ? 'bg-black/20' : 'opacity-50 hover:opacity-100')}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Radio size={13} />
-                  {copy('Actividad', 'Activity')}
-                </span>
-              </button>
-            </div>
-          )}
-
-          <div className="max-h-[26rem] overflow-y-auto p-2">
-            {loading ? (
-              <div className="px-4 py-10 text-center text-xs font-mono opacity-60">
-                {copy('Cargando alertas...', 'Loading alerts...')}
-              </div>
-            ) : visibleNotifications.length === 0 ? (
-              <div className="px-4 py-10 text-center">
-                <Inbox size={26} className="mx-auto mb-3 opacity-30" />
-                <p className="text-xs font-mono opacity-60">
-                  {activeView === 'SYSTEM'
-                    ? copy('No hay actividad reciente.', 'No recent activity.')
-                    : copy('No tienes alertas pendientes.', 'You have no pending alerts.')}
-                </p>
-              </div>
-            ) : (
-              visibleNotifications.map((notification) => {
-                const canMarkRead =
-                  activeView === 'INBOX' &&
-                  notification.recipient_id === currentUserId &&
-                  !notification.read;
-
-                return (
-                  <button
-                    type="button"
-                    key={notification.id}
-                    onClick={() => {
-                      if (canMarkRead) markAsRead(notification);
-
-                      if (
-                        activeView === 'INBOX' &&
-                        notification.recipient_id === currentUserId
-                      ) {
-                        onNotificationOpen?.(notification);
-                      }
-                    }}
-                    className={'w-full rounded-xl px-3 py-3 text-left transition-colors ' + (canMarkRead ? 'hover:bg-black/10' : 'cursor-default') + (!notification.read && activeView === 'INBOX' ? ' bg-black/10' : '')}
-                  >
-                    <div className="flex gap-3">
-                      <div className="pt-1">
-                        <Circle
-                          size={9}
-                          fill="currentColor"
-                          className={!notification.read && activeView === 'INBOX' ? accentClass : 'opacity-20'}
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-start justify-between gap-3">
-                          <p className="truncate text-[11px] font-black uppercase tracking-wide">
-                            {notificationTypeLabel(notification.type, copy)}
-                          </p>
-                          <span className="shrink-0 text-[9px] font-mono opacity-50">
-                            {formatNotificationDate(notification.created_at, locale)}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-[10px] leading-relaxed opacity-65">
-                          {notificationMessage(notification.type, copy, notification.message)}
-                        </p>
-                        <p className={'mt-2 text-[9px] font-black uppercase tracking-widest ' + accentClass}>
-                          {notificationTypeLabel(notification.type, copy)}
-                        </p>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </section>
-      )}
-    </div>
-  );
+  const pushText = !pushStatus.supported ? copy('Este navegador no admite avisos del dispositivo. Las alertas de la app siguen disponibles.','Device notifications are unavailable here. In-app alerts remain available.') : !pushStatus.vapidConfigured ? copy('Avisos del dispositivo pendientes de configuración.','Device notifications await configuration.') : pushStatus.permission === 'denied' ? copy('Permiso bloqueado. Habilita las notificaciones en los ajustes de este sitio.','Permission blocked. Enable notifications in this site’s settings.') : pushStatus.subscribed ? copy('Este navegador tiene una suscripción Push.','This browser has a Push subscription.') : copy('Activa Push y acepta el permiso para recibir avisos fuera de la app.','Enable Push and allow notifications to receive alerts outside the app.');
+  const pushDisabled = pushBusy || !currentUserId || !pushStatus.supported || !pushStatus.vapidConfigured || (pushStatus.permission==='denied'&&!pushStatus.subscribed);
+  const visible = activeView==='SYSTEM'?systemActivity:inbox;
+  const panelStyle = { ...placement,backgroundColor:theme.cardColor,color:theme.textColor,borderColor:theme.borderColor,
+    '--genesis-accent':theme.brandColor,'--genesis-text':theme.textColor,'--genesis-muted':theme.themeId==='light'?'#525252':'#a3a3a3','--genesis-border':theme.borderColor,
+    '--genesis-accent-ink':theme.brandColor==='#2563eb'?'#fff':'#080a0b' };
+  return <div className={'relative '+className}>
+    <button ref={trigger} type="button" onClick={openCenter} aria-label={copy('Abrir notificaciones','Open notifications')} aria-expanded={isOpen} aria-controls={panelId} aria-haspopup="dialog"
+      className="genesis-notification-trigger" title={copy('Notificaciones','Notifications')}>
+      {unreadCount ? <BellRing size={18} style={{color:theme.brandColor}}/> : <Bell size={18}/>}
+      {unreadCount>0 && <span className="genesis-notification-badge" aria-label={`${unreadCount} ${copy('sin leer','unread')}`}>{unreadCount>9?'9+':unreadCount}</span>}
+    </button>
+    {isOpen && createPortal(<section ref={panel} id={panelId} role="dialog" aria-modal="false" tabIndex={-1} aria-label={copy('Centro de notificaciones','Notification center')} className="genesis-notification-panel" style={panelStyle}>
+      <header className="genesis-notification-header"><div><h2>{copy('Notificaciones','Notifications')}</h2><p>{copy('Tu actividad y próximos pasos','Your activity and next steps')}</p></div>
+        <button type="button" onClick={()=>closeCenter(true)} aria-label={copy('Cerrar notificaciones','Close notifications')}><X size={18}/></button>
+      </header>
+      <div className="genesis-notification-push"><div><strong>{copy('Avisos en este dispositivo','Device alerts')}</strong><p>{pushText}</p></div>
+        <button type="button" disabled={pushDisabled} onClick={handlePushToggle}>{pushBusy?copy('Procesando…','Working…'):pushStatus.subscribed?copy('Desactivar','Disable'):copy('Activar','Enable')}</button>
+        {pushMessage && <p role="status" className="genesis-notification-feedback">{pushMessage}</p>}
+      </div>
+      {showSystemActivity && <nav className="genesis-notification-tabs" aria-label={copy('Tipo de bandeja','Inbox type')}>
+        <button type="button" onClick={()=>setActiveView('INBOX')} aria-pressed={activeView==='INBOX'}><Inbox size={13}/>{copy('Mi bandeja','My inbox')}</button>
+        <button type="button" onClick={()=>setActiveView('SYSTEM')} aria-pressed={activeView==='SYSTEM'}><Radio size={13}/>{copy('Actividad','Activity')}</button>
+      </nav>}
+      <div className="genesis-notification-tools"><button type="button" onClick={()=>void loadNotifications()} disabled={loading}><RefreshCw size={13}/>{copy('Actualizar','Refresh')}</button>
+        {activeView==='INBOX' && unreadCount>0 && <button type="button" onClick={()=>void updateRead()}><CheckCheck size={13}/>{copy('Marcar leídas','Mark read')}</button>}
+        {activeView==='INBOX' && readCount>0 && <button type="button" disabled={actionBusy} onClick={clearReadNotifications}><Trash2 size={13}/>{copy('Limpiar leídas','Clear read')}</button>}
+      </div>
+      {(loadError||actionError) && <p role="alert" className="genesis-notification-error">{loadError?copy('No se pudo actualizar la bandeja. Conservamos los últimos avisos; pulsa Actualizar para reintentar.','Could not refresh. The last alerts are retained; select Refresh to retry.'):copy('No se pudo confirmar el cambio. Vuelve a intentarlo.','Could not confirm the change. Please retry.')}</p>}
+      <div className="genesis-notification-items" aria-busy={loading}>
+        {loading ? <p className="genesis-notification-empty" role="status">{copy('Cargando alertas…','Loading alerts…')}</p> : !visible.length ? (!loadError && <p className="genesis-notification-empty">{copy('No tienes avisos en esta bandeja.','No alerts in this inbox.')}</p>) : visible.map(notification =>
+          <button type="button" key={notification.id} onClick={()=>openNotification(notification)} className="genesis-notification-item" data-unread={activeView==='INBOX'&&!notification.read} disabled={activeView==='SYSTEM'}>
+            <Circle size={8} fill="currentColor" aria-hidden="true"/>
+            <span><span className="genesis-notification-item__title">{notificationTypeLabel(notification.type,copy)}</span>
+              <span className="genesis-notification-item__message">{locale!=='en'&&activeView==='INBOX'&&notification.message?notification.message:notificationMessage(notification.type,copy,notification.message)}</span>
+              <span className="genesis-notification-item__date">{formatNotificationDate(notification.created_at,locale)}</span>
+            </span>
+          </button>)}
+      </div>
+    </section>,document.body)}
+  </div>;
 }

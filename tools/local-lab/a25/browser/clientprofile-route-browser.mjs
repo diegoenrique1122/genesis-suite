@@ -177,12 +177,14 @@ try {
 
   // ---- Caso 5: aislamiento del historial en General ----
   await pc.getByRole('button', { name: /^General$/ }).first().click();
+  await pc.getByTestId('athlete-statistics').locator(':scope > summary').click();
   await pc.getByTestId('training-report').waitFor();
   const panel = (await pc.getByTestId('training-report').first().textContent()) || '';
   const cards = await pc.getByTestId('session-card').count();
   ok('C5a', 'el historial en General de B muestra solo su sesión (1 tarjeta, «Rutina Beta», sin «Rutina Alfa»)', '1/true/false', `${cards}/${/Rutina Beta/.test(panel)}/${/Rutina Alfa/.test(panel)}`);
   await nav(profileA); await pc.getByText('Atleta A RT').first().waitFor({ timeout: 30000 });
   await pc.getByRole('button', { name: /^General$/ }).first().click();
+  await pc.getByTestId('athlete-statistics').locator(':scope > summary').click();
   await pc.getByTestId('session-card').first().waitFor({ timeout: 30000 });
   const panelA = (await pc.getByTestId('training-report').first().textContent()) || '';
   ok('C5b', 'de vuelta en A, su historial muestra «Rutina Alfa» y nada de B', 'true/false', `${/Rutina Alfa/.test(panelA)}/${/Rutina Beta/.test(panelA)}`);
