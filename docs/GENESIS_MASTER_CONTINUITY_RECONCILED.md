@@ -1475,3 +1475,5 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
 
 ## F3.4 — identidad de acceso aprobada (27 noviembre 2026)
 - Entrada rediseñada con identidad negro/blanco/amarillo eléctrico, figura ascendente sobre base de código, SVG y favicon; mensaje «El cambio empieza contigo», ES/EN, móvil y movimiento reducido. Marca interna del coach conservada. Verificación: `npm run verify`; `tools/review/access-brand-browser.mjs` comprueba escritorio/móvil, ES/EN, etiquetas, enlaces de registro, error de login y recuperación mediante respuestas simuladas (sin cuentas reales ni escrituras de producción). No sustituye aceptación de Auth real. Próximo paso: aceptación visual del usuario en la URL original tras publicación desde main.
+
+- F3.4, ajuste posterior: círculo de carga de SecurityScreen y texto de validación de acceso con el verde eléctrico #dfff00 aprobado. Movimiento reducido respetado. Verificación: npm run verify; sin cambios en autenticación. Próximo paso: comprobar el ingreso en la URL original.

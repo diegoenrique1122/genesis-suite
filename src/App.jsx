@@ -131,7 +131,7 @@ function SecurityScreen({
 
     <div className="min-h-screen bg-[#0a0a0a] text-white flex flex-col items-center justify-center p-8 text-center">
 
-      <div className="w-16 h-16 border-4 border-neutral-800 border-t-amber-500 rounded-full animate-spin mb-6" />
+      <div className="w-16 h-16 border-4 border-neutral-800 border-t-[#dfff00] rounded-full animate-spin motion-reduce:animate-none mb-6" />
 
       <h1 className="text-xl font-black uppercase tracking-widest mb-3">
 
@@ -703,7 +703,7 @@ const ProtectedRoute = ({
 
     return (
 
-      <div className="min-h-screen bg-[#0a0a0a] text-amber-500 flex items-center justify-center font-bold uppercase tracking-widest">
+      <div className="min-h-screen bg-[#0a0a0a] text-[#dfff00] flex items-center justify-center font-bold uppercase tracking-widest">
 
         {security.validating}
 
