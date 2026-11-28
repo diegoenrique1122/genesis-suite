@@ -382,7 +382,7 @@ export default function AppTrainerPro() {
             <div className="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-4">
               <h3 className="text-xs font-black uppercase tracking-widest text-blue-500 mb-1">Estructura Generada</h3>
               <p className="text-[10px] text-blue-300/70 font-mono mb-3">Revisa el plan y envíalo a tu Coach para su auditoría.</p>
-              <button onClick={handleSendToCoach} disabled={saving} className="w-full py-3 rounded-xl font-black uppercase text-[10px] flex items-center justify-center gap-2 text-white" style={{ backgroundColor: theme.brandColor }}>
+              <button onClick={handleSendToCoach} disabled={saving} className="w-full py-3 rounded-xl font-black uppercase text-[10px] flex items-center justify-center gap-2 genesis-brand-button" style={{ backgroundColor: theme.brandColor }}>
                 {saving ? <Loader2 size={14} className="animate-spin" /> : <><Send size={14}/> Enviar al Coach para Auditoría</>}
               </button>
             </div>
@@ -788,7 +788,7 @@ export default function AppTrainerPro() {
           })()}
 
           <button
-            className="w-full mt-6 py-4 rounded-2xl font-black uppercase tracking-widest text-[11px] flex items-center justify-center gap-2 transition-all hover:brightness-110 shadow-[0_0_20px_rgba(0,0,0,0.3)] disabled:opacity-50 text-white"
+            className="w-full mt-6 py-4 rounded-2xl font-black uppercase tracking-widest text-[11px] flex items-center justify-center gap-2 transition-all hover:brightness-110 shadow-[0_0_20px_rgba(0,0,0,0.3)] disabled:opacity-50 genesis-brand-button"
             style={{ backgroundColor: theme.brandColor }}
             disabled={routineStatus !== 'APPROVED' || completingTraining}
             onClick={handleCompleteDay}

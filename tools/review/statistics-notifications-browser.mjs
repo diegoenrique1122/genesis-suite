@@ -147,7 +147,7 @@ try {
   assert.equal(await pa.getByRole('button',{name:'LB',exact:true}).getAttribute('aria-pressed'),'true');
   await pa.getByRole('button',{name:'KG',exact:true}).click();assert.equal(await pa.getByRole('button',{name:'KG',exact:true}).getAttribute('aria-pressed'),'true');
   await pa.waitForTimeout(250);
-  const pairs=await pa.locator('.genesis-muscle-label, .genesis-unit-selected').evaluateAll(es=>es.map(e=>({fg:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor})));
+  const pairs=await pa.locator('.genesis-muscle-label, .genesis-unit-selected, .genesis-brand-button').evaluateAll(es=>es.map(e=>({fg:getComputedStyle(e).color,bg:getComputedStyle(e).backgroundColor})));
   for(const pair of pairs){const lum=v=>{const rgb=v.match(/[0-9.]+/g).slice(0,3).map(x=>{const c=Number(x)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};const a=lum(pair.fg),b=lum(pair.bg);assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,theme+' '+JSON.stringify(pair));}
   await pa.screenshot({path:'.lab/notifications-shots/training-'+theme+'.png',fullPage:true});
  }
