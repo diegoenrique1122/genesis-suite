@@ -3,10 +3,14 @@ import { useLocale } from '../contexts/LocaleContext.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import {
-  DAY_TYPES, QUANTITY_UNITS, deviceTimeZone, draftWarnings, emptyDraftForm, emptyItem, emptyMeal, listTimeZones, validateDraftForm,
+  DAY_TYPES, QUANTITY_UNITS, WEEK_DAYS, deviceTimeZone, draftWarnings, emptyDraftForm, emptyItem, emptyMeal, listTimeZones, validateDraftForm,
 } from '../services/nutritionPlanService';
+import { readNutritionCatalog } from '../services/nutritionCatalogService';
+import { catalogFoodToDraftItem, nutrientsForGrams } from '../utils/nutritionCatalog';
+import { foodRestrictionConflicts, nutritionDayTotals, optimizeNutritionDraft } from '../utils/nutritionOptimizer';
 
 const DAY_LABELS = { EVERY_DAY: 'Diario', TRAINING_DAY: 'Día de entrenamiento', REST_DAY: 'Día de descanso' };
+const WEEK_DAY_LABELS = ['Todos los días', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const UNIT_LABELS = { G: 'g', ML: 'ml', SERVING: 'porción', UNIT: 'unidad' };
 const INPUT = 'mt-1 w-full rounded-lg border bg-black px-2 py-2 text-sm text-white';
 
@@ -34,6 +38,8 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
   const [notice, setNotice] = useState(null);
   const [stale, setStale] = useState(false);
   const [initial, setInitial] = useState(() => JSON.stringify(versionId ? null : initialForm ?? emptyDraftForm()));
+  const [catalog, setCatalog] = useState([]);
+  const [optimization, setOptimization] = useState(null);
   const device = useMemo(() => deviceTimeZone(), []);
 
   const loadDraft = useCallback(async () => {
@@ -64,9 +70,17 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
     return () => { active = false; };
   }, [versionId, loadDraft]);
 
-  const zones = useMemo(() => listTimeZones([form?.timeZone, device].filter(Boolean)), [form?.timeZone, device]);
+  useEffect(() => {
+    let active = true;
+    readNutritionCatalog().then((rows) => { if (active) setCatalog(rows); }).catch(() => { if (active) setCatalog([]); });
+    return () => { active = false; };
+  }, []);
+
+  const zones = listTimeZones([form?.timeZone, device].filter(Boolean));
   const errors = useMemo(() => (form ? Object.fromEntries(validateDraftForm(form).map((e) => [e.field, e.message])) : {}), [form]);
   const warnings = useMemo(() => (form ? draftWarnings(form) : []), [form]);
+  const dayTotals = useMemo(() => (form ? nutritionDayTotals(form) : []), [form]);
+  const safeCatalog = catalog.filter((food) => foodRestrictionConflicts(food, form?.surveyRestrictions).length === 0);
   const dirty = form !== null && JSON.stringify(form) !== initial;
 
   const patch = (changes) => setForm((f) => ({ ...f, ...changes }));
@@ -75,6 +89,26 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
     ...f,
     meals: f.meals.map((m, i) => (i === mi ? { ...m, items: m.items.map((it, j) => (j === ii ? { ...it, ...changes } : it)) } : m)),
   }));
+  const selectCatalogItem = (mi, ii, sourceCode) => {
+    const food = catalog.find((entry) => entry.sourceCode === sourceCode);
+    if (!food) return;
+    patchItem(mi, ii, catalogFoodToDraftItem(food));
+  };
+  const optimize = () => {
+    const result = optimizeNutritionDraft(form, catalog, form.surveyRestrictions);
+    setOptimization(result);
+    if (result.optimized) setForm(result.form);
+  };
+  const replaceConflict = (conflict, sourceCode) => {
+    const replacement = catalog.find((food) => food.sourceCode === sourceCode);
+    if (!replacement) return;
+    setForm((current) => ({ ...current, meals: current.meals.map((meal) => (
+      Number(meal.weekDay || 0) === Number(conflict.weekDay || 0) && meal.title === conflict.meal
+        ? { ...meal, items: meal.items.map((item) => item.sourceReference === conflict.sourceCode ? catalogFoodToDraftItem(replacement) : item) }
+        : meal
+    )) }));
+    setOptimization(null);
+  };
   const err = (field) => (attempted ? errors[field] : undefined);
   const border = (field) => (err(field) ? 'border-rose-500' : 'border-neutral-700');
 
@@ -175,6 +209,37 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
         ))}
       </div>
 
+      <div className="space-y-3 rounded-xl border border-sky-500/20 bg-sky-500/5 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h5 className="text-xs font-black uppercase tracking-widest text-sky-200">{uiText("Balance diario de la propuesta", locale)}</h5>
+            <p className="mt-1 text-[11px] text-neutral-400">{uiText("El ajuste usa únicamente alimentos vinculados al catálogo y redondea las porciones a múltiplos de 5 g. Sigue siendo una propuesta para revisión del coach.", locale)}</p>
+          </div>
+          <button type="button" disabled={!catalog.length} onClick={optimize} className="rounded-lg border border-sky-400/40 px-3 py-2 text-xs font-bold text-sky-100 disabled:opacity-40">{uiText("Ajustar gramajes a objetivos", locale)}</button>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {dayTotals.map((day) => <div key={day.weekDay} className="rounded-lg border border-white/10 bg-black/30 p-3 text-[11px] text-neutral-300">
+            <p className="font-bold text-white">{uiText(WEEK_DAY_LABELS[day.weekDay] || "Todos los días", locale)}</p>
+            <p>{day.calories} {uiText("kcal", locale)} · {uiText("P", locale)} {day.protein} · {uiText("C", locale)} {day.carbs} · {uiText("G", locale)} {day.fat}</p>
+            <p className={day.withinTolerance ? 'text-emerald-300' : 'text-amber-300'}>{day.withinTolerance ? uiText("Dentro del margen de macros", locale) : uiText("Requiere revisión", locale)}</p>
+            {day.unknownItems ? <p className="text-amber-300">{day.unknownItems} {uiText("alimentos sin nutrientes verificados", locale)}</p> : null}
+          </div>)}
+        </div>
+        {optimization?.conflicts?.length ? <div role="alert" className="rounded-lg border border-rose-500/30 p-3 text-xs text-rose-200">
+          <p className="font-bold">{uiText("No se ajustaron gramajes porque hay alimentos incompatibles con las restricciones declaradas.", locale)}</p>
+          {optimization.conflicts.map((conflict) => <div className="mt-2" key={`${conflict.weekDay}-${conflict.meal}-${conflict.sourceCode}`}>
+            <p>{conflict.meal}: {conflict.food}</p>
+            {conflict.substitutions.length ? <div className="mt-1 flex flex-wrap gap-2">
+              <span>{uiText("Sustituciones compatibles:", locale)}</span>
+              {conflict.substitutions.map((sourceCode) => {
+                const food = catalog.find((entry) => entry.sourceCode === sourceCode);
+                return food ? <button type="button" key={sourceCode} onClick={() => replaceConflict(conflict, sourceCode)} className="rounded border border-rose-300/40 px-2 py-1 font-bold">{food.name}</button> : null;
+              })}
+            </div> : <p>{uiText("No hay una sustitución verificada disponible en la misma categoría.", locale)}</p>}
+          </div>)}
+        </div> : null}
+      </div>
+
       <Field label={uiText("Nota del plan (opcional)", locale)} error={err("note")}>
         <textarea value={form.note} onChange={(e) => patch({ note: e.target.value })} rows={2} maxLength={4000} className={`${INPUT} ${border('note')}`} />
       </Field>
@@ -190,7 +255,12 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
         {form.meals.map((meal, mi) => (
           <fieldset key={mi} className="space-y-3 rounded-xl border border-neutral-800 p-3">
             <legend className="px-1 text-xs font-bold text-neutral-400">{uiText("Comida ", locale)}{mi + 1}</legend>
-            <div className="grid gap-3 sm:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-5">
+              <Field label={uiText("Día de la semana", locale)} error={err(`meals.${mi}.weekDay`)}>
+                <select value={meal.weekDay ?? 0} onChange={(e) => patchMeal(mi, { weekDay: Number(e.target.value) })} className={`${INPUT} ${border(`meals.${mi}.weekDay`)}`}>
+                  {WEEK_DAYS.map((day) => <option key={day} value={day}>{uiText(WEEK_DAY_LABELS[day], locale)}</option>)}
+                </select>
+              </Field>
               <Field label={uiText("Tipo de día", locale)} error={err(`meals.${mi}.dayType`)}>
                 <select value={meal.dayType} onChange={(e) => patchMeal(mi, { dayType: e.target.value })} className={`${INPUT} ${border(`meals.${mi}.dayType`)}`}>
                   {DAY_TYPES.map((d) => <option key={d} value={d}>{uiText(DAY_LABELS[d],locale)}</option>)}
@@ -217,13 +287,17 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
                 <div key={ii} className="space-y-2 rounded-lg border border-neutral-800 bg-black/30 p-3">
                   <div className="grid gap-3 sm:grid-cols-4">
                     <Field label={uiText("Alimento", locale)} error={err(`${p}.foodName`)}>
-                      <input value={item.foodName} onChange={(e) => patchItem(mi, ii, { foodName: e.target.value })} maxLength={200} className={`${INPUT} ${border(`${p}.foodName`)}`} />
+                      <input value={item.foodName} onChange={(e) => patchItem(mi, ii, { foodName: e.target.value, nutrientSource: 'COACH_DECLARED', sourceReference: '', catalogBase: null })} maxLength={200} className={`${INPUT} ${border(`${p}.foodName`)}`} />
                     </Field>
                     <Field label={uiText("Cantidad", locale)} error={err(`${p}.quantity`)}>
-                      <input inputMode="decimal" value={item.quantity} onChange={(e) => patchItem(mi, ii, { quantity: e.target.value })} className={`${INPUT} ${border(`${p}.quantity`)}`} />
+                      <input inputMode="decimal" value={item.quantity} onChange={(e) => {
+                        const base = catalog.find((entry) => entry.sourceCode === item.sourceReference) ?? item.catalogBase;
+                        const calculated = item.unit === 'G' ? nutrientsForGrams(base, e.target.value) : null;
+                        patchItem(mi, ii, { quantity: e.target.value, ...(calculated || {}) });
+                      }} className={`${INPUT} ${border(`${p}.quantity`)}`} />
                     </Field>
                     <Field label={uiText("Unidad", locale)} error={err(`${p}.unit`)}>
-                      <select value={item.unit} onChange={(e) => patchItem(mi, ii, { unit: e.target.value })} className={`${INPUT} ${border(`${p}.unit`)}`}>
+                      <select value={item.unit} onChange={(e) => patchItem(mi, ii, { unit: e.target.value, ...(e.target.value === 'G' ? {} : { nutrientSource: 'COACH_DECLARED', sourceReference: '', catalogBase: null }) })} className={`${INPUT} ${border(`${p}.unit`)}`}>
                         {QUANTITY_UNITS.map((u) => <option key={u} value={u}>{uiText(UNIT_LABELS[u],locale)}</option>)}
                       </select>
                     </Field>
@@ -231,17 +305,25 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
                       <input value={item.portion} onChange={(e) => patchItem(mi, ii, { portion: e.target.value })} maxLength={500} className={`${INPUT} ${border(`${p}.portion`)}`} />
                     </Field>
                   </div>
+                  <Field label={uiText("Referencia nutricional", locale)}>
+                    <select value={item.sourceReference || ''} onChange={(e) => e.target.value ? selectCatalogItem(mi, ii, e.target.value) : patchItem(mi, ii, { nutrientSource: 'COACH_DECLARED', sourceReference: '', catalogBase: null })} className={`${INPUT} border-neutral-700`}>
+                      <option value="">{uiText("Datos declarados manualmente por el coach", locale)}</option>
+                      {safeCatalog.map((food) => <option key={food.sourceCode} value={food.sourceCode}>{food.name} · {food.sourceCode}</option>)}
+                    </select>
+                  </Field>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                     {[['calories', uiText("Calorías (kcal)", locale)], ['protein', uiText("Proteína (g)", locale)], ['carbs', uiText("Carbohidratos (g)", locale)], ['fat', uiText("Grasas (g)", locale)]].map(([field, label]) => (
                       <Field key={field} label={uiText(label, locale)} error={err(`${p}.${field}`)}>
-                        <input inputMode="decimal" value={item[field]} onChange={(e) => patchItem(mi, ii, { [field]: e.target.value })} className={`${INPUT} ${border(`${p}.${field}`)}`} />
+                        <input inputMode="decimal" value={item[field]} onChange={(e) => patchItem(mi, ii, { [field]: e.target.value, nutrientSource: 'COACH_DECLARED', sourceReference: '', catalogBase: null })} className={`${INPUT} ${border(`${p}.${field}`)}`} />
                       </Field>
                     ))}
                     <div className="flex items-end">
                       <button type="button" onClick={() => patchMeal(mi, { items: meal.items.filter((_, j) => j !== ii) })} className="flex items-center gap-1 rounded-lg border border-neutral-600 px-3 py-2 text-xs font-bold text-neutral-300"><Trash2 size={14} aria-hidden="true" />{uiText(" Quitar", locale)}</button>
                     </div>
                   </div>
-                  <p className="text-[11px] text-neutral-500">{uiText("Nutrientes del alimento para la cantidad indicada. Déjalos vacíos si no se conocen: vacío significa desconocido, no cero. Fuente: declarado por el coach.", locale)}</p>
+                  <p className="text-[11px] text-neutral-500">{item.nutrientSource === 'FOOD_CATALOG'
+                    ? uiText("Los nutrientes se recalculan al cambiar los gramos. Fuente: USDA FoodData Central; valida que la descripción y preparación correspondan al alimento real.", locale)
+                    : uiText("Nutrientes del alimento para la cantidad indicada. Déjalos vacíos si no se conocen: vacío significa desconocido, no cero. Fuente: declarado por el coach.", locale)}</p>
                 </div>
               );
             })}

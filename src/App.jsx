@@ -1,7 +1,9 @@
 import PlatformSignature from './components/PlatformSignature';
 import {
   useEffect,
+  lazy,
   useMemo,
+  Suspense,
   useState,
 } from 'react';
 
@@ -40,29 +42,22 @@ import { LocaleProvider, useLocale } from './contexts/LocaleContext';
 // PAGES
 // ======================================================
 
-import Login from './pages/Login';
-
-import RegisterAthlete from './pages/RegisterAthlete';
-import RegisterCoach from './pages/RegisterCoach';
-
-import SuperAdminDashboard from './pages/SuperAdminDashboard';
-
-import CoachDashboard from './pages/CoachDashboard';
-import CoachSettings from './pages/CoachSettings';
-import CoachNotifications from './pages/CoachNotifications';
-
-import ClientProfile from './pages/ClientProfile';
-
-import ClientDashboard from './pages/ClientDashboard';
-import ClientOnboarding from './pages/ClientOnboarding';
-
-import ElArquitecto from './pages/ElArquitecto';
-import MonitoreoDisciplina from './pages/MonitoreoDisciplina';
-import AppTrainerPro from './pages/AppTrainerPro';
-import WomensPerformance from './pages/WomensPerformance';
+const Login = lazy(() => import('./pages/Login'));
+const RegisterAthlete = lazy(() => import('./pages/RegisterAthlete'));
+const RegisterCoach = lazy(() => import('./pages/RegisterCoach'));
+const SuperAdminDashboard = lazy(() => import('./pages/SuperAdminDashboard'));
+const CoachDashboard = lazy(() => import('./pages/CoachDashboard'));
+const CoachSettings = lazy(() => import('./pages/CoachSettings'));
+const CoachNotifications = lazy(() => import('./pages/CoachNotifications'));
+const ClientProfile = lazy(() => import('./pages/ClientProfile'));
+const ClientDashboard = lazy(() => import('./pages/ClientDashboard'));
+const ClientOnboarding = lazy(() => import('./pages/ClientOnboarding'));
+const ElArquitecto = lazy(() => import('./pages/ElArquitecto'));
+const MonitoreoDisciplina = lazy(() => import('./pages/MonitoreoDisciplina'));
+const AppTrainerPro = lazy(() => import('./pages/AppTrainerPro'));
+const WomensPerformance = lazy(() => import('./pages/WomensPerformance'));
 import { WOMENS_PERFORMANCE_PATH } from './services/womensPerformanceService';
-
-import Chat from './pages/Chat';
+const Chat = lazy(() => import('./pages/Chat'));
 
 
 const SECURITY_COPY = {
@@ -162,6 +157,12 @@ function SecurityScreen({
 
     </div>
   );
+}
+
+function RouteLoading() {
+  const { locale } = useLocale();
+  const security = SECURITY_COPY[locale] || SECURITY_COPY.es;
+  return <SecurityScreen title={security.validating} message="" allowLogout={false} />;
 }
 
 
@@ -915,6 +916,7 @@ export default function App() {
 
         <LocaleProvider>
 
+        <Suspense fallback={<RouteLoading />}>
         <Routes>
 
 
@@ -1237,6 +1239,7 @@ export default function App() {
 
 
         </Routes>
+        </Suspense>
         <PlatformSignature />
 
       </LocaleProvider>

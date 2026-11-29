@@ -2,7 +2,6 @@ import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
-import { utils, writeFile } from 'xlsx';
 import { readAthleteMonitoring } from '../services/athleteMonitoringService';
 import { analyzeTraining, summarizeNutrition } from '../utils/athleteHistoryAnalytics';
 import { formatLocalDate } from '../utils/trainingExecutionReport';
@@ -45,7 +44,8 @@ function HistoryTable({ headings, rows }) {
   );
 }
 
-function downloadHistory(sheets, athleteId) {
+async function downloadHistory(sheets, athleteId) {
+  const { utils, writeFile } = await import('xlsx');
   const book = utils.book_new();
   for (const [name, headings, rows] of sheets) {
     if (!rows.length) continue;
@@ -106,10 +106,10 @@ export default function AthleteHistoryAnalytics({
     recovery: columns.recovery.map((label) => label === 'Volumen de la sesión' ? `Volumen de la sesión (${unit}·rep)` : label),
   };
 
-  function exportWorkbook() {
+  async function exportWorkbook() {
     setExportFailed(false);
     try {
-      downloadHistory([
+      await downloadHistory([
         ['Alcance', ['Concepto', 'Detalle'], [
           { cells: ['Entrenamiento', 'Sesiones recientes del entrenador asignado, con sus programas anteriores.'] },
           { cells: ['Nutrición', 'Auto-reporte manual por fecha. La referencia de foto no acredita disponibilidad, ingesta ni hora de la comida.'] },

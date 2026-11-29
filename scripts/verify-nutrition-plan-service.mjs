@@ -1,4 +1,6 @@
 import { surveyDraft } from '../src/utils/nutritionSurvey.js';
+import { catalogFoodToDraftItem, matchCatalogFood, nutrientsForGrams } from '../src/utils/nutritionCatalog.js';
+import { foodRestrictionConflicts, nutritionDayTotals, optimizeNutritionDraft, parseNutritionRestrictions, safeFoodSubstitutions } from '../src/utils/nutritionOptimizer.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -214,15 +216,24 @@ assert.deepEqual(act('PENDING_REVIEW', 'v-x', { program: { status: 'ACTIVE', end
   assert.deepEqual(Object.keys(p).sort(), ['ends_on', 'meals', 'plan_note', 'starts_on', 'target_calories_kcal', 'target_carbs_g', 'target_fat_g', 'target_protein_g', 'time_zone', 'title']);
   assert.deepEqual([p.target_calories_kcal, p.target_protein_g, p.target_carbs_g, p.target_fat_g], [2000, 150, 200, 60]);
   assert.deepEqual(p.meals.map((m) => [m.day_type, m.meal_number]), [['EVERY_DAY', 1], ['TRAINING_DAY', 1], ['EVERY_DAY', 2]], 'numeración por tipo de día');
-  assert.deepEqual(Object.keys(p.meals[0]).sort(), ['day_type', 'instructions', 'items', 'local_time', 'meal_number', 'title']);
+  assert.deepEqual(Object.keys(p.meals[0]).sort(), ['day_type', 'instructions', 'items', 'local_time', 'meal_number', 'title', 'week_day']);
   assert.equal('local_time' in p.meals[1], false, 'sin hora no se envía la clave');
   assert.deepEqual(p.meals[0].items[0], { position: 1, food_name: 'Avena', quantity: 80, quantity_unit: 'G', nutrient_source: 'COACH_DECLARED', calories_kcal: 300, protein_g: 10.5 });
   assert.equal('carbs_g' in p.meals[0].items[0], false, 'nutriente vacío = desconocido, no cero');
   assert.deepEqual(p.meals[0].items[1], { position: 2, food_name: 'Leche', quantity: 1, quantity_unit: 'SERVING', nutrient_source: 'COACH_DECLARED', portion_description: '1 taza', preparation: 'fría' });
   assert.equal(p.meals[1].items[0].fat_g, 0, 'un cero explícito se conserva como cero');
+  const catalogForm = valid();
+  catalogForm.meals[0].items[0] = { ...item({ quantity: '120', calories: '198', protein: '37.2', carbs: '0', fat: '4.28' }),
+    foodName: 'Pechuga de pollo cocida', nutrientSource: 'FOOD_CATALOG', sourceReference: 'USDA_FDC:171477' };
+  assert.deepEqual(draftFormToPayload(catalogForm).meals[0].items[0], {
+    position: 1, food_name: 'Pechuga de pollo cocida', quantity: 120, quantity_unit: 'G', nutrient_source: 'FOOD_CATALOG',
+    source_reference: 'USDA_FDC:171477', calories_kcal: 198, protein_g: 37.2, carbs_g: 0, fat_g: 4.28,
+  }, 'la referencia USDA llega al contrato y no se presenta como dato manual');
+  catalogForm.meals[0].items[0].sourceReference = '';
+  assert.equal(draftFormToPayload(catalogForm).meals[0].items[0].nutrient_source, 'COACH_DECLARED', 'sin referencia verificable vuelve a dato manual');
   // Claves del contrato A2.2 (las demás las rechaza el servidor con PAYLOAD_FIELD_INVALID).
   const ALLOWED = new Set(['title', 'time_zone', 'starts_on', 'ends_on', 'target_calories_kcal', 'target_protein_g', 'target_carbs_g', 'target_fat_g', 'plan_note', 'meals']);
-  const ALLOWED_MEAL = new Set(['day_type', 'meal_number', 'title', 'local_time', 'instructions', 'items']);
+  const ALLOWED_MEAL = new Set(['week_day', 'day_type', 'meal_number', 'title', 'local_time', 'instructions', 'items']);
   const ALLOWED_ITEM = new Set(['position', 'food_name', 'quantity', 'quantity_unit', 'portion_description', 'preparation', 'calories_kcal', 'protein_g', 'carbs_g', 'fat_g', 'nutrient_source', 'source_reference']);
   assert.ok(Object.keys(p).every((k) => ALLOWED.has(k)));
   for (const m of p.meals) {
@@ -358,12 +369,64 @@ console.log('GENESIS_NUTRITION_PLAN_SERVICE_PASS');
 
 const surveySeed = { pending: false, latest: { revision: 2, answeredAt: '2026-11-28', answers: {
  goal: 'Objetivo revisado', foods: 'Pollo, arroz, lentejas, avena', allergies: 'Lácteos',
- avoid: 'Leche', schedule: 'Mañana y tarde', meals: '2',
-} } };
+ avoid: 'Leche', schedule: 'Mañana y tarde', meals: '2', activityLevel: 'MODERATE', trainingSessions: '4',
+} }, profile: { age: 30, weight: 70, height: 170, gender: 'Masculino', goal: 'Recomposición corporal' } };
 const surveyForm = surveyDraft(surveySeed);
-assert.equal(surveyForm.meals.length, 2);
+assert.equal(surveyForm.meals.length, 14);
 assert.equal(surveyForm.meals[0].items[0].foodName, 'Pollo');
-assert.equal(surveyForm.meals[0].items[0].quantity, '');
-assert.equal(surveyForm.calories, '');
+assert.equal(surveyForm.meals[0].items[0].quantity, '1');
+assert.equal(surveyForm.meals[0].weekDay, 1);
+assert.ok(Number(surveyForm.calories) > 0);
 assert.ok(surveyForm.note.includes('Lácteos'));
 assert.equal(surveyDraft({ ...surveySeed, pending: true }), null);
+
+const chickenCatalog = [{ sourceCode: 'USDA_FDC:171477', name: 'Pechuga de pollo cocida', description: 'Chicken breast', aliases: ['pollo', 'pechuga de pollo'],
+  defaultGrams: 120, basisGrams: 100, calories: 165, protein: 31, carbs: 0, fat: 3.57 }];
+assert.equal(matchCatalogFood('POLLO', chickenCatalog)?.sourceCode, 'USDA_FDC:171477');
+assert.equal(matchCatalogFood('pechuga de pollo', chickenCatalog)?.sourceCode, 'USDA_FDC:171477');
+assert.equal(matchCatalogFood('alimento inexistente', chickenCatalog), null);
+assert.deepEqual(nutrientsForGrams(chickenCatalog[0], 120), { calories: '198', protein: '37.2', carbs: '0', fat: '4.28' });
+assert.deepEqual(catalogFoodToDraftItem(chickenCatalog[0]), {
+  foodName: 'Pechuga de pollo cocida', quantity: '120', unit: 'G', portion: '120 g · peso comestible según referencia', preparation: '',
+  calories: '198', protein: '37.2', carbs: '0', fat: '4.28', nutrientSource: 'FOOD_CATALOG', sourceReference: 'USDA_FDC:171477', catalogBase: chickenCatalog[0],
+});
+const catalogSurvey = surveyDraft({ ...surveySeed, latest: { ...surveySeed.latest, answers: { ...surveySeed.latest.answers, foods: 'pollo', meals: '2' } } }, chickenCatalog);
+assert.equal(catalogSurvey.meals[0].items[0].nutrientSource, 'FOOD_CATALOG');
+assert.equal(catalogSurvey.meals[0].items[0].quantity, '120');
+assert.equal(catalogSurvey.meals[0].items[0].protein, '37.2');
+assert.ok(catalogSurvey.note.includes('1 de 1 alimentos reconocidos'));
+
+const restrictions = parseNutritionRestrictions({ allergies: 'Lácteos y maní', avoid: 'arroz, banano' });
+assert.deepEqual(restrictions.allergenTags.sort(), ['MILK', 'PEANUT']);
+assert.deepEqual(restrictions.avoidTerms, ['arroz', 'banano']);
+const optimizerCatalog = [
+  { sourceCode: 'P', name: 'Pollo', description: '', aliases: ['pollo'], category: 'PROTEIN', allergens: [], defaultGrams: 100, basisGrams: 100, calories: 165, protein: 25, carbs: 0, fat: 5 },
+  { sourceCode: 'T', name: 'Pavo', description: '', aliases: ['pavo'], category: 'PROTEIN', allergens: [], defaultGrams: 100, basisGrams: 100, calories: 159, protein: 25, carbs: 0, fat: 5 },
+  { sourceCode: 'C', name: 'Arroz', description: '', aliases: ['arroz'], category: 'CARBOHYDRATE', allergens: [], defaultGrams: 100, basisGrams: 100, calories: 130, protein: 0, carbs: 25, fat: 0 },
+  { sourceCode: 'F', name: 'Aceite', description: '', aliases: ['aceite'], category: 'FAT', allergens: [], defaultGrams: 20, basisGrams: 100, calories: 884, protein: 0, carbs: 0, fat: 100 },
+  { sourceCode: 'M', name: 'Leche', description: '', aliases: ['leche'], category: 'DAIRY', allergens: ['MILK'], defaultGrams: 200, basisGrams: 100, calories: 61, protein: 3, carbs: 5, fat: 3 },
+];
+assert.deepEqual(foodRestrictionConflicts(optimizerCatalog[4], restrictions), ['ALLERGEN:MILK']);
+assert.deepEqual(foodRestrictionConflicts(optimizerCatalog[2], restrictions), ['AVOID:arroz']);
+assert.deepEqual(safeFoodSubstitutions(optimizerCatalog[0], optimizerCatalog, restrictions).map((food) => food.sourceCode), ['T']);
+const optimizerForm = { calories: '1500', protein: '100', carbs: '150', fat: '50', surveyRestrictions: parseNutritionRestrictions({}), meals: [1, 2].map((n) => ({
+  weekDay: 1, dayType: 'EVERY_DAY', title: `Comida ${n}`, items: ['P', 'C', 'F'].map((code) => catalogFoodToDraftItem(optimizerCatalog.find((food) => food.sourceCode === code))),
+})) };
+const optimized = optimizeNutritionDraft(optimizerForm, optimizerCatalog);
+assert.equal(optimized.optimized, true);
+assert.equal(optimized.conflicts.length, 0);
+assert.equal(optimized.days.length, 1);
+assert.equal(optimized.days[0].withinTolerance, true);
+assert.ok(optimized.form.meals[0].items.every((item) => Number(item.quantity) % 5 === 0));
+assert.equal(nutritionDayTotals(optimized.form)[0].protein, optimized.days[0].protein);
+const conflictForm = structuredClone(optimizerForm);
+conflictForm.surveyRestrictions = parseNutritionRestrictions({ allergies: 'leche' });
+conflictForm.meals[0].items.push(catalogFoodToDraftItem(optimizerCatalog[4]));
+const blocked = optimizeNutritionDraft(conflictForm, optimizerCatalog);
+assert.equal(blocked.optimized, false);
+assert.equal(blocked.conflicts[0].sourceCode, 'M');
+const restrictedSurveySeed = { ...surveySeed, latest: { ...surveySeed.latest, answers: { ...surveySeed.latest.answers, foods: 'leche, arroz', allergies: 'lácteos', avoid: '', meals: '2' } } };
+const restrictedProposal = surveyDraft(restrictedSurveySeed, optimizerCatalog);
+assert.ok(restrictedProposal.meals.every((meal) => meal.items.every((item) => item.sourceReference !== 'M')));
+assert.deepEqual(restrictedProposal.excludedFoods, ['leche']);
+assert.equal(surveyDraft({ ...restrictedSurveySeed, latest: { ...restrictedSurveySeed.latest, answers: { ...restrictedSurveySeed.latest.answers, foods: 'leche' } } }, optimizerCatalog), null);

@@ -33,9 +33,6 @@ import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
 import LegacyNutritionHistory from '../components/LegacyNutritionHistory';
 import { hasLegacyCalendar } from '../utils/legacyNutritionExport';
 import { OPEN_PROGRAM_MESSAGE, describeConcurrencyError, isNoRows, isOpenProgramExists, requireWrittenRow } from '../utils/writeResult';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
 
 const roundToHalf = (num) => Math.round(num * 2) / 2;
 
@@ -1221,7 +1218,11 @@ function ClientProfileContent({ initialTab }) {
 
               {/* 🔥 BOTÓN DE PDF CORREGIDO */}
               <div className="flex gap-2">
-                <button onClick={() => {
+                <button onClick={async () => {
+                  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+                    import('jspdf'),
+                    import('jspdf-autotable'),
+                  ]);
                   const doc = new jsPDF('landscape');
                   doc.setFillColor(10, 10, 10); doc.rect(0, 0, 300, 30, 'F');
                   doc.setTextColor(245, 158, 11); doc.setFontSize(18); doc.text('CALENDARIO NUTRICIONAL VIP', 14, 20);
@@ -1241,7 +1242,8 @@ function ClientProfileContent({ initialTab }) {
                 }} className="bg-red-500/10 text-red-500 border border-red-500/30 hover:bg-red-500 hover:text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2">
                   <FileText size={14}/>{uiText(" PDF", locale)}</button>
 
-                <button onClick={() => {
+                <button onClick={async () => {
+                  const XLSX = await import('xlsx');
                   const rows = weeklyCalendar.map(r => ({ 'Día': r.day, 'Comida': r.meal, 'Alimentos Recomendados': r.food, 'Gramaje en Báscula': r.scale, 'Aporte Real (Macros)': r.macros, 'Propósito Clínico': r.reason }));
                   const ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{wch: 10}, {wch: 10}, {wch: 35}, {wch: 25}, {wch: 20}, {wch: 40}];
                   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Calendario VIP"); XLSX.writeFile(wb, `Calendario_VIP_${athlete?.full_name?.replace(/\s+/g, '_')}.xlsx`);
