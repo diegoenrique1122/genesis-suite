@@ -1,18 +1,9 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import {
   GENESIS_MODES,
 } from '../core';
-
-
-const GenesisModeContext =
-  createContext(null);
+import { GenesisModeContext } from './GenesisModeState';
 
 
 const VALID_MODES = new Set([
@@ -196,30 +187,4 @@ export function GenesisModeProvider({
 
     </GenesisModeContext.Provider>
   );
-}
-
-
-/**
- * =====================================================
- * HOOK
- * =====================================================
- */
-
-export function useGenesisMode() {
-
-  const context =
-    useContext(
-      GenesisModeContext
-    );
-
-
-  if (!context) {
-
-    throw new Error(
-      'useGenesisMode debe utilizarse dentro de GenesisModeProvider'
-    );
-  }
-
-
-  return context;
 }

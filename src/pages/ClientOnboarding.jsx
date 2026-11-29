@@ -196,8 +196,6 @@ export default function ClientOnboarding() {
       coachCode,
       fullName,
       age,
-      weight,
-      height,
       gender,
       goal,
       injuries,

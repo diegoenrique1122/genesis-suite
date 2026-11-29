@@ -33,3 +33,4 @@ supabase/.temp/
 
 # Laboratorio A2.5 (artefactos generados, nunca versionar)
 .lab/
+.netlify/

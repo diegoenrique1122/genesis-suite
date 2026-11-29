@@ -1,0 +1,4477 @@
+{
+  "findings": [
+    {
+      "id": "SEC-01",
+      "priority": "P0",
+      "status": "Brecha de guarda confirmada por inspección; explotación no ejecutada",
+      "title": "Cambio de training_plan por propietario sin pasar a auditoría",
+      "evidence": [
+        "REMOTE",
+        "CORE",
+        "TRAINER"
+      ],
+      "next": "Reproducir con atleta sintético APPROVED, revisar todas las guardas y exigir transición/revisión al modificar prescripción; probar que snapshot histórico permanece inmutable."
+    },
+    {
+      "id": "SEC-02",
+      "priority": "P0",
+      "status": "Cobertura de revocación insuficiente en helpers; prueba adversarial aislada pendiente",
+      "title": "Acceso directo con token aún vigente tras suspensión",
+      "evidence": [
+        "REMOTE",
+        "LIFE"
+      ],
+      "next": "Reproducir JWT conservado antes de suspensión; comprobar SELECT/UPDATE/RPC/Storage con cuenta suspendida y sesiones revocadas."
+    },
+    {
+      "id": "DEP-01",
+      "priority": "P1",
+      "status": "Confirmado en catálogo y configuración",
+      "title": "Cinco migraciones del repositorio no aplicadas a producción",
+      "versions": [
+        "20261110120000",
+        "20261120120000",
+        "20261125120000",
+        "20261128120000",
+        "20261130120000"
+      ],
+      "next": "Reconciliar contra cambios recientes de onboarding y guardas; no aplicar en lote sin comparación funcional."
+    },
+    {
+      "id": "DATA-01",
+      "priority": "P1",
+      "status": "Confirmado en código",
+      "title": "Upload de comida cambia cumplimiento a YES",
+      "evidence": [
+        "DISC"
+      ],
+      "next": "Guardar evidencia sin modificar declaración; agregar prueba de independencia."
+    },
+    {
+      "id": "DATA-02",
+      "priority": "P1",
+      "status": "Confirmado en código",
+      "title": "Cinco comidas diarias fijas frente a planes de 2–6",
+      "evidence": [
+        "DISC",
+        "SURVEY",
+        "NUTRITION"
+      ],
+      "next": "Vincular slots a versión/comida prescrita y definir cambios intradía."
+    },
+    {
+      "id": "DATA-03",
+      "priority": "P1",
+      "status": "Confirmado en código",
+      "title": "Gráfica por defecto con curvas de ejemplo y editor arbitrario",
+      "evidence": [
+        "COACH",
+        "LEGACY"
+      ],
+      "next": "Sustituir con métricas fuente y estados sin datos; preservar contenido histórico como material informativo identificado."
+    }
+  ],
+  "inventory": {
+    "publicTables": 31,
+    "privateTables": 8,
+    "publicTablesWithoutRls": 0,
+    "storageBuckets": 7,
+    "edgeFunctions": 4,
+    "routeDeclarations": 17,
+    "productionMigrationCount": 64,
+    "missingProductionVersions": [
+      "20261110120000",
+      "20261120120000",
+      "20261125120000",
+      "20261128120000",
+      "20261130120000"
+    ],
+    "proposedCoexistenceMigrationNotInstalled": true,
+    "realtimeTables": [
+      "chat_messages",
+      "system_notifications"
+    ],
+    "cronJobs": [
+      {
+        "name": "genesis-push-delivery-every-minute",
+        "active": true,
+        "schedule": "* * * * *",
+        "successfulExecutionsObservedInLast24Hours": 705
+      }
+    ]
+  },
+  "validation": {
+    "verify": {
+      "result": "PASS",
+      "log": ".lab/master-audit-verify.log",
+      "caveat": "lint:changed no encontró diferencias con origin/main; no valida todo el repositorio."
+    },
+    "eslintSrc": {
+      "errors": 1,
+      "warnings": 1,
+      "error": "GenesisModeContext.jsx:208 react-refresh/only-export-components",
+      "warning": "ClientOnboarding.jsx:194 react-hooks/exhaustive-deps"
+    },
+    "fullLint": {
+      "result": "INTERRUMPIDO",
+      "reason": "eslint . recorre bundles generados dentro de .lab; se acotó a eslint src, sin cambiar configuración."
+    },
+    "npmAuditProduction": {
+      "critical": 0,
+      "high": 0,
+      "moderate": 0,
+      "low": 1,
+      "affectedDependency": "dompurify (transitiva)",
+      "fixAvailable": true
+    },
+    "build": {
+      "result": "PASS",
+      "mainChunkKb": 2011.72,
+      "mainChunkGzipKb": 614.08
+    },
+    "notExecuted": [
+      "Nueva batería completa de navegador para todos los perfiles",
+      "Suites Docker completas",
+      "Pruebas destructivas o de penetración contra clientes reales",
+      "Correo real de confirmación/recuperación",
+      "Entrega visible de push en dispositivos físicos",
+      "Smoke IA que consuma cuota"
+    ],
+    "productionReadOnly": true,
+    "productChanged": false
+  },
+  "statusOverrides": {
+    "F1.3.02": "Bloqueado: integridad de aprobación",
+    "F1.3.03": "Bloqueado: revocación pendiente de prueba/cierre",
+    "F1.4.03": "Bloqueado en producción: migración de renovación ausente",
+    "F4.3.02": "Parcial, deshabilitado en producción",
+    "F5.1.04": "Bloqueado para coexistencia segura: solo propuesta SQL",
+    "F6.2.02": "Bloqueado por calidad del dato declarado",
+    "F6.4.03": "Pendiente de decisión sobre fotos protegidas",
+    "F9.4.02": "Bloqueado externamente según último checkpoint, no revalidado"
+  },
+  "date": "2026-11-28",
+  "repository": "C:/Users/diego/genesis-consolidacion",
+  "commit": "2e348e5e80c1256d2e8f4451dc92658f4640856d",
+  "productionProject": "kfcprkjhlcimdfcxputm",
+  "productionDeploy": "6b0b05786660d1012be3d466",
+  "method": {
+    "weights": {
+      "implementation": 25,
+      "realConnection": 25,
+      "controlsAndIntegration": 20,
+      "acceptedAndAvailable": 30
+    },
+    "deliverableWeight": 1,
+    "global": "sum(score)/numberOfDeliverables",
+    "scope": "Alcance recuperado F0–F11 y contratos posteriores. No equivale a tiempo ejecutado ni certifica el mapa histórico perdido. Checkpoints binarios de evidencia; aceptación específica no equivale a piloto integral."
+  },
+  "evidence": {
+    "MAP": "docs/GENESIS_MASTER_ROADMAP_2026_11.md",
+    "CONTRACT": "docs/GENESIS_C3B14_3C_PRODUCT_REDUCTION_CONTRACT.md",
+    "MEMORY": "docs/GENESIS_MASTER_CONTINUITY_RECONCILED.md",
+    "APP": "src/App.jsx",
+    "CORE": "src/core/plans/planDefinitions.js; src/core/entitlements/getEntitlements.js; src/core/modes/canSwitchMode.js",
+    "AUTH": "src/pages/Login.jsx; src/pages/RegisterAthlete.jsx; src/pages/RegisterCoach.jsx",
+    "ONBOARD": "src/pages/ClientOnboarding.jsx; src/services/athleteBoundaryService.js; supabase/functions/genesis-athlete-boundary/index.ts",
+    "LIFE": "supabase/functions/genesis-account-lifecycle/index.ts; src/pages/SuperAdminDashboard.jsx",
+    "PROGRAM": "src/pages/ClientProfile.jsx:550; supabase/migrations/20261128120000_genesis_program_renewal_close_expired.sql",
+    "INVITE": "src/components/CoachInvitations.jsx; src/utils/invitationFlags.js; supabase/migrations/20261130120000_genesis_athlete_nominal_invitation.sql",
+    "ADMIN": "src/pages/SuperAdminDashboard.jsx; src/components/AdminAnalytics.jsx; src/services/adminAnalytics.js",
+    "COACH": "src/pages/CoachDashboard.jsx; src/pages/ClientProfile.jsx; src/pages/CoachSettings.jsx",
+    "BRAND": "src/contexts/ThemeContext.jsx; src/components/PlatformSignature.jsx; src/components/CoachShortcutSettings.jsx",
+    "ATHLETE": "src/pages/ClientDashboard.jsx; src/components/AthletePreferences.jsx",
+    "UI": "src/components/layout/GenesisAppShell.jsx; src/components/ui/GenesisUi.jsx; src/index.css",
+    "LOCALE": "src/contexts/LocaleContext.jsx; src/i18n/interfaceText.js; src/i18n/interfaceCatalog.js",
+    "UNITS": "src/core/measurementUnits.js; src/components/AthletePreferences.jsx; src/pages/AppTrainerPro.jsx",
+    "TRAINER": "src/pages/AppTrainerPro.jsx; src/utils/TrainerProEngine.js",
+    "EXEC": "src/utils/workoutPerformanceData.js; src/services/trainingExecutionService.js; src/utils/trainerProFlags.js",
+    "LIBRARY": "src/components/CoachExerciseLibrary.jsx; src/data/coachExerciseCatalog.js; src/utils/coachRoutineDraft.js; tools/review/exercise-library-browser.mjs",
+    "REPORT": "src/components/TrainingExecutionReport.jsx; src/services/trainingHistoryService.js; src/utils/trainingExecutionReport.js",
+    "NUTRITION": "src/services/nutritionPlanService.js; src/components/NutritionVersionsPanel.jsx; src/components/NutritionDraftEditor.jsx; src/components/NutritionEffectivePlan.jsx",
+    "SURVEY": "src/components/NutritionSurvey.jsx; src/utils/nutritionSurvey.js; supabase/migrations/20261128022450_nutrition_survey.sql",
+    "GOAL": "src/components/GoalChangePanel.jsx; supabase/migrations/20261128051634_goal_change_review.sql",
+    "LEGACY": "src/pages/ElArquitecto.jsx; src/pages/ClientProfile.jsx; supabase/proposed-migrations/20261113120000_genesis_legacy_nutrition_coexistence_f5.sql",
+    "DISC": "src/pages/MonitoreoDisciplina.jsx; supabase/migrations/20260824214500_genesis_daily_discipline_pipeline_002b4b1.sql",
+    "STORAGE": "src/services/storageService.js; src/services/evidenceStorageService.js",
+    "RETENTION": "docs/GENESIS_PHOTO_COMPRESSION_LIFECYCLE.md; docs/GENESIS_F5_SYNC_Y_EVIDENCIA.md",
+    "MONITOR": "src/components/CoachMonitoringPanel.jsx; src/services/athleteMonitoringService.js",
+    "WOMEN": "src/pages/WomensPerformance.jsx; src/services/womensPerformanceService.js; src/components/WomensPerformanceContext.jsx; supabase/migrations/20261127224047_womens_performance.sql",
+    "HISTORY": "src/components/AthleteHistoryAnalytics.jsx; src/utils/athleteHistoryAnalytics.js; src/components/TrainingExecutionReport.jsx",
+    "CHAT": "src/pages/Chat.jsx; src/components/AdminChatDock.jsx; supabase/migrations/20260824203700_genesis_chat_broadcast_realtime_002b3b.sql",
+    "NOTIFY": "src/components/NotificationCenter.jsx; src/pages/CoachNotifications.jsx; src/services/notificationTarget.js; supabase/migrations/20261128051630_profile_notification_events.sql",
+    "PUSH": "src/services/pushNotifications.js; public/genesis-sw.js; supabase/functions/genesis-push-delivery/index.ts; supabase/migrations/20261128051632_push_dispatch_schedule.sql",
+    "BADGES": "src/services/badgeService.js; supabase/migrations/20260824223000_genesis_badges_authority_002b4b2a.sql",
+    "AI": "supabase/functions/generate-athlete-analysis/index.ts; src/pages/ClientProfile.jsx",
+    "QA": "package.json; scripts/lint-changed.mjs; eslint.config.js; scripts/verify-*.mjs; tools/review",
+    "DEPLOY": "netlify.toml; public/_redirects; src/supabaseClient.js",
+    "FUTURE": "src/components/UpcomingSports.jsx; src/services/syncWearableData.js",
+    "REMOTE": "Inspección de catálogo de producción kfcprkjhlcimdfcxputm, 28-11-2026: pg_proc, pg_trigger, pg_policies, ACL, storage.buckets, cron y supabase_migrations. Solo lectura.",
+    "BRANCH": "Inspección Git main 2e348e5; test/recorrido-atleta-continuo cd61baa; integration/f5-2-a25 4200818; beta 6764bbc."
+  },
+  "phases": [
+    {
+      "id": "F0",
+      "deliverables": 11,
+      "points": 685,
+      "percent": 62.27272727272727,
+      "weightPercent": 4.954954954954955
+    },
+    {
+      "id": "F1",
+      "deliverables": 22,
+      "points": 1335,
+      "percent": 60.68181818181818,
+      "weightPercent": 9.90990990990991
+    },
+    {
+      "id": "F2",
+      "deliverables": 11,
+      "points": 175,
+      "percent": 15.909090909090908,
+      "weightPercent": 4.954954954954955
+    },
+    {
+      "id": "F3",
+      "deliverables": 24,
+      "points": 1700,
+      "percent": 70.83333333333333,
+      "weightPercent": 10.81081081081081
+    },
+    {
+      "id": "F4",
+      "deliverables": 21,
+      "points": 1050,
+      "percent": 50.0,
+      "weightPercent": 9.45945945945946
+    },
+    {
+      "id": "F5",
+      "deliverables": 19,
+      "points": 1120,
+      "percent": 58.94736842105263,
+      "weightPercent": 8.558558558558559
+    },
+    {
+      "id": "F6",
+      "deliverables": 25,
+      "points": 1000,
+      "percent": 40.0,
+      "weightPercent": 11.26126126126126
+    },
+    {
+      "id": "F7",
+      "deliverables": 14,
+      "points": 950,
+      "percent": 67.85714285714286,
+      "weightPercent": 6.306306306306306
+    },
+    {
+      "id": "F8",
+      "deliverables": 25,
+      "points": 1335,
+      "percent": 53.4,
+      "weightPercent": 11.26126126126126
+    },
+    {
+      "id": "F9",
+      "deliverables": 17,
+      "points": 1000,
+      "percent": 58.8235294117647,
+      "weightPercent": 7.657657657657657
+    },
+    {
+      "id": "F10",
+      "deliverables": 18,
+      "points": 830,
+      "percent": 46.111111111111114,
+      "weightPercent": 8.108108108108109
+    },
+    {
+      "id": "F11",
+      "deliverables": 15,
+      "points": 250,
+      "percent": 16.666666666666668,
+      "weightPercent": 6.756756756756757
+    }
+  ],
+  "totalDeliverables": 222,
+  "totalPoints": 11430,
+  "globalPercent": 51.486486486486484,
+  "rows": [
+    {
+      "id": "F0.1.01",
+      "phase": "F0",
+      "subphase": "F0.1",
+      "title": "Memoria de continuidad reconciliada",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "MAP",
+        "MEMORY"
+      ],
+      "missing": "Actualizar encabezados y contradicciones históricas vigentes."
+    },
+    {
+      "id": "F0.1.02",
+      "phase": "F0",
+      "subphase": "F0.1",
+      "title": "Tabla original y 22 jornadas históricas",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "MAP",
+        "MEMORY"
+      ],
+      "missing": "No recuperadas; no inventar alcance ni marcarlo cerrado."
+    },
+    {
+      "id": "F0.1.03",
+      "phase": "F0",
+      "subphase": "F0.1",
+      "title": "Trazabilidad de contratos posteriores",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "CONTRACT",
+        "MEMORY"
+      ],
+      "missing": "Unificar precedencia de acuerdos y tareas sin ubicación actual."
+    },
+    {
+      "id": "F0.2.01",
+      "phase": "F0",
+      "subphase": "F0.2",
+      "title": "Main y origen sincronizados",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "BRANCH"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F0.2.02",
+      "phase": "F0",
+      "subphase": "F0.2",
+      "title": "Consolidación de trabajo de otras ramas",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "BRANCH"
+      ],
+      "missing": "Integrar las pruebas y documentos de cd61baa; conservar backups."
+    },
+    {
+      "id": "F0.2.03",
+      "phase": "F0",
+      "subphase": "F0.2",
+      "title": "Paridad Git/esquema productivo",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "REMOTE",
+        "PROGRAM",
+        "INVITE",
+        "EXEC",
+        "LEGACY"
+      ],
+      "missing": "Resolver cinco migraciones versionadas ausentes y coexistencia propuesta; comprobar definiciones, no solo nombres."
+    },
+    {
+      "id": "F0.2.04",
+      "phase": "F0",
+      "subphase": "F0.2",
+      "title": "Reproducibilidad del esquema desde cero",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "MEMORY",
+        "QA"
+      ],
+      "missing": "Versionar esquema base y demostrar restauración sin manifiestos locales externos."
+    },
+    {
+      "id": "F0.2.05",
+      "phase": "F0",
+      "subphase": "F0.2",
+      "title": "Entorno de revisión independiente",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "MAP",
+        "REMOTE"
+      ],
+      "missing": "Reconciliar diferencias con producción y laboratorio antes de futuras promociones."
+    },
+    {
+      "id": "F0.2.06",
+      "phase": "F0",
+      "subphase": "F0.2",
+      "title": "Identidad del despliegue original",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "DEPLOY",
+        "BRANCH"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F0.3.01",
+      "phase": "F0",
+      "subphase": "F0.3",
+      "title": "Matriz y cálculo trazable de esta auditoría",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "MAP"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F0.3.02",
+      "phase": "F0",
+      "subphase": "F0.3",
+      "title": "Registro fiable de tiempo efectivo",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "MEMORY",
+        "BRANCH"
+      ],
+      "missing": "Las horas de commits son aproximadas; falta medición de pausas y trabajo efectivo."
+    },
+    {
+      "id": "F1.1.01",
+      "phase": "F1",
+      "subphase": "F1.1",
+      "title": "Roles y planes canónicos",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "CORE",
+        "APP",
+        "REMOTE"
+      ],
+      "missing": "Cerrar matriz de rutas, API y planes, incluyendo transiciones."
+    },
+    {
+      "id": "F1.1.02",
+      "phase": "F1",
+      "subphase": "F1.1",
+      "title": "Aplicación única de Ignición",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "CORE",
+        "PROGRAM"
+      ],
+      "missing": "Aceptar TRAINING/NUTRITION en ambos perfiles y vencimiento."
+    },
+    {
+      "id": "F1.1.03",
+      "phase": "F1",
+      "subphase": "F1.1",
+      "title": "Límites comerciales de atletas",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "CORE",
+        "ONBOARD"
+      ],
+      "missing": "Revalidar límites con concurrencia y cambios de plan."
+    },
+    {
+      "id": "F1.1.04",
+      "phase": "F1",
+      "subphase": "F1.1",
+      "title": "Coherencia de capacidades Evolución/Élite",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "CORE",
+        "COACH"
+      ],
+      "missing": "Editor exige coachIsElite aunque Core y guardas permiten overrides en Evolución."
+    },
+    {
+      "id": "F1.2.01",
+      "phase": "F1",
+      "subphase": "F1.2",
+      "title": "Inicio y cierre de sesión",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "AUTH",
+        "APP"
+      ],
+      "missing": "Aceptar flujo vigente completo, errores y expiración en dispositivos objetivo."
+    },
+    {
+      "id": "F1.2.02",
+      "phase": "F1",
+      "subphase": "F1.2",
+      "title": "Registro de atleta y entrenador",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "AUTH",
+        "ONBOARD"
+      ],
+      "missing": "Validar correo real y enlace de confirmación; no sustituirlo por confirmación administrativa."
+    },
+    {
+      "id": "F1.2.03",
+      "phase": "F1",
+      "subphase": "F1.2",
+      "title": "Biometría y alta con fotos opcionales",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "ONBOARD",
+        "STORAGE"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F1.2.04",
+      "phase": "F1",
+      "subphase": "F1.2",
+      "title": "Borrador reanudable del alta",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "ONBOARD"
+      ],
+      "missing": "Repetir recuperación con red intermitente, sesión vencida y cambios recientes."
+    },
+    {
+      "id": "F1.2.05",
+      "phase": "F1",
+      "subphase": "F1.2",
+      "title": "Código genérico y vínculo al coach",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "ONBOARD",
+        "REMOTE"
+      ],
+      "missing": "Cerrar aceptación continua con registro público real."
+    },
+    {
+      "id": "F1.2.06",
+      "phase": "F1",
+      "subphase": "F1.2",
+      "title": "Invitación nominal por correo",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "INVITE",
+        "REMOTE"
+      ],
+      "missing": "RPC/tabla no instaladas en producción; flag ausente, pendiente alojada."
+    },
+    {
+      "id": "F1.2.07",
+      "phase": "F1",
+      "subphase": "F1.2",
+      "title": "Recuperación y cambio de contraseña",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "AUTH"
+      ],
+      "missing": "Probar recepción y enlace con configuración alojada real."
+    },
+    {
+      "id": "F1.2.08",
+      "phase": "F1",
+      "subphase": "F1.2",
+      "title": "Aceptación legal trazable",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "ONBOARD",
+        "REMOTE"
+      ],
+      "missing": "Se guarda booleano; falta versión de texto y registro explícito de aceptación por documento."
+    },
+    {
+      "id": "F1.3.01",
+      "phase": "F1",
+      "subphase": "F1.3",
+      "title": "Propiedad y aislamiento entre coaches",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "REMOTE",
+        "ONBOARD",
+        "REPORT"
+      ],
+      "missing": "Ampliar negativos de todos los dominios y ciclo de asignación."
+    },
+    {
+      "id": "F1.3.02",
+      "phase": "F1",
+      "subphase": "F1.3",
+      "title": "Inmutabilidad de una prescripción aprobada",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Bloqueado: integridad de aprobación",
+      "evidence": [
+        "REMOTE",
+        "COACH",
+        "TRAINER"
+      ],
+      "missing": "La guarda del propio atleta permite cambiar training_plan sin exigir transición a auditoría; reproducir aislado y cerrar."
+    },
+    {
+      "id": "F1.3.03",
+      "phase": "F1",
+      "subphase": "F1.3",
+      "title": "Revocación inmediata de acceso por suspensión",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Bloqueado: revocación pendiente de prueba/cierre",
+      "evidence": [
+        "REMOTE",
+        "LIFE"
+      ],
+      "missing": "Helpers is_assigned_coach/can_read_athlete_profile no comprueban estado/sesión en todos los caminos; probar JWT aún vigente."
+    },
+    {
+      "id": "F1.3.04",
+      "phase": "F1",
+      "subphase": "F1.3",
+      "title": "Baja y reconciliación de cuenta",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "LIFE",
+        "REMOTE"
+      ],
+      "missing": "Aceptar fallos parciales de Auth/Storage/BD, reintentos y restauración."
+    },
+    {
+      "id": "F1.3.05",
+      "phase": "F1",
+      "subphase": "F1.3",
+      "title": "Reasignación de entrenador con continuidad",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "PROGRAM",
+        "MAP"
+      ],
+      "missing": "Falta flujo explícito, política de historial y transferencia autorizada."
+    },
+    {
+      "id": "F1.4.01",
+      "phase": "F1",
+      "subphase": "F1.4",
+      "title": "Activación de programa por coach",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "PROGRAM",
+        "REMOTE"
+      ],
+      "missing": "Cerrar circuito público de alta hasta activación en la candidata vigente."
+    },
+    {
+      "id": "F1.4.02",
+      "phase": "F1",
+      "subphase": "F1.4",
+      "title": "Vigencia y duración configurable",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "PROGRAM"
+      ],
+      "missing": "Aceptar 1/4/6/8/12 semanas y DAY/MONTH/YEAR, fronteras de fecha y zona."
+    },
+    {
+      "id": "F1.4.03",
+      "phase": "F1",
+      "subphase": "F1.4",
+      "title": "Renovación de programa vencido",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Bloqueado en producción: migración de renovación ausente",
+      "evidence": [
+        "PROGRAM",
+        "REMOTE"
+      ],
+      "missing": "UI publicada; RPC productiva aún rechaza programa abierto por estado y no cierra EXPIRED."
+    },
+    {
+      "id": "F1.4.04",
+      "phase": "F1",
+      "subphase": "F1.4",
+      "title": "Estados NEW/PENDING_AUDIT/APPROVED y ayuda",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "COACH",
+        "TRAINER"
+      ],
+      "missing": "Unificar permiso y aprobar cambios de contenido, no solo el selector."
+    },
+    {
+      "id": "F1.4.05",
+      "phase": "F1",
+      "subphase": "F1.4",
+      "title": "Revisión concurrente y trazabilidad de rutina",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "COACH",
+        "REMOTE"
+      ],
+      "missing": "Falta revisión optimista de training_plan y ledger de decisiones de aprobación."
+    },
+    {
+      "id": "F2.1.01",
+      "phase": "F2",
+      "subphase": "F2.1",
+      "title": "Contrato de cuenta atleta independiente del coach",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "MAP"
+      ],
+      "missing": "Acuerdo documentado; falta contrato ejecutable de vínculo, elegibilidad y baja."
+    },
+    {
+      "id": "F2.1.02",
+      "phase": "F2",
+      "subphase": "F2.1",
+      "title": "Vínculo seguro y único coach-cuenta de atleta personal",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "AUTH",
+        "ONBOARD"
+      ],
+      "missing": "Auth admite otro correo, pero no existe relación dedicada al atleta personal ni control de duplicados del beneficio premium."
+    },
+    {
+      "id": "F2.1.03",
+      "phase": "F2",
+      "subphase": "F2.1",
+      "title": "Activación Élite y autoaprobación acotada",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "MAP",
+        "CORE"
+      ],
+      "missing": "Implementar autoridad específica sin reutilizar perfil del mismo usuario."
+    },
+    {
+      "id": "F2.2.01",
+      "phase": "F2",
+      "subphase": "F2.2",
+      "title": "Alta y recuperación de atleta personal",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "MAP"
+      ],
+      "missing": "No existe un recorrido dedicado al beneficio premium."
+    },
+    {
+      "id": "F2.2.02",
+      "phase": "F2",
+      "subphase": "F2.2",
+      "title": "Desactivación y sincronización por downgrade",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "MAP",
+        "CORE"
+      ],
+      "missing": "Definir efecto sobre cuenta, plan y acceso a datos sin borrarlos."
+    },
+    {
+      "id": "F2.3.01",
+      "phase": "F2",
+      "subphase": "F2.3",
+      "title": "Estado personal del coach en Super Admin",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "ADMIN",
+        "MAP"
+      ],
+      "missing": "No hay relación dedicada que listar."
+    },
+    {
+      "id": "F2.3.02",
+      "phase": "F2",
+      "subphase": "F2.3",
+      "title": "Eventos de activación y desactivación del beneficio",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "NOTIFY",
+        "MAP"
+      ],
+      "missing": "No hay eventos de ese nuevo contrato."
+    },
+    {
+      "id": "F2.4.01",
+      "phase": "F2",
+      "subphase": "F2.4",
+      "title": "Retiro de botones visibles de inmersión",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "COACH",
+        "ADMIN"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F2.4.02",
+      "phase": "F2",
+      "subphase": "F2.4",
+      "title": "Retiro del contrato de modos y rutas antiguas",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "APP",
+        "CORE",
+        "REMOTE"
+      ],
+      "missing": "Core/rutas y ensure_immersive_athlete_profile siguen admitiendo el contexto antiguo."
+    },
+    {
+      "id": "F2.4.03",
+      "phase": "F2",
+      "subphase": "F2.4",
+      "title": "Migración de datos de perfiles inmersivos",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "MAP",
+        "REMOTE"
+      ],
+      "missing": "Inventario autorizado y migración sin pérdida aún pendientes."
+    },
+    {
+      "id": "F2.4.04",
+      "phase": "F2",
+      "subphase": "F2.4",
+      "title": "Concurrencia y downgrade de la migración F2",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "MAP"
+      ],
+      "missing": "Depende de implementar el contrato nuevo."
+    },
+    {
+      "id": "F3.1.01",
+      "phase": "F3",
+      "subphase": "F3.1",
+      "title": "Resumen administrativo con cifras reales",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "ADMIN"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F3.1.02",
+      "phase": "F3",
+      "subphase": "F3.1",
+      "title": "Directorio de coaches y atletas",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "ADMIN"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F3.1.03",
+      "phase": "F3",
+      "subphase": "F3.1",
+      "title": "Resolución de solicitudes y códigos",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "ADMIN"
+      ],
+      "missing": "Dos handlers omiten result.error y filas escritas; solicitud/plan no son atómicos."
+    },
+    {
+      "id": "F3.1.04",
+      "phase": "F3",
+      "subphase": "F3.1",
+      "title": "Módulos separados de administración",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "ADMIN",
+        "CONTRACT"
+      ],
+      "missing": "Persisten responsabilidades en componente monolítico; faltan superficies de auditoría y programas."
+    },
+    {
+      "id": "F3.1.05",
+      "phase": "F3",
+      "subphase": "F3.1",
+      "title": "Marca y apariencia del Super Admin",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "ADMIN",
+        "BRAND"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F3.2.01",
+      "phase": "F3",
+      "subphase": "F3.2",
+      "title": "Tablero priorizado del coach",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "COACH"
+      ],
+      "missing": "Falta prioridad por vencimiento/alertas y refresco/errores explícitos."
+    },
+    {
+      "id": "F3.2.02",
+      "phase": "F3",
+      "subphase": "F3.2",
+      "title": "Roster y acceso al expediente",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "COACH",
+        "REPORT"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F3.2.03",
+      "phase": "F3",
+      "subphase": "F3.2",
+      "title": "Expediente por dominios",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "COACH"
+      ],
+      "missing": "Completar permisos coherentes y flujos pendientes de cada dominio."
+    },
+    {
+      "id": "F3.2.04",
+      "phase": "F3",
+      "subphase": "F3.2",
+      "title": "Preferencias persistentes del coach",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "COACH",
+        "LOCALE",
+        "UNITS"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F3.2.05",
+      "phase": "F3",
+      "subphase": "F3.2",
+      "title": "Marca blanca heredada",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "BRAND"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F3.2.06",
+      "phase": "F3",
+      "subphase": "F3.2",
+      "title": "Comunicaciones desde panel",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "CHAT",
+        "COACH"
+      ],
+      "missing": "Cerrar matriz de planes y desconexión de Realtime."
+    },
+    {
+      "id": "F3.2.07",
+      "phase": "F3",
+      "subphase": "F3.2",
+      "title": "Solicitud de licencia/cambio de plan",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "COACH",
+        "ADMIN"
+      ],
+      "missing": "Cerrar resolución atómica y errores en consola administrativa."
+    },
+    {
+      "id": "F3.3.01",
+      "phase": "F3",
+      "subphase": "F3.3",
+      "title": "Inicio y programa vigente del atleta",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "ATHLETE"
+      ],
+      "missing": "Corregir actualización de vigencia con pantalla abierta y carga fallida de programa."
+    },
+    {
+      "id": "F3.3.02",
+      "phase": "F3",
+      "subphase": "F3.3",
+      "title": "Tareas del día y calendario coherente",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "ATHLETE",
+        "DISC",
+        "TRAINER"
+      ],
+      "missing": "Alinear calendario real y fuentes; hay defaults diarios y sesión no iniciada."
+    },
+    {
+      "id": "F3.3.03",
+      "phase": "F3",
+      "subphase": "F3.3",
+      "title": "Perfil y progreso accesible",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "ATHLETE",
+        "REPORT"
+      ],
+      "missing": "Completar historial propio y registro de peso independiente de tres fotos."
+    },
+    {
+      "id": "F3.3.04",
+      "phase": "F3",
+      "subphase": "F3.3",
+      "title": "Navegación móvil",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "UI",
+        "ATHLETE"
+      ],
+      "missing": "Falta aceptación completa en Safari/iOS y Android real."
+    },
+    {
+      "id": "F3.4.01",
+      "phase": "F3",
+      "subphase": "F3.4",
+      "title": "Botones con resultado y permiso correcto",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "COACH",
+        "ADMIN",
+        "NOTIFY"
+      ],
+      "missing": "Persisten éxito falso en handlers y gates comerciales inconsistentes."
+    },
+    {
+      "id": "F3.4.02",
+      "phase": "F3",
+      "subphase": "F3.4",
+      "title": "Estados de error y reintento",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "AUTH",
+        "COACH",
+        "DISC",
+        "NOTIFY"
+      ],
+      "missing": "Hay capturas solo por console.error y pantallas sin recuperación explícita."
+    },
+    {
+      "id": "F3.4.03",
+      "phase": "F3",
+      "subphase": "F3.4",
+      "title": "Accesibilidad de controles y modales",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "UI",
+        "ATHLETE"
+      ],
+      "missing": "Completar foco, Escape, etiquetas y contraste medido de todas las variantes."
+    },
+    {
+      "id": "F3.4.04",
+      "phase": "F3",
+      "subphase": "F3.4",
+      "title": "Traducción ES/EN",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "LOCALE",
+        "REPORT",
+        "TRAINER"
+      ],
+      "missing": "860 mensajes estáticos verificados; quedan fragmentos dinámicos y etiquetas guardadas sin traducir."
+    },
+    {
+      "id": "F3.4.05",
+      "phase": "F3",
+      "subphase": "F3.4",
+      "title": "Unidades independientes",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "UNITS",
+        "REPORT"
+      ],
+      "missing": "Trainer Pro inicia en LB y no carga preferencia del atleta; cerrar coherencia en todos los flujos."
+    },
+    {
+      "id": "F3.4.06",
+      "phase": "F3",
+      "subphase": "F3.4",
+      "title": "Gráficas con fuentes reales",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "COACH",
+        "HISTORY",
+        "LEGACY"
+      ],
+      "missing": "DEFAULT_CHART conserva grupos y curvas inventados; retirar editor arbitrario."
+    },
+    {
+      "id": "F3.5.01",
+      "phase": "F3",
+      "subphase": "F3.5",
+      "title": "Matriz completa de siete perfiles",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "QA",
+        "CONTRACT"
+      ],
+      "missing": "No hay cierre integral de todas las celdas; conservar ensayos parciales."
+    },
+    {
+      "id": "F3.5.02",
+      "phase": "F3",
+      "subphase": "F3.5",
+      "title": "Escritorio/móvil y variantes de tema/género",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "QA",
+        "BRAND"
+      ],
+      "missing": "Completar navegadores y dispositivos reales más permisos negativos."
+    },
+    {
+      "id": "F4.1.01",
+      "phase": "F4",
+      "subphase": "F4.1",
+      "title": "Objetivos e información inicial",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "ONBOARD",
+        "TRAINER"
+      ],
+      "missing": "Motor solo usa environment/isElite; no consume objetivo o lesiones para personalizar."
+    },
+    {
+      "id": "F4.1.02",
+      "phase": "F4",
+      "subphase": "F4.1",
+      "title": "Gimnasio/casa",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "TRAINER",
+        "REMOTE"
+      ],
+      "missing": "Selector existe; training_location no existe en perfil productivo y no se persiste como contrato inicial."
+    },
+    {
+      "id": "F4.1.03",
+      "phase": "F4",
+      "subphase": "F4.1",
+      "title": "Nivel y experiencia del atleta",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "ONBOARD",
+        "TRAINER"
+      ],
+      "missing": "No hay nivel como entrada del generador."
+    },
+    {
+      "id": "F4.1.04",
+      "phase": "F4",
+      "subphase": "F4.1",
+      "title": "Motor canónico de plantilla",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "TRAINER"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F4.2.01",
+      "phase": "F4",
+      "subphase": "F4.2",
+      "title": "Plantilla semanal y rutinas",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "TRAINER"
+      ],
+      "missing": "Plantilla fija de seis días; parametrizar frecuencia/objetivo cuando se exija."
+    },
+    {
+      "id": "F4.2.02",
+      "phase": "F4",
+      "subphase": "F4.2",
+      "title": "Equivalencias funcionales",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: motor sin conexión a interfaz",
+      "evidence": [
+        "TRAINER"
+      ],
+      "missing": "getFunctionalEquivalent está exportada pero no tiene callers en src, scripts ni tools; conectar elección/revisión y aceptar variantes por equipo sin alterar prescripción automáticamente."
+    },
+    {
+      "id": "F4.2.03",
+      "phase": "F4",
+      "subphase": "F4.2",
+      "title": "Propuestas históricas de progresión",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "TRAINER",
+        "REPORT"
+      ],
+      "missing": "Aceptar comparabilidad de todas las variantes; recomendaciones son de solo lectura."
+    },
+    {
+      "id": "F4.2.04",
+      "phase": "F4",
+      "subphase": "F4.2",
+      "title": "Edición y aprobación con biblioteca",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "LIBRARY"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F4.2.05",
+      "phase": "F4",
+      "subphase": "F4.2",
+      "title": "Permisos comerciales del editor",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "CORE",
+        "COACH"
+      ],
+      "missing": "Resolver Evolución frente a Élite y Super Admin sin perfil Élite."
+    },
+    {
+      "id": "F4.2.06",
+      "phase": "F4",
+      "subphase": "F4.2",
+      "title": "Periodización y descarga",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "TRAINER",
+        "CONTRACT"
+      ],
+      "missing": "No hay mesociclos/descarga con regla autorizada."
+    },
+    {
+      "id": "F4.2.07",
+      "phase": "F4",
+      "subphase": "F4.2",
+      "title": "Recursos externos de técnica verificados",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "LIBRARY",
+        "CONTRACT"
+      ],
+      "missing": "Hay indicaciones editables, no recursos externos comprobados."
+    },
+    {
+      "id": "F4.3.01",
+      "phase": "F4",
+      "subphase": "F4.3",
+      "title": "Registro real por serie v1",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "EXEC",
+        "REMOTE"
+      ],
+      "missing": "Producción acepta v1; cerrar reglas de ceros/datos ausentes según P-A."
+    },
+    {
+      "id": "F4.3.02",
+      "phase": "F4",
+      "subphase": "F4.3",
+      "title": "Omisiones y sustituciones v2",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial, deshabilitado en producción",
+      "evidence": [
+        "EXEC",
+        "REMOTE"
+      ],
+      "missing": "P-A/P-B/D4 ausentes y VITE_TRAINER_PRO_V2_WRITE no configurada."
+    },
+    {
+      "id": "F4.3.03",
+      "phase": "F4",
+      "subphase": "F4.3",
+      "title": "Cargas KG/LB conservadas en sesión",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "EXEC",
+        "UNITS"
+      ],
+      "missing": "Resolver preferencia inicial e incompatibilidades entre sesiones."
+    },
+    {
+      "id": "F4.3.04",
+      "phase": "F4",
+      "subphase": "F4.3",
+      "title": "Ledger y snapshot histórico",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "EXEC",
+        "REPORT",
+        "REMOTE"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F4.3.05",
+      "phase": "F4",
+      "subphase": "F4.3",
+      "title": "Sesión finalizada sin detalle",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "EXEC"
+      ],
+      "missing": "Confirmación explícita solo existe con flag v2; aceptar comportamiento v1 actual."
+    },
+    {
+      "id": "F4.3.06",
+      "phase": "F4",
+      "subphase": "F4.3",
+      "title": "Corrección posterior de sesión con trazabilidad",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "MAP",
+        "EXEC"
+      ],
+      "missing": "Decidir autorización, revisión y auditoría; ledger actual no editable."
+    },
+    {
+      "id": "F4.3.07",
+      "phase": "F4",
+      "subphase": "F4.3",
+      "title": "Inicio de sesión y duración real",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "EXEC",
+        "CONTRACT"
+      ],
+      "missing": "Se guarda finalización, no evento canónico de inicio/duración."
+    },
+    {
+      "id": "F4.4.01",
+      "phase": "F4",
+      "subphase": "F4.4",
+      "title": "Informe del coach previsto/registrado",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "REPORT"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F4.4.02",
+      "phase": "F4",
+      "subphase": "F4.4",
+      "title": "Simetría de planes VIP y no VIP",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "CORE",
+        "COACH"
+      ],
+      "missing": "Cerrar discrepancias de permisos y matriz de planes."
+    },
+    {
+      "id": "F4.4.03",
+      "phase": "F4",
+      "subphase": "F4.4",
+      "title": "Sincronización de rutina en sesión abierta",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "TRAINER",
+        "COACH"
+      ],
+      "missing": "Trainer Pro carga una vez; falta refresco seguro sin perder captura."
+    },
+    {
+      "id": "F5.1.01",
+      "phase": "F5",
+      "subphase": "F5.1",
+      "title": "Dominio nutricional relacional A2.1",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "NUTRITION",
+        "REMOTE"
+      ],
+      "missing": "Repetir aceptación de contratos contra la revisión vigente."
+    },
+    {
+      "id": "F5.1.02",
+      "phase": "F5",
+      "subphase": "F5.1",
+      "title": "Autoría A2.2",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "NUTRITION",
+        "REMOTE"
+      ],
+      "missing": "Cerrar prueba integrada y errores concurrentes de la candidata actual."
+    },
+    {
+      "id": "F5.1.03",
+      "phase": "F5",
+      "subphase": "F5.1",
+      "title": "Selección y plan efectivo A2.3",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "NUTRITION",
+        "REMOTE"
+      ],
+      "missing": "Cerrar aceptación por fecha/huso y cambio de programa."
+    },
+    {
+      "id": "F5.1.04",
+      "phase": "F5",
+      "subphase": "F5.1",
+      "title": "Coexistencia con nutrición heredada",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Bloqueado para coexistencia segura: solo propuesta SQL",
+      "evidence": [
+        "LEGACY",
+        "REMOTE"
+      ],
+      "missing": "SQL sigue en proposed-migrations; guarda de congelación no instalada."
+    },
+    {
+      "id": "F5.2.01",
+      "phase": "F5",
+      "subphase": "F5.2",
+      "title": "Pruebas locales autenticadas A2.5",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "QA",
+        "MEMORY"
+      ],
+      "missing": "Existen scripts y evidencia local; no se reejecutaron Docker en esta auditoría."
+    },
+    {
+      "id": "F5.2.02",
+      "phase": "F5",
+      "subphase": "F5.2",
+      "title": "Negativos y concurrencia alojados integrales",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "QA",
+        "REMOTE"
+      ],
+      "missing": "No hay cierre de la matriz completa actual en alojado."
+    },
+    {
+      "id": "F5.3.01",
+      "phase": "F5",
+      "subphase": "F5.3",
+      "title": "Editor estructurado del coach",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "NUTRITION"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F5.3.02",
+      "phase": "F5",
+      "subphase": "F5.3",
+      "title": "Encuesta nutricional por revisiones",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "SURVEY"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F5.3.03",
+      "phase": "F5",
+      "subphase": "F5.3",
+      "title": "Prellenado editable desde alimentos declarados",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "SURVEY",
+        "NUTRITION"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F5.3.04",
+      "phase": "F5",
+      "subphase": "F5.3",
+      "title": "Plantillas reutilizables del coach",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "NUTRITION",
+        "CONTRACT"
+      ],
+      "missing": "Falta guardar/aplicar plantilla propia entre atletas."
+    },
+    {
+      "id": "F5.3.05",
+      "phase": "F5",
+      "subphase": "F5.3",
+      "title": "Sustituciones de alimentos estructuradas",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "NUTRITION",
+        "CONTRACT"
+      ],
+      "missing": "No hay modelo específico de alternativas equivalentes autorizadas."
+    },
+    {
+      "id": "F5.3.06",
+      "phase": "F5",
+      "subphase": "F5.3",
+      "title": "Variantes día de entreno/descanso",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "NUTRITION"
+      ],
+      "missing": "day_type existe; aceptar selección según agenda real del atleta."
+    },
+    {
+      "id": "F5.3.07",
+      "phase": "F5",
+      "subphase": "F5.3",
+      "title": "Plan aprobado y seleccionado en Arquitecto",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "NUTRITION"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F5.3.08",
+      "phase": "F5",
+      "subphase": "F5.3",
+      "title": "Actualización por foco y sondeo",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "NUTRITION"
+      ],
+      "missing": "Puede tardar hasta ciclo de consulta; aceptar SLA y vencimiento visible."
+    },
+    {
+      "id": "F5.3.09",
+      "phase": "F5",
+      "subphase": "F5.3",
+      "title": "Cambio de objetivo con aprobación",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "GOAL"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F5.4.01",
+      "phase": "F5",
+      "subphase": "F5.4",
+      "title": "Enlace histórico comida-versión prescrita",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "DISC",
+        "RETENTION"
+      ],
+      "missing": "Persistir version_id/meal_id; definir cambios de versión dentro del día."
+    },
+    {
+      "id": "F5.4.02",
+      "phase": "F5",
+      "subphase": "F5.4",
+      "title": "Previsto, declarado y evidencia diferenciados",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "MONITOR",
+        "DISC"
+      ],
+      "missing": "Vista los separa, subida aún fuerza YES y cinco comidas fijas."
+    },
+    {
+      "id": "F5.4.03",
+      "phase": "F5",
+      "subphase": "F5.4",
+      "title": "Contrato horario",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "RETENTION"
+      ],
+      "missing": "Campos reales documentados; captura/recepción/consumo por comida sin implementar."
+    },
+    {
+      "id": "F5.4.04",
+      "phase": "F5",
+      "subphase": "F5.4",
+      "title": "Retiro seguro del generador nutricional legado",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "LEGACY"
+      ],
+      "missing": "Mantiene aleatoriedad y porciones aproximadas; freeze servidor ausente."
+    },
+    {
+      "id": "F6.1.01",
+      "phase": "F6",
+      "subphase": "F6.1",
+      "title": "Agua declarada",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "DISC"
+      ],
+      "missing": "Aceptar límites, día local y recuperación de fallos."
+    },
+    {
+      "id": "F6.1.02",
+      "phase": "F6",
+      "subphase": "F6.1",
+      "title": "Sueño declarado",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "DISC"
+      ],
+      "missing": "Aceptar límites y separación respecto a telemetría."
+    },
+    {
+      "id": "F6.1.03",
+      "phase": "F6",
+      "subphase": "F6.1",
+      "title": "Pasos manuales",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "DISC"
+      ],
+      "missing": "Aceptar unidad/fuente sin asumir dato importado."
+    },
+    {
+      "id": "F6.1.04",
+      "phase": "F6",
+      "subphase": "F6.1",
+      "title": "Entrenamiento declarado",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "DISC"
+      ],
+      "missing": "Estado inicial YES aunque no exista declaración explícita."
+    },
+    {
+      "id": "F6.1.05",
+      "phase": "F6",
+      "subphase": "F6.1",
+      "title": "Dificultades y nota diaria",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "DISC"
+      ],
+      "missing": "Cerrar pruebas de persistencia y errores en móvil."
+    },
+    {
+      "id": "F6.1.06",
+      "phase": "F6",
+      "subphase": "F6.1",
+      "title": "Recuperación subjetiva y estrés general",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "DISC",
+        "MAP"
+      ],
+      "missing": "No existe escala estable general; energía Women’s no sustituye esta fuente."
+    },
+    {
+      "id": "F6.2.01",
+      "phase": "F6",
+      "subphase": "F6.2",
+      "title": "Comidas alineadas al plan vigente",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "DISC",
+        "NUTRITION"
+      ],
+      "missing": "Disciplina mantiene cinco slots mientras encuesta admite dos a seis."
+    },
+    {
+      "id": "F6.2.02",
+      "phase": "F6",
+      "subphase": "F6.2",
+      "title": "Declaración independiente de la foto",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Bloqueado por calidad del dato declarado",
+      "evidence": [
+        "DISC"
+      ],
+      "missing": "Eliminar asignación automática YES en subida."
+    },
+    {
+      "id": "F6.2.03",
+      "phase": "F6",
+      "subphase": "F6.2",
+      "title": "Evidencia privada de comidas",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "DISC",
+        "STORAGE"
+      ],
+      "missing": "Persistencia separada de upload puede dejar objetos huérfanos."
+    },
+    {
+      "id": "F6.2.04",
+      "phase": "F6",
+      "subphase": "F6.2",
+      "title": "Recepción autoritativa por evidencia",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "DISC",
+        "RETENTION"
+      ],
+      "missing": "Falta evento duradero recibido y hora de asociación servidor."
+    },
+    {
+      "id": "F6.2.05",
+      "phase": "F6",
+      "subphase": "F6.2",
+      "title": "Procedencia de datos manuales",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "DISC",
+        "MONITOR"
+      ],
+      "missing": "Completar procedencia individual y versiones históricas."
+    },
+    {
+      "id": "F6.3.01",
+      "phase": "F6",
+      "subphase": "F6.3",
+      "title": "Peso registrado en controles",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "DISC",
+        "STORAGE"
+      ],
+      "missing": "Solo flujo fotográfico completo; aceptar controles parciales."
+    },
+    {
+      "id": "F6.3.02",
+      "phase": "F6",
+      "subphase": "F6.3",
+      "title": "Registro de peso sin fotos",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "DISC"
+      ],
+      "missing": "No hay acción independiente: exige tres archivos y peso."
+    },
+    {
+      "id": "F6.3.03",
+      "phase": "F6",
+      "subphase": "F6.3",
+      "title": "Juego de fotos de progreso atómico",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "STORAGE",
+        "DISC"
+      ],
+      "missing": "Tres uploads/upserts secuenciales; fallo deja juego parcial."
+    },
+    {
+      "id": "F6.3.04",
+      "phase": "F6",
+      "subphase": "F6.3",
+      "title": "Rachas y metas",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "BADGES",
+        "DISC"
+      ],
+      "missing": "Distinguir UI, reglas de servidor y fechas; no hay contrato general completo."
+    },
+    {
+      "id": "F6.3.05",
+      "phase": "F6",
+      "subphase": "F6.3",
+      "title": "Insignias automáticas",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "BADGES",
+        "REMOTE"
+      ],
+      "missing": "Evaluación servidor existe; cerrar catálogo, errores y elegibilidad."
+    },
+    {
+      "id": "F6.3.06",
+      "phase": "F6",
+      "subphase": "F6.3",
+      "title": "Insignias creadas por coach",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "BADGES",
+        "CONTRACT"
+      ],
+      "missing": "No hay autoría/otorgamiento autorizado desde interfaz."
+    },
+    {
+      "id": "F6.4.01",
+      "phase": "F6",
+      "subphase": "F6.4",
+      "title": "Compresión de imágenes",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "STORAGE",
+        "RETENTION"
+      ],
+      "missing": "Se sube File original; faltan perfiles, metadata y pruebas HEIC/WebP."
+    },
+    {
+      "id": "F6.4.02",
+      "phase": "F6",
+      "subphase": "F6.4",
+      "title": "Retención de comidas a 48 h",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "RETENTION",
+        "REMOTE"
+      ],
+      "missing": "No hay job de evidencia ni received_at canónico."
+    },
+    {
+      "id": "F6.4.03",
+      "phase": "F6",
+      "subphase": "F6.4",
+      "title": "Política de fotos protegidas",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente de decisión sobre fotos protegidas",
+      "evidence": [
+        "MAP",
+        "RETENTION"
+      ],
+      "missing": "Resolver excepción de base y juego vigente antes de purgar."
+    },
+    {
+      "id": "F6.4.04",
+      "phase": "F6",
+      "subphase": "F6.4",
+      "title": "ZIP verificable y manifest de respaldo",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "RETENTION"
+      ],
+      "missing": "Excel no contiene imágenes; no existe generación/verificación ZIP."
+    },
+    {
+      "id": "F6.4.05",
+      "phase": "F6",
+      "subphase": "F6.4",
+      "title": "Limpieza idempotente y reintentos",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "RETENTION",
+        "REMOTE"
+      ],
+      "missing": "Implementar Storage API, ledger, lotes, fallos y concurrencia."
+    },
+    {
+      "id": "F6.5.01",
+      "phase": "F6",
+      "subphase": "F6.5",
+      "title": "Seguimiento real del coach",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "MONITOR"
+      ],
+      "missing": "Limitado a siete días, sin reintento/refresco integral."
+    },
+    {
+      "id": "F6.5.02",
+      "phase": "F6",
+      "subphase": "F6.5",
+      "title": "Alertas de adherencia verificables",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "MONITOR",
+        "NOTIFY"
+      ],
+      "missing": "Dependencias de autorreporte y recepción deben corregirse antes de inferir."
+    },
+    {
+      "id": "F6.5.03",
+      "phase": "F6",
+      "subphase": "F6.5",
+      "title": "Permisos de evidencia y lectura",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "REMOTE",
+        "STORAGE"
+      ],
+      "missing": "Completar suspensión, reasignación y vencimiento de URLs abiertas."
+    },
+    {
+      "id": "F7.1.01",
+      "phase": "F7",
+      "subphase": "F7.1",
+      "title": "Compartir tema con consentimiento explícito",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "WOMEN"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F7.1.02",
+      "phase": "F7",
+      "subphase": "F7.1",
+      "title": "Consentimiento informado versionado del módulo",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "WOMEN",
+        "CONTRACT"
+      ],
+      "missing": "Existe explicación de privacidad; no aceptación versionada específica."
+    },
+    {
+      "id": "F7.1.03",
+      "phase": "F7",
+      "subphase": "F7.1",
+      "title": "Revocación y cambio de coach",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "WOMEN"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F7.1.04",
+      "phase": "F7",
+      "subphase": "F7.1",
+      "title": "Elegibilidad Élite/femenino/cuenta atleta",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "WOMEN",
+        "CORE",
+        "REMOTE"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F7.2.01",
+      "phase": "F7",
+      "subphase": "F7.2",
+      "title": "Registro de período/síntomas/energía/recuperación",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "WOMEN"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F7.2.02",
+      "phase": "F7",
+      "subphase": "F7.2",
+      "title": "Historial privado de registros",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "WOMEN"
+      ],
+      "missing": "Máximo 90 y sobrescritura por día sin revisión de corrección."
+    },
+    {
+      "id": "F7.2.03",
+      "phase": "F7",
+      "subphase": "F7.2",
+      "title": "Seguimiento de fase del ciclo con incertidumbre",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "WOMEN",
+        "CONTRACT"
+      ],
+      "missing": "No hay estimación/visualización de fases; no inventarla."
+    },
+    {
+      "id": "F7.2.04",
+      "phase": "F7",
+      "subphase": "F7.2",
+      "title": "Tendencias longitudinales del módulo",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "WOMEN"
+      ],
+      "missing": "Existe listado y contexto, no análisis de tendencias propio."
+    },
+    {
+      "id": "F7.3.01",
+      "phase": "F7",
+      "subphase": "F7.3",
+      "title": "Contexto cruzado por fecha",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "WOMEN"
+      ],
+      "missing": "Aceptar datos faltantes y zonas de fecha entre fuentes."
+    },
+    {
+      "id": "F7.3.02",
+      "phase": "F7",
+      "subphase": "F7.3",
+      "title": "Consulta autorizada al coach",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "WOMEN"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F7.3.03",
+      "phase": "F7",
+      "subphase": "F7.3",
+      "title": "Respuesta visible en aplicación correspondiente",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "WOMEN"
+      ],
+      "missing": "Una respuesta vigente; falta historial de revisiones y aceptación total."
+    },
+    {
+      "id": "F7.3.04",
+      "phase": "F7",
+      "subphase": "F7.3",
+      "title": "Propuestas de ajuste versionadas",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "WOMEN",
+        "NUTRITION",
+        "COACH"
+      ],
+      "missing": "Respuesta textual y enlace al editor; no objeto de propuesta vinculada a versión aplicada."
+    },
+    {
+      "id": "F7.4.01",
+      "phase": "F7",
+      "subphase": "F7.4",
+      "title": "Aislamiento y archivo legado",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "WOMEN",
+        "REMOTE"
+      ],
+      "missing": "RLS privada/RPC existen; ampliar ciclo de cuenta y pruebas actuales."
+    },
+    {
+      "id": "F7.4.02",
+      "phase": "F7",
+      "subphase": "F7.4",
+      "title": "Aceptación cruzada por elegibilidad y dispositivo",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "QA",
+        "WOMEN"
+      ],
+      "missing": "Falta cierre integral en navegadores/dispositivos objetivo."
+    },
+    {
+      "id": "F8.1.01",
+      "phase": "F8",
+      "subphase": "F8.1",
+      "title": "Historial de peso con fecha",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "HISTORY"
+      ],
+      "missing": "Presenta hasta ocho controles cargados; falta serie completa paginada."
+    },
+    {
+      "id": "F8.1.02",
+      "phase": "F8",
+      "subphase": "F8.1",
+      "title": "Grasa corporal medida y método",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "REMOTE",
+        "HISTORY"
+      ],
+      "missing": "No hay fuente estructurada de medida/método."
+    },
+    {
+      "id": "F8.1.03",
+      "phase": "F8",
+      "subphase": "F8.1",
+      "title": "Cobertura de series y datos faltantes",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "REPORT"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F8.1.04",
+      "phase": "F8",
+      "subphase": "F8.1",
+      "title": "Continuidad entre programas del mismo coach",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "REPORT"
+      ],
+      "missing": "Cincuenta sesiones máximas; no certifica historial completo."
+    },
+    {
+      "id": "F8.1.05",
+      "phase": "F8",
+      "subphase": "F8.1",
+      "title": "Permisos tras cambio de coach",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "REMOTE",
+        "REPORT"
+      ],
+      "missing": "RLS por asignación actual; falta política de transferencia y alcance de excoach."
+    },
+    {
+      "id": "F8.2.01",
+      "phase": "F8",
+      "subphase": "F8.2",
+      "title": "Conteo nutricional por fecha y fuente",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "HISTORY"
+      ],
+      "missing": "Cuenta referencias, no disponibilidad real; falta vínculo prescrito."
+    },
+    {
+      "id": "F8.2.02",
+      "phase": "F8",
+      "subphase": "F8.2",
+      "title": "Tendencia corporal frente a evidencia",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "HISTORY"
+      ],
+      "missing": "Datos en tablas separadas; no análisis conjunto semanal/cobertura."
+    },
+    {
+      "id": "F8.2.03",
+      "phase": "F8",
+      "subphase": "F8.2",
+      "title": "Denominador de comidas previstas elegibles",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "RETENTION",
+        "HISTORY"
+      ],
+      "missing": "Falta versión/comida histórica y criterio de elegibilidad."
+    },
+    {
+      "id": "F8.3.01",
+      "phase": "F8",
+      "subphase": "F8.3",
+      "title": "Volumen externo por serie normalizado",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "REPORT",
+        "HISTORY"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F8.3.02",
+      "phase": "F8",
+      "subphase": "F8.3",
+      "title": "Distribución por grupo muscular",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "HISTORY"
+      ],
+      "missing": "Conserva clasificación registrada, sin clasificar sustituciones; aceptar límites."
+    },
+    {
+      "id": "F8.3.03",
+      "phase": "F8",
+      "subphase": "F8.3",
+      "title": "Distribución por patrón",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "HISTORY"
+      ],
+      "missing": "Generador histórico carece de parte de metadata; nuevas entradas la aportan."
+    },
+    {
+      "id": "F8.3.04",
+      "phase": "F8",
+      "subphase": "F8.3",
+      "title": "Series con RIR y criterio de esfuerzo",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "HISTORY"
+      ],
+      "missing": "Muestra RIR≤2 con cobertura; no equivaler a medición fisiológica de estímulo."
+    },
+    {
+      "id": "F8.4.01",
+      "phase": "F8",
+      "subphase": "F8.4",
+      "title": "e1RM Epley con protocolo y límites",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "HISTORY"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F8.4.02",
+      "phase": "F8",
+      "subphase": "F8.4",
+      "title": "Comparabilidad longitudinal ejercicio/equipo",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "HISTORY"
+      ],
+      "missing": "Equipo ausente en legacy y variantes; requiere clave comparable verificada."
+    },
+    {
+      "id": "F8.5.01",
+      "phase": "F8",
+      "subphase": "F8.5",
+      "title": "Definición de captura/recepción/consumo",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "RETENTION"
+      ],
+      "missing": "Contrato documentado; no confundir created_at con comida."
+    },
+    {
+      "id": "F8.5.02",
+      "phase": "F8",
+      "subphase": "F8.5",
+      "title": "Mapa horario alimentario",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "DISC",
+        "HISTORY"
+      ],
+      "missing": "Campos/eventos todavía ausentes."
+    },
+    {
+      "id": "F8.6.01",
+      "phase": "F8",
+      "subphase": "F8.6",
+      "title": "Cruce por fecha con sueño",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "HISTORY"
+      ],
+      "missing": "Coincidencia por fecha, sin análisis causal ni aceptación en husos diversos."
+    },
+    {
+      "id": "F8.6.02",
+      "phase": "F8",
+      "subphase": "F8.6",
+      "title": "Estrés estable y trazable",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "DISC",
+        "HISTORY"
+      ],
+      "missing": "No existe escala fuente."
+    },
+    {
+      "id": "F8.6.03",
+      "phase": "F8",
+      "subphase": "F8.6",
+      "title": "Recuperación con datos medidos",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "HISTORY",
+        "FUTURE"
+      ],
+      "missing": "No existe proveedor real y no hay procedencia de métricas legacy."
+    },
+    {
+      "id": "F8.7.01",
+      "phase": "F8",
+      "subphase": "F8.7",
+      "title": "Gráficas informativas de análisis longitudinal",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "HISTORY"
+      ],
+      "missing": "Hay tablas y peso/cobertura; faltan visualizaciones temporales/objetivos acordados."
+    },
+    {
+      "id": "F8.7.02",
+      "phase": "F8",
+      "subphase": "F8.7",
+      "title": "Fechas y unidades explícitas",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "REPORT",
+        "HISTORY"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F8.7.03",
+      "phase": "F8",
+      "subphase": "F8.7",
+      "title": "Ausencia y ambigüedad sin inventar datos",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "REPORT",
+        "HISTORY"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F8.7.04",
+      "phase": "F8",
+      "subphase": "F8.7",
+      "title": "Versionado de cálculos analíticos",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "HISTORY"
+      ],
+      "missing": "Fórmulas en código, sin versión explícita en salida/exportación."
+    },
+    {
+      "id": "F8.7.05",
+      "phase": "F8",
+      "subphase": "F8.7",
+      "title": "Exportación XLSX del historial",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "HISTORY"
+      ],
+      "missing": "Exporta lo cargado; no incluye todo el historial, imágenes ni todas las versiones."
+    },
+    {
+      "id": "F8.7.06",
+      "phase": "F8",
+      "subphase": "F8.7",
+      "title": "Paginación/consulta de historial completo",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "REPORT",
+        "HISTORY"
+      ],
+      "missing": "Topes 50 sesiones/90 diarios/8 pesos; falta recorrido completo."
+    },
+    {
+      "id": "F9.1.01",
+      "phase": "F9",
+      "subphase": "F9.1",
+      "title": "Mensajes privados persistentes",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "CHAT",
+        "REMOTE"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F9.1.02",
+      "phase": "F9",
+      "subphase": "F9.1",
+      "title": "Comunidad y sala de coaches por plan",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "CHAT",
+        "CORE"
+      ],
+      "missing": "Completar matrix y reconexión en dispositivos reales."
+    },
+    {
+      "id": "F9.1.03",
+      "phase": "F9",
+      "subphase": "F9.1",
+      "title": "Realtime Broadcast autorizado",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "CHAT",
+        "REMOTE"
+      ],
+      "missing": "Aprobado históricamente; aceptación integral de pérdidas/reintentos pendiente."
+    },
+    {
+      "id": "F9.1.04",
+      "phase": "F9",
+      "subphase": "F9.1",
+      "title": "Dominio único de anuncios",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "CHAT",
+        "ADMIN",
+        "CONTRACT"
+      ],
+      "missing": "Siguen tablas/columnas antiguas y helper no usado; falta consolidación segura."
+    },
+    {
+      "id": "F9.2.01",
+      "phase": "F9",
+      "subphase": "F9.2",
+      "title": "Bandeja interna compartida",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "NOTIFY"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F9.2.02",
+      "phase": "F9",
+      "subphase": "F9.2",
+      "title": "Página legacy de notificaciones del coach",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "NOTIFY"
+      ],
+      "missing": "Omitidos result.error/filas y estados de error en lectura/mutaciones."
+    },
+    {
+      "id": "F9.2.03",
+      "phase": "F9",
+      "subphase": "F9.2",
+      "title": "Suscripción push por dispositivo",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "PUSH"
+      ],
+      "missing": "Aceptar permisos/revocación/multidispositivo/iOS real."
+    },
+    {
+      "id": "F9.2.04",
+      "phase": "F9",
+      "subphase": "F9.2",
+      "title": "Emisor, fencing y reintentos",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "PUSH",
+        "REMOTE"
+      ],
+      "missing": "Servicio activo; falta evidencia integral de entrega a cada dispositivo."
+    },
+    {
+      "id": "F9.2.05",
+      "phase": "F9",
+      "subphase": "F9.2",
+      "title": "Despacho periódico activo",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "PUSH",
+        "REMOTE"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F9.2.06",
+      "phase": "F9",
+      "subphase": "F9.2",
+      "title": "Recepción visible y acción en dispositivo real",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "PUSH"
+      ],
+      "missing": "Aceptación del servicio no prueba notificación visible, foco o clic en todos los sistemas."
+    },
+    {
+      "id": "F9.3.01",
+      "phase": "F9",
+      "subphase": "F9.3",
+      "title": "Recordatorios programados por hábitos/programa",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "NOTIFY",
+        "MAP"
+      ],
+      "missing": "Cron actual solo despacha push; no crea recordatorios funcionales de este alcance."
+    },
+    {
+      "id": "F9.3.02",
+      "phase": "F9",
+      "subphase": "F9.3",
+      "title": "Referidos de entrenadores",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "COACH",
+        "REMOTE"
+      ],
+      "missing": "Códigos/relación existen; falta cierre del recorrido y estado administrativo."
+    },
+    {
+      "id": "F9.3.03",
+      "phase": "F9",
+      "subphase": "F9.3",
+      "title": "Acceso Élite configurable Instagram/Mensajes",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "BRAND"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F9.4.01",
+      "phase": "F9",
+      "subphase": "F9.4",
+      "title": "Auditor IA con autorización y salida estructurada",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "AI",
+        "REMOTE"
+      ],
+      "missing": "Código y Edge activa; falta smoke 200 vigente y comparación artefacto desplegado."
+    },
+    {
+      "id": "F9.4.02",
+      "phase": "F9",
+      "subphase": "F9.4",
+      "title": "Dependencia externa y cuota",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Bloqueado externamente según último checkpoint, no revalidado",
+      "evidence": [
+        "AI",
+        "MEMORY"
+      ],
+      "missing": "Último bloqueo histórico 429; no hay evidencia de resolución y se fija modelo externo."
+    },
+    {
+      "id": "F9.4.03",
+      "phase": "F9",
+      "subphase": "F9.4",
+      "title": "Límites de uso, costo y rate limit propio",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "AI"
+      ],
+      "missing": "No se encontró control por coach/tiempo y presupuesto persistente."
+    },
+    {
+      "id": "F9.4.04",
+      "phase": "F9",
+      "subphase": "F9.4",
+      "title": "Consentimiento/procedencia de datos enviados a IA",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "AI",
+        "ONBOARD"
+      ],
+      "missing": "Hay textos generales; falta contrato trazable del procesamiento externo."
+    },
+    {
+      "id": "F10.1.01",
+      "phase": "F10",
+      "subphase": "F10.1",
+      "title": "Despliegue original desde main",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "DEPLOY",
+        "BRANCH"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F10.1.02",
+      "phase": "F10",
+      "subphase": "F10.1",
+      "title": "Variables por entorno y compuertas",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "DEPLOY",
+        "EXEC",
+        "INVITE"
+      ],
+      "missing": "Flags avanzados apagados; retirar variable AI VITE obsoleta y revisar exposiciones."
+    },
+    {
+      "id": "F10.1.03",
+      "phase": "F10",
+      "subphase": "F10.1",
+      "title": "Rutas SPA y HTTPS",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "DEPLOY"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F10.1.04",
+      "phase": "F10",
+      "subphase": "F10.1",
+      "title": "Redirecciones Auth y enlaces de correo",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "AUTH",
+        "DEPLOY"
+      ],
+      "missing": "No aceptados extremo a extremo con bandeja real en la candidata actual."
+    },
+    {
+      "id": "F10.2.01",
+      "phase": "F10",
+      "subphase": "F10.2",
+      "title": "Aceptación integral de siete perfiles",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "QA",
+        "CONTRACT"
+      ],
+      "missing": "Falta cierre de la matriz completa con errores y permisos por variante."
+    },
+    {
+      "id": "F10.2.02",
+      "phase": "F10",
+      "subphase": "F10.2",
+      "title": "Recorrido continuo entrenador-atleta alojado",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "BRANCH",
+        "QA"
+      ],
+      "missing": "14 PASS y 2 FAIL de registro público en rama de pruebas; correo real pendiente."
+    },
+    {
+      "id": "F10.2.03",
+      "phase": "F10",
+      "subphase": "F10.2",
+      "title": "Pruebas unitarias y build de main",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "QA"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F10.2.04",
+      "phase": "F10",
+      "subphase": "F10.2",
+      "title": "Lint completo reproducible",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "QA"
+      ],
+      "missing": "eslint src:1 error/1 warning; eslint . recorre .lab; lint:changed no revisa nada con paridad."
+    },
+    {
+      "id": "F10.2.05",
+      "phase": "F10",
+      "subphase": "F10.2",
+      "title": "QA obligatorio antes de publicar",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "DEPLOY",
+        "QA"
+      ],
+      "missing": "Netlify solo ejecuta build; sin workflow CI versionado que bloquee pruebas fallidas."
+    },
+    {
+      "id": "F10.3.01",
+      "phase": "F10",
+      "subphase": "F10.3",
+      "title": "Aceptación integrada de Women’s/Disciplina/Historial",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "QA"
+      ],
+      "missing": "Hay lotes aislados, no circuito final completo de versión vigente."
+    },
+    {
+      "id": "F10.3.02",
+      "phase": "F10",
+      "subphase": "F10.3",
+      "title": "Aceptación de compresión y retención acordadas",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "RETENTION"
+      ],
+      "missing": "No implementadas; requiere resolver alcance/política antes del criterio de salida."
+    },
+    {
+      "id": "F10.3.03",
+      "phase": "F10",
+      "subphase": "F10.3",
+      "title": "Pruebas de cargas fallidas, restauración y respaldo",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "QA",
+        "STORAGE"
+      ],
+      "missing": "Infraestructura parcial; falta ensayo de restauración completo y ZIP."
+    },
+    {
+      "id": "F10.4.01",
+      "phase": "F10",
+      "subphase": "F10.4",
+      "title": "Cierre de bloqueadores de esta auditoría",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "REMOTE",
+        "QA"
+      ],
+      "missing": "Corregir integridad, suspensión, renovación, declaraciones y controles inconsistentes."
+    },
+    {
+      "id": "F10.4.02",
+      "phase": "F10",
+      "subphase": "F10.4",
+      "title": "Piloto real con entrenador y atleta",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "MAP",
+        "BRANCH"
+      ],
+      "missing": "No consta aceptación registrada del primer cliente real."
+    },
+    {
+      "id": "F10.4.03",
+      "phase": "F10",
+      "subphase": "F10.4",
+      "title": "Registro de versión y release",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": false
+      },
+      "score": 70,
+      "status": "Parcial: cierre de aceptación pendiente",
+      "evidence": [
+        "BRANCH",
+        "DEPLOY",
+        "MEMORY"
+      ],
+      "missing": "Falta acta de aceptación integral y limitaciones autorizadas."
+    },
+    {
+      "id": "F10.4.04",
+      "phase": "F10",
+      "subphase": "F10.4",
+      "title": "Rollback operativo ensayado",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "DEPLOY",
+        "MAP"
+      ],
+      "missing": "Netlify conserva releases; falta procedimiento probado compatible con cambios BD."
+    },
+    {
+      "id": "F10.4.05",
+      "phase": "F10",
+      "subphase": "F10.4",
+      "title": "Alertas operativas y observabilidad",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "QA",
+        "DEPLOY"
+      ],
+      "missing": "Logs de plataforma y consola; sin SLO/alarma de errores y cola bloqueada verificadas."
+    },
+    {
+      "id": "F10.4.06",
+      "phase": "F10",
+      "subphase": "F10.4",
+      "title": "Restauración de respaldo BD/Storage",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "RETENTION",
+        "MAP"
+      ],
+      "missing": "No se demostró recuperación integral utilizable."
+    },
+    {
+      "id": "F11.1.01",
+      "phase": "F11",
+      "subphase": "F11.1",
+      "title": "Estado visible Running/Triatlón en desarrollo",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": true,
+        "acceptedAndAvailable": true
+      },
+      "score": 100,
+      "status": "Completado",
+      "evidence": [
+        "FUTURE"
+      ],
+      "missing": ""
+    },
+    {
+      "id": "F11.1.02",
+      "phase": "F11",
+      "subphase": "F11.1",
+      "title": "Running: planes, sesiones y progreso",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "FUTURE",
+        "CONTRACT"
+      ],
+      "missing": "No hay ruta ni dominio."
+    },
+    {
+      "id": "F11.1.03",
+      "phase": "F11",
+      "subphase": "F11.1",
+      "title": "Triatlón: natación/ciclismo/carrera",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "FUTURE",
+        "CONTRACT"
+      ],
+      "missing": "No hay ruta ni dominio."
+    },
+    {
+      "id": "F11.1.04",
+      "phase": "F11",
+      "subphase": "F11.1",
+      "title": "Ironman/endurance: planificación y carga",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "FUTURE",
+        "CONTRACT"
+      ],
+      "missing": "No hay implementación deportiva."
+    },
+    {
+      "id": "F11.2.01",
+      "phase": "F11",
+      "subphase": "F11.2",
+      "title": "Autorización y revocación de proveedores",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "FUTURE",
+        "CONTRACT"
+      ],
+      "missing": "No hay OAuth ni webhooks de wearables."
+    },
+    {
+      "id": "F11.2.02",
+      "phase": "F11",
+      "subphase": "F11.2",
+      "title": "Importación real de actividad y sueño",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "FUTURE"
+      ],
+      "missing": "syncWearableData genera aleatorios y no tiene callers; no es integración."
+    },
+    {
+      "id": "F11.2.03",
+      "phase": "F11",
+      "subphase": "F11.2",
+      "title": "Identidad/procedencia de telemetría",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "FUTURE",
+        "REMOTE"
+      ],
+      "missing": "Tabla permite números, sin provider, external_id, imported_at o conexión."
+    },
+    {
+      "id": "F11.2.04",
+      "phase": "F11",
+      "subphase": "F11.2",
+      "title": "Normalización idempotente entre proveedores",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "FUTURE"
+      ],
+      "missing": "Faltan contrato, deduplicación y reconciliación."
+    },
+    {
+      "id": "F11.2.05",
+      "phase": "F11",
+      "subphase": "F11.2",
+      "title": "Recuperación/readiness basada en entradas trazables",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "FUTURE",
+        "HISTORY"
+      ],
+      "missing": "Falta fuente medida y protocolo validado."
+    },
+    {
+      "id": "F11.3.01",
+      "phase": "F11",
+      "subphase": "F11.3",
+      "title": "Pagos, facturación y webhooks",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "CONTRACT",
+        "ADMIN"
+      ],
+      "missing": "No hay pasarela integrada; alcance comercial sin fase detallada posterior."
+    },
+    {
+      "id": "F11.3.02",
+      "phase": "F11",
+      "subphase": "F11.3",
+      "title": "Renovación comercial y conciliación",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "CONTRACT",
+        "ADMIN"
+      ],
+      "missing": "Solicitudes/licencias no equivalen a pago."
+    },
+    {
+      "id": "F11.3.03",
+      "phase": "F11",
+      "subphase": "F11.3",
+      "title": "Inventario y administración de patrocinios",
+      "gates": {
+        "implementation": false,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 0,
+      "status": "Pendiente",
+      "evidence": [
+        "CONTRACT"
+      ],
+      "missing": "No hay dominio/gestión verificable."
+    },
+    {
+      "id": "F11.3.04",
+      "phase": "F11",
+      "subphase": "F11.3",
+      "title": "Consolidación técnica de legado",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "CONTRACT",
+        "CORE",
+        "LEGACY"
+      ],
+      "missing": "Retirar helpers muertos, mock, duplicados y modelos paralelos tras migración."
+    },
+    {
+      "id": "F11.3.05",
+      "phase": "F11",
+      "subphase": "F11.3",
+      "title": "Escalabilidad y rendimiento medidos",
+      "gates": {
+        "implementation": true,
+        "realConnection": false,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 25,
+      "status": "Parcial: estructura o contrato",
+      "evidence": [
+        "QA",
+        "REMOTE"
+      ],
+      "missing": "Build grande, dos FK sin índice; falta carga/presupuesto y métricas."
+    },
+    {
+      "id": "F11.3.06",
+      "phase": "F11",
+      "subphase": "F11.3",
+      "title": "Manual operativo y traspaso mantenido",
+      "gates": {
+        "implementation": true,
+        "realConnection": true,
+        "controlsAndIntegration": false,
+        "acceptedAndAvailable": false
+      },
+      "score": 50,
+      "status": "Parcial: datos con controles o integración incompletos",
+      "evidence": [
+        "MEMORY",
+        "BRANCH"
+      ],
+      "missing": "Documentación extensa con estados contradictorios; falta manual vigente por rol."
+    }
+  ],
+  "auditRevisions": [
+    {
+      "part": 2,
+      "deliverable": "F4.2.02",
+      "oldScore": 70,
+      "newScore": 25,
+      "reason": "Búsqueda completa de puntos de uso: getFunctionalEquivalent solo aparece en su definición; no tiene conexión operativa.",
+      "oldGlobalPercent": 51.689189189189186,
+      "newGlobalPercent": 51.486486486486484,
+      "productChanged": false
+    }
+  ]
+}

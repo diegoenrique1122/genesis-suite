@@ -8,19 +8,17 @@ import { useTheme } from '../contexts/ThemeContext';
 import { uploadAthletePhoto } from '../services/storageService';
 import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
 import {
+  disciplineNutritionContext,
+  legacyDisciplineMeals,
+  mergeDisciplineMeals,
+  prescribedDisciplineMeals
+} from '../utils/disciplineMeals';
+import {
   ArrowLeft, Droplet, Moon, Footprints, Camera,
   CheckCircle2, Loader2, Calendar, Scale, Save,
   ChevronDown, ChevronUp, Activity, Utensils, Image as ImageIcon
 } from 'lucide-react';
 
-const buildEmptyMeals = () => [1, 2, 3, 4, 5].map((mealNum) => ({
-  meal_num: mealNum,
-  status: 'PENDING',
-  photo_path: null,
-  photo_url: null,
-  signed_photo_url: null,
-  signed_photo_error: ''
-}));
 const pad2 = (value) => String(value).padStart(2, '0');
 
 const getLocalDate = () => {
@@ -92,7 +90,7 @@ export default function MonitoreoDisciplina() {
   const [difficultyNote, setDifficultyNote] = useState('');
 
   // 🍎 EVIDENCIA NUTRICIONAL
-  const [meals, setMeals] = useState(buildEmptyMeals);
+  const [meals, setMeals] = useState(legacyDisciplineMeals);
   const [uploadingMeal, setUploadingMeal] = useState(false);
 
   // Variables del Foto Informe (Acordeón)
@@ -104,14 +102,14 @@ export default function MonitoreoDisciplina() {
   const [backFile, setBackFile] = useState(null);
   const [uploadingCheckIn, setUploadingCheckIn] = useState(false);
 
-  const hydrateDailyCheckin = useCallback(async (payload) => {
+  const hydrateDailyCheckin = useCallback(async (payload, prescribedMeals = []) => {
     if (!payload || typeof payload !== 'object') {
       setWater('');
       setSleep('');
       setSteps('');
       setTrainingDone('YES');
       setDifficultyNote('');
-      setMeals(buildEmptyMeals());
+      setMeals(prescribedMeals.length ? prescribedMeals : legacyDisciplineMeals());
       return;
     }
 
@@ -125,10 +123,7 @@ export default function MonitoreoDisciplina() {
     setDifficultyNote(training.difficulty_note || '');
 
     const savedMeals = Array.isArray(payload.meals) ? payload.meals : [];
-    const mergedMeals = buildEmptyMeals().map((emptyMeal) => {
-      const found = savedMeals.find((meal) => Number(meal.meal_num) === emptyMeal.meal_num);
-      return found ? { ...emptyMeal, ...found } : emptyMeal;
-    });
+    const mergedMeals = mergeDisciplineMeals(savedMeals, prescribedMeals);
 
     setMeals(await Promise.all(mergedMeals.map(signMealEvidence)));
   }, []);
@@ -173,8 +168,30 @@ export default function MonitoreoDisciplina() {
         setCurrentWeek(week > 0 ? week : 1);
       }
 
-      // La pantalla representa HOY en la zona local del dispositivo.
-      await hydrateDailyCheckin(dailyLogResult.data?.habits_data || null);
+      let prescribedMeals = [];
+      const { data: program, error: programError } = await supabase
+        .from('athlete_programs')
+        .select('id')
+        .eq('athlete_id', profile.id)
+        .in('service_focus', ['NUTRITION', 'BOTH'])
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (programError) throw programError;
+
+      if (program?.id) {
+        const { data: effective, error: nutritionError } = await supabase.rpc(
+          'genesis_get_effective_nutrition_plan',
+          { p_program_id: program.id, p_day_type: 'EVERY_DAY' }
+        );
+        if (nutritionError) throw nutritionError;
+        prescribedMeals = prescribedDisciplineMeals(effective);
+      }
+
+      // La pantalla representa HOY en la zona local del dispositivo. Cuando
+      // existe plan vigente, los slots proceden de su versión seleccionada.
+      await hydrateDailyCheckin(dailyLogResult.data?.habits_data || null, prescribedMeals);
     } catch (error) {
       console.error('Error cargando disciplina:', error);
     } finally {
@@ -236,8 +253,7 @@ export default function MonitoreoDisciplina() {
                 photo_path: filePath,
                 photo_url: null,
                 signed_photo_url: signedUrl,
-                signed_photo_error: '',
-                status: 'YES'
+                signed_photo_error: ''
               }
             : meal
         )
@@ -270,8 +286,10 @@ export default function MonitoreoDisciplina() {
     setSaving(true);
 
     try {
+      const nutritionContext = disciplineNutritionContext(meals);
       const payload = {
         time_zone: getLocalTimeZone(),
+        ...nutritionContext,
         metrics: { water, sleep, steps },
         training: {
           completed: trainingDone,
@@ -283,7 +301,12 @@ export default function MonitoreoDisciplina() {
           photo_path: meal.photo_path || null,
           photo_url: meal.photo_path
             ? null
-            : (meal.photo_url || null)
+            : (meal.photo_url || null),
+          meal_id: meal.meal_id || null,
+          plan_version_id: meal.plan_version_id || null,
+          meal_title: meal.meal_title || null,
+          planned_local_time: meal.planned_local_time || null,
+          resolved_day_type: meal.resolved_day_type || null
         }))
       };
 
@@ -438,7 +461,10 @@ export default function MonitoreoDisciplina() {
               <div key={meal.meal_num} className="bg-black border border-neutral-800 rounded-2xl p-4 flex flex-col md:flex-row md:items-center gap-4">
 
                 <div className="flex-1">
-                  <h3 className="text-xs font-black uppercase tracking-widest text-white mb-1">{uiText("Comida ", locale)}{meal.meal_num}</h3>
+                  <h3 className="text-xs font-black uppercase tracking-widest text-white mb-1">
+                    {meal.meal_title || `${uiText("Comida ", locale)}${meal.meal_num}`}
+                  </h3>
+                  {meal.planned_local_time && <p className="text-[10px] text-neutral-400 font-mono mb-1">{meal.planned_local_time}</p>}
                   <p className="text-[10px] text-neutral-500 font-mono">{uiText("Sube la foto de tu plato antes de ingerirlo.", locale)}</p>
                 </div>
 

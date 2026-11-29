@@ -22,7 +22,7 @@ import {
 
 import {
   useGenesisMode,
-} from './contexts/GenesisModeContext';
+} from './contexts/useGenesisMode';
 
 
 // ======================================================
