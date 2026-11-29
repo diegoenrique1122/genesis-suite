@@ -25,7 +25,7 @@ const ap=check(await admin.from('athletes_profile').update({coach_id:cp.id,full_
 const survey=(who,args={})=>who.c.rpc('genesis_nutrition_survey',{p_athlete:ap.id,...args});
 let initial=check(await survey(ath));
 assert.equal(initial.pending,true);
-const answers={goal:'Objetivo revisado',foods:'Pollo, arroz, avena, lentejas',allergies:'Ninguna',avoid:'Marisco',schedule:'08:00 y 14:00',meals:'2'};
+const answers={goal:'Objetivo revisado',foods:'Pollo, arroz, avena, lentejas',allergies:'Ninguna',avoid:'Marisco',schedule:'08:00 y 14:00',meals:'2',activityLevel:'MODERATE',trainingSessions:'4'};
 const answered=check(await survey(ath,{p_action:'SAVE',p_revision:initial.revision,p_answers:answers}));
 assert.equal(answered.pending,false);
 assert.equal(check(await survey(coach)).latest.answers.goal,'Objetivo revisado');
@@ -79,11 +79,15 @@ try{
  await coachPage.goto(app+'/coach/client/'+ap.id);
  await coachPage.getByRole('button',{name:'Nutrición y UI',exact:true}).click();
  await coachPage.getByText('Objetivo corregido QA',{exact:true}).waitFor();
- await coachPage.getByRole('button',{name:'Preparar borrador desde respuestas'}).click();
- assert.ok(await coachPage.locator('input').evaluateAll(items=>items.some(input=>input.value==='Pollo')));
+ await coachPage.getByRole('button',{name:'Preparar propuesta semanal'}).click();
+ assert.ok(await coachPage.locator('input').evaluateAll(items=>items.some(input=>/pollo/i.test(input.value))));
  await coachPage.getByRole('button',{name:'Cancelar',exact:true}).click();
  coachPage.once('dialog',d=>d.accept());
  await coachPage.getByRole('button',{name:'Solicitar nueva encuesta'}).click();
  await coachPage.getByText('Se solicitó una nueva encuesta.',{exact:true}).waitFor();
  console.log('PASS interfaz del atleta, plan efectivo, prellenado y solicitud de nueva encuesta');
-}finally{await browser?.close();dev.kill();}
+}finally{
+ await browser?.close();dev.kill();
+ for(const user of [other,ath,coach]) check(await admin.auth.admin.deleteUser(user.id));
+ console.log('PASS cuentas sintéticas eliminadas');
+}
