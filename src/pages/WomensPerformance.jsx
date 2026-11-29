@@ -11,6 +11,7 @@ import { readAthleteMonitoring } from '../services/athleteMonitoringService';
 import { useWomensPerformance, womensPerformanceRequest, WOMENS_FOCUS } from '../services/womensPerformanceService';
 import { summarizeNutrition } from '../utils/athleteHistoryAnalytics';
 import { analyzeWomensPerformance } from '../utils/womensPerformanceInsights';
+import { buildWomensPerformanceGuidance } from '../utils/womensPerformanceGuidance';
 
 const symptoms = { CRAMPS: 'Cólicos', HEADACHE: 'Dolor de cabeza', BLOATING: 'Hinchazón', FATIGUE: 'Fatiga' };
 const inputClass = 'mt-1 block w-full rounded-xl border genesis-brand-border bg-[var(--genesis-surface)] p-3 text-white';
@@ -89,6 +90,7 @@ export default function WomensPerformance({ apps }) {
 
   const record = data?.checkins?.find((checkin) => checkin.day === day);
   const insight = analyzeWomensPerformance(data?.checkins);
+  const guidance = ['TRAINING', 'NUTRITION', 'RECOVERY'].map((item) => buildWomensPerformanceGuidance(insight, item));
   const form = draft?.day === day ? draft.value : record ?? empty;
   const change = (field, value) => setDraft({ day, value: { ...form, [field]: value } });
 
@@ -186,6 +188,19 @@ export default function WomensPerformance({ apps }) {
                 {insight.signals.map((signal) => <li key={signal} className="rounded-xl border genesis-brand-border p-3">{uiText(signal, locale)}</li>)}
               </ul>
               <p className="text-xs text-neutral-400">{uiText("La ventana del ciclo es orientativa y solo aparece con datos suficientes. El entrenamiento y la nutrición se ajustan por respuesta individual, no por calendario únicamente.", locale)}</p>
+              <div className="grid gap-3 md:grid-cols-3">
+                {guidance.map((item) => (
+                  <article key={item.focus} className="rounded-xl border genesis-brand-border p-4">
+                    <p className="text-xs font-bold uppercase tracking-wide genesis-brand-text">{uiText(WOMENS_FOCUS[item.focus], locale)}</p>
+                    <h3 className="mt-2 font-bold text-white">{uiText(item.title, locale)}</h3>
+                    <p className="mt-1 text-sm text-neutral-300">{uiText(item.summary, locale)}</p>
+                    <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-neutral-300">
+                      {item.actions.map((action) => <li key={action}>{uiText(action, locale)}</li>)}
+                    </ul>
+                  </article>
+                ))}
+              </div>
+              <p className="text-xs text-neutral-400">{uiText("Estas sugerencias son editables y orientativas. Nunca sustituyen el criterio del coach ni modifican planes aprobados.", locale)}</p>
             </GenesisSurface>
 
             <GenesisSurface className="space-y-3 p-5">

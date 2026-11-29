@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import { HeartPulse } from 'lucide-react';
 import { canUseHormonal } from '../core/entitlements/appEligibility';
 import { useWomensPerformance, womensPerformanceRequest, WOMENS_FOCUS, WOMENS_PERFORMANCE_PATH } from '../services/womensPerformanceService';
+import { analyzeWomensPerformance } from '../utils/womensPerformanceInsights';
+import { buildWomensPerformanceCoachDraft, buildWomensPerformanceGuidance } from '../utils/womensPerformanceGuidance';
 
 export function WomensPerformanceContext({ athlete, focus }) {
   const { locale } = useLocale();
@@ -13,10 +15,17 @@ export function WomensPerformanceContext({ athlete, focus }) {
   if (!data?.available) return null;
 
   const share = data.share?.focus === focus ? data.share : null;
+  const guidance = buildWomensPerformanceGuidance(analyzeWomensPerformance(data.checkins), focus);
   return (
     <aside className="rounded-2xl border border-violet-500/30 bg-violet-950/25 p-4 text-sm">
       <Link to={WOMENS_PERFORMANCE_PATH} className="inline-flex items-center gap-2 font-semibold text-violet-200 hover:underline">
         <HeartPulse size={16} aria-hidden="true" />{uiText(" Women’s Performance", locale)}</Link>
+      <div className="mt-3 rounded-xl border border-violet-500/20 bg-black/20 p-3">
+        <p className="font-semibold text-violet-100">{uiText(guidance.title, locale)}</p>
+        <p className="mt-1 text-neutral-300">{uiText(guidance.summary, locale)}</p>
+        <p className="mt-2 text-xs text-neutral-400">{uiText(guidance.actions[0], locale)}</p>
+        <p className="mt-2 text-xs text-neutral-400">{uiText("Orientación informativa: nunca modifica automáticamente tu plan aprobado.", locale)}</p>
+      </div>
       {share?.response ? <p className="mt-2 break-words text-neutral-200">{uiText("Respuesta de tu entrenador: ", locale)}{share.response}</p>
         : share ? <p className="mt-2 text-neutral-300">{uiText("Consulta enviada a tu entrenador.", locale)}</p>
         : <p className="mt-2 text-neutral-300">{uiText("Consulta tu registro privado y relaciona cómo te sentiste con esta actividad.", locale)}</p>}
@@ -34,6 +43,12 @@ export function WomensPerformanceCoach({ athleteId }) {
   const share = data?.share;
   if (loading || !share) return null;
   const replyText = reply.requestId === share.requestId ? reply.text : '';
+  const guidance = share.summary ? buildWomensPerformanceGuidance(share.summary, share.focus) : null;
+
+  function useSuggestedDraft() {
+    const text = buildWomensPerformanceCoachDraft(guidance).map((part) => uiText(part, locale)).join(' ').slice(0, 500);
+    setReply({ requestId: share.requestId, text });
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -61,6 +76,20 @@ export function WomensPerformanceCoach({ athleteId }) {
           <p><span className="block text-xs text-neutral-400">{uiText("Recuperación · 28 días", locale)}</span>{share.summary.averageRecovery ?? '—'}{share.summary.averageRecovery != null ? '/5' : ''}</p>
           <p><span className="block text-xs text-neutral-400">{uiText("Días con síntomas", locale)}</span>{share.summary.symptomDays}/{share.summary.observedDays}</p>
           <p className="text-xs text-neutral-400 sm:col-span-3">{uiText("Resumen compartido con consentimiento. No incluye fechas ni registros diarios.", locale)}</p>
+        </div>
+      )}
+      {guidance && (
+        <div className="mt-3 rounded-xl border border-amber-300/25 bg-amber-200/10 p-3 text-sm">
+          <p className="font-bold text-amber-100">{uiText(guidance.title, locale)}</p>
+          <p className="mt-1 text-neutral-200">{uiText(guidance.summary, locale)}</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-neutral-300">
+            {guidance.actions.map((action) => <li key={action}>{uiText(action, locale)}</li>)}
+          </ul>
+          <button type="button" onClick={useSuggestedDraft}
+            className="mt-3 rounded-lg border border-amber-200/40 px-3 py-2 text-xs font-bold text-amber-100 hover:bg-amber-100/10">
+            {uiText("Usar como borrador editable", locale)}
+          </button>
+          <p className="mt-2 text-xs text-neutral-400">{uiText("La sugerencia no cambia entrenamiento, nutrición ni recuperación. El coach decide, edita y envía.", locale)}</p>
         </div>
       )}
       {share.response && <p className="mt-2 break-words text-sm">{uiText("Respuesta enviada: ", locale)}{share.response}</p>}

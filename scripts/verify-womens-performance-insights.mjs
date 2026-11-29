@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { analyzeWomensPerformance } from '../src/utils/womensPerformanceInsights.js';
+import { buildWomensPerformanceCoachDraft, buildWomensPerformanceGuidance } from '../src/utils/womensPerformanceGuidance.js';
 
 assert.deepEqual(analyzeWomensPerformance([]), {
   recordCount: 0,
@@ -40,6 +41,24 @@ const sparse = analyzeWomensPerformance([
 assert.equal(sparse.confidence, 'INSUFFICIENT');
 assert.equal(sparse.window, null);
 assert.ok(sparse.signals.some((signal) => signal.includes('pocos registros')));
+
+const sparseGuidance = buildWomensPerformanceGuidance(sparse, 'TRAINING');
+assert.equal(sparseGuidance.status, 'NEEDS_DATA');
+assert.ok(sparseGuidance.summary.includes('suficientes registros'));
+
+const sharedSummary = { averageEnergy: 2.2, averageRecovery: 2.4, symptomDays: 4, observedDays: 7 };
+const trainingGuidance = buildWomensPerformanceGuidance(sharedSummary, 'TRAINING');
+const nutritionGuidance = buildWomensPerformanceGuidance(sharedSummary, 'NUTRITION');
+const recoveryGuidance = buildWomensPerformanceGuidance(sharedSummary, 'RECOVERY');
+assert.equal(trainingGuidance.status, 'REVIEW');
+assert.ok(trainingGuidance.actions.some((action) => action.includes('carga')));
+assert.ok(nutritionGuidance.actions.some((action) => action.includes('disponibilidad energética')));
+assert.ok(recoveryGuidance.actions.some((action) => action.includes('sueño')));
+assert.ok(buildWomensPerformanceCoachDraft(nutritionGuidance).join(' ').includes('Antes de modificar tu plan'));
+
+const stableGuidance = buildWomensPerformanceGuidance({ averageEnergy: 4, averageRecovery: 4, symptomDays: 0, observedDays: 8 }, 'TRAINING');
+assert.equal(stableGuidance.status, 'STABLE');
+assert.ok(stableGuidance.actions.some((action) => action.includes('Conservar')));
 
 console.log('GENESIS_WOMENS_PERFORMANCE_INSIGHTS_PASS');
 
