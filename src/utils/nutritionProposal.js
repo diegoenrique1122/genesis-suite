@@ -1,0 +1,122 @@
+import { emptyDraftForm, emptyItem, emptyMeal } from '../services/nutritionPlanService.js';
+
+export const ACTIVITY_FACTORS = Object.freeze({
+  SEDENTARY: 1.2,
+  LIGHT: 1.375,
+  MODERATE: 1.55,
+  HIGH: 1.725,
+  VERY_HIGH: 1.9,
+});
+
+export const WEEK_DAY_NAMES = Object.freeze(['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']);
+
+const round = (value) => Math.round(value);
+const canonicalGender = (value) => {
+  const normalized = String(value || '').trim().toUpperCase();
+  if (['FEMALE', 'FEMENINO', 'MUJER'].includes(normalized)) return 'FEMALE';
+  if (['MALE', 'MASCULINO', 'HOMBRE'].includes(normalized)) return 'MALE';
+  return null;
+};
+
+const goalAdjustment = (goal) => {
+  const normalized = String(goal || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  if (/PERDIDA|PÉRDIDA|GRASA|FAT LOSS|OXIDACION/.test(normalized)) return 0.9;
+  if (/GANANCIA|MUSCULAR|MASS GAIN|HYPERTROPHY|HIPERTROFIA/.test(normalized)) return 1.1;
+  return 1;
+};
+
+export function calculateNutritionTargets({ age, weight, height, gender, goal, activityLevel }) {
+  const numeric = { age: Number(age), weight: Number(weight), height: Number(height) };
+  const sex = canonicalGender(gender);
+  const activityFactor = ACTIVITY_FACTORS[activityLevel];
+  const missing = Object.entries(numeric).filter(([, value]) => !Number.isFinite(value) || value <= 0).map(([key]) => key);
+  if (!sex) missing.push('gender');
+  if (!activityFactor) missing.push('activityLevel');
+  if (missing.length) return { available: false, missing: [...new Set(missing)] };
+
+  // Mifflin-St Jeor is used only to prepare an editable estimate. The coach remains
+  // responsible for checking clinical context, observed intake, progress and safety.
+  const restingEnergy = (10 * numeric.weight) + (6.25 * numeric.height) - (5 * numeric.age) + (sex === 'MALE' ? 5 : -161);
+  const maintenance = restingEnergy * activityFactor;
+  const calories = round(maintenance * goalAdjustment(goal));
+  const proteinPerKg = goalAdjustment(goal) === 0.9 ? 2 : 1.8;
+  const protein = round(numeric.weight * proteinPerKg);
+  const fat = round(numeric.weight * 0.8);
+  const carbs = Math.max(0, round((calories - (protein * 4) - (fat * 9)) / 4));
+  return {
+    available: true,
+    calories,
+    protein,
+    carbs,
+    fat,
+    restingEnergy: round(restingEnergy),
+    maintenanceCalories: round(maintenance),
+    activityFactor,
+    method: 'Mifflin-St Jeor + factor de actividad declarado + ajuste conservador por objetivo',
+    warnings: [
+      'Estimación editable: no sustituye valoración médica ni nutricional.',
+      'Verificar disponibilidad energética, evolución, entrenamiento, alergias y contexto clínico antes de aprobar.',
+    ],
+  };
+}
+
+const unique = (values) => [...new Set(values.map((value) => String(value || '').trim()).filter(Boolean))];
+
+export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [] }) {
+  const answers = survey?.latest?.answers;
+  if (!answers || survey.pending) return null;
+  const mealCount = Number(answers.meals);
+  if (!Number.isInteger(mealCount) || mealCount < 2 || mealCount > 6) return null;
+
+  const groupedFoods = foodGroups.map((group) => ({ ...group, foods: unique(group.foods || []) })).filter((group) => group.foods.length);
+  const flatFoods = unique(String(answers.foods || '').split(/[,;\n]/));
+  const allFoods = unique([...groupedFoods.flatMap((group) => group.foods), ...flatFoods]);
+  if (!allFoods.length) return null;
+
+  const targets = calculateNutritionTargets({ ...profile, goal: answers.goal || profile?.goal, activityLevel: answers.activityLevel });
+  const form = emptyDraftForm();
+  const meals = [];
+  for (let weekDay = 1; weekDay <= 7; weekDay += 1) {
+    for (let mealIndex = 0; mealIndex < mealCount; mealIndex += 1) {
+      const selected = groupedFoods.length
+        ? groupedFoods.map((group, groupIndex) => group.foods[(weekDay + mealIndex + groupIndex - 1) % group.foods.length])
+        : [allFoods[((weekDay - 1) * mealCount + mealIndex) % allFoods.length]];
+      meals.push({
+        ...emptyMeal('EVERY_DAY', weekDay),
+        title: `${WEEK_DAY_NAMES[weekDay]} · Comida ${mealIndex + 1}`,
+        instructions: 'Propuesta automática desde preferencias. Confirmar alimento, preparación, cantidad, tolerancia y aporte nutricional antes de aprobar.',
+        items: unique(selected).map((foodName) => ({
+          ...emptyItem(),
+          foodName,
+          quantity: '1',
+          unit: 'SERVING',
+          portion: 'Porción por definir y validar por el coach',
+        })),
+      });
+    }
+  }
+
+  return {
+    ...form,
+    title: `Propuesta semanal desde encuesta ${survey.latest.revision}`,
+    calories: targets.available ? String(targets.calories) : '',
+    protein: targets.available ? String(targets.protein) : '',
+    carbs: targets.available ? String(targets.carbs) : '',
+    fat: targets.available ? String(targets.fat) : '',
+    note: [
+      `Encuesta ${survey.latest.revision} · ${survey.latest.answeredAt}`,
+      `Objetivo declarado: ${answers.goal || profile?.goal || 'Sin definir'}`,
+      `Alergias o intolerancias declaradas: ${answers.allergies}`,
+      `Evitar: ${answers.avoid}`,
+      `Horarios y disponibilidad: ${answers.schedule}`,
+      `Actividad declarada: ${answers.activityLevel || 'Sin responder'} · sesiones semanales: ${answers.trainingSessions || 'Sin responder'}`,
+      targets.available
+        ? `Cálculo inicial: ${targets.method}. Gasto en reposo estimado ${targets.restingEnergy} kcal; mantenimiento estimado ${targets.maintenanceCalories} kcal.`
+        : `No se calcularon objetivos automáticos: faltan ${targets.missing.join(', ')}.`,
+      ...(targets.warnings || []),
+      'Los alimentos se distribuyeron en siete días, pero sus porciones y nutrientes deben validarse antes de enviar a revisión.',
+    ].join('\n'),
+    meals,
+    proposal: targets,
+  };
+}

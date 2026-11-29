@@ -3,10 +3,11 @@ import { useLocale } from '../contexts/LocaleContext.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import {
-  DAY_TYPES, QUANTITY_UNITS, deviceTimeZone, draftWarnings, emptyDraftForm, emptyItem, emptyMeal, listTimeZones, validateDraftForm,
+  DAY_TYPES, QUANTITY_UNITS, WEEK_DAYS, deviceTimeZone, draftWarnings, emptyDraftForm, emptyItem, emptyMeal, listTimeZones, validateDraftForm,
 } from '../services/nutritionPlanService';
 
 const DAY_LABELS = { EVERY_DAY: 'Diario', TRAINING_DAY: 'Día de entrenamiento', REST_DAY: 'Día de descanso' };
+const WEEK_DAY_LABELS = ['Todos los días', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const UNIT_LABELS = { G: 'g', ML: 'ml', SERVING: 'porción', UNIT: 'unidad' };
 const INPUT = 'mt-1 w-full rounded-lg border bg-black px-2 py-2 text-sm text-white';
 
@@ -190,7 +191,12 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
         {form.meals.map((meal, mi) => (
           <fieldset key={mi} className="space-y-3 rounded-xl border border-neutral-800 p-3">
             <legend className="px-1 text-xs font-bold text-neutral-400">{uiText("Comida ", locale)}{mi + 1}</legend>
-            <div className="grid gap-3 sm:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-5">
+              <Field label={uiText("Día de la semana", locale)} error={err(`meals.${mi}.weekDay`)}>
+                <select value={meal.weekDay ?? 0} onChange={(e) => patchMeal(mi, { weekDay: Number(e.target.value) })} className={`${INPUT} ${border(`meals.${mi}.weekDay`)}`}>
+                  {WEEK_DAYS.map((day) => <option key={day} value={day}>{uiText(WEEK_DAY_LABELS[day], locale)}</option>)}
+                </select>
+              </Field>
               <Field label={uiText("Tipo de día", locale)} error={err(`meals.${mi}.dayType`)}>
                 <select value={meal.dayType} onChange={(e) => patchMeal(mi, { dayType: e.target.value })} className={`${INPUT} ${border(`meals.${mi}.dayType`)}`}>
                   {DAY_TYPES.map((d) => <option key={d} value={d}>{uiText(DAY_LABELS[d],locale)}</option>)}

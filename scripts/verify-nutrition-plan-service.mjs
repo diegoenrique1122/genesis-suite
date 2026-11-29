@@ -214,7 +214,7 @@ assert.deepEqual(act('PENDING_REVIEW', 'v-x', { program: { status: 'ACTIVE', end
   assert.deepEqual(Object.keys(p).sort(), ['ends_on', 'meals', 'plan_note', 'starts_on', 'target_calories_kcal', 'target_carbs_g', 'target_fat_g', 'target_protein_g', 'time_zone', 'title']);
   assert.deepEqual([p.target_calories_kcal, p.target_protein_g, p.target_carbs_g, p.target_fat_g], [2000, 150, 200, 60]);
   assert.deepEqual(p.meals.map((m) => [m.day_type, m.meal_number]), [['EVERY_DAY', 1], ['TRAINING_DAY', 1], ['EVERY_DAY', 2]], 'numeración por tipo de día');
-  assert.deepEqual(Object.keys(p.meals[0]).sort(), ['day_type', 'instructions', 'items', 'local_time', 'meal_number', 'title']);
+  assert.deepEqual(Object.keys(p.meals[0]).sort(), ['day_type', 'instructions', 'items', 'local_time', 'meal_number', 'title', 'week_day']);
   assert.equal('local_time' in p.meals[1], false, 'sin hora no se envía la clave');
   assert.deepEqual(p.meals[0].items[0], { position: 1, food_name: 'Avena', quantity: 80, quantity_unit: 'G', nutrient_source: 'COACH_DECLARED', calories_kcal: 300, protein_g: 10.5 });
   assert.equal('carbs_g' in p.meals[0].items[0], false, 'nutriente vacío = desconocido, no cero');
@@ -222,7 +222,7 @@ assert.deepEqual(act('PENDING_REVIEW', 'v-x', { program: { status: 'ACTIVE', end
   assert.equal(p.meals[1].items[0].fat_g, 0, 'un cero explícito se conserva como cero');
   // Claves del contrato A2.2 (las demás las rechaza el servidor con PAYLOAD_FIELD_INVALID).
   const ALLOWED = new Set(['title', 'time_zone', 'starts_on', 'ends_on', 'target_calories_kcal', 'target_protein_g', 'target_carbs_g', 'target_fat_g', 'plan_note', 'meals']);
-  const ALLOWED_MEAL = new Set(['day_type', 'meal_number', 'title', 'local_time', 'instructions', 'items']);
+  const ALLOWED_MEAL = new Set(['week_day', 'day_type', 'meal_number', 'title', 'local_time', 'instructions', 'items']);
   const ALLOWED_ITEM = new Set(['position', 'food_name', 'quantity', 'quantity_unit', 'portion_description', 'preparation', 'calories_kcal', 'protein_g', 'carbs_g', 'fat_g', 'nutrient_source', 'source_reference']);
   assert.ok(Object.keys(p).every((k) => ALLOWED.has(k)));
   for (const m of p.meals) {
@@ -358,12 +358,13 @@ console.log('GENESIS_NUTRITION_PLAN_SERVICE_PASS');
 
 const surveySeed = { pending: false, latest: { revision: 2, answeredAt: '2026-11-28', answers: {
  goal: 'Objetivo revisado', foods: 'Pollo, arroz, lentejas, avena', allergies: 'Lácteos',
- avoid: 'Leche', schedule: 'Mañana y tarde', meals: '2',
-} } };
+ avoid: 'Leche', schedule: 'Mañana y tarde', meals: '2', activityLevel: 'MODERATE', trainingSessions: '4',
+} }, profile: { age: 30, weight: 70, height: 170, gender: 'Masculino', goal: 'Recomposición corporal' } };
 const surveyForm = surveyDraft(surveySeed);
-assert.equal(surveyForm.meals.length, 2);
+assert.equal(surveyForm.meals.length, 14);
 assert.equal(surveyForm.meals[0].items[0].foodName, 'Pollo');
-assert.equal(surveyForm.meals[0].items[0].quantity, '');
-assert.equal(surveyForm.calories, '');
+assert.equal(surveyForm.meals[0].items[0].quantity, '1');
+assert.equal(surveyForm.meals[0].weekDay, 1);
+assert.ok(Number(surveyForm.calories) > 0);
 assert.ok(surveyForm.note.includes('Lácteos'));
 assert.equal(surveyDraft({ ...surveySeed, pending: true }), null);

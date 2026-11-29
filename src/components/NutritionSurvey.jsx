@@ -12,6 +12,13 @@ const fields = [
  ['avoid','Alimentos que prefieres evitar',1000],
  ['schedule','Horarios, presupuesto y tiempo disponible para cocinar',1000],
 ];
+const activityLevels = [
+  ['SEDENTARY', 'Sedentaria · actividad cotidiana baja'],
+  ['LIGHT', 'Ligera · 1 a 3 sesiones por semana'],
+  ['MODERATE', 'Moderada · 3 a 5 sesiones por semana'],
+  ['HIGH', 'Alta · 6 a 7 sesiones por semana'],
+  ['VERY_HIGH', 'Muy alta · sesiones intensas o dobles'],
+];
 
 export default function NutritionSurvey({ athleteId, coach = false, onPrefill }) {
   const { locale } = useLocale();
@@ -40,7 +47,8 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill })
   }
   const answers=survey?.latest?.answers;
   const previousFoods=legacyFoodPreferences(survey?.legacyPreferences);
-  const values=draft ?? answers ?? {goal:survey?.profileGoal||'',foods:'',allergies:'',avoid:'',schedule:'',meals:'4'};
+  const defaults={goal:survey?.profileGoal||'',foods:'',allergies:'',avoid:'',schedule:'',meals:'4',activityLevel:'',trainingSessions:'3'};
+  const values={...defaults,...(answers||{}),...(draft||{})};
   return <section className="my-4 space-y-3 rounded-2xl border border-amber-500/30 bg-[#15120d] p-5 text-white">
     <h2 className="font-bold">{uiText("Encuesta nutricional", locale)}</h2>
     {message && <p role="status" className="text-amber-200">{uiText(message, locale)}</p>}
@@ -48,13 +56,15 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill })
     {!survey ? <p>{uiText("Cargando encuesta…", locale)}</p> : <>
       <p className="text-sm text-neutral-300">{survey.pending?uiText("Pendiente de respuesta · revisión ", locale)+survey.revision:uiText("Respondida · revisión ", locale)+survey.latest?.revision}</p>
       {!answers && previousFoods.length>0 && <details className="text-sm"><summary className="cursor-pointer">{uiText("Preferencias de la encuesta anterior", locale)}</summary><dl className="mt-3 space-y-3">{previousFoods.map(group=><div key={group.key}><dt className="font-semibold">{uiText(group.label, locale)}</dt><dd className="mt-1 leading-relaxed">{group.foods.map(food=>uiText(food,locale)).join(' · ')}</dd></div>)}</dl></details>}
-      {answers && <dl className="space-y-2 text-sm">{fields.map(([key,label])=><div key={key}><dt className="text-neutral-400">{uiText(label, locale)}</dt><dd className="whitespace-pre-wrap break-words">{answers[key]||uiText("Sin respuesta", locale)}</dd></div>)}<div><dt>{uiText("Comidas al día", locale)}</dt><dd>{answers.meals}</dd></div></dl>}
+      {answers && <dl className="space-y-2 text-sm">{fields.map(([key,label])=><div key={key}><dt className="text-neutral-400">{uiText(label, locale)}</dt><dd className="whitespace-pre-wrap break-words">{answers[key]||uiText("Sin respuesta", locale)}</dd></div>)}<div><dt>{uiText("Nivel de actividad", locale)}</dt><dd>{activityLevels.find(([id])=>id===answers.activityLevel)?.[1]||uiText("Sin respuesta", locale)}</dd></div><div><dt>{uiText("Sesiones por semana", locale)}</dt><dd>{answers.trainingSessions||uiText("Sin respuesta", locale)}</dd></div><div><dt>{uiText("Comidas al día", locale)}</dt><dd>{answers.meals}</dd></div></dl>}
       {coach ? <>
         <p className="text-xs text-neutral-300">{uiText("Para cambiar el objetivo, usa «Cambio de objetivo» en General. Aquí reabres únicamente la encuesta nutricional. Las alergias requieren comprobar cada alimento y su preparación.", locale)}</p>
-        {onPrefill && !survey.pending && answers && <button type="button" onClick={()=>onPrefill(surveyDraft(survey))} className="rounded-lg bg-amber-200 px-4 py-2 font-bold text-black">{uiText("Preparar borrador desde respuestas", locale)}</button>}
+        {onPrefill && !survey.pending && answers && <button type="button" onClick={()=>onPrefill(surveyDraft(survey))} className="rounded-lg bg-amber-200 px-4 py-2 font-bold text-black">{uiText("Preparar propuesta semanal", locale)}</button>}
         <button type="button" disabled={busy||survey.pending} onClick={()=>{if(window.confirm(uiText("¿Solicitar una nueva encuesta? Se conserva la respuesta anterior y el plan vigente.", locale))) void action('RESET');}} className="ml-2 rounded-lg border px-3 py-2 disabled:opacity-40">{uiText("Solicitar nueva encuesta", locale)}</button>
       </> : survey.pending ? <form onSubmit={(event)=>{event.preventDefault();void action('SAVE');}} className="space-y-3">
         {fields.map(([key,label,max])=><label key={key} className="block text-sm">{uiText(label, locale)}<textarea required={['goal','foods','allergies'].includes(key)} maxLength={max} value={values[key]} onChange={e=>setDraft({...values,[key]:e.target.value})} className="mt-1 block w-full rounded-lg border border-neutral-700 bg-black p-2" /></label>)}
+        <label className="block text-sm">{uiText("Nivel de actividad habitual", locale)}<select required value={values.activityLevel} onChange={e=>setDraft({...values,activityLevel:e.target.value})} className="mt-1 block w-full rounded-lg border border-neutral-700 bg-black p-2"><option value="">{uiText("Selecciona una opción", locale)}</option>{activityLevels.map(([id,label])=><option key={id} value={id}>{uiText(label,locale)}</option>)}</select></label>
+        <label className="block text-sm">{uiText("Sesiones de entrenamiento por semana", locale)}<input type="number" min="0" max="14" required value={values.trainingSessions} onChange={e=>setDraft({...values,trainingSessions:e.target.value})} className="mt-1 block w-full rounded-lg border border-neutral-700 bg-black p-2" /></label>
         <label className="block">{uiText("Comidas al día", locale)}<select value={values.meals} onChange={e=>setDraft({...values,meals:e.target.value})} className="ml-2 bg-black p-2">{[2,3,4,5,6].map(n=><option key={n}>{n}</option>)}</select></label>
         <button type="submit" disabled={busy} className="rounded-lg bg-amber-200 px-4 py-2 font-bold text-black">{uiText("Enviar respuestas al entrenador", locale)}</button>
       </form>:<p className="text-sm">{uiText("Si necesitas corregir respuestas, solicita a tu entrenador que reabra la encuesta.", locale)}</p>}

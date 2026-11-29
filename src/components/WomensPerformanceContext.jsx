@@ -55,6 +55,14 @@ export function WomensPerformanceCoach({ athleteId }) {
     <section className="rounded-2xl border border-violet-500/30 bg-[#171222] p-5 text-white">
       <h2 className="font-bold">{uiText("Women’s Performance", locale)}</h2>
       <p className="mt-2 text-sm text-neutral-300">{uiText("La atleta compartió una consulta sobre ", locale)}{uiText(WOMENS_FOCUS[share.focus],locale).toLowerCase()}.</p>
+      {share.summary && (
+        <div className="mt-3 grid gap-2 rounded-xl border border-violet-500/20 bg-black/20 p-3 text-sm sm:grid-cols-3">
+          <p><span className="block text-xs text-neutral-400">{uiText("Energía · 28 días", locale)}</span>{share.summary.averageEnergy ?? '—'}{share.summary.averageEnergy != null ? '/5' : ''}</p>
+          <p><span className="block text-xs text-neutral-400">{uiText("Recuperación · 28 días", locale)}</span>{share.summary.averageRecovery ?? '—'}{share.summary.averageRecovery != null ? '/5' : ''}</p>
+          <p><span className="block text-xs text-neutral-400">{uiText("Días con síntomas", locale)}</span>{share.summary.symptomDays}/{share.summary.observedDays}</p>
+          <p className="text-xs text-neutral-400 sm:col-span-3">{uiText("Resumen compartido con consentimiento. No incluye fechas ni registros diarios.", locale)}</p>
+        </div>
+      )}
       {share.response && <p className="mt-2 break-words text-sm">{uiText("Respuesta enviada: ", locale)}{share.response}</p>}
       <form onSubmit={handleSubmit} className="mt-4 space-y-3">
         <label className="block text-sm">

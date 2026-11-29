@@ -114,6 +114,7 @@ export function describeSelection({ plan, effective }) {
 // genesis_save_nutrition_draft, validación y zonas horarias. El servidor sigue siendo la autoridad.
 // ---------------------------------------------------------------------------------------------
 export const DAY_TYPES = ['EVERY_DAY', 'TRAINING_DAY', 'REST_DAY'];
+export const WEEK_DAYS = [0, 1, 2, 3, 4, 5, 6, 7];
 export const QUANTITY_UNITS = ['G', 'ML', 'SERVING', 'UNIT'];
 const DAY_TYPE_ORDER = Object.fromEntries(DAY_TYPES.map((d, i) => [d, i]));
 const MAX_MEALS = 60;
@@ -165,7 +166,7 @@ export function listTimeZones(extra = []) {
 }
 
 export const emptyItem = () => ({ foodName: '', quantity: '', unit: 'G', portion: '', preparation: '', calories: '', protein: '', carbs: '', fat: '' });
-export const emptyMeal = (dayType = 'EVERY_DAY') => ({ dayType, title: '', localTime: '', instructions: '', items: [emptyItem()] });
+export const emptyMeal = (dayType = 'EVERY_DAY', weekDay = 0) => ({ weekDay, dayType, title: '', localTime: '', instructions: '', items: [emptyItem()] });
 export const emptyDraftForm = () => ({
   title: '', timeZone: '', startsOn: '', endsOn: '', calories: '', protein: '', carbs: '', fat: '', note: '', meals: [emptyMeal()],
 });
@@ -221,8 +222,10 @@ export function validateDraftForm(form) {
   meals.forEach((meal, mi) => {
     const p = `meals.${mi}`;
     if (!DAY_TYPES.includes(meal.dayType)) add(`${p}.dayType`, 'Tipo de día no válido.');
-    perDay[meal.dayType] = (perDay[meal.dayType] || 0) + 1;
-    if (perDay[meal.dayType] > MAX_MEALS_PER_DAY_TYPE) add(`${p}.dayType`, `Máximo ${MAX_MEALS_PER_DAY_TYPE} comidas por tipo de día.`);
+    if (!WEEK_DAYS.includes(Number(meal.weekDay ?? 0))) add(`${p}.weekDay`, 'Día de la semana no válido.');
+    const scheduleKey = `${Number(meal.weekDay ?? 0)}:${meal.dayType}`;
+    perDay[scheduleKey] = (perDay[scheduleKey] || 0) + 1;
+    if (perDay[scheduleKey] > MAX_MEALS_PER_DAY_TYPE) add(`${p}.dayType`, `Máximo ${MAX_MEALS_PER_DAY_TYPE} comidas por día y tipo.`);
     const t = text(meal.title);
     if (t.length < 1 || t.length > 120) add(`${p}.title`, 'El nombre de la comida es obligatorio (máximo 120 caracteres).');
     if (text(meal.localTime) !== '' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(text(meal.localTime))) add(`${p}.localTime`, 'La hora debe tener el formato HH:MM.');
@@ -275,8 +278,9 @@ export function draftFormToPayload(form) {
     target_fat_g: num(form.fat),
     plan_note: text(form.note),
     meals: form.meals.map((meal) => {
-      counters[meal.dayType] = (counters[meal.dayType] || 0) + 1;
-      const out = { day_type: meal.dayType, meal_number: counters[meal.dayType], title: text(meal.title), instructions: text(meal.instructions) };
+      const counterKey = `${Number(meal.weekDay) || 0}:${meal.dayType}`;
+      counters[counterKey] = (counters[counterKey] || 0) + 1;
+      const out = { week_day: Number(meal.weekDay) || 0, day_type: meal.dayType, meal_number: counters[counterKey], title: text(meal.title), instructions: text(meal.instructions) };
       if (text(meal.localTime) !== '') out.local_time = text(meal.localTime);
       out.items = meal.items.map((item, ii) => {
         const row = { position: ii + 1, food_name: text(item.foodName), quantity: num(item.quantity), quantity_unit: item.unit, nutrient_source: 'COACH_DECLARED' };
@@ -298,7 +302,7 @@ export function draftFormToPayload(form) {
 const str = (v) => (v === null || v === undefined ? '' : String(v));
 // Versión guardada (con sus comidas y alimentos) -> formulario editable.
 export function versionToDraftForm(version, meals) {
-  const ordered = [...meals].sort((a, b) => (DAY_TYPE_ORDER[a.day_type] - DAY_TYPE_ORDER[b.day_type]) || (a.meal_number - b.meal_number));
+  const ordered = [...meals].sort((a, b) => ((a.week_day ?? 0) - (b.week_day ?? 0)) || (DAY_TYPE_ORDER[a.day_type] - DAY_TYPE_ORDER[b.day_type]) || (a.meal_number - b.meal_number));
   return {
     title: str(version.title),
     timeZone: str(version.time_zone),
@@ -310,6 +314,7 @@ export function versionToDraftForm(version, meals) {
     fat: str(version.target_fat_g),
     note: str(version.plan_note),
     meals: ordered.map((meal) => ({
+      weekDay: meal.week_day ?? 0,
       dayType: meal.day_type,
       title: str(meal.title),
       localTime: str(meal.local_time).slice(0, 5),
@@ -397,7 +402,7 @@ export function createNutritionPlanService(client) {
     if (versionError) throw versionError;
     if (!version) throw new Error('Versión no encontrada');
     const { data: meals, error: mealsError } = await client
-      .from('athlete_nutrition_meals').select('id, day_type, meal_number, title, local_time, instructions').eq('version_id', versionId).order('meal_number', { ascending: true });
+      .from('athlete_nutrition_meals').select('id, week_day, day_type, meal_number, title, local_time, instructions').eq('version_id', versionId).order('week_day', { ascending: true }).order('meal_number', { ascending: true });
     if (mealsError) throw mealsError;
     let items = [];
     if ((meals ?? []).length > 0) {

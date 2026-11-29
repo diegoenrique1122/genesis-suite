@@ -10,6 +10,7 @@ import { listTrainingHistory } from '../services/trainingHistoryService';
 import { readAthleteMonitoring } from '../services/athleteMonitoringService';
 import { useWomensPerformance, womensPerformanceRequest, WOMENS_FOCUS } from '../services/womensPerformanceService';
 import { summarizeNutrition } from '../utils/athleteHistoryAnalytics';
+import { analyzeWomensPerformance } from '../utils/womensPerformanceInsights';
 
 const symptoms = { CRAMPS: 'Cólicos', HEADACHE: 'Dolor de cabeza', BLOATING: 'Hinchazón', FATIGUE: 'Fatiga' };
 const inputClass = 'mt-1 block w-full rounded-xl border genesis-brand-border bg-[var(--genesis-surface)] p-3 text-white';
@@ -84,8 +85,10 @@ export default function WomensPerformance({ apps }) {
   const [focus, setFocus] = useState('TRAINING');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
+  const [shareSummary, setShareSummary] = useState(true);
 
   const record = data?.checkins?.find((checkin) => checkin.day === day);
+  const insight = analyzeWomensPerformance(data?.checkins);
   const form = draft?.day === day ? draft.value : record ?? empty;
   const change = (field, value) => setDraft({ day, value: { ...form, [field]: value } });
 
@@ -168,6 +171,23 @@ export default function WomensPerformance({ apps }) {
 
             {day && <DailyContext athleteId={data.athleteId} coachId={data.coachId} day={day} apps={apps} />}
 
+            <GenesisSurface className="space-y-4 p-5">
+              <div>
+                <h2 className="text-lg font-bold text-white">{uiText("Análisis personalizado", locale)}</h2>
+                <p className="text-sm text-neutral-300">{uiText("Se basa en tus propios registros. No diagnostica ni prescribe cambios por una fase estimada.", locale)}</p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-4">
+                <div className="rounded-xl genesis-brand-tint p-3"><span className="block text-xs text-neutral-300">{uiText("Energía · 28 días", locale)}</span><strong>{insight.averageEnergy ?? '—'}{insight.averageEnergy !== null ? '/5' : ''}</strong></div>
+                <div className="rounded-xl genesis-brand-tint p-3"><span className="block text-xs text-neutral-300">{uiText("Recuperación · 28 días", locale)}</span><strong>{insight.averageRecovery ?? '—'}{insight.averageRecovery !== null ? '/5' : ''}</strong></div>
+                <div className="rounded-xl genesis-brand-tint p-3"><span className="block text-xs text-neutral-300">{uiText("Días con síntomas", locale)}</span><strong>{insight.symptomDays}/{insight.observedDays}</strong></div>
+                <div className="rounded-xl genesis-brand-tint p-3"><span className="block text-xs text-neutral-300">{uiText("Día desde el último inicio", locale)}</span><strong>{insight.cycleDay ?? '—'}</strong></div>
+              </div>
+              <ul className="space-y-2 text-sm text-neutral-200">
+                {insight.signals.map((signal) => <li key={signal} className="rounded-xl border genesis-brand-border p-3">{uiText(signal, locale)}</li>)}
+              </ul>
+              <p className="text-xs text-neutral-400">{uiText("La ventana del ciclo es orientativa y solo aparece con datos suficientes. El entrenamiento y la nutrición se ajustan por respuesta individual, no por calendario únicamente.", locale)}</p>
+            </GenesisSurface>
+
             <GenesisSurface className="space-y-3 p-5">
               <h2 className="text-lg font-bold text-white">{uiText("Consultar a mi entrenador", locale)}</h2>
               <p className="text-sm text-neutral-300">{uiText("Si eliges compartir, tu entrenador asignado verá el tema de consulta y podrá responder. Tu registro personal permanece privado. Puedes retirar el acceso desde aquí.", locale)}</p>
@@ -179,10 +199,14 @@ export default function WomensPerformance({ apps }) {
                     className="rounded-lg border genesis-brand-border px-4 py-2 text-sm genesis-brand-text">{uiText("Retirar acceso", locale)}</button>
                 </>
               ) : data.coachId ? (
-                <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); void save('share', { p_focus: focus }, 'Tema compartido.'); }}>
+                <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); void save('share', { p_focus: focus, p_share_summary: shareSummary }, 'Tema compartido.'); }}>
                   <label className="text-sm text-neutral-200">{uiText("Tema de consulta", locale)}<select className={inputClass} value={focus} onChange={(event) => setFocus(event.target.value)}>
                       {Object.entries(WOMENS_FOCUS).map(([value, label]) => <option key={value} value={value}>{uiText(label, locale)}</option>)}
                     </select>
+                  </label>
+                  <label className="flex max-w-md items-start gap-2 rounded-xl border genesis-brand-border p-3 text-sm text-neutral-200">
+                    <input type="checkbox" className="mt-1" checked={shareSummary} onChange={(event) => setShareSummary(event.target.checked)} />
+                    {uiText("Compartir también un resumen de tendencias. El entrenador no verá fechas ni registros diarios.", locale)}
                   </label>
                   <button type="submit" disabled={busy} className={buttonClass}>{uiText("Compartir tema", locale)}</button>
                 </form>
