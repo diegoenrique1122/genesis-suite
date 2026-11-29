@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { surveyDraft } from '../utils/nutritionSurvey';
 import { legacyFoodPreferences } from '../utils/legacyFoodPreferences';
+import { readNutritionCatalog } from '../services/nutritionCatalogService';
 
 const fields = [
  ['goal','¿Qué objetivo quieres acordar con tu entrenador?',250],
@@ -27,11 +28,17 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill })
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
+  const [catalog,setCatalog]=useState([]);
+  const [catalogError,setCatalogError]=useState('');
   const load=useCallback(async()=>{
     const {data,error:failure}=await supabase.rpc('genesis_nutrition_survey',{p_athlete:athleteId ?? null});
     if(failure) { setError('No se pudo cargar la encuesta.'); return; }
     setSurvey(data); setError('');
-  },[athleteId]);
+    if (coach) {
+      try { setCatalog(await readNutritionCatalog()); setCatalogError(''); }
+      catch { setCatalog([]); setCatalogError('No se pudo cargar el catálogo nutricional verificado.'); }
+    }
+  },[athleteId,coach]);
   useEffect(()=>{let active=true; queueMicrotask(()=>{if(active) void load();}); return()=>{active=false;};},[load]);
   async function action(kind) {
     if(busy) return;
@@ -59,7 +66,9 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill })
       {answers && <dl className="space-y-2 text-sm">{fields.map(([key,label])=><div key={key}><dt className="text-neutral-400">{uiText(label, locale)}</dt><dd className="whitespace-pre-wrap break-words">{answers[key]||uiText("Sin respuesta", locale)}</dd></div>)}<div><dt>{uiText("Nivel de actividad", locale)}</dt><dd>{activityLevels.find(([id])=>id===answers.activityLevel)?.[1]||uiText("Sin respuesta", locale)}</dd></div><div><dt>{uiText("Sesiones por semana", locale)}</dt><dd>{answers.trainingSessions||uiText("Sin respuesta", locale)}</dd></div><div><dt>{uiText("Comidas al día", locale)}</dt><dd>{answers.meals}</dd></div></dl>}
       {coach ? <>
         <p className="text-xs text-neutral-300">{uiText("Para cambiar el objetivo, usa «Cambio de objetivo» en General. Aquí reabres únicamente la encuesta nutricional. Las alergias requieren comprobar cada alimento y su preparación.", locale)}</p>
-        {onPrefill && !survey.pending && answers && <button type="button" onClick={()=>onPrefill(surveyDraft(survey))} className="rounded-lg bg-amber-200 px-4 py-2 font-bold text-black">{uiText("Preparar propuesta semanal", locale)}</button>}
+        {catalogError && <p className="text-xs text-amber-300">{uiText(catalogError, locale)} {uiText("La propuesta conservará esos alimentos para revisión manual.", locale)}</p>}
+        {!catalogError && <p className="text-xs text-emerald-200">{uiText("Catálogo USDA disponible: ", locale)}{catalog.length}{uiText(" alimentos básicos verificados.", locale)}</p>}
+        {onPrefill && !survey.pending && answers && <button type="button" onClick={()=>onPrefill(surveyDraft(survey,catalog))} className="rounded-lg bg-amber-200 px-4 py-2 font-bold text-black">{uiText("Preparar propuesta semanal", locale)}</button>}
         <button type="button" disabled={busy||survey.pending} onClick={()=>{if(window.confirm(uiText("¿Solicitar una nueva encuesta? Se conserva la respuesta anterior y el plan vigente.", locale))) void action('RESET');}} className="ml-2 rounded-lg border px-3 py-2 disabled:opacity-40">{uiText("Solicitar nueva encuesta", locale)}</button>
       </> : survey.pending ? <form onSubmit={(event)=>{event.preventDefault();void action('SAVE');}} className="space-y-3">
         {fields.map(([key,label,max])=><label key={key} className="block text-sm">{uiText(label, locale)}<textarea required={['goal','foods','allergies'].includes(key)} maxLength={max} value={values[key]} onChange={e=>setDraft({...values,[key]:e.target.value})} className="mt-1 block w-full rounded-lg border border-neutral-700 bg-black p-2" /></label>)}

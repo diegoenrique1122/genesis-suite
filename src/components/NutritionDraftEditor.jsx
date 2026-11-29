@@ -5,6 +5,8 @@ import { AlertCircle, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import {
   DAY_TYPES, QUANTITY_UNITS, WEEK_DAYS, deviceTimeZone, draftWarnings, emptyDraftForm, emptyItem, emptyMeal, listTimeZones, validateDraftForm,
 } from '../services/nutritionPlanService';
+import { readNutritionCatalog } from '../services/nutritionCatalogService';
+import { catalogFoodToDraftItem, nutrientsForGrams } from '../utils/nutritionCatalog';
 
 const DAY_LABELS = { EVERY_DAY: 'Diario', TRAINING_DAY: 'Día de entrenamiento', REST_DAY: 'Día de descanso' };
 const WEEK_DAY_LABELS = ['Todos los días', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -35,6 +37,7 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
   const [notice, setNotice] = useState(null);
   const [stale, setStale] = useState(false);
   const [initial, setInitial] = useState(() => JSON.stringify(versionId ? null : initialForm ?? emptyDraftForm()));
+  const [catalog, setCatalog] = useState([]);
   const device = useMemo(() => deviceTimeZone(), []);
 
   const loadDraft = useCallback(async () => {
@@ -65,6 +68,12 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
     return () => { active = false; };
   }, [versionId, loadDraft]);
 
+  useEffect(() => {
+    let active = true;
+    readNutritionCatalog().then((rows) => { if (active) setCatalog(rows); }).catch(() => { if (active) setCatalog([]); });
+    return () => { active = false; };
+  }, []);
+
   const zones = useMemo(() => listTimeZones([form?.timeZone, device].filter(Boolean)), [form?.timeZone, device]);
   const errors = useMemo(() => (form ? Object.fromEntries(validateDraftForm(form).map((e) => [e.field, e.message])) : {}), [form]);
   const warnings = useMemo(() => (form ? draftWarnings(form) : []), [form]);
@@ -76,6 +85,11 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
     ...f,
     meals: f.meals.map((m, i) => (i === mi ? { ...m, items: m.items.map((it, j) => (j === ii ? { ...it, ...changes } : it)) } : m)),
   }));
+  const selectCatalogItem = (mi, ii, sourceCode) => {
+    const food = catalog.find((entry) => entry.sourceCode === sourceCode);
+    if (!food) return;
+    patchItem(mi, ii, catalogFoodToDraftItem(food));
+  };
   const err = (field) => (attempted ? errors[field] : undefined);
   const border = (field) => (err(field) ? 'border-rose-500' : 'border-neutral-700');
 
@@ -223,13 +237,17 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
                 <div key={ii} className="space-y-2 rounded-lg border border-neutral-800 bg-black/30 p-3">
                   <div className="grid gap-3 sm:grid-cols-4">
                     <Field label={uiText("Alimento", locale)} error={err(`${p}.foodName`)}>
-                      <input value={item.foodName} onChange={(e) => patchItem(mi, ii, { foodName: e.target.value })} maxLength={200} className={`${INPUT} ${border(`${p}.foodName`)}`} />
+                      <input value={item.foodName} onChange={(e) => patchItem(mi, ii, { foodName: e.target.value, nutrientSource: 'COACH_DECLARED', sourceReference: '', catalogBase: null })} maxLength={200} className={`${INPUT} ${border(`${p}.foodName`)}`} />
                     </Field>
                     <Field label={uiText("Cantidad", locale)} error={err(`${p}.quantity`)}>
-                      <input inputMode="decimal" value={item.quantity} onChange={(e) => patchItem(mi, ii, { quantity: e.target.value })} className={`${INPUT} ${border(`${p}.quantity`)}`} />
+                      <input inputMode="decimal" value={item.quantity} onChange={(e) => {
+                        const base = catalog.find((entry) => entry.sourceCode === item.sourceReference) ?? item.catalogBase;
+                        const calculated = item.unit === 'G' ? nutrientsForGrams(base, e.target.value) : null;
+                        patchItem(mi, ii, { quantity: e.target.value, ...(calculated || {}) });
+                      }} className={`${INPUT} ${border(`${p}.quantity`)}`} />
                     </Field>
                     <Field label={uiText("Unidad", locale)} error={err(`${p}.unit`)}>
-                      <select value={item.unit} onChange={(e) => patchItem(mi, ii, { unit: e.target.value })} className={`${INPUT} ${border(`${p}.unit`)}`}>
+                      <select value={item.unit} onChange={(e) => patchItem(mi, ii, { unit: e.target.value, ...(e.target.value === 'G' ? {} : { nutrientSource: 'COACH_DECLARED', sourceReference: '', catalogBase: null }) })} className={`${INPUT} ${border(`${p}.unit`)}`}>
                         {QUANTITY_UNITS.map((u) => <option key={u} value={u}>{uiText(UNIT_LABELS[u],locale)}</option>)}
                       </select>
                     </Field>
@@ -237,17 +255,25 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
                       <input value={item.portion} onChange={(e) => patchItem(mi, ii, { portion: e.target.value })} maxLength={500} className={`${INPUT} ${border(`${p}.portion`)}`} />
                     </Field>
                   </div>
+                  <Field label={uiText("Referencia nutricional", locale)}>
+                    <select value={item.sourceReference || ''} onChange={(e) => e.target.value ? selectCatalogItem(mi, ii, e.target.value) : patchItem(mi, ii, { nutrientSource: 'COACH_DECLARED', sourceReference: '', catalogBase: null })} className={`${INPUT} border-neutral-700`}>
+                      <option value="">{uiText("Datos declarados manualmente por el coach", locale)}</option>
+                      {catalog.map((food) => <option key={food.sourceCode} value={food.sourceCode}>{food.name} · {food.sourceCode}</option>)}
+                    </select>
+                  </Field>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                     {[['calories', uiText("Calorías (kcal)", locale)], ['protein', uiText("Proteína (g)", locale)], ['carbs', uiText("Carbohidratos (g)", locale)], ['fat', uiText("Grasas (g)", locale)]].map(([field, label]) => (
                       <Field key={field} label={uiText(label, locale)} error={err(`${p}.${field}`)}>
-                        <input inputMode="decimal" value={item[field]} onChange={(e) => patchItem(mi, ii, { [field]: e.target.value })} className={`${INPUT} ${border(`${p}.${field}`)}`} />
+                        <input inputMode="decimal" value={item[field]} onChange={(e) => patchItem(mi, ii, { [field]: e.target.value, nutrientSource: 'COACH_DECLARED', sourceReference: '', catalogBase: null })} className={`${INPUT} ${border(`${p}.${field}`)}`} />
                       </Field>
                     ))}
                     <div className="flex items-end">
                       <button type="button" onClick={() => patchMeal(mi, { items: meal.items.filter((_, j) => j !== ii) })} className="flex items-center gap-1 rounded-lg border border-neutral-600 px-3 py-2 text-xs font-bold text-neutral-300"><Trash2 size={14} aria-hidden="true" />{uiText(" Quitar", locale)}</button>
                     </div>
                   </div>
-                  <p className="text-[11px] text-neutral-500">{uiText("Nutrientes del alimento para la cantidad indicada. Déjalos vacíos si no se conocen: vacío significa desconocido, no cero. Fuente: declarado por el coach.", locale)}</p>
+                  <p className="text-[11px] text-neutral-500">{item.nutrientSource === 'FOOD_CATALOG'
+                    ? uiText("Los nutrientes se recalculan al cambiar los gramos. Fuente: USDA FoodData Central; valida que la descripción y preparación correspondan al alimento real.", locale)
+                    : uiText("Nutrientes del alimento para la cantidad indicada. Déjalos vacíos si no se conocen: vacío significa desconocido, no cero. Fuente: declarado por el coach.", locale)}</p>
                 </div>
               );
             })}

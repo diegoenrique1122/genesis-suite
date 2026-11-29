@@ -1,4 +1,5 @@
 import { emptyDraftForm, emptyItem, emptyMeal } from '../services/nutritionPlanService.js';
+import { catalogFoodToDraftItem, matchCatalogFood } from './nutritionCatalog.js';
 
 export const ACTIVITY_FACTORS = Object.freeze({
   SEDENTARY: 1.2,
@@ -62,7 +63,7 @@ export function calculateNutritionTargets({ age, weight, height, gender, goal, a
 
 const unique = (values) => [...new Set(values.map((value) => String(value || '').trim()).filter(Boolean))];
 
-export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [] }) {
+export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [], catalog = [] }) {
   const answers = survey?.latest?.answers;
   if (!answers || survey.pending) return null;
   const mealCount = Number(answers.meals);
@@ -72,26 +73,31 @@ export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [] }
   const flatFoods = unique(String(answers.foods || '').split(/[,;\n]/));
   const allFoods = unique([...groupedFoods.flatMap((group) => group.foods), ...flatFoods]);
   if (!allFoods.length) return null;
+  const catalogGroups = Object.values(allFoods.reduce((groups, foodName) => {
+    const matched = matchCatalogFood(foodName, catalog);
+    const key = matched?.category || 'UNMATCHED';
+    groups[key] = [...(groups[key] || []), foodName];
+    return groups;
+  }, {}));
 
   const targets = calculateNutritionTargets({ ...profile, goal: answers.goal || profile?.goal, activityLevel: answers.activityLevel });
   const form = emptyDraftForm();
   const meals = [];
   for (let weekDay = 1; weekDay <= 7; weekDay += 1) {
     for (let mealIndex = 0; mealIndex < mealCount; mealIndex += 1) {
-      const selected = groupedFoods.length
-        ? groupedFoods.map((group, groupIndex) => group.foods[(weekDay + mealIndex + groupIndex - 1) % group.foods.length])
-        : [allFoods[((weekDay - 1) * mealCount + mealIndex) % allFoods.length]];
+      const pools = groupedFoods.length ? groupedFoods.map((group) => group.foods) : catalogGroups;
+      const selected = pools.map((foods, groupIndex) => foods[(weekDay + mealIndex + groupIndex - 1) % foods.length]);
       meals.push({
         ...emptyMeal('EVERY_DAY', weekDay),
         title: `${WEEK_DAY_NAMES[weekDay]} · Comida ${mealIndex + 1}`,
         instructions: 'Propuesta automática desde preferencias. Confirmar alimento, preparación, cantidad, tolerancia y aporte nutricional antes de aprobar.',
-        items: unique(selected).map((foodName) => ({
-          ...emptyItem(),
-          foodName,
-          quantity: '1',
-          unit: 'SERVING',
-          portion: 'Porción por definir y validar por el coach',
-        })),
+        items: unique(selected).map((foodName) => {
+          const matched = matchCatalogFood(foodName, catalog);
+          return matched ? catalogFoodToDraftItem(matched) : {
+            ...emptyItem(), foodName, quantity: '1', unit: 'SERVING',
+            portion: 'Porción por definir y validar por el coach',
+          };
+        }),
       });
     }
   }
@@ -114,7 +120,8 @@ export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [] }
         ? `Cálculo inicial: ${targets.method}. Gasto en reposo estimado ${targets.restingEnergy} kcal; mantenimiento estimado ${targets.maintenanceCalories} kcal.`
         : `No se calcularon objetivos automáticos: faltan ${targets.missing.join(', ')}.`,
       ...(targets.warnings || []),
-      'Los alimentos se distribuyeron en siete días, pero sus porciones y nutrientes deben validarse antes de enviar a revisión.',
+      `Catálogo verificado: ${allFoods.filter((food) => matchCatalogFood(food, catalog)).length} de ${allFoods.length} alimentos reconocidos.`,
+      'Los alimentos se distribuyeron en siete días. Las coincidencias del catálogo incluyen gramos y nutrientes; el coach debe validar preparación, tolerancia y cantidad antes de enviar a revisión.',
     ].join('\n'),
     meals,
     proposal: targets,

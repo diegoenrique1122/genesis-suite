@@ -165,7 +165,7 @@ export function listTimeZones(extra = []) {
   return [...all].sort((a, b) => (a === 'UTC' ? -1 : b === 'UTC' ? 1 : a.localeCompare(b)));
 }
 
-export const emptyItem = () => ({ foodName: '', quantity: '', unit: 'G', portion: '', preparation: '', calories: '', protein: '', carbs: '', fat: '' });
+export const emptyItem = () => ({ foodName: '', quantity: '', unit: 'G', portion: '', preparation: '', calories: '', protein: '', carbs: '', fat: '', nutrientSource: 'COACH_DECLARED', sourceReference: '', catalogBase: null });
 export const emptyMeal = (dayType = 'EVERY_DAY', weekDay = 0) => ({ weekDay, dayType, title: '', localTime: '', instructions: '', items: [emptyItem()] });
 export const emptyDraftForm = () => ({
   title: '', timeZone: '', startsOn: '', endsOn: '', calories: '', protein: '', carbs: '', fat: '', note: '', meals: [emptyMeal()],
@@ -283,7 +283,10 @@ export function draftFormToPayload(form) {
       const out = { week_day: Number(meal.weekDay) || 0, day_type: meal.dayType, meal_number: counters[counterKey], title: text(meal.title), instructions: text(meal.instructions) };
       if (text(meal.localTime) !== '') out.local_time = text(meal.localTime);
       out.items = meal.items.map((item, ii) => {
-        const row = { position: ii + 1, food_name: text(item.foodName), quantity: num(item.quantity), quantity_unit: item.unit, nutrient_source: 'COACH_DECLARED' };
+        const catalogSource = item.nutrientSource === 'FOOD_CATALOG' && text(item.sourceReference) !== '';
+        const row = { position: ii + 1, food_name: text(item.foodName), quantity: num(item.quantity), quantity_unit: item.unit,
+          nutrient_source: catalogSource ? 'FOOD_CATALOG' : 'COACH_DECLARED' };
+        if (catalogSource) row.source_reference = text(item.sourceReference);
         if (text(item.portion) !== '') row.portion_description = text(item.portion);
         if (text(item.preparation) !== '') row.preparation = text(item.preparation);
         for (const [key, column] of [['calories', 'calories_kcal'], ['protein', 'protein_g'], ['carbs', 'carbs_g'], ['fat', 'fat_g']]) {
@@ -329,6 +332,16 @@ export function versionToDraftForm(version, meals) {
         protein: str(item.protein_g),
         carbs: str(item.carbs_g),
         fat: str(item.fat_g),
+        nutrientSource: item.nutrient_source === 'FOOD_CATALOG' && item.source_reference ? 'FOOD_CATALOG' : 'COACH_DECLARED',
+        sourceReference: str(item.source_reference),
+        catalogBase: item.nutrient_source === 'FOOD_CATALOG' && item.source_reference && Number(item.quantity) > 0 ? {
+          sourceCode: item.source_reference,
+          basisGrams: 100,
+          calories: Number(item.calories_kcal) * 100 / Number(item.quantity),
+          protein: Number(item.protein_g) * 100 / Number(item.quantity),
+          carbs: Number(item.carbs_g) * 100 / Number(item.quantity),
+          fat: Number(item.fat_g) * 100 / Number(item.quantity),
+        } : null,
       })),
     })),
   };
@@ -408,7 +421,7 @@ export function createNutritionPlanService(client) {
     if ((meals ?? []).length > 0) {
       const { data, error: itemsError } = await client
         .from('athlete_nutrition_meal_items')
-        .select('meal_id, position, food_name, quantity, quantity_unit, portion_description, preparation, calories_kcal, protein_g, carbs_g, fat_g')
+        .select('meal_id, position, food_name, quantity, quantity_unit, portion_description, preparation, calories_kcal, protein_g, carbs_g, fat_g, nutrient_source, source_reference')
         .in('meal_id', meals.map((m) => m.id)).order('position', { ascending: true });
       if (itemsError) throw itemsError;
       items = data ?? [];

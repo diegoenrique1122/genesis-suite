@@ -1,4 +1,5 @@
 import { surveyDraft } from '../src/utils/nutritionSurvey.js';
+import { catalogFoodToDraftItem, matchCatalogFood, nutrientsForGrams } from '../src/utils/nutritionCatalog.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -220,6 +221,15 @@ assert.deepEqual(act('PENDING_REVIEW', 'v-x', { program: { status: 'ACTIVE', end
   assert.equal('carbs_g' in p.meals[0].items[0], false, 'nutriente vacío = desconocido, no cero');
   assert.deepEqual(p.meals[0].items[1], { position: 2, food_name: 'Leche', quantity: 1, quantity_unit: 'SERVING', nutrient_source: 'COACH_DECLARED', portion_description: '1 taza', preparation: 'fría' });
   assert.equal(p.meals[1].items[0].fat_g, 0, 'un cero explícito se conserva como cero');
+  const catalogForm = valid();
+  catalogForm.meals[0].items[0] = { ...item({ quantity: '120', calories: '198', protein: '37.2', carbs: '0', fat: '4.28' }),
+    foodName: 'Pechuga de pollo cocida', nutrientSource: 'FOOD_CATALOG', sourceReference: 'USDA_FDC:171477' };
+  assert.deepEqual(draftFormToPayload(catalogForm).meals[0].items[0], {
+    position: 1, food_name: 'Pechuga de pollo cocida', quantity: 120, quantity_unit: 'G', nutrient_source: 'FOOD_CATALOG',
+    source_reference: 'USDA_FDC:171477', calories_kcal: 198, protein_g: 37.2, carbs_g: 0, fat_g: 4.28,
+  }, 'la referencia USDA llega al contrato y no se presenta como dato manual');
+  catalogForm.meals[0].items[0].sourceReference = '';
+  assert.equal(draftFormToPayload(catalogForm).meals[0].items[0].nutrient_source, 'COACH_DECLARED', 'sin referencia verificable vuelve a dato manual');
   // Claves del contrato A2.2 (las demás las rechaza el servidor con PAYLOAD_FIELD_INVALID).
   const ALLOWED = new Set(['title', 'time_zone', 'starts_on', 'ends_on', 'target_calories_kcal', 'target_protein_g', 'target_carbs_g', 'target_fat_g', 'plan_note', 'meals']);
   const ALLOWED_MEAL = new Set(['week_day', 'day_type', 'meal_number', 'title', 'local_time', 'instructions', 'items']);
@@ -368,3 +378,19 @@ assert.equal(surveyForm.meals[0].weekDay, 1);
 assert.ok(Number(surveyForm.calories) > 0);
 assert.ok(surveyForm.note.includes('Lácteos'));
 assert.equal(surveyDraft({ ...surveySeed, pending: true }), null);
+
+const chickenCatalog = [{ sourceCode: 'USDA_FDC:171477', name: 'Pechuga de pollo cocida', description: 'Chicken breast', aliases: ['pollo', 'pechuga de pollo'],
+  defaultGrams: 120, basisGrams: 100, calories: 165, protein: 31, carbs: 0, fat: 3.57 }];
+assert.equal(matchCatalogFood('POLLO', chickenCatalog)?.sourceCode, 'USDA_FDC:171477');
+assert.equal(matchCatalogFood('pechuga de pollo', chickenCatalog)?.sourceCode, 'USDA_FDC:171477');
+assert.equal(matchCatalogFood('alimento inexistente', chickenCatalog), null);
+assert.deepEqual(nutrientsForGrams(chickenCatalog[0], 120), { calories: '198', protein: '37.2', carbs: '0', fat: '4.28' });
+assert.deepEqual(catalogFoodToDraftItem(chickenCatalog[0]), {
+  foodName: 'Pechuga de pollo cocida', quantity: '120', unit: 'G', portion: '120 g · peso comestible según referencia', preparation: '',
+  calories: '198', protein: '37.2', carbs: '0', fat: '4.28', nutrientSource: 'FOOD_CATALOG', sourceReference: 'USDA_FDC:171477', catalogBase: chickenCatalog[0],
+});
+const catalogSurvey = surveyDraft({ ...surveySeed, latest: { ...surveySeed.latest, answers: { ...surveySeed.latest.answers, foods: 'pollo', meals: '2' } } }, chickenCatalog);
+assert.equal(catalogSurvey.meals[0].items[0].nutrientSource, 'FOOD_CATALOG');
+assert.equal(catalogSurvey.meals[0].items[0].quantity, '120');
+assert.equal(catalogSurvey.meals[0].items[0].protein, '37.2');
+assert.ok(catalogSurvey.note.includes('1 de 1 alimentos reconocidos'));

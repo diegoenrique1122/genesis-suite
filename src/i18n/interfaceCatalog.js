@@ -1120,5 +1120,17 @@ export const EN_INTERFACE = {
   "La energía reciente está baja: revisa adherencia, disponibilidad energética y tolerancia al plan con tu coach.": "Recent energy is low: review adherence, energy availability and plan tolerance with your coach.",
   "Los síntomas aparecen con frecuencia en los registros recientes; evita ajustes automáticos y conversa con tu coach o profesional de salud si persisten.": "Symptoms appear frequently in recent entries; avoid automatic adjustments and speak with your coach or healthcare professional if they persist.",
   "No se observa una señal sostenida de baja energía o recuperación en los registros recientes.": "No sustained low-energy or low-recovery signal appears in recent entries.",
-  "Aún hay pocos registros para reconocer una tendencia personal confiable.": "There are not enough entries yet to identify a reliable personal trend."
+  "Aún hay pocos registros para reconocer una tendencia personal confiable.": "There are not enough entries yet to identify a reliable personal trend.",
+  "No se pudo cargar el catálogo nutricional verificado.": "The verified nutrition catalog could not be loaded.",
+  "La propuesta conservará esos alimentos para revisión manual.": "The proposal will keep those foods for manual review.",
+  "Catálogo USDA disponible:": "USDA catalog available:",
+  "alimentos básicos verificados.": "verified staple foods.",
+  "Referencia nutricional": "Nutrition reference",
+  "Datos declarados manualmente por el coach": "Data entered manually by the coach",
+  "Los nutrientes se recalculan al cambiar los gramos. Fuente: USDA FoodData Central; valida que la descripción y preparación correspondan al alimento real.": "Nutrients are recalculated when grams change. Source: USDA FoodData Central; verify that the description and preparation match the actual food.",
+  "Fuente verificada: USDA FoodData Central ·": "Verified source: USDA FoodData Central ·",
+  "P": "P",
+  "C": "C",
+  "G": "F",
+  "g": "g"
 };

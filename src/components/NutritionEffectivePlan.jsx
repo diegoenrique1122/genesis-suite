@@ -191,8 +191,14 @@ export default function NutritionEffectivePlan({ athleteId }) {
                 <ul className="mt-3 space-y-2">
                   {(meal.items || []).map((item) => (
                     <li key={item.id} className="flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-white/5 pt-2 text-sm">
-                      <span className="text-neutral-200">{item.food_name}{item.preparation ? ` · ${item.preparation}` : ''}</span>
-                      <span className="text-neutral-400">{number(item.quantity,locale)} {item.quantity_unit}{item.portion_description ? ` · ${item.portion_description}` : ''}</span>
+                      <span className="text-neutral-200">
+                        {item.food_name}{item.preparation ? ` · ${item.preparation}` : ''}
+                        {item.nutrient_source === 'FOOD_CATALOG' && item.source_reference ? <small className="mt-1 block text-[10px] text-emerald-300">{uiText("Fuente verificada: USDA FoodData Central · ", locale)}{item.source_reference}</small> : null}
+                      </span>
+                      <span className="text-right text-neutral-400">
+                        <span className="block">{number(item.quantity,locale)} {item.quantity_unit}{item.portion_description ? ` · ${item.portion_description}` : ''}</span>
+                        {item.calories_kcal != null ? <small className="block text-[10px] text-neutral-500">{number(item.calories_kcal,locale)} {uiText("kcal", locale)} · {uiText("P", locale)} {number(item.protein_g,locale)} {uiText("g", locale)} · {uiText("C", locale)} {number(item.carbs_g,locale)} {uiText("g", locale)} · {uiText("G", locale)} {number(item.fat_g,locale)} {uiText("g", locale)}</small> : null}
+                      </span>
                     </li>
                   ))}
                 </ul>
