@@ -34,6 +34,10 @@ begin
     or (result->0->>'protein')::numeric <> 31 then
     raise exception 'CATALOG_SEARCH_OR_NUTRIENTS_INVALID';
   end if;
+  result := public.genesis_nutrition_food_catalog('leche');
+  if not (result->0->'allergens' @> '["MILK"]'::jsonb) then
+    raise exception 'CATALOG_ALLERGEN_TAG_MISSING';
+  end if;
 
   perform set_config('request.jwt.claims', jsonb_build_object('sub', athlete_user, 'role', 'authenticated')::text, true);
   begin

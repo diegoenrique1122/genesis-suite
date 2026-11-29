@@ -1,5 +1,6 @@
 import { surveyDraft } from '../src/utils/nutritionSurvey.js';
 import { catalogFoodToDraftItem, matchCatalogFood, nutrientsForGrams } from '../src/utils/nutritionCatalog.js';
+import { foodRestrictionConflicts, nutritionDayTotals, optimizeNutritionDraft, parseNutritionRestrictions, safeFoodSubstitutions } from '../src/utils/nutritionOptimizer.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -394,3 +395,38 @@ assert.equal(catalogSurvey.meals[0].items[0].nutrientSource, 'FOOD_CATALOG');
 assert.equal(catalogSurvey.meals[0].items[0].quantity, '120');
 assert.equal(catalogSurvey.meals[0].items[0].protein, '37.2');
 assert.ok(catalogSurvey.note.includes('1 de 1 alimentos reconocidos'));
+
+const restrictions = parseNutritionRestrictions({ allergies: 'Lácteos y maní', avoid: 'arroz, banano' });
+assert.deepEqual(restrictions.allergenTags.sort(), ['MILK', 'PEANUT']);
+assert.deepEqual(restrictions.avoidTerms, ['arroz', 'banano']);
+const optimizerCatalog = [
+  { sourceCode: 'P', name: 'Pollo', description: '', aliases: ['pollo'], category: 'PROTEIN', allergens: [], defaultGrams: 100, basisGrams: 100, calories: 165, protein: 25, carbs: 0, fat: 5 },
+  { sourceCode: 'T', name: 'Pavo', description: '', aliases: ['pavo'], category: 'PROTEIN', allergens: [], defaultGrams: 100, basisGrams: 100, calories: 159, protein: 25, carbs: 0, fat: 5 },
+  { sourceCode: 'C', name: 'Arroz', description: '', aliases: ['arroz'], category: 'CARBOHYDRATE', allergens: [], defaultGrams: 100, basisGrams: 100, calories: 130, protein: 0, carbs: 25, fat: 0 },
+  { sourceCode: 'F', name: 'Aceite', description: '', aliases: ['aceite'], category: 'FAT', allergens: [], defaultGrams: 20, basisGrams: 100, calories: 884, protein: 0, carbs: 0, fat: 100 },
+  { sourceCode: 'M', name: 'Leche', description: '', aliases: ['leche'], category: 'DAIRY', allergens: ['MILK'], defaultGrams: 200, basisGrams: 100, calories: 61, protein: 3, carbs: 5, fat: 3 },
+];
+assert.deepEqual(foodRestrictionConflicts(optimizerCatalog[4], restrictions), ['ALLERGEN:MILK']);
+assert.deepEqual(foodRestrictionConflicts(optimizerCatalog[2], restrictions), ['AVOID:arroz']);
+assert.deepEqual(safeFoodSubstitutions(optimizerCatalog[0], optimizerCatalog, restrictions).map((food) => food.sourceCode), ['T']);
+const optimizerForm = { calories: '1500', protein: '100', carbs: '150', fat: '50', surveyRestrictions: parseNutritionRestrictions({}), meals: [1, 2].map((n) => ({
+  weekDay: 1, dayType: 'EVERY_DAY', title: `Comida ${n}`, items: ['P', 'C', 'F'].map((code) => catalogFoodToDraftItem(optimizerCatalog.find((food) => food.sourceCode === code))),
+})) };
+const optimized = optimizeNutritionDraft(optimizerForm, optimizerCatalog);
+assert.equal(optimized.optimized, true);
+assert.equal(optimized.conflicts.length, 0);
+assert.equal(optimized.days.length, 1);
+assert.equal(optimized.days[0].withinTolerance, true);
+assert.ok(optimized.form.meals[0].items.every((item) => Number(item.quantity) % 5 === 0));
+assert.equal(nutritionDayTotals(optimized.form)[0].protein, optimized.days[0].protein);
+const conflictForm = structuredClone(optimizerForm);
+conflictForm.surveyRestrictions = parseNutritionRestrictions({ allergies: 'leche' });
+conflictForm.meals[0].items.push(catalogFoodToDraftItem(optimizerCatalog[4]));
+const blocked = optimizeNutritionDraft(conflictForm, optimizerCatalog);
+assert.equal(blocked.optimized, false);
+assert.equal(blocked.conflicts[0].sourceCode, 'M');
+const restrictedSurveySeed = { ...surveySeed, latest: { ...surveySeed.latest, answers: { ...surveySeed.latest.answers, foods: 'leche, arroz', allergies: 'lácteos', avoid: '', meals: '2' } } };
+const restrictedProposal = surveyDraft(restrictedSurveySeed, optimizerCatalog);
+assert.ok(restrictedProposal.meals.every((meal) => meal.items.every((item) => item.sourceReference !== 'M')));
+assert.deepEqual(restrictedProposal.excludedFoods, ['leche']);
+assert.equal(surveyDraft({ ...restrictedSurveySeed, latest: { ...restrictedSurveySeed.latest, answers: { ...restrictedSurveySeed.latest.answers, foods: 'leche' } } }, optimizerCatalog), null);

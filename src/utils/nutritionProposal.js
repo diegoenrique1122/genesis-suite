@@ -1,5 +1,6 @@
 import { emptyDraftForm, emptyItem, emptyMeal } from '../services/nutritionPlanService.js';
 import { catalogFoodToDraftItem, matchCatalogFood } from './nutritionCatalog.js';
+import { foodRestrictionConflicts, parseNutritionRestrictions } from './nutritionOptimizer.js';
 
 export const ACTIVITY_FACTORS = Object.freeze({
   SEDENTARY: 1.2,
@@ -73,7 +74,12 @@ export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [], 
   const flatFoods = unique(String(answers.foods || '').split(/[,;\n]/));
   const allFoods = unique([...groupedFoods.flatMap((group) => group.foods), ...flatFoods]);
   if (!allFoods.length) return null;
-  const catalogGroups = Object.values(allFoods.reduce((groups, foodName) => {
+  const restrictions = parseNutritionRestrictions(answers);
+  const excludedFoods = allFoods.filter((foodName) => foodRestrictionConflicts(matchCatalogFood(foodName, catalog), restrictions).length > 0);
+  const allowedFoods = allFoods.filter((foodName) => !excludedFoods.includes(foodName));
+  if (!allowedFoods.length) return null;
+  const safeGroupedFoods = groupedFoods.map((group) => ({ ...group, foods: group.foods.filter((food) => allowedFoods.includes(food)) })).filter((group) => group.foods.length);
+  const catalogGroups = Object.values(allowedFoods.reduce((groups, foodName) => {
     const matched = matchCatalogFood(foodName, catalog);
     const key = matched?.category || 'UNMATCHED';
     groups[key] = [...(groups[key] || []), foodName];
@@ -85,7 +91,7 @@ export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [], 
   const meals = [];
   for (let weekDay = 1; weekDay <= 7; weekDay += 1) {
     for (let mealIndex = 0; mealIndex < mealCount; mealIndex += 1) {
-      const pools = groupedFoods.length ? groupedFoods.map((group) => group.foods) : catalogGroups;
+      const pools = safeGroupedFoods.length ? safeGroupedFoods.map((group) => group.foods) : catalogGroups;
       const selected = pools.map((foods, groupIndex) => foods[(weekDay + mealIndex + groupIndex - 1) % foods.length]);
       meals.push({
         ...emptyMeal('EVERY_DAY', weekDay),
@@ -121,9 +127,12 @@ export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [], 
         : `No se calcularon objetivos automáticos: faltan ${targets.missing.join(', ')}.`,
       ...(targets.warnings || []),
       `Catálogo verificado: ${allFoods.filter((food) => matchCatalogFood(food, catalog)).length} de ${allFoods.length} alimentos reconocidos.`,
+      excludedFoods.length ? `Excluidos por alergias o alimentos a evitar declarados: ${excludedFoods.join(', ')}.` : 'No se detectaron conflictos directos entre el catálogo y las restricciones declaradas.',
       'Los alimentos se distribuyeron en siete días. Las coincidencias del catálogo incluyen gramos y nutrientes; el coach debe validar preparación, tolerancia y cantidad antes de enviar a revisión.',
     ].join('\n'),
     meals,
     proposal: targets,
+    surveyRestrictions: restrictions,
+    excludedFoods,
   };
 }

@@ -1132,5 +1132,15 @@ export const EN_INTERFACE = {
   "P": "P",
   "C": "C",
   "G": "F",
-  "g": "g"
+  "g": "g",
+  "Balance diario de la propuesta": "Daily proposal balance",
+  "El ajuste usa únicamente alimentos vinculados al catálogo y redondea las porciones a múltiplos de 5 g. Sigue siendo una propuesta para revisión del coach.": "The adjustment uses only catalog-linked foods and rounds portions to multiples of 5 g. It remains a proposal for coach review.",
+  "Ajustar gramajes a objetivos": "Adjust grams to targets",
+  "Dentro del margen de macros": "Within macro range",
+  "Requiere revisión": "Needs review",
+  "alimentos sin nutrientes verificados": "foods without verified nutrients",
+  "No se ajustaron gramajes porque hay alimentos incompatibles con las restricciones declaradas.": "Grams were not adjusted because some foods conflict with the declared restrictions.",
+  "Sustituciones compatibles:": "Compatible substitutions:",
+  "No hay una sustitución verificada disponible en la misma categoría.": "No verified substitution is available in the same category.",
+  "No se pudo preparar una propuesta segura con los alimentos y restricciones declarados. Revisa la encuesta.": "A safe proposal could not be prepared from the declared foods and restrictions. Review the survey."
 };
