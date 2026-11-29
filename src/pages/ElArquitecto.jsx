@@ -22,9 +22,6 @@ import { hasLegacyCalendar } from '../utils/legacyNutritionExport';
 import { isNoRows, requireWrittenRow, describeConcurrencyError } from '../utils/writeResult';
 import { startRevalidation } from '../utils/revalidation';
 import { summarizeLegacyEdits } from '../utils/legacyEdits';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
-import * as XLSX from 'xlsx';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, Filler);
 
@@ -578,13 +575,18 @@ export default function ElArquitecto() {
               )}
 
               <div className="flex gap-2 mb-6 mt-4">
-                <button onClick={() => {
+                <button onClick={async () => {
+                  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+                    import('jspdf'),
+                    import('jspdf-autotable'),
+                  ]);
                   const doc = new jsPDF('landscape'); doc.setFillColor(10, 10, 10); doc.rect(0, 0, 300, 30, 'F'); doc.setTextColor(245, 158, 11); doc.setFontSize(18); doc.text('CALENDARIO NUTRICIONAL VIP', 14, 20);
                   const rows = customWeeklyCalendar.map(r => [r.day, r.meal, r.food, r.scale, r.macros, r.reason]);
-                  doc.autoTable({ startY: 40, head: [['Día', 'Comida', 'Alimentos Sugeridos', 'Gr. Báscula', 'Aporte Macros', 'Justificación Clínica']], body: rows, theme: 'grid', styles: { fontSize: 8, cellPadding: 3 }, headStyles: { fillColor: [20, 20, 20], textColor: [245, 158, 11] }, columnStyles: { 0: { fontStyle: 'bold' }, 4: { fontStyle: 'bold', textColor: [59, 130, 246] } } });
+                  autoTable(doc, { startY: 40, head: [['Día', 'Comida', 'Alimentos Sugeridos', 'Gr. Báscula', 'Aporte Macros', 'Justificación Clínica']], body: rows, theme: 'grid', styles: { fontSize: 8, cellPadding: 3 }, headStyles: { fillColor: [20, 20, 20], textColor: [245, 158, 11] }, columnStyles: { 0: { fontStyle: 'bold' }, 4: { fontStyle: 'bold', textColor: [59, 130, 246] } } });
                   doc.save(`Calendario_VIP_${athlete?.full_name?.replace(/\s+/g, '_')}.pdf`);
                 }} disabled={routineStatus !== 'APPROVED'} className="bg-red-500/10 text-red-500 border border-red-500/30 hover:bg-red-500 hover:text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed"><FileText size={14}/>{uiText(" PDF", locale)}</button>
-                <button onClick={() => {
+                <button onClick={async () => {
+                  const XLSX = await import('xlsx');
                   const rows = customWeeklyCalendar.map(r => ({ 'Día': r.day, 'Comida': r.meal, 'Alimentos Recomendados': r.food, 'Gramaje en Báscula': r.scale, 'Aporte Real (Macros)': r.macros, 'Propósito Clínico': r.reason }));
                   const ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{wch: 10}, {wch: 10}, {wch: 35}, {wch: 25}, {wch: 20}, {wch: 40}];
                   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Calendario VIP"); XLSX.writeFile(wb, `Calendario_VIP_${athlete?.full_name?.replace(/\s+/g, '_')}.xlsx`);

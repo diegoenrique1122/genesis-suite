@@ -1,7 +1,3 @@
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import * as XLSX from 'xlsx';
-
 const HEAD = ['Día', 'Comida', 'Alimentos Sugeridos', 'Gr. Báscula', 'Aporte Macros', 'Justificación Clínica'];
 
 export const hasLegacyCalendar = (customMacros) =>
@@ -10,7 +6,11 @@ export const hasLegacyCalendar = (customMacros) =>
 const safeName = (name) => String(name || 'atleta').trim().replace(/\s+/g, '_');
 export const historicFileName = (name, ext) => `Historico_calendario_heredado_${safeName(name)}.${ext}`;
 
-export function exportHistoricPdf(calendar, athleteName) {
+export async function exportHistoricPdf(calendar, athleteName) {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
   const doc = new jsPDF('landscape');
   doc.setFillColor(10, 10, 10);
   doc.rect(0, 0, 300, 30, 'F');
@@ -30,7 +30,8 @@ export function exportHistoricPdf(calendar, athleteName) {
   doc.save(historicFileName(athleteName, 'pdf'));
 }
 
-export function exportHistoricXlsx(calendar, athleteName) {
+export async function exportHistoricXlsx(calendar, athleteName) {
+  const XLSX = await import('xlsx');
   const rows = calendar.map((r) => ({ 'Día': r.day, 'Comida': r.meal, 'Alimentos Recomendados': r.food, 'Gramaje en Báscula': r.scale, 'Aporte Real (Macros)': r.macros, 'Propósito Clínico': r.reason }));
   const ws = XLSX.utils.json_to_sheet(rows);
   ws['!cols'] = [{ wch: 10 }, { wch: 10 }, { wch: 35 }, { wch: 25 }, { wch: 20 }, { wch: 40 }];

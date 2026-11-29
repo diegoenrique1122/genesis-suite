@@ -1,6 +1,5 @@
 // src/services/exportService.js
 import { supabase } from '../supabaseClient';
-import * as XLSX from 'xlsx';
 
 /**
  * Genera un backup B2B en formato .xlsx con el expediente autorizado del atleta.
@@ -9,6 +8,7 @@ import * as XLSX from 'xlsx';
  */
 export const exportAthleteDataToExcel = async (athleteId) => {
   try {
+    const XLSX = await import('xlsx');
     // 1. Perfil del atleta
     const { data: profile, error: profileErr } = await supabase
       .from('athletes_profile')
