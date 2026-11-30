@@ -5,6 +5,7 @@ import ProtocolStatusHelp from '../components/ProtocolStatusHelp';
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import GoalChangePanel from '../components/GoalChangePanel';
+import ProtocolReassessmentPanel from '../components/ProtocolReassessmentPanel';
 import GenesisLoading from '../components/GenesisLoading';
 import AthleteStatisticsCard from '../components/AthleteStatisticsCard';
 import { useCallback, useEffect, useState } from 'react';
@@ -865,6 +866,7 @@ function ClientProfileContent({ initialTab }) {
               />
               </AthleteStatisticsCard>
             ) : null}
+          <ProtocolReassessmentPanel athleteId={athlete.id} coach athleteGender={athlete.gender}/>
           <GoalChangePanel athleteId={athlete.id} coach onChanged={profile=>setAthlete(current=>({...current,goal:profile.goal}))}/>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
             <div className="space-y-6">

@@ -1,5 +1,6 @@
 import { uiText } from '../i18n/interfaceText.js';
 import GoalChangePanel from '../components/GoalChangePanel';
+import ProtocolReassessmentPanel from '../components/ProtocolReassessmentPanel';
 import GenesisLoading from '../components/GenesisLoading';
 import UpcomingSports from '../components/UpcomingSports';
 import { useCallback, useEffect, useState } from 'react';
@@ -369,6 +370,7 @@ export default function ClientDashboard({ apps }) {
       ) : null}
 
       <div className="mx-auto grid w-full max-w-3xl gap-6">
+        <ProtocolReassessmentPanel athleteId={athlete?.id} athleteGender={athlete?.gender} />
         <GoalChangePanel athleteId={athlete?.id} onChanged={profile=>setAthlete(current=>({...current,goal:profile.goal}))}/>
         {fenixUnlocked ? (
           <GenesisSurface
