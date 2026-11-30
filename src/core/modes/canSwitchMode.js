@@ -12,7 +12,6 @@ import { GENESIS_MODES } from './modeDefinitions';
 export function canSwitchMode({
   role,
   targetMode,
-  coachPlan = null,
 }) {
 
   /**
@@ -38,19 +37,11 @@ export function canSwitchMode({
    */
 
   if (role === 'COACH') {
-
-    if (targetMode === GENESIS_MODES.COACH) {
-      return true;
-    }
-
-    if (
-      targetMode === GENESIS_MODES.ATHLETE &&
-      coachPlan === 'ELITE'
-    ) {
-      return true;
-    }
-
-    return false;
+    // Un coach, incluso Élite, no cambia de identidad para probar la app.
+    // La experiencia de atleta se utiliza con una cuenta ATHLETE separada,
+    // vinculada al coach como cualquier otro atleta. Esto evita mezclar
+    // expedientes, consentimientos, historial y responsabilidades comerciales.
+    return targetMode === GENESIS_MODES.COACH;
   }
 
 

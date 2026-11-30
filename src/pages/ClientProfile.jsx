@@ -12,7 +12,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import {
-  ArrowLeft, User, Image as ImageIcon, BrainCircuit, Activity, Loader2,
+  ArrowLeft, User, Image as ImageIcon, BarChart3, Activity, Loader2,
   Dumbbell, CheckCircle2, Lock, Plus, MessageSquareQuote, Utensils,
   Target, LayoutDashboard, Camera,
   Save, Calendar, FileText, FileSpreadsheet, Edit3, Bell,
@@ -134,8 +134,6 @@ function ClientProfileContent({ initialTab }) {
   const [gallerySigning, setGallerySigning] = useState(false);
   const [gallerySigningError, setGallerySigningError] = useState('');
   const [selectedWeekFilter, setSelectedWeekFilter] = useState(0);
-  const [aiLoading, setAiLoading] = useState(false);
-  const [diagnosis, setDiagnosis] = useState('');
 
   // ⚡ ANCHOR V4: ESTADO GLOBAL DEL PROTOCOLO
   const [routineStatus, setRoutineStatus] = useState('NEW');
@@ -324,7 +322,6 @@ function ClientProfileContent({ initialTab }) {
       setUsesVersionedNutrition(gate.error ? null : gate.has);
 
       // ESTADOS BÁSICOS
-      if (profileData.ai_diagnosis) setDiagnosis(profileData.ai_diagnosis);
       if (profileData.training_plan) setEditablePlan(profileData.training_plan);
       if (profileData.coach_note) setCoachNote(profileData.coach_note);
 
@@ -676,102 +673,6 @@ function ClientProfileContent({ initialTab }) {
     }
   };
 
-  // 🔥 CORRECCIÓN EXACTA DE LA IA
-  const handleGenerateDiagnosis = async () => {
-  if (!athlete?.id) {
-    alert(
-      uiText("❌ No se encontró el atleta que deseas analizar.", locale)
-    );
-
-    return;
-  }
-
-  setAiLoading(true);
-
-  try {
-    const {
-      data,
-      error,
-    } = await supabase.functions.invoke(
-      'generate-athlete-analysis',
-      {
-        body: {
-          athleteId: athlete.id,
-        },
-      }
-    );
-
-    if (error) {
-
-  let message =
-    error.message ||
-    'La función de IA devolvió un error.';
-
-
-  try {
-
-    const errorPayload =
-      await error.context
-        ?.clone?.()
-        .json();
-
-
-    if (errorPayload?.retryable) {
-
-      message =
-        'El servicio de IA está temporalmente ocupado. Intenta nuevamente en unos segundos.';
-
-    } else if (errorPayload?.error) {
-
-      message =
-        errorPayload.error;
-    }
-
-  } catch {
-
-    // Si Supabase no entrega cuerpo JSON,
-    // conservamos el mensaje seguro disponible.
-  }
-
-
-  throw new Error(
-    message
-  );
-}
-
-    if (data?.error) {
-      throw new Error(
-        data.error
-      );
-    }
-
-    if (!data?.analysis) {
-      throw new Error(
-        'La IA no devolvió un análisis válido.'
-      );
-    }
-
-    setDiagnosis(
-      data.analysis
-    );
-
-  } catch (error) {
-    console.error(
-      'Genesis AI analysis:',
-      error
-    );
-
-    alert(
-      [uiText("❌ Error IA: ", locale), (error.message)].join('')
-    );
-
-  } finally {
-    setAiLoading(false);
-  }
-};
-
-
-
   if (loading) return <div data-testid="profile-loading" className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
   if (loadFailed) return (
     <div data-testid="profile-load-failed" className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center gap-4">
@@ -839,9 +740,9 @@ function ClientProfileContent({ initialTab }) {
               <button onClick={() => setActiveTab('OVERVIEW')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'OVERVIEW' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><LayoutDashboard size={14}/>{uiText(" General", locale)}</button>
               <button onClick={() => setActiveTab('TRAINING')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'TRAINING' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Dumbbell size={14}/>{uiText(" Entreno", locale)}</button>
               <button onClick={() => setActiveTab('NUTRITION')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'NUTRITION' ? 'bg-white text-black shadow border border-amber-500/30 text-amber-500' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Utensils size={14}/>{uiText(" Nutrición y UI", locale)}</button>
-              <button onClick={() => setActiveTab('DISCIPLINE')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'DISCIPLINE' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Activity size={14}/>{uiText(" Auditoría", locale)}</button>
+              <button onClick={() => setActiveTab('DISCIPLINE')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'DISCIPLINE' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Activity size={14}/>{uiText(" Seguimiento", locale)}</button>
               <button onClick={() => setActiveTab('GALLERY')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'GALLERY' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Camera size={14}/>{uiText(" Galería", locale)}</button>
-              <button onClick={() => setActiveTab('AI')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'AI' ? 'bg-blue-600 text-white shadow-[0_0_15px_rgba(37,99,235,0.4)]' : 'bg-neutral-900 text-blue-500 hover:text-white border border-blue-900/50'}`}><BrainCircuit size={14}/>{uiText(" IA", locale)}</button>
+              <button onClick={() => setActiveTab('HISTORY')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'HISTORY' ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(34,211,238,0.32)]' : 'bg-neutral-900 text-cyan-300 hover:text-white border border-cyan-900/50'}`}><BarChart3 size={14}/>{uiText(" Historial", locale)}</button>
             </div>
           </div>
         </div>
@@ -854,18 +755,6 @@ function ClientProfileContent({ initialTab }) {
         {/* ================================================== */}
         {activeTab === 'OVERVIEW' && (
           <div className="space-y-6">
-            {athlete && (athlete.id === id || athlete.user_id === id) ? (
-              <AthleteStatisticsCard key={athlete.id}>
-              <TrainingExecutionReport
-                key={`${athlete.id}:${program?.id ?? 'sin-programa'}`}
-                athleteId={athlete.id}
-                userId={athlete.user_id}
-                coachId={athlete.coach_id}
-                weighIns={photoLoadFailed ? null : allPhotos}
-                unitSystem={coachUnitSystem}
-              />
-              </AthleteStatisticsCard>
-            ) : null}
           <ProtocolReassessmentPanel athleteId={athlete.id} coach athleteGender={athlete.gender}/>
           <GoalChangePanel athleteId={athlete.id} coach onChanged={profile=>setAthlete(current=>({...current,goal:profile.goal}))}/>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
@@ -1375,7 +1264,7 @@ function ClientProfileContent({ initialTab }) {
         {/* =================================================================================== */}
         {activeTab === 'DISCIPLINE' && (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-300 max-w-5xl mx-auto">
-            <CoachMonitoringPanel athlete={athlete} />
+            <CoachMonitoringPanel athlete={athlete} onOpenNutrition={() => setActiveTab('NUTRITION')} />
           </div>
         )}
 
@@ -1458,43 +1347,18 @@ function ClientProfileContent({ initialTab }) {
           </div>
         )}
 
-        {/* =================================================================================== */}
-        {/* 🧠 PESTAÑA: INTELIGENCIA ARTIFICIAL (DIAGNÓSTICO)                                   */}
-        {/* =================================================================================== */}
-        {activeTab === 'AI' && (
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-300 max-w-3xl mx-auto">
-            <div className="bg-neutral-900/50 border border-blue-900/30 p-1 rounded-3xl relative overflow-hidden shadow-[0_0_50px_rgba(37,99,235,0.1)]">
-              <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none -translate-y-1/2 translate-x-1/2"></div>
-
-              <div className="bg-[#0a0a0a] p-8 rounded-[1.3rem] h-full relative z-10">
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-8 border-b border-neutral-800/50 pb-6">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-blue-500/10 rounded-2xl flex items-center justify-center border border-blue-500/30 shrink-0"><BrainCircuit className="text-blue-500" size={24}/></div>
-                    <div>
-                      <h2 className="text-xl font-black uppercase tracking-tight text-white">{uiText("Auditor IA V2", locale)}</h2>
-                      <p className="text-[11px] text-blue-400 font-mono mt-1">{uiText("Google Gemini 3.7 Flash · Perfil + telemetría de 7 días", locale)}</p>
-                    </div>
-                  </div>
-
-                  <button onClick={handleGenerateDiagnosis} disabled={aiLoading} className="w-full md:w-auto bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest transition-all shadow-[0_0_20px_rgba(37,99,235,0.4)] disabled:opacity-50 flex items-center justify-center gap-2">
-                    {aiLoading ? <Loader2 size={16} className="animate-spin"/> : uiText("Generar Auditoría IA", locale)}
-                  </button>
-                </div>
-
-                <div className="bg-[#111] border border-neutral-800 rounded-2xl p-8 min-h-[300px]">
-                  {diagnosis ? (
-                    <div className="prose prose-invert prose-sm max-w-none prose-p:text-neutral-300 prose-p:leading-relaxed prose-strong:text-blue-400 font-mono text-sm">
-                      {diagnosis.split('\n').map((paragraph, index) => <p key={index} className="mb-4">{paragraph}</p>)}
-                    </div>
-                  ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-center py-20 opacity-50">
-                      <BrainCircuit size={48} className="text-neutral-700 mb-4" />
-                      <p className="text-sm font-mono text-neutral-400 max-w-md mx-auto">{uiText("El Auditor IA cruzará el perfil, las lesiones, los objetivos y la telemetría disponible de los últimos 7 días. Si faltan datos, lo indicará sin inventarlos.", locale)}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+        {activeTab === 'HISTORY' && (
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
+            <AthleteStatisticsCard key={athlete.id}>
+              <TrainingExecutionReport
+                key={`${athlete.id}:${program?.id ?? 'sin-programa'}`}
+                athleteId={athlete.id}
+                userId={athlete.user_id}
+                coachId={athlete.coach_id}
+                weighIns={photoLoadFailed ? null : allPhotos}
+                unitSystem={coachUnitSystem}
+              />
+            </AthleteStatisticsCard>
           </div>
         )}
 

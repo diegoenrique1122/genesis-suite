@@ -107,8 +107,9 @@ export default function ProtocolReassessmentPanel({ athleteId, coach = false, at
             <span className="mt-2 block text-xs text-neutral-400">{uiText(detail, locale)}</span>
           </label>;
         })}</div>
-        <label className="block">{uiText('Motivo e indicaciones para la atleta', locale)}<textarea required maxLength={1000} value={requestNote} onChange={(event) => setRequestNote(event.target.value)} className={input} placeholder={uiText('Actualizar preferencias, disponibilidad y base del plan…', locale)} /></label>
-        <button type="submit" disabled={busy || selectedScopes.length === 0} className="genesis-workflow-primary">{busy ? <Loader2 className="mr-2 inline animate-spin" size={14} /> : null}{uiText('Solicitar reevaluación', locale)}</button>
+        <label className="block">{uiText('Motivo e indicaciones para la atleta', locale)}<textarea required maxLength={1000} value={requestNote} onChange={(event) => setRequestNote(event.target.value)} className={input} placeholder={uiText('Ej.: necesitamos actualizar tus comidas, calorías, objetivo o disponibilidad para entrenar.', locale)} /></label>
+        <p className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3 text-xs text-cyan-100">{uiText('No reinicia la cuenta: conserva el registro inicial, fotos, historial y planes aprobados. Al aprobar, se crea una nueva versión de los datos seleccionados para que puedas preparar el siguiente borrador.', locale)}</p>
+        <button type="submit" disabled={busy || selectedScopes.length === 0} className="genesis-workflow-primary">{busy ? <Loader2 className="mr-2 inline animate-spin" size={14} /> : null}{uiText('Solicitar actualización al atleta', locale)}</button>
       </form> : null}
 
       {request ? <>

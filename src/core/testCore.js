@@ -265,7 +265,8 @@ console.log(
 /**
  * SUPER ADMIN → COACH
  *
- * Esperado: true
+ * Esperado: false. Un coach Élite usa una cuenta atleta separada para
+ * experimentar el recorrido del atleta o autogestionar su propio proceso.
  */
 
 console.log(

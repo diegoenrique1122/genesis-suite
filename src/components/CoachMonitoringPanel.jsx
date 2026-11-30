@@ -76,7 +76,7 @@ const parseManualRow = (row) => {
   };
 };
 
-export default function CoachMonitoringPanel({ athlete }) {
+export default function CoachMonitoringPanel({ athlete, onOpenNutrition }) {
   const { locale } = useLocale();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -242,16 +242,19 @@ export default function CoachMonitoringPanel({ athlete }) {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-emerald-500/25 p-4">
-        <h2 className="font-bold text-white">{uiText("Comidas previstas", locale)}</h2>
-        <p className="mt-2 text-sm text-neutral-300">{uiText("Plan efectivo en este momento. Los autorreportes inferiores conservan la fecha declarada. Los registros anteriores no guardan el identificador de la versión ni de la comida prescrita.", locale)}</p>
-        <NutritionEffectivePlan athleteId={athlete.id} />
-      </section>
+      <details className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.03] p-4">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-white">
+          <span className="flex items-center gap-2"><Utensils size={16} className="text-emerald-400" />{uiText('Referencia nutricional para seguimiento', locale)}</span>
+          <span className="text-xs font-normal text-neutral-400">{uiText('Ver lo previsto', locale)}</span>
+        </summary>
+        <p className="mt-3 text-xs text-neutral-400">{uiText('Úsala para contrastar el plan vigente con el cumplimiento declarado. La creación y edición del plan viven en Nutrición.', locale)}</p>
+        <div className="mt-3"><NutritionEffectivePlan athleteId={athlete.id} context onOpenNutrition={onOpenNutrition} /></div>
+      </details>
       <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
           <div>
             <h2 className="text-xs font-black uppercase text-neutral-300 flex items-center gap-2">
-              <Activity size={16} className="text-amber-500" />{uiText(" Seguimiento de Disciplina", locale)}</h2>
+              <Activity size={16} className="text-amber-500" />{uiText(" Cumplimiento diario declarado", locale)}</h2>
             <p className="text-[10px] text-neutral-500 font-mono mt-1">{uiText("Fuente: daily_logs · auto-reporte manual del atleta · últimos 7 registros", locale)}</p>
           </div>
           <div className="flex gap-2 text-[9px] font-black uppercase tracking-widest">

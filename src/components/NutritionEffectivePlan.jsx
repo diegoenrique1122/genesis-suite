@@ -29,7 +29,7 @@ const clock = (iso, locale) => {
 };
 const number = (value, locale) => value == null ? '—' : new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-US', { maximumFractionDigits: 1 }).format(Number(value));
 
-export default function NutritionEffectivePlan({ athleteId }) {
+export default function NutritionEffectivePlan({ athleteId, context = false, onOpenNutrition }) {
   const { locale } = useLocale();
   const [dayType, setDayType] = useState('EVERY_DAY');
   const [result, setResult] = useState(null);
@@ -123,12 +123,12 @@ export default function NutritionEffectivePlan({ athleteId }) {
   const plan = result?.effective_plan;
 
   return (
-    <section className="rounded-3xl border border-emerald-500/20 bg-[#111] p-6 shadow-xl" aria-live="polite">
+    <section className={`rounded-2xl border border-emerald-500/20 bg-[#111] ${context ? 'p-4' : 'p-6 shadow-xl'}`} aria-live="polite">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-white">
-            <Utensils size={18} className="text-emerald-400" />{uiText(" Plan nutricional aprobado", locale)}</h2>
-          <p className="mt-2 text-xs text-neutral-400">{uiText("Información del programa y versión seleccionados por tu coach.", locale)}</p>
+            <Utensils size={18} className="text-emerald-400" />{uiText(context ? 'Referencia nutricional de hoy' : ' Plan nutricional aprobado', locale)}</h2>
+          <p className="mt-2 text-xs text-neutral-400">{uiText(context ? 'Esta referencia permite comparar lo previsto con el cumplimiento declarado; no modifica el plan.' : 'Información del programa y versión seleccionados por tu coach.', locale)}</p>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-neutral-500">
             {updatedAt ? <span data-testid="nutrition-updated">{uiText("Actualizado a las ", locale)}{clock(updatedAt,locale)}</span> : null}
             <button type="button" data-testid="nutrition-refresh" onClick={() => void load({ silent: true })} className="underline">{uiText("Actualizar", locale)}</button>
@@ -137,12 +137,11 @@ export default function NutritionEffectivePlan({ athleteId }) {
             <p role="status" data-testid="nutrition-stale" className="mt-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-amber-200">{uiText("No pudimos actualizar. Se muestra lo último recibido a las ", locale)}{clock(updatedAt,locale)}{uiText("; puede estar desactualizado.", locale)}</p>
           ) : null}
         </div>
-        <label className="text-xs text-neutral-400">{uiText("Tipo de día", locale)}<select value={dayType} onChange={(event) => setDayType(event.target.value)} className="ml-2 rounded-lg border border-neutral-700 bg-black px-2 py-2 text-white">
+        {plan ? <label className="text-xs text-neutral-400">{uiText("Tipo de día", locale)}<select value={dayType} onChange={(event) => setDayType(event.target.value)} className="ml-2 rounded-lg border border-neutral-700 bg-black px-2 py-2 text-white">
             <option value="EVERY_DAY">{uiText("Diario", locale)}</option>
             <option value="TRAINING_DAY">{uiText("Entrenamiento", locale)}</option>
             <option value="REST_DAY">{uiText("Descanso", locale)}</option>
-          </select>
-        </label>
+          </select></label> : null}
       </div>
 
       {loading ? <p role="status" className="mt-5 text-sm text-neutral-400">{uiText("Cargando plan…", locale)}</p> : null}
@@ -152,8 +151,9 @@ export default function NutritionEffectivePlan({ athleteId }) {
         </div>
       ) : null}
       {!loading && !error && !plan ? (
-        <div className={`mt-5 flex items-center gap-3 rounded-xl border border-white/5 bg-black/30 p-4 text-sm ${color}`}>
-          <Icon size={18} aria-hidden="true" /><p>{uiText(message,locale)}</p>
+        <div className={`mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-white/5 bg-black/30 p-4 text-sm ${color}`}>
+          <Icon size={18} aria-hidden="true" /><p className="flex-1">{uiText(message,locale)}</p>
+          {context && onOpenNutrition ? <button type="button" onClick={onOpenNutrition} className="rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200">{uiText('Abrir Nutrición', locale)}</button> : null}
         </div>
       ) : null}
 

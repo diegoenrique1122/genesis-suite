@@ -1,7 +1,7 @@
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import { useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, FileDown } from 'lucide-react';
 import { readAthleteMonitoring } from '../services/athleteMonitoringService';
 import { analyzeTraining, summarizeNutrition } from '../utils/athleteHistoryAnalytics';
 import { formatLocalDate } from '../utils/trainingExecutionReport';
@@ -53,6 +53,35 @@ async function downloadHistory(sheets, athleteId) {
     utils.book_append_sheet(book, sheet, name);
   }
   writeFile(book, `historial-atleta-${athleteId}.xlsx`);
+}
+
+async function downloadHistoryPdf({ athleteId, unit, sessions, nutritionRows, groupRows, strengthRows, recoveryRows }) {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
+  const doc = new jsPDF('landscape');
+  doc.setFillColor(10, 10, 10);
+  doc.rect(0, 0, 297, 24, 'F');
+  doc.setTextColor(34, 211, 238);
+  doc.setFontSize(16);
+  doc.text('GENESIS OS · HISTORIAL Y CUMPLIMIENTO', 14, 15);
+  doc.setTextColor(70, 70, 70);
+  doc.setFontSize(8);
+  doc.text(`Atleta ${athleteId} · Unidad ${unit} · Exportado ${new Date().toLocaleDateString()}`, 14, 21);
+  let y = 32;
+  const table = (title, headings, rows) => {
+    doc.setTextColor(20, 20, 20); doc.setFontSize(11); doc.text(title, 14, y);
+    autoTable(doc, { startY: y + 3, head: [headings], body: rows.map((row) => row.cells.map((value) => value ?? '—')), styles: { fontSize: 7 }, headStyles: { fillColor: [8, 145, 178] } });
+    y = doc.lastAutoTable.finalY + 10;
+    if (y > 175) { doc.addPage(); y = 18; }
+  };
+  table('Resumen de sesiones', ['Sesiones', 'Series completadas', 'Series omitidas', `Volumen (${unit}·rep)`], [{ cells: [sessions.length, sessions.reduce((sum, row) => sum + row.completedSets, 0), sessions.reduce((sum, row) => sum + row.skippedSets, 0), sessions.reduce((sum, row) => sum + (row.volumeKg || 0), 0)] }]);
+  table('Cumplimiento nutricional registrado', columns.nutrition, nutritionRows);
+  table('Distribución del estímulo', columns.groups, groupRows);
+  table('Fuerza estimada', columns.estimates, strengthRows.slice(0, 30));
+  table('Recuperación', columns.recovery, recoveryRows);
+  doc.save(`historial-atleta-${athleteId}.pdf`);
 }
 
 export default function AthleteHistoryAnalytics({
@@ -136,6 +165,15 @@ export default function AthleteHistoryAnalytics({
     }
   }
 
+  async function exportPdf() {
+    setExportFailed(false);
+    try {
+      await downloadHistoryPdf({ athleteId, unit, sessions, nutritionRows, groupRows, strengthRows, recoveryRows });
+    } catch {
+      setExportFailed(true);
+    }
+  }
+
   const sections = [
     ['groups', 'Distribución del estímulo', 'Grupos de la rutina guardada. Las sustituciones y los ejercicios sin grupo quedan sin clasificar. RIR ≤ 2 cuenta solo los registros con RIR disponible.', groupRows],
     ['patterns', 'Distribución por patrón', 'Conserva el patrón registrado en la rutina guardada. Esta vista agrupa las mismas series por otra dimensión.', patternRows],
@@ -147,10 +185,15 @@ export default function AthleteHistoryAnalytics({
   return (
     <section className="my-6 space-y-3" aria-label={uiText("Análisis longitudinales", locale)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-sm font-bold text-white">{uiText("Analítica del atleta", locale)}</h3>
-        <button type="button" disabled={!exportReady} onClick={exportWorkbook}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-cyan-700 px-3 text-xs font-bold text-cyan-200 disabled:opacity-45">
-          <Download size={15} aria-hidden="true" />{uiText(" Exportar historial (.xlsx)", locale)}</button>
+        <div><h3 className="text-sm font-bold text-white">{uiText("Historial y cumplimiento", locale)}</h3><p className="mt-1 text-xs text-neutral-400">{uiText('Lectura longitudinal para decidir el siguiente ajuste; no sustituye una evaluación clínica.', locale)}</p></div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={!exportReady} onClick={exportPdf}
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-neutral-600 px-3 text-xs font-bold text-neutral-100 disabled:opacity-45">
+            <FileDown size={15} aria-hidden="true" />{uiText(' Descargar PDF', locale)}</button>
+          <button type="button" disabled={!exportReady} onClick={exportWorkbook}
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-cyan-700 px-3 text-xs font-bold text-cyan-200 disabled:opacity-45">
+            <Download size={15} aria-hidden="true" />{uiText(" Exportar Excel", locale)}</button>
+        </div>
       </div>
       <p className="text-xs text-neutral-400">{uiText("Hasta ", locale)}{DATA_LIMIT}{uiText(" registros diarios por fuente, además de las sesiones y pesajes cargados.", locale)}</p>
       {exportFailed && <p role="alert" className="text-sm text-red-300">{uiText("No se pudo generar el Excel. Intenta exportar de nuevo.", locale)}</p>}
