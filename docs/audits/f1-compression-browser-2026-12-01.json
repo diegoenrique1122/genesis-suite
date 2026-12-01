@@ -1,6 +1,6 @@
 {
  "at": "2026-12-01T22:41:19.851Z",
- "note": "Evidencia de compresión en navegadores reales (tools/review/photo-compression-browser.mjs). Solo cifras: sin imágenes ni datos personales. Fotos reales: dominio público (NCI «Good Food Display», Discóbolo y David en Wikimedia Commons), sin personas.",
+ "note": "Evidencia de compresión en navegadores reales (tools/review/photo-compression-browser.mjs). Solo cifras: sin imágenes ni datos personales. Fotos reales sin personas, usadas solo en local y no distribuidas (Wikimedia Commons): «Good Food Display - NCI Visuals Online» (dominio público), Discóbolo en el Palazzo Massimo (CC BY-SA 4.0, Livioandronico2013) y «David von Michelangelo» (CC BY-SA 3.0, Rico Heil).",
  "browsers": {
   "chrome": {
    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",

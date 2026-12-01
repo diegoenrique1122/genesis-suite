@@ -10,7 +10,9 @@
 //   E. Atleta heredado («Recomposición») operativo, sin recálculo de su plan y con aviso de aclaración.
 //   F. Foto de comida y fotos de progreso recuperables después de subir (Disciplina, Élite).
 //   G. Elegibilidad de los 7 perfiles en las 4 apps (bloqueo esperado), escritorio y móvil.
-// Fotos: de dominio público y sin personas (.lab/f1/pd-photos, fuera de Git). Cuentas qa-f1-*-<corrida>@example.com,
+// Fotos reales sin personas, solo en local (.lab/f1/pd-photos, fuera de Git, no se distribuyen), de Wikimedia Commons:
+// «Good Food Display - NCI Visuals Online» (dominio público); Discóbolo, Palazzo Massimo (CC BY-SA 4.0, Livioandronico2013);
+// «David von Michelangelo» (CC BY-SA 3.0, Rico Heil). Cuentas qa-f1-*-<corrida>@example.com,
 // limpieza en `finally` (objetos de Storage por la API, avisos, audit_logs y cuentas) y comprobación de residuos.
 import { randomBytes } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
@@ -40,7 +42,7 @@ const publicKey = process.env.GENESIS_REVIEW_PUBLIC_KEY;
 const adminKey = process.env.GENESIS_REVIEW_ADMIN_KEY;
 const password = `${randomBytes(24).toString('base64url')}A9!`;
 if (!publicKey || !adminKey) throw new Error('Faltan GENESIS_REVIEW_PUBLIC_KEY o GENESIS_REVIEW_ADMIN_KEY');
-for (const f of ['food-nci.jpg', 'body-Discobolusi.jpg', 'body-DavidvonMi.jpg']) if (!existsSync(join(PHOTOS, f))) throw new Error(`Falta la foto de dominio público ${f}`);
+for (const f of ['food-nci.jpg', 'body-Discobolusi.jpg', 'body-DavidvonMi.jpg']) if (!existsSync(join(PHOTOS, f))) throw new Error(`Falta la foto de prueba ${f} (ver la cabecera)`);
 
 const SECRETS = [publicKey, adminKey, password];
 function redact(value) {

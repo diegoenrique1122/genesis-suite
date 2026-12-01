@@ -245,7 +245,8 @@ window.runSuite = async () => {
   return { report, keep, sweep: window.__sweep ?? [], userAgent: navigator.userAgent };
 };
 
-// Fotos reales de dominio público (sin personas): mismo camino que la app, más barrido de calidad y recortes al 100 %.
+// Fotos reales sin personas (Wikimedia Commons; NCI en dominio público, Discóbolo CC BY-SA 4.0 y David CC BY-SA 3.0; solo en
+// local, fuera de Git): mismo camino que la app, más barrido de calidad y recortes al 100 %.
 window.runPhotos = async (list) => {
   const out = [];
   for (const item of list) {
@@ -377,7 +378,7 @@ for (const name of wanted) {
         name: f, profile: /^food/i.test(f) ? 'MEAL' : 'PHYSIQUE', base64: readFileSync(join(dir, f)).toString('base64'),
       }));
       const photos = await page.evaluate((items) => window.runPhotos(items), list);
-      console.log('  Fotos reales de dominio público (camino real de la app):');
+      console.log('  Fotos reales sin personas (camino real de la app):');
       for (const p of photos) {
         if (!p.ok) { console.log(`    ✗ ${p.label}: ${p.code}`); failures += 1; continue; }
         console.log(`    ✓ ${p.label} [${p.summary.profile}] ${p.summary.originalWidth}×${p.summary.originalHeight} ${Math.round(p.summary.originalBytes / 1024)} KB → ${p.header.width}×${p.header.height} ${p.type} ${Math.round(p.summary.outputBytes / 1024)} KB (−${p.summary.reduction} %), PSNR ${p.psnr} dB, ${p.ms} ms`);

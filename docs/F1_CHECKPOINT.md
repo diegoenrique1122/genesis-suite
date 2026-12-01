@@ -3,11 +3,11 @@
 > **Numeración.** Esta F1 es la del lote de actualización de diciembre de 2026. No sustituye las fases F0–F11 de
 > `docs/GENESIS_MASTER_ROADMAP_2026_11.md`. Las correspondencias están en `docs/CLOSING_REPORT_F1.md` (sección B).
 
-Última actualización: 1 de diciembre de 2026, 23:45 UTC.
+Última actualización: 2 de diciembre de 2026 (UTC).
 
 ## Estado
 
-**F1 PENDIENTE**: en implementación.
+**F1 CERRADA EN REVISIÓN** (2 dic 2026). Pendiente: la revisión de cierre antes de F2. Informe: `docs/CLOSING_REPORT_F1.md`.
 
 ## Base y destino
 
@@ -71,6 +71,10 @@ Bucket `athlete_evidence`: privado, 10 MB, JPEG/PNG/WebP/HEIC/HEIF. La pertenenc
 | `6e10f61` F1.B | Compresión de fotos (alta, progreso y comidas) |
 | `622b52a` F1.C | Índice con evidencia (`system_notifications (created_at desc)`) y candidatos descartados |
 | `68c5ae5` F1.H0 | Herramienta de instalación y registro verificable en revisión |
+| `6ca108b` F1.H1 | Checkpoint de la instalación |
+| `5616781` F1.E0 | E2E alojado de F1 y encuesta reabierta legible |
+| `19db365` F1.E1 | E2E con limpieza garantizada y herramienta de limpieza por corrida |
+| (cierre) | Informe, mapa, continuidad, checkpoint y evidencias |
 
 **Instalado y registrado en staging (1 dic 2026):**
 
@@ -88,24 +92,23 @@ Bucket `athlete_evidence`: privado, 10 MB, JPEG/PNG/WebP/HEIC/HEIF. La pertenenc
 | Prueba | Resultado |
 |---|---|
 | `npm run verify` | exit 0, 51 unitarias |
-| Navegadores reales (compresión) | Chrome, Edge, WebKit y Firefox 17/17 cada uno, más fotos reales de dominio público |
+| Navegadores reales (compresión) | Chrome, Edge, WebKit y Firefox 17/17 cada uno, más fotos reales sin personas (Wikimedia Commons; licencias en el informe) |
 | Ciclos en Docker | objetivos 12/12, índice 8/8, completo 3/3, con huella exacta |
 | Evidencia de índices | dos corridas completas y una a menor volumen (`docs/audits/f1-index-evidence-2026-12-01.json`) |
 
 ## Próximo paso exacto
 
-E2E alojado de F1 en staging con Auth, Edge y Storage reales:
-- alta con mantenimiento sin fotos y con foto comprimida;
-- encuesta y cambio de objetivo con revisión del coach;
-- reevaluación;
-- atleta heredado sin recálculo;
-- fotos de comida y progreso recuperables;
-- ES/EN y escritorio/móvil;
-- elegibilidad de los 7 perfiles en las 4 apps.
+Revisión de cierre de F1 por Diego: el informe, las etiquetas ES/EN de los objetivos y las decisiones de la sección K. **No empezar F2 hasta esa revisión.**
 
-Después: el informe `docs/CLOSING_REPORT_F1.md` y el mapa.
+Último commit: el de cierre de F1 (ver `git log`). Pruebas finales en staging tras todos los E2E:
+- F1 30/30, F0 117/117 y fotos 13/13;
+- datos 46/46 idénticos a la instantánea previa a la instalación;
+- E2E F1 32/32 (`f1850a4a`) y alta 27/27 (`altef9f66`).
 
 ## Bloqueos y procesos temporales activos
 
-- Laboratorio Docker `genesis-f1` en marcha. Se detiene con `GENESIS_LAB=genesis-f1 npm run lab:f0:down`, que conserva el volumen.
-- Sin bloqueos externos.
+- **Sin bloqueos externos.**
+- **Laboratorio Docker `genesis-f1`:** detenido, con el volumen conservado. Tiene las dos migraciones de F1 aplicadas y 0 filas. Para volver a levantarlo: `GENESIS_LAB=genesis-f1 npm run lab:f0:up`.
+- **Navegadores de Playwright** (WebKit y Firefox) en `%LOCALAPPDATA%ms-playwright`. `playwright-core` está instalado con `--no-save`.
+- **Fotos de prueba sin personas** en `.lab/f1/pd-photos` (fuera de Git; licencias en el informe, sección E).
+- **Sin cuentas QA en staging:** todas las corridas se limpiaron y se comprobó que no quedan.

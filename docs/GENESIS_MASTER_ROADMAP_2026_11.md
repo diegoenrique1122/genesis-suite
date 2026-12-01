@@ -191,3 +191,36 @@ Sustituir el favicon violeta predeterminado por el logotipo oficial de Genesis S
 - Ficha → Entreno: catálogo inicial de 101 ejercicios / 13 grupos; búsqueda por músculo/nombre, zonas de énfasis y filtros por equipo/entorno. Añadir o sustituir con dosis conservada; prellenado editable y ejercicios personalizados.
 - Rutina desde cero y días adicionales; borrador local hasta guardar/aprobar. Conserva historial, generador y permiso Élite. Zonas prácticas sin promesas de aislamiento muscular.
 - Contrato y evidencia de navegador con servicios reales del aislado en `GENESIS_MASTER_CONTINUITY_RECONCILED.md`, sección «F4.3 — biblioteca de ejercicios para el coach». Pendiente aceptación visual de Diego en producción.
+
+## Lote de actualización F1 · objetivos, imágenes y rendimiento (1–2 dic 2026)
+
+Numeración propia del lote: no sustituye F0–F11 de este mapa. Las decisiones anteriores se conservan.
+
+**Objetivos** (corresponde a F1.2, F4.1, F5.4 y al cambio de objetivo del 28 nov):
+- **Contrato central** con cuatro códigos estables: MAINTENANCE, MUSCLE_GAIN, RECOMPOSITION y FAT_LOSS, con etiquetas ES/EN que solo se muestran.
+- **Valores heredados:** se conservan sin convertir.
+  - «Pérdida de Grasa» y «Ganancia Muscular» tienen correspondencia inequívoca.
+  - «Recomposición» es ambigua y se aclara en una revisión voluntaria (cambio de objetivo).
+- **Flujos separados:**
+  - la encuesta es contexto;
+  - el cambio de objetivo necesita aprobación del coach;
+  - la reevaluación es versionada.
+- **Estimadores existentes** (Mifflin-St Jeor y el reparto por kilo heredado), con las mismas reglas. Ante un objetivo ambiguo o datos ausentes devuelven un resultado que requiere revisión.
+
+**Compresión en cliente** (decisión «Compresión en cliente» y F6.3/F6.4, solo la compresión):
+- **Dónde:** fotos iniciales, progreso y comidas. Perfiles 720 px / 0,65 y 1080 px / 0,80, sin cambios tras medirlos.
+- **Formato:** WebP, con JPEG verificado como alternativa.
+- **Antes de decodificar:** límites de píxeles e integridad del archivo.
+- **Sin cambios:** retención y purgas.
+
+**Índices con evidencia** (sin subfase directa; sirve a F9.2 y F11.3):
+- **Añadido:** `system_notifications (created_at desc)` para la actividad del Super Admin, de unos 5,7 s a unos 1,2 ms con 301 000 avisos sintéticos.
+- **Descartados con medida:** el chat y las claves foráneas sin índice.
+
+**Estado:** instalado y registrado en revisión (`20261201222303` y `20261201225919`). Las pruebas posteriores pasan: F1 30/30, F0 117/117, fotos 13/13, E2E 32/32 y alta 27/27. Rama `feat/fase-1-goals-storage`, sin publicar. Detalle en `docs/CLOSING_REPORT_F1.md`.
+
+**Pendiente:**
+- aceptación de las etiquetas por Diego;
+- decidir el fin de la aceptación de textos heredados;
+- paginación y RLS por fila del chat (hallazgo);
+- validación en Safari y en dispositivos reales.
