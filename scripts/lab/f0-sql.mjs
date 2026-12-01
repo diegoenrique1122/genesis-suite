@@ -1,6 +1,7 @@
-// Ejecuta las suites SQL/RLS de F0 contra Docker local (genesis-f0) o contra el proyecto de revisión.
+// Ejecuta las suites SQL/RLS de F0 contra Docker local (genesis-f0, o el elegido con GENESIS_LAB) o contra el proyecto de revisión.
 //   node scripts/lab/f0-sql.mjs --target local   [suite...]
 //   node scripts/lab/f0-sql.mjs --target staging [suite...]
+//   --suite-dir supabase/tests/f1   ejecuta otras suites con el MISMO arnés de F0 (00_harness.sql + 99_emit.sql).
 // Cada suite = 00_harness.sql + suite + 99_emit.sql en UNA transacción que se revierte siempre.
 // Tras cada suite se comprueba que no quedó ninguna cuenta ficticia (f0-*@example.test).
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
@@ -18,7 +19,10 @@ const jsonOut = jsonIndex >= 0 ? args[jsonIndex + 1] : null;
 // transacción que se revierte al final, así que se valida sobre el catálogo real sin persistir nada.
 const migIndex = args.indexOf('--with-migration');
 const migrationFile = migIndex >= 0 ? args[migIndex + 1] : null;
-const selected = args.filter((a, i) => !a.startsWith('--') && !['--target', '--json', '--with-migration'].includes(args[i - 1]));
+const suiteDirIndex = args.indexOf('--suite-dir');
+const suiteDir = suiteDirIndex >= 0 ? args[suiteDirIndex + 1] : 'supabase/tests/f0';
+if (!/^supabase\/tests\/[\w-]+$/.test(suiteDir)) fail('--suite-dir debe ser una carpeta de supabase/tests/.');
+const selected = args.filter((a, i) => !a.startsWith('--') && !['--target', '--json', '--with-migration', '--suite-dir'].includes(args[i - 1]));
 const migrationBody = migrationFile
   ? readFileSync(resolve(REPO, migrationFile), 'utf8').split('\n').filter((line) => !/^\s*(begin|commit);\s*$/i.test(line)).join('\n')
   : '';
@@ -26,7 +30,8 @@ const migrationBody = migrationFile
 const dir = resolve(REPO, 'supabase/tests/f0');
 const harness = readFileSync(resolve(dir, '00_harness.sql'), 'utf8');
 const emit = readFileSync(resolve(dir, '99_emit.sql'), 'utf8');
-const suites = readdirSync(dir).filter((f) => /^[1-8]\d_.*\.sql$/.test(f)).sort()
+const suitesDir = resolve(REPO, suiteDir);
+const suites = readdirSync(suitesDir).filter((f) => /^[1-8]\d_.*\.sql$/.test(f)).sort()
   .filter((f) => selected.length === 0 || selected.some((s) => f.startsWith(s) || f === s));
 if (suites.length === 0) fail('no hay suites que ejecutar.');
 
@@ -38,7 +43,7 @@ function residue() {
 }
 
 function runSuite(file) {
-  const text = `${migrationBody}\n${harness}\n${readFileSync(resolve(dir, file), 'utf8')}\n${emit}`;
+  const text = `${migrationBody}\n${harness}\n${readFileSync(resolve(suitesDir, file), 'utf8')}\n${emit}`;
   const started = Date.now();
   let raw;
   if (target === 'local') {
