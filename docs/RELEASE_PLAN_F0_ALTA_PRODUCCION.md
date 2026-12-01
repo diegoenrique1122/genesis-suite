@@ -1,6 +1,6 @@
 # Plan de producción · F0 → corrección del alta (servidor) y después la interfaz
 
-Estado: **preparado, NO ejecutado.** Requiere «APROBADO PARA PUBLICAR». Proyecto de producción: `kfcprkjhlcimdfcxputm`. Nada de este plan se ha ejecutado contra producción ni contra Netlify.
+Estado: **fase A ejecutada el 1 de diciembre de 2026 con veredicto GO** (`docs/RELEASE_FASE_A_PRODUCCION.md`). Solo hubo lecturas en producción; Netlify no se consultó. **Fase B pendiente de «APROBADO PARA PUBLICAR».** Proyecto de producción: `kfcprkjhlcimdfcxputm`.
 
 ## 0. Qué se publica
 
@@ -139,6 +139,8 @@ Escribe `prod-A\expected-fingerprint.json`.
   - revertir la corrección vuelve a la huella «tras F0»;
   - revertir F0 vuelve a la base, devuelve Disciplina idéntica y deja los datos iguales;
   - reaplicar reproduce las huellas.
+
+`expected-fingerprint.json` queda ligado al commit ensayado. Si el commit aprobado cambia, se repite este paso sobre el mismo respaldo; es solo local y no lee producción.
 
 Al terminar, apagar el laboratorio, que contiene datos reales:
 
