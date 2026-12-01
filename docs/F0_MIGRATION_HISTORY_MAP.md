@@ -3,9 +3,9 @@
 Generado el 2026-12-01 con `node scripts/lab/f0-migration-map.mjs` (solo lectura) contra `tmavvpogmyhecocmhrtz`.
 **No se ha reparado nada.** Los comandos de la última sección son una propuesta pendiente de decisión.
 
-- Archivos locales: 78 · versiones remotas: 82
-- Misma versión y nombre: 55 · mismo nombre con otra versión: 22 · solo locales: 1 · solo remotas: 5
-- Contenido (normalizado: sin comentarios, espacios ni begin/commit): equivalente en 67, difiere en 10.
+- Archivos locales: 78 · versiones remotas: 83
+- Misma versión y nombre: 56 · mismo nombre con otra versión: 22 · solo locales: 0 · solo remotas: 5
+- Contenido (normalizado: sin comentarios, espacios ni begin/commit): equivalente en 68, difiere en 10.
 
 `supabase db push --dry-run` se detiene antes de comparar porque el remoto tiene versiones que no existen en `supabase/migrations/`
 (las de «otra versión» y las «solo remotas»). Mientras no se reconcilie, las migraciones del proyecto de revisión se aplican con
@@ -92,7 +92,7 @@ Generado el 2026-12-01 con `node scripts/lab/f0-migration-map.mjs` (solo lectura
 | `20261129044929_nutrition_catalog_allergen_tags.sql` | 20261129052505 | VERSION_DISTINTA | equivalente |
 | `20261130025015_protocol_reevaluation.sql` | 20261130025631 | VERSION_DISTINTA | difiere |
 | `20261130120000_genesis_athlete_nominal_invitation.sql` | 20261129025057 | VERSION_DISTINTA | equivalente |
-| `20261130160000_genesis_f0_plan_caps_permissions.sql` | — | SOLO_LOCAL | — |
+| `20261130160000_genesis_f0_plan_caps_permissions.sql` | 20261130160000 | IGUAL | equivalente |
 
 ## Solo en el remoto
 
