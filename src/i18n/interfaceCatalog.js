@@ -1245,5 +1245,7 @@ export const EN_INTERFACE = {
   "Completa proteína, carbohidratos y grasas antes de guardar.": "Fill in protein, carbohydrates and fats before saving.",
   "por aclarar": "to clarify",
   "No hay peso registrado: no se propone un reparto inicial. Escribe los valores manualmente.": "There is no recorded weight: no initial split is proposed. Enter the values manually.",
-  "No hay peso registrado: el requerimiento se mostrará cuando lo registres.": "There is no recorded weight: the requirement will appear once you record it."
+  "No hay peso registrado: el requerimiento se mostrará cuando lo registres.": "There is no recorded weight: the requirement will appear once you record it.",
+  "Optimizando la fotografía en tu dispositivo...": "Optimizing the photo on your device...",
+  "La fotografía no se subió. Elige otra e inténtalo de nuevo.": "The photo was not uploaded. Choose another one and try again."
 };

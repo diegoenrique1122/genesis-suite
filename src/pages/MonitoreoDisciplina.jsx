@@ -6,6 +6,8 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { useTheme } from '../contexts/ThemeContext';
 import { uploadAthletePhoto } from '../services/storageService';
+import { preparePhotoForUpload, storageAttributesFor } from '../services/photoCompressionService.js';
+import { PhotoCompressionError, compressionErrorMessage } from '../utils/imageCompression.js';
 import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
 import {
   disciplineNutritionContext,
@@ -214,11 +216,8 @@ export default function MonitoreoDisciplina() {
     setUploadingMeal(true);
 
     try {
-      const fileExt = (
-        file.name.split('.').pop() || 'jpg'
-      )
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, '');
+      const prepared = await preparePhotoForUpload(file, 'MEAL');
+      const { extension: fileExt, contentType } = storageAttributesFor(prepared.file);
 
       const fileName =
         `meal_${mealNum}_${crypto.randomUUID()}.${fileExt}`;
@@ -231,10 +230,11 @@ export default function MonitoreoDisciplina() {
           .from('athlete_evidence')
           .upload(
             filePath,
-            file,
+            prepared.file,
             {
               cacheControl: '3600',
-              upsert: false
+              upsert: false,
+              contentType
             }
           );
 
@@ -266,8 +266,9 @@ export default function MonitoreoDisciplina() {
       );
 
       alert(
-        uiText("❌ Error subiendo foto de comida: ", locale) +
-        error.message
+        error instanceof PhotoCompressionError
+          ? compressionErrorMessage(error, locale)
+          : uiText("❌ Error subiendo foto de comida: ", locale) + error.message
       );
 
     } finally {
@@ -344,9 +345,13 @@ export default function MonitoreoDisciplina() {
 
     setUploadingCheckIn(true);
     try {
-      if (frontFile) await uploadAthletePhoto(frontFile, athlete.id, athlete.coach_id, 'front', currentWeek, weight);
-      if (sideFile) await uploadAthletePhoto(sideFile, athlete.id, athlete.coach_id, 'side', currentWeek, weight);
-      if (backFile) await uploadAthletePhoto(backFile, athlete.id, athlete.coach_id, 'back', currentWeek, weight);
+      // Se preparan las tres antes de subir ninguna: si una no se puede preparar, no queda un informe a medias.
+      const front = await preparePhotoForUpload(frontFile, 'PHYSIQUE');
+      const side = await preparePhotoForUpload(sideFile, 'PHYSIQUE');
+      const back = await preparePhotoForUpload(backFile, 'PHYSIQUE');
+      await uploadAthletePhoto(front.file, athlete.id, athlete.coach_id, 'front', currentWeek, weight);
+      await uploadAthletePhoto(side.file, athlete.id, athlete.coach_id, 'side', currentWeek, weight);
+      await uploadAthletePhoto(back.file, athlete.id, athlete.coach_id, 'back', currentWeek, weight);
 
       alert(uiText("✅ Informe Fotográfico enviado exitosamente. Tu Coach ha recibido tu actualización.", locale));
       setFrontFile(null);
@@ -355,7 +360,9 @@ export default function MonitoreoDisciplina() {
       setWeight('');
       setShowPhotoPanel(false);
     } catch (err) {
-      alert(uiText("❌ Error enviando informe: ", locale) + err.message);
+      alert(err instanceof PhotoCompressionError
+        ? compressionErrorMessage(err, locale)
+        : uiText("❌ Error enviando informe: ", locale) + err.message);
     } finally {
       setUploadingCheckIn(false);
     }

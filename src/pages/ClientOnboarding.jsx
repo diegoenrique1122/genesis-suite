@@ -7,6 +7,8 @@ import { supabase } from '../supabaseClient';
 import { invokeAthleteBoundary } from '../services/athleteBoundaryService';
 import { clearStashedInviteCode, isCoachAthleteInvitationsEnabled, takeStashedInviteCode } from '../utils/invitationFlags';
 import { goalLabel, goalNeedsClarification, goalOptions, preselectableGoalCode } from '../utils/goalContract.js';
+import { preparePhotoForUpload, storageAttributesFor } from '../services/photoCompressionService.js';
+import { PhotoCompressionError, compressionErrorMessage } from '../utils/imageCompression.js';
 import {
   AlertTriangle,
   ArrowRight,
@@ -342,8 +344,9 @@ export default function ClientOnboarding() {
     navigate('/');
   };
 
+  // Solo sube fotos ya preparadas (comprimidas y verificadas): extensión y tipo de contenido salen del archivo preparado.
   const uploadPhotoToStorage = async (file, viewName) => {
-    const fileExt = file.name.split('.').pop()?.toLowerCase();
+    const { extension: fileExt, contentType } = storageAttributesFor(file);
 
     if (!fileExt || !athleteProfileId) {
       throw new Error('No fue posible preparar la fotografía para guardarla.');
@@ -362,7 +365,7 @@ export default function ClientOnboarding() {
 
     const { error } = await supabase.storage
       .from('athlete_evidence')
-      .upload(filePath, file, { upsert: false });
+      .upload(filePath, file, { upsert: false, contentType });
 
     if (error) throw error;
 
@@ -407,10 +410,12 @@ export default function ClientOnboarding() {
 
     setPhotosDeferred(false);
     setUploadingView(viewName);
-    setDraftStatus('Guardando fotografía de forma privada...');
+    setDraftStatus('Optimizando la fotografía en tu dispositivo...');
 
     try {
-      const photoPath = await uploadPhotoToStorage(file, viewName);
+      const prepared = await preparePhotoForUpload(file, 'PHYSIQUE');
+      setDraftStatus('Guardando fotografía de forma privada...');
+      const photoPath = await uploadPhotoToStorage(prepared.file, viewName);
 
       await saveDraft({
         frontPath: viewName === 'front' ? photoPath : frontPath,
@@ -425,8 +430,14 @@ export default function ClientOnboarding() {
       setDraftStatus('Fotografía guardada. Puedes continuar cuando quieras.');
     } catch (err) {
       console.error('Genesis onboarding photo draft:', err);
-      alert(uiText("❌ Error: ", locale) + err.message);
-      setDraftStatus('No se pudo guardar la fotografía. Intenta nuevamente.');
+      if (err instanceof PhotoCompressionError) {
+        // Nada se subió: el archivo no se pudo preparar. Se explica el motivo y se puede elegir otra foto.
+        alert(compressionErrorMessage(err, locale));
+        setDraftStatus('La fotografía no se subió. Elige otra e inténtalo de nuevo.');
+      } else {
+        alert(uiText("❌ Error: ", locale) + err.message);
+        setDraftStatus('No se pudo guardar la fotografía. Intenta nuevamente.');
+      }
     } finally {
       setUploadingView(null);
     }
