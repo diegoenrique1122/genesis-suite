@@ -3,7 +3,17 @@
  * PLAN DEFINITIONS
  *
  * Fuente central de capacidades comerciales.
+ *
+ * Regla B2B confirmada (F0, 30 nov 2026), reflejada también en el servidor
+ * (private.genesis_coach_plan_athlete_cap / private.genesis_coach_plan_can_sell):
+ *   Ignición  -> 5 atletas activos;   vende Ignición.
+ *   Evolución -> 15 atletas activos;  vende Ignición y Evolución; edita/aprueba TrainerPro y El Arquitecto.
+ *   Élite     -> 149 atletas activos; vende todo; el n.º 150 requiere estudio de plan a medida («Estudio»).
+ * Disciplina, Women's Performance y marca blanca son exclusivos del coach Élite.
  */
+
+
+export const COACH_PLAN_IDS = ['IGNICION', 'EVOLUCION', 'ELITE'];
 
 
 export const COACH_PLANS = {
@@ -15,6 +25,10 @@ export const COACH_PLANS = {
     name: 'Coach Ignición',
 
     athleteLimit: 5,
+
+    sellableAthletePlans: ['IGNICION'],
+
+    customPlanStudyAfterLimit: false,
 
     apps: {
       trainerPro: true,
@@ -49,7 +63,11 @@ export const COACH_PLANS = {
 
     name: 'Coach Evolución',
 
-    athleteLimit: 50,
+    athleteLimit: 15,
+
+    sellableAthletePlans: ['IGNICION', 'EVOLUCION'],
+
+    customPlanStudyAfterLimit: false,
 
     apps: {
       trainerPro: true,
@@ -84,7 +102,11 @@ export const COACH_PLANS = {
 
     name: 'Coach Élite',
 
-    athleteLimit: Infinity,
+    athleteLimit: 149,
+
+    sellableAthletePlans: ['IGNICION', 'EVOLUCION', 'ELITE'],
+
+    customPlanStudyAfterLimit: true,
 
     apps: {
       trainerPro: true,
@@ -186,3 +208,55 @@ export const ATHLETE_PLANS = {
     },
   },
 };
+
+
+/**
+ * =====================================================
+ * REGLAS DERIVADAS (puras, sin red)
+ * =====================================================
+ */
+
+export function getCoachPlanDefinition(plan) {
+  return COACH_PLANS[plan] || null;
+}
+
+
+/** Tope de atletas activos del plan; 0 si el plan no es válido (falla cerrado). */
+export function getCoachAthleteLimit(plan) {
+  return getCoachPlanDefinition(plan)?.athleteLimit ?? 0;
+}
+
+
+/** Planes de atleta que el coach puede vender, generar en códigos o activar. */
+export function getSellableAthletePlans(coachPlan) {
+  return [...(getCoachPlanDefinition(coachPlan)?.sellableAthletePlans ?? [])];
+}
+
+
+export function canCoachSellAthletePlan(coachPlan, athletePlan) {
+  return getSellableAthletePlans(coachPlan).includes(athletePlan);
+}
+
+
+/**
+ * Estado de plazas del coach para la interfaz.
+ * holdsSeat: el atleta que se va a activar ya ocupa plaza (no cuenta dos veces).
+ * El servidor sigue siendo la autoridad: esta función solo anticipa el bloqueo.
+ */
+export function getCoachCapacityState({ plan, activeCount, holdsSeat = false }) {
+  const definition = getCoachPlanDefinition(plan);
+  const limit = definition?.athleteLimit ?? 0;
+  const active = Math.max(0, Number.parseInt(activeCount, 10) || 0);
+  const occupiedByOthers = holdsSeat ? Math.max(0, active - 1) : active;
+  const atLimit = occupiedByOthers >= limit;
+
+  return {
+    plan: definition?.id ?? null,
+    limit,
+    active,
+    available: Math.max(0, limit - active),
+    atLimit,
+    canActivate: Boolean(definition) && !atLimit,
+    requiresCustomPlanStudy: Boolean(definition?.customPlanStudyAfterLimit) && atLimit,
+  };
+}

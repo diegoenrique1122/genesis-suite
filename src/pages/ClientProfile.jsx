@@ -34,6 +34,9 @@ import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
 import LegacyNutritionHistory from '../components/LegacyNutritionHistory';
 import { hasLegacyCalendar } from '../utils/legacyNutritionExport';
 import { OPEN_PROGRAM_MESSAGE, describeConcurrencyError, isNoRows, isOpenProgramExists, requireWrittenRow } from '../utils/writeResult';
+import { canCoachEditTraining, canCoachUseEliteModule } from '../core/entitlements/appEligibility.js';
+import { getSellableAthletePlans } from '../core/plans/planDefinitions.js';
+import { ATHLETE_LIMIT_MESSAGE, CUSTOM_PLAN_STUDY_MESSAGE, buildCustomPlanStudyRequest, capacityFromServer, describeAthleteLimitError } from '../utils/coachCapacity.js';
 
 const roundToHalf = (num) => Math.round(num * 2) / 2;
 
@@ -123,7 +126,14 @@ function ClientProfileContent({ initialTab }) {
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [athlete, setAthlete] = useState(null);
-  const [coachIsElite, setCoachIsElite] = useState(false);
+  // Plan B2B del coach que abre la ficha. Las capacidades salen de planDefinitions (F0); el servidor sigue decidiendo.
+  const [coachPlan, setCoachPlan] = useState(null);
+  const [coachProfileId, setCoachProfileId] = useState(null);
+  const [capacityPayload, setCapacityPayload] = useState(null);
+  const [studyRequest, setStudyRequest] = useState('idle');
+  const canEditTraining = canCoachEditTraining({ coachPlan });
+  const canUseDiscipline = canCoachUseEliteModule({ coachPlan, module: 'discipline' });
+  const sellablePlans = getSellableAthletePlans(coachPlan);
   const [allPhotos, setAllPhotos] = useState([]);
   const [photoLoadFailed, setPhotoLoadFailed] = useState(false);
   const [signedGalleryUrls, setSignedGalleryUrls] = useState({
@@ -269,8 +279,9 @@ function ClientProfileContent({ initialTab }) {
     let athleteLoaded = false;
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const { data: coachData } = await supabase.from('coaches_profile').select('b2b_plan').eq('user_id', session.user.id).maybeSingle();
-      if (coachData?.b2b_plan === 'ELITE') setCoachIsElite(true);
+      const { data: coachData } = await supabase.from('coaches_profile').select('id, b2b_plan').eq('user_id', session.user.id).maybeSingle();
+      setCoachPlan(coachData?.b2b_plan ?? null);
+      setCoachProfileId(coachData?.id ?? null);
 
       const { data: preferences, error: preferencesError } = await supabase
         .from('user_preferences')
@@ -293,8 +304,12 @@ function ClientProfileContent({ initialTab }) {
 
       athleteLoaded = true;
       setAthlete(profileData);
-      setProgramPlan(profileData.b2c_plan || 'IGNICION');
-      setProgramFocus(profileData.b2c_plan === 'IGNICION' ? 'TRAINING' : 'BOTH');
+      // El plan propuesto para activar/renovar debe ser uno que este coach pueda vender (F0); si no, el más alto que sí puede.
+      const sellableForCoach = getSellableAthletePlans(coachData?.b2b_plan);
+      const clampPlan = (plan) => (sellableForCoach.length === 0 || sellableForCoach.includes(plan) ? plan : sellableForCoach[sellableForCoach.length - 1]);
+      const initialPlan = clampPlan(profileData.b2c_plan || 'IGNICION');
+      setProgramPlan(initialPlan);
+      setProgramFocus(initialPlan === 'IGNICION' ? 'TRAINING' : 'BOTH');
 
       const { data: programData, error: programLoadError } = await supabase
         .from('athlete_programs')
@@ -310,8 +325,9 @@ function ClientProfileContent({ initialTab }) {
         setProgram(null);
       } else if (programData) {
         setProgram(programData);
-        setProgramPlan(programData.package_tier);
-        setProgramFocus(programData.service_focus);
+        const programPlanForCoach = clampPlan(programData.package_tier);
+        setProgramPlan(programPlanForCoach);
+        setProgramFocus(programPlanForCoach === programData.package_tier ? programData.service_focus : (programPlanForCoach === 'IGNICION' ? 'TRAINING' : 'BOTH'));
         setProgramDurationValue(programData.duration_value);
         setProgramDurationUnit(programData.duration_unit);
       }
@@ -547,6 +563,28 @@ function ClientProfileContent({ initialTab }) {
   const programExpired = programEndsMs !== null && programEndsMs <= programNowMs;
   const showProgramForm = !program || programExpired;
 
+  // Plazas del plan (5 / 15 / 149). Si la lectura falla (p. ej. la función aún no existe en ese proyecto), no se bloquea:
+  // el servidor aplica el tope igualmente al activar. El formulario solo se muestra si el atleta no ocupa plaza.
+  const capacityState = showProgramForm ? capacityFromServer(capacityPayload) : null;
+  useEffect(() => {
+    if (!athlete?.id || !showProgramForm || !coachPlan) return undefined;
+    let active = true;
+    supabase.rpc('genesis_coach_athlete_capacity').then(({ data, error }) => {
+      if (active) setCapacityPayload(error ? null : data);
+    });
+    return () => { active = false; };
+  }, [athlete?.id, showProgramForm, coachPlan, program?.id]);
+
+  const handleRequestCustomPlanStudy = async () => {
+    if (!coachProfileId || !capacityState || studyRequest === 'sending' || studyRequest === 'sent') return;
+    setStudyRequest('sending');
+    const { error } = await supabase.from('admin_requests').insert(
+      buildCustomPlanStudyRequest({ coachId: coachProfileId, active: capacityState.active, limit: capacityState.limit })
+    );
+    setStudyRequest(error ? 'error' : 'sent');
+    if (error) alert([uiText("No se envió la solicitud: ", locale), error.message].join(''));
+  };
+
   const handleActivateAthleteProgram = async () => {
     const durationValue = Number.parseInt(String(programDurationValue), 10);
 
@@ -616,6 +654,7 @@ function ClientProfileContent({ initialTab }) {
     } catch (error) {
       const message = describeConcurrencyError(error)
         || (isOpenProgramExists(error) ? OPEN_PROGRAM_MESSAGE : null)
+        || uiText(describeAthleteLimitError(error), locale)
         || error?.message || 'No se pudo activar el programa.';
       setProgramError(message);
       alert([uiText("Error al activar el programa: ", locale), (message)].join(''));
@@ -625,26 +664,26 @@ function ClientProfileContent({ initialTab }) {
   };
 
   const handleExChange = (dayIndex, exIndex, field, value) => {
-    if (!coachIsElite) return;
+    if (!canEditTraining) return;
     setEditablePlan(plan=>updateDraftExercise(plan,dayIndex,exIndex,field,value));
   };
   const handleAddExercise = (dayIndex) => {
-    if (!coachIsElite) return;
+    if (!canEditTraining) return;
     setEditablePlan(plan=>plan.map((day,index)=>index!==dayIndex?day:{...day,exercises:[...(day.exercises||[]),{name:'Nuevo Ejercicio',muscle:'Personalizado',type:'Adicional',sets:3,reps:'10',rir:1,restSets:'90s',technique:'Coach',execution:''}]}));
     setExerciseLibraryTarget(null);
   };
   const handleRemoveExercise = (dayIndex, exIndex) => {
-    if (!coachIsElite) return;
+    if (!canEditTraining) return;
     setEditablePlan(plan=>plan.map((day,index)=>index!==dayIndex?day:{...day,exercises:day.exercises.filter((_,i)=>i!==exIndex)}));
     setExerciseLibraryTarget(null);
   };
   const handleCatalogPick = entry => {
-    if (!coachIsElite || !exerciseLibraryTarget) return;
+    if (!canEditTraining || !exerciseLibraryTarget) return;
     setEditablePlan(plan=>insertCatalogExercise(plan,exerciseLibraryTarget.dayNumber,entry,exerciseLibraryTarget.replaceIndex));
     if(exerciseLibraryTarget.replaceIndex!==null)setExerciseLibraryTarget(null);
   };
   const handleCreateDay = () => {
-    if(!coachIsElite)return;
+    if(!canEditTraining)return;
     const next=editablePlan?.length?Math.max(...editablePlan.map(day=>Number(day.day)||0))+1:1;
     if(next>7)return;
     setEditablePlan(plan=>[...(plan||[]),{day:next,title:uiText('Día',locale)+' '+next,exercises:[]}]);
@@ -863,6 +902,24 @@ function ClientProfileContent({ initialTab }) {
 
                   <p className="text-[10px] text-neutral-500 mt-4">{uiText("El servidor calculará la fecha de vencimiento. El atleta no puede modificar estos valores.", locale)}</p>
 
+                  {capacityState && (
+                    <div data-testid="coach-capacity" data-state={capacityState.atLimit ? 'full' : 'available'} className="mt-4 rounded-xl border border-neutral-800 bg-black/40 p-3 text-[11px] text-neutral-300">
+                      <p>{uiText("Atletas activos de tu plan", locale)}: <strong className="tabular-nums text-white">{capacityState.active} / {capacityState.limit}</strong></p>
+                      {capacityState.atLimit && (
+                        <div role="alert" data-testid="coach-capacity-limit" className="mt-2 text-amber-300">
+                          <p>{uiText(capacityState.requiresCustomPlanStudy ? CUSTOM_PLAN_STUDY_MESSAGE : ATHLETE_LIMIT_MESSAGE, locale)}</p>
+                          {capacityState.requiresCustomPlanStudy ? (
+                            <button type="button" data-testid="custom-plan-study-request" onClick={handleRequestCustomPlanStudy} disabled={studyRequest === 'sending' || studyRequest === 'sent'} className="genesis-workflow-secondary mt-3 text-xs">
+                              {studyRequest === 'sent' ? uiText("Solicitud de estudio enviada al Súper Admin", locale) : uiText("Solicitar estudio de plan a medida", locale)}
+                            </button>
+                          ) : (
+                            <button type="button" onClick={() => navigate('/coach/settings')} className="genesis-workflow-secondary mt-3 text-xs">{uiText("Ver opciones de plan en Ajustes", locale)}</button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {programError && (
                     <p className="text-xs text-red-400 mt-3">{programError}</p>
                   )}
@@ -870,14 +927,14 @@ function ClientProfileContent({ initialTab }) {
                   <button
                     data-testid="program-activate"
                     onClick={handleActivateAthleteProgram}
-                    disabled={programActivating}
+                    disabled={programActivating || Boolean(capacityState?.atLimit)}
                     className="mt-4 w-full bg-green-600 disabled:bg-neutral-700 text-white font-black uppercase text-[10px] px-4 py-3 rounded-xl"
                   >
                     {programActivating ? (programExpired ? uiText("Renovando programa...", locale) : uiText("Activando programa...", locale)) : (programExpired ? uiText("Renovar programa", locale) : uiText("Activar programa contratado", locale))}
                   </button>
                 </div>
               )}
-              {coachIsElite && showProgramForm && (
+              {sellablePlans.length > 1 && showProgramForm && (
                 <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl relative overflow-hidden">
                   <div className="absolute top-0 right-0 w-32 h-32 opacity-5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" style={{ backgroundColor: theme?.brandColor || '#f59e0b' }}></div>
                   <h2 className="text-xs font-black uppercase text-neutral-400 mb-4 flex items-center gap-2 relative z-10"><Target size={16} style={{ color: theme?.brandColor || '#f59e0b' }}/>{uiText(" Gestión de Suscripción VIP", locale)}</h2>
@@ -892,9 +949,9 @@ function ClientProfileContent({ initialTab }) {
                         onChange={(e) => handleChangeAthletePlan(e.target.value)}
                         className="bg-black border border-neutral-700 rounded-xl p-2 text-xs font-mono font-bold uppercase text-white outline-none cursor-pointer"
                       >
-                        <option value="IGNICION">{uiText("Plan Ignición", locale)}</option>
-                        <option value="EVOLUCION">{uiText("Plan Evolución", locale)}</option>
-                        <option value="ELITE">{uiText("Plan Élite 360", locale)}</option>
+                        {sellablePlans.includes('IGNICION') && <option value="IGNICION">{uiText("Plan Ignición", locale)}</option>}
+                        {sellablePlans.includes('EVOLUCION') && <option value="EVOLUCION">{uiText("Plan Evolución", locale)}</option>}
+                        {sellablePlans.includes('ELITE') && <option value="ELITE">{uiText("Plan Élite 360", locale)}</option>}
                       </select>
                     </div>
                   </div>
@@ -1192,18 +1249,18 @@ function ClientProfileContent({ initialTab }) {
                 </div>
               </div>
 
-              {!coachIsElite && editablePlan && (
+              {!canEditTraining && editablePlan && (
                  <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 backdrop-blur-md">
                    <div className="text-center max-w-sm px-6">
                      <div className="w-12 h-12 rounded-full bg-neutral-900 flex items-center justify-center border border-neutral-800 mx-auto mb-4"><Lock size={20} className="text-neutral-400" /></div>
                      <h3 className="font-black uppercase text-lg text-white mb-2">{uiText("Override Bloqueado", locale)}</h3>
-                     <p className="text-[11px] text-neutral-400 font-mono mb-6">{uiText("La edición de matrices es exclusiva del plan ÉLITE.", locale)}</p>
+                     <p className="text-[11px] text-neutral-400 font-mono mb-6">{uiText("La edición y aprobación de rutinas requiere el plan Coach Evolución o Élite.", locale)}</p>
                    </div>
                  </div>
               )}
 
               {editablePlan ? (
-                <fieldset disabled={!coachIsElite} className={`space-y-6 min-w-0 ${!coachIsElite ? 'opacity-30 pointer-events-none blur-sm' : ''}`}>
+                <fieldset disabled={!canEditTraining} className={`space-y-6 min-w-0 ${!canEditTraining ? 'opacity-30 pointer-events-none blur-sm' : ''}`}>
                   <div className="bg-neutral-900/50 border border-neutral-800 rounded-2xl p-4">
                     <label className="text-[10px] font-black uppercase text-neutral-500 flex items-center gap-2 mb-2"><MessageSquareQuote size={14} style={{ color: theme?.brandColor || '#f59e0b' }}/>{uiText(" Anuncio Especial para la Rutina", locale)}</label>
                     <textarea value={coachNote} onChange={(e) => setCoachNote(e.target.value)} placeholder={uiText("Escribe instrucciones especiales que el atleta verá como un banner en su app...", locale)} className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-xs font-mono text-white outline-none h-20 resize-none" />
@@ -1214,7 +1271,7 @@ function ClientProfileContent({ initialTab }) {
                       <button key={day.day} onClick={() => {setActiveDayCoach(day.day);setExerciseLibraryTarget(null);}} className={`px-4 py-3 rounded-t-xl text-[10px] font-bold uppercase transition-all ${activeDayCoach === day.day ? 'bg-neutral-800 text-white border-b-2 border-white' : day.day === calculatedCurrentDay ? 'bg-blue-900/20 text-blue-400' : 'bg-transparent text-neutral-500 hover:text-white'}`}>{uiText("Día ", locale)}{day.day} {day.day === calculatedCurrentDay && uiText("(Hoy)", locale)}
                       </button>
                     ))}
-                    {coachIsElite&&editablePlan.length<7&&<button type="button" onClick={handleCreateDay} className="genesis-workflow-secondary shrink-0 text-xs">{uiText('Añadir día',locale)}</button>}
+                    {canEditTraining&&editablePlan.length<7&&<button type="button" onClick={handleCreateDay} className="genesis-workflow-secondary shrink-0 text-xs">{uiText('Añadir día',locale)}</button>}
                   </div>
 
                   {currentDayCoach && (
@@ -1223,7 +1280,7 @@ function ClientProfileContent({ initialTab }) {
                         <span className="text-[11px] font-bold text-white uppercase">{currentDayCoach.title}</span>
                         <button type="button" onClick={() => setExerciseLibraryTarget({dayNumber:currentDayCoach.day,replaceIndex:null})} className="genesis-workflow-secondary flex items-center gap-1 text-xs"><Plus size={14}/>{uiText('Biblioteca de ejercicios',locale)}</button>
                       </div>
-                      {coachIsElite&&exerciseLibraryTarget?.dayNumber===currentDayCoach.day&&<CoachExerciseLibrary key={`${athlete.id}:${currentDayCoach.day}:${exerciseLibraryTarget.replaceIndex??'add'}`} dayNumber={currentDayCoach.day} exercises={currentDayCoach.exercises||[]} replaceIndex={exerciseLibraryTarget.replaceIndex} onSelect={handleCatalogPick} onCustom={()=>handleAddExercise(editablePlan.indexOf(currentDayCoach))} onClose={()=>setExerciseLibraryTarget(null)}/>}
+                      {canEditTraining&&exerciseLibraryTarget?.dayNumber===currentDayCoach.day&&<CoachExerciseLibrary key={`${athlete.id}:${currentDayCoach.day}:${exerciseLibraryTarget.replaceIndex??'add'}`} dayNumber={currentDayCoach.day} exercises={currentDayCoach.exercises||[]} replaceIndex={exerciseLibraryTarget.replaceIndex} onSelect={handleCatalogPick} onCustom={()=>handleAddExercise(editablePlan.indexOf(currentDayCoach))} onClose={()=>setExerciseLibraryTarget(null)}/>}
                       {(currentDayCoach.exercises || []).map((exe, exIndex) => {
                         const dayIndex = editablePlan.indexOf(currentDayCoach);
                         return (
@@ -1254,7 +1311,7 @@ function ClientProfileContent({ initialTab }) {
                   <button onClick={handleApproveRoutine} className="w-full mt-4 flex justify-center gap-2 bg-green-600 hover:bg-green-500 text-white font-black uppercase tracking-widest text-[10px] py-4 rounded-xl shadow-[0_0_15px_rgba(34,197,94,0.3)]">
                     <CheckCircle2 size={16}/>{uiText(" Guardar Override y Aprobar Protocolo General", locale)}</button>
                 </fieldset>
-              ) : (<div className="py-12 text-center border-2 border-dashed border-neutral-800 rounded-2xl"><p className="text-xs font-mono text-neutral-500">{uiText("Atleta no ha generado su matriz base en Trainer Pro.", locale)}</p>{coachIsElite&&<button type="button" onClick={handleCreateDay} className="genesis-workflow-primary mt-4">{uiText('Preparar rutina desde biblioteca',locale)}</button>}</div>)}
+              ) : (<div className="py-12 text-center border-2 border-dashed border-neutral-800 rounded-2xl"><p className="text-xs font-mono text-neutral-500">{uiText("Atleta no ha generado su matriz base en Trainer Pro.", locale)}</p>{canEditTraining&&<button type="button" onClick={handleCreateDay} className="genesis-workflow-primary mt-4">{uiText('Preparar rutina desde biblioteca',locale)}</button>}</div>)}
             </div>
           </div>
         )}
@@ -1264,7 +1321,7 @@ function ClientProfileContent({ initialTab }) {
         {/* =================================================================================== */}
         {activeTab === 'DISCIPLINE' && (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-300 max-w-5xl mx-auto">
-            <CoachMonitoringPanel athlete={athlete} onOpenNutrition={() => setActiveTab('NUTRITION')} />
+            <CoachMonitoringPanel athlete={athlete} disciplineEnabled={canUseDiscipline} onOpenNutrition={() => setActiveTab('NUTRITION')} />
           </div>
         )}
 

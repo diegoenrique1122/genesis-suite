@@ -739,7 +739,8 @@ export default function SuperAdminDashboard() {
                       >
                       <h3 className="font-bold text-base">{r.coach_data?.full_name || uiText("Desconocido", locale)}</h3>
                       <p className="text-[10px] opacity-60 font-mono mb-3">{uiText("ID: ", locale)}{r.coach_data?.coach_code || '---'}</p>
-                      <p className="text-xs font-mono mb-4">{copy("Solicita:", "Requests:")} <strong className="text-amber-500 uppercase bg-amber-500/10 px-2 py-1 rounded">{r.request_type} {r.requested_plan}</strong></p>
+                      <p className="text-xs font-mono mb-4">{copy("Solicita:", "Requests:")} <strong className="text-amber-500 uppercase bg-amber-500/10 px-2 py-1 rounded">{r.request_type === 'CUSTOM_PLAN_STUDY' ? copy('Estudio de plan a medida (Estudio)', 'Custom plan study') : <>{r.request_type} {r.requested_plan}</>}</strong></p>
+                      {r.request_type === 'CUSTOM_PLAN_STUDY' && r.note && <p className="text-[11px] opacity-70 mb-4">{r.note}</p>}
                       <div className="flex gap-2 w-full">
                         <button onClick={() => handleResolveRequest(r.id, r.coach_id, r.requested_plan, 'REJECTED')} className="flex-1 py-2 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors text-[10px] font-bold uppercase tracking-wider">{copy("Rechazar", "Reject")}</button>
                         <button onClick={() => handleResolveRequest(r.id, r.coach_id, r.requested_plan, 'APPROVED')} className="flex-1 py-2 rounded-xl bg-green-500/10 text-green-500 hover:bg-green-500 hover:text-white transition-colors text-[10px] font-bold uppercase tracking-wider">{copy("Aprobar", "Approve")}</button>
