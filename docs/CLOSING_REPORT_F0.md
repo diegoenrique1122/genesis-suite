@@ -1,6 +1,6 @@
 # Reporte de cierre · Fase 0 (F0) · Génesis OS
 
-Fecha: 30 de noviembre de 2026 · Rama: `chore/fase-0-test-harness` (local, sin publicar) · Copia de trabajo: `C:\Users\diego\genesis-f0`
+Fecha: 30 de noviembre de 2026 (actualizado el 1 de diciembre) · Rama: `chore/fase-0-test-harness` (local, sin publicar) · Copia de trabajo: `C:\Users\diego\genesis-f0`
 
 > **Numeración.** «F0» es la del mapa de fases del encargo del 30-nov (F0 a F6). No es la F0 de
 > `GENESIS_MASTER_ROADMAP_2026_11.md`, que tiene su propia numeración de F0 a F11.
@@ -11,7 +11,7 @@ F0 está aplicada y verificada en el proyecto de revisión `genesis-f5-review` (
 
 **Nada está publicado:** ni push, ni merge, ni despliegue, ni cambios en producción o en Netlify. La publicación sigue el orden de la sección F y requiere «APROBADO PARA PUBLICAR».
 
-**Sigue abierto, fuera de F0:** el bloqueo del alta para el piloto por las fotos opcionales (A.4). Su corrección está preparada en su propia rama y no está aplicada en ningún proyecto.
+**Resuelto en revisión, fuera de F0:** el bloqueo del alta para el piloto por las fotos opcionales (A.4). Su corrección, en su propia rama, está aplicada y verificada en `genesis-f5-review` desde el 1 de diciembre (C.6). En producción sigue pendiente.
 
 | # | Cierre | Estado | Evidencia |
 |---|---|---|---|
@@ -19,7 +19,7 @@ F0 está aplicada y verificada en el proyecto de revisión `genesis-f5-review` (
 | 2 | Activaciones concurrentes en la última plaza | **Superado** en Docker | C.4: 9/9, 20 rondas |
 | 3 | Correspondencia del historial de migraciones, sin repararlo | **Superado** (solo lectura) | `docs/F0_MIGRATION_HISTORY_MAP.md` |
 | 4 | Aplicación persistente en staging, pruebas posteriores y limpieza | **Superado** | C.3: catálogo idéntico al probado, datos conservados, registro verificado, 117/117 y 0 residuos |
-| 5 | Regresión de fotos opcionales registrada como **bloqueo del alta para el piloto** y corrección preparada aparte | **Superado** (registrado y preparado). El bloqueo sigue abierto hasta aplicar la corrección | A.4 y la rama `fix/alta-fotos-opcionales` |
+| 5 | Regresión de fotos opcionales registrada como **bloqueo del alta para el piloto** y corrección preparada aparte | **Superado**. Corrección aplicada y verificada en staging; producción pendiente | A.4, C.6 y la rama `fix/alta-fotos-opcionales` |
 
 ---
 
@@ -71,13 +71,13 @@ Además, F0 se validó contra las definiciones realmente instaladas: 117/117 en 
 | `UpcomingSports.jsx` / `syncWearableData.js` | «En desarrollo» y motor simulado |
 | `disciplineMeals.js` | Vincula comidas y versión (caracterizado). Hallazgo para F3: `EVERY_DAY` fijo y entrenamiento «Completado» por defecto |
 
-### A.4 Bloqueo del alta para el piloto: fotos opcionales (corrección separada, sin aplicar)
+### A.4 Bloqueo del alta para el piloto: fotos opcionales (corrección separada, aplicada en revisión)
 
-- **Problema:** en staging, `complete_athlete_onboarding` sigue exigiendo las 3 fotos (`THREE_PHOTOS_REQUIRED`), aunque la interfaz dice que son opcionales. Se comprobó de nuevo después de aplicar F0, que no cambia eso. El aviso al coach sale mal codificado.
+- **Problema:** en staging, `complete_athlete_onboarding` exigía las 3 fotos (`THREE_PHOTOS_REQUIRED`), aunque la interfaz dice que son opcionales. F0 no cambiaba eso. El aviso al coach salía mal codificado.
 - **Causa:** la migración de invitación nominal redefine la función a partir de la versión anterior a `optional_onboarding_photos`.
-- **Corrección:** rama `fix/alta-fotos-opcionales` (`9223610`, desde `main`), con migración `20261130170000_genesis_onboarding_optional_photos_restore.sql`, reversión exacta y prueba autocontenida.
-- **Evidencia:** Docker con F0: 8/8. Sin la corrección la prueba da 1/8, es decir, detecta el fallo. Ensayo en staging revertido: 8/8.
-- **Requiere aprobación** para aplicarla en staging antes del piloto.
+- **Corrección:** rama `fix/alta-fotos-opcionales` (desde `main`; `9223610`, `5f389a1`, `4fa95d4`), con migración `20261130170000_genesis_onboarding_optional_photos_restore.sql`, reversión exacta y prueba autocontenida de 13 casos. Detalle en `docs/GENESIS_FIX_ALTA_FOTOS_OPCIONALES.md` de esa rama.
+- **Revalidada sobre F0:** sin la corrección la prueba da 3/13 (detecta el fallo); con ella, 13/13 en Docker y en staging. Las suites de F0 siguen en 117/117 con la corrección aplicada.
+- **Estado:** aplicada y verificada en `genesis-f5-review` el 1 de diciembre (C.6). Producción pendiente (F.2–F.4).
 
 ### A.5 Hallazgos para F1–F6 (sin código en F0)
 
@@ -155,7 +155,14 @@ c2c659d F0: alinea la interfaz con los planes del coach
 2eb55d3 F5 | reemplazar IA por historial exportable   ← main
 ```
 
-Rama aparte: `fix/alta-fotos-opcionales` → `9223610 Restaura el alta con fotos opcionales`.
+Rama aparte, `fix/alta-fotos-opcionales` (local, sin publicar):
+
+```
+4fa95d4 Cierra la corrección del alta en revisión
+5f389a1 Revalida la corrección con F0 y su registro
+9223610 Restaura el alta con fotos opcionales
+2eb55d3 F5 | reemplazar IA por historial exportable   ← main
+```
 
 ---
 
@@ -230,14 +237,34 @@ Limpieza: el laboratorio vuelve a 0 filas.
 
 Todos pasan en Docker y en staging con F0 aplicada.
 
+### C.6 Corrección del alta con fotos opcionales en staging (1 de diciembre)
+
+**Antes de aplicar:** archivo con sha256 `523ec036…`, sin cambios desde `9223610`. Staging partía de funciones `e4b74b2c…` y alta `35b6f2b2…` (exigía 3 fotos), con 83 versiones. Se tomó una instantánea de 46 tablas y 157 filas.
+
+**Aplicación:** Diego ejecutó el archivo completo en el editor SQL de `genesis-f5-review`. Resultado: «Success. No rows returned». `apply_migration` no se usó.
+
+| Comprobación | Resultado |
+|---|---|
+| Catálogo frente al estado probado en Docker (F0 y la corrección) | **Idéntico en 11 indicadores**: funciones `cabaa466…`, políticas `e0995e2c…`, permisos `7fb6269f…`, Storage `e3acb465…`, alta `07340926…`, 132 funciones, 82 políticas, 35 disparadores y 43 tablas. EXECUTE del alta sin cambios (`postgres`, `service_role`). Ya no aparece `THREE_PHOTOS_REQUIRED` |
+| Conservación de datos | **46/46 tablas idénticas** |
+| Registro | Ensayo con todas las guardas superado y revertido. Después, **una sola fila**: `20261130170000` · `genesis_onboarding_optional_photos_restore` · 1 sentencia con sha256 `523ec036…`. Historial: de 83 a 84 |
+| Prueba de la corrección instalada | **13/13**: alta sin fotos, con 1 y con 3 fotos propias; foto ajena y objeto inexistente rechazados; aviso legible; venta por plan de F0; invitación nominal de un solo uso; permisos de alta e invitaciones intactos |
+| `npm run test:sql:staging` | **117/117**, 0 residuos |
+| Residuos y datos tras las pruebas | 0 cuentas, invitaciones, objetos de Storage y códigos de prueba; 0 sesiones y avisos huérfanos; 46/46 tablas idénticas |
+| Edge `genesis-athlete-boundary` en staging (leída, sin cambios) | Versión 2: con `photosDeferred: true` admite rutas vacías y las pasa como `null` a la frontera probada. La interfaz envía la bandera |
+
+**Mapa del historial:** ahora hay 84 versiones remotas y 6 «solo remotas». La sexta es `20261130170000`, cuyo archivo está en `fix/alta-fotos-opcionales` y no en esta rama. Las demás categorías no cambian: 56 iguales, 22 con otra versión y 10 con contenido distinto.
+
 ---
 
 ## D. Verificación de destino
 
-- **Escrituras persistentes, ambas solo en `tmavvpogmyhecocmhrtz`:**
-  1. La ejecución manual de la migración en el editor SQL, hecha por Diego con el archivo probado.
+- **Escrituras persistentes, todas solo en `tmavvpogmyhecocmhrtz`:**
+  1. La ejecución manual de la migración de F0 en el editor SQL, hecha por Diego con el archivo probado.
   2. Una inserción guardada en `supabase_migrations.schema_migrations` para la versión `20261130160000`.
-- **Todo lo demás** fueron lecturas, un volcado de esquema y transacciones revertidas.
+  3. La ejecución manual de la corrección del alta en el editor SQL, hecha por Diego con el archivo probado (1 de diciembre).
+  4. Una inserción guardada en `supabase_migrations.schema_migrations` para la versión `20261130170000`.
+- **Todo lo demás** fueron lecturas (incluida la de la Edge `genesis-athlete-boundary`), un volcado de esquema y transacciones revertidas.
 - `apply_migration` no se volvió a intentar.
 - **Sin tocar:** `main` (`2eb55d3`), producción `kfcprkjhlcimdfcxputm` (no se consultó) y Netlify.
 - Sin secretos en commits ni salidas.
@@ -255,7 +282,7 @@ Todos pasan en Docker y en staging con F0 aplicada.
      ```
    - El resumen de Disciplina vuelve al perfil con comprobación de copia exacta. No se borran programas, invitaciones, Disciplina ni consentimientos.
    - Probado en Docker con `lab:f0:cycle`.
-3. **Corrección de fotos:** su script de reversión, en su rama. Devuelve el hash exacto.
+3. **Corrección de fotos, ahora aplicada en staging:** su script de reversión, en su rama, y después `delete from supabase_migrations.schema_migrations where version = '20261130170000';`. Devuelve el hash exacto. **Si se revierten las dos, primero la corrección y después F0**, en orden inverso al de aplicación.
 4. **Laboratorio:** `npm run lab:f0:down`.
 
 ---
@@ -264,17 +291,17 @@ Todos pasan en Docker y en staging con F0 aplicada.
 
 **Por qué este orden.** La interfaz actual de producción es compatible con el servidor de F0. El orden contrario dejaría una interfaz que ofrece permisos que el servidor aún no aplica. Todo requiere «APROBADO PARA PUBLICAR».
 
-1. **Staging (F0 hecho).** Pendiente: aplicar la corrección de fotos y repetir su prueba (`optional-photos-check --target staging`, 8/8).
+1. **Staging: hecho.** F0 (C.3) y la corrección de fotos (C.6), en ese orden.
 2. **Producción: comprobaciones en solo lectura**, en una copia de trabajo separada y enlazada a producción:
    - `supabase migration list --linked`.
    - Confirmar que existen la invitación nominal y Women's `insight_sharing`.
-   - Comprobar si el alta tiene el mismo defecto de fotos.
+   - Comprobar si el alta tiene el mismo defecto de fotos y si la Edge `genesis-athlete-boundary` admite `photosDeferred`.
    - Mapa del historial.
 3. **Producción: ensayo transaccional** de F0 y de la corrección, en transacciones revertidas.
-4. **Producción: servidor.** Con confirmación explícita, aplicar la corrección de fotos y F0, y registrar con un procedimiento verificable como el de C.3. Sin interfaz todavía.
+4. **Producción: servidor.** Con confirmación explícita, aplicar F0 y después la corrección de fotos (el orden probado en staging), y registrar cada una con un procedimiento verificable como el de C.3 y C.6, con huellas propias de producción. Sin interfaz todavía.
 5. **Interfaz, con el servidor de producción ya verificado:** `git push -u origin chore/fase-0-test-harness`, PR a `main` y, tras tu revisión, merge. Netlify publica desde `main`.
 6. **Aceptación alojada** con los 7 perfiles. La rama de fotos se publica por su propio PR.
 
 ---
 
-Próximo paso exacto: decidir si se aplica en staging la corrección del alta con fotos opcionales (F.1). Después, con «APROBADO PARA PUBLICAR», seguir los pasos F.2 a F.6 en ese orden.
+Próximo paso exacto: con «APROBADO PARA PUBLICAR», seguir los pasos F.2 a F.6 en ese orden. Staging (F.1) está completo.

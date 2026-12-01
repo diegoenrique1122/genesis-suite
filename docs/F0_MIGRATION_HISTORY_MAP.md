@@ -3,13 +3,14 @@
 Generado el 2026-12-01 con `node scripts/lab/f0-migration-map.mjs` (solo lectura) contra `tmavvpogmyhecocmhrtz`.
 **No se ha reparado nada.** Los comandos de la última sección son una propuesta pendiente de decisión.
 
-- Archivos locales: 78 · versiones remotas: 83
-- Misma versión y nombre: 56 · mismo nombre con otra versión: 22 · solo locales: 0 · solo remotas: 5
+- Archivos locales: 78 · versiones remotas: 84
+- Misma versión y nombre: 56 · mismo nombre con otra versión: 22 · solo locales: 0 · solo remotas: 6
 - Contenido (normalizado: sin comentarios, espacios ni begin/commit): equivalente en 68, difiere en 10.
 
 `supabase db push --dry-run` se detiene antes de comparar porque el remoto tiene versiones que no existen en `supabase/migrations/`
-(las de «otra versión» y las «solo remotas»). Mientras no se reconcilie, las migraciones del proyecto de revisión se aplican con
-`apply_migration` (que registra su propia marca de tiempo) y se verifican con las huellas de catálogo de `npm run lab:f0:up`.
+(las de «otra versión» y las «solo remotas»). Mientras no se reconcilie, las migraciones del proyecto de revisión se ejecutan
+a mano en el editor SQL con el archivo probado, se registran con su propia versión mediante un procedimiento guardado
+(hash del texto + catálogo = estado probado) y se verifican con las huellas de catálogo de `npm run lab:f0:up`.
 
 ## Correspondencia por archivo
 
@@ -103,11 +104,14 @@ Generado el 2026-12-01 con `node scripts/lab/f0-migration-map.mjs` (solo lectura
 | 20261127223830 | `womens_performance_revoke_on_profile_change` | 1 | `20261127224047_womens_performance.sql`, `20261129040147_womens_performance_insight_sharing.sql` | create function private.revoke_womens_performance_on_profile_change() |
 | 20261128050337 | `push_dispatch_in_memory` | 1 | `20261128051632_push_dispatch_schedule.sql` | begin; |
 | 20261128051602 | `goal_change_owner_guard` | 1 | `20261128051634_goal_change_review.sql` | create or replace function private.genesis_guard_athlete_goal_change() returns trigger lan |
+| 20261130170000 | `genesis_onboarding_optional_photos_restore` | 1 | `20260827022000_genesis_onboarding_authority_guard_002b6a2a.sql`, `20260829205000_genesis_onboarding_private_paths_002b6a2b.sql` | -- GENESIS OS — Corrección del alta: fotos iniciales opcionales (regresión) y texto del av |
 
 «Contenido difiere» significa que el texto normalizado del archivo no coincide con las sentencias registradas en el remoto.
 Causas habituales: una migración aplicada en dos partes (ver «Relación probable»), un archivo editado después de
 aplicarse o una aplicación por API con el texto ajustado. Hay que revisarlas una a una antes de cualquier reparación.
 Las dos `genesis_f5_review_base_*` son la carga del esquema base (P3-base) del proyecto de revisión y no tienen archivo en `main`.
+`20261130170000_genesis_onboarding_optional_photos_restore` tiene su archivo en la rama `fix/alta-fotos-opcionales`, no en esta;
+la «relación probable» de esa fila es solo coincidencia de prefijo. Deja de ser «solo remota» cuando esa rama se integre.
 
 ## Propuesta de reconciliación (NO ejecutada)
 

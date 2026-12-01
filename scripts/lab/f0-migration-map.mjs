@@ -52,8 +52,9 @@ try {
   lines.push(`- Contenido (normalizado: sin comentarios, espacios ni begin/commit): equivalente en ${rows.filter((r) => r.content === 'equivalente').length}, difiere en ${rows.filter((r) => r.content === 'difiere').length}.`);
   lines.push('');
   lines.push('`supabase db push --dry-run` se detiene antes de comparar porque el remoto tiene versiones que no existen en `supabase/migrations/`');
-  lines.push('(las de «otra versión» y las «solo remotas»). Mientras no se reconcilie, las migraciones del proyecto de revisión se aplican con');
-  lines.push('`apply_migration` (que registra su propia marca de tiempo) y se verifican con las huellas de catálogo de `npm run lab:f0:up`.');
+  lines.push('(las de «otra versión» y las «solo remotas»). Mientras no se reconcilie, las migraciones del proyecto de revisión se ejecutan');
+  lines.push('a mano en el editor SQL con el archivo probado, se registran con su propia versión mediante un procedimiento guardado');
+  lines.push('(hash del texto + catálogo = estado probado) y se verifican con las huellas de catálogo de `npm run lab:f0:up`.');
   lines.push('');
   lines.push('## Correspondencia por archivo');
   lines.push('');
@@ -76,6 +77,8 @@ try {
   lines.push('Causas habituales: una migración aplicada en dos partes (ver «Relación probable»), un archivo editado después de');
   lines.push('aplicarse o una aplicación por API con el texto ajustado. Hay que revisarlas una a una antes de cualquier reparación.');
   lines.push('Las dos `genesis_f5_review_base_*` son la carga del esquema base (P3-base) del proyecto de revisión y no tienen archivo en `main`.');
+  lines.push('`20261130170000_genesis_onboarding_optional_photos_restore` tiene su archivo en la rama `fix/alta-fotos-opcionales`, no en esta;');
+  lines.push('la «relación probable» de esa fila es solo coincidencia de prefijo. Deja de ser «solo remota» cuando esa rama se integre.');
   lines.push('');
   lines.push('## Propuesta de reconciliación (NO ejecutada)');
   lines.push('');
