@@ -304,6 +304,8 @@ try {
     await page.getByPlaceholder('70.5', { exact: true }).waitFor({ timeout: 30000 });
     await page.getByPlaceholder('70.5', { exact: true }).fill('80');
     await page.getByPlaceholder('175', { exact: true }).fill('175');
+    // F1: el objetivo ya no viene preseleccionado; se elige uno de los cuatro códigos.
+    await page.getByTestId('onboarding-goal').selectOption('MUSCLE_GAIN');
     await page.getByRole('button', { name: 'Siguiente', exact: true }).click();
     await page.getByTestId('defer-onboarding-photos').waitFor({ timeout: 30000 });
     let upload = null;

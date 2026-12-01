@@ -67,7 +67,9 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill })
   // La encuesta recoge el objetivo como contexto en texto libre; se precarga con la etiqueta legible del objetivo vigente
   // (nunca con un código interno). Cambiar el objetivo vigente requiere «Cambio de objetivo» con aprobación del coach.
   const defaults={goal:goalLabel(survey?.profileGoal,locale)||'',foods:'',allergies:'',avoid:'',schedule:'',meals:'4',activityLevel:'',trainingSessions:'3'};
-  const values={...defaults,...(answers||{}),...(draft||{})};
+  // La respuesta anterior puede traer un código (p. ej., copiada de un cambio de objetivo aprobado): se muestra legible.
+  const previous={...defaults,...(answers||{})};
+  const values={...previous,goal:goalLabel(previous.goal,locale)||'',...(draft||{})};
   return <section className="my-4 space-y-3 rounded-2xl border border-amber-500/30 bg-[#15120d] p-5 text-white">
     <h2 className="font-bold">{uiText("Encuesta nutricional", locale)}</h2>
     {message && <p role="status" className="text-amber-200">{uiText(message, locale)}</p>}
