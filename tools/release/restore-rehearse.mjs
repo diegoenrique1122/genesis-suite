@@ -55,6 +55,8 @@ const json = (sql) => localJson(LAB.container, sql);
 
 // ---------- 3. Carga: roles, esquema, disparadores de Auth, políticas de Storage y datos ----------
 // Las líneas de roles de plataforma que el laboratorio no tiene (p. ej. realtime desactivado) se omiten y se informan.
+// Los roles se cargan con el superusuario del laboratorio: el volcado de producción ajusta roles reservados de la
+// plataforma (p. ej. `ALTER ROLE "supabase_admin" SET statement_timeout`), que `postgres` no puede modificar.
 const localRoles = new Set(json("select json_agg(rolname)::text from pg_roles"));
 const skippedRoles = [];
 const rolesSql = readFileSync(join(backup, 'roles.sql'), 'utf8').split('\n').filter((line) => {
@@ -62,7 +64,7 @@ const rolesSql = readFileSync(join(backup, 'roles.sql'), 'utf8').split('\n').fil
   if (missing.length) skippedRoles.push(...missing);
   return missing.length === 0;
 }).join('\n');
-run(rolesSql, 'roles');
+run(rolesSql, 'roles', { single: true, tuples: false, user: 'supabase_admin' });
 if (skippedRoles.length) console.log(`  · roles de plataforma ausentes en el laboratorio, líneas omitidas: ${[...new Set(skippedRoles)].join(', ')}`);
 const schema = readFileSync(join(backup, 'schema.sql'), 'utf8').split('\n')
   .filter((line) => !/^(CREATE SCHEMA IF NOT EXISTS "public";|ALTER SCHEMA "public" OWNER|COMMENT ON SCHEMA "public")/.test(line))

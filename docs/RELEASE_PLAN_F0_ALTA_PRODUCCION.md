@@ -236,7 +236,7 @@ El texto incluye a propósito los caracteres dañados que corrige (`Â¡`). Si e
 | Interfaz | `git revert -m 1 <merge>` en `main` → Netlify vuelve a publicar | Paquete anterior servido |
 | Corrección | `extract.mjs --migration fix --revert` → editor SQL; después `delete from supabase_migrations.schema_migrations where version = '20261130170000';` | `fingerprint.mjs --stage after_f0` |
 | F0 (después de la corrección) | `extract.mjs --migration f0 --revert` → editor SQL (devuelve `discipline_metrics` desde el archivo y lo elimina); después `delete … where version = '20261130160000';` | `fingerprint.mjs --stage base` y Disciplina igual a `prod-B\preimage.json` |
-| Último recurso | Restaurar `prod-B` (`roles.sql` → `schema.sql` → `data.sql`) según la guía de Supabase | Requiere decisión aparte: es destructivo para la actividad posterior |
+| Último recurso | Restaurar `prod-B` (`roles.sql` → `schema.sql` → `data.sql`) según la guía de Supabase. En un proyecto alojado se omite la línea `ALTER ROLE "supabase_admin" …` de `roles.sql`: es un rol reservado que gestiona la plataforma | Requiere decisión aparte: es destructivo para la actividad posterior |
 
 Los tres primeros caminos se probaron en Docker y en el ensayo: reversión exacta y reaplicación idéntica.
 
