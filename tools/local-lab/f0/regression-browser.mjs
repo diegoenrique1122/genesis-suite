@@ -206,6 +206,7 @@ try {
     const eliteOnly = s.page.locator('[data-testid=discipline-elite-only]');
     await eliteOnly.waitFor();
     record(`U.b3.${vpName}`, `Evolución: Disciplina indica que es exclusiva Élite (${vpName})`, await eliteOnly.isVisible());
+    record(`U.b4.${vpName}`, `Evolución: la telemetría indica que es exclusiva Élite (${vpName})`, await s.page.locator('[data-testid=telemetry-elite-only]').isVisible());
     await s.ctx.close();
 
     // (c) Élite: ofrece Élite, ve Disciplina sin aviso de exclusividad.

@@ -448,7 +448,9 @@ export default function CoachMonitoringPanel({ athlete, onOpenNutrition, discipl
           </div>
         ) : (
           <div className="py-10 text-center border-2 border-dashed border-blue-900/20 rounded-2xl">
-            <p className="text-xs font-mono text-neutral-500">{uiText("Sin telemetría wearable registrada.", locale)}</p>
+            {disciplineEnabled
+              ? <p className="text-xs font-mono text-neutral-500">{uiText("Sin telemetría wearable registrada.", locale)}</p>
+              : <p data-testid="telemetry-elite-only" className="text-xs font-mono text-neutral-400">{uiText("La telemetría de seguimiento es exclusiva del plan Coach Élite.", locale)}</p>}
           </div>
         )}
       </div>

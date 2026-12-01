@@ -272,3 +272,68 @@ exception when others then
   perform pg_temp.f0_record('f', 'fixture del caso (f)', false, sqlstate || ':' || sqlerrm);
 end
 $f$;
+
+-- (g) Disciplina exclusiva Élite en TODAS las vías de lectura del coach, sin quitar el acceso de la atleta:
+--     daily_logs, athlete_daily_metrics, resumen de actividad del roster, fotos de comidas en Storage y discipline_metrics.
+do $g$
+declare
+  ce uuid; cl uuid; z uuid; z_uid uuid; w uuid; w_uid uuid; out text;
+  payload jsonb := jsonb_build_object(
+    'time_zone', 'America/New_York',
+    'metrics', jsonb_build_object('water', '2', 'sleep', '7', 'steps', '6000'),
+    'training', jsonb_build_object('completed', 'NO'),
+    'meals', jsonb_build_array(jsonb_build_object('meal_num', 1, 'status', 'PENDING')));
+begin
+  ce := pg_temp.f0_coach('EVOLUCION', 'g-ce');
+  cl := pg_temp.f0_coach('ELITE', 'g-cl');
+  z := pg_temp.f0_athlete(ce, 'ELITE', 'g-z', 'FEMALE');
+  z_uid := pg_temp.f0_athlete_uid(z);
+  w := pg_temp.f0_athlete(cl, 'ELITE', 'g-w', 'FEMALE');
+  w_uid := pg_temp.f0_athlete_uid(w);
+  insert into storage.objects (bucket_id, name) values
+    ('athlete_evidence', z || '/daily_meals/f0.webp'),
+    ('athlete_evidence', z || '/week_0/front/f0.webp'),
+    ('athlete_evidence', w || '/daily_meals/f0.webp');
+  insert into public.athlete_daily_metrics (athlete_id, date, steps, sleep_hours)
+  values (z, current_date, 7000, 7.5), (w, current_date, 8000, 8.0);
+
+  -- La atleta registra su Disciplina con la RPC real (su acceso legítimo no cambia).
+  perform pg_temp.f0_expect('g.1', 'Atleta (coach Evolución) guarda su registro diario',
+    pg_temp.f0_as(z_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', payload)), '^OK:');
+  perform pg_temp.f0_expect('g.2', 'Atleta (coach Élite) guarda su registro diario',
+    pg_temp.f0_as(w_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', payload)), '^OK:');
+
+  -- Resumen discipline_metrics: ya no viaja en el perfil; se lee por la RPC autorizada.
+  perform pg_temp.f0_expect('g.3', 'El perfil ya no expone el resumen de Disciplina (columna vacía)',
+    pg_temp.f0_as(ce, format('select coalesce(discipline_metrics::text, ''null'') from public.athletes_profile where id = %L', z)), '^OK:null$');
+  perform pg_temp.f0_expect('g.4', 'La atleta lee su propio resumen de Disciplina',
+    pg_temp.f0_as(z_uid, 'select (public.genesis_discipline_snapshot() is not null)::text'), '^OK:true$');
+  perform pg_temp.f0_expect('g.5', 'Coach Evolución: resumen de Disciplina denegado',
+    pg_temp.f0_as(ce, format('select public.genesis_discipline_snapshot(%L::uuid)::text', z)), '^ERR:42501:GENESIS_DISCIPLINE_ACCESS_DENIED');
+  perform pg_temp.f0_expect('g.6', 'Coach Élite: lee el resumen de su atleta',
+    pg_temp.f0_as(cl, format('select (public.genesis_discipline_snapshot(%L::uuid) is not null)::text', w)), '^OK:true$');
+  perform pg_temp.f0_expect('g.7', 'Coach Élite: no lee el resumen de un atleta ajeno',
+    pg_temp.f0_as(cl, format('select public.genesis_discipline_snapshot(%L::uuid)::text', z)), '^ERR:42501:GENESIS_DISCIPLINE_ACCESS_DENIED');
+
+  -- Fotos de comidas en Storage.
+  perform pg_temp.f0_expect('g.8', 'Atleta: ve su foto de comida',
+    pg_temp.f0_as(z_uid, format('select count(*)::text from storage.objects where bucket_id = ''athlete_evidence'' and name = %L', z || '/daily_meals/f0.webp')), '^OK:1$');
+  perform pg_temp.f0_expect('g.9', 'Coach Evolución: no ve la foto de comida de su atleta',
+    pg_temp.f0_as(ce, format('select count(*)::text from storage.objects where bucket_id = ''athlete_evidence'' and name = %L', z || '/daily_meals/f0.webp')), '^OK:0$');
+  perform pg_temp.f0_expect('g.10', 'Coach Evolución: sigue viendo las fotos del alta (no son Disciplina)',
+    pg_temp.f0_as(ce, format('select count(*)::text from storage.objects where bucket_id = ''athlete_evidence'' and name = %L', z || '/week_0/front/f0.webp')), '^OK:1$');
+  perform pg_temp.f0_expect('g.11', 'Coach Élite: ve la foto de comida de su atleta',
+    pg_temp.f0_as(cl, format('select count(*)::text from storage.objects where bucket_id = ''athlete_evidence'' and name = %L', w || '/daily_meals/f0.webp')), '^OK:1$');
+
+  -- Telemetría y actividad del roster.
+  perform pg_temp.f0_expect('g.12', 'Atleta: lee su telemetría', pg_temp.f0_as(z_uid, format('select count(*)::text from public.athlete_daily_metrics where athlete_id = %L', z)), '^OK:1$');
+  perform pg_temp.f0_expect('g.13', 'Coach Evolución: no lee la telemetría', pg_temp.f0_as(ce, format('select count(*)::text from public.athlete_daily_metrics where athlete_id = %L', z)), '^OK:0$');
+  perform pg_temp.f0_expect('g.14', 'Coach Élite: lee la telemetría de su atleta', pg_temp.f0_as(cl, format('select count(*)::text from public.athlete_daily_metrics where athlete_id = %L', w)), '^OK:1$');
+  perform pg_temp.f0_expect('g.15', 'Roster de Evolución: sin fechas ni cumplimiento de Disciplina',
+    pg_temp.f0_as(ce, format('select coalesce(last_manual_date::text, ''-'') || ''/'' || coalesce(manual_compliance_score::text, ''-'') || ''/'' || coalesce(last_wearable_date::text, ''-'') from public.get_coach_roster_activity() where athlete_id = %L', z)), '^OK:-/-/-$');
+  perform pg_temp.f0_expect('g.16', 'Roster de Élite: con fechas de Disciplina y telemetría',
+    pg_temp.f0_as(cl, format('select (last_manual_date is not null and last_wearable_date is not null)::text from public.get_coach_roster_activity() where athlete_id = %L', w)), '^OK:true$');
+exception when others then
+  perform pg_temp.f0_record('g', 'fixture del caso (g)', false, sqlstate || ':' || sqlerrm);
+end
+$g$;

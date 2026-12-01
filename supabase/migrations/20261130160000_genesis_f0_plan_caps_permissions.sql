@@ -21,7 +21,13 @@
 --   Funciones redefinidas: private.coach_can_assign_athlete_plan (mismas firma y permisos; regla de venta por plan),
 --     public.resolve_coach_invite (misma firma; regla de venta por plan), parche con ancla comprobada en
 --     public.complete_athlete_onboarding, public.genesis_womens_performance_read / _share / _reply (coach Élite).
---   Política: public.daily_logs (lectura de coach solo con plan Élite; propietario y Super Admin sin cambios).
+--   Disciplina exclusiva Élite en TODAS sus vías de lectura del coach (propietario y Super Admin sin cambios):
+--     public.daily_logs y public.athlete_daily_metrics (políticas de lectura), fotos de comidas en Storage
+--     (private.can_read_athlete_evidence_object para <athlete_id>/daily_meals/...), y el resumen
+--     athletes_profile.discipline_metrics: se archiva en private.athlete_discipline_snapshots (mismo patrón que
+--     hormonal_data en Women's), la columna queda vacía y se lee con public.genesis_discipline_snapshot().
+--     public.get_coach_roster_activity es SECURITY INVOKER: hereda el bloqueo de daily_logs/athlete_daily_metrics.
+--   Datos: solo se MUEVE discipline_metrics al archivo privado (copia exacta verificada antes de vaciar la columna).
 -- Reversión: supabase/rollbacks/20261130160000_genesis_f0_plan_caps_permissions.revert.sql
 
 begin;
@@ -42,8 +48,17 @@ begin
      or to_regprocedure('public.genesis_womens_performance_reply(uuid,uuid,text)') is null
      or to_regclass('public.athlete_programs') is null
      or to_regclass('public.coach_athlete_invitations') is null
-     or to_regclass('public.daily_logs') is null then
+     or to_regclass('public.daily_logs') is null
+     or to_regclass('public.athlete_daily_metrics') is null
+     or to_regprocedure('private.can_read_athlete_evidence_object(text)') is null
+     or to_regprocedure('private.current_athlete_profile_id()') is null
+     or to_regprocedure('private.genesis_requester_active()') is null
+     or to_regclass('private.athlete_discipline_snapshots') is not null then
     raise exception 'GENESIS_F0_BASELINE_MISSING';
+  end if;
+  if position('daily_meals' in pg_catalog.pg_get_functiondef('private.can_read_athlete_evidence_object(text)'::regprocedure)) > 0
+     or position('can_read_athlete_profile(v_athlete_id)' in pg_catalog.pg_get_functiondef('private.can_read_athlete_evidence_object(text)'::regprocedure)) = 0 then
+    raise exception 'GENESIS_F0_EVIDENCE_READ_BASELINE_UNEXPECTED';
   end if;
   if position('nominal_owner' in pg_catalog.pg_get_functiondef('public.resolve_coach_invite(text)'::regprocedure)) = 0 then
     raise exception 'GENESIS_F0_RESOLVE_INVITE_BASELINE_UNEXPECTED';
@@ -508,6 +523,151 @@ using (
   )
 );
 
+-- 4a2. Telemetría de seguimiento (athlete_daily_metrics, wearables: función Élite): mismo criterio que daily_logs.
+drop policy if exists athlete_daily_metrics_select_authorized on public.athlete_daily_metrics;
+create policy athlete_daily_metrics_select_authorized
+on public.athlete_daily_metrics
+for select
+to authenticated
+using (
+  private.can_read_athlete_profile(athlete_id)
+  and (
+    athlete_id = private.current_athlete_profile_id()
+    or private.is_super_admin()
+    or private.genesis_current_coach_is_elite()
+  )
+);
+
+-- 4a3. Fotos de comidas de Disciplina en Storage (<athlete_id>/daily_meals/...): atleta propietario, Super Admin o coach
+--      asignado Élite. El resto de evidencias (alta, físico) conserva la regla previa: propietario, Super Admin o coach asignado.
+create or replace function private.can_read_athlete_evidence_object(p_name text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = public, private, pg_temp
+as $$
+declare
+  v_athlete_id uuid;
+begin
+  if auth.uid() is null then
+    return false;
+  end if;
+
+  v_athlete_id := private.athlete_id_from_evidence_object_name(p_name);
+
+  if v_athlete_id is null then
+    return false;
+  end if;
+
+  if split_part(p_name, '/', 2) = 'daily_meals' then
+    return private.is_super_admin()
+      or exists (
+        select 1
+        from public.athletes_profile ap
+        where ap.id = v_athlete_id
+          and ap.user_id = auth.uid()
+      )
+      or (private.is_assigned_coach(v_athlete_id) and private.genesis_current_coach_is_elite());
+  end if;
+
+  return private.can_read_athlete_profile(v_athlete_id);
+end;
+$$;
+
+-- 4a4. Resumen de Disciplina (athletes_profile.discipline_metrics). Cualquier lector del perfil lo veía, también un coach
+--      no Élite. Se archiva en privado (copia exacta), la columna queda vacía y cada nueva escritura se desvía al archivo.
+create table private.athlete_discipline_snapshots (
+  athlete_id uuid primary key references public.athletes_profile(id) on delete cascade,
+  payload jsonb not null,
+  updated_at timestamptz not null default pg_catalog.now()
+);
+alter table private.athlete_discipline_snapshots enable row level security;
+revoke all on private.athlete_discipline_snapshots from public, anon, authenticated;
+comment on table private.athlete_discipline_snapshots is
+  'F0: resumen privado del último registro de Disciplina (antes athletes_profile.discipline_metrics). Lectura solo vía public.genesis_discipline_snapshot().';
+
+lock table public.athletes_profile in share row exclusive mode;
+
+insert into private.athlete_discipline_snapshots (athlete_id, payload)
+select ap.id, ap.discipline_metrics
+from public.athletes_profile ap
+where ap.discipline_metrics is not null;
+
+update public.athletes_profile ap
+set discipline_metrics = null
+from private.athlete_discipline_snapshots s
+where s.athlete_id = ap.id
+  and ap.discipline_metrics = s.payload;
+
+do $discipline_archive$
+begin
+  if exists (select 1 from public.athletes_profile where discipline_metrics is not null) then
+    raise exception 'GENESIS_F0_DISCIPLINE_ARCHIVE_INCOMPLETE';
+  end if;
+end
+$discipline_archive$;
+
+create or replace function private.genesis_archive_discipline_snapshot()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.discipline_metrics is null then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    raise exception 'GENESIS_DISCIPLINE_SNAPSHOT_PRIVATE' using errcode = '42501';
+  end if;
+
+  insert into private.athlete_discipline_snapshots (athlete_id, payload, updated_at)
+  values (new.id, new.discipline_metrics, pg_catalog.now())
+  on conflict (athlete_id) do update
+    set payload = excluded.payload, updated_at = excluded.updated_at;
+
+  new.discipline_metrics := null;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_genesis_archive_discipline_snapshot on public.athletes_profile;
+create trigger trg_genesis_archive_discipline_snapshot
+before insert or update of discipline_metrics on public.athletes_profile
+for each row
+execute function private.genesis_archive_discipline_snapshot();
+
+-- Lectura del resumen: la propia atleta (p_athlete nulo o su id), Super Admin o su coach asignado con plan Élite.
+create or replace function public.genesis_discipline_snapshot(p_athlete uuid default null)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_athlete uuid;
+begin
+  if auth.uid() is null or not private.genesis_requester_active() then
+    raise exception 'GENESIS_DISCIPLINE_ACCESS_DENIED' using errcode = '42501';
+  end if;
+
+  if p_athlete is null then
+    select ap.id into v_athlete from public.athletes_profile ap where ap.user_id = auth.uid();
+  elsif private.is_super_admin()
+     or exists (select 1 from public.athletes_profile ap where ap.id = p_athlete and ap.user_id = auth.uid())
+     or (private.is_assigned_coach(p_athlete) and private.genesis_current_coach_is_elite()) then
+    v_athlete := p_athlete;
+  else
+    raise exception 'GENESIS_DISCIPLINE_ACCESS_DENIED' using errcode = '42501';
+  end if;
+
+  return (select s.payload from private.athlete_discipline_snapshots s where s.athlete_id = v_athlete);
+end;
+$$;
+
 -- 4b. Women's Performance: compartir, leer y responder exigen un coach asignado con plan Élite.
 --     La privacidad previa se conserva: Super Admin no lee diarios; coach ajeno, revocación y reasignación cortan el acceso.
 do $patch_womens$
@@ -614,6 +774,12 @@ grant execute on function private.genesis_current_coach_is_elite() to authentica
 revoke all on function public.genesis_coach_athlete_capacity() from public, anon;
 grant execute on function public.genesis_coach_athlete_capacity() to authenticated;
 
+revoke all on function private.genesis_archive_discipline_snapshot() from public, anon, authenticated;
+revoke all on function public.genesis_discipline_snapshot(uuid) from public, anon;
+grant execute on function public.genesis_discipline_snapshot(uuid) to authenticated;
+comment on function public.genesis_discipline_snapshot(uuid) is
+  'F0: resumen privado de Disciplina para la propia atleta, Super Admin o su coach asignado Élite.';
+
 comment on function public.genesis_coach_athlete_capacity() is
   'F0: plazas del coach que llama (plan, tope 5/15/149, atletas activos, disponibles y si requiere estudio de plan a medida).';
 comment on function private.genesis_coach_plan_athlete_cap(text) is
@@ -637,7 +803,9 @@ begin
   end if;
   if position('genesis_coach_id_can_sell' in pg_catalog.pg_get_functiondef('public.complete_athlete_onboarding(text,text,integer,numeric,numeric,text,text,text,text,text,text,boolean)'::regprocedure)) = 0
      or position('genesis_coach_plan_can_sell' in pg_catalog.pg_get_functiondef('public.resolve_coach_invite(text)'::regprocedure)) = 0
-     or position('b2b_plan = ''ELITE''' in pg_catalog.pg_get_functiondef('public.genesis_womens_performance_read(uuid)'::regprocedure)) = 0 then
+     or position('b2b_plan = ''ELITE''' in pg_catalog.pg_get_functiondef('public.genesis_womens_performance_read(uuid)'::regprocedure)) = 0
+     or position('daily_meals' in pg_catalog.pg_get_functiondef('private.can_read_athlete_evidence_object(text)'::regprocedure)) = 0
+     or exists (select 1 from public.athletes_profile where discipline_metrics is not null) then
     raise exception 'GENESIS_F0_PATCH_ASSERTION_FAILED';
   end if;
 end
