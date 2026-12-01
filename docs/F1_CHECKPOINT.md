@@ -1,0 +1,77 @@
+# F1 · Checkpoint (lote de actualización: objetivos, imágenes y rendimiento)
+
+> **Numeración.** Esta F1 es la del lote de actualización de diciembre de 2026. No sustituye las fases F0–F11 de
+> `docs/GENESIS_MASTER_ROADMAP_2026_11.md`. Las correspondencias están en `docs/CLOSING_REPORT_F1.md` (sección B).
+
+Última actualización: 1 de diciembre de 2026 (UTC).
+
+## Estado
+
+**F1 PENDIENTE**: en implementación.
+
+## Base y destino
+
+| | |
+|---|---|
+| Rama | `feat/fase-1-goals-storage` (local), creada desde `develop` |
+| `develop` | Creada localmente desde `b1d00cacdd17ada27018131ff27a317602c46cb5` (merge del PR #3). No existía ni en local ni en el remoto |
+| Base | `b1d00ca` = merge de `2eb55d3` y `ffefafa`, con el árbol idéntico a `ffefafa`. Contiene F0 (`20261130160000`) y la corrección de fotos (`20261130170000`) |
+| Copia de trabajo | `C:\Users\diego\genesis-f1`, sin `.env*` |
+| CLI | `supabase/.temp` apunta a `tmavvpogmyhecocmhrtz` (`genesis-f5-review`), confirmado por la propia base (ver abajo) |
+| Laboratorio | Docker `genesis-f1` (puertos 54480–54489), espejo exacto del catálogo de staging |
+| Producción | `kfcprkjhlcimdfcxputm`: fuera de alcance. No se consulta ni se modifica |
+| Publicación | Netlify no publicó `b1d00ca` (créditos). `main` ≠ paquete publicado. Sin push, PR, merge ni deploy en F1 |
+
+**Instrucciones aplicables:** no hay `AGENTS.md` en el repositorio ni en el perfil del usuario. Se aplica `CLAUDE.md`. El encargo de F1 sustituye su paso de «presentar plan y esperar aprobación»: pide implementar y cerrar.
+
+**Destino confirmado en staging** (consulta de solo lectura, 1 dic 2026 22:04 UTC):
+- 84 versiones, F0 y la corrección registradas;
+- la versión exclusiva de staging `20261128051602 goal_change_owner_guard`;
+- alta `07340926…` (fotos opcionales).
+
+## Línea base (1 dic 2026, antes de cualquier cambio de F1)
+
+| Prueba | Destino | Resultado |
+|---|---|---|
+| `npm run verify` | local, `b1d00ca` | exit 0 |
+| Suites F0 (`f0-sql.mjs`) | Docker `genesis-f1` | 117/117 |
+| Suites F0 (`f0-sql.mjs`) | staging (transacciones revertidas) | 117/117, 0 residuos |
+| Fotos opcionales (`optional-photos-check.mjs --installed`) | Docker `genesis-f1` y staging | 13/13 y 13/13 |
+| Alta E2E alojada (`onboarding-hosted-e2e.mjs`) | staging, Auth, Edge y Storage reales | 27/27 (corrida `alta41cd9`). Limpieza: 0 residuos; 46/46 tablas idénticas a la instantánea previa |
+| Huella del laboratorio frente a staging | — | idéntica: funciones `cabaa466`, políticas `e0995e2c`, permisos `7fb6269f`, Storage `e3acb465` |
+
+## Inventario (resumen; detalle en el informe de cierre)
+
+**Objetivos.** Hoy se guardan como etiquetas en español: `Pérdida de Grasa`, `Ganancia Muscular`, `Recomposición`. La interfaz mostraba la última como «Recomposición (Mantenimiento)».
+
+- **Validación en servidor:**
+  - `private.validate_athlete_domain_authority()`, en 3 lugares;
+  - `genesis_goal_change` (SUBMIT).
+- **Texto libre, sin lista:** la Edge `genesis-athlete-boundary` (≤ 2000 caracteres), el borrador del alta (≤ 2000), la encuesta y la reevaluación (≤ 250).
+- **Consumidores con comparación literal:**
+  - `nutritionProposal` (Mifflin-St Jeor);
+  - macros heredadas de `ClientProfile` y de `ElArquitecto`;
+  - `legacyEdits`, exportación, ficha, panel de cambio de objetivo.
+- **Staging hoy:** 7 `Pérdida de Grasa` y 3 nulos. No hay cambios de objetivo ni borradores.
+
+**Fotos.** Hay 3 puntos de subida del atleta, ninguno comprime:
+- fotos iniciales del alta;
+- fotos de progreso (`uploadAthletePhoto`);
+- evidencia de comidas (Disciplina).
+
+Bucket `athlete_evidence`: privado, 10 MB, JPEG/PNG/WebP/HEIC/HEIF. La pertenencia se valida por la primera carpeta de la ruta; la extensión no se restringe.
+
+## Trabajo completado
+
+1. Base, rama, copia de trabajo y laboratorio aislados; línea base completa.
+2. Las herramientas del laboratorio admiten `GENESIS_LAB=genesis-f1` sin cambiar el comportamiento por defecto (`genesis-f0`).
+3. `tools/review/with-review-keys.mjs`: claves del proyecto de revisión solo en memoria y salida filtrada.
+
+## Próximo paso exacto
+
+Bloque A: contrato central de objetivos (`src/utils/goalContract.js`) con pruebas unitarias. Después, sus consumidores y la migración de objetivos, que acepta los 4 códigos y conserva los valores heredados.
+
+## Bloqueos y procesos temporales activos
+
+- Laboratorio Docker `genesis-f1` en marcha. Se detiene con `GENESIS_LAB=genesis-f1 npm run lab:f0:down`, que conserva el volumen.
+- Sin bloqueos externos.

@@ -35,7 +35,7 @@ const STORAGE_POLICY_DDL_SQL = `select format('drop policy if exists %I on stora
 function dumpStagingSchema() {
   assertStagingLink();
   console.log('F0: volcando el esquema public/private del proyecto de revisión (solo lectura, sin datos)...');
-  const r = spawnSync('npx --no-install supabase db dump --linked -s public,private -f .lab/f0/schema.staging.sql', {
+  const r = spawnSync(`npx --no-install supabase db dump --linked -s public,private -f ${F0_LAB.workdir}/schema.staging.sql`, {
     cwd: REPO, encoding: 'utf8', shell: true, env: { ...process.env, SUPABASE_YES: '' },
   });
   if (r.status !== 0 || !existsSync(dumpFile)) fail(`el volcado falló: ${redact(r.stderr).slice(-400)}`);
@@ -47,10 +47,10 @@ function dumpStagingSchema() {
 try {
   dockerOrExit();
   mkdirSync(resolve(dir, 'supabase'), { recursive: true });
-  copyFileSync(resolve(REPO, 'tools/local-lab/f0/config.toml'), resolve(dir, 'supabase/config.toml'));
+  copyFileSync(resolve(REPO, F0_LAB.config), resolve(dir, 'supabase/config.toml'));
 
   const running = spawnSync('docker', ['ps', '--format', '{{.Names}}'], { encoding: 'utf8' }).stdout.split('\n').includes(F0_LAB.container);
-  if (running) console.log('F0: el stack genesis-f0 ya está en marcha; se reutiliza.');
+  if (running) console.log(`F0: el stack ${F0_LAB.id} ya está en marcha; se reutiliza.`);
   else supabase(['start'], { workdir: F0_LAB.workdir });
 
   assertLocalTarget();
