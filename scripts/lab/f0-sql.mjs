@@ -17,15 +17,16 @@ const jsonIndex = args.indexOf('--json');
 const jsonOut = jsonIndex >= 0 ? args[jsonIndex + 1] : null;
 // --with-migration <archivo>: ensayo transaccional. La migración se antepone a cada suite dentro de la MISMA
 // transacción que se revierte al final, así que se valida sobre el catálogo real sin persistir nada.
-const migIndex = args.indexOf('--with-migration');
-const migrationFile = migIndex >= 0 ? args[migIndex + 1] : null;
+// Se admite varias veces: las migraciones se anteponen en el orden indicado (p. ej., objetivos y después el índice de F1).
+const migrationFiles = args.flatMap((a, i) => (a === '--with-migration' ? [args[i + 1]] : []));
+const migrationFile = migrationFiles.length ? migrationFiles.join(' + ') : null;
 const suiteDirIndex = args.indexOf('--suite-dir');
 const suiteDir = suiteDirIndex >= 0 ? args[suiteDirIndex + 1] : 'supabase/tests/f0';
 if (!/^supabase\/tests\/[\w-]+$/.test(suiteDir)) fail('--suite-dir debe ser una carpeta de supabase/tests/.');
 const selected = args.filter((a, i) => !a.startsWith('--') && !['--target', '--json', '--with-migration', '--suite-dir'].includes(args[i - 1]));
-const migrationBody = migrationFile
-  ? readFileSync(resolve(REPO, migrationFile), 'utf8').split('\n').filter((line) => !/^\s*(begin|commit);\s*$/i.test(line)).join('\n')
-  : '';
+const migrationBody = migrationFiles
+  .map((file) => readFileSync(resolve(REPO, file), 'utf8').split('\n').filter((line) => !/^\s*(begin|commit);\s*$/i.test(line)).join('\n'))
+  .join('\n');
 
 const dir = resolve(REPO, 'supabase/tests/f0');
 const harness = readFileSync(resolve(dir, '00_harness.sql'), 'utf8');
