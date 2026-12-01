@@ -1,0 +1,41 @@
+# Laboratorio local de F0 (arnés de pruebas). Lo copia `npm run lab:f0:up` a .lab/f0/supabase/config.toml.
+# Puertos 54460-54469: no solapan con genesis-local-lab (54321-54329) ni con genesis-a25 (54420-54429).
+# Storage queda activo porque el alta (complete_athlete_onboarding) comprueba objetos en storage.objects.
+project_id = "genesis-f0"
+
+[api]
+enabled = true
+port = 54461
+
+[db]
+port = 54462
+shadow_port = 54460
+major_version = 17
+
+[db.pooler]
+enabled = false
+port = 54469
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+port = 54463
+
+[inbucket]
+enabled = false
+port = 54464
+
+[storage]
+enabled = true
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+port = 54467
+
+[auth]
+enable_signup = false

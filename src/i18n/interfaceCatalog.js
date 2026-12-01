@@ -1228,5 +1228,15 @@ export const EN_INTERFACE = {
   "Cuerpo completo A/B": "Full body A/B",
   "Torso / pierna": "Upper / lower",
   "Superior / inferior con día accesorio": "Upper / lower with accessory day",
-  "Base editable: el coach debe validar técnica, tolerancia, limitaciones y progresión antes de aprobar una rutina.": "Editable baseline: the coach must validate technique, tolerance, limitations and progression before approving a routine."
+  "Base editable: el coach debe validar técnica, tolerancia, limitaciones y progresión antes de aprobar una rutina.": "Editable baseline: the coach must validate technique, tolerance, limitations and progression before approving a routine.",
+  "La edición y aprobación de rutinas requiere el plan Coach Evolución o Élite.": "Editing and approving routines requires the Evolution or Elite coach plan.",
+  "Atletas activos de tu plan": "Active athletes on your plan",
+  "Solicitud de estudio enviada al Súper Admin": "Study request sent to the Super Admin",
+  "Solicitar estudio de plan a medida": "Request a custom plan study",
+  "Ver opciones de plan en Ajustes": "See plan options in Settings",
+  "No se envió la solicitud:": "The request was not sent:",
+  "Disciplina es un módulo exclusivo del plan Coach Élite. Con tu plan no se consulta el registro diario del atleta.": "Discipline is exclusive to the Elite coach plan. Your plan does not include the athlete daily log.",
+  "Alcanzaste el tope de atletas activos de tu plan. Libera una plaza o solicita un cambio de plan en Ajustes.": "You reached your plan's active athlete limit. Free a seat or request a plan change in Settings.",
+  "Alcanzaste el tope de 149 atletas activos del plan Coach Élite. Solicita un estudio de plan a medida (Estudio) para seguir creciendo.": "You reached the 149 active athlete limit of the Elite coach plan. Request a custom plan study to keep growing.",
+  "La telemetría de seguimiento es exclusiva del plan Coach Élite.": "Follow-up telemetry is exclusive to the Elite coach plan."
 };

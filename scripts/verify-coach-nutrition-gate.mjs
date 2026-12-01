@@ -6,6 +6,7 @@ import { uiText } from '../src/i18n/interfaceText.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { OPEN_PROGRAM_MESSAGE, describeConcurrencyError, isNoRows, isOpenProgramExists, requireWrittenRow } from '../src/utils/writeResult.js';
+import { ATHLETE_LIMIT_MESSAGE, CUSTOM_PLAN_STUDY_MESSAGE, describeAthleteLimitError } from '../src/utils/coachCapacity.js';
 
 const raw = readFileSync(new URL('../src/pages/ClientProfile.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const cut = (startMarker, endMarker) => {
@@ -42,7 +43,7 @@ function world({ gate = { data: null, error: null }, update = { data: [{ id: 'a1
   w.handlers = (extra = {}) => {
     const deps = {
       uiText, locale: 'es',
-      supabase, requireWrittenRow, isNoRows, describeConcurrencyError, isOpenProgramExists, OPEN_PROGRAM_MESSAGE, window: { confirm: (m) => { w.confirms.push(m); return true; } },
+      supabase, requireWrittenRow, isNoRows, describeConcurrencyError, isOpenProgramExists, OPEN_PROGRAM_MESSAGE, describeAthleteLimitError, window: { confirm: (m) => { w.confirms.push(m); return true; } },
       // Renovación: el vencimiento lo decide la pantalla (solo para mostrar) y, tras confirmar, el estado se recarga del servidor.
       programExpired: false, reloadProgramState: async () => { w.reloads += 1; return true; },
       usesVersionedNutrition: w.uses, athlete: { id: 'a1', coach_customizations: { alerts: [] } },
@@ -207,6 +208,17 @@ assert.ok(!/setTimeout|setInterval/.test(SOURCES.save + SOURCES.refresh + SOURCE
   await a.handlers({ programExpired: false, programPlan: 'IGNICION', programFocus: 'TRAINING' }).handleActivateAthleteProgram();
   assert.match(a.confirms[0], /Activar/, 'activación normal: la confirmación sigue hablando de activar');
   assert.doesNotMatch(a.confirms[0], /EXPIRED/);
+}
+
+// F0: rechazo del servidor por tope de atletas activos (5 / 15 / 149). Mensaje claro, sin recarga ni éxito anunciado.
+{
+  const limited = world({ rpc: { data: null, error: { message: 'GENESIS_COACH_ATHLETE_LIMIT_REACHED', code: 'P0001', details: '{"plan" : "IGNICION", "limit" : 5, "active" : 5}', hint: 'GENESIS_PLAN_UPGRADE_REQUIRED' } } });
+  await limited.handlers({ programPlan: 'IGNICION', programFocus: 'TRAINING' }).handleActivateAthleteProgram();
+  assert.equal(limited.programErrors.at(-1), ATHLETE_LIMIT_MESSAGE, 'tope Ignición: mensaje de plazas agotadas');
+  assert.equal(limited.reloads, 0, 'tope: no se recarga como si se hubiera activado');
+  const elite = world({ rpc: { data: null, error: { message: 'GENESIS_COACH_ATHLETE_LIMIT_REACHED', code: 'P0001', details: '{"plan" : "ELITE", "limit" : 149, "active" : 149}', hint: 'GENESIS_CUSTOM_PLAN_STUDY_REQUIRED' } } });
+  await elite.handlers({ programPlan: 'ELITE', programFocus: 'BOTH' }).handleActivateAthleteProgram();
+  assert.equal(elite.programErrors.at(-1), CUSTOM_PLAN_STUDY_MESSAGE, 'tope Élite: mensaje de estudio de plan a medida');
 }
 
 console.log('verify-coach-nutrition-gate OK');
