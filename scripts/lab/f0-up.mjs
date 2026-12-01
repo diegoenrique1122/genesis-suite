@@ -21,7 +21,16 @@ export const FINGERPRINT_SQL = `select
   (select md5(string_agg(p.oid::regprocedure::text || ':' || md5(replace(pg_get_functiondef(p.oid), chr(13), '')), ',' order by p.oid::regprocedure::text)) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','private') and p.prokind = 'f') as fn_hash,
   (select md5(string_agg(schemaname || '.' || tablename || '.' || policyname || ':' || coalesce(qual, '') || '|' || coalesce(with_check, ''), ',' order by schemaname, tablename, policyname)) from pg_policies where schemaname in ('public','private')) as pol_hash,
   (select md5(coalesce((select string_agg(c.oid::regclass::text || '=' || (select string_agg(x::text, ' ' order by x::text) from unnest(coalesce(c.relacl, acldefault((case when c.relkind = 'S' then 's' else 'r' end)::"char", c.relowner))) x), ',' order by c.oid::regclass::text) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r','v','m','S','p')), '')
-     || coalesce((select string_agg(p.oid::regprocedure::text || '=' || (select string_agg(x::text, ' ' order by x::text) from unnest(coalesce(p.proacl, acldefault('f'::"char", p.proowner))) x), ',' order by p.oid::regprocedure::text) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','private')), ''))) as acl_hash`;
+     || coalesce((select string_agg(p.oid::regprocedure::text || '=' || (select string_agg(x::text, ' ' order by x::text) from unnest(coalesce(p.proacl, acldefault('f'::"char", p.proowner))) x), ',' order by p.oid::regprocedure::text) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','private')), ''))) as acl_hash,
+  (select md5(coalesce(string_agg(policyname || ':' || permissive || ':' || cmd || ':' || coalesce(qual, '') || '|' || coalesce(with_check, ''), ',' order by policyname), '')) from pg_policies where schemaname = 'storage' and tablename = 'objects') as storage_pol_hash`;
+
+const storagePolicyFile = resolve(dir, 'storage-policies.staging.sql');
+// DDL idempotente de las políticas de storage.objects tal como están en staging.
+const STORAGE_POLICY_DDL_SQL = `select format('drop policy if exists %I on storage.objects; create policy %I on storage.objects as %s for %s to %s%s%s;',
+    policyname, policyname, permissive, cmd, array_to_string(roles, ', '),
+    case when qual is not null then ' using (' || qual || ')' else '' end,
+    case when with_check is not null then ' with check (' || with_check || ')' else '' end) as ddl
+  from pg_policies where schemaname = 'storage' and tablename = 'objects' order by policyname`;
 
 function dumpStagingSchema() {
   assertStagingLink();
@@ -77,12 +86,22 @@ try {
 
   queryLocal("insert into storage.buckets (id, name, public) values ('athlete_evidence', 'athlete_evidence', false) on conflict (id) do nothing;");
 
+  // Políticas de storage.objects: el volcado solo cubre public/private. Se copian las de staging (idempotente)
+  // para que las pruebas de fotos privadas (alta, comidas de Disciplina) se evalúen con las mismas reglas.
+  if (!existsSync(storagePolicyFile)) {
+    const policies = rowsStaging(STORAGE_POLICY_DDL_SQL);
+    if (policies.length === 0) fail('staging no devolvió políticas de storage.objects.');
+    writeFileSync(storagePolicyFile, policies.map((row) => row.ddl).join('\n') + '\n');
+  }
+  const storageLoad = psqlLocal(readFileSync(storagePolicyFile, 'utf8'), { single: true, tuples: false });
+  if (storageLoad.status !== 0) fail(`las políticas de storage.objects no se pudieron crear: ${redact(storageLoad.stderr).slice(0, 400)}`);
+
   const [local] = queryLocal(FINGERPRINT_SQL);
-  console.log(`F0: huella local   -> funciones ${local[0]}, políticas ${local[1]}, disparadores ${local[2]}, tablas ${local[3]}, hash funciones ${local[4]}, hash políticas ${local[5]}, hash permisos ${local[6]}`);
+  console.log(`F0: huella local   -> funciones ${local[0]}, políticas ${local[1]}, disparadores ${local[2]}, tablas ${local[3]}, hash funciones ${local[4]}, hash políticas ${local[5]}, hash permisos ${local[6]}, hash storage ${local[7]}`);
   try {
     const [remote] = rowsStaging(FINGERPRINT_SQL);
-    console.log(`F0: huella staging -> funciones ${remote.functions}, políticas ${remote.policies}, disparadores ${remote.triggers}, tablas ${remote.tables}, hash funciones ${remote.fn_hash}, hash políticas ${remote.pol_hash}, hash permisos ${remote.acl_hash}`);
-    const same = String(remote.fn_hash) === local[4] && String(remote.pol_hash) === local[5] && String(remote.acl_hash) === local[6];
+    console.log(`F0: huella staging -> funciones ${remote.functions}, políticas ${remote.policies}, disparadores ${remote.triggers}, tablas ${remote.tables}, hash funciones ${remote.fn_hash}, hash políticas ${remote.pol_hash}, hash permisos ${remote.acl_hash}, hash storage ${remote.storage_pol_hash}`);
+    const same = String(remote.fn_hash) === local[4] && String(remote.pol_hash) === local[5] && String(remote.acl_hash) === local[6] && String(remote.storage_pol_hash) === local[7];
     console.log(same
       ? 'F0: el laboratorio local es un espejo exacto del catálogo de staging.'
       : 'F0: el catálogo local difiere de staging (esperado solo si una de las dos bases tiene migraciones posteriores al volcado, p. ej. la de F0).');
