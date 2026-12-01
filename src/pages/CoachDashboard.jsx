@@ -10,6 +10,7 @@ import {
   ChartNoAxesCombined
 } from 'lucide-react';
 import CoachInvitations from '../components/CoachInvitations';
+import { canCoachSellAthletePlan, getCoachCapacityState } from '../core/plans/planDefinitions.js';
 import { isCoachAthleteInvitationsEnabled } from '../utils/invitationFlags';
 import { useLocale } from '../contexts/LocaleContext';
 import NotificationCenter from '../components/NotificationCenter';
@@ -175,9 +176,10 @@ const fetchDashboardData = useCallback(async () => {
 
   const brand = theme?.brandColor || '#3b82f6';
   const isElite = coachProfile?.b2b_plan === 'ELITE';
-  const isEvolucion = coachProfile?.b2b_plan === 'EVOLUCION';
-  const canSellEvo = isEvolucion || isElite;
-  const canSellElite = isElite;
+  // Venta de códigos y tope de atletas activos desde la fuente única de planes (F0). El servidor aplica lo mismo.
+  const canSellEvo = canCoachSellAthletePlan(coachProfile?.b2b_plan, 'EVOLUCION');
+  const canSellElite = canCoachSellAthletePlan(coachProfile?.b2b_plan, 'ELITE');
+  const seatState = getCoachCapacityState({ plan: coachProfile?.b2b_plan, activeCount: stats.active });
 
   const codeIGN = coachProfile?.invite_code_ignicion || (coachProfile?.coach_code ? `IGN-${coachProfile.coach_code}` : copy('Pendiente Súper Admin', 'Pending Super Admin'));
   const codeEVO = coachProfile?.invite_code_evolucion || (coachProfile?.coach_code ? `EVO-${coachProfile.coach_code}` : copy('Pendiente Súper Admin', 'Pending Super Admin'));
@@ -284,6 +286,18 @@ const fetchDashboardData = useCallback(async () => {
                       aria-label={copy('Atletas con programa activo', 'Athletes with an active program')}
                     />
                   </div>
+                )}
+                {seatState.plan && (
+                  <p data-testid="coach-seat-usage" data-state={seatState.atLimit ? 'full' : 'available'} className="mt-4 text-xs text-neutral-400">
+                    {copy('Plazas del plan', 'Plan seats')}: <span className="font-semibold tabular-nums text-white">{stats.active} / {seatState.limit}</span>
+                    {seatState.atLimit && (
+                      <span className="mt-1 block text-amber-300">
+                        {seatState.requiresCustomPlanStudy
+                          ? copy('Tope Élite alcanzado: solicita un estudio de plan a medida desde la ficha del atleta.', 'Elite limit reached: request a custom plan study from the athlete file.')
+                          : copy('Tope del plan alcanzado: libera una plaza o solicita un cambio de plan en Ajustes.', 'Plan limit reached: free a seat or request a plan change in Settings.')}
+                      </span>
+                    )}
+                  </p>
                 )}
               </GenesisSurface>
 

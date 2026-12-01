@@ -76,7 +76,7 @@ const parseManualRow = (row) => {
   };
 };
 
-export default function CoachMonitoringPanel({ athlete, onOpenNutrition }) {
+export default function CoachMonitoringPanel({ athlete, onOpenNutrition, disciplineEnabled = true }) {
   const { locale } = useLocale();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -388,7 +388,9 @@ export default function CoachMonitoringPanel({ athlete, onOpenNutrition }) {
           </div>
         ) : (
           <div className="py-10 text-center border-2 border-dashed border-neutral-800 rounded-2xl">
-            <p className="text-xs font-mono text-neutral-500">{uiText("Sin check-ins manuales en daily_logs.", locale)}</p>
+            {disciplineEnabled
+              ? <p className="text-xs font-mono text-neutral-500">{uiText("Sin check-ins manuales en daily_logs.", locale)}</p>
+              : <p data-testid="discipline-elite-only" className="text-xs font-mono text-neutral-400">{uiText("Disciplina es un módulo exclusivo del plan Coach Élite. Con tu plan no se consulta el registro diario del atleta.", locale)}</p>}
           </div>
         )}
       </div>

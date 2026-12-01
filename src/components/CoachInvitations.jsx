@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Check, Copy, Loader2, Send, UserPlus, X } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { useLocale } from '../contexts/LocaleContext';
+import { getSellableAthletePlans } from '../core/plans/planDefinitions.js';
 
 // «Invitar atleta» (F1.4). El coach crea una invitación nominal (correo + paquete), comparte el enlace por su propio canal
 // y consulta o revoca sus invitaciones. El servidor valida autoridad, paquete, correo y duplicados; aquí solo se muestra.
@@ -49,7 +50,8 @@ export default function CoachInvitations({ coachPlan = null }) {
   const [created, setCreated] = useState(null); // { id, code, link, email, tier, expires_at } — solo en memoria
   const [copied, setCopied] = useState(false);
 
-  const allowed = coachPlan === 'IGNICION' ? ['IGNICION', 'EVOLUCION'] : ['IGNICION', 'EVOLUCION', 'ELITE'];
+  // Solo los planes que el coach puede vender (F0): Ignición -> IGN; Evolución -> IGN/EVO; Élite -> todos. El servidor lo vuelve a comprobar.
+  const allowed = getSellableAthletePlans(coachPlan);
 
   const reload = useCallback(async () => {
     const { data, error: listErr } = await supabase.rpc('genesis_coach_list_athlete_invitations');

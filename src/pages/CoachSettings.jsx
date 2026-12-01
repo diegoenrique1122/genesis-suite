@@ -8,6 +8,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useLocale } from '../contexts/LocaleContext';
 import GenesisTabs from '../components/ui/GenesisTabs';
 import { loadCoachSettings, coachRegistrationLink } from '../services/coachSettingsService';
+import { COACH_PLAN_IDS, getCoachAthleteLimit } from '../core/plans/planDefinitions.js';
 import {
   ArrowLeft, User, Lock, Send,
   CheckCircle2, Loader2, Building2, Upload, Palette, AtSign, CreditCard,
@@ -488,6 +489,20 @@ export default function CoachSettings() {
               <div className="flex items-center gap-4"><div className={`w-12 h-12 rounded-xl bg-black/5 flex items-center justify-center border ${activeTheme.border}`}><CreditCard className={activeTheme.accent} size={24}/></div><div><h2 className="text-xl font-black uppercase tracking-tight">{copy('Licencia & Facturación', 'License & Billing')}</h2><p className="text-[11px] font-mono opacity-60 mt-1">{copy('Solicita modificaciones de tu plan B2B.', 'Request changes to your B2B plan.')}</p></div></div>
               <span className={`text-[10px] bg-black/5 border ${activeTheme.border} px-4 py-2 rounded-full ${activeTheme.accent} font-black uppercase tracking-widest`}>{uiText("Plan: ", locale)}{coach?.b2b_plan}</span>
             </div>
+            {/* Condiciones de cada plan B2B (F0): fuente única en planDefinitions; el servidor aplica los mismos topes. */}
+            <ul data-testid="coach-plan-terms" className="grid grid-cols-1 gap-3 md:grid-cols-3 text-xs">
+              {COACH_PLAN_IDS.map((planId) => (
+                <li key={planId} className={`rounded-2xl border ${activeTheme.border} p-4 ${coach?.b2b_plan === planId ? 'bg-black/10' : 'bg-black/5 opacity-80'}`}>
+                  <p className="font-black uppercase tracking-widest text-[10px]">{planId === 'IGNICION' ? copy('Coach Ignición', 'Ignition Coach') : planId === 'EVOLUCION' ? copy('Coach Evolución', 'Evolution Coach') : copy('Coach Élite', 'Elite Coach')}</p>
+                  <p className="mt-2 font-semibold">{copy('Hasta', 'Up to')} {getCoachAthleteLimit(planId)} {copy('atletas activos', 'active athletes')}</p>
+                  <p className="mt-1 opacity-70">{planId === 'IGNICION'
+                    ? copy('Vende planes Ignición. Gestión básica y nutrición versionada en solo lectura.', 'Sells Ignition plans. Basic management; versioned nutrition is read-only.')
+                    : planId === 'EVOLUCION'
+                      ? copy('Vende Ignición y Evolución. Edita y aprueba TrainerPro y El Arquitecto. Sin Disciplina, Women\'s Performance ni marca blanca.', 'Sells Ignition and Evolution. Edits and approves Trainer Pro and The Architect. No Discipline, Women\'s Performance or white label.')
+                      : copy('Acceso completo, incluidos Disciplina, Women\'s Performance y marca blanca. Más de 149 atletas: estudio de plan a medida.', 'Full access, including Discipline, Women\'s Performance and white label. Over 149 athletes: custom plan study.')}</p>
+                </li>
+              ))}
+            </ul>
             <form onSubmit={handleSendAdminRequest} >
               <fieldset disabled={busy} className="space-y-6 min-w-0">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
