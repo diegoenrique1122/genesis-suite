@@ -13,7 +13,9 @@ const target = process.argv[process.argv.indexOf('--target') + 1];
 const die = (m) => { console.error(`ALTA: ${m}`); process.exit(1); };
 if (!['local', 'staging'].includes(target)) die('uso: --target local|staging');
 
-const migration = readFileSync(resolve(REPO, 'supabase/migrations/20261130170000_genesis_onboarding_optional_photos_restore.sql'), 'utf8')
+// --installed: la corrección ya está aplicada; solo se ejecuta la prueba (sin anteponer la migración).
+const installed = process.argv.includes('--installed');
+const migration = installed ? '' : readFileSync(resolve(REPO, 'supabase/migrations/20261130170000_genesis_onboarding_optional_photos_restore.sql'), 'utf8')
   .split('\n').filter((l) => !/^\s*(begin|commit);\s*$/i.test(l)).join('\n');
 const test = readFileSync(resolve(REPO, 'supabase/tests/onboarding/optional_photos_restore.sql'), 'utf8');
 const sql = `${migration}\n${test}`;
@@ -42,7 +44,7 @@ if (target === 'local') {
 const m = raw.match(/F0_RESULTS_BEGIN([A-Za-z0-9+/=]+)F0_RESULTS_END/);
 if (!m) die(`sin resultados: ${raw.split('\n').filter((l) => /ERROR|error/.test(l)).join(' ').slice(0, 600)}`);
 const results = JSON.parse(Buffer.from(m[1], 'base64').toString('utf8'));
-console.log(`ALTA · fotos opcionales · destino ${target === 'local' ? `Docker ${CONTAINER}` : STAGING_REF} · transacción revertida`);
+console.log(`ALTA · fotos opcionales · destino ${target === 'local' ? `Docker ${CONTAINER}` : STAGING_REF} · ${installed ? 'corrección ya instalada' : 'corrección aplicada dentro de la transacción'} · transacción revertida`);
 for (const r of results) console.log(`  ${r.ok ? '✓' : '✗'} ${r.id.padEnd(4)} ${r.description}${r.ok ? '' : ` → ${r.detail ?? ''}`}`);
 const failed = results.filter((r) => !r.ok).length;
 console.log(`ALTA · ${results.length - failed}/${results.length} correctas.`);
