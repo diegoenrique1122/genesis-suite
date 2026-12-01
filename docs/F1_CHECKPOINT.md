@@ -3,7 +3,7 @@
 > **Numeración.** Esta F1 es la del lote de actualización de diciembre de 2026. No sustituye las fases F0–F11 de
 > `docs/GENESIS_MASTER_ROADMAP_2026_11.md`. Las correspondencias están en `docs/CLOSING_REPORT_F1.md` (sección B).
 
-Última actualización: 1 de diciembre de 2026 (UTC).
+Última actualización: 1 de diciembre de 2026, 23:45 UTC.
 
 ## Estado
 
@@ -63,22 +63,47 @@ Bucket `athlete_evidence`: privado, 10 MB, JPEG/PNG/WebP/HEIC/HEIF. La pertenenc
 
 ## Trabajo completado
 
-1. Base, rama, copia de trabajo y laboratorio aislados; línea base completa.
-2. Las herramientas del laboratorio admiten `GENESIS_LAB=genesis-f1` sin cambiar el comportamiento por defecto (`genesis-f0`).
-3. `tools/review/with-review-keys.mjs`: claves del proyecto de revisión solo en memoria y salida filtrada.
-4. **Bloque A (objetivos), implementado y probado en local, sin instalar todavía en staging:**
-   - **Contrato:** `src/utils/goalContract.js` y `src/utils/legacyMacros.js`.
-   - **Consumidores:** alta, cambio de objetivo, ficha y editor del coach, El Arquitecto, encuesta, reevaluación, propuesta semanal y exportación.
-   - **Migración:** `20261201222303_genesis_f1_goal_contract`, con su reversión en `supabase/rollbacks/`.
-   - **Pruebas:**
-     - unitarias 14/14 (41 en total en `verify`);
-     - suite SQL F1 24/24 en Docker, tanto en ensayo transaccional como instalada;
-     - ciclo aplicar → revertir → reaplicar 12/12, con huella exacta y datos conservados;
-     - con F1 instalada, F0 117/117 y fotos 13/13.
+| Commit | Contenido |
+|---|---|
+| `fbff9b4` F1.0 | Base, laboratorio `genesis-f1` y línea base |
+| `73dbb4f` F1.A1 | Migración del contrato de objetivos (servidor), suite SQL F1 y ciclo |
+| `827f325` F1.A2 | Interfaz y estimadores sobre el contrato de objetivos |
+| `6e10f61` F1.B | Compresión de fotos (alta, progreso y comidas) |
+| `622b52a` F1.C | Índice con evidencia (`system_notifications (created_at desc)`) y candidatos descartados |
+| `68c5ae5` F1.H0 | Herramienta de instalación y registro verificable en revisión |
+
+**Instalado y registrado en staging (1 dic 2026):**
+
+| Versión | Migración | sha256 del blob | Historial |
+|---|---|---|---|
+| `20261201222303` | `genesis_f1_goal_contract` | `f6ad8ef70df6…` | 84 → 85 |
+| `20261201225919` | `genesis_f1_notification_activity_index` | `64b5ace7b679…` | 85 → 86 |
+
+- **Antes:** ensayo revertido en staging, con F1 30/30 y F0 117/117.
+- **Cada aplicación:** primero un ensayo revertido; después, el catálogo resultante es idéntico al estado probado en Docker.
+- **Después:** F1 30/30, F0 117/117 y fotos 13/13. Los datos son idénticos a la instantánea previa: 46/46 tablas.
+
+## Pruebas realizadas (resumen)
+
+| Prueba | Resultado |
+|---|---|
+| `npm run verify` | exit 0, 51 unitarias |
+| Navegadores reales (compresión) | Chrome, Edge, WebKit y Firefox 17/17 cada uno, más fotos reales de dominio público |
+| Ciclos en Docker | objetivos 12/12, índice 8/8, completo 3/3, con huella exacta |
+| Evidencia de índices | dos corridas completas y una a menor volumen (`docs/audits/f1-index-evidence-2026-12-01.json`) |
 
 ## Próximo paso exacto
 
-Bloque B (compresión de fotos): utilidad compartida con decisiones puras separadas de la ejecución en el navegador, conectada a los tres puntos de subida del atleta. Después, el Bloque C (índices con evidencia) y la instalación en staging.
+E2E alojado de F1 en staging con Auth, Edge y Storage reales:
+- alta con mantenimiento sin fotos y con foto comprimida;
+- encuesta y cambio de objetivo con revisión del coach;
+- reevaluación;
+- atleta heredado sin recálculo;
+- fotos de comida y progreso recuperables;
+- ES/EN y escritorio/móvil;
+- elegibilidad de los 7 perfiles en las 4 apps.
+
+Después: el informe `docs/CLOSING_REPORT_F1.md` y el mapa.
 
 ## Bloqueos y procesos temporales activos
 
