@@ -297,11 +297,16 @@ Todos pasan en Docker y en staging con F0 aplicada.
    - Confirmar que existen la invitación nominal y Women's `insight_sharing`.
    - Comprobar si el alta tiene el mismo defecto de fotos y si la Edge `genesis-athlete-boundary` admite `photosDeferred`.
    - Mapa del historial.
-3. **Producción: ensayo transaccional** de F0 y de la corrección, en transacciones revertidas.
-4. **Producción: servidor.** Con confirmación explícita, aplicar F0 y después la corrección de fotos (el orden probado en staging), y registrar cada una con un procedimiento verificable como el de C.3 y C.6, con huellas propias de producción. Sin interfaz todavía.
-5. **Interfaz, con el servidor de producción ya verificado:** `git push -u origin chore/fase-0-test-harness`, PR a `main` y, tras tu revisión, merge. Netlify publica desde `main`.
-6. **Aceptación alojada** con los 7 perfiles. La rama de fotos se publica por su propio PR.
+3. **Producción: ensayo** de F0 y de la corrección sobre una **copia restaurada del respaldo de producción**, en local. Sustituye al ensayo en transacciones revertidas sobre producción.
+4. **Producción: servidor.** Con confirmación explícita, aplicar F0 y después la corrección de fotos (el orden probado en staging), y registrar cada una con un procedimiento verificable, con huellas propias de producción (`tools/release/register.mjs`). Sin interfaz todavía.
+5. **Interfaz, con el servidor de producción ya verificado:** se publica la rama candidata `release/f0-alta-fotos-opcionales` (F0 + corrección): `git push -u origin release/f0-alta-fotos-opcionales`, PR a `main` y, tras tu revisión, merge. Netlify publica desde `main`.
+6. **Aceptación alojada** con los 7 perfiles.
+
+**Actualización 1 dic 2026 (rama candidata):**
+
+- **Aceptación E2E del alta en revisión:** 27/27 (`docs/GENESIS_ACEPTACION_E2E_ALTA_F0.md`).
+- **Plan concreto de producción:** `docs/RELEASE_PLAN_F0_ALTA_PRODUCCION.md`, que concreta F.2–F.6 con dependencias, respaldo recuperable, ensayo, aplicación F0 → corrección, registro y reversión.
 
 ---
 
-Próximo paso exacto: con «APROBADO PARA PUBLICAR», seguir los pasos F.2 a F.6 en ese orden. Staging (F.1) está completo.
+Próximo paso exacto: con «APROBADO PARA PUBLICAR», seguir `docs/RELEASE_PLAN_F0_ALTA_PRODUCCION.md` (fase A, después fase B, después interfaz). Staging (F.1) está completo.
