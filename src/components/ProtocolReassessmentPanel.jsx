@@ -3,6 +3,7 @@ import { ClipboardCheck, Dumbbell, Loader2, Utensils, VenusAndMars } from 'lucid
 import { supabase } from '../supabaseClient';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import { uiText } from '../i18n/interfaceText.js';
+import { goalLabel } from '../utils/goalContract.js';
 
 const scopes = [
   ['NUTRITION', 'Nutrición', Utensils, 'Preferencias, restricciones, actividad y comidas para una propuesta semanal editable.'],
@@ -61,7 +62,7 @@ export default function ProtocolReassessmentPanel({ athleteId, coach = false, at
   const activeScopes = request?.scopes || [];
   const profile = state?.profile || {};
   const values = form || {
-    nutrition: { goal: profile.goal || '', foods: '', allergies: '', avoid: '', schedule: '', meals: '4', activityLevel: '', trainingSessions: '3' },
+    nutrition: { goal: goalLabel(profile.goal, locale) || '', foods: '', allergies: '', avoid: '', schedule: '', meals: '4', activityLevel: '', trainingSessions: '3' },
     training: { experience: 'BEGINNER', daysPerWeek: '3', sessionMinutes: '60', equipment: '', limitations: '' },
     womensPerformance: { openApp: false },
   };

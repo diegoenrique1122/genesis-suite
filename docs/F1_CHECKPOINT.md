@@ -66,10 +66,19 @@ Bucket `athlete_evidence`: privado, 10 MB, JPEG/PNG/WebP/HEIC/HEIF. La pertenenc
 1. Base, rama, copia de trabajo y laboratorio aislados; línea base completa.
 2. Las herramientas del laboratorio admiten `GENESIS_LAB=genesis-f1` sin cambiar el comportamiento por defecto (`genesis-f0`).
 3. `tools/review/with-review-keys.mjs`: claves del proyecto de revisión solo en memoria y salida filtrada.
+4. **Bloque A (objetivos), implementado y probado en local, sin instalar todavía en staging:**
+   - **Contrato:** `src/utils/goalContract.js` y `src/utils/legacyMacros.js`.
+   - **Consumidores:** alta, cambio de objetivo, ficha y editor del coach, El Arquitecto, encuesta, reevaluación, propuesta semanal y exportación.
+   - **Migración:** `20261201222303_genesis_f1_goal_contract`, con su reversión en `supabase/rollbacks/`.
+   - **Pruebas:**
+     - unitarias 14/14 (41 en total en `verify`);
+     - suite SQL F1 24/24 en Docker, tanto en ensayo transaccional como instalada;
+     - ciclo aplicar → revertir → reaplicar 12/12, con huella exacta y datos conservados;
+     - con F1 instalada, F0 117/117 y fotos 13/13.
 
 ## Próximo paso exacto
 
-Bloque A: contrato central de objetivos (`src/utils/goalContract.js`) con pruebas unitarias. Después, sus consumidores y la migración de objetivos, que acepta los 4 códigos y conserva los valores heredados.
+Bloque B (compresión de fotos): utilidad compartida con decisiones puras separadas de la ejecución en el navegador, conectada a los tres puntos de subida del atleta. Después, el Bloque C (índices con evidencia) y la instalación en staging.
 
 ## Bloqueos y procesos temporales activos
 

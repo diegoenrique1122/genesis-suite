@@ -1,5 +1,6 @@
 // src/services/exportService.js
 import { supabase } from '../supabaseClient';
+import { goalLabel } from '../utils/goalContract.js';
 
 /**
  * Genera un backup B2B en formato .xlsx con el expediente autorizado del atleta.
@@ -56,7 +57,9 @@ export const exportAthleteDataToExcel = async (athleteId) => {
       Edad: profile.age,
       Peso_Inicial: profile.weight,
       Estatura: profile.height,
-      Meta: profile.goal,
+      // Etiqueta legible del contrato de objetivos y el valor guardado tal cual (los heredados no se convierten).
+      Meta: goalLabel(profile.goal, 'es') || '',
+      Meta_valor_guardado: profile.goal ?? '',
       Lesiones: profile.injuries,
       Plan: profile.b2c_plan,
       Inicio_Programa: profile.program_start_date

@@ -370,7 +370,7 @@ console.log('GENESIS_NUTRITION_PLAN_SERVICE_PASS');
 const surveySeed = { pending: false, latest: { revision: 2, answeredAt: '2026-11-28', answers: {
  goal: 'Objetivo revisado', foods: 'Pollo, arroz, lentejas, avena', allergies: 'Lácteos',
  avoid: 'Leche', schedule: 'Mañana y tarde', meals: '2', activityLevel: 'MODERATE', trainingSessions: '4',
-} }, profile: { age: 30, weight: 70, height: 170, gender: 'Masculino', goal: 'Recomposición corporal' } };
+} }, profile: { age: 30, weight: 70, height: 170, gender: 'Masculino', goal: 'RECOMPOSITION' } };
 const surveyForm = surveyDraft(surveySeed);
 assert.equal(surveyForm.meals.length, 14);
 assert.equal(surveyForm.meals[0].items[0].foodName, 'Pollo');
@@ -378,6 +378,11 @@ assert.equal(surveyForm.meals[0].items[0].quantity, '1');
 assert.equal(surveyForm.meals[0].weekDay, 1);
 assert.ok(Number(surveyForm.calories) > 0);
 assert.ok(surveyForm.note.includes('Lácteos'));
+// F1: el objetivo vigente sale del contrato (código RECOMPOSITION); un objetivo no reconocido no se trata como mantenimiento.
+assert.ok(surveyForm.note.includes('Objetivo vigente (perfil): Recomposición corporal'));
+const unknownGoalForm = surveyDraft({ ...surveySeed, profile: { ...surveySeed.profile, goal: 'Recomposición corporal' } });
+assert.equal(unknownGoalForm.calories, '', 'objetivo no reconocido: sin cifras inventadas');
+assert.ok(unknownGoalForm.note.includes('no es uno de los cuatro objetivos'));
 assert.equal(surveyDraft({ ...surveySeed, pending: true }), null);
 
 const chickenCatalog = [{ sourceCode: 'USDA_FDC:171477', name: 'Pechuga de pollo cocida', description: 'Chicken breast', aliases: ['pollo', 'pechuga de pollo'],

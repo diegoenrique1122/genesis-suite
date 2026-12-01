@@ -1,6 +1,7 @@
 import { emptyDraftForm, emptyItem, emptyMeal } from '../services/nutritionPlanService.js';
 import { catalogFoodToDraftItem, matchCatalogFood } from './nutritionCatalog.js';
 import { foodRestrictionConflicts, parseNutritionRestrictions } from './nutritionOptimizer.js';
+import { goalLabel, goalReviewMessage, nutritionRuleForGoal } from './goalContract.js';
 
 export const ACTIVITY_FACTORS = Object.freeze({
   SEDENTARY: 1.2,
@@ -20,33 +21,39 @@ const canonicalGender = (value) => {
   return null;
 };
 
-const goalAdjustment = (goal) => {
-  const normalized = String(goal || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
-  if (/PERDIDA|PÉRDIDA|GRASA|FAT LOSS|OXIDACION/.test(normalized)) return 0.9;
-  if (/GANANCIA|MUSCULAR|MASS GAIN|HYPERTROPHY|HIPERTROFIA/.test(normalized)) return 1.1;
-  return 1;
-};
-
+// El objetivo se interpreta con el contrato central (códigos estables y valores heredados inequívocos). Ya no se deduce
+// de texto libre: un objetivo ausente, desconocido o heredado ambiguo devuelve un resultado que requiere revisión.
 export function calculateNutritionTargets({ age, weight, height, gender, goal, activityLevel }) {
+  const raw = { age, weight, height };
   const numeric = { age: Number(age), weight: Number(weight), height: Number(height) };
   const sex = canonicalGender(gender);
   const activityFactor = ACTIVITY_FACTORS[activityLevel];
-  const missing = Object.entries(numeric).filter(([, value]) => !Number.isFinite(value) || value <= 0).map(([key]) => key);
+  // Un dato ausente nunca cuenta como 0: null, undefined o texto vacío se tratan como «falta».
+  const missing = Object.entries(numeric)
+    .filter(([key, value]) => raw[key] === null || raw[key] === undefined || raw[key] === '' || !Number.isFinite(value) || value <= 0)
+    .map(([key]) => key);
   if (!sex) missing.push('gender');
   if (!activityFactor) missing.push('activityLevel');
-  if (missing.length) return { available: false, missing: [...new Set(missing)] };
+  const goalRule = nutritionRuleForGoal(goal);
+  if (!goalRule.ok) {
+    return { available: false, requiresReview: true, reason: goalRule.reason, goal: goalRule.resolution, missing: [...new Set([...missing, 'goal'])] };
+  }
+  if (missing.length) return { available: false, requiresReview: true, reason: 'DATA_MISSING', goal: goalRule.resolution, missing: [...new Set(missing)] };
 
   // Mifflin-St Jeor is used only to prepare an editable estimate. The coach remains
   // responsible for checking clinical context, observed intake, progress and safety.
   const restingEnergy = (10 * numeric.weight) + (6.25 * numeric.height) - (5 * numeric.age) + (sex === 'MALE' ? 5 : -161);
   const maintenance = restingEnergy * activityFactor;
-  const calories = round(maintenance * goalAdjustment(goal));
-  const proteinPerKg = goalAdjustment(goal) === 0.9 ? 2 : 1.8;
+  const calories = round(maintenance * goalRule.rule.energyFactor);
+  const proteinPerKg = goalRule.rule.proteinPerKg;
   const protein = round(numeric.weight * proteinPerKg);
   const fat = round(numeric.weight * 0.8);
   const carbs = Math.max(0, round((calories - (protein * 4) - (fat * 9)) / 4));
   return {
     available: true,
+    requiresReview: false,
+    goalCode: goalRule.code,
+    goal: goalRule.resolution,
     calories,
     protein,
     carbs,
@@ -86,7 +93,9 @@ export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [], 
     return groups;
   }, {}));
 
-  const targets = calculateNutritionTargets({ ...profile, goal: answers.goal || profile?.goal, activityLevel: answers.activityLevel });
+  // El objetivo vigente es el del perfil (alta o cambio aprobado por el coach). El objetivo escrito en la encuesta es contexto
+  // y preferencia: se muestra en la nota pero no cambia el cálculo.
+  const targets = calculateNutritionTargets({ ...profile, goal: profile?.goal, activityLevel: answers.activityLevel });
   const form = emptyDraftForm();
   const meals = [];
   for (let weekDay = 1; weekDay <= 7; weekDay += 1) {
@@ -117,14 +126,17 @@ export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [], 
     fat: targets.available ? String(targets.fat) : '',
     note: [
       `Encuesta ${survey.latest.revision} · ${survey.latest.answeredAt}`,
-      `Objetivo declarado: ${answers.goal || profile?.goal || 'Sin definir'}`,
+      `Objetivo vigente (perfil): ${goalLabel(profile?.goal, 'es') || 'Sin definir'}`,
+      `Objetivo declarado en la encuesta: ${goalLabel(answers.goal, 'es') || 'Sin respuesta'}`,
       `Alergias o intolerancias declaradas: ${answers.allergies}`,
       `Evitar: ${answers.avoid}`,
       `Horarios y disponibilidad: ${answers.schedule}`,
       `Actividad declarada: ${answers.activityLevel || 'Sin responder'} · sesiones semanales: ${answers.trainingSessions || 'Sin responder'}`,
       targets.available
         ? `Cálculo inicial: ${targets.method}. Gasto en reposo estimado ${targets.restingEnergy} kcal; mantenimiento estimado ${targets.maintenanceCalories} kcal.`
-        : `No se calcularon objetivos automáticos: faltan ${targets.missing.join(', ')}.`,
+        : String(targets.reason || '').startsWith('GOAL_')
+          ? `No se calcularon objetivos automáticos: ${goalReviewMessage(profile?.goal, 'es')}${targets.missing.filter((key) => key !== 'goal').length ? ` También faltan: ${targets.missing.filter((key) => key !== 'goal').join(', ')}.` : ''}`
+          : `No se calcularon objetivos automáticos: faltan ${targets.missing.join(', ')}.`,
       ...(targets.warnings || []),
       `Catálogo verificado: ${allFoods.filter((food) => matchCatalogFood(food, catalog)).length} de ${allFoods.length} alimentos reconocidos.`,
       excludedFoods.length ? `Excluidos por alergias o alimentos a evitar declarados: ${excludedFoods.join(', ')}.` : 'No se detectaron conflictos directos entre el catálogo y las restricciones declaradas.',

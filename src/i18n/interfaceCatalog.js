@@ -1238,5 +1238,12 @@ export const EN_INTERFACE = {
   "Disciplina es un módulo exclusivo del plan Coach Élite. Con tu plan no se consulta el registro diario del atleta.": "Discipline is exclusive to the Elite coach plan. Your plan does not include the athlete daily log.",
   "Alcanzaste el tope de atletas activos de tu plan. Libera una plaza o solicita un cambio de plan en Ajustes.": "You reached your plan's active athlete limit. Free a seat or request a plan change in Settings.",
   "Alcanzaste el tope de 149 atletas activos del plan Coach Élite. Solicita un estudio de plan a medida (Estudio) para seguir creciendo.": "You reached the 149 active athlete limit of the Elite coach plan. Request a custom plan study to keep growing.",
-  "La telemetría de seguimiento es exclusiva del plan Coach Élite.": "Follow-up telemetry is exclusive to the Elite coach plan."
+  "La telemetría de seguimiento es exclusiva del plan Coach Élite.": "Follow-up telemetry is exclusive to the Elite coach plan.",
+  "Elige tu objetivo antes de continuar.": "Choose your goal before continuing.",
+  "Tu borrador anterior indicaba:": "Your previous draft said:",
+  ". Elige el objetivo que mejor lo describe.": ". Choose the goal that best describes it.",
+  "Completa proteína, carbohidratos y grasas antes de guardar.": "Fill in protein, carbohydrates and fats before saving.",
+  "por aclarar": "to clarify",
+  "No hay peso registrado: no se propone un reparto inicial. Escribe los valores manualmente.": "There is no recorded weight: no initial split is proposed. Enter the values manually.",
+  "No hay peso registrado: el requerimiento se mostrará cuando lo registres.": "There is no recorded weight: the requirement will appear once you record it."
 };
