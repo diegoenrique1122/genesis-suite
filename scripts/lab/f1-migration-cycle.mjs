@@ -2,6 +2,7 @@
 //   A (base) -> semilla heredada -> aplicar (B) -> semilla con código -> revertir (C == A, datos conservados)
 //   -> reaplicar (D == B, datos conservados).
 //   GENESIS_LAB=genesis-f1 node scripts/lab/f1-migration-cycle.mjs [goals|indexes|all]
+//   all: aplica objetivos e índice, revierte en orden inverso (índice, objetivos) y reaplica; parte de la base de staging.
 // La huella incluye funciones, políticas, permisos, Storage, disparadores, tablas e índices.
 // Deja el laboratorio con las migraciones aplicadas y sin filas de prueba.
 import { readFileSync } from 'node:fs';
@@ -16,6 +17,11 @@ export const F1_MIGRATIONS = Object.freeze({
     migration: 'supabase/migrations/20261201222303_genesis_f1_goal_contract.sql',
     revert: 'supabase/rollbacks/20261201222303_genesis_f1_goal_contract.revert.sql',
     applied: "select (to_regprocedure('private.genesis_goal_accepted(text)') is not null)::text",
+  },
+  indexes: {
+    migration: 'supabase/migrations/20261201225919_genesis_f1_notification_activity_index.sql',
+    revert: 'supabase/rollbacks/20261201225919_genesis_f1_notification_activity_index.revert.sql',
+    applied: "select (to_regclass('public.system_notifications_created_idx') is not null)::text",
   },
 });
 
@@ -99,6 +105,54 @@ function cycleGoals() {
   return { a, b, c, d };
 }
 
+// Índice: datos de avisos intactos en cada paso y definición exacta tras aplicar.
+function cycleIndexes() {
+  const { migration, revert, applied } = F1_MIGRATIONS.indexes;
+  if (value(applied) !== 'false') fail('el índice de F1 ya está aplicado: el ciclo parte de un laboratorio sin él.');
+  console.log('F1 · ciclo de la migración del índice (genesis-f1)');
+  seedUser(SEEDS.legacy, 'legacy');
+  const recipient = value(`select id from public.users_master where id = '${SEEDS.legacy}'`);
+  queryLocal(`begin; insert into public.system_notifications (recipient_role, recipient_id, title, message, type, created_at)
+    select 'ATHLETE', '${recipient}', 'Aviso ' || g, 'Ciclo', 'INFO', now() - (g || ' minutes')::interval from generate_series(1, 25) g; commit;`);
+  const rows = () => value(`select md5(string_agg(id::text || title || created_at::text, ',' order by id)) from public.system_notifications where recipient_id = '${recipient}'`);
+  const data = rows();
+  const a = fingerprint();
+  run(migration);
+  const b = fingerprint();
+  check('I1', 'aplicar: índice con la definición exacta y válido', value("select pg_get_indexdef('public.system_notifications_created_idx'::regclass)") === 'CREATE INDEX system_notifications_created_idx ON public.system_notifications USING btree (created_at DESC)'
+    && value("select (indisvalid and indisready)::text from pg_index where indexrelid = 'public.system_notifications_created_idx'::regclass") === 'true');
+  check('I2', 'aplicar: los avisos no cambian', rows() === data);
+  check('I3', 'aplicar: ningún otro objeto cambia (solo la huella de índices)', a.split('|').slice(0, 8).join('|') === b.split('|').slice(0, 8).join('|'));
+  let rejected = false;
+  try { run(migration); } catch { rejected = true; }
+  check('I4', 'reaplicar sobre un índice existente: el preflight lo detiene (no se fía de IF NOT EXISTS)', rejected);
+  run(revert);
+  const c = fingerprint();
+  check('I5', 'revertir: catálogo idéntico a la base', c === a, `${a}\n             vs ${c}`);
+  check('I6', 'revertir: los avisos no cambian', rows() === data);
+  run(migration);
+  const d = fingerprint();
+  check('I7', 'reaplicar: mismo catálogo que la primera aplicación', d === b, `${b}\n             vs ${d}`);
+  queryLocal(`delete from public.system_notifications where recipient_id = '${recipient}';`);
+  return { a, b, c, d };
+}
+
+// Ambas migraciones: aplicar en orden, revertir en orden inverso, reaplicar. Debe volver exactamente a la base.
+function cycleAll() {
+  if (value(F1_MIGRATIONS.goals.applied) !== 'false' || value(F1_MIGRATIONS.indexes.applied) !== 'false') fail('el ciclo completo parte de la base (sin migraciones de F1).');
+  console.log('F1 · ciclo completo: objetivos → índice → revertir índice → revertir objetivos → reaplicar');
+  const a = fingerprint();
+  run(F1_MIGRATIONS.goals.migration); run(F1_MIGRATIONS.indexes.migration);
+  const b = fingerprint();
+  run(F1_MIGRATIONS.indexes.revert); run(F1_MIGRATIONS.goals.revert);
+  const c = fingerprint();
+  check('A1', 'revertir las dos (orden inverso): catálogo idéntico a la base', c === a, `${a}\n             vs ${c}`);
+  run(F1_MIGRATIONS.goals.migration); run(F1_MIGRATIONS.indexes.migration);
+  const d = fingerprint();
+  check('A2', 'reaplicar las dos: mismo catálogo que la primera aplicación', d === b, `${b}\n             vs ${d}`);
+  return { a, b, c, d };
+}
+
 function cleanup() {
   const ids = Object.values(SEEDS).map((id) => `'${id}'`).join(',');
   queryLocal(`begin;
@@ -116,8 +170,8 @@ try {
   assertLocalTarget();
   if (value("select count(*) from auth.users where email like 'f0-%@example.test'") !== '0') fail('el laboratorio tiene cuentas f0-* antes de empezar.');
   const which = process.argv[2] ?? 'goals';
-  if (!['goals'].includes(which)) fail('uso: f1-migration-cycle.mjs goals');
-  const prints = cycleGoals();
+  if (!['goals', 'indexes', 'all'].includes(which)) fail('uso: f1-migration-cycle.mjs goals|indexes|all');
+  const prints = which === 'goals' ? cycleGoals() : which === 'indexes' ? cycleIndexes() : cycleAll();
   cleanup();
   console.log(`\nHuellas  A base ${prints.a}\n         B F1   ${prints.b}\n         C rev  ${prints.c}\n         D F1   ${prints.d}`);
   console.log(`F1 · ciclo: ${results.filter(Boolean).length}/${results.length} correctas. El laboratorio queda con la migración aplicada.`);

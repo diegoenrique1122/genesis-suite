@@ -1,0 +1,672 @@
+{
+ "at": "2026-12-01T23:01:02.815Z",
+ "note": "Bloque C de F1: datos sintéticos en Docker genesis-f1 (sin datos de producción). Dos corridas completas (a, b) y una a menor volumen para IDX-3. EXPLAIN (ANALYZE, BUFFERS) con RLS real; 2 calentamientos + 7 medidas, mediana; sin enable_seqscan=off. Una corrida previa con tuplas muertas (escritura medida antes de las consultas) se descartó y el protocolo se corrigió (ver informe).",
+ "decisions": {
+  "IDX-1": "DESCARTADO: ×1,0–1,1; el coste del muro está en la RLS evaluada por fila y en devolver todas las filas sin paginar (hallazgo, no se resuelve con un índice)",
+  "IDX-2": "DESCARTADO: ×1,0–1,1 (4 ms, 50 filas); el plan actual ya combina los índices de sender_id y recipient_id; 8,5 MB y +14–24 % de escritura",
+  "IDX-3": "AÑADIDO (20261201225919): ×4854–4958 con 301 000 avisos y ×513 con 31 000; bandeja propia sin cambios; 2,1 MB; +17–36 % por lote de 5 000 inserciones",
+  "IDX-4": "DESCARTADO: ×1,0–1,2 (≈2–3 ms) al borrar una cuenta; operación rara",
+  "IDX-5": "DESCARTADO: ×1,0–1,1 (≈0,5 ms) al borrar un coach; operación rara"
+ },
+ "buildTime": {
+  "rows": 301000,
+  "transactionalCreateMs": [
+   82.9,
+   76.8
+  ],
+  "concurrentlyMs": 148.5,
+  "validAfterConcurrently": true
+ },
+ "runs": {
+  "a": {
+   "at": "2026-12-01T22:53:04.180Z",
+   "lab": "genesis-f1",
+   "postgres": "PostgreSQL 17.6 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+   "method": {
+    "runs": 7,
+    "warmup": 2,
+    "statistic": "mediana",
+    "explain": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)",
+    "rls": "rol authenticated con JWT de un usuario sintético",
+    "writeCost": "mediana de 5 lotes de 5000 inserciones en transacción revertida, sin disparadores, con usuarios dedicados y VACUUM ANALYZE entre fases",
+    "seqscanForced": false,
+    "order": "VACUUM ANALYZE → consultas sin índice → crear índice + ANALYZE → consultas con índice → escritura con índice → retirar índice + VACUUM → escritura sin índice → VACUUM"
+   },
+   "scale": {
+    "coaches": 40,
+    "athletes": 3000,
+    "wall": 30000,
+    "room": 6000,
+    "privatePerAthlete": 50,
+    "notificationsPerAthlete": 100,
+    "adminNotifications": 1000
+   },
+   "candidates": [
+    {
+     "id": "IDX-1",
+     "table": "public.chat_messages",
+     "index": "public.chat_messages_channel_created_idx",
+     "definition": "create index chat_messages_channel_created_idx on public.chat_messages (channel_type, created_at)",
+     "reason": "Chat.jsx: muro global y sala de coaches filtran channel_type y ordenan por created_at (sin límite). Ningún índice contiene channel_type.",
+     "queries": [
+      {
+       "id": "muro-global (coach Élite)",
+       "before": {
+        "medianMs": 729.13,
+        "minMs": 681.024,
+        "maxMs": 782.003,
+        "rows": 30000,
+        "sharedHitBlocks": 423412,
+        "sharedReadBlocks": 0,
+        "plan": "Sort > Result > Result > Result > Seq Scan(chat_messages)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 697.379,
+        "minMs": 639.559,
+        "maxMs": 812.787,
+        "rows": 30000,
+        "sharedHitBlocks": 303103,
+        "sharedReadBlocks": 0,
+        "plan": "Sort > Result > Result > Result > Bitmap Heap Scan(chat_messages) > BitmapOr > Bitmap Index Scan(chat_messages_channel_created_idx) > Bitmap Index Scan(chat_messages_channel_created_idx) > BitmapOr > Bitmap Index Scan(chat_messages_sender_id_idx) > Bitmap Index Scan(chat_messages_recipient_id_idx)",
+        "planStable": true
+       },
+       "speedup": 1
+      },
+      {
+       "id": "sala-coaches (coach Élite)",
+       "before": {
+        "medianMs": 152.062,
+        "minMs": 144.754,
+        "maxMs": 177.499,
+        "rows": 6000,
+        "sharedHitBlocks": 87412,
+        "sharedReadBlocks": 0,
+        "plan": "Sort > Result > Result > Result > Seq Scan(chat_messages)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 136.201,
+        "minMs": 127.905,
+        "maxMs": 154.738,
+        "rows": 6000,
+        "sharedHitBlocks": 60565,
+        "sharedReadBlocks": 0,
+        "plan": "Sort > Result > Result > Result > Bitmap Heap Scan(chat_messages) > BitmapOr > Bitmap Index Scan(chat_messages_channel_created_idx) > Bitmap Index Scan(chat_messages_channel_created_idx) > BitmapAnd > BitmapOr > Bitmap Index Scan(chat_messages_sender_id_idx) > Bitmap Index Scan(chat_messages_recipient_id_idx) > Bitmap Index Scan(chat_messages_channel_created_idx)",
+        "planStable": true
+       },
+       "speedup": 1.1
+      }
+     ],
+     "sizeBytes": 3391488,
+     "writeCost": {
+      "before5000Ms": 33.8,
+      "after5000Ms": 41.8,
+      "overheadPct": 23.7
+     }
+    },
+    {
+     "id": "IDX-2",
+     "table": "public.chat_messages",
+     "index": "public.chat_messages_private_pair_idx",
+     "definition": "create index chat_messages_private_pair_idx on public.chat_messages (sender_id, recipient_id, created_at) where channel_type = 'PRIVATE'",
+     "reason": "Chat.jsx: conversación privada = (emisor, receptor) OR (receptor, emisor), orden por created_at. Hoy combina los índices sueltos de sender_id y recipient_id.",
+     "queries": [
+      {
+       "id": "privado coach ↔ atleta (coach)",
+       "before": {
+        "medianMs": 4.118,
+        "minMs": 3.856,
+        "maxMs": 4.435,
+        "rows": 50,
+        "sharedHitBlocks": 1398,
+        "sharedReadBlocks": 0,
+        "plan": "Sort > Result > Result > Result > Bitmap Heap Scan(chat_messages) > BitmapOr > BitmapAnd > Bitmap Index Scan(chat_messages_recipient_id_idx) > Bitmap Index Scan(chat_messages_sender_id_idx) > BitmapAnd > Bitmap Index Scan(chat_messages_sender_id_idx) > Bitmap Index Scan(chat_messages_recipient_id_idx)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 4.123,
+        "minMs": 3.916,
+        "maxMs": 4.692,
+        "rows": 50,
+        "sharedHitBlocks": 1385,
+        "sharedReadBlocks": 0,
+        "plan": "Sort > Result > Result > Result > Bitmap Heap Scan(chat_messages) > BitmapOr > Bitmap Index Scan(chat_messages_private_pair_idx) > Bitmap Index Scan(chat_messages_private_pair_idx)",
+        "planStable": true
+       },
+       "speedup": 1
+      }
+     ],
+     "sizeBytes": 8880128,
+     "writeCost": {
+      "before5000Ms": 33.9,
+      "after5000Ms": 38.6,
+      "overheadPct": 13.9
+     }
+    },
+    {
+     "id": "IDX-3",
+     "table": "public.system_notifications",
+     "index": "public.system_notifications_created_idx",
+     "definition": "create index system_notifications_created_idx on public.system_notifications (created_at desc)",
+     "reason": "NotificationCenter: actividad del sistema del Super Admin = recipient_id <> yo, created_at desc, límite 12. Ningún índice ordena solo por fecha.",
+     "queries": [
+      {
+       "id": "actividad del sistema (Super Admin)",
+       "before": {
+        "medianMs": 5766.12,
+        "minMs": 5699.793,
+        "maxMs": 5929.233,
+        "rows": 12,
+        "sharedHitBlocks": 2103001,
+        "sharedReadBlocks": 2386,
+        "plan": "Limit > Result > Sort > Seq Scan(system_notifications)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 1.163,
+        "minMs": 1.012,
+        "maxMs": 1.571,
+        "rows": 12,
+        "sharedHitBlocks": 355,
+        "sharedReadBlocks": 0,
+        "plan": "Limit > Result > Index Scan(system_notifications_created_idx)",
+        "planStable": true
+       },
+       "speedup": 4958
+      },
+      {
+       "id": "bandeja propia (atleta) — control",
+       "before": {
+        "medianMs": 2.327,
+        "minMs": 2.241,
+        "maxMs": 2.564,
+        "rows": 30,
+        "sharedHitBlocks": 768,
+        "sharedReadBlocks": 0,
+        "plan": "Limit > Result > Sort > Bitmap Heap Scan(system_notifications) > Bitmap Index Scan(system_notifications_recipient_id_idx)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 2.63,
+        "minMs": 2.101,
+        "maxMs": 3.259,
+        "rows": 30,
+        "sharedHitBlocks": 768,
+        "sharedReadBlocks": 0,
+        "plan": "Limit > Result > Sort > Bitmap Heap Scan(system_notifications) > Bitmap Index Scan(system_notifications_recipient_id_idx)",
+        "planStable": true
+       },
+       "speedup": 0.9
+      }
+     ],
+     "sizeBytes": 2187264,
+     "writeCost": {
+      "before5000Ms": 27.5,
+      "after5000Ms": 32.6,
+      "overheadPct": 18.5
+     }
+    },
+    {
+     "id": "IDX-4",
+     "table": "public.athlete_programs",
+     "index": "public.athlete_programs_created_by_idx",
+     "definition": "create index athlete_programs_created_by_idx on public.athlete_programs (created_by)",
+     "reason": "Clave foránea sin índice: borrar una cuenta (users_master) ejecuta SET NULL sobre athlete_programs.created_by.",
+     "queries": [
+      {
+       "id": "SET NULL al borrar una cuenta (local, revertido)",
+       "before": {
+        "medianMs": 3.269,
+        "minMs": 2.288,
+        "maxMs": 3.661,
+        "rows": 0,
+        "sharedHitBlocks": 2413,
+        "sharedReadBlocks": 0,
+        "plan": "ModifyTable(athlete_programs) > Seq Scan(athlete_programs)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 3.277,
+        "minMs": 2.996,
+        "maxMs": 3.837,
+        "rows": 0,
+        "sharedHitBlocks": 2690,
+        "sharedReadBlocks": 0,
+        "plan": "ModifyTable(athlete_programs) > Bitmap Heap Scan(athlete_programs) > Bitmap Index Scan(athlete_programs_created_by_idx)",
+        "planStable": true
+       },
+       "speedup": 1
+      }
+     ],
+     "sizeBytes": 57344,
+     "writeCost": null
+    },
+    {
+     "id": "IDX-5",
+     "table": "private.athlete_goal_changes",
+     "index": "private.athlete_goal_changes_coach_idx",
+     "definition": "create index athlete_goal_changes_coach_idx on private.athlete_goal_changes (coach_id)",
+     "reason": "Clave foránea sin índice: borrar un coach ejecuta SET NULL sobre athlete_goal_changes.coach_id.",
+     "queries": [
+      {
+       "id": "SET NULL al borrar un coach (local, revertido)",
+       "before": {
+        "medianMs": 0.509,
+        "minMs": 0.475,
+        "maxMs": 0.833,
+        "rows": 0,
+        "sharedHitBlocks": 320,
+        "sharedReadBlocks": 0,
+        "plan": "ModifyTable(athlete_goal_changes) > Seq Scan(coaches_profile) > Seq Scan(athlete_goal_changes)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 0.5,
+        "minMs": 0.442,
+        "maxMs": 0.635,
+        "rows": 0,
+        "sharedHitBlocks": 381,
+        "sharedReadBlocks": 0,
+        "plan": "ModifyTable(athlete_goal_changes) > Seq Scan(coaches_profile) > Bitmap Heap Scan(athlete_goal_changes) > Bitmap Index Scan(athlete_goal_changes_coach_idx)",
+        "planStable": true
+       },
+       "speedup": 1
+      }
+     ],
+     "sizeBytes": 32768,
+     "writeCost": null
+    }
+   ],
+   "seed": {
+    "seconds": 5,
+    "counts": {
+     "athlete_goal_changes": 1500,
+     "users_master": 3041,
+     "athlete_programs": 6000,
+     "chat_messages": 186000,
+     "system_notifications": 301000
+    }
+   },
+   "cleanup": {
+    "remainingRows": "ninguna"
+   }
+  },
+  "b": {
+   "at": "2026-12-01T22:55:09.115Z",
+   "lab": "genesis-f1",
+   "postgres": "PostgreSQL 17.6 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+   "method": {
+    "runs": 7,
+    "warmup": 2,
+    "statistic": "mediana",
+    "explain": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)",
+    "rls": "rol authenticated con JWT de un usuario sintético",
+    "writeCost": "mediana de 5 lotes de 5000 inserciones en transacción revertida, sin disparadores, con usuarios dedicados y VACUUM ANALYZE entre fases",
+    "seqscanForced": false,
+    "order": "VACUUM ANALYZE → consultas sin índice → crear índice + ANALYZE → consultas con índice → escritura con índice → retirar índice + VACUUM → escritura sin índice → VACUUM"
+   },
+   "scale": {
+    "coaches": 40,
+    "athletes": 3000,
+    "wall": 30000,
+    "room": 6000,
+    "privatePerAthlete": 50,
+    "notificationsPerAthlete": 100,
+    "adminNotifications": 1000
+   },
+   "candidates": [
+    {
+     "id": "IDX-1",
+     "table": "public.chat_messages",
+     "index": "public.chat_messages_channel_created_idx",
+     "definition": "create index chat_messages_channel_created_idx on public.chat_messages (channel_type, created_at)",
+     "reason": "Chat.jsx: muro global y sala de coaches filtran channel_type y ordenan por created_at (sin límite). Ningún índice contiene channel_type.",
+     "queries": [
+      {
+       "id": "muro-global (coach Élite)",
+       "before": {
+        "medianMs": 731.006,
+        "minMs": 678.339,
+        "maxMs": 807.357,
+        "rows": 30000,
+        "sharedHitBlocks": 331053,
+        "sharedReadBlocks": 5326,
+        "plan": "Sort > Result > Result > Result > Seq Scan(chat_messages)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 671.916,
+        "minMs": 659.147,
+        "maxMs": 721.85,
+        "rows": 30000,
+        "sharedHitBlocks": 333026,
+        "sharedReadBlocks": 0,
+        "plan": "Sort > Result > Result > Result > Bitmap Heap Scan(chat_messages) > BitmapOr > Bitmap Index Scan(chat_messages_channel_created_idx) > Bitmap Index Scan(chat_messages_channel_created_idx) > BitmapOr > Bitmap Index Scan(chat_messages_sender_id_idx) > Bitmap Index Scan(chat_messages_recipient_id_idx)",
+        "planStable": true
+       },
+       "speedup": 1.1
+      },
+      {
+       "id": "sala-coaches (coach Élite)",
+       "before": {
+        "medianMs": 162.56,
+        "minMs": 148.527,
+        "maxMs": 170.45,
+        "rows": 6000,
+        "sharedHitBlocks": 67341,
+        "sharedReadBlocks": 5038,
+        "plan": "Sort > Result > Result > Result > Seq Scan(chat_messages)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 146.044,
+        "minMs": 135.569,
+        "maxMs": 157.282,
+        "rows": 6000,
+        "sharedHitBlocks": 66565,
+        "sharedReadBlocks": 0,
+        "plan": "Sort > Result > Result > Result > Bitmap Heap Scan(chat_messages) > BitmapOr > Bitmap Index Scan(chat_messages_channel_created_idx) > Bitmap Index Scan(chat_messages_channel_created_idx) > BitmapAnd > BitmapOr > Bitmap Index Scan(chat_messages_sender_id_idx) > Bitmap Index Scan(chat_messages_recipient_id_idx) > Bitmap Index Scan(chat_messages_channel_created_idx)",
+        "planStable": true
+       },
+       "speedup": 1.1
+      }
+     ],
+     "sizeBytes": 3391488,
+     "writeCost": {
+      "before5000Ms": 33.5,
+      "after5000Ms": 41.1,
+      "overheadPct": 22.7
+     }
+    },
+    {
+     "id": "IDX-2",
+     "table": "public.chat_messages",
+     "index": "public.chat_messages_private_pair_idx",
+     "definition": "create index chat_messages_private_pair_idx on public.chat_messages (sender_id, recipient_id, created_at) where channel_type = 'PRIVATE'",
+     "reason": "Chat.jsx: conversación privada = (emisor, receptor) OR (receptor, emisor), orden por created_at. Hoy combina los índices sueltos de sender_id y recipient_id.",
+     "queries": [
+      {
+       "id": "privado coach ↔ atleta (coach)",
+       "before": {
+        "medianMs": 4.22,
+        "minMs": 3.866,
+        "maxMs": 4.502,
+        "rows": 50,
+        "sharedHitBlocks": 1448,
+        "sharedReadBlocks": 0,
+        "plan": "Sort > Result > Result > Result > Bitmap Heap Scan(chat_messages) > BitmapOr > BitmapAnd > Bitmap Index Scan(chat_messages_recipient_id_idx) > Bitmap Index Scan(chat_messages_sender_id_idx) > BitmapAnd > Bitmap Index Scan(chat_messages_sender_id_idx) > Bitmap Index Scan(chat_messages_recipient_id_idx)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 3.828,
+        "minMs": 3.668,
+        "maxMs": 3.972,
+        "rows": 50,
+        "sharedHitBlocks": 1435,
+        "sharedReadBlocks": 0,
+        "plan": "Sort > Result > Result > Result > Bitmap Heap Scan(chat_messages) > BitmapOr > Bitmap Index Scan(chat_messages_private_pair_idx) > Bitmap Index Scan(chat_messages_private_pair_idx)",
+        "planStable": true
+       },
+       "speedup": 1.1
+      }
+     ],
+     "sizeBytes": 8880128,
+     "writeCost": {
+      "before5000Ms": 33.3,
+      "after5000Ms": 41.4,
+      "overheadPct": 24.3
+     }
+    },
+    {
+     "id": "IDX-3",
+     "table": "public.system_notifications",
+     "index": "public.system_notifications_created_idx",
+     "definition": "create index system_notifications_created_idx on public.system_notifications (created_at desc)",
+     "reason": "NotificationCenter: actividad del sistema del Super Admin = recipient_id <> yo, created_at desc, límite 12. Ningún índice ordena solo por fecha.",
+     "queries": [
+      {
+       "id": "actividad del sistema (Super Admin)",
+       "before": {
+        "medianMs": 5723.046,
+        "minMs": 5585.775,
+        "maxMs": 5889.918,
+        "rows": 12,
+        "sharedHitBlocks": 2103006,
+        "sharedReadBlocks": 5868,
+        "plan": "Limit > Result > Sort > Seq Scan(system_notifications)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 1.179,
+        "minMs": 1.053,
+        "maxMs": 1.266,
+        "rows": 12,
+        "sharedHitBlocks": 355,
+        "sharedReadBlocks": 0,
+        "plan": "Limit > Result > Index Scan(system_notifications_created_idx)",
+        "planStable": true
+       },
+       "speedup": 4854.2
+      },
+      {
+       "id": "bandeja propia (atleta) — control",
+       "before": {
+        "medianMs": 2.334,
+        "minMs": 2.022,
+        "maxMs": 3.628,
+        "rows": 30,
+        "sharedHitBlocks": 768,
+        "sharedReadBlocks": 0,
+        "plan": "Limit > Result > Sort > Bitmap Heap Scan(system_notifications) > Bitmap Index Scan(system_notifications_recipient_id_idx)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 2.116,
+        "minMs": 2.085,
+        "maxMs": 2.747,
+        "rows": 30,
+        "sharedHitBlocks": 768,
+        "sharedReadBlocks": 0,
+        "plan": "Limit > Result > Sort > Bitmap Heap Scan(system_notifications) > Bitmap Index Scan(system_notifications_recipient_id_idx)",
+        "planStable": true
+       },
+       "speedup": 1.1
+      }
+     ],
+     "sizeBytes": 2187264,
+     "writeCost": {
+      "before5000Ms": 27.7,
+      "after5000Ms": 32.5,
+      "overheadPct": 17.3
+     }
+    },
+    {
+     "id": "IDX-4",
+     "table": "public.athlete_programs",
+     "index": "public.athlete_programs_created_by_idx",
+     "definition": "create index athlete_programs_created_by_idx on public.athlete_programs (created_by)",
+     "reason": "Clave foránea sin índice: borrar una cuenta (users_master) ejecuta SET NULL sobre athlete_programs.created_by.",
+     "queries": [
+      {
+       "id": "SET NULL al borrar una cuenta (local, revertido)",
+       "before": {
+        "medianMs": 2.459,
+        "minMs": 2.393,
+        "maxMs": 3.327,
+        "rows": 0,
+        "sharedHitBlocks": 2526,
+        "sharedReadBlocks": 0,
+        "plan": "ModifyTable(athlete_programs) > Seq Scan(athlete_programs)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 2.108,
+        "minMs": 1.927,
+        "maxMs": 2.512,
+        "rows": 0,
+        "sharedHitBlocks": 2678,
+        "sharedReadBlocks": 0,
+        "plan": "ModifyTable(athlete_programs) > Bitmap Heap Scan(athlete_programs) > Bitmap Index Scan(athlete_programs_created_by_idx)",
+        "planStable": true
+       },
+       "speedup": 1.2
+      }
+     ],
+     "sizeBytes": 57344,
+     "writeCost": null
+    },
+    {
+     "id": "IDX-5",
+     "table": "private.athlete_goal_changes",
+     "index": "private.athlete_goal_changes_coach_idx",
+     "definition": "create index athlete_goal_changes_coach_idx on private.athlete_goal_changes (coach_id)",
+     "reason": "Clave foránea sin índice: borrar un coach ejecuta SET NULL sobre athlete_goal_changes.coach_id.",
+     "queries": [
+      {
+       "id": "SET NULL al borrar un coach (local, revertido)",
+       "before": {
+        "medianMs": 0.536,
+        "minMs": 0.468,
+        "maxMs": 0.604,
+        "rows": 0,
+        "sharedHitBlocks": 388,
+        "sharedReadBlocks": 0,
+        "plan": "ModifyTable(athlete_goal_changes) > Seq Scan(coaches_profile) > Seq Scan(athlete_goal_changes)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 0.495,
+        "minMs": 0.43,
+        "maxMs": 0.579,
+        "rows": 0,
+        "sharedHitBlocks": 414,
+        "sharedReadBlocks": 0,
+        "plan": "ModifyTable(athlete_goal_changes) > Seq Scan(coaches_profile) > Bitmap Heap Scan(athlete_goal_changes) > Bitmap Index Scan(athlete_goal_changes_coach_idx)",
+        "planStable": true
+       },
+       "speedup": 1.1
+      }
+     ],
+     "sizeBytes": 32768,
+     "writeCost": null
+    }
+   ],
+   "seed": {
+    "seconds": 6,
+    "counts": {
+     "athlete_goal_changes": 1500,
+     "users_master": 3041,
+     "athlete_programs": 6000,
+     "chat_messages": 186000,
+     "system_notifications": 301000
+    }
+   },
+   "cleanup": {
+    "remainingRows": "ninguna"
+   }
+  },
+  "smallVolumeIdx3": {
+   "at": "2026-12-01T22:57:13.008Z",
+   "lab": "genesis-f1",
+   "postgres": "PostgreSQL 17.6 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+   "method": {
+    "runs": 7,
+    "warmup": 2,
+    "statistic": "mediana",
+    "explain": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)",
+    "rls": "rol authenticated con JWT de un usuario sintético",
+    "writeCost": "mediana de 5 lotes de 5000 inserciones en transacción revertida, sin disparadores, con usuarios dedicados y VACUUM ANALYZE entre fases",
+    "seqscanForced": false,
+    "order": "VACUUM ANALYZE → consultas sin índice → crear índice + ANALYZE → consultas con índice → escritura con índice → retirar índice + VACUUM → escritura sin índice → VACUUM"
+   },
+   "scale": {
+    "coaches": 40,
+    "athletes": 3000,
+    "wall": 30000,
+    "room": 6000,
+    "privatePerAthlete": 50,
+    "notificationsPerAthlete": 10,
+    "adminNotifications": 1000
+   },
+   "candidates": [
+    {
+     "id": "IDX-3",
+     "table": "public.system_notifications",
+     "index": "public.system_notifications_created_idx",
+     "definition": "create index system_notifications_created_idx on public.system_notifications (created_at desc)",
+     "reason": "NotificationCenter: actividad del sistema del Super Admin = recipient_id <> yo, created_at desc, límite 12. Ningún índice ordena solo por fecha.",
+     "queries": [
+      {
+       "id": "actividad del sistema (Super Admin)",
+       "before": {
+        "medianMs": 582.711,
+        "minMs": 534.203,
+        "maxMs": 668.811,
+        "rows": 12,
+        "sharedHitBlocks": 211086,
+        "sharedReadBlocks": 0,
+        "plan": "Limit > Result > Sort > Seq Scan(system_notifications)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 1.136,
+        "minMs": 1.062,
+        "maxMs": 1.368,
+        "rows": 12,
+        "sharedHitBlocks": 355,
+        "sharedReadBlocks": 0,
+        "plan": "Limit > Result > Index Scan(system_notifications_created_idx)",
+        "planStable": true
+       },
+       "speedup": 512.9
+      },
+      {
+       "id": "bandeja propia (atleta) — control",
+       "before": {
+        "medianMs": 1.075,
+        "minMs": 0.978,
+        "maxMs": 1.212,
+        "rows": 10,
+        "sharedHitBlocks": 318,
+        "sharedReadBlocks": 0,
+        "plan": "Limit > Result > Sort > Bitmap Heap Scan(system_notifications) > Bitmap Index Scan(system_notifications_recipient_id_idx)",
+        "planStable": true
+       },
+       "after": {
+        "medianMs": 1.042,
+        "minMs": 1.004,
+        "maxMs": 1.251,
+        "rows": 10,
+        "sharedHitBlocks": 318,
+        "sharedReadBlocks": 0,
+        "plan": "Limit > Result > Sort > Bitmap Heap Scan(system_notifications) > Bitmap Index Scan(system_notifications_recipient_id_idx)",
+        "planStable": true
+       },
+       "speedup": 1
+      }
+     ],
+     "sizeBytes": 335872,
+     "writeCost": {
+      "before5000Ms": 25.4,
+      "after5000Ms": 34.5,
+      "overheadPct": 35.8
+     }
+    }
+   ],
+   "seed": {
+    "seconds": 4,
+    "counts": {
+     "athlete_goal_changes": 1500,
+     "users_master": 3041,
+     "athlete_programs": 6000,
+     "chat_messages": 186000,
+     "system_notifications": 31000
+    }
+   },
+   "cleanup": {
+    "remainingRows": "ninguna"
+   }
+  }
+ }
+}
