@@ -1,6 +1,6 @@
 # Plan de producción · F0 → corrección del alta (servidor) y después la interfaz
 
-Estado: **fase A ejecutada el 1 de diciembre de 2026 con veredicto GO** (`docs/RELEASE_FASE_A_PRODUCCION.md`). Solo hubo lecturas en producción; Netlify no se consultó. **Fase B pendiente de «APROBADO PARA PUBLICAR».** Proyecto de producción: `kfcprkjhlcimdfcxputm`.
+Estado: **fase A ejecutada el 1 de diciembre de 2026 con veredicto GO** (`docs/RELEASE_FASE_A_PRODUCCION.md`). Solo hubo lecturas en producción; Netlify no se consultó. **Fase B del servidor ejecutada el 1 de diciembre de 2026:** F0 y la corrección del alta aplicadas, verificadas y registradas (`docs/RELEASE_FASE_B_PRODUCCION.md`). La interfaz (§4) se publica después. Proyecto de producción: `kfcprkjhlcimdfcxputm`.
 
 ## 0. Qué se publica
 
