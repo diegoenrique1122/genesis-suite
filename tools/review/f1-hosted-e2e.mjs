@@ -58,6 +58,10 @@ const ok = (id, desc, expected, observed, pass = String(expected) === String(obs
   log(`${pass ? 'PASS' : 'FAIL'} ${id} | ${desc} | esperado: ${expected} | observado: ${observed}`);
 };
 const t = (locale, text) => (locale === 'en' ? (EN_INTERFACE[text] ?? text) : text);
+// Una espera de respuesta que vence mientras el flujo espera otra cosa no debe tumbar el proceso antes del finally
+// (la limpieza tiene que ejecutarse siempre): el rechazo se gestiona aquí y vuelve a lanzarse al hacer await.
+process.on('unhandledRejection', (error) => log(`aviso: rechazo no gestionado (${String(error?.message ?? error).split('\n')[0].slice(0, 160)})`));
+const expectResponse = (page, predicate, timeout = 60000) => { const p = page.waitForResponse(predicate, { timeout }); p.catch(() => {}); return p; };
 
 async function assertKeysBelongToReview() {
   for (const [name, key] of [['pública', publicKey], ['administración', adminKey]]) {
@@ -268,8 +272,8 @@ async function onboard(who, { code, goal, gender = 'Masculino', photoFile = null
   await page.getByTestId('defer-onboarding-photos').waitFor({ timeout: 30000 });
   let upload = null;
   if (photoFile) {
-    const uploadResponse = page.waitForResponse((r) => r.url().includes('/storage/v1/object/athlete_evidence/') && r.request().method() === 'POST', { timeout: 90000 });
-    const draftSaved = page.waitForResponse((r) => r.url().startsWith(EDGE) && r.request().method() === 'POST' && r.request().postDataJSON()?.draft?.frontPath, { timeout: 90000 });
+    const uploadResponse = expectResponse(page, (r) => r.url().includes('/storage/v1/object/athlete_evidence/') && r.request().method() === 'POST', 90000);
+    const draftSaved = expectResponse(page, (r) => r.url().startsWith(EDGE) && r.request().method() === 'POST' && r.request().postDataJSON()?.draft?.frontPath, 90000);
     await page.locator('input[type="file"]').first().setInputFiles(photoFile);
     const up = await uploadResponse;
     upload = { status: up.status(), contentType: (await up.request().allHeaders())['content-type'] ?? '', path: decodeURIComponent(new URL(up.url()).pathname.split('/object/athlete_evidence/')[1] || '') };
@@ -281,7 +285,7 @@ async function onboard(who, { code, goal, gender = 'Masculino', photoFile = null
   await dialog.waitFor({ timeout: 15000 });
   await dialog.getByRole('button', { name: t(L, photoFile ? 'Continuar con estas fotos' : 'Continuar sin fotos'), exact: true }).click();
   await page.locator('label:has(input[type=checkbox])').click();
-  const complete = page.waitForResponse((r) => r.url().startsWith(EDGE) && r.request().method() === 'POST' && r.request().postDataJSON()?.action === 'COMPLETE_ONBOARDING', { timeout: 60000 });
+  const complete = expectResponse(page, (r) => r.url().startsWith(EDGE) && r.request().method() === 'POST' && r.request().postDataJSON()?.action === 'COMPLETE_ONBOARDING', 60000);
   await page.getByRole('button', { name: t(L, 'Firmar y Acceder'), exact: true }).click();
   const response = await complete;
   const request = response.request().postDataJSON();
@@ -354,7 +358,7 @@ try {
     await panel.locator('summary').click();
     const current = (await c.page.getByTestId('goal-current').innerText()).trim();
     await panel.locator('textarea').fill('Revisar el objetivo tras las primeras semanas.');
-    const requested = c.page.waitForResponse((r) => r.url().includes('/rpc/genesis_goal_change') && r.request().method() === 'POST' && r.request().postDataJSON()?.p_action === 'REQUEST');
+    const requested = expectResponse(c.page, (r) => r.url().includes('/rpc/genesis_goal_change') && r.request().method() === 'POST' && r.request().postDataJSON()?.p_action === 'REQUEST');
     await panel.getByRole('button', { name: 'Solicitar cambio de objetivo', exact: true }).click();
     ok('C.1', 'el coach ve el objetivo vigente legible y solicita la revisión', 'Equilibrio / mantenimiento/200', `${current}/${(await requested).status()}`);
     await c.close();
@@ -367,7 +371,7 @@ try {
     await sel.selectOption('MUSCLE_GAIN');
     await ap.getByLabel('Alimentos que disfrutas y puedes conseguir').fill('Pollo, arroz, avena, frutas');
     await ap.getByLabel('Alergias o intolerancias (o “ninguna”)').fill('Ninguna');
-    const submitted = a.page.waitForResponse((r) => r.url().includes('/rpc/genesis_goal_change') && r.request().postDataJSON()?.p_action === 'SUBMIT');
+    const submitted = expectResponse(a.page, (r) => r.url().includes('/rpc/genesis_goal_change') && r.request().postDataJSON()?.p_action === 'SUBMIT');
     await ap.getByRole('button', { name: 'Enviar evaluación al coach', exact: true }).click();
     const submitBody = (await submitted).request().postDataJSON();
     ok('C.2', 'el atleta no puede proponer su mismo objetivo y envía MUSCLE_GAIN como código', 'MAINTENANCE/MUSCLE_GAIN', `${disabled}/${submitBody.p_answers?.goal}`);
@@ -378,7 +382,7 @@ try {
     await c.page.goto(`${APP}/coach/client/${a1.profileId}`);
     const cp = c.page.getByTestId('goal-change-panel');
     await cp.getByLabel('Indicaciones de la revisión').fill('Aprobado: ajustar rutina y nutrición en sus borradores.');
-    const approved = c.page.waitForResponse((r) => r.url().includes('/rpc/genesis_goal_change') && r.request().postDataJSON()?.p_action === 'APPROVE');
+    const approved = expectResponse(c.page, (r) => r.url().includes('/rpc/genesis_goal_change') && r.request().postDataJSON()?.p_action === 'APPROVE');
     await cp.getByRole('button', { name: 'Aprobar objetivo', exact: true }).click();
     const approvedBody = await (await approved).json();
     await c.page.reload();
@@ -390,18 +394,35 @@ try {
     await c.page.goto(`${APP}/coach/client/${a1.profileId}?tab=nutrition`);
     const reopen = c.page.getByRole('button', { name: /Solicitar actualización nutricional/ });
     await reopen.waitFor();
-    const reset = c.page.waitForResponse((r) => r.url().includes('/rpc/genesis_nutrition_survey') && r.request().postDataJSON()?.p_action === 'RESET');
+    const reset = expectResponse(c.page, (r) => r.url().includes('/rpc/genesis_nutrition_survey') && r.request().postDataJSON()?.p_action === 'RESET');
     await reopen.click();
     ok('C.5', 'el coach reabre la encuesta nutricional (sin tocar el objetivo)', '200', String((await reset).status()));
     await c.close();
 
     a = await session(a1, 'movil');
     await a.page.goto(`${APP}/client/arquitecto`);
+    // Sin programa nutricional y con la rutina en NEW, El Arquitecto pide primero la recalibración heredada (capa a pantalla
+    // completa). Se completa como lo haría el atleta: muestra el objetivo vigente legible y ya no lo reescribe.
+    const recalibrate = a.page.getByRole('button', { name: /Iniciar Recalibración/ });
+    await recalibrate.waitFor({ timeout: 30000 }).catch(() => {});
+    if (await recalibrate.isVisible()) {
+      const shownGoal = await a.page.getByLabel('Objetivo vigente').inputValue();
+      const before = await profile(a1.profileId, 'goal,weight');
+      const alertsBefore = a.alerts.length;
+      await recalibrate.click();
+      for (let i = 0; i < 30 && a.alerts.length === alertsBefore; i += 1) await sleep(500);
+      const after = await profile(a1.profileId, 'goal,weight');
+      ok('C.5b', 'recalibración heredada: objetivo legible de solo lectura y sin reescribirlo al guardar', 'Ganancia muscular/MUSCLE_GAIN→MUSCLE_GAIN',
+        `${shownGoal}/${before.goal}→${after.goal}`);
+    }
     const goalField = a.page.getByLabel('¿Qué objetivo quieres acordar con tu entrenador?');
     await goalField.waitFor();
     const prefilled = await goalField.inputValue();
     await a.page.getByLabel('Nivel de actividad habitual').selectOption('MODERATE');
-    const saved = a.page.waitForResponse((r) => r.url().includes('/rpc/genesis_nutrition_survey') && r.request().postDataJSON()?.p_action === 'SAVE');
+    const invalid = await goalField.evaluate((el) => [...el.form.elements].filter((x) => !x.checkValidity()).map((x) => `${x.tagName}:${x.labels?.[0]?.innerText?.slice(0, 40) ?? x.name}:${x.validationMessage}`));
+    if (invalid.length) log('  C.6 campos no válidos antes de enviar:', invalid.join(' | '));
+    await a.page.screenshot({ path: join(SHOTS, 'encuesta-reabierta-movil.png'), fullPage: true });
+    const saved = expectResponse(a.page, (r) => r.url().includes('/rpc/genesis_nutrition_survey') && r.request().postDataJSON()?.p_action === 'SAVE');
     await a.page.getByRole('button', { name: 'Enviar respuestas al entrenador', exact: true }).click();
     ok('C.6', 'encuesta reabierta: el objetivo aparece legible (no MUSCLE_GAIN) y la respuesta se guarda', 'Ganancia muscular/200', `${prefilled}/${(await saved).status()}`);
     ok('C.7', 'responder la encuesta no cambia el objetivo vigente', 'MUSCLE_GAIN', (await profile(a1.profileId)).goal);
@@ -423,7 +444,7 @@ try {
     for (let i = 0; i < await inputs.count(); i += 1) { const el = inputs.nth(i); if (!(await el.inputValue())) await el.fill('Ninguna'); }
     const required = panel.locator('select[required]');
     for (let i = 0; i < await required.count(); i += 1) { const el = required.nth(i); if (!(await el.inputValue())) await el.selectOption({ index: 1 }); }
-    const sent = a.page.waitForResponse((r) => r.url().includes('/rpc/genesis_protocol_reevaluation') && r.request().postDataJSON()?.p_action === 'SUBMIT');
+    const sent = expectResponse(a.page, (r) => r.url().includes('/rpc/genesis_protocol_reevaluation') && r.request().postDataJSON()?.p_action === 'SUBMIT');
     await panel.getByRole('button', { name: 'Enviar evaluación al coach', exact: true }).click();
     const sentBody = await (await sent).json();
     await a.close();
@@ -473,7 +494,7 @@ try {
     // Con el informe fotográfico cerrado, el primer campo de archivo es el de la primera comida.
     const mealInput = a.page.locator('input[type="file"]').first();
     await mealInput.waitFor({ state: 'attached' });
-    const mealUpload = a.page.waitForResponse((r) => r.url().includes('/storage/v1/object/athlete_evidence/') && r.url().includes('daily_meals') && r.request().method() === 'POST', { timeout: 90000 });
+    const mealUpload = expectResponse(a.page, (r) => r.url().includes('/storage/v1/object/athlete_evidence/') && r.url().includes('daily_meals') && r.request().method() === 'POST', 90000);
     await mealInput.setInputFiles(join(PHOTOS, 'food-nci.jpg'));
     const meal = await mealUpload;
     const mealPath = decodeURIComponent(new URL(meal.url()).pathname.split('/object/athlete_evidence/')[1] || '');
@@ -503,14 +524,23 @@ try {
       'true', String(uploads.length === 3 && uploads.every((s) => s === 200) && heads.length === 3 && heads.every((h) => Math.max(h.width, h.height) === 1080 && ['image/webp', 'image/jpeg'].includes(h.type) && h.mimetype === h.type) && Number(row.weight_recorded) === 67.5), undefined);
     results[results.length - 1].observed = `${uploads.join(',')} · ${heads.map((h) => `${h.type.slice(6)} ${h.width}×${h.height} ${Math.round(h.size / 1024)}KB`).join(' | ')} · ${row.weight_recorded}`;
     const c = await session(cl, 'escritorio', 'en');
-    await c.page.goto(`${APP}/coach/client/${al.profileId}?tab=gallery`);
-    await c.page.waitForTimeout(4000);
-    const shown = (await loadedEvidenceImages(c.page)).filter((i) => i.w > 0).map((i) => i.path);
-    const expected = [row.front_path, row.side_path, row.back_path].filter(Boolean);
+    // La galería es una pestaña (el parámetro ?tab solo admite training y nutrition): se abre y se recorren sus semanas.
+    await c.page.goto(`${APP}/coach/client/${al.profileId}`);
+    await c.page.getByRole('button', { name: /^(Gallery|Galería)$/i }).click();
+    await c.page.waitForTimeout(2500);
+    const shown = new Set();
+    const weeks = c.page.getByRole('button', { name: /^(Week|Semana) \d+/i });
+    for (let i = 0; i < Math.max(1, await weeks.count()); i += 1) {
+      if (await weeks.count()) await weeks.nth(i).click();
+      await c.page.waitForTimeout(2500);
+      for (const img of await loadedEvidenceImages(c.page)) if (img.w > 0) shown.add(img.path);
+    }
+    const weekCount = await weeks.count();
+    const expected = [B.upload.path, row.front_path, row.side_path, row.back_path].filter(Boolean);
     await c.page.screenshot({ path: join(SHOTS, 'galeria-coach-elite-en.png') });
     await c.close();
-    ok('F.3', 'el coach Élite recupera las fotos (alta y progreso) desde Storage privado', 'true', String(shown.includes(B.upload.path) || expected.some((p) => shown.includes(p))), undefined);
-    results[results.length - 1].observed = `${shown.length} imágenes cargadas`;
+    ok('F.3', 'el coach Élite recupera desde Storage privado la foto del alta y las 3 de progreso', 'true', String(expected.every((p) => shown.has(p))), undefined);
+    results[results.length - 1].observed = `${expected.filter((p) => shown.has(p)).length}/${expected.length} esperadas cargadas (${shown.size} imágenes en total, ${weekCount} botones de semana)`;
   }
 
   // ------------------------------------------------------------------ G. elegibilidad: 7 perfiles × 4 apps
