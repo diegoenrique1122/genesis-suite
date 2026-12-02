@@ -293,6 +293,9 @@ export default function MonitoreoDisciplina() {
           {!writable && read?.local_date && <p className="text-[11px] text-neutral-500 mt-1">{uiText('Solo lectura: puedes registrar hoy y ayer.', locale)}</p>}
         </header>
 
+        {/* Informe fotográfico de progreso: misma posición que antes de F3 (se despliega solo cuando lo pide el coach). */}
+        <PhotoReport athlete={athlete} locale={locale} />
+
         {loadError && (
           <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-200 flex flex-wrap items-center gap-3" role="alert">
             <AlertTriangle size={16} />{disciplineErrorMessage(loadError, locale)}
@@ -548,7 +551,6 @@ export default function MonitoreoDisciplina() {
           </>
         )}
 
-        <PhotoReport athlete={athlete} locale={locale} />
       </main>
     </div>
   );

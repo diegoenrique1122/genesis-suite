@@ -1,0 +1,137 @@
+{
+  "fase": "F3 del lote de actualización (Disciplina «Hoy»)",
+  "fecha": "2026-12-02",
+  "migracion": {
+    "version": "20261202161645",
+    "nombre": "genesis_f3_discipline_today",
+    "sha256_blob": "36af478768408bf8d5d43d30fa71342842da41649bfec1bcda7e7d8ad86dddd5",
+    "bytes": 60569
+  },
+  "reversion": {
+    "archivo": "supabase/rollbacks/20261202161645_genesis_f3_discipline_today.revert.sql",
+    "sha256_blob": "98b3d42ed5e5c38d483d0c43a34097cb14199f6dd71db330cc1968bbbc2b7eff",
+    "bytes": 4860
+  },
+  "huellas": {
+    "orden": "funciones|políticas|disparadores|tablas|cuerpos|políticas(hash)|permisos|storage|índices|columnas",
+    "adjust_F2": "166|82|39|46|85877dd9ef75ed0302cbcbab70c34f5f|e0995e2c01eea2db2a1e02e48b615382|2854a1e3d0474a7283a527d2165f615b|e3acb4653e41da9ada6212f090a8eb88|53da665f136cade1676ff2aa4e38519f|75de4aa52493a3a2719e97e253bc6b6f",
+    "f3": "183|82|40|49|8c3fc92b3f3f15abbac0d57874441f96|e0995e2c01eea2db2a1e02e48b615382|875d159b77802d7c21e2dcb927ae58aa|7f9fb3ee301cab6d042932913af64371|499f64bde3aab6f3499b0e7638830e0d|61ca3ce23a4b8b8db03df6d94d2c85fa"
+  },
+  "revision": {
+    "historial_antes": 90,
+    "historial_despues": 91,
+    "catalogo_tras_aplicar": "idéntico al estado F3 probado en Docker",
+    "datos": "49/52 tablas idénticas; las 3 diferencias son las tablas nuevas de F3, vacías"
+  },
+  "docker_genesis_f3": {
+    "linea_base": {
+      "verify_unitarias": 89,
+      "F0": "117/117",
+      "F1": "30/30",
+      "F2": "107/107 (tras corregir el fixture L.1)",
+      "fotos": "13/13"
+    },
+    "con_F3": {
+      "F3": "62/62",
+      "F0": "117/117",
+      "F1": "30/30",
+      "F2": "107/107",
+      "fotos": "13/13"
+    },
+    "ciclo": [
+      {
+        "id": "C.1",
+        "ok": true,
+        "descripcion": "Base: catálogo idéntico al estado probado de revisión (adjust de F2)"
+      },
+      {
+        "id": "C.2",
+        "ok": true,
+        "descripcion": "Aplicar sobre la base: correcto, sin datos cambiados (comprobación final de la migración)"
+      },
+      {
+        "id": "C.3",
+        "ok": true,
+        "descripcion": "Aplicar otra vez: rechazado (GENESIS_F3_ALREADY_APPLIED) sin cambios"
+      },
+      {
+        "id": "C.4",
+        "ok": true,
+        "descripcion": "Revertir sin datos de F3: huella EXACTA de la base (tablas, funciones, permisos, índices, columnas y Storage)"
+      },
+      {
+        "id": "C.5",
+        "ok": true,
+        "descripcion": "Revertir otra vez: rechazado (GENESIS_F3_NOT_APPLIED) sin cambios"
+      },
+      {
+        "id": "C.6",
+        "ok": true,
+        "descripcion": "Reaplicar: misma huella F3 que la primera aplicación"
+      },
+      {
+        "id": "C.7",
+        "ok": true,
+        "descripcion": "Revertir CON datos de F3: conserva las tres tablas y sus filas (aviso GENESIS_F3_REVERT_KEEPS_DATA), retira RPC, guarda y política"
+      },
+      {
+        "id": "C.8",
+        "ok": true,
+        "descripcion": "Datos de F3 intactos tras revertir (calendario, contexto, eventos y registro schema 5)"
+      },
+      {
+        "id": "C.9",
+        "ok": true,
+        "descripcion": "Reaplicar con datos conservados: misma huella F3 y las mismas filas, sin tocarlas"
+      },
+      {
+        "id": "C.10",
+        "ok": true,
+        "descripcion": "Tras reaplicar, la guarda vuelve a proteger el registro F3 conservado"
+      },
+      {
+        "id": "C.11",
+        "ok": true,
+        "descripcion": "Limpieza: 0 cuentas f0-f3cycle-*, 0 filas de F3 y F3 aplicada con su huella"
+      }
+    ],
+    "concurrencia": [
+      "✓ 1.1   A (móvil) declara REALIZADO con la transacción abierta",
+      "✓ 1.2   B (escritorio) espera el bloqueo del día que retiene A",
+      "✓ 1.3   al confirmar A, B recibe conflicto (su edición es obsoleta y no pisa) · GENESIS_DISCIPLINE_CONFLICT",
+      "✓ 1.4   queda una sola declaración: la de A, revisión 1 · ",
+      "✓ 2.1   una petición se aplica y la otra se devuelve como repetición · false/true",
+      "✓ 2.2   un solo evento y revisión del día 1 · eventos=1 rev=1",
+      "✓ 3.1   ambos se aplican sin conflicto ni interbloqueo · false/false",
+      "✓ 3.2   dos declaraciones con su identidad y revisión del día 2 · rev=2",
+      "✓ 4.1   el reintento retrasado se reconoce como repetición y no sustituye el estado más reciente · NO_REALIZADO",
+      "✓ 5.1   el RPC anterior espera a la escritura F3",
+      "✓ 5.2   al confirmar F3, la guarda rechaza el RPC anterior y el registro F3 queda intacto · GENESIS_DISCIPLINE_RECORD_REQUIRES_F3",
+      "✓ 6.1   dos lecturas a la vez capturan UNA sola instantánea de lo previsto · OPEN/OPEN contextos=1",
+      "✓ 7.1   en cada ronda exactamente uno gana y el otro recibe conflicto; sin interbloqueos · 10/10 · false/GENESIS_DISCIPLINE_CONFLICT GENESIS_DISCIPLINE_CONFLICT/false",
+      "✓ Z     limpieza: 0 filas de prueba en public/private (solo el catálogo de referencia)"
+    ],
+    "e2e_local": "24/24 (f3fe3971)"
+  },
+  "revision_ensayo_revertido": {
+    "F3": "62/62",
+    "F2": "107/107",
+    "F1": "30/30",
+    "F0": "117/117",
+    "aplicacion": "huella dentro del ensayo idéntica a la de Docker"
+  },
+  "revision_instalada": {
+    "F3": "62/62",
+    "F2": "107/107",
+    "F1": "30/30",
+    "F0": "117/117",
+    "fotos": "13/13",
+    "e2e_F3": "24/24 (f3dde24f, paquete final; corrida previa f324318f también 24/24)",
+    "regresion_e2e": {
+      "F2": "41/41 (f2fac498)",
+      "F1": "32/32 (f126d127; la corrida f1e579c8 encontró el hallazgo D.3.4, corregido)",
+      "alta": "27/27 (altdc6956)"
+    },
+    "datos_finales": "49/52 tablas idénticas a la instantánea previa; 0 cuentas QA; 0 filas F3; historial 91"
+  }
+}

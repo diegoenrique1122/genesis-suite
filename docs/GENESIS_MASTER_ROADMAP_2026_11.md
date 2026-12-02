@@ -267,3 +267,27 @@ Rama `feat/fase-2-architect-engine`, sin publicar. Detalle en `docs/CLOSING_REPO
 - publicación con plan propio;
 - validación en Safari y en dispositivos físicos;
 - revisión profesional de la lista de señales clínicas.
+
+## Lote de actualización F3 · Disciplina «Hoy»: planificación, registros y seguimiento (2 dic 2026)
+
+Numeración propia del lote: no sustituye F0–F11 de este mapa. Corresponde sobre todo a **F6** (F6.1 registro diario, F6.2
+comidas previstas y cumplimiento declarado, F6.3 revisión de rachas e insignias sin cambios, F6.5 seguimiento del coach y
+permisos), con F3.4 (ES/EN, móvil) y F10.3 (validación de Disciplina). Las decisiones anteriores se conservan.
+
+**Contrato:**
+- PREVISTO (tipo de día y comidas por el resolutor de F2), EJECUTADO REGISTRADO (Trainer Pro), DECLARADO (comidas,
+  entrenamiento sin sesión, hábitos) y EVIDENCIA VISUAL (foto opcional) separados en dominio e interfaz.
+- Calendario mínimo explícito del coach Élite (patrón semanal entreno/descanso desde hoy o una fecha futura, con traza); sin
+  calendario, planificación desconocida. El atleta declara el tipo de día solo para leer una variante nutricional.
+- Estados canónicos REALIZADO, PARCIAL, NO_REALIZADO, SIN_REGISTRAR y NO_PROGRAMADO; indicadores de contexto desconocido y de
+  detalle insuficiente; nada empieza marcado; vacío = sin dato.
+- Adherencia y cobertura por ámbito, sin puntuación global; semana sumando numeradores y denominadores.
+- Escritura por ítem con revisión, idempotencia, conflicto visible, fecha local explícita (hoy o ayer) y zona original del día.
+- Sin doble declaración de entrenamiento cuando Trainer Pro registró la sesión; históricos con su procedencia, sin conversión.
+
+**Estado:** instalado y registrado en revisión (`20261202161645`; historial 91). F3 62/62, F2 107/107, F1 30/30, F0 117/117,
+fotos 13/13, ciclo 11/11, concurrencia 14/14, E2E F3 24/24 y regresión E2E alojada F2 41/41, F1 32/32 y alta 27/27. Rama `feat/fase-3-discipline-today`, sin
+publicar. Detalle en `docs/CLOSING_REPORT_F3.md`.
+
+**Pendiente:** revisión de cierre; publicación con plan propio después de F1 y F2; Safari y dispositivos físicos; decisiones de
+producto abiertas (ventana de escritura, excepciones de calendario, objetivos de hábitos, permisos directos de `daily_logs`).
