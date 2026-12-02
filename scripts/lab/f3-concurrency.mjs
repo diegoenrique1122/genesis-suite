@@ -6,7 +6,7 @@
 //      un solo evento.
 //   3. Ítems distintos a la vez (comida 1 y comida 2 con revisión 0): ambos se aplican, sin interbloqueo; revisión del día 2.
 //   4. Petición retrasada: el reintento de una petición antigua llega después de un cambio más nuevo → replayed, no pisa.
-//   5. RPC anterior frente a una escritura F3 en curso: espera y, al confirmar F3, la guarda lo rechaza.
+//   5. Caminos antiguos (RPC retirado y UPDATE directo) frente a una escritura F3 en curso: rechazados al momento (F3.1).
 //   6. Lecturas simultáneas del día abierto: el contexto previsto no se duplica.
 //   7. Carrera libre repetida (N rondas) de dos dispositivos sobre la misma comida: exactamente uno gana cada vez.
 // Los datos se confirman (las sesiones deben verlos) y se borran al final; el laboratorio vuelve a 0 filas de prueba.
@@ -211,21 +211,28 @@ try {
       `${JSON.stringify(late)} ${r.meals[0].status}`);
   }
 
-  console.log('\n▶ 5. RPC anterior frente a una escritura F3 en curso');
+  console.log('\n▶ 5. Caminos antiguos frente a una escritura F3 en curso (F3.1: retirados)');
   {
     const { a } = setup();
     const s1 = new Session();
     const s2 = new Session();
-    const [pidA, pidB] = await Promise.all([s1.pid(), s2.pid()]);
+    const s3 = new Session();
+    await Promise.all([s1.pid(), s2.pid(), s3.pid()]);
     s1.write(rpc(a, 'SAVE_HABITS', a.today, { request_id: randomUUID(), expected_revision: 0, water: '2' }));
     for (let i = 0; i < 100 && !/RESULT\|/.test(s1.out); i++) await sleep(50);
+    // Con la transacción F3 abierta, el RPC antiguo y un UPDATE directo responden al momento: no esperan el bloqueo del día ni
+    // pueden sobrescribirlo después.
     s2.write(`begin;\n${asUser(a)}\nselect 'RESULT|' || (public.save_daily_discipline_checkin('${JSON.stringify({ time_zone: TZ, metrics: { water: '3', sleep: '7', steps: '1000' }, training: { completed: 'YES' }, meals: [{ meal_num: 1, status: 'YES' }] })}'::jsonb) is not null)::text;\ncommit;`);
-    check('5.1', 'el RPC anterior espera a la escritura F3', (await waitBlocked(pidB, pidA)) === 'ok');
+    s3.write(`begin;\n${asUser(a)}\nupdate public.daily_logs set habits_data = '{"schema_version":4}' where user_id = '${a.uid}';\nselect 'RESULT|direct-ok';\ncommit;`);
+    for (let i = 0; i < 100 && !(s2.err.includes('ERROR') && s3.err.includes('ERROR')); i++) await sleep(50);
+    check('5.1', 'con F3 en curso, el RPC antiguo (retirado) y el UPDATE directo (sin permiso) se rechazan al momento, sin esperar el bloqueo',
+      /GENESIS_DISCIPLINE_LEGACY_WRITE_RETIRED/.test(s2.err) && /permission denied for table daily_logs/.test(s3.err), `${s2.outcome()}/${s3.err.trim().split('\n').pop()}`);
     await s1.end('commit;');
     await s2.end('');
+    await s3.end('');
     const r = record(a);
-    check('5.2', 'al confirmar F3, la guarda rechaza el RPC anterior y el registro F3 queda intacto',
-      s2.outcome() === 'GENESIS_DISCIPLINE_RECORD_REQUIRES_F3' && r.schema_version === 5 && Number(r.habits.water) === 2, s2.outcome());
+    check('5.2', 'al confirmar F3, el registro es el de F3 (revisión 1, agua 2), sin rastro de los caminos antiguos',
+      r.schema_version === 5 && r.revision === 1 && Number(r.habits.water) === 2 && !r.legacy, JSON.stringify({ rev: r.revision, water: r.habits.water, legacy: Boolean(r.legacy) }));
   }
 
   console.log('\n▶ 6. Lecturas simultáneas del día abierto');

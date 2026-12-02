@@ -106,7 +106,7 @@ begin
   -- Módulos Élite: Disciplina, Women's Performance y marca blanca.
   z := pg_temp.f0_athlete(ce, 'ELITE', 'b-legacy-elite', 'FEMALE');
   z_uid := pg_temp.f0_athlete_uid(z);
-  insert into public.daily_logs (user_id, log_date, habits_data) values (z_uid, current_date, '{"meals":[]}'::jsonb);
+  perform pg_temp.f0_daily_log_fixture(z_uid, current_date, '{"meals":[]}'::jsonb);
   perform pg_temp.f0_expect('b.15', 'Evolución no lee Disciplina (daily_logs) ni de su propio atleta',
     pg_temp.f0_as(ce, format('select count(*)::text from public.daily_logs where user_id = %L', z_uid)), '^OK:0$');
   perform pg_temp.f0_expect('b.16', 'La atleta no puede compartir Women''s con un coach Evolución',
@@ -158,7 +158,7 @@ begin
   perform pg_temp.f0_expect('c.5', 'Élite emite invitaciones Élite',
     pg_temp.f0_as(cl, 'select public.genesis_coach_create_athlete_invitation(''f0-c-inv-elite@example.test'', ''ELITE'') ->> ''package_tier'''), '^OK:ELITE$');
   w_uid := pg_temp.f0_athlete_uid(w149);
-  insert into public.daily_logs (user_id, log_date, habits_data) values (w_uid, current_date, '{"meals":[]}'::jsonb);
+  perform pg_temp.f0_daily_log_fixture(w_uid, current_date, '{"meals":[]}'::jsonb);
   perform pg_temp.f0_expect('c.6', 'Élite lee Disciplina de su atleta',
     pg_temp.f0_as(cl, format('select count(*)::text from public.daily_logs where user_id = %L', w_uid)), '^OK:1$');
   perform pg_temp.f0_expect('c.7', 'Élite cambia su identidad visual',
@@ -178,7 +178,7 @@ begin
   ath := pg_temp.f0_athlete(a, 'EVOLUCION', 'd-ath');
   ath_uid := pg_temp.f0_athlete_uid(ath);
   prog := pg_temp.f0_seat(ath);
-  insert into public.daily_logs (user_id, log_date, habits_data) values (ath_uid, current_date, '{"meals":[]}'::jsonb);
+  perform pg_temp.f0_daily_log_fixture(ath_uid, current_date, '{"meals":[]}'::jsonb);
   insert into public.athlete_training_sessions (program_id, athlete_id, coach_id, routine_day, local_date, time_zone, workout_snapshot)
   values (prog, ath, pg_temp.f0_coach_pid(a), 1, current_date, 'UTC', '{"title":"F0"}'::jsonb);
 
@@ -298,10 +298,22 @@ begin
   values (z, current_date, 7000, 7.5), (w, current_date, 8000, 8.0);
 
   -- La atleta registra su Disciplina con la RPC real (su acceso legítimo no cambia).
-  perform pg_temp.f0_expect('g.1', 'Atleta (coach Evolución) guarda su registro diario',
-    pg_temp.f0_as(z_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', payload)), '^OK:');
-  perform pg_temp.f0_expect('g.2', 'Atleta (coach Élite) guarda su registro diario',
-    pg_temp.f0_as(w_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', payload)), '^OK:');
+  if not pg_temp.f0_discipline_legacy_retired() then
+    perform pg_temp.f0_expect('g.1', 'Atleta (coach Evolución) guarda su registro diario',
+      pg_temp.f0_as(z_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', payload)), '^OK:');
+    perform pg_temp.f0_expect('g.2', 'Atleta (coach Élite) guarda su registro diario',
+      pg_temp.f0_as(w_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', payload)), '^OK:');
+  else
+    -- F3.1: el camino antiguo está retirado; el registro diario se guarda por la vía vigente (public.genesis_discipline).
+    perform pg_temp.f0_record('g.1', 'Atleta (coach Evolución) guarda su registro diario (vía F3; el camino antiguo, retirado)',
+      pg_temp.f0_discipline(z_uid, 'SAVE_HABITS', (statement_timestamp() at time zone 'America/New_York')::date,
+        '{"expected_revision":0,"water":"2","sleep":"7","steps":"6000","device_time_zone":"America/New_York"}') ~ '^OK:'
+      and pg_temp.f0_as(z_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', payload)) ~ 'GENESIS_DISCIPLINE_LEGACY_WRITE_RETIRED');
+    perform pg_temp.f0_record('g.2', 'Atleta (coach Élite) guarda su registro diario (vía F3; el camino antiguo, retirado)',
+      pg_temp.f0_discipline(w_uid, 'SAVE_HABITS', (statement_timestamp() at time zone 'America/New_York')::date,
+        '{"expected_revision":0,"water":"2","sleep":"7","steps":"6000","device_time_zone":"America/New_York"}') ~ '^OK:'
+      and pg_temp.f0_as(w_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', payload)) ~ 'GENESIS_DISCIPLINE_LEGACY_WRITE_RETIRED');
+  end if;
 
   -- Resumen discipline_metrics: ya no viaja en el perfil; se lee por la RPC autorizada.
   perform pg_temp.f0_expect('g.3', 'El perfil ya no expone el resumen de Disciplina (columna vacía)',

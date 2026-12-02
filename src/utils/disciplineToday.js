@@ -201,15 +201,11 @@ function nutritionView(day) {
   if (n?.state === 'DAY_TYPE_REQUIRED') return { ...base, planning: 'DAY_TYPE_REQUIRED', legacyMeals: legacyMeals.map(legacyMealView) };
   if (n?.state === 'NOT_APPLICABLE') return { ...base, planning: 'NOT_APPLICABLE' };
   if (n && NO_PLAN_STATES.has(n.state)) return { ...base, planning: 'NO_PLAN', legacyMeals: legacyMeals.map(legacyMealView) };
-  if (!n && legacyMeals.length > 0 && legacyMeals.every((m) => m.plan_version_id)) {
-    // Registro anterior a F3 con versión: el servidor exigía TODAS las comidas del día de esa versión. Planificación
-    // conocida, declaraciones de su época (procedencia LEGACY).
-    const items = legacyMeals.map((m) => ({
-      key: `legacy:${m.plan_version_id}:${m.meal_id}`, mealId: m.meal_id, versionId: m.plan_version_id, versionNumber: null,
-      number: Number(m.meal_num) || null, title: m.meal_title || null, time: m.planned_local_time || null,
-      status: legacyMealStatus(m.status), provenance: 'LEGACY', photoPath: m.photo_path ?? null, revision: 0, declaredAt: null,
-    }));
-    return { ...base, planning: 'KNOWN', items, legacyBased: true };
+  if (!n && legacyMeals.length > 0) {
+    // Registro anterior a F3 (F3.1): antes de F3 el registro diario también se podía escribir directamente, así que sus
+    // comidas no son verificables. Se muestran como declaraciones de su época (procedencia LEGACY) y NO entran en las
+    // métricas, igual que el entrenamiento antiguo: no se convierte ningún «YES» histórico en un hecho.
+    return { ...base, planning: 'LEGACY', legacyMeals: legacyMeals.map(legacyMealView) };
   }
   // Sin contexto previsto (día pasado sin captura, registros sin versión) o desajuste de zonas: desconocido.
   return { ...base, planning: 'UNKNOWN', legacyMeals: legacyMeals.map(legacyMealView) };
@@ -311,7 +307,7 @@ export function buildDayView(raw) {
     legacy: Boolean(legacyPayload(record)),
     nutrition, training, habits, pending,
     flags: {
-      contextUnknown: nutrition.planning === 'UNKNOWN' || training.planning === 'UNKNOWN',
+      contextUnknown: nutrition.planning === 'UNKNOWN' || nutrition.planning === 'LEGACY' || training.planning === 'UNKNOWN',
       detailInsufficient: training.sessions.some((s) => s.detailInsufficient),
       readFailed: nutrition.planning === 'READ_FAILED',
     },
@@ -377,7 +373,7 @@ export function formatMetrics(m, locale = 'es') {
 export function rangeSummary(dayViews) {
   const scopes = ['nutrition', 'training'];
   const summary = { futureDays: 0, openDay: null, closedDays: 0 };
-  for (const scope of scopes) summary[scope] = { closed: scopeMetrics([]), open: scopeMetrics([]), unknownDays: 0, notApplicableDays: 0, readFailedDays: 0 };
+  for (const scope of scopes) summary[scope] = { closed: scopeMetrics([]), open: scopeMetrics([]), unknownDays: 0, legacyDays: 0, notApplicableDays: 0, readFailedDays: 0 };
   for (const view of Array.isArray(dayViews) ? dayViews : []) {
     if (view.dayStatus === 'FUTURE') { summary.futureDays += 1; continue; }
     if (view.dayStatus === 'OPEN') summary.openDay = view.localDate;
@@ -386,6 +382,7 @@ export function rangeSummary(dayViews) {
       const s = summary[scope];
       const planning = view[scope].planning;
       if (planning === 'UNKNOWN' || planning === 'DAY_TYPE_REQUIRED') s.unknownDays += 1;
+      else if (planning === 'LEGACY') s.legacyDays += 1;
       else if (planning === 'READ_FAILED') s.readFailedDays += 1;
       else if (planning === 'NOT_APPLICABLE' || planning === 'NO_PLAN') s.notApplicableDays += 1;
       const bucket = view.dayStatus === 'OPEN' ? 'open' : 'closed';

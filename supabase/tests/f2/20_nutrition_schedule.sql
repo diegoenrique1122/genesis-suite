@@ -59,6 +59,7 @@ declare
   today date;
   a uuid; b uuid; c uuid; d uuid; rep uuid; legacy uuid; weekly uuid;
   rev integer; out text; st jsonb; before_a text; v_at timestamptz;
+  f3m uuid; f3_other uuid; f3_ok boolean;
 begin
   coach := pg_temp.f0_coach('EVOLUCION', 'f2s-coach');
   ign_coach := pg_temp.f0_coach('IGNICION', 'f2s-ign');
@@ -205,34 +206,84 @@ begin
   perform pg_temp.f0_record('S.21', 'Plan de 7 días: la lectura resuelve las 3 comidas del día de la semana actual',
     st->>'state' = 'EFFECTIVE' and jsonb_array_length(st #> '{effective_plan,meals}') = 3
     and (st #>> '{effective_plan,resolved_week_day}')::int = extract(isodow from (now() at time zone tz))::int, st::text);
-  out := pg_temp.f0_as(wk_uid, format('select (select saved_payload->>''plan_version_id'' from public.save_daily_discipline_checkin(%L::jsonb))',
-    pg_temp.f2_checkin_payload(weekly, tz)));
-  perform pg_temp.f0_record('S.22', 'Disciplina registra un plan de 7 días con las comidas de hoy (antes se rechazaba: contaba la semana entera)',
-    out = 'OK:' || weekly, out);
-  perform pg_temp.f0_expect('S.23', 'Disciplina rechaza una comida de otro día de la semana con el mismo número',
-    pg_temp.f0_as(wk_uid, format('select (select log_date from public.save_daily_discipline_checkin(%L::jsonb))::text',
-      pg_temp.f2_checkin_payload(weekly, tz, case when extract(isodow from (now() at time zone tz))::int = 1 then 2 else 1 end))),
-    'meal is not part of selected nutrition version');
-  perform pg_temp.f0_expect('S.24', 'Disciplina rechaza un registro con menos comidas que las de hoy',
-    pg_temp.f0_as(wk_uid, format('select (select log_date from public.save_daily_discipline_checkin(%L::jsonb))::text',
-      pg_temp.f2_checkin_payload(weekly, tz, null, 2))), 'meal records do not match');
-  -- Una programación que ya rige es la versión vigente también para Disciplina; la anterior deja de aceptarse.
-  legacy := pg_temp.f2_approved(wk_plan, coach, 'Clásico', pg_temp.f2_local_today(tz) - 2, null, tz, 2, false);
-  update public.athlete_nutrition_plans set active_version_id = legacy where id = wk_plan;
-  insert into private.nutrition_version_schedule (version_id, plan_id) values (weekly, wk_plan);
-  st := pg_temp.f2_state(wk_uid, wk_prog);
-  out := pg_temp.f0_as(wk_uid, format('select (select saved_payload->>''plan_version_id'' from public.save_daily_discipline_checkin(%L::jsonb))',
-    pg_temp.f2_checkin_payload(weekly, tz)));
-  perform pg_temp.f0_record('S.25', 'Programación ya vigente: la lectura y Disciplina usan la misma versión (resolutor único)',
-    st #>> '{effective_plan,version_id}' = weekly::text and out = 'OK:' || weekly and st->>'scheduled_version_id' is null
-    and (st->>'selected_from_schedule')::boolean, out || ' ' || st::text);
-  perform pg_temp.f0_expect('S.26', 'Disciplina rechaza la versión seleccionada que ya no rige',
-    pg_temp.f0_as(wk_uid, format('select (select log_date from public.save_daily_discipline_checkin(%L::jsonb))::text',
-      pg_temp.f2_checkin_payload(legacy, tz))), 'not effective for athlete');
-  delete from private.nutrition_version_schedule where plan_id = wk_plan;
-  out := pg_temp.f0_as(wk_uid, format('select (select saved_payload->>''plan_version_id'' from public.save_daily_discipline_checkin(%L::jsonb))',
-    pg_temp.f2_checkin_payload(legacy, tz)));
-  perform pg_temp.f0_record('S.27', 'Plan clásico (todas las comidas en el día 0): Disciplina lo registra igual que antes', out = 'OK:' || legacy, out);
+  if not pg_temp.f0_discipline_legacy_retired() then
+    out := pg_temp.f0_as(wk_uid, format('select (select saved_payload->>''plan_version_id'' from public.save_daily_discipline_checkin(%L::jsonb))',
+      pg_temp.f2_checkin_payload(weekly, tz)));
+    perform pg_temp.f0_record('S.22', 'Disciplina registra un plan de 7 días con las comidas de hoy (antes se rechazaba: contaba la semana entera)',
+      out = 'OK:' || weekly, out);
+    perform pg_temp.f0_expect('S.23', 'Disciplina rechaza una comida de otro día de la semana con el mismo número',
+      pg_temp.f0_as(wk_uid, format('select (select log_date from public.save_daily_discipline_checkin(%L::jsonb))::text',
+        pg_temp.f2_checkin_payload(weekly, tz, case when extract(isodow from (now() at time zone tz))::int = 1 then 2 else 1 end))),
+      'meal is not part of selected nutrition version');
+    perform pg_temp.f0_expect('S.24', 'Disciplina rechaza un registro con menos comidas que las de hoy',
+      pg_temp.f0_as(wk_uid, format('select (select log_date from public.save_daily_discipline_checkin(%L::jsonb))::text',
+        pg_temp.f2_checkin_payload(weekly, tz, null, 2))), 'meal records do not match');
+    -- Una programación que ya rige es la versión vigente también para Disciplina; la anterior deja de aceptarse.
+    legacy := pg_temp.f2_approved(wk_plan, coach, 'Clásico', pg_temp.f2_local_today(tz) - 2, null, tz, 2, false);
+    update public.athlete_nutrition_plans set active_version_id = legacy where id = wk_plan;
+    insert into private.nutrition_version_schedule (version_id, plan_id) values (weekly, wk_plan);
+    st := pg_temp.f2_state(wk_uid, wk_prog);
+    out := pg_temp.f0_as(wk_uid, format('select (select saved_payload->>''plan_version_id'' from public.save_daily_discipline_checkin(%L::jsonb))',
+      pg_temp.f2_checkin_payload(weekly, tz)));
+    perform pg_temp.f0_record('S.25', 'Programación ya vigente: la lectura y Disciplina usan la misma versión (resolutor único)',
+      st #>> '{effective_plan,version_id}' = weekly::text and out = 'OK:' || weekly and st->>'scheduled_version_id' is null
+      and (st->>'selected_from_schedule')::boolean, out || ' ' || st::text);
+    perform pg_temp.f0_expect('S.26', 'Disciplina rechaza la versión seleccionada que ya no rige',
+      pg_temp.f0_as(wk_uid, format('select (select log_date from public.save_daily_discipline_checkin(%L::jsonb))::text',
+        pg_temp.f2_checkin_payload(legacy, tz))), 'not effective for athlete');
+    delete from private.nutrition_version_schedule where plan_id = wk_plan;
+    out := pg_temp.f0_as(wk_uid, format('select (select saved_payload->>''plan_version_id'' from public.save_daily_discipline_checkin(%L::jsonb))',
+      pg_temp.f2_checkin_payload(legacy, tz)));
+    perform pg_temp.f0_record('S.27', 'Plan clásico (todas las comidas en el día 0): Disciplina lo registra igual que antes', out = 'OK:' || legacy, out);
+  else
+    -- F3.1: el camino antiguo de Disciplina está retirado; las mismas garantías se comprueban por la vía vigente
+    -- (public.genesis_discipline), que exige un atleta Élite: el fixture lo pasa a ese plan.
+    update public.athletes_profile set b2c_plan = 'ELITE' where id = wk;
+    perform pg_temp.f0_as(wk_uid, 'select public.genesis_discipline(''READ'', null, null, ''{}''::jsonb)::text');
+    f3_ok := true;
+    for f3m in select m.id from public.athlete_nutrition_meals m where m.version_id = weekly
+        and m.week_day = extract(isodow from (now() at time zone tz))::int order by m.meal_number loop
+      f3_ok := f3_ok and pg_temp.f0_discipline(wk_uid, 'DECLARE_MEAL', pg_temp.f2_local_today(tz),
+        jsonb_build_object('expected_revision', 0, 'plan_version_id', weekly, 'meal_id', f3m, 'status', 'REALIZADO')) ~ '^OK:';
+    end loop;
+    perform pg_temp.f0_record('S.22', 'Disciplina (F3) registra un plan de 7 días con las 3 comidas de hoy; el camino antiguo está retirado',
+      f3_ok and (select jsonb_array_length(habits_data -> 'meals') from public.daily_logs where user_id = wk_uid and log_date = pg_temp.f2_local_today(tz)) = 3
+      and (select bool_and(e ->> 'plan_version_id' = weekly::text) from public.daily_logs d, jsonb_array_elements(d.habits_data -> 'meals') e
+           where d.user_id = wk_uid and d.log_date = pg_temp.f2_local_today(tz))
+      and pg_temp.f0_as(wk_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', pg_temp.f2_checkin_payload(weekly, tz))) ~ 'GENESIS_DISCIPLINE_LEGACY_WRITE_RETIRED');
+    select m.id into f3_other from public.athlete_nutrition_meals m where m.version_id = weekly and m.meal_number = 1
+      and m.week_day = case when extract(isodow from (now() at time zone tz))::int = 1 then 2 else 1 end;
+    perform pg_temp.f0_expect('S.23', 'Disciplina (F3) rechaza una comida de otro día de la semana con el mismo número',
+      pg_temp.f0_discipline(wk_uid, 'DECLARE_MEAL', pg_temp.f2_local_today(tz),
+        jsonb_build_object('expected_revision', 0, 'plan_version_id', weekly, 'meal_id', f3_other, 'status', 'REALIZADO')), 'GENESIS_DISCIPLINE_MEAL_NOT_PLANNED');
+    perform pg_temp.f0_record('S.24', 'Lo previsto de hoy son exactamente las 3 comidas del día (no la semana): ni menos ni más',
+      (select jsonb_array_length(c.nutrition -> 'meals') from private.discipline_day_contexts c where c.athlete_id = wk
+       order by c.captured_at desc limit 1) = 3);
+    legacy := pg_temp.f2_approved(wk_plan, coach, 'Clásico', pg_temp.f2_local_today(tz) - 2, null, tz, 2, false);
+    update public.athlete_nutrition_plans set active_version_id = legacy where id = wk_plan;
+    insert into private.nutrition_version_schedule (version_id, plan_id) values (weekly, wk_plan);
+    st := pg_temp.f2_state(wk_uid, wk_prog);
+    perform pg_temp.f0_as(wk_uid, 'select public.genesis_discipline(''READ'', null, null, ''{}''::jsonb)::text');
+    select m.id into f3m from public.athlete_nutrition_meals m where m.version_id = weekly
+      and m.week_day = extract(isodow from (now() at time zone tz))::int and m.meal_number = 1;
+    out := pg_temp.f0_discipline(wk_uid, 'DECLARE_MEAL', pg_temp.f2_local_today(tz),
+      jsonb_build_object('expected_revision', 1, 'plan_version_id', weekly, 'meal_id', f3m, 'status', 'PARCIAL'));
+    perform pg_temp.f0_record('S.25', 'Programación ya vigente: la lectura y Disciplina (F3) usan la misma versión (resolutor único)',
+      st #>> '{effective_plan,version_id}' = weekly::text and out ~ '^OK:' and st->>'scheduled_version_id' is null
+      and (st->>'selected_from_schedule')::boolean
+      and (select c.nutrition ->> 'version_id' from private.discipline_day_contexts c where c.athlete_id = wk order by c.captured_at desc limit 1) = weekly::text,
+      out || ' ' || st::text);
+    select m.id into f3_other from public.athlete_nutrition_meals m where m.version_id = legacy and m.meal_number = 1;
+    perform pg_temp.f0_expect('S.26', 'Disciplina (F3) rechaza la versión seleccionada que ya no rige',
+      pg_temp.f0_discipline(wk_uid, 'DECLARE_MEAL', pg_temp.f2_local_today(tz),
+        jsonb_build_object('expected_revision', 0, 'plan_version_id', legacy, 'meal_id', f3_other, 'status', 'REALIZADO')), 'GENESIS_DISCIPLINE_MEAL_NOT_PLANNED');
+    delete from private.nutrition_version_schedule where plan_id = wk_plan;
+    perform pg_temp.f0_as(wk_uid, 'select public.genesis_discipline(''READ'', null, null, ''{}''::jsonb)::text');
+    out := pg_temp.f0_discipline(wk_uid, 'DECLARE_MEAL', pg_temp.f2_local_today(tz),
+      jsonb_build_object('expected_revision', 0, 'plan_version_id', legacy, 'meal_id', f3_other, 'status', 'REALIZADO'));
+    perform pg_temp.f0_record('S.27', 'Plan clásico (todas las comidas en el día 0): Disciplina (F3) lo registra igual que antes',
+      out ~ '^OK:' and (select c.nutrition ->> 'version_id' from private.discipline_day_contexts c where c.athlete_id = wk order by c.captured_at desc limit 1) = legacy::text, out);
+  end if;
 
   -- ---------------------------------------------------------------- Ignición
   d := pg_temp.f0_athlete(ign_coach, 'EVOLUCION', 'f2s-ignath');

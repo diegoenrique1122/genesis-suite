@@ -332,7 +332,7 @@ export default function MonitoreoDisciplina() {
                 </li>
                 <li data-testid="planned-nutrition">
                   <span className="text-neutral-400">{uiText('Nutrición: ', locale)}</span>
-                  {nutrition.planning === 'KNOWN' && !nutrition.legacyBased && (
+                  {nutrition.planning === 'KNOWN' && (
                     <>{nutrition.items.length}{uiText(' comidas previstas', locale)}{nutrition.versionNumber ? <span className="text-neutral-500 text-xs">{' · '}{uiText('versión ', locale)}{nutrition.versionNumber}{' · '}{uiText({ VARIANT: nutrition.resolvedDayType === 'TRAINING_DAY' ? 'variante de entrenamiento' : 'variante de descanso', EVERY_DAY: 'plan para todos los días', EVERY_DAY_FALLBACK: 'plan general (no hay variante para este tipo de día)' }[nutrition.resolution] || '', locale)}</span> : null}</>
                   )}
                   {nutrition.planning === 'NONE' && uiText('tu plan no tiene comidas previstas para este día', locale)}
@@ -340,6 +340,7 @@ export default function MonitoreoDisciplina() {
                   {nutrition.planning === 'NO_PLAN' && uiText('sin plan vigente para este día', locale)}
                   {nutrition.planning === 'NOT_APPLICABLE' && uiText('no incluida en tu programa', locale)}
                   {nutrition.planning === 'UNKNOWN' && uiText('no hay registro de lo previsto para este día', locale)}
+                  {nutrition.planning === 'LEGACY' && uiText('registro anterior a la actualización (se muestra, no se cuenta)', locale)}
                   {nutrition.planning === 'READ_FAILED' && <span className="text-red-300">{uiText('no se pudo leer tu plan. ', locale)}<button type="button" onClick={reload} className="underline">{uiText('Reintentar', locale)}</button></span>}
                 </li>
                 {nutrition.scheduledStartsOn && <li className="text-xs text-neutral-500">{uiText('Hay un cambio de plan programado desde ', locale)}{nutrition.scheduledStartsOn}{uiText('; hoy sigue tu plan actual.', locale)}</li>}
@@ -410,7 +411,7 @@ export default function MonitoreoDisciplina() {
                       </ul>
                     </div>
                   )}
-                  {nutrition.legacyMeals.length > 0 && !nutrition.legacyBased && (
+                  {nutrition.legacyMeals.length > 0 && (
                     <div className="rounded-2xl border border-neutral-800 p-4">
                       <p className="text-xs font-bold text-neutral-300">{uiText('Registro anterior a la actualización', locale)}</p>
                       <ul className="space-y-1 text-[12px] mt-1">

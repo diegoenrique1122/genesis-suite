@@ -129,8 +129,8 @@ function DayDetail({ day, view, onOpenTraining, locale }) {
             <span className="text-neutral-500">{' · '}{uiText({ SCHEDULE: 'calendario', ATHLETE_DECLARED: 'declarado por el atleta', UNKNOWN: 'desconocido' }[view.dayType.source] || '', locale)}</span></p>
           <p className="text-xs mt-1">{uiText('Entrenamiento: ', locale)}{uiText({ PLANNED: 'previsto', REST: 'no programado (descanso)', UNKNOWN: 'planificación desconocida', NOT_APPLICABLE: 'no incluido' }[t.planning], locale)}</p>
           <p className="text-xs mt-1">{uiText('Nutrición: ', locale)}
-            {n.planning === 'KNOWN' ? <>{n.items.length}{uiText(' comidas', locale)}{n.versionNumber ? <>{' · '}{uiText('versión ', locale)}{n.versionNumber}</> : null}{n.legacyBased ? <>{' · '}{uiText('registro anterior a la actualización', locale)}</> : null}</>
-              : uiText({ NONE: 'sin comidas previstas ese día', DAY_TYPE_REQUIRED: 'falta el tipo de día (plan con variantes)', NO_PLAN: 'sin plan vigente', NOT_APPLICABLE: 'no incluida', UNKNOWN: 'sin registro de lo previsto', READ_FAILED: 'error al leer el plan' }[n.planning] || '', locale)}</p>
+            {n.planning === 'KNOWN' ? <>{n.items.length}{uiText(' comidas', locale)}{n.versionNumber ? <>{' · '}{uiText('versión ', locale)}{n.versionNumber}</> : null}</>
+              : uiText({ NONE: 'sin comidas previstas ese día', DAY_TYPE_REQUIRED: 'falta el tipo de día (plan con variantes)', NO_PLAN: 'sin plan vigente', NOT_APPLICABLE: 'no incluida', UNKNOWN: 'sin registro de lo previsto', READ_FAILED: 'error al leer el plan', LEGACY: 'registro anterior a la actualización (se muestra, no se cuenta)' }[n.planning] || '', locale)}</p>
           {day.contexts_count > 1 && <p className="text-[11px] text-amber-300 mt-2">{uiText('Lo previsto cambió durante el día (', locale)}{day.contexts_count}{uiText(' instantáneas). Se muestra la última.', locale)}</p>}
         </div>
         <div className="rounded-2xl border border-neutral-800 bg-black p-4" data-testid="coach-trainer-pro">
@@ -175,7 +175,7 @@ function DayDetail({ day, view, onOpenTraining, locale }) {
                 <li key={d.key} className="text-neutral-400">{d.title || `${uiText('Comida ', locale)}${d.number}`}{' · '}{statusLabel(d.status, locale)}{' · '}{uiText('versión ', locale)}{d.versionNumber ?? '—'}{' '}{uiText('(superada ese día; no se cuenta)', locale)}
                   {d.photoPath && <button type="button" onClick={() => openEvidence(d.photoPath)} className="underline text-blue-300 ml-2">{uiText('Ver foto', locale)}</button>}</li>
               ))}
-              {!n.legacyBased && n.legacyMeals.map((m, i) => <li key={`l${i}`} className="text-neutral-500">{uiText('Comida ', locale)}{m.number}{' · '}{statusLabel(m.status, locale)}{' '}{uiText('(registro anterior, sin plan asociado; no se cuenta)', locale)}</li>)}
+              {n.legacyMeals.map((m, i) => <li key={`l${i}`} className="text-neutral-500">{m.title || `${uiText('Comida ', locale)}${m.number}`}{' · '}{statusLabel(m.status, locale)}{' '}{uiText('(registro anterior a la actualización; se muestra, no se cuenta)', locale)}</li>)}
               {n.extras.map((e) => <li key={e.key} className="text-neutral-400">{uiText('Fuera del plan: ', locale)}{e.label || '—'}{e.photoPath && <button type="button" onClick={() => openEvidence(e.photoPath)} className="underline text-blue-300 ml-2">{uiText('Ver foto', locale)}</button>}</li>)}
             </ul>
           )}
@@ -296,6 +296,7 @@ export default function CoachMonitoringPanel({ athlete, onOpenNutrition, onOpenT
               <p className="text-xs mt-2"><span className="text-neutral-500">{uiText('Días cerrados: ', locale)}</span><strong data-testid={`week-${scope}-closed`}>{formatMetrics(summary[scope].closed, locale)}</strong></p>
               <p className="text-xs mt-1"><span className="text-neutral-500">{uiText('Hoy (abierto): ', locale)}</span><span data-testid={`week-${scope}-open`}>{formatMetrics(summary[scope].open, locale)}</span></p>
               {summary[scope].unknownDays > 0 && <p className="text-[11px] text-amber-300 mt-1">{summary[scope].unknownDays}{uiText(' día(s) sin planificación conocida: no cuentan en el denominador.', locale)}</p>}
+              {summary[scope].legacyDays > 0 && <p className="text-[11px] text-neutral-400 mt-1">{summary[scope].legacyDays}{uiText(' día(s) con registros anteriores a la actualización: se muestran, no se cuentan.', locale)}</p>}
               {summary[scope].readFailedDays > 0 && <p className="text-[11px] text-red-300 mt-1">{uiText('Lectura del plan fallida hoy: no se calcula.', locale)}</p>}
             </div>
           ))}

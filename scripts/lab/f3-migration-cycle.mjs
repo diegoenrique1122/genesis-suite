@@ -13,6 +13,9 @@ import { F0_LAB, REPO, fail, psqlLocal, queryLocal } from './f0-lib.mjs';
 if (F0_LAB.id !== 'genesis-f3') fail('el ciclo de F3 se ejecuta en el laboratorio genesis-f3 (GENESIS_LAB=genesis-f3).');
 const MIGRATION = readFileSync(resolve(REPO, 'supabase/migrations/20261202161645_genesis_f3_discipline_today.sql'), 'utf8');
 const REVERT = readFileSync(resolve(REPO, 'supabase/rollbacks/20261202161645_genesis_f3_discipline_today.revert.sql'), 'utf8');
+// F3.1 · cierre del camino antiguo de escritura (se aplica sobre F3; se revierte antes que F3).
+const MIGRATION2 = readFileSync(resolve(REPO, 'supabase/migrations/20261202181702_genesis_f3_discipline_legacy_write_closure.sql'), 'utf8');
+const REVERT2 = readFileSync(resolve(REPO, 'supabase/rollbacks/20261202181702_genesis_f3_discipline_legacy_write_closure.revert.sql'), 'utf8');
 const FP = readFileSync(resolve(REPO, 'scripts/lab/f3-fingerprint.sql'), 'utf8').split(/\r?\n/).filter((l) => !l.startsWith('--')).join(' ');
 export const STATES = {
   base: '166|82|39|46|85877dd9ef75ed0302cbcbab70c34f5f|e0995e2c01eea2db2a1e02e48b615382|2854a1e3d0474a7283a527d2165f615b|e3acb4653e41da9ada6212f090a8eb88|53da665f136cade1676ff2aa4e38519f|75de4aa52493a3a2719e97e253bc6b6f',
@@ -28,6 +31,7 @@ const fingerprint = () => queryLocal(FP.replace(/\s+/g, ' '))[0].join('|');
 const run = (sql) => psqlLocal(sql, { single: false, tuples: true });
 const applied = () => queryLocal("select to_regprocedure('public.genesis_discipline(text,uuid,date,jsonb)') is not null")[0][0] === 't';
 const count = (sql) => Number(queryLocal(sql)[0][0]);
+const closureApplied = () => queryLocal("select coalesce(obj_description('public.save_daily_discipline_checkin(jsonb)'::regprocedure, 'pg_proc'), '') like 'F3.1%'")[0][0] === 't';
 
 const FIXTURE = `
 do $fx$
@@ -62,9 +66,14 @@ const DATA_HASH = `select md5(concat_ws('|',
 const CLEANUP = "delete from auth.users where email like 'f0-f3cycle-%@example.test';";
 
 let f3State = null;
+let f31State = null;
 try {
   console.log(`F3 · ciclo de migración en Docker ${F0_LAB.id}`);
   if (count("select count(*) from auth.users where email like 'f0-f3cycle-%@example.test'") !== 0) fail('hay cuentas f0-f3cycle-* de una corrida anterior.');
+  if (applied() && closureApplied()) {
+    const r = run(REVERT2);
+    if (r.status !== 0) fail(`no se pudo revertir F3.1 para partir de la base: ${r.stderr.slice(0, 300)}`);
+  }
   if (applied()) {
     const r = run(REVERT);
     if (r.status !== 0) fail(`no se pudo partir de la base (reversión): ${r.stderr.slice(0, 300)}`);
@@ -103,16 +112,35 @@ try {
     update public.daily_logs set habits_data = habits_data || '{"schema_version":4}' where user_id = v_uid;
   end $l$;`);
   check('C.10', 'Tras reaplicar, la guarda vuelve a proteger el registro F3 conservado', legacy.status !== 0 && /GENESIS_DISCIPLINE_RECORD_REQUIRES_F3/.test(legacy.stderr), legacy.stderr);
+
+  // ---------------------------------------------------------------- F3.1 (con los datos de F3 presentes)
+  const dataF3 = () => queryLocal(DATA_HASH.replace(/\s+/g, ' '))[0][0];
+  r = run(MIGRATION2);
+  f31State = fingerprint();
+  check('C.12', 'F3.1 sobre F3 con datos de F3: aplicada (preflight y comprobación final) y datos intactos', r.status === 0 && closureApplied() && dataF3() === dataBefore, r.stderr);
+  r = run(MIGRATION2);
+  check('C.13', 'F3.1 otra vez: rechazada (GENESIS_F3_1_ALREADY_APPLIED) sin cambios', r.status !== 0 && /GENESIS_F3_1_ALREADY_APPLIED/.test(r.stderr) && fingerprint() === f31State, r.stderr);
+  r = run(REVERT2);
+  check('C.14', 'Revertir F3.1: huella EXACTA de F3 (funciones, permisos y disparadores) y datos intactos', r.status === 0 && fingerprint() === f3State && dataF3() === dataBefore, fingerprint());
+  r = run(REVERT2);
+  check('C.15', 'Revertir F3.1 otra vez: rechazado (GENESIS_F3_1_NOT_APPLIED) sin cambios', r.status !== 0 && /GENESIS_F3_1_NOT_APPLIED/.test(r.stderr) && fingerprint() === f3State, r.stderr);
+  r = run(MIGRATION2);
+  check('C.16', 'Reaplicar F3.1: misma huella y datos intactos', r.status === 0 && fingerprint() === f31State && dataF3() === dataBefore, fingerprint());
+  const strict = run(`insert into public.daily_logs (user_id, log_date, habits_data)
+    select u.id, current_date - 3, '{"schema_version":4}'::jsonb from public.users_master u where u.email like 'f0-f3cycle-ath-%';`);
+  const retired = run("select public.save_daily_discipline_checkin('{}'::jsonb);");
+  check('C.17', 'Con F3.1: ni una sesión de mantenimiento sin la marca escribe el registro diario, y el RPC antiguo está retirado',
+    strict.status !== 0 && /GENESIS_DISCIPLINE_RECORD_REQUIRES_F3/.test(strict.stderr) && retired.status !== 0 && /GENESIS_DISCIPLINE_LEGACY_WRITE_RETIRED/.test(retired.stderr), `${strict.stderr} ${retired.stderr}`);
 } catch (error) {
   check('C.X', 'ejecución del ciclo', false, error.message);
 } finally {
   run(CLEANUP);
   const left = count("select count(*) from auth.users where email like 'f0-f3cycle-%@example.test'");
   const leftRows = applied() ? count('select (select count(*) from private.discipline_training_schedules) + (select count(*) from private.discipline_day_contexts) + (select count(*) from private.discipline_day_events)') : -1;
-  check('C.11', 'Limpieza: 0 cuentas f0-f3cycle-*, 0 filas de F3 y F3 aplicada con su huella', left === 0 && leftRows === 0 && applied() && fingerprint() === f3State, `${left}/${leftRows}`);
+  check('C.11', 'Limpieza: 0 cuentas f0-f3cycle-*, 0 filas de F3; F3 y F3.1 aplicadas con su huella', left === 0 && leftRows === 0 && applied() && closureApplied() && fingerprint() === f31State, `${left}/${leftRows}`);
   const failed = results.filter((x) => !x.ok).length;
-  console.log(`F3 · ciclo: ${results.length - failed}/${results.length} correctas · huella F3 ${f3State}`);
+  console.log(`F3 · ciclo: ${results.length - failed}/${results.length} correctas · huella F3 ${f3State} · huella F3.1 ${f31State}`);
   mkdirSync(resolve(REPO, '.lab/f3'), { recursive: true });
-  writeFileSync(resolve(REPO, '.lab/f3/cycle-result.json'), JSON.stringify({ at: new Date().toISOString(), base: STATES.base, f3: f3State, results }, null, 2));
+  writeFileSync(resolve(REPO, '.lab/f3/cycle-result.json'), JSON.stringify({ at: new Date().toISOString(), base: STATES.base, f3: f3State, f31: f31State, results }, null, 2));
   process.exit(failed === 0 ? 0 : 1);
 }

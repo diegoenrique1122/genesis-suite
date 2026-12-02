@@ -589,8 +589,25 @@ try {
     const checkin = await j9.client.rpc('save_daily_discipline_checkin', { p_payload: {
       time_zone: TZ, metrics: { water: '2', sleep: '7', steps: '8000' }, training: { completed: 'YES' }, plan_version_id: v.id, resolved_day_type: 'EVERY_DAY',
       meals: todayMeals.map((m) => ({ meal_num: m.meal_number, status: 'YES', meal_id: m.id, plan_version_id: v.id })) } });
-    ok('X.10', 'Disciplina registra hoy un plan semanal de 7 días (3 comidas del día resuelto)', `EFFECTIVE/${localDate(0)}/3/null/${v.id}`,
-      `${eff.state}/${v.starts_on}/${todayMeals.length}/${checkin.error ? checkin.error.message : 'null'}/${checkin.data?.[0]?.saved_payload?.plan_version_id}`);
+    if (!/GENESIS_DISCIPLINE_LEGACY_WRITE_RETIRED/.test(checkin.error?.message ?? '')) {
+      ok('X.10', 'Disciplina registra hoy un plan semanal de 7 días (3 comidas del día resuelto)', `EFFECTIVE/${localDate(0)}/3/null/${v.id}`,
+        `${eff.state}/${v.starts_on}/${todayMeals.length}/${checkin.error ? checkin.error.message : 'null'}/${checkin.data?.[0]?.saved_payload?.plan_version_id}`);
+    } else {
+      // F3.1: el camino antiguo está retirado (respuesta comprobada arriba); la misma garantía se comprueba por la vía vigente,
+      // public.genesis_discipline, que exige un atleta Élite: el fixture lo pasa a ese plan.
+      checked(await admin.from('athletes_profile').update({ b2c_plan: 'ELITE' }).eq('id', j9.profileId).select('id').single(), 'plan Élite j9');
+      const read = checked(await j9.client.rpc('genesis_discipline', { p_action: 'READ', p_athlete: null, p_local_date: null, p_payload: { device_time_zone: TZ } }), 'READ j9');
+      const planned = read.context?.nutrition?.meals ?? [];
+      const errors = [];
+      for (const m of planned) {
+        const r = await j9.client.rpc('genesis_discipline', { p_action: 'DECLARE_MEAL', p_athlete: null, p_local_date: read.local_date,
+          p_payload: { request_id: crypto.randomUUID(), expected_revision: 0, plan_version_id: read.context.nutrition.version_id, meal_id: m.meal_id, status: 'REALIZADO' } });
+        if (r.error) errors.push(r.error.message);
+      }
+      const record = (await admin.from('daily_logs').select('habits_data').eq('user_id', j9.id).eq('log_date', read.local_date).maybeSingle()).data?.habits_data;
+      ok('X.10', 'Disciplina (F3; camino antiguo retirado) registra hoy un plan semanal de 7 días (3 comidas del día resuelto)', `EFFECTIVE/${localDate(0)}/3/3/null/${v.id}`,
+        `${eff.state}/${v.starts_on}/${todayMeals.length}/${planned.length}/${errors.length ? errors.join(';') : 'null'}/${[...new Set((record?.meals ?? []).map((m) => m.plan_version_id))].join(',')}`);
+    }
   }
 
   // X.11 Reevaluación nutricional aprobada por el coach en la interfaz: mismo evento normalizado (nueva revisión de la encuesta)

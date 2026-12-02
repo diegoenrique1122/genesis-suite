@@ -1,8 +1,9 @@
 // F3 · Instalación persistente y registro verificable en el proyecto de REVISIÓN (tmavvpogmyhecocmhrtz). Nunca producción.
 //   node scripts/lab/f3-staging-install.mjs status
-//   node scripts/lab/f3-staging-install.mjs apply              -> ensayo en staging (se revierte siempre)
-//   node scripts/lab/f3-staging-install.mjs apply --execute    -> aplica y exige la huella probada en Docker genesis-f3
-//   node scripts/lab/f3-staging-install.mjs register [--execute]
+//   node scripts/lab/f3-staging-install.mjs apply [today|closure]              -> ensayo en staging (se revierte siempre)
+//   node scripts/lab/f3-staging-install.mjs apply [today|closure] --execute    -> aplica y exige la huella probada en Docker genesis-f3
+//   node scripts/lab/f3-staging-install.mjs register [today|closure] [--execute]
+// today = 20261202161645 (Disciplina «Hoy»); closure = 20261202181702 (F3.1, cierre del camino antiguo de escritura).
 // Mismo procedimiento que F1/F2 (scripts/lab/f2-staging-install.mjs), con la huella de scripts/lab/f3-fingerprint.sql:
 // - el texto es el blob de Git del commit actual (sha256 comprobado), nunca la copia de trabajo;
 // - antes de aplicar, el catálogo de staging debe ser EXACTAMENTE el estado previo probado en Docker («adjust» de F2);
@@ -20,11 +21,16 @@ const FP_SQL = `select ${readFileSync(resolve(REPO, 'scripts/lab/f3-fingerprint.
 const STATES = {
   adjust: '166|82|39|46|85877dd9ef75ed0302cbcbab70c34f5f|e0995e2c01eea2db2a1e02e48b615382|2854a1e3d0474a7283a527d2165f615b|e3acb4653e41da9ada6212f090a8eb88|53da665f136cade1676ff2aa4e38519f|75de4aa52493a3a2719e97e253bc6b6f',
   f3: '183|82|40|49|8c3fc92b3f3f15abbac0d57874441f96|e0995e2c01eea2db2a1e02e48b615382|875d159b77802d7c21e2dcb927ae58aa|7f9fb3ee301cab6d042932913af64371|499f64bde3aab6f3499b0e7638830e0d|61ca3ce23a4b8b8db03df6d94d2c85fa',
+  f31: '183|82|40|49|4dc25577b2340c67d3440e69848b4332|e0995e2c01eea2db2a1e02e48b615382|73a0f840ad2e2aff0d417e80c26391cd|7f9fb3ee301cab6d042932913af64371|499f64bde3aab6f3499b0e7638830e0d|61ca3ce23a4b8b8db03df6d94d2c85fa',
 };
-const M = { version: '20261202161645', name: 'genesis_f3_discipline_today', before: 'adjust', after: 'f3', previous: '20261202032725' };
+const MIGRATIONS = {
+  today: { version: '20261202161645', name: 'genesis_f3_discipline_today', before: 'adjust', after: 'f3', previous: '20261202032725' },
+  closure: { version: '20261202181702', name: 'genesis_f3_discipline_legacy_write_closure', before: 'f3', after: 'f31', previous: '20261202161645' },
+};
 const TAG = '$f3_migration_text$';
 
 const action = process.argv[2];
+const M = MIGRATIONS[['today', 'closure'].includes(process.argv[3]) ? process.argv[3] : 'today'];
 const execute = process.argv.includes('--execute');
 const fingerprint = () => rowsStaging(`${FP_SQL} as fp`)[0].fp;
 
@@ -48,12 +54,12 @@ assertStagingLink();
 if (action === 'status') {
   const fp = fingerprint();
   const state = Object.entries(STATES).find(([, v]) => v === fp)?.[0] ?? 'DESCONOCIDO';
-  const registered = rowsStaging(`select count(*) as n from supabase_migrations.schema_migrations where version = '${M.version}'`)[0].n;
+  const registered = rowsStaging("select string_agg(version, ',' order by version) as v from supabase_migrations.schema_migrations where version in ('20261202161645','20261202181702')")[0].v;
   const total = rowsStaging('select count(*) as n from supabase_migrations.schema_migrations')[0].n;
-  console.log(`F3 staging · estado del catálogo: ${state}\n  huella ${fp}\n  ${M.version} registrada: ${Number(registered) === 1 ? 'sí' : 'no'} · historial: ${total}`);
+  console.log(`F3 staging · estado del catálogo: ${state}\n  huella ${fp}\n  versiones F3 registradas: ${registered ?? 'ninguna'} · historial: ${total}`);
   process.exit(0);
 }
-if (!['apply', 'register'].includes(action)) fail('uso: f3-staging-install.mjs status | apply [--execute] | register [--execute]');
+if (!['apply', 'register'].includes(action)) fail('uso: f3-staging-install.mjs status | apply [today|closure] [--execute] | register [today|closure] [--execute]');
 const { path, text, sha256 } = migrationText();
 
 if (action === 'apply') {

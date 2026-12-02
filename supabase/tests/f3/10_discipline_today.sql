@@ -308,10 +308,13 @@ begin
 
   -- ---------------------------------------------------------------------------------------------- históricos y compatibilidad
   a6 := pg_temp.f3_athlete(ce, 'f3-a6', tz, '[{"week_day":0,"day_type":"EVERY_DAY","meals":2}]');
+  -- Registro anterior a F3 (como los ya existentes): con F3.1 solo se crea como mantenimiento explícito (marca de la guarda).
+  perform set_config('genesis.discipline_writer', 'f3', true);
   insert into public.daily_logs (user_id, log_date, habits_data) values (a6.uid, today - 1, jsonb_build_object(
     'schema_version', 4, 'source', 'MANUAL_DISCIPLINE', 'time_zone', 'America/Lima',
     'metrics', jsonb_build_object('water', 2, 'sleep', 7, 'steps', 9000), 'training', jsonb_build_object('completed', 'YES'),
     'meals', jsonb_build_array(jsonb_build_object('meal_num', 1, 'status', 'YES'), jsonb_build_object('meal_num', 2, 'status', 'PENDING'))));
+  perform set_config('genesis.discipline_writer', '', true);
   j := pg_temp.f3j(pg_temp.f3(a6.uid, 'READ', null, today - 1));
   perform pg_temp.f0_record('D.48', 'Registro anterior a F3 se lee tal cual (sin convertir YES en hecho verificado) y con su zona original',
     j #>> '{record,schema_version}' = '4' and j #>> '{record,training,completed}' = 'YES' and j ->> 'time_zone' = 'America/Lima'
@@ -324,18 +327,18 @@ begin
   out := pg_temp.f0_as(a1.uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', jsonb_build_object('time_zone', tz,
     'metrics', jsonb_build_object('water', '2', 'sleep', '7', 'steps', '8000'), 'training', jsonb_build_object('completed', 'YES'),
     'meals', jsonb_build_array(jsonb_build_object('meal_num', 1, 'status', 'YES')))));
-  perform pg_temp.f0_record('D.50', 'El RPC anterior no sobrescribe un día F3 (guarda); el registro F3 queda intacto',
-    out ~ 'GENESIS_DISCIPLINE_RECORD_REQUIRES_F3'
+  perform pg_temp.f0_record('D.50', 'El RPC anterior (retirado en F3.1) no sobrescribe un día F3; el registro F3 queda intacto',
+    out ~ 'GENESIS_DISCIPLINE_LEGACY_WRITE_RETIRED'
     and (select habits_data ->> 'schema_version' from public.daily_logs where user_id = a1.uid and log_date = today) = '5', left(out, 200));
   a7 := pg_temp.f0_athlete(ce, 'ELITE', 'f3-a7'); a7u := pg_temp.f0_athlete_uid(a7); perform pg_temp.f0_seat(a7);
   out := pg_temp.f0_as(a7u, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', jsonb_build_object('time_zone', tz,
     'metrics', jsonb_build_object('water', '2', 'sleep', '7', 'steps', '8000'), 'training', jsonb_build_object('completed', 'NO'),
     'meals', jsonb_build_array(jsonb_build_object('meal_num', 1, 'status', 'PENDING')))));
-  perform pg_temp.f0_record('D.51', 'El RPC anterior sigue funcionando en un día sin registro F3 (compatibilidad de la regresión F2)',
-    out like 'OK:%', left(out, 200));
+  perform pg_temp.f0_record('D.51', 'El RPC anterior tampoco escribe en un día sin registro F3 (F3.1: ningún camino eludiría la ventana, la revisión ni la elegibilidad)',
+    out ~ 'GENESIS_DISCIPLINE_LEGACY_WRITE_RETIRED' and not exists (select 1 from public.daily_logs where user_id = a7u), left(out, 200));
   out := pg_temp.f0_as(a1.uid, format('update public.daily_logs set habits_data = habits_data || ''{"revision":99}'' where user_id = %L and log_date = %L returning 1', a1.uid, today));
-  perform pg_temp.f0_record('D.52', 'Escritura directa del navegador sobre un registro F3: bloqueada por la guarda',
-    out ~ 'GENESIS_DISCIPLINE_RECORD_REQUIRES_F3', left(out, 200));
+  perform pg_temp.f0_record('D.52', 'Escritura directa del navegador sobre un registro F3: rechazada (sin permiso de UPDATE) y registro intacto',
+    out ~ '^ERR:42501' and (select habits_data ->> 'revision' from public.daily_logs where user_id = a1.uid and log_date = today) <> '99', left(out, 200));
 
   -- ---------------------------------------------------------------------------------------------- cambio de coach y elegibilidad
   update public.athletes_profile set coach_id = pg_temp.f0_coach_pid(cx) where id = a1.athlete;

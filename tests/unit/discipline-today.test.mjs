@@ -155,21 +155,26 @@ test('cambio de versión el mismo día: lo vigente se cuenta una vez; lo declara
   assert.equal(v.nutrition.metrics.planned, 2);
 });
 
-test('históricos anteriores a F3: procedencia LEGACY, YES no se vuelve hecho verificado y el entrenamiento no se cuenta', () => {
+test('históricos anteriores a F3: procedencia LEGACY, se muestran y no se cuentan (ni comidas «YES» ni entrenamiento)', () => {
   assert.equal(legacyMealStatus('YES'), S.REALIZADO);
   assert.equal(legacyMealStatus('PENDING'), S.SIN_REGISTRAR);
   const v4 = { schema_version: 4, time_zone: 'America/Lima', training: { completed: 'YES' }, metrics: { water: 2, sleep: null, steps: '9000' },
     meals: [{ meal_num: 1, status: 'YES', meal_id: 'a', plan_version_id: V1 }, { meal_num: 2, status: 'PENDING', meal_id: 'b', plan_version_id: V1 }] };
   const v = buildDayView({ day_status: 'CLOSED', record: v4, context: null, day_type: { value: null, source: 'UNKNOWN' }, sessions: [], training_applicable: true });
-  assert.equal(v.nutrition.planning, 'KNOWN');
-  assert.ok(v.nutrition.legacyBased);
-  assert.ok(v.nutrition.items.every((i) => i.provenance === 'LEGACY'));
+  // F3.1: antes de F3 el registro diario se podía escribir directamente (verificación adversarial), así que no es verificable.
+  assert.equal(v.nutrition.planning, 'LEGACY');
+  assert.equal(v.nutrition.items.length, 0);
+  assert.deepEqual(v.nutrition.legacyMeals.map((m) => [m.number, m.status, m.versioned]), [[1, S.REALIZADO, true], [2, S.SIN_REGISTRAR, true]]);
+  assert.ok(v.nutrition.metrics.notApplicable, 'las comidas «YES» históricas no entran en métricas');
+  assert.equal(rangeSummary([v]).nutrition.legacyDays, 1);
+  assert.equal(rangeSummary([v]).nutrition.closed.done, 0);
   assert.equal(v.training.legacyDeclaration.completed, 'YES');
   assert.ok(v.training.metrics.notApplicable, 'el YES histórico de entrenamiento no entra en métricas');
   assert.equal(v.habits.provenance, 'LEGACY');
   assert.equal(v.habits.sleep, null);
   const unversioned = buildDayView({ day_status: 'CLOSED', record: { meals: [1, 2, 3, 4, 5].map((n) => ({ meal_num: n, status: 'YES' })) }, context: null, sessions: [] });
-  assert.equal(unversioned.nutrition.planning, 'UNKNOWN', 'las 5 comidas fijas heredadas no inventan un denominador');
+  assert.equal(unversioned.nutrition.planning, 'LEGACY', 'las 5 comidas fijas heredadas no inventan un denominador');
+  assert.ok(unversioned.nutrition.metrics.notApplicable);
   assert.equal(unversioned.nutrition.legacyMeals.length, 5);
   const upgraded = buildDayView({ day_status: 'CLOSED', record: record({ legacy: v4 }), context: null, sessions: [] });
   assert.equal(upgraded.training.legacyDeclaration.completed, 'YES');

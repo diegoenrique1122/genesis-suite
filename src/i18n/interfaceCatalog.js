@@ -1639,5 +1639,8 @@ export const EN_INTERFACE = {
   "sin plan vigente": "no plan in force",
   "no incluida": "not included",
   "sin registro de lo previsto": "no record of what was planned",
-  "error al leer el plan": "error reading the plan"
+  "error al leer el plan": "error reading the plan",
+  "registro anterior a la actualización (se muestra, no se cuenta)": "record from before the update (shown, not counted)",
+  "(registro anterior a la actualización; se muestra, no se cuenta)": "(record from before the update; shown, not counted)",
+  "día(s) con registros anteriores a la actualización: se muestran, no se cuentan.": "day(s) with records from before the update: shown, not counted."
 };

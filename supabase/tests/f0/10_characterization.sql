@@ -33,7 +33,8 @@ $c1$;
 -- C3 · Disciplina: el registro diario de comidas queda vinculado a la versión vigente; un borrador se rechaza.
 do $c2$
 declare
-  coach uuid; ath uuid; ath_uid uuid; prog uuid; v1 uuid; v2 uuid; meal1 uuid; out text; eff jsonb; payload jsonb;
+  coach uuid; ath uuid; ath_uid uuid; prog uuid; v1 uuid; v2 uuid; meal1 uuid; meal2 uuid; out text; eff jsonb; payload jsonb;
+  ny_today date := (statement_timestamp() at time zone 'America/New_York')::date;
 begin
   coach := pg_temp.f0_coach('ELITE', 'c2-coach');
   ath := pg_temp.f0_athlete(coach, 'ELITE', 'c2-ath');
@@ -70,15 +71,32 @@ begin
     'training', jsonb_build_object('completed', 'YES'),
     'plan_version_id', v1, 'resolved_day_type', 'EVERY_DAY',
     'meals', jsonb_build_array(jsonb_build_object('meal_num', 1, 'meal_id', meal1, 'plan_version_id', v1, 'status', 'YES')));
-  out := pg_temp.f0_as(ath_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', payload));
-  perform pg_temp.f0_expect('C3.1', 'Disciplina acepta comidas de la versión vigente v1', out, '^OK:');
-  perform pg_temp.f0_expect('C3.2', 'El registro diario guarda la versión vigente v1',
-    pg_temp.f0_as(ath_uid, 'select habits_data #>> ''{meals,0,plan_version_id}'' from public.daily_logs where user_id = auth.uid() order by log_date desc limit 1'),
-    '^OK:' || v1::text || '$');
-  perform pg_temp.f0_expect('C3.3', 'Disciplina rechaza comidas de un borrador (v2)',
-    pg_temp.f0_as(ath_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text',
-      jsonb_set(jsonb_set(payload, '{plan_version_id}', to_jsonb(v2)), '{meals,0,plan_version_id}', to_jsonb(v2)))),
-    '^ERR:.*not (approved|effective) for athlete');
+  if not pg_temp.f0_discipline_legacy_retired() then
+    out := pg_temp.f0_as(ath_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', payload));
+    perform pg_temp.f0_expect('C3.1', 'Disciplina acepta comidas de la versión vigente v1', out, '^OK:');
+    perform pg_temp.f0_expect('C3.2', 'El registro diario guarda la versión vigente v1',
+      pg_temp.f0_as(ath_uid, 'select habits_data #>> ''{meals,0,plan_version_id}'' from public.daily_logs where user_id = auth.uid() order by log_date desc limit 1'),
+      '^OK:' || v1::text || '$');
+    perform pg_temp.f0_expect('C3.3', 'Disciplina rechaza comidas de un borrador (v2)',
+      pg_temp.f0_as(ath_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text',
+        jsonb_set(jsonb_set(payload, '{plan_version_id}', to_jsonb(v2)), '{meals,0,plan_version_id}', to_jsonb(v2)))),
+      '^ERR:.*not (approved|effective) for athlete');
+  else
+    -- F3.1: el camino antiguo está retirado; la misma garantía se comprueba por la vía vigente (public.genesis_discipline).
+    select m.id into meal2 from public.athlete_nutrition_meals m where m.version_id = v2 and m.meal_number = 1;
+    perform pg_temp.f0_as(ath_uid, 'select public.genesis_discipline(''READ'', null, null, ''{}''::jsonb)::text');
+    out := pg_temp.f0_discipline(ath_uid, 'DECLARE_MEAL', ny_today,
+      jsonb_build_object('expected_revision', 0, 'plan_version_id', v1, 'meal_id', meal1, 'status', 'REALIZADO'));
+    perform pg_temp.f0_record('C3.1', 'Disciplina acepta comidas de la versión vigente v1 (vía F3) y el camino antiguo está retirado',
+      out ~ '^OK:' and pg_temp.f0_as(ath_uid, format('select public.save_daily_discipline_checkin(%L::jsonb)::text', payload)) ~ 'GENESIS_DISCIPLINE_LEGACY_WRITE_RETIRED', out);
+    perform pg_temp.f0_expect('C3.2', 'El registro diario guarda la versión vigente v1',
+      pg_temp.f0_as(ath_uid, 'select habits_data #>> ''{meals,0,plan_version_id}'' from public.daily_logs where user_id = auth.uid() order by log_date desc limit 1'),
+      '^OK:' || v1::text || '$');
+    perform pg_temp.f0_expect('C3.3', 'Disciplina rechaza comidas de un borrador (v2)',
+      pg_temp.f0_discipline(ath_uid, 'DECLARE_MEAL', ny_today,
+        jsonb_build_object('expected_revision', 0, 'plan_version_id', v2, 'meal_id', meal2, 'status', 'REALIZADO')),
+      '^ERR:.*GENESIS_DISCIPLINE_MEAL_NOT_PLANNED');
+  end if;
 exception when others then
   perform pg_temp.f0_record('C2', 'fixture de nutrición / Disciplina', false, sqlstate || ':' || sqlerrm);
 end
@@ -152,7 +170,7 @@ begin
   ath := pg_temp.f0_athlete(a, 'ELITE', 'c6-ath');
   ath_uid := pg_temp.f0_athlete_uid(ath);
   prog := pg_temp.f0_seat(ath);
-  insert into public.daily_logs (user_id, log_date, habits_data) values (ath_uid, current_date, '{"meals":[]}'::jsonb);
+  perform pg_temp.f0_daily_log_fixture(ath_uid, current_date, '{"meals":[]}'::jsonb);
 
   perform pg_temp.f0_expect('C6.1', 'Coach asignado ve el perfil', pg_temp.f0_as(a, format('select count(*)::text from public.athletes_profile where id = %L', ath)), '^OK:1$');
   perform pg_temp.f0_expect('C6.2', 'Coach ajeno no ve el perfil', pg_temp.f0_as(b, format('select count(*)::text from public.athletes_profile where id = %L', ath)), '^OK:0$');
