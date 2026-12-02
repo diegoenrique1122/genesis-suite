@@ -298,3 +298,32 @@ publicar. Detalle en `docs/CLOSING_REPORT_F3.md`.
 
 **Pendiente:** publicación con plan propio después de F1 y F2 (F3, F3.1 y su interfaz en la misma ventana); Safari y dispositivos
 físicos; excepciones de calendario y objetivos de hábitos (fuera de F3).
+
+## Lote de actualización F4 · Decisiones de hoy y recordatorios de continuidad (2 dic 2026)
+
+Numeración propia del lote: no sustituye F0–F11 de este mapa. Corresponde sobre todo a **F3.2** (tablero del coach), **F6.5**
+(el coach ve datos y alertas reales), **F9.1–F9.2** (comunicación y notificaciones) y **F1.3** (renovación). Las decisiones
+anteriores se conservan.
+
+**Contrato:**
+- Pestaña «Hoy» del coach con cuatro colas: CONTACTO (chat sin responder, Women's compartido, arranque sin registros),
+  REVISIONES (propuestas F2, rutina, cambio de objetivo, reevaluación), CONTINUIDAD (objetivo heredado ambiguo, renovación,
+  vencido reciente, hitos 28/56, fin de versión nutricional) y REGISTROS (inactividad ≥ 72 h y caída de cobertura de 20 pp, Élite).
+- Calculada en servidor al abrir o refrescar; sin cron; la lectura no escribe. No diagnostica, no prescribe, no aprueba ni envía.
+- Inactividad = ausencia de registros elegibles (sesión Trainer Pro o declaración F3, NO_REALIZADO incluido) en instantes del
+  servidor; zona explícita; Día 1 = inicio. Sin alerta si no ha empezado, está cancelado, vencido, pausado o sin acceso.
+  Ignición y Evolución: «seguimiento no evaluable». Peso solo descriptivo.
+- Tarjetas con clave y sello estables; OPEN, SNOOZED, INFO_REQUESTED y DISMISSED con revisión esperada, idempotencia y
+  conflicto visible. Chat: borrador editable con confirmación explícita y revalidación; nunca envío automático.
+- Recordatorios propios del atleta (renovación, hito, retorno), descartables e independientes del coach.
+- Capacidad heredada (`max_clients_limit`, `active_clients_count`) sin lectores y marcada LEGACY; coaches referidos con el
+  conteo canónico de F0.
+
+**Estado:** instalado y registrado en revisión (`20261202203000`; historial 93) con catálogo idéntico al probado en Docker.
+119 unitarias; SQL F4 92/92; ciclo 11/11; concurrencia 18/18; paridad 5/5; escala 9/9 (149 atletas, p95 HTTP < 0,6 s,
+≤ 25 tarjetas y ≤ 32 KiB; atleta 150 rechazado); E2E F4 23/23; regresiones F0 117, F1 30, F2 107, F3 74, fotos 13, F3.1
+adversarial 9/9 y E2E F3 24, F2 41, F1 32, alta 27; datos 52/52. Rama `feat/fase-4-coach-triage`, sin publicar. Detalle en
+`docs/CLOSING_REPORT_F4.md`.
+
+**Pendiente:** revisión de cierre antes de integrar en `develop` o empezar F5; publicación coordinada después de F1–F3.1;
+cadencia autorizada para Ignición y Evolución; expectativa medible para el peso; Safari y dispositivos físicos.

@@ -1,0 +1,291 @@
+{
+  "fase": "F4 del lote de actualización (decisiones de hoy y recordatorios de continuidad)",
+  "fecha": "2026-12-02",
+  "migracion": {
+    "version": "20261202203000",
+    "nombre": "genesis_f4_coach_triage",
+    "sha256_blob": "c1e87af54c0b3caec4684530004b547232c3edaf256d848e7e01ebd376938880",
+    "bytes": 77716
+  },
+  "reversion": {
+    "archivo": "supabase/rollbacks/20261202203000_genesis_f4_coach_triage.revert.sql",
+    "sha256_blob": "83ca01dbbed237ec7da1f3f17e604b96003db5e1dd7bf89eb9dfd494ab91d4a5",
+    "bytes": 5327
+  },
+  "huellas": {
+    "orden": "funciones|políticas|disparadores|tablas|cuerpos|políticas(hash)|permisos|storage|índices|columnas",
+    "f31": "183|82|40|49|4dc25577b2340c67d3440e69848b4332|e0995e2c01eea2db2a1e02e48b615382|73a0f840ad2e2aff0d417e80c26391cd|7f9fb3ee301cab6d042932913af64371|499f64bde3aab6f3499b0e7638830e0d|61ca3ce23a4b8b8db03df6d94d2c85fa",
+    "f4": "204|82|40|51|6811b709810b4719591ad51656d8d94b|e0995e2c01eea2db2a1e02e48b615382|7bd8e2163d4a68c25ae1db3c1bbf1527|7f9fb3ee301cab6d042932913af64371|2c2165a73ceb2e4e585ec0a6313c9561|3f0309104cbf22636e834d337edcbe77"
+  },
+  "docker_genesis_f4": {
+    "linea_base": {
+      "verify_unitarias": 103,
+      "F0": "117/117",
+      "F1": "30/30",
+      "F2": "107/107",
+      "F3": "74/74",
+      "fotos": "13/13"
+    },
+    "con_F4": {
+      "verify_unitarias": 119,
+      "F4": "92/92 (43 reglas + 49 RPC)",
+      "F0": "117/117",
+      "F1": "30/30",
+      "F2": "107/107",
+      "F3": "74/74"
+    },
+    "ciclo": [
+      {
+        "id": "C.1",
+        "ok": true,
+        "descripcion": "Base: catálogo idéntico al estado probado de revisión (f31, tras F3.1)"
+      },
+      {
+        "id": "C.2",
+        "ok": true,
+        "descripcion": "Aplicar sobre la base: correcto (preflight F3/F3.1/F0 y comprobación final de datos sin cambios)"
+      },
+      {
+        "id": "C.3",
+        "ok": true,
+        "descripcion": "Aplicar otra vez: rechazado (GENESIS_F4_PREFLIGHT_ALREADY_APPLIED) sin cambios"
+      },
+      {
+        "id": "C.4",
+        "ok": true,
+        "descripcion": "Revertir sin datos de F4: huella EXACTA de la base (funciones, políticas, permisos, índices, columnas y Storage)"
+      },
+      {
+        "id": "C.5",
+        "ok": true,
+        "descripcion": "Revertir otra vez: rechazado (GENESIS_F4_NOT_APPLIED) sin cambios"
+      },
+      {
+        "id": "C.6",
+        "ok": true,
+        "descripcion": "Reaplicar: misma huella F4 que la primera aplicación"
+      },
+      {
+        "id": "C.7",
+        "ok": true,
+        "descripcion": "Revertir CON datos de F4: conserva decisiones y eventos (aviso GENESIS_F4_REVERT_KEEPS_DATA) y retira RPC, reglas e índices"
+      },
+      {
+        "id": "C.8",
+        "ok": true,
+        "descripcion": "Datos de F4 intactos tras revertir"
+      },
+      {
+        "id": "C.9",
+        "ok": true,
+        "descripcion": "Reaplicar con datos conservados: reutiliza las tablas, misma huella F4 y las mismas filas"
+      },
+      {
+        "id": "C.10",
+        "ok": true,
+        "descripcion": "Solo una de las dos tablas presente: la migración se niega (GENESIS_F4_PREFLIGHT_PARTIAL_TABLES)"
+      },
+      {
+        "id": "C.11",
+        "ok": true,
+        "descripcion": "Limpieza: 0 cuentas f0-f4cycle-*, 0 filas de F4 (cascada); F4 aplicada con su huella"
+      }
+    ],
+    "concurrencia": {
+      "rondas": 10,
+      "resultados": [
+        {
+          "id": "1.1",
+          "ok": true,
+          "descripcion": "A (móvil) aplaza 3 días con la transacción abierta"
+        },
+        {
+          "id": "1.2",
+          "ok": true,
+          "descripcion": "B (escritorio) espera el bloqueo de la tarjeta que retiene A"
+        },
+        {
+          "id": "1.3",
+          "ok": true,
+          "descripcion": "al confirmar A, B recibe CONFLICT con la revisión actual (1); no pisa"
+        },
+        {
+          "id": "1.4",
+          "ok": true,
+          "descripcion": "una sola decisión: la de A (SNOOZED, revisión 1); dos eventos auditados (aplicada y conflicto)"
+        },
+        {
+          "id": "2.1",
+          "ok": true,
+          "descripcion": "una petición se aplica y la otra se devuelve como repetición (mismo resultado)"
+        },
+        {
+          "id": "2.2",
+          "ok": true,
+          "descripcion": "un solo evento y revisión 1"
+        },
+        {
+          "id": "3.1",
+          "ok": true,
+          "descripcion": "ambas se aplican sin conflicto ni interbloqueo"
+        },
+        {
+          "id": "3.2",
+          "ok": true,
+          "descripcion": "dos decisiones independientes"
+        },
+        {
+          "id": "4.1",
+          "ok": true,
+          "descripcion": "el reintento retrasado se reconoce como repetición y no sustituye el estado más reciente (OPEN, revisión 2)"
+        },
+        {
+          "id": "5.1",
+          "ok": true,
+          "descripcion": "mismo request_id con otro contenido: GENESIS_TRIAGE_REQUEST_REUSED"
+        },
+        {
+          "id": "5.2",
+          "ok": true,
+          "descripcion": "mismo request_id desde otro coach: GENESIS_TRIAGE_REQUEST_REUSED, sin decisión para ese coach"
+        },
+        {
+          "id": "5.3",
+          "ok": true,
+          "descripcion": "la decisión original no cambia (SNOOZED, revisión 1, un evento)"
+        },
+        {
+          "id": "6.1",
+          "ok": true,
+          "descripcion": "durante la decisión, otra sesión lee al momento el estado confirmado (OPEN, revisión 0)"
+        },
+        {
+          "id": "6.2",
+          "ok": true,
+          "descripcion": "tras confirmar: la tarjeta sale de «Pendientes» y aparece en «Descartadas» (revisión 1); las lecturas no crean eventos"
+        },
+        {
+          "id": "7.1",
+          "ok": true,
+          "descripcion": "doble clic (mismo request_id): una se aplica y la otra es repetición"
+        },
+        {
+          "id": "7.2",
+          "ok": true,
+          "descripcion": "dos pestañas (request_id distintos): un descarte aplicado y el otro ALREADY_DISMISSED; revisión 1"
+        },
+        {
+          "id": "8.1",
+          "ok": true,
+          "descripcion": "en cada ronda exactamente una gana y la otra recibe CONFLICT; sin interbloqueos"
+        },
+        {
+          "id": "Z",
+          "ok": true,
+          "descripcion": "limpieza: 0 filas de prueba en public/private (solo el catálogo de referencia)"
+        }
+      ]
+    },
+    "paridad": {
+      "at": "2026-12-02T21:30:17.279Z",
+      "results": [
+        {
+          "id": "Q.1",
+          "description": "14 días cerrados comparados (14 de RANGE, 14 de SQL)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "Q.2",
+          "description": "Por día: misma planificación y mismos previstos/registrados en nutrición y entrenamiento",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "Q.3",
+          "description": "Resumen de 14 días: numeradores y denominadores idénticos a rangeSummary (sin promediar porcentajes)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "Q.4",
+          "description": "Cobertura de casos: KNOWN, NONE, DAY_TYPE_REQUIRED, NO_PLAN, UNKNOWN, LEGACY, T:PLANNED, T:REST",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "Q.5",
+          "description": "Ni la bandeja ni RANGE de días cerrados capturan contextos (13 del fixture: 12 días + 1 cambio de versión)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "mismatches": []
+    },
+    "escala": {
+      "medido": "2026-12-02T21:29:23.407Z",
+      "por_tamano": {
+        "105": {
+          "sqlMedian": 379.476,
+          "sqlP95": 422.948,
+          "httpMedian": 419.1705000000002,
+          "httpP95": 524.0362999999998,
+          "firstPageBytes": 17388,
+          "firstPageCards": 25,
+          "totalsOpen": 183,
+          "notEvaluable": 5,
+          "pagesRequests": 8,
+          "pagedCards": 183,
+          "uniqueCards": 183,
+          "explainMs": 352.445,
+          "explainBuffers": "Buffers: shared hit=30110"
+        },
+        "149": {
+          "sqlMedian": 384.227,
+          "sqlP95": 501.345,
+          "httpMedian": 438.093200000003,
+          "httpP95": 489.6857000000018,
+          "firstPageBytes": 17460,
+          "firstPageCards": 25,
+          "totalsOpen": 266,
+          "notEvaluable": 49,
+          "pagesRequests": 11,
+          "pagedCards": 266,
+          "uniqueCards": 266,
+          "explainMs": 473.918,
+          "explainBuffers": "Buffers: shared hit=33659"
+        }
+      },
+      "sin_indices_F4_149": {
+        "exec": 592.187,
+        "buffers": "Buffers: shared hit=36015"
+      },
+      "atleta_150": "rechazado (GENESIS_COACH_ATHLETE_LIMIT_REACHED)"
+    },
+    "e2e_local": "22/22 (f402a3c2; C.2/C.3 sin Realtime en Docker, cubiertas en revisión)"
+  },
+  "revision": {
+    "estado_previo": "f31, historial 92",
+    "ensayo": "huella dentro de la transacción revertida idéntica al estado F4 de Docker; catálogo sin cambios tras el ensayo",
+    "aplicacion": "catálogo idéntico al estado F4 probado en Docker",
+    "registro": "historial 92 -> 93; 1 sentencia; sha256 del texto registrado = blob de Git",
+    "instalada": {
+      "F4": "92/92 (incluye T.17)",
+      "F3": "74/74",
+      "F2": "107/107",
+      "F1": "30/30",
+      "F0": "117/117",
+      "fotos": "13/13",
+      "adversarial_F3_1": "9/9 (f3l7c90c8)",
+      "e2e_F4": "23/23 (f46b8726)",
+      "regresion_e2e": {
+        "F3": "24/24 (f329a097)",
+        "F2": "41/41 (f28cc196)",
+        "F1": "32/32 (f17676ab)",
+        "alta": "27/27 (alt902a01)",
+        "womens": "3/3"
+      }
+    },
+    "datos": "52/52 tablas previas idénticas en filas y contenido; las 2 diferencias son las tablas nuevas de F4 (private.triage_decisions y private.triage_events), con 0 filas tras las pruebas"
+  }
+}

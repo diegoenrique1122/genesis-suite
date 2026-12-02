@@ -173,6 +173,20 @@ begin
     and jsonb_array_length(pg_temp.f4read(ce, 'OPEN', jsonb_build_object('athlete_id', a3)) -> 'cards') = 0
     and (pg_temp.f4read(ce, 'OPEN', jsonb_build_object('athlete_id', a3)) #>> '{not_evaluable,total}')::int = 0
     and pg_temp.f4t(ce, 'READ', '{"athlete_id":"x"}') ~ 'GENESIS_TRIAGE_FILTER_INVALID', left(r::text, 300));
+  -- Sin acceso: con la cuenta del atleta suspendida no hay tarjetas ni resumen para el coach y el atleta no lee
+  -- recordatorios; al reactivarla vuelven los mismos hechos (no se escribió nada mientras tanto).
+  n := (select count(*) from private.triage_decisions) + (select count(*) from private.triage_events);
+  update public.users_master set account_status = 'SUSPENDED' where id = u1;
+  r := pg_temp.f4read(ce, 'OPEN', jsonb_build_object('athlete_id', a1));
+  out := pg_temp.f4r(u1, 'READ');
+  update public.users_master set account_status = 'ACTIVE' where id = u1;
+  perform pg_temp.f0_record('T.17', 'Sin acceso (cuenta del atleta suspendida): 0 tarjetas y 0 no evaluables para el coach, recordatorios rechazados; al reactivar vuelven sin escrituras',
+    jsonb_array_length(r -> 'cards') = 0 and (r #>> '{totals,OPEN}')::int = 0 and (r #>> '{not_evaluable,total}')::int = 0
+    and out ~ 'GENESIS_REMINDERS_ACCESS_DENIED'
+    and pg_temp.f4card(pg_temp.f4read(ce, 'OPEN', jsonb_build_object('athlete_id', a1)), 'WOMENS', a1) is not null
+    and pg_temp.f4card(pg_temp.f4read(ce, 'OPEN', jsonb_build_object('athlete_id', a1)), 'INACTIVITY', a1) is not null
+    and (select count(*) from private.triage_decisions) + (select count(*) from private.triage_events) = n,
+    format('%s / %s', left(r::text, 200), left(out, 120)));
 
   -- ---------------------------------------------------------------------------------------------- ciclo de vida
   r := pg_temp.f4read(ce);
