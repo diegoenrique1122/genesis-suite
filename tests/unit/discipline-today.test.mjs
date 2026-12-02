@@ -54,6 +54,9 @@ test('tipo de día: sin calendario la planificación es desconocida; una declara
   const noModule = buildDayView({ day_status: 'OPEN', context: { nutrition: { state: 'NOT_APPLICABLE' } }, day_type: { value: 'REST', source: 'SCHEDULE' }, sessions: [], training_applicable: false });
   assert.equal(noModule.training.planning, 'NOT_APPLICABLE', 'no tener el módulo no genera un descanso');
   assert.equal(noModule.nutrition.planning, 'NOT_APPLICABLE');
+  const beforeProgram = buildDayView({ day_status: 'CLOSED', context: null, record: null, sessions: [], training_applicable: false, nutrition_applicable: false });
+  assert.equal(beforeProgram.nutrition.planning, 'NOT_APPLICABLE', 'antes del programa: no aplica, no «desconocido»');
+  assert.equal(rangeSummary([beforeProgram]).nutrition.unknownDays, 0);
 });
 
 test('variantes frente a EVERY_DAY: dato pedido, ausencia conocida y fallo de lectura no se confunden', () => {

@@ -1,36 +1,32 @@
-// F0 · Caracterización: las comidas de Disciplina se vinculan a la versión nutricional VIGENTE, nunca a un borrador.
-// (Hallazgo para F3: la pantalla pide hoy siempre el tipo de día EVERY_DAY; aquí solo se fija el contrato actual.)
+// F0 · Caracterización, actualizada al contrato de F3: las comidas de Disciplina se vinculan a la versión nutricional que
+// RIGE (contexto capturado por el servidor), nunca a un borrador, y sin plan conocido no se inventan comidas.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { disciplineNutritionContext, mergeDisciplineMeals, prescribedDisciplineMeals } from '../../src/utils/disciplineMeals.js';
+import { DISCIPLINE_STATUS as S, buildDayView } from '../../src/utils/disciplineToday.js';
 
-const effective = (state, versionId, meals) => ({
-  state,
-  effective_plan: { version_id: versionId, resolved_day_type: 'EVERY_DAY', meals },
-});
-const meal = (n, id) => ({ meal_number: n, id, title: `Comida ${n}`, local_time: '08:00' });
+const meal = (n, id) => ({ meal_number: n, meal_id: id, title: `Comida ${n}`, local_time: '08:00' });
+const day = (nutrition, record = null) => buildDayView({ day_status: 'OPEN', record, context: nutrition ? { nutrition } : null, sessions: [] });
 
-test('solo un plan EFFECTIVE produce comidas prescritas, con su version_id', () => {
-  const rows = prescribedDisciplineMeals(effective('EFFECTIVE', 'v1', [meal(1, 'm1'), meal(2, 'm2')]));
+test('solo lo previsto vigente (PLANNED) produce comidas, con su version_id', () => {
+  const rows = day({ state: 'PLANNED', version_id: 'v1', resolved_day_type: 'EVERY_DAY', meals: [meal(1, 'm1'), meal(2, 'm2')] }).nutrition.items;
   assert.equal(rows.length, 2);
-  assert.ok(rows.every((row) => row.plan_version_id === 'v1' && row.resolved_day_type === 'EVERY_DAY'));
-  assert.deepEqual(prescribedDisciplineMeals(effective('VERSION_SCHEDULED', 'v2', [meal(1, 'm9')])), [], 'versión no vigente: sin comidas');
-  assert.deepEqual(prescribedDisciplineMeals(effective('NO_SELECTION', null, [])), []);
-  assert.deepEqual(prescribedDisciplineMeals(null), []);
+  assert.ok(rows.every((row) => row.versionId === 'v1'));
+  assert.deepEqual(day({ state: 'VERSION_SCHEDULED', version_id: 'v2' }).nutrition.items, [], 'versión no vigente: sin comidas');
+  assert.deepEqual(day({ state: 'NO_SELECTION' }).nutrition.items, []);
+  assert.deepEqual(day(null).nutrition.items, []);
 });
 
 test('un registro guardado de otra versión no se reasigna por posición a la versión nueva', () => {
-  const prescribed = prescribedDisciplineMeals(effective('EFFECTIVE', 'v2', [meal(1, 'n1')]));
-  const saved = [{ meal_num: 1, meal_id: 'm1', plan_version_id: 'v1', status: 'YES' }];
-  const merged = mergeDisciplineMeals(saved, prescribed);
-  assert.equal(merged.length, 1);
-  assert.equal(merged[0].plan_version_id, 'v2');
-  assert.equal(merged[0].status, 'PENDING', 'la evidencia de v1 no se copia a v2');
+  const saved = { schema_version: 5, meals: [{ key: 'meal:v1:m1', meal_id: 'm1', plan_version_id: 'v1', status: S.REALIZADO, revision: 1 }] };
+  const items = day({ state: 'PLANNED', version_id: 'v2', meals: [meal(1, 'n1')] }, saved).nutrition.items;
+  assert.equal(items.length, 1);
+  assert.equal(items[0].versionId, 'v2');
+  assert.equal(items[0].status, S.SIN_REGISTRAR, 'la evidencia de v1 no se copia a v2');
 });
 
-test('sin plan vigente se usan los 5 registros heredados sin versión', () => {
-  const merged = mergeDisciplineMeals(null, []);
-  assert.equal(merged.length, 5);
-  assert.ok(merged.every((row) => row.plan_version_id === null));
-  assert.deepEqual(disciplineNutritionContext(merged), { plan_version_id: null, resolved_day_type: null });
+test('sin plan vigente ni contexto: ninguna comida inventada (antes: 5 registros heredados sin versión)', () => {
+  const v = day({ state: 'NO_PLAN' });
+  assert.equal(v.nutrition.items.length, 0);
+  assert.equal(v.nutrition.planning, 'NO_PLAN');
+  assert.ok(v.nutrition.metrics.notApplicable);
 });

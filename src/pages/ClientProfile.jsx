@@ -1328,7 +1328,7 @@ function ClientProfileContent({ initialTab }) {
         {/* =================================================================================== */}
         {activeTab === 'DISCIPLINE' && (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-300 max-w-5xl mx-auto">
-            <CoachMonitoringPanel athlete={athlete} disciplineEnabled={canUseDiscipline} onOpenNutrition={() => setActiveTab('NUTRITION')} />
+            <CoachMonitoringPanel athlete={athlete} disciplineEnabled={canUseDiscipline} onOpenNutrition={() => setActiveTab('NUTRITION')} onOpenTraining={() => setActiveTab('TRAINING')} />
           </div>
         )}
 

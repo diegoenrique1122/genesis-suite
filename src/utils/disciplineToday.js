@@ -173,6 +173,9 @@ function nutritionView(day) {
     scheduledStartsOn: n?.scheduled_starts_on ?? null, extras, legacyMeals: [], superseded: [], items: [] };
 
   if (day.contextReadFailed) return { ...base, planning: 'READ_FAILED' };
+  // Sin programa con nutrición que cubra la fecha (y sin nada capturado ni declarado): condición de elegibilidad, no un
+  // desconocido ni un descanso.
+  if (!n && day.nutritionApplicable === false && declarations.length === 0 && legacyMeals.length === 0) return { ...base, planning: 'NOT_APPLICABLE' };
   if (n?.state === 'PLANNED') {
     const byKey = new Map(declarations.map((d) => [d.key, d]));
     const items = (Array.isArray(n.meals) ? n.meals : []).map((meal) => {
