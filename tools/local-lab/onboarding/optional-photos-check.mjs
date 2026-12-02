@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 const REPO = resolve(import.meta.dirname, '..', '..', '..');
 const STAGING_REF = 'tmavvpogmyhecocmhrtz';
 const LAB = process.env.GENESIS_LAB || 'genesis-f0';
-if (!['genesis-f0', 'genesis-f1', 'genesis-f2'].includes(LAB)) { console.error(`ALTA: GENESIS_LAB="${LAB}" no admitido.`); process.exit(1); }
+if (!['genesis-f0', 'genesis-f1', 'genesis-f2', 'genesis-f3'].includes(LAB)) { console.error(`ALTA: GENESIS_LAB="${LAB}" no admitido.`); process.exit(1); }
 const CONTAINER = `supabase_db_${LAB}`;
 const target = process.argv[process.argv.indexOf('--target') + 1];
 const die = (m) => { console.error(`ALTA: ${m}`); process.exit(1); };

@@ -12,6 +12,7 @@ const LABS = Object.freeze({
   'genesis-f0': { id: 'genesis-f0', api: 54461, db: 54462, container: 'supabase_db_genesis-f0', workdir: '.lab/f0', config: 'tools/local-lab/f0/config.toml' },
   'genesis-f1': { id: 'genesis-f1', api: 54481, db: 54482, container: 'supabase_db_genesis-f1', workdir: '.lab/f1', config: 'tools/local-lab/f1/config.toml' },
   'genesis-f2': { id: 'genesis-f2', api: 54491, db: 54492, container: 'supabase_db_genesis-f2', workdir: '.lab/f2lab', config: 'tools/local-lab/f2/config.toml' },
+  'genesis-f3': { id: 'genesis-f3', api: 54501, db: 54502, container: 'supabase_db_genesis-f3', workdir: '.lab/f3lab', config: 'tools/local-lab/f3/config.toml' },
 });
 const selectedLab = process.env.GENESIS_LAB || 'genesis-f0';
 if (!LABS[selectedLab]) throw new Error(`GENESIS_LAB="${selectedLab}" no es un laboratorio admitido (${Object.keys(LABS).join(', ')}).`);
