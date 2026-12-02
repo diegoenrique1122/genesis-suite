@@ -294,5 +294,7 @@ registros anteriores a F3 se muestran y no se cuentan. Se mantienen la ventana h
 fotos 13/13, ciclo 17/17, concurrencia 14/14, verificación adversarial 9/9, E2E F3 24/24 y regresión E2E alojada F2 41/41, F1 32/32 y alta 27/27. Rama `feat/fase-3-discipline-today`, sin
 publicar. Detalle en `docs/CLOSING_REPORT_F3.md`.
 
-**Pendiente:** revisión de cierre; publicación con plan propio después de F1 y F2; Safari y dispositivos físicos; decisiones de
-producto abiertas (excepciones de calendario y objetivos de hábitos, fuera de F3).
+**Aceptación:** cierre aceptado e integrado en `develop` (`3a22065`, etiqueta `f3-closed`); ventana de escritura hoy/ayer confirmada.
+
+**Pendiente:** publicación con plan propio después de F1 y F2 (F3, F3.1 y su interfaz en la misma ventana); Safari y dispositivos
+físicos; excepciones de calendario y objetivos de hábitos (fuera de F3).

@@ -6,7 +6,12 @@ Fecha: 2 de diciembre de 2026 (UTC) · Rama `feat/fase-3-discipline-today` (loca
 > `docs/GENESIS_MASTER_ROADMAP_2026_11.md` («Experiencia visual y perfiles»). En el mapa histórico corresponde sobre todo a
 > **F6 · Disciplina y evidencia**. Correspondencias en la sección A.
 
-## Estado: F3 CERRADA EN REVISIÓN
+## Estado: F3 CERRADA EN REVISIÓN · ACEPTADA E INTEGRADA
+
+> **Aceptación (2 dic 2026).** Diego aceptó el cierre en `3a22065`. `develop` avanzó por fast-forward de `46f3fc9` a
+> `3a22065bd31062d60f5b7a283ca77f7c1bddc0f0`, conservando los 8 commits de F3; `npm run verify` (103 unitarias) y
+> `git diff --check` aprobados sobre el resultado. Etiqueta local anotada `f3-closed` → `3a22065`. Sin push ni producción.
+> La **ventana de escritura de hoy y ayer** (en la zona del día) queda **confirmada** como contrato de F3.
 
 | Criterio | Estado | Evidencia |
 |---|---|---|
@@ -383,8 +388,11 @@ técnico (P.12); día sin interacción (P.13); acceso cruzado y elegibilidad en 
 | `a3cfdfa` F3.E | F3.1: migración de cierre del camino antiguo, suites y regresiones al contrato vigente, verificación adversarial, dominio |
 | (cierre) | Instalación y registro de F3.1 en revisión, aceptación, informe y evidencias |
 
-**Próximo paso:** revisión de cierre de F3 por Diego. No integrar en `develop` ni empezar F4 hasta entonces.
+**Próximo paso:** cumplido. Cierre aceptado e integrado en `develop` (`3a22065`, etiqueta `f3-closed`); F4 parte de esa base.
 
-**Decisiones de producto abiertas** (no bloquean el cierre): ventana de escritura (hoy y ayer); excepciones por fecha en el
-calendario y objetivos de hábitos (fuera de F3 por decisión de la revisión); si el tipo de día declarado por el atleta debe
-contar como planificación. La retirada de los permisos directos de `daily_logs` ya no está abierta: se hizo en F3.1.
+**Decisiones cerradas en la aceptación:** la ventana de escritura de hoy y ayer queda confirmada; la retirada de los permisos
+directos de `daily_logs` se hizo en F3.1.
+
+**Pendientes conservados** (fuera de F3): excepciones por fecha en el calendario y objetivos de hábitos; validación en Safari y
+dispositivos físicos; si el tipo de día declarado por el atleta debe contar como planificación; publicación coordinada (F1 y F2
+antes; F3, F3.1 y su interfaz en la misma ventana); los registros anteriores a F3 se muestran y no entran en las métricas.

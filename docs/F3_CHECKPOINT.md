@@ -9,7 +9,8 @@
 
 ## Estado
 
-**F3 CERRADA EN REVISIÓN** (detalle y evidencia en `docs/CLOSING_REPORT_F3.md`), con la verificación adversarial del camino
+**F3 CERRADA EN REVISIÓN, ACEPTADA E INTEGRADA** (2 dic 2026: `develop` = `f3-closed` = `3a22065`; ventana de escritura
+hoy/ayer confirmada). Detalle y evidencia en `docs/CLOSING_REPORT_F3.md`), con la verificación adversarial del camino
 antiguo de escritura pedida en la revisión de cierre: el camino antiguo eludía las garantías de F3 (sección 0 del informe) y se
 cerró con la migración nueva `20261202181702` (F3.1). Migraciones `20261202161645` y `20261202181702` instaladas y registradas
 (historial 90 → 92); pruebas posteriores, verificación adversarial, E2E y regresiones en verde; datos conservados y 0 residuos.
@@ -148,7 +149,7 @@ Escritura: solo el atleta (RPC); el servidor **no comprobaba** la elegibilidad d
 
 ## Próximo paso exacto
 
-Revisión de cierre de F3 por Diego. No integrar en `develop` ni empezar F4 hasta entonces.
+Cumplido: cierre aceptado e integrado en `develop` (`3a22065`, etiqueta `f3-closed`). F4 parte de esa base.
 
 ## Bloqueos y procesos activos
 
