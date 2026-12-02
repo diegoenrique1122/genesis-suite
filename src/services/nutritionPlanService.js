@@ -104,11 +104,11 @@ export function versionActions({ version, plan, program, canManage, now = new Da
 
 // F2 · Programación de versiones aprobadas (vigencia futura). La fecha la decide el servidor en la zona de la versión; aquí solo
 // se decide qué botones mostrar: programar una aprobada futura, cancelar la programada y repetir una aprobada.
-export function scheduleActions({ version, plan, program, canManage, now = new Date(), today = null }) {
+export function scheduleActions({ version, plan, program, canManage, scheduledIds = [], now = new Date(), today = null }) {
   if (!canManage || !programWritable(program, now) || version.status !== 'APPROVED') return [];
   const actions = [];
   const localToday = today ?? localDateIn(version.time_zone, now);
-  if (plan?.scheduled_version_id === version.id) actions.push('UNSCHEDULE');
+  if (scheduledIds.includes(version.id)) actions.push('UNSCHEDULE');
   else if (plan?.active_version_id !== version.id && version.starts_on && version.starts_on > localToday) actions.push('SCHEDULE');
   actions.push('REPEAT');
   return actions;
@@ -135,9 +135,10 @@ export const SELECTION_PROGRAM_REASON = {
   PROGRAM_UNAVAILABLE: 'el estado del programa no permite mostrar el plan',
 };
 export function describeSelection({ plan, effective }) {
-  // F2: una versión programada cuya fecha ya llegó es la vigente aunque todavía no se haya consolidado como seleccionada.
-  const scheduledNow = plan?.scheduled_version_id && effective?.selected_version_id === plan.scheduled_version_id;
-  const selectedId = scheduledNow ? plan.scheduled_version_id : plan?.active_version_id ?? null;
+  // F2: una versión programada cuya fecha ya llegó es la vigente aunque todavía no se haya consolidado como seleccionada
+  // (el servidor lo indica con selected_from_schedule).
+  const fromSchedule = effective?.selected_from_schedule === true && typeof effective?.selected_version_id === 'string';
+  const selectedId = fromSchedule ? effective.selected_version_id : plan?.active_version_id ?? null;
   if (!selectedId) return { kind: 'NONE', selectedId: null, serverState: null };
   const state = typeof effective?.state === 'string' ? effective.state : null;
   const answered = effective?.selected_version_id ?? null;
@@ -429,7 +430,7 @@ export function createNutritionPlanService(client) {
     if (!program) return { actor, canManage, program: null, plan: null, versions: [] };
 
     const { data: plan, error: planError } = await client
-      .from('athlete_nutrition_plans').select('id, active_version_id, scheduled_version_id, selection_revision, selected_at').eq('program_id', program.id).maybeSingle();
+      .from('athlete_nutrition_plans').select('id, active_version_id, selection_revision, selected_at').eq('program_id', program.id).maybeSingle();
     if (planError) throw planError;
     if (!plan) return { actor, canManage, program, plan: null, versions: [] };
 
@@ -439,7 +440,8 @@ export function createNutritionPlanService(client) {
     // Vigencia según el servidor (misma RPC que lee el atleta). Un fallo aquí NO rompe el panel: `effective` queda en null y el panel
     // muestra la versión como «seleccionada» sin afirmar su vigencia.
     let effective = null;
-    if (plan.active_version_id || plan.scheduled_version_id) {
+    // F2: también sin versión seleccionada, porque puede haber versiones programadas (las informa esta misma lectura).
+    if (plan.id) {
       try {
         const { data, error } = await client.rpc('genesis_get_effective_nutrition_plan', { p_program_id: program.id, p_day_type: 'EVERY_DAY' });
         effective = error || !data || typeof data !== 'object' ? null : data;

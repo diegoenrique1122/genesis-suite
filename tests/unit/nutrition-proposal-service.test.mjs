@@ -50,8 +50,9 @@ test('candados guardados → comidas fijadas del formulario por clave estable', 
 });
 
 test('selección: una programada cuya fecha llegó cuenta como vigente; una futura no cambia la vigente', () => {
-  const plan = { active_version_id: 'a', scheduled_version_id: 'b' };
-  assert.deepEqual(describeSelection({ plan, effective: { state: 'EFFECTIVE', selected_version_id: 'b' } }).selectedId, 'b');
+  const plan = { active_version_id: 'a' };
+  assert.deepEqual(describeSelection({ plan, effective: { state: 'EFFECTIVE', selected_version_id: 'b', selected_from_schedule: true } }).selectedId, 'b');
+  assert.equal(describeSelection({ plan: { active_version_id: null }, effective: { state: 'EFFECTIVE', selected_version_id: 'b', selected_from_schedule: true } }).kind, 'EFFECTIVE');
   assert.equal(describeSelection({ plan, effective: { state: 'EFFECTIVE', selected_version_id: 'a' } }).kind, 'EFFECTIVE');
   assert.equal(describeSelection({ plan, effective: { state: 'EFFECTIVE', selected_version_id: 'a' } }).selectedId, 'a');
   assert.equal(describeSelection({ plan, effective: { state: 'EFFECTIVE', selected_version_id: 'z' } }).kind, 'UNKNOWN');
@@ -59,8 +60,8 @@ test('selección: una programada cuya fecha llegó cuenta como vigente; una futu
 
 test('acciones de programación: programar solo aprobadas futuras; cancelar la programada; repetir aprobadas', () => {
   const program = { status: 'ACTIVE', ends_at: '2027-01-01T00:00:00Z' };
-  const plan = { active_version_id: 'a', scheduled_version_id: 's' };
-  const at = (version) => scheduleActions({ version, plan, program, canManage: true, now: NOW, today: '2026-12-02' });
+  const plan = { active_version_id: 'a' };
+  const at = (version) => scheduleActions({ version, plan, program, canManage: true, scheduledIds: ['s'], now: NOW, today: '2026-12-02' });
   assert.deepEqual(at({ id: 'f', status: 'APPROVED', starts_on: '2026-12-05', time_zone: 'UTC' }), ['SCHEDULE', 'REPEAT']);
   assert.deepEqual(at({ id: 'h', status: 'APPROVED', starts_on: '2026-12-02', time_zone: 'UTC' }), ['REPEAT']);
   assert.deepEqual(at({ id: 's', status: 'APPROVED', starts_on: '2026-12-09', time_zone: 'UTC' }), ['UNSCHEDULE', 'REPEAT']);
@@ -113,7 +114,7 @@ test('generación: si ya está resuelta, es de otra revisión o no hay propuesta
 });
 
 test('regenerar, fijar y programar envían la revisión esperada correcta', async () => {
-  const client = fakeClient({ REGENERATE: { data: {}, error: null }, LOCK: { data: {}, error: null }, genesis_schedule_nutrition_version: { data: {}, error: null }, genesis_repeat_nutrition_week: { data: {}, error: null } });
+  const client = fakeClient({ REGENERATE: { data: {}, error: null }, LOCK: { data: {}, error: null }, genesis_schedule_nutrition_version: { data: {}, error: null }, genesis_repeat_nutrition_week: { data: {}, error: null }, genesis_unschedule_nutrition_version: { data: {}, error: null } });
   const service = createNutritionProposalService(client);
   const job = { id: 'job', revision: 9 };
   await service.regenerate('ath', job, 5, { rationale: {}, draft: { meals: [] }, precision_mode: 'OPTIMAL' });
@@ -124,4 +125,6 @@ test('regenerar, fijar y programar envían la revisión esperada correcta', asyn
   assert.deepEqual(client.calls[1].params.p_payload, { week_day: 3, day_type: 'EVERY_DAY', meal_number: 2 });
   assert.deepEqual(client.calls[2].params, { p_program_id: 'p', p_version_id: null, p_expected_selection_revision: 7 });
   assert.deepEqual(client.calls[3].params, { p_program_id: 'p', p_source_version_id: 'v', p_starts_on: '2026-12-09', p_ends_on: null, p_expected_selection_revision: 8 });
+  await service.unschedule({ programId: 'p', version: { id: 'v' }, plan: { selection_revision: 9 } });
+  assert.deepEqual(client.calls[4], { name: 'genesis_unschedule_nutrition_version', params: { p_program_id: 'p', p_version_id: 'v', p_expected_selection_revision: 9 } });
 });

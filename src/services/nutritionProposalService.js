@@ -125,5 +125,9 @@ export function createNutritionProposalService(client) {
     p_expected_selection_revision: plan.selection_revision,
   });
 
-  return { read, prepare, fulfill, regenerate, lock, setPrecision, close, generate, schedule, repeatWeek };
+  const unschedule = ({ programId, version, plan }) => rpc('genesis_unschedule_nutrition_version', {
+    p_program_id: programId, p_version_id: version.id, p_expected_selection_revision: plan.selection_revision,
+  });
+
+  return { read, prepare, fulfill, regenerate, lock, setPrecision, close, generate, schedule, unschedule, repeatWeek };
 }

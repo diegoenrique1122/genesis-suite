@@ -23,7 +23,13 @@ export const F2_MIGRATIONS = Object.freeze({
     revert: 'supabase/rollbacks/20261202011916_genesis_f2_nutrition_schedule.revert.sql',
     applied: "select (to_regprocedure('private.genesis_nutrition_effective_version_id(uuid,timestamp with time zone)') is not null)::text",
   },
+  queue: {
+    migration: 'supabase/migrations/20261202014755_genesis_f2_nutrition_schedule_queue.sql',
+    revert: 'supabase/rollbacks/20261202014755_genesis_f2_nutrition_schedule_queue.revert.sql',
+    applied: "select (to_regprocedure('public.genesis_unschedule_nutrition_version(uuid,uuid,integer)') is not null)::text",
+  },
 });
+const QUEUE_TABLE = 'private.nutrition_version_schedule';
 const PRESERVED = ['private.nutrition_proposals', 'private.nutrition_meal_locks'];
 // La reversión de la vigencia futura conserva la columna de programaciones (y su índice parcial).
 const PRESERVED_COLUMN = 'public.athlete_nutrition_plans.scheduled_version_id';
@@ -307,6 +313,67 @@ function cycleSchedule() {
   return { a, b, c, d, aEx };
 }
 
+// ---------------------------------------------------------------------------------------------------- cola de vigencias
+const planOf = (uid) => value(`select n.id from public.athlete_nutrition_plans n join public.athletes_profile a on a.id = n.athlete_id where a.user_id = '${uid}'`);
+const revisionOf = (uid) => value(`select selection_revision from public.athlete_nutrition_plans n join public.athletes_profile a on a.id = n.athlete_id where a.user_id = '${uid}'`);
+const effectiveAt = (uid, daysAhead) => value(`select private.genesis_nutrition_effective_version_id('${planOf(uid)}',
+  (((now() at time zone '${TZ}')::date + ${daysAhead})::timestamp at time zone '${TZ}') + interval '1 hour')`);
+const queueHash = () => value(`select coalesce(md5(string_agg(version_id::text || plan_id::text, ',' order by version_id)), '') from ${QUEUE_TABLE}`);
+
+function cycleQueue() {
+  const { migration, revert, applied } = F2_MIGRATIONS.queue;
+  if (value(F2_MIGRATIONS.schedule.applied) !== 'true') fail('la cola requiere la vigencia futura aplicada.');
+  if (value(applied) !== 'false') fail('la cola ya está aplicada: el ciclo parte de su base.');
+  console.log('F2 · ciclo de la migración de la cola de vigencias (genesis-f2)');
+  const a = fingerprint();
+  const aEx = fingerprint([QUEUE_TABLE]);
+  seedSchedule();
+  const weekly = versionIdOf('Ciclo semanal');
+  const future = versionIdOf('Ciclo futura');
+  const promoted = versionIdOf('Ciclo vigente programada');
+  // Estado de la base (modelo de una sola programada): la futura en la columna y, en el otro plan, una ya vigente.
+  const scheduled = as(SEEDS.coach, `select public.genesis_schedule_nutrition_version('${programOf(SEEDS.athlete)}', '${future}', ${revisionOf(SEEDS.athlete)})->>'scheduled_version_id';`);
+  queryLocal(`update public.athlete_nutrition_plans n set scheduled_version_id = '${promoted}' from public.athletes_profile a where a.id = n.athlete_id and a.user_id = '${SEEDS.athlete2}';`);
+  check('Q0', 'base: una programada futura y otra ya vigente (modelo de una sola)', scheduled === `OK:${future}` && effectiveOf(SEEDS.athlete2) === `OK:${promoted}`, scheduled);
+  const occupied = as(SEEDS.coach, `select public.genesis_repeat_nutrition_week('${programOf(SEEDS.athlete)}', '${weekly}', (now() at time zone '${TZ}')::date + 10, null, ${revisionOf(SEEDS.athlete)})->>'version_id';`);
+  check('Q1', 'base: «Repetir semana» con otra programada se rechaza (motivo de esta migración)', /GENESIS_NUTRITION_SCHEDULE_OCCUPIED/.test(occupied), occupied);
+
+  run(migration);
+  check('B1', 'aplicar: ninguna versión vigente cambia', effectiveOf(SEEDS.athlete) === `OK:${weekly}` && effectiveOf(SEEDS.athlete2) === `OK:${promoted}`);
+  check('B2', 'aplicar: las dos programaciones pasan a la cola y la columna desaparece',
+    value(`select count(*) from ${QUEUE_TABLE}`) === '2'
+    && value("select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'athlete_nutrition_plans' and column_name = 'scheduled_version_id'") === '0');
+  const r1 = as(SEEDS.coach, `select public.genesis_repeat_nutrition_week('${programOf(SEEDS.athlete)}', '${future}', (now() at time zone '${TZ}')::date + 10, (now() at time zone '${TZ}')::date + 17, ${revisionOf(SEEDS.athlete)})->>'version_id';`);
+  const r2 = as(SEEDS.coach, `select public.genesis_repeat_nutrition_week('${programOf(SEEDS.athlete)}', '${future}', (now() at time zone '${TZ}')::date + 17, (now() at time zone '${TZ}')::date + 24, ${revisionOf(SEEDS.athlete)})->>'version_id';`);
+  check('B3', 'aplicar: «Repetir semana» se encadena (dos semanas más tras la programada)', r1.startsWith('OK:') && r2.startsWith('OK:'), `${r1} ${r2}`);
+  check('B4', 'aplicar: el resolutor elige la programada que ya empezó más reciente en cada fecha',
+    effectiveAt(SEEDS.athlete, 0) === weekly && effectiveAt(SEEDS.athlete, 3) === future
+    && effectiveAt(SEEDS.athlete, 10) === r1.slice(3) && effectiveAt(SEEDS.athlete, 18) === r2.slice(3));
+  const queue = queueHash();
+  const versions = versionsHash();
+  const b = fingerprint();
+  let rejected = false;
+  try { run(migration); } catch { rejected = true; }
+  check('B5', 'reaplicar sobre la migración aplicada: el preflight lo detiene', rejected);
+
+  run(revert);
+  const c = fingerprint([QUEUE_TABLE]);
+  check('C1', 'revertir: catálogo idéntico a la vigencia futura salvo la cola conservada', c === aEx, `${aEx}\n             vs ${c}`);
+  check('C2', 'revertir: la ya vigente se consolida y nadie cambia de plan hoy',
+    effectiveOf(SEEDS.athlete) === `OK:${weekly}` && effectiveOf(SEEDS.athlete2) === `OK:${promoted}`
+    && value(`select active_version_id from public.athlete_nutrition_plans where id = '${planOf(SEEDS.athlete2)}'`) === promoted);
+  check('C3', 'revertir: la próxima programada vuelve a la columna; la cola y las versiones se conservan',
+    value(`select scheduled_version_id from public.athlete_nutrition_plans where id = '${planOf(SEEDS.athlete)}'`) === future
+    && queueHash() === queue && versionsHash() === versions);
+
+  run(migration);
+  const d = fingerprint();
+  check('D1', 'reaplicar: mismo catálogo que la primera aplicación', d === b, `${b}\n             vs ${d}`);
+  check('D2', 'reaplicar: cola reutilizada; las semanas encadenadas vuelven a regir en su fecha',
+    queueHash() === queue && effectiveAt(SEEDS.athlete, 10) === r1.slice(3) && effectiveAt(SEEDS.athlete, 18) === r2.slice(3) && effectiveAt(SEEDS.athlete, 0) === weekly);
+  return { a, b, c, d, aEx };
+}
+
 function cleanup() {
   const ids = Object.values(SEEDS).map((id) => `'${id}'`).join(',');
   queryLocal(`begin;
@@ -328,15 +395,17 @@ try {
   assertLocalTarget();
   if (value("select count(*) from auth.users where email like 'f0-%@example.test'") !== '0') fail('el laboratorio tiene cuentas f0-* antes de empezar.');
   const which = process.argv[2] ?? 'proposals';
-  if (!['proposals', 'schedule', 'all'].includes(which)) fail('uso: f2-migration-cycle.mjs proposals|schedule|all');
+  if (!['proposals', 'schedule', 'queue', 'all'].includes(which)) fail('uso: f2-migration-cycle.mjs proposals|schedule|queue|all');
   let prints;
   if (which === 'all') {
     // Base sin F2 → propuestas (ciclo completo) → vigencia futura (ciclo completo). Termina con las dos aplicadas.
     prints = cycleProposals();
     cleanup();
     prints = cycleSchedule();
+    cleanup();
+    prints = cycleQueue();
   } else {
-    prints = which === 'proposals' ? cycleProposals() : cycleSchedule();
+    prints = which === 'proposals' ? cycleProposals() : which === 'schedule' ? cycleSchedule() : cycleQueue();
   }
   cleanup();
   console.log(`\nHuellas  A base ${prints.a}\n         B F2   ${prints.b}\n         C rev  ${prints.c} (sin tablas conservadas; base: ${prints.aEx})\n         D F2   ${prints.d}`);

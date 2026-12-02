@@ -353,7 +353,7 @@ assert.deepEqual(act('PENDING_REVIEW', 'v-x', { program: { status: 'ACTIVE', end
   assert.equal((await createNutritionPlanService(throwing).loadCoachState('a')).effective, null, 'una excepción de red tampoco rompe el panel');
   const none = fakeClient({ tables: { ...base, athlete_nutrition_plans: { id: 'plan-1', active_version_id: null, selection_revision: 0 } } });
   const noSel = await createNutritionPlanService(none).loadCoachState('a');
-  assert.equal(none.calls.rpc.length, 0, 'sin versión seleccionada no se consulta la vigencia');
+  assert.equal(none.calls.rpc.length, 1, 'F2: sin versión seleccionada también se consulta (puede haber programadas)');
   assert.equal(describeSelection({ plan: noSel.plan, effective: noSel.effective }).kind, 'NONE');
 
   // El panel usa la autoridad del servidor y no llama «vigente» a la sola selección.

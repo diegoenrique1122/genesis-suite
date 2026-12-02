@@ -118,7 +118,8 @@ export default function NutritionVersionsPanel({ athleteId }) {
     const { program, plan } = data;
     const result = action === 'REPEAT'
       ? await proposalService.repeatWeek({ programId: program.id, version, startsOn: dates.startsOn, endsOn: dates.endsOn, plan })
-      : await proposalService.schedule({ programId: program.id, versionId: action === 'SCHEDULE' ? version.id : null, plan });
+      : action === 'UNSCHEDULE' ? await proposalService.unschedule({ programId: program.id, version, plan })
+        : await proposalService.schedule({ programId: program.id, versionId: version.id, plan });
     await load({ silent: true });
     setNotice(result.ok
       ? { tone: 'ok', text: action === 'REPEAT' ? `Semana repetida como versión ${result.data?.version_number}, programada desde ${dates.startsOn}.`
@@ -162,8 +163,10 @@ export default function NutritionVersionsPanel({ athleteId }) {
   // «Seleccionada» (plan.active_version_id) no es «vigente»: la vigencia la informa el servidor (data.effective).
   const selection = describeSelection({ plan, effective: data.effective });
   const active = versions.find((v) => v.id === selection.selectedId);
-  const scheduled = plan?.scheduled_version_id && plan.scheduled_version_id !== selection.selectedId
-    ? versions.find((v) => v.id === plan.scheduled_version_id) : null;
+  // F2: versiones programadas (cola) según la lectura del servidor; la primera es la próxima en entrar en vigor.
+  const scheduledList = Array.isArray(data.effective?.scheduled) ? data.effective.scheduled : [];
+  const scheduledIds = scheduledList.map((entry) => entry.version_id);
+  const scheduled = scheduledList.length ? versions.find((v) => v.id === scheduledList[0].version_id) : null;
   const locked = busy || editor !== null;
 
   return (
@@ -175,7 +178,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
           <p className="mt-2 text-xs text-neutral-400">
             {selectionLine(selection, active, locale)}
           </p>
-          {scheduled ? <p data-testid="scheduled-line" className="mt-1 text-xs text-sky-300">{uiText('Cambio programado: versión ', locale)}{scheduled.version_number} · {scheduled.title} · {uiText('desde ', locale)}{scheduled.starts_on}</p> : null}
+          {scheduled ? <p data-testid="scheduled-line" className="mt-1 text-xs text-sky-300">{uiText('Cambio programado: versión ', locale)}{scheduled.version_number} · {scheduled.title} · {uiText('desde ', locale)}{scheduled.starts_on}{scheduledList.length > 1 ? ` · +${scheduledList.length - 1}` : ''}</p> : null}
         </div>
         {canManage && writable && editor === null ? (
           <button type="button" disabled={busy} onClick={() => { setNotice(null); setPending(null); setSurveyForm(null); setEditor({ versionId: null }); }} className="flex items-center gap-1 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200 disabled:opacity-50">
@@ -236,9 +239,9 @@ export default function NutritionVersionsPanel({ athleteId }) {
           {versions.map((version) => {
             const [label, tone] = STATUS[version.status] || [version.status, 'text-neutral-300 border-neutral-600'];
             const actions = versionActions({ version, plan, program, canManage });
-            const scheduling = scheduleActions({ version, plan, program, canManage });
+            const scheduling = scheduleActions({ version, plan, program, canManage, scheduledIds });
             const isActive = version.id === selection.selectedId;
-            const isScheduled = version.id === plan?.scheduled_version_id && !isActive;
+            const isScheduled = scheduledIds.includes(version.id) && !isActive;
             const open = pending?.versionId === version.id ? pending.action : null;
             return (
               <li key={version.id} className="rounded-xl border border-neutral-800 bg-black/30 p-4">

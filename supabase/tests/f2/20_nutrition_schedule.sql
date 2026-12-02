@@ -1,6 +1,6 @@
--- GENESIS F2 · Vigencia futura, «Repetir semana», resolutor único y registro de Disciplina con planes semanales.
+-- GENESIS F2 · Vigencia futura (cola), «Repetir semana» encadenable, resolutor único y Disciplina con planes semanales.
 --   GENESIS_LAB=genesis-f2 node scripts/lab/f0-sql.mjs --target local --suite-dir supabase/tests/f2 [--with-migration ...]
--- Arnés de F0: cuentas f0-*@example.test en UNA transacción que siempre se revierte. Requiere F0, F1 y las dos migraciones de F2.
+-- Arnés de F0: cuentas f0-*@example.test en UNA transacción que siempre se revierte. Requiere F0, F1 y las tres migraciones de F2.
 
 -- Versión APROBADA creada como fixture (recorre DRAFT → PENDING_REVIEW → APPROVED, como exigen las guardas).
 create function pg_temp.f2_approved(p_plan uuid, p_author uuid, p_title text, p_starts date, p_ends date, p_tz text,
@@ -96,15 +96,15 @@ begin
     private.genesis_nutrition_effective_version_id(plan, v_at - interval '1 minute') = a
     and private.genesis_nutrition_effective_version_id(plan, v_at + interval '1 minute') = b
     and private.genesis_nutrition_effective_version_id(plan, v_at) = b);
-  update public.athlete_nutrition_plans set scheduled_version_id = null where id = plan;
+  delete from private.nutrition_version_schedule where plan_id = plan;
   c := pg_temp.f2_approved(plan, coach, 'Plan Auckland', pg_temp.f2_local_today(far) + 1, null, far);
-  update public.athlete_nutrition_plans set scheduled_version_id = c where id = plan;
+  insert into private.nutrition_version_schedule (version_id, plan_id) values (c, plan);
   v_at := ((pg_temp.f2_local_today(far) + 1)::timestamp at time zone far);
   perform pg_temp.f0_record('S.6', 'La fecha de inicio se evalúa en la zona de la versión (Auckland ≠ Bogotá ≠ UTC)',
     private.genesis_nutrition_effective_version_id(plan, v_at - interval '1 second') = a
     and private.genesis_nutrition_effective_version_id(plan, v_at) = c
     and (v_at at time zone 'UTC')::date <> (v_at at time zone far)::date);
-  update public.athlete_nutrition_plans set scheduled_version_id = null where id = plan;
+  delete from private.nutrition_version_schedule where plan_id = plan;
 
   -- ---------------------------------------------------------------- programar / cancelar
   select selection_revision into rev from public.athlete_nutrition_plans where id = plan;
@@ -123,8 +123,9 @@ begin
     out like 'OK:%' and (substr(out, 4)::jsonb->>'scheduled_version_id') = b::text and (substr(out, 4)::jsonb->>'effective_version_id') = a::text, out);
   select selection_revision into rev from public.athlete_nutrition_plans where id = plan;
   out := pg_temp.f0_as(coach, format('select public.genesis_schedule_nutrition_version(%L::uuid, null, %s)::text', prog, rev));
-  perform pg_temp.f0_record('S.12', 'Cancelar la programación (versión nula): sin programación y la vigente intacta',
-    out like 'OK:%' and (select scheduled_version_id is null and active_version_id = a from public.athlete_nutrition_plans where id = plan), out);
+  perform pg_temp.f0_record('S.12', 'Cancelar todas las programaciones (versión nula): cola vacía y la vigente intacta',
+    out like 'OK:%' and not exists (select 1 from private.nutrition_version_schedule where plan_id = plan)
+    and (select active_version_id = a from public.athlete_nutrition_plans where id = plan), out);
 
   -- ---------------------------------------------------------------- repetir semana
   select md5(to_jsonb(v)::text || coalesce((select string_agg(to_jsonb(m)::text, ',' order by m.id) from public.athlete_nutrition_meals m where m.version_id = v.id), ''))
@@ -143,33 +144,55 @@ begin
       and v.source_reference = 'REPEAT:' || a and v.starts_on = today + 7 and v.ends_on = today + 14 and v.reviewed_by = coach)
     and (select count(*) from public.athlete_nutrition_meals where version_id = rep) = (select count(*) from public.athlete_nutrition_meals where version_id = a)
     and (select count(*) from public.athlete_nutrition_meal_items i join public.athlete_nutrition_meals m on m.id = i.meal_id where m.version_id = rep) = 21
-    and (select scheduled_version_id from public.athlete_nutrition_plans where id = plan) = rep, out);
+    and exists (select 1 from private.nutrition_version_schedule where plan_id = plan and version_id = rep), out);
   perform pg_temp.f0_record('S.16', 'Repetir semana no modifica la versión aprobada de origen ni el plan de hoy',
     (select md5(to_jsonb(v)::text || coalesce((select string_agg(to_jsonb(m)::text, ',' order by m.id) from public.athlete_nutrition_meals m where m.version_id = v.id), ''))
        from public.athlete_nutrition_plan_versions v where v.id = a) = before_a
     and (pg_temp.f2_state(ath_uid, prog)) #>> '{effective_plan,version_id}' = a::text);
   select selection_revision into rev from public.athlete_nutrition_plans where id = plan;
-  perform pg_temp.f0_expect('S.17', 'Con otra programación pendiente, repetir se rechaza (GENESIS_NUTRITION_SCHEDULE_OCCUPIED)',
-    pg_temp.f0_as(coach, format('select public.genesis_repeat_nutrition_week(%L::uuid, %L::uuid, %L::date, null, %s)::text', prog, a, today + 21, rev)),
+  perform pg_temp.f0_expect('S.17', 'Dos programadas no pueden empezar el mismo día (GENESIS_NUTRITION_SCHEDULE_OCCUPIED)',
+    pg_temp.f0_as(coach, format('select public.genesis_repeat_nutrition_week(%L::uuid, %L::uuid, %L::date, null, %s)::text', prog, a, today + 7, rev)),
     'GENESIS_NUTRITION_SCHEDULE_OCCUPIED');
+  out := pg_temp.f0_as(coach, format('select public.genesis_repeat_nutrition_week(%L::uuid, %L::uuid, %L::date, %L::date, %s)::text', prog, rep, today + 14, today + 21, rev));
+  d := (substr(out, 4)::jsonb->>'version_id')::uuid;
+  perform pg_temp.f0_record('S.17b', '«Repetir semana» se encadena: la siguiente semana queda en la cola detrás de la programada',
+    out like 'OK:%' and (select count(*) from private.nutrition_version_schedule where plan_id = plan) = 2
+    and private.genesis_nutrition_effective_version_id(plan, ((today + 7)::timestamp at time zone tz) + interval '1 hour') = rep
+    and private.genesis_nutrition_effective_version_id(plan, ((today + 14)::timestamp at time zone tz) + interval '1 hour') = d
+    and (substr(out, 4)::jsonb->'scheduled'->0->>'version_id') = rep::text and jsonb_array_length(substr(out, 4)::jsonb->'scheduled') = 2, out);
   out := private.genesis_nutrition_promote_scheduled(plan, ((today + 7)::timestamp at time zone tz) + interval '1 hour')::text;
-  perform pg_temp.f0_record('S.18', 'Consolidación: cuando la programada ya rige, pasa a seleccionada sin cambiar lo vigente',
-    out = 'true' and (select active_version_id = rep and scheduled_version_id is null from public.athlete_nutrition_plans where id = plan), out);
+  perform pg_temp.f0_record('S.18', 'Consolidación: la programada que ya rige pasa a seleccionada y sale de la cola; las futuras siguen',
+    out = 'true' and (select active_version_id = rep from public.athlete_nutrition_plans where id = plan)
+    and not exists (select 1 from private.nutrition_version_schedule where version_id = rep)
+    and exists (select 1 from private.nutrition_version_schedule where version_id = d), out);
+  delete from private.nutrition_version_schedule where plan_id = plan;
   update public.athlete_nutrition_plans set active_version_id = a where id = plan;
+  -- Cancelar una programación concreta.
+  select selection_revision into rev from public.athlete_nutrition_plans where id = plan;
+  out := pg_temp.f0_as(coach, format('select public.genesis_schedule_nutrition_version(%L::uuid, %L::uuid, %s)::text', prog, b, rev));
+  select selection_revision into rev from public.athlete_nutrition_plans where id = plan;
+  out := pg_temp.f0_as(coach, format('select public.genesis_unschedule_nutrition_version(%L::uuid, %L::uuid, %s)::text', prog, b, rev));
+  perform pg_temp.f0_record('S.18b', 'Cancelar una programación concreta la quita de la cola sin tocar la vigente',
+    out like 'OK:%' and not exists (select 1 from private.nutrition_version_schedule where version_id = b)
+    and (select active_version_id = a from public.athlete_nutrition_plans where id = plan), out);
+  select selection_revision into rev from public.athlete_nutrition_plans where id = plan;
+  perform pg_temp.f0_expect('S.18c', 'Cancelar algo que no está programado: GENESIS_NUTRITION_SCHEDULED_VERSION_INVALID',
+    pg_temp.f0_as(coach, format('select public.genesis_unschedule_nutrition_version(%L::uuid, %L::uuid, %s)::text', prog, b, rev)),
+    'GENESIS_NUTRITION_SCHEDULED_VERSION_INVALID');
 
   -- ---------------------------------------------------------------- guardas
   begin
-    update public.athlete_nutrition_plans set scheduled_version_id = a where id = plan;
-    perform pg_temp.f0_record('S.19', 'Guarda: la programada no puede ser la seleccionada', false, 'aceptado');
+    perform private.genesis_nutrition_enqueue(plan, a, coach);
+    perform pg_temp.f0_record('S.19', 'Cola: la seleccionada no puede programarse', false, 'aceptado');
   exception when others then
-    perform pg_temp.f0_record('S.19', 'Guarda: la programada no puede ser la seleccionada', sqlerrm = 'GENESIS_NUTRITION_SCHEDULED_VERSION_INVALID', sqlerrm);
+    perform pg_temp.f0_record('S.19', 'Cola: la seleccionada no puede programarse', sqlerrm = 'GENESIS_NUTRITION_SCHEDULED_VERSION_INVALID', sqlerrm);
   end;
   out := pg_temp.f0_as(coach, format('select public.genesis_save_nutrition_draft(%L::uuid, null, null, %L::jsonb)::text', prog, pg_temp.f0_nutrition_payload('Borrador F2')));
   begin
-    update public.athlete_nutrition_plans set scheduled_version_id = (substr(out, 4)::jsonb->>'version_id')::uuid where id = plan;
-    perform pg_temp.f0_record('S.20', 'Guarda: solo una versión APROBADA puede programarse', false, 'aceptado');
+    perform private.genesis_nutrition_enqueue(plan, (substr(out, 4)::jsonb->>'version_id')::uuid, coach);
+    perform pg_temp.f0_record('S.20', 'Cola: solo una versión APROBADA puede programarse', false, 'aceptado');
   exception when others then
-    perform pg_temp.f0_record('S.20', 'Guarda: solo una versión APROBADA puede programarse', sqlerrm = 'GENESIS_NUTRITION_SCHEDULED_VERSION_INVALID', sqlerrm);
+    perform pg_temp.f0_record('S.20', 'Cola: solo una versión APROBADA puede programarse', sqlerrm = 'GENESIS_NUTRITION_SCHEDULED_VERSION_INVALID', sqlerrm);
   end;
 
   -- ---------------------------------------------------------------- Disciplina con plan semanal
@@ -195,16 +218,18 @@ begin
       pg_temp.f2_checkin_payload(weekly, tz, null, 2))), 'meal records do not match');
   -- Una programación que ya rige es la versión vigente también para Disciplina; la anterior deja de aceptarse.
   legacy := pg_temp.f2_approved(wk_plan, coach, 'Clásico', pg_temp.f2_local_today(tz) - 2, null, tz, 2, false);
-  update public.athlete_nutrition_plans set active_version_id = legacy, scheduled_version_id = weekly where id = wk_plan;
+  update public.athlete_nutrition_plans set active_version_id = legacy where id = wk_plan;
+  insert into private.nutrition_version_schedule (version_id, plan_id) values (weekly, wk_plan);
   st := pg_temp.f2_state(wk_uid, wk_prog);
   out := pg_temp.f0_as(wk_uid, format('select (select saved_payload->>''plan_version_id'' from public.save_daily_discipline_checkin(%L::jsonb))',
     pg_temp.f2_checkin_payload(weekly, tz)));
   perform pg_temp.f0_record('S.25', 'Programación ya vigente: la lectura y Disciplina usan la misma versión (resolutor único)',
-    st #>> '{effective_plan,version_id}' = weekly::text and out = 'OK:' || weekly and st->>'scheduled_version_id' is null, out || ' ' || st::text);
+    st #>> '{effective_plan,version_id}' = weekly::text and out = 'OK:' || weekly and st->>'scheduled_version_id' is null
+    and (st->>'selected_from_schedule')::boolean, out || ' ' || st::text);
   perform pg_temp.f0_expect('S.26', 'Disciplina rechaza la versión seleccionada que ya no rige',
     pg_temp.f0_as(wk_uid, format('select (select log_date from public.save_daily_discipline_checkin(%L::jsonb))::text',
       pg_temp.f2_checkin_payload(legacy, tz))), 'not effective for athlete');
-  update public.athlete_nutrition_plans set scheduled_version_id = null where id = wk_plan;
+  delete from private.nutrition_version_schedule where plan_id = wk_plan;
   out := pg_temp.f0_as(wk_uid, format('select (select saved_payload->>''plan_version_id'' from public.save_daily_discipline_checkin(%L::jsonb))',
     pg_temp.f2_checkin_payload(legacy, tz)));
   perform pg_temp.f0_record('S.27', 'Plan clásico (todas las comidas en el día 0): Disciplina lo registra igual que antes', out = 'OK:' || legacy, out);
@@ -218,6 +243,8 @@ begin
     not has_function_privilege('authenticated', 'private.genesis_nutrition_effective_version_id(uuid,timestamptz)', 'execute')
     and not has_function_privilege('authenticated', 'private.genesis_nutrition_promote_scheduled(uuid,timestamptz)', 'execute')
     and not has_function_privilege('anon', 'public.genesis_schedule_nutrition_version(uuid,uuid,integer)', 'execute')
+    and not has_function_privilege('anon', 'public.genesis_unschedule_nutrition_version(uuid,uuid,integer)', 'execute')
+    and not has_table_privilege('authenticated', 'private.nutrition_version_schedule', 'select')
     and has_function_privilege('authenticated', 'public.genesis_repeat_nutrition_week(uuid,uuid,date,date,integer)', 'execute'));
 end
 $f2_schedule$;
