@@ -2,6 +2,7 @@
 // El cálculo lo hace el motor puro (src/utils/nutritionProposal.js) en el navegador de quien envía la encuesta o de quien pulsa
 // «Preparar / Reintentar»; el servidor valida origen, permisos, estado, revisión vigente y cifras antes de persistir nada.
 import { buildWeeklyProposal } from '../utils/nutritionProposal.js';
+import { legacyFoodPreferences } from '../utils/legacyFoodPreferences.js';
 import { formMealSlots, slotKey } from '../utils/nutritionSlots.js';
 import { describeNutritionError, draftFormToPayload } from './nutritionPlanService.js';
 
@@ -67,6 +68,31 @@ export function applyLocks(form, locks = []) {
   return { ...form, meals: form.meals.map((meal, i) => ({ ...meal, locked: keys.has(slotKey(slots[i])) })) };
 }
 export const lockKeys = (locks = []) => locks.map((l) => slotKey({ weekDay: l.weekDay, dayType: l.dayType, mealNumber: l.mealNumber }));
+
+// Tras una aprobación del coach que inserta una revisión de la encuesta (reevaluación o cambio de objetivo), su navegador
+// prepara la propuesta igual que el del atleta al responder. Zona horaria: la de la última versión del plan del atleta (la
+// del dispositivo del coach solo si no hay ninguna). Si falla, la tarea sigue PENDING y se puede preparar desde la ficha.
+export async function generateAfterRevision(client, athleteId, { now = new Date() } = {}) {
+  try {
+    const survey = await client.rpc('genesis_nutrition_survey', { p_athlete: athleteId });
+    if (survey.error || !survey.data?.latest) return null;
+    const catalog = await client.rpc('genesis_nutrition_food_catalog', { p_query: null });
+    let timeZone = browserTimeZone() || 'UTC';
+    const plans = await client.from('athlete_nutrition_plans').select('id').eq('athlete_id', athleteId);
+    if (!plans.error && plans.data?.length) {
+      const latest = await client.from('athlete_nutrition_plan_versions').select('time_zone').in('plan_id', plans.data.map((p) => p.id))
+        .order('created_at', { ascending: false }).limit(1).maybeSingle();
+      if (!latest.error && latest.data?.time_zone) timeZone = latest.data.time_zone;
+    }
+    const result = await createNutritionProposalService(client).generate({
+      athleteId, survey: survey.data, catalog: catalog.error ? [] : catalog.data ?? [],
+      foodGroups: legacyFoodPreferences(survey.data.legacyPreferences), timeZone, now,
+    });
+    return result.ok ? result.data?.proposal ?? null : null;
+  } catch {
+    return null;
+  }
+}
 
 export function createNutritionProposalService(client) {
   const fail = (error) => ({ ok: false, ...describeNutritionError(error) });

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { useLocation } from 'react-router-dom';
 import { goalClarificationNote, goalLabel, goalOptions, isSameGoal } from '../utils/goalContract.js';
+import { generateAfterRevision } from '../services/nutritionProposalService.js';
 const statuses={PENDING_ATHLETE:'Pendiente de respuesta del atleta',PENDING_COACH:'Pendiente de revisión del coach',APPROVED:'Objetivo aprobado',REJECTED:'Cambio no aprobado',CANCELLED:'Solicitud cancelada'};
 const questions=[['age','Edad','number'],['weight','Peso actual (kg)','number'],['height','Altura (cm)','number'],['injuries','Lesiones o limitaciones actuales','text'],['foods','Alimentos que disfrutas y puedes conseguir','text'],['allergies','Alergias o intolerancias (o “ninguna”)','text'],['avoid','Alimentos que prefieres evitar','text'],['schedule','Horarios, presupuesto y tiempo para cocinar','text']];
 const errors={GOAL_CHANGE_STALE:'La solicitud cambió en otra sesión. Recarga y revísala.',GOAL_CHANGE_ALREADY_OPEN:'Ya existe una evaluación pendiente.',GOAL_CHANGE_PROFILE_CHANGED:'El objetivo o la asignación cambió desde la solicitud. Cancélala y solicita una evaluación nueva.',GOAL_CHANGE_ANSWERS_INVALID:'Revisa el objetivo, los datos físicos y las respuestas obligatorias.',GOAL_CHANGE_NOTE_REQUIRED:'Escribe el motivo o las indicaciones antes de continuar.'};
@@ -22,6 +23,8 @@ function GoalChangeContent({athleteId,coach,onChanged}) {
  async function act(action){if(mutating.current)return;mutating.current=true;sequence.current++;setBusy(true);setError('');setMessage('');try{
   const result=await supabase.rpc('genesis_goal_change',{p_athlete:athleteId||null,p_action:action,p_request:request?.id||null,p_revision:request?.revision||null,p_note:note,p_answers:action==='SUBMIT'?{...values,age:Number(values.age),weight:Number(values.weight),height:Number(values.height),meals:String(values.meals)}:null});
   if(result.error)throw result.error;setState(result.data);setForm(null);setNote('');setMessage(action==='REQUEST'?'Evaluación solicitada. El atleta recibirá un aviso.':action==='SUBMIT'?'Evaluación enviada. Tu objetivo actual se conserva hasta la aprobación del coach.':action==='APPROVE'?'Objetivo aprobado. Revisa los ajustes de rutina y nutrición antes de cambiar el plan.':'Decisión guardada y notificada al atleta.');onChanged?.(result.data.profile);
+  // F2: aprobar el objetivo inserta una revisión de la encuesta; se prepara su propuesta (o su ficha de revisión) en este paso.
+  if(action==='APPROVE'&&coach&&athleteId)await generateAfterRevision(supabase,athleteId);
  }catch(e){setError(errors[e.message]||'No se pudo guardar el cambio. Recarga y revisa la solicitud.');}finally{mutating.current=false;setBusy(false);}}
  if(!state)return error?<p role="alert" className="genesis-workflow-panel">{uiText(error, locale)} <button type="button" onClick={load}>{uiText("Reintentar", locale)}</button></p>:null;
  if(!coach&&!request)return null;

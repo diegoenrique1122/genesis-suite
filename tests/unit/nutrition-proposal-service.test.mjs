@@ -128,3 +128,27 @@ test('regenerar, fijar y programar envían la revisión esperada correcta', asyn
   await service.unschedule({ programId: 'p', version: { id: 'v' }, plan: { selection_revision: 9 } });
   assert.deepEqual(client.calls[4], { name: 'genesis_unschedule_nutrition_version', params: { p_program_id: 'p', p_version_id: 'v', p_expected_selection_revision: 9 } });
 });
+
+test('tras aprobar una reevaluación o un cambio de objetivo: se prepara la propuesta con la zona de la última versión', async () => {
+  const { generateAfterRevision } = await import('../../src/services/nutritionProposalService.js');
+  const calls = [];
+  const query = (data) => {
+    const q = { select: () => q, eq: () => q, in: () => q, order: () => q, limit: () => q, maybeSingle: () => q, then: (resolve) => resolve({ data, error: null }) };
+    return q;
+  };
+  const client = {
+    from: (table) => (table === 'athlete_nutrition_plans' ? query([{ id: 'plan' }]) : query({ time_zone: 'America/Lima' })),
+    rpc: async (name, params) => {
+      calls.push({ name, params });
+      if (name === 'genesis_nutrition_survey') return { data: survey(), error: null };
+      if (name === 'genesis_nutrition_food_catalog') return { data: catalog, error: null };
+      if (params.p_action === 'READ') return { data: { proposal: { id: 'job', state: 'PENDING', surveyRevision: 4, revision: 1 } }, error: null };
+      return { data: { created: true, proposal: { id: 'job', state: 'READY' } }, error: null };
+    },
+  };
+  const proposal = await generateAfterRevision(client, 'ath', { now: NOW });
+  assert.equal(proposal.state, 'READY');
+  const fulfill = calls.find((c) => c.params?.p_action === 'FULFILL');
+  assert.equal(fulfill.params.p_payload.draft.time_zone, 'America/Lima');
+  assert.equal(await generateAfterRevision({ rpc: async () => { throw new Error('red'); } }, 'ath'), null, 'un fallo no rompe la aprobación');
+});

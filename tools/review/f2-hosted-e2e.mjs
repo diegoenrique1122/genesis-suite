@@ -508,6 +508,28 @@ try {
       `${eff.state}/${v.starts_on}/${todayMeals.length}/${checkin.error ? checkin.error.message : 'null'}/${checkin.data?.[0]?.saved_payload?.plan_version_id}`);
   }
 
+  // X.11 Reevaluación nutricional aprobada por el coach en la interfaz: mismo evento normalizado (nueva revisión de la encuesta)
+  // y su navegador prepara la propuesta de esa revisión en el mismo paso; la anterior queda reemplazada.
+  {
+    const before = (await readAs(ce, j3)).proposal;
+    const req = checked(await ce.client.rpc('genesis_protocol_reevaluation', { p_athlete: j3.profileId, p_action: 'REQUEST', p_scopes: ['NUTRITION'], p_note: 'Actualizar la base nutricional.' }), 'REQUEST j3');
+    checked(await j3.client.rpc('genesis_protocol_reevaluation', { p_athlete: j3.profileId, p_action: 'SUBMIT', p_request: req.request.id, p_revision: req.request.revision,
+      p_answers: { nutrition: answers({ meals: '3', activityLevel: 'HIGH' }) } }), 'SUBMIT j3');
+    const c = await session(ce, 'escritorio');
+    await c.page.goto(`${APP}/coach/client/${j3.profileId}`);
+    const panel = c.page.getByTestId('protocol-reevaluation-panel');
+    await panel.waitFor({ timeout: 45000 });
+    if (!(await panel.evaluate((el) => el.open))) await panel.locator('summary').first().click();
+    await panel.getByLabel('Indicaciones de la revisión').fill('Aprobada: nueva base nutricional.');
+    const fulfilled = expectResponse(c.page, (r) => r.url().includes('/rpc/genesis_nutrition_proposal') && r.request().postDataJSON()?.p_action === 'FULFILL', 90000);
+    await panel.getByRole('button', { name: 'Aprobar reevaluación', exact: true }).click();
+    const body = await (await fulfilled).json();
+    await c.close();
+    const after = (await readAs(ce, j3)).proposal;
+    ok('X.11', 'reevaluación aprobada en la interfaz: nueva revisión, su propuesta queda lista sin pasos extra y la anterior se reemplaza',
+      `${before.surveyRevision + 1}/READY/true`, `${after.surveyRevision}/${after.state}/${body.created === true && after.id !== before.id}`);
+  }
+
   // ------------------------------------------------------------------ G. elegibilidad: 7 perfiles × 4 apps
   {
     const APPS = { trainerPro: '/client/entrenamiento', architect: '/client/arquitecto', discipline: '/client/disciplina', hormonal: '/client/womens-performance' };
