@@ -4,7 +4,8 @@
 --    el mismo plan.
 -- 2. Recrea athlete_nutrition_plans.scheduled_version_id con la PRÓXIMA programada de cada plan (el modelo anterior admite una).
 -- 3. Devuelve las funciones a las definiciones de 20261202011916 (copiadas literalmente de esa migración) y retira las de la cola.
--- 4. CONSERVA private.nutrition_version_schedule con sus filas (inerte sin la migración); reaplicar la reutiliza.
+-- 4. CONSERVA private.nutrition_version_schedule si tiene filas (inerte sin la migración); reaplicar la reutiliza. Si está
+--    vacía, se retira: la reversión es exacta.
 --
 -- Cuándo NO revertir: con varias semanas programadas en uso, revertir deja solo la próxima en vigor automático; se prefiere
 -- corregir hacia delante.
@@ -319,6 +320,14 @@ drop function if exists private.genesis_nutrition_enqueue(uuid,uuid,uuid);
 drop function if exists private.genesis_nutrition_scheduled_list(uuid,timestamptz);
 drop function if exists private.genesis_nutrition_next_scheduled(uuid,timestamptz);
 
+do $empty$
+begin
+  if not exists (select 1 from private.nutrition_version_schedule) then
+    drop table private.nutrition_version_schedule;
+  end if;
+end
+$empty$;
+
 do $assert$
 begin
   if position('nutrition_version_schedule' in pg_catalog.pg_get_functiondef('private.genesis_nutrition_effective_version_id(uuid,timestamptz)'::regprocedure)) > 0
@@ -326,9 +335,6 @@ begin
      or position('p.scheduled_version_id' in pg_catalog.pg_get_functiondef('public.save_daily_discipline_checkin(jsonb)'::regprocedure)) = 0
      or position('scheduled_version_id' in pg_catalog.pg_get_functiondef('private.genesis_guard_nutrition_plan()'::regprocedure)) = 0 then
     raise exception 'GENESIS_F2_QUEUE_REVERT_ASSERTION_FAILED: definitions';
-  end if;
-  if to_regclass('private.nutrition_version_schedule') is null then
-    raise exception 'GENESIS_F2_QUEUE_REVERT_ASSERTION_FAILED: queue must be preserved';
   end if;
 end
 $assert$;

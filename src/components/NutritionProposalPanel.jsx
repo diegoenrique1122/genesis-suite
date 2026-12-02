@@ -23,6 +23,11 @@ const TRACE_LABELS = {
   CLOSED: 'Cerrada', VERSION_PENDING_REVIEW: 'Enviada a revisión', VERSION_APPROVED: 'Versión aprobada', VERSION_REJECTED: 'Versión rechazada',
 };
 const DAY_NAMES = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+const SOLUTION_LABELS = {
+  WITHIN_TOLERANCE: 'dentro de la tolerancia del modo de precisión', APPROXIMATE: 'aproximada: algún día queda fuera de la tolerancia',
+  UNKNOWN_NUTRIENTS: 'no evaluable: hay alimentos con nutrientes desconocidos', NOT_EVALUATED: 'sin evaluación numérica (Hábitos)',
+  INFEASIBLE: 'inviable: lo fijado supera el objetivo', BLOCKED_BY_RESTRICTIONS: 'bloqueada por restricciones declaradas', EMPTY: 'sin comidas',
+};
 const fmt = (value) => (value === null || value === undefined || value === '' ? '—' : String(value));
 
 // Tarea del coach para la propuesta automática de la revisión vigente de la encuesta. La autoridad es del servidor; este panel
@@ -252,7 +257,7 @@ function Rationale({ rationale, locale }) {
       {foods.matched?.length ? <p className="mt-2">{uiText('Alimentos del catálogo: ', locale)}{foods.matched.map((f) => `${f.name} (${f.preparationState ? PREPARATION_LABELS[f.preparationState]?.[locale === 'en' ? 'en' : 'es'] || f.preparationState : uiText('preparación no documentada', locale)})`).join(', ')}</p> : null}
       {foods.unmatched?.length ? <p className="mt-1 text-amber-200">{uiText('Sin datos verificados (nutrientes desconocidos): ', locale)}{foods.unmatched.join(', ')}</p> : null}
       {foods.excluded?.length ? <p className="mt-1">{uiText('Excluidos por alergias o alimentos a evitar: ', locale)}{foods.excluded.join(', ')}</p> : null}
-      {rationale.optimization?.solution ? <p className="mt-1">{uiText('Ajuste de cantidades: ', locale)}{rationale.optimization.solution}</p> : null}
+      {rationale.optimization?.solution ? <p className="mt-1">{uiText('Ajuste de cantidades: ', locale)}{uiText(SOLUTION_LABELS[rationale.optimization.solution] || rationale.optimization.solution, locale)}</p> : null}
       <p className="mt-2">{uiText('Suplementos: ninguna sugerencia automática.', locale)}</p>
       {Array.isArray(rationale.warnings) && rationale.warnings.length ? <ul className="mt-2 list-disc space-y-0.5 pl-4 text-neutral-400">{rationale.warnings.map((w) => <li key={w}>{uiText(w, locale)}</li>)}</ul> : null}
       {energy.uncertainty ? <p className="mt-2 text-neutral-500">{uiText(energy.uncertainty, locale)}</p> : null}

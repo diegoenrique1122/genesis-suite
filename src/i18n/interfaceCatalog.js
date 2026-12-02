@@ -1393,5 +1393,13 @@ export const EN_INTERFACE = {
   "Hay alergias o intolerancias que el sistema no reconoce: revísalas a mano; no se tratan como «ninguna».": "There are allergies or intolerances the system does not recognize: review them manually; they are not treated as “none”.",
   "Se detectó información que requiere revisión profesional. La ausencia de estas señales no descarta contraindicaciones.": "Information that requires professional review was detected. The absence of these signals does not rule out contraindications.",
   "Con la proteína y la grasa de las reglas no queda presupuesto para carbohidratos: el reparto es inviable y no se recorta en silencio.": "With the rules’ protein and fat there is no budget left for carbohydrates: the split is infeasible and is not silently clipped.",
-  "La ecuación estima el gasto en reposo de una población y el factor de actividad es una aproximación: en una persona concreta el gasto real puede diferir de forma apreciable. Es un punto de partida editable que el coach revisa y ajusta con la evolución observada; no es una garantía individual.": "The equation estimates a population’s resting expenditure and the activity factor is an approximation: for a specific person, actual expenditure can differ noticeably. It is an editable starting point that the coach reviews and adjusts with observed progress; it is not an individual guarantee."
+  "La ecuación estima el gasto en reposo de una población y el factor de actividad es una aproximación: en una persona concreta el gasto real puede diferir de forma apreciable. Es un punto de partida editable que el coach revisa y ajusta con la evolución observada; no es una garantía individual.": "The equation estimates a population’s resting expenditure and the activity factor is an approximation: for a specific person, actual expenditure can differ noticeably. It is an editable starting point that the coach reviews and adjusts with observed progress; it is not an individual guarantee.",
+  "Lo fijado ya supera el objetivo: el resto del día no puede compensarlo. La solución queda marcada como inviable; libera o ajusta una comida fijada.": "The locked meals already exceed the target: the rest of the day cannot compensate. The solution is marked infeasible; unlock or adjust a locked meal.",
+  "dentro de la tolerancia del modo de precisión": "within the precision mode tolerance",
+  "aproximada: algún día queda fuera de la tolerancia": "approximate: some day falls outside the tolerance",
+  "no evaluable: hay alimentos con nutrientes desconocidos": "not evaluable: some foods have unknown nutrients",
+  "sin evaluación numérica (Hábitos)": "no numeric evaluation (Habits)",
+  "inviable: lo fijado supera el objetivo": "infeasible: locked meals exceed the target",
+  "bloqueada por restricciones declaradas": "blocked by declared restrictions",
+  "sin comidas": "no meals"
 };

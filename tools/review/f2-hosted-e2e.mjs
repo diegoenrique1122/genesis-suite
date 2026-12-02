@@ -299,6 +299,12 @@ try {
     ok('J.2b', 'el coach abre «Cómo se calculó»: método, factor de actividad con ejercicio incluido, datos con unidad y sin suplementos', 'true',
       String(/MIFFLIN_ST_JEOR/.test(rationaleText) && /incluye el ejercicio declarado/.test(rationaleText) && /78 kg/.test(rationaleText) && /ninguna sugerencia automática/.test(rationaleText)));
     await c.page.screenshot({ path: join(SHOTS, 'J2-coach-rationale-es.png'), fullPage: true });
+    await c.page.getByRole('button', { name: 'Comparar con el plan vigente', exact: true }).click();
+    const table = c.page.locator('table').filter({ hasText: 'Plan vigente frente al borrador (por día)' });
+    await table.waitFor({ timeout: 30000 });
+    const rows = await table.locator('tbody tr').count();
+    const notComputable = await table.getByText('No calculable').count();
+    ok('J.2c', 'comparar vigente y borrador: 7 días y, como el plan actual tiene nutrientes desconocidos, la diferencia no se inventa', '7/true', `${rows}/${notComputable === 7}`);
 
     await c.page.getByRole('button', { name: 'Abrir borrador de la propuesta', exact: true }).click();
     const meal1 = c.page.locator('[data-testid="draft-meal"][data-slot="1:EVERY_DAY:1"]');

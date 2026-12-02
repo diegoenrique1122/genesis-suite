@@ -4,8 +4,9 @@
 --    sigue viendo exactamente el mismo plan hoy.
 -- 2. Devuelve las funciones a su definición anterior (guarda del plan, lecturas, selección y registro de Disciplina) y
 --    retira el resolutor, la programación, «Repetir semana» y el aviso de programación.
--- 3. CONSERVA la columna scheduled_version_id con las programaciones futuras (inertes sin la migración) y todas las versiones
---    creadas por «Repetir semana» (son versiones aprobadas normales). Reaplicar la migración las vuelve a usar.
+-- 3. CONSERVA la columna scheduled_version_id si quedan programaciones futuras (inertes sin la migración) y todas las versiones
+--    creadas por «Repetir semana» (son versiones aprobadas normales). Reaplicar la migración las vuelve a usar. Si no queda
+--    ninguna programación, la columna se retira: la reversión es exacta.
 --
 -- Cuándo NO revertir: con programaciones reales en uso se prefiere corregir hacia delante; mientras esté revertido, una
 -- programación futura no entra en vigor sola (el coach tendría que seleccionarla en su fecha).
@@ -134,6 +135,16 @@ drop function if exists private.genesis_nutrition_selection_lock(uuid);
 drop function if exists private.genesis_nutrition_promote_scheduled(uuid,timestamptz);
 drop function if exists private.genesis_nutrition_effective_version_id(uuid,timestamptz);
 
+do $empty$
+begin
+  if not exists (select 1 from public.athlete_nutrition_plans where scheduled_version_id is not null) then
+    drop index if exists public.athlete_nutrition_plans_scheduled_version_idx;
+    alter table public.athlete_nutrition_plans drop constraint if exists athlete_nutrition_scheduled_version_fk;
+    alter table public.athlete_nutrition_plans drop column scheduled_version_id;
+  end if;
+end
+$empty$;
+
 do $assert$
 begin
   if position('scheduled_version_id' in pg_catalog.pg_get_functiondef('private.genesis_guard_nutrition_plan()'::regprocedure)) > 0
@@ -141,10 +152,6 @@ begin
      or position('promote_scheduled' in pg_catalog.pg_get_functiondef('private.genesis_nutrition_select(uuid,uuid,integer)'::regprocedure)) > 0
      or position('resolved_week_day' in pg_catalog.pg_get_functiondef('public.save_daily_discipline_checkin(jsonb)'::regprocedure)) > 0 then
     raise exception 'GENESIS_F2_SCHEDULE_REVERT_ASSERTION_FAILED: definitions';
-  end if;
-  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'athlete_nutrition_plans'
-             and column_name = 'scheduled_version_id') is not true then
-    raise exception 'GENESIS_F2_SCHEDULE_REVERT_ASSERTION_FAILED: future schedules must be preserved';
   end if;
 end
 $assert$;

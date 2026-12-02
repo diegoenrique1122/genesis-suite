@@ -12,6 +12,7 @@ import { DEFAULT_PRECISION_MODE, PRECISION_MODES } from '../utils/nutritionRules
 import { formMealSlots } from '../utils/nutritionSlots';
 import { applyLocks, lockKeys } from '../services/nutritionProposalService';
 
+const MACRO_LABELS = { protein: 'Proteína', carbs: 'Carbohidratos', fat: 'Grasas' };
 const DAY_STATUS = {
   WITHIN_TOLERANCE: ['Dentro del margen de macros', 'text-emerald-300'],
   APPROXIMATE: ['Requiere revisión', 'text-amber-300'],
@@ -275,9 +276,15 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
             {day.unknownItems ? <p className="text-amber-300">{day.unknownItems} {uiText("alimentos sin nutrientes verificados", locale)}</p> : null}
           </div>)}
         </div>
-        {optimization?.conflicts?.length ? <div role="alert" className="rounded-lg border border-rose-500/30 p-3 text-xs text-rose-200">
+        {optimization?.conflicts?.some((conflict) => conflict.type === 'LOCKED_EXCEEDS_TARGET') ? <div role="alert" data-testid="locked-conflict" className="rounded-lg border border-amber-500/30 p-3 text-xs text-amber-200">
+          <p className="font-bold">{uiText("Lo fijado ya supera el objetivo: el resto del día no puede compensarlo. La solución queda marcada como inviable; libera o ajusta una comida fijada.", locale)}</p>
+          {optimization.conflicts.filter((conflict) => conflict.type === 'LOCKED_EXCEEDS_TARGET').map((conflict) => (
+            <p key={`${conflict.weekDay}-${conflict.macro}`}>{uiText(WEEK_DAY_LABELS[conflict.weekDay] || "Todos los días", locale)} · {uiText(MACRO_LABELS[conflict.macro] || conflict.macro, locale)}: {`${conflict.locked} g / ${conflict.target} g`}</p>
+          ))}
+        </div> : null}
+        {optimization?.conflicts?.some((conflict) => conflict.type === 'RESTRICTION') ? <div role="alert" className="rounded-lg border border-rose-500/30 p-3 text-xs text-rose-200">
           <p className="font-bold">{uiText("No se ajustaron gramajes porque hay alimentos incompatibles con las restricciones declaradas.", locale)}</p>
-          {optimization.conflicts.map((conflict) => <div className="mt-2" key={`${conflict.weekDay}-${conflict.meal}-${conflict.sourceCode}`}>
+          {optimization.conflicts.filter((conflict) => conflict.type === 'RESTRICTION').map((conflict) => <div className="mt-2" key={`${conflict.weekDay}-${conflict.meal}-${conflict.sourceCode}`}>
             <p>{conflict.meal}: {conflict.food}</p>
             {conflict.substitutions.length ? <div className="mt-1 flex flex-wrap gap-2">
               <span>{uiText("Sustituciones compatibles:", locale)}</span>

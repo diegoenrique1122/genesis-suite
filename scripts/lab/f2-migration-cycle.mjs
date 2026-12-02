@@ -139,6 +139,9 @@ function cycleProposals() {
   console.log('F2 · ciclo de la migración de propuestas (genesis-f2)');
   const a = fingerprint();
   const aEx = fingerprint(PRESERVED);
+  run(migration);
+  run(revert);
+  check('E1', 'sin datos de F2: aplicar y revertir devuelve EXACTAMENTE el catálogo base (tablas vacías retiradas)', fingerprint() === a, `${a}\n             vs ${fingerprint()}`);
   seed();
   const legacy = legacyRows();
   check('S1', 'semilla: revisión de encuesta y borrador manual anteriores a F2', legacy.length === 32);
@@ -265,6 +268,9 @@ function cycleSchedule() {
   console.log('F2 · ciclo de la migración de vigencia futura (genesis-f2)');
   const a = fingerprint();
   const aEx = fingerprint([], { column: PRESERVED_COLUMN, index: PRESERVED_INDEX });
+  run(migration);
+  run(revert);
+  check('E1', 'sin programaciones: aplicar y revertir devuelve EXACTAMENTE el catálogo previo (columna vacía retirada)', fingerprint() === a, `${a}\n             vs ${fingerprint()}`);
   seedSchedule();
   const weekly = versionIdOf('Ciclo semanal');
   const future = versionIdOf('Ciclo futura');
@@ -327,6 +333,9 @@ function cycleQueue() {
   console.log('F2 · ciclo de la migración de la cola de vigencias (genesis-f2)');
   const a = fingerprint();
   const aEx = fingerprint([QUEUE_TABLE]);
+  run(migration);
+  run(revert);
+  check('E1', 'cola vacía: aplicar y revertir devuelve EXACTAMENTE el catálogo previo (tabla vacía retirada)', fingerprint() === a, `${a}\n             vs ${fingerprint()}`);
   seedSchedule();
   const weekly = versionIdOf('Ciclo semanal');
   const future = versionIdOf('Ciclo futura');

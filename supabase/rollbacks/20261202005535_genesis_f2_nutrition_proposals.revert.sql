@@ -4,9 +4,10 @@
 -- public.genesis_nutrition_food_catalog tal como estaba, retira los disparadores, la RPC y los auxiliares de F2, y la columna
 -- de referencia preparation_state del catálogo (dato de referencia derivado de la descripción USDA; se recalcula al reaplicar).
 --
--- NO borra datos: private.nutrition_proposals y private.nutrition_meal_locks se CONSERVAN con sus filas (auditoría, rationale
--- y candados), y los borradores creados por F2 siguen siendo versiones normales del plan. Sin la migración nadie los lee ni
--- escribe (sin permisos para anon/authenticated). Reaplicar la migración las reutiliza (CREATE TABLE IF NOT EXISTS).
+-- NO borra datos: si private.nutrition_proposals o private.nutrition_meal_locks tienen filas, se CONSERVAN (auditoría,
+-- rationale y candados) y los borradores creados por F2 siguen siendo versiones normales del plan; sin la migración nadie las
+-- lee ni escribe (sin permisos para anon/authenticated) y reaplicarla las reutiliza (CREATE TABLE IF NOT EXISTS).
+-- Si las dos están vacías, se retiran: la reversión es exacta (mismo catálogo que antes de aplicar).
 --
 -- Cuándo NO revertir: si ya hay propuestas reales en uso, se prefiere corregir hacia delante (fix forward) con una migración
 -- nueva; revertir deja las tareas abiertas sin interfaz hasta reaplicar.
@@ -114,6 +115,15 @@ $function$;
 
 alter table private.nutrition_food_catalog drop column if exists preparation_state;
 
+do $empty$
+begin
+  if not exists (select 1 from private.nutrition_proposals) and not exists (select 1 from private.nutrition_meal_locks) then
+    drop table private.nutrition_meal_locks;
+    drop table private.nutrition_proposals;
+  end if;
+end
+$empty$;
+
 do $assert$
 declare
   write_def text := pg_catalog.pg_get_functiondef('private.genesis_nutrition_write(text,uuid,uuid,integer,jsonb)'::regprocedure);
@@ -126,9 +136,6 @@ begin
   if to_regprocedure('private.genesis_nutrition_engine_targets(uuid,integer)') is not null
      or exists (select 1 from pg_trigger where tgname like 'trg_genesis_nutrition_proposal_%') then
     raise exception 'GENESIS_F2_PROPOSALS_REVERT_ASSERTION_FAILED: objects';
-  end if;
-  if to_regclass('private.nutrition_proposals') is null or to_regclass('private.nutrition_meal_locks') is null then
-    raise exception 'GENESIS_F2_PROPOSALS_REVERT_ASSERTION_FAILED: audit tables must be preserved';
   end if;
 end
 $assert$;
