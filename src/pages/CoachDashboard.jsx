@@ -7,9 +7,10 @@ import { useTheme } from '../contexts/ThemeContext';
 import {
   Users, Activity, ArrowRight, ShieldCheck,
   Settings, UserPlus, LogOut, MessageSquare, Globe, Copy, Check, X, Lock,
-  ChartNoAxesCombined
+  ChartNoAxesCombined, Inbox
 } from 'lucide-react';
 import CoachInvitations from '../components/CoachInvitations';
+import CoachTriagePanel from '../components/CoachTriagePanel';
 import { canCoachSellAthletePlan, getCoachCapacityState } from '../core/plans/planDefinitions.js';
 import { isCoachAthleteInvitationsEnabled } from '../utils/invitationFlags';
 import { useLocale } from '../contexts/LocaleContext';
@@ -195,6 +196,13 @@ const fetchDashboardData = useCallback(async () => {
       icon: Users,
       active: activeTab === 'ROSTER',
       onSelect: () => setActiveTab('ROSTER'),
+    },
+    {
+      id: 'TODAY',
+      label: copy('Hoy', 'Today'),
+      icon: Inbox,
+      active: activeTab === 'TODAY',
+      onSelect: () => setActiveTab('TODAY'),
     },
     {
       id: 'TRACKING',
@@ -553,6 +561,7 @@ const fetchDashboardData = useCallback(async () => {
             </GenesisSurface>
           </div>
         )}
+        {activeTab === 'TODAY' && <CoachTriagePanel />}
         {activeTab === 'TRACKING' && (
           <section className="space-y-4">
             <GenesisSectionHeading title={copy('Seguimiento de atletas', 'Athlete tracking')} />

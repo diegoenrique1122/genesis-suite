@@ -469,7 +469,7 @@ export default function CoachSettings() {
                       <Layers className={activeTheme.accent} size={18} />
                       <div>
                         <h4 className="text-sm font-bold">{refCoach.full_name}</h4>
-                        <p className="text-[10px] text-neutral-500 font-mono">{copy('Atletas Activos:', 'Active Athletes:')} {refCoach.active_clients_count || 0}</p>
+                        <p className="text-[10px] text-neutral-500 font-mono">{copy('Atletas activos:', 'Active athletes:')} {refCoach.active_athletes}{refCoach.athlete_limit ? ` / ${refCoach.athlete_limit}` : ''}</p>
                       </div>
                     </div>
                     <span className={`text-[9px] font-bold uppercase px-3 py-1 rounded-full border ${activeTheme.border} ${activeTheme.accent}`}>

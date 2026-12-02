@@ -25,6 +25,7 @@ import { WOMENS_PERFORMANCE_PATH } from '../services/womensPerformanceService';
 import { evaluateBadges } from '../services/badgeService';
 import { recoverPendingProposal } from '../services/nutritionProposalService';
 import AthletePreferences from '../components/AthletePreferences';
+import AthleteReminders from '../components/AthleteReminders';
 import NotificationCenter from '../components/NotificationCenter';
 import GenesisAppShell from '../components/layout/GenesisAppShell';
 import {
@@ -375,6 +376,7 @@ export default function ClientDashboard({ apps }) {
       <div className="mx-auto grid w-full max-w-3xl gap-6">
         <ProtocolReassessmentPanel athleteId={athlete?.id} athleteGender={athlete?.gender} />
         <GoalChangePanel athleteId={athlete?.id} onChanged={profile=>setAthlete(current=>({...current,goal:profile.goal}))}/>
+        {athlete?.id ? <AthleteReminders /> : null}
         {fenixUnlocked ? (
           <GenesisSurface
             className="flex items-start gap-4 border-yellow-500/40 bg-yellow-500/10 p-5"

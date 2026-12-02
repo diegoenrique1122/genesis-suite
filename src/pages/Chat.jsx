@@ -1,18 +1,36 @@
 import { uiText } from '../i18n/interfaceText.js';
 import GenesisLoading from '../components/GenesisLoading';
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLocale } from '../contexts/LocaleContext';
 import {
   ArrowLeft, Send, Globe, MessageSquare,
-  Loader2, User, Users, Trash2, Ban, AlertTriangle
+  Loader2, User, Users, Trash2, Ban, AlertTriangle, X
 } from 'lucide-react';
+import { describeMutationResult, parseChatTriageState } from '../utils/coachTriage.js';
+import { createTriageService, newRequestId, toTriageError, triageErrorMessage } from '../services/triageService.js';
 
 const CHAT_COPY = {
-  es: { back: 'Volver', global: 'Muro global', coaches: 'Sala de coaches', direct: 'Directo 1 a 1', directory: 'Directorio', quiet: 'Canal en silencio', banned: 'Has sido bloqueado de la red de comunicaciones.', connecting: 'Conectando canal seguro...', directPlaceholder: 'Enviar mensaje directo...', publish: 'Publicar mensaje...', selectContact: 'Selecciona un contacto.', sendError: 'Error enviando mensaje: ', deleteTitle: 'Eliminar mensaje', banTitle: 'Bloquear usuario', deleteConfirm: 'Eliminar este mensaje permanentemente de la red?', deleteError: 'Error eliminando: ', banError: 'Error bloqueando: ', adminMode: 'MODO ADMIN' },
-  en: { back: 'Back', global: 'Global wall', coaches: 'Coaches room', direct: 'Direct 1 to 1', directory: 'Directory', quiet: 'Channel is quiet', banned: 'You have been blocked from the communications network.', connecting: 'Connecting secure channel...', directPlaceholder: 'Send direct message...', publish: 'Post message...', selectContact: 'Select a contact.', sendError: 'Message send error: ', deleteTitle: 'Delete message', banTitle: 'Block user', deleteConfirm: 'Permanently delete this message from the network?', deleteError: 'Delete error: ', banError: 'Block error: ', adminMode: 'ADMIN MODE' },
+  es: { back: 'Volver', global: 'Muro global', coaches: 'Sala de coaches', direct: 'Directo 1 a 1', directory: 'Directorio', quiet: 'Canal en silencio', banned: 'Has sido bloqueado de la red de comunicaciones.', connecting: 'Conectando canal seguro...', directPlaceholder: 'Enviar mensaje directo...', publish: 'Publicar mensaje...', selectContact: 'Selecciona un contacto.', sendError: 'Error enviando mensaje: ', deleteTitle: 'Eliminar mensaje', banTitle: 'Bloquear usuario', deleteConfirm: 'Eliminar este mensaje permanentemente de la red?', deleteError: 'Error eliminando: ', banError: 'Error bloqueando: ', adminMode: 'MODO ADMIN',
+    triageBanner: (name) => `Borrador preparado desde «Hoy» para ${name}. Revísalo y edítalo: no se envía nada hasta que lo confirmes.`,
+    triageDiscard: 'Descartar borrador', triageNotAssigned: 'Ese atleta ya no está asignado a ti: no se preparó ningún mensaje.',
+    confirmTitle: 'Confirmar envío', confirmText: (name) => `Vas a enviar este mensaje a ${name}:`, checking: 'Comprobando la tarjeta de «Hoy»…',
+    confirmChanged: 'La tarjeta de «Hoy» cambió o ya no está pendiente. Puedes enviar el mensaje igualmente, pero la tarjeta no se marcará.',
+    confirmCheckFailed: 'No se pudo comprobar la tarjeta de «Hoy». Puedes enviar el mensaje sin marcarla o seguir editando.',
+    confirmSend: 'Enviar', confirmSendUnmarked: 'Enviar sin marcar la tarjeta', keepEditing: 'Seguir editando',
+    sent: 'Mensaje enviado.', sentNotMarked: 'Mensaje enviado. La tarjeta no se marcó:', sentUnmarked: 'Mensaje enviado. La tarjeta de «Hoy» no se marcó porque había cambiado.',
+    markRetry: 'Reintentar marcar la tarjeta', dismissNotice: 'Cerrar aviso', sending: 'Enviando…' },
+  en: { back: 'Back', global: 'Global wall', coaches: 'Coaches room', direct: 'Direct 1 to 1', directory: 'Directory', quiet: 'Channel is quiet', banned: 'You have been blocked from the communications network.', connecting: 'Connecting secure channel...', directPlaceholder: 'Send direct message...', publish: 'Post message...', selectContact: 'Select a contact.', sendError: 'Message send error: ', deleteTitle: 'Delete message', banTitle: 'Block user', deleteConfirm: 'Permanently delete this message from the network?', deleteError: 'Delete error: ', banError: 'Block error: ', adminMode: 'ADMIN MODE',
+    triageBanner: (name) => `Draft prepared from “Today” for ${name}. Review and edit it: nothing is sent until you confirm.`,
+    triageDiscard: 'Discard draft', triageNotAssigned: 'That athlete is no longer assigned to you: no message was prepared.',
+    confirmTitle: 'Confirm sending', confirmText: (name) => `You are about to send this message to ${name}:`, checking: 'Checking the “Today” card…',
+    confirmChanged: 'The “Today” card changed or is no longer open. You can still send the message, but the card will not be marked.',
+    confirmCheckFailed: 'The “Today” card could not be checked. You can send the message without marking it, or keep editing.',
+    confirmSend: 'Send', confirmSendUnmarked: 'Send without marking the card', keepEditing: 'Keep editing',
+    sent: 'Message sent.', sentNotMarked: 'Message sent. The card was not marked:', sentUnmarked: 'Message sent. The “Today” card was not marked because it had changed.',
+    markRetry: 'Retry marking the card', dismissNotice: 'Close notice', sending: 'Sending…' },
 };
 
 const buildGenesisChatTopic = (channelType, userId, recipientId = null) => {
@@ -29,9 +47,19 @@ const buildGenesisChatTopic = (channelType, userId, recipientId = null) => {
 
 export default function Chat({ embedded = false }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { theme } = useTheme();
   const { locale } = useLocale();
   const text = CHAT_COPY[locale] || CHAT_COPY.es;
+
+  // F4 · Borrador preparado desde la bandeja «Hoy»: se valida una sola vez al abrir. Nunca se envía solo.
+  const [incomingTriage] = useState(() => (embedded ? null : parseChatTriageState(location.state)));
+  const [triageDraft, setTriageDraft] = useState(null);
+  const [triageNotice, setTriageNotice] = useState(null);
+  const [confirmStep, setConfirmStep] = useState(null);
+  const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false);
+  const triageService = useMemo(() => createTriageService(supabase), []);
 
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState(null);
@@ -60,6 +88,7 @@ export default function Chat({ embedded = false }) {
   };
 
   const initChat = useCallback(async () => {
+    let triageTarget = null;
     try {
       const {
         data: { session },
@@ -195,20 +224,36 @@ export default function Chat({ embedded = false }) {
           });
         }
 
+        // Revalidación del destinatario: solo un atleta asignado HOY a este coach (la lista sale de RLS, no del navegador).
+        if (incomingTriage) {
+          if (mapped.some((contact) => contact.id === incomingTriage.athleteUserId)) triageTarget = incomingTriage;
+          else setTriageNotice({ tone: 'warn', code: 'NOT_ASSIGNED' });
+        }
         setContactList(mapped);
-        setSelectedContactId(mapped[0]?.id || null);
+        setSelectedContactId(triageTarget ? triageTarget.athleteUserId : mapped[0]?.id || null);
+        if (triageTarget?.mutation) {
+          setTriageDraft(triageTarget);
+          setNewMessage(triageTarget.prefill);
+        }
       } else {
         throw new Error('Rol no autorizado para Genesis Network.');
       }
 
       setProfile(pInfo);
-      setActiveTab(pInfo.canUseGlobal ? 'GLOBAL_WALL' : 'PRIVATE');
+      setActiveTab(triageTarget ? 'PRIVATE' : pInfo.canUseGlobal ? 'GLOBAL_WALL' : 'PRIVATE');
     } catch (err) {
       console.error('Error iniciando chat:', err);
     } finally {
       setLoading(false);
     }
-  }, [navigate]);
+  }, [navigate, incomingTriage]);
+
+  // El borrador se consume una vez: recargar la página no lo vuelve a preparar.
+  useEffect(() => {
+    if (!incomingTriage) return;
+    const current = window.history.state;
+    if (current && typeof current === 'object' && current.usr) window.history.replaceState({ ...current, usr: null }, '');
+  }, [incomingTriage]);
 
   const fetchMessages = useCallback(async (isCurrent = () => true) => {
     if (!profile) return;
@@ -392,14 +437,42 @@ export default function Chat({ embedded = false }) {
 
 
 
-  const handleSendMessage = async (e) => {
-    e.preventDefault();
+  const triageActive = Boolean(triageDraft) && profile?.role === 'COACH' && activeTab === 'PRIVATE'
+    && selectedContactId === triageDraft?.athleteUserId;
 
-    const message = newMessage.trim();
-    if (!message || !profile || isBanned || !realtimeReady) return;
+  // Cambiar de conversación o de canal suelta el borrador de «Hoy» (y su texto, si no se editó): nunca se envía a otra persona.
+  const detachTriage = (nextContactId = null, nextTab = 'PRIVATE') => {
+    if (!triageDraft) return;
+    if (nextTab === 'PRIVATE' && nextContactId === triageDraft.athleteUserId) return;
+    if (newMessage === triageDraft.prefill) setNewMessage('');
+    setTriageDraft(null);
+    setConfirmStep(null);
+  };
+  const selectContact = (contactId) => {
+    detachTriage(contactId, 'PRIVATE');
+    setSelectedContactId(contactId);
+  };
+  const selectTab = (tab) => {
+    detachTriage(selectedContactId, tab);
+    setActiveTab(tab);
+  };
 
-    if (activeTab === 'GLOBAL_WALL' && !profile.canUseGlobal) return;
-    if (activeTab === 'COACHES_ROOM' && !profile.canUseCoachesRoom) return;
+  // Marca la tarjeta DESPUÉS de un envío correcto. Un reintento tras un fallo de red reutiliza el mismo request_id.
+  const markTriage = async (triage, requestId) => {
+    const card = { key: triage.cardKey, stamp: triage.stamp, revision: triage.revision, athlete: { id: triage.athleteId } };
+    try {
+      const result = await triageService.decide(triage.mutation, card, { requestId, reason: triage.reason });
+      setTriageNotice({ tone: result.ok ? 'ok' : 'warn', code: result.ok ? 'SENT_MARKED' : 'SENT_NOT_MARKED', result, action: triage.mutation });
+    } catch (error) {
+      const failure = toTriageError(error);
+      setTriageNotice({ tone: 'error', code: 'MARK_FAILED', error: failure, retry: failure.retryable ? () => markTriage(triage, requestId) : null });
+    }
+  };
+
+  const deliver = async (message, triage = null) => {
+    if (sendingRef.current) return false;
+    if (activeTab === 'GLOBAL_WALL' && !profile.canUseGlobal) return false;
+    if (activeTab === 'COACHES_ROOM' && !profile.canUseCoachesRoom) return false;
 
     const payload = {
       channel_type: activeTab,
@@ -409,12 +482,14 @@ export default function Chat({ embedded = false }) {
     if (activeTab === 'PRIVATE') {
       if (!selectedContactId) {
         alert(text.selectContact);
-        return;
+        return false;
       }
 
       payload.recipient_id = selectedContactId;
     }
 
+    sendingRef.current = true;
+    setSending(true);
     try {
       const { data, error } = await supabase
         .from('chat_messages')
@@ -431,8 +506,70 @@ export default function Chat({ embedded = false }) {
     } catch (err) {
       console.error('Genesis chat send error:', err);
       alert(text.sendError + err.message);
+      return false;
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
     }
+    if (triage) await markTriage(triage, newRequestId());
+    return true;
   };
+
+  const handleSendMessage = async (e) => {
+    e.preventDefault();
+
+    const message = newMessage.trim();
+    if (!message || !profile || isBanned || !realtimeReady || sendingRef.current) return;
+
+    if (!triageActive) {
+      await deliver(message);
+      return;
+    }
+    // Borrador de «Hoy»: confirmación explícita tras revalidar la tarjeta con los permisos de AHORA.
+    setConfirmStep({ phase: 'checking' });
+    let check;
+    try {
+      check = await triageService.revalidate({ athleteId: triageDraft.athleteId, cardKey: triageDraft.cardKey,
+        stamp: triageDraft.stamp, state: triageDraft.state });
+    } catch {
+      check = { status: 'ERROR', card: null };
+    }
+    setConfirmStep({ phase: 'ready', status: check.status, card: check.card });
+  };
+
+  const confirmSend = async () => {
+    const step = confirmStep;
+    const draft = triageDraft;
+    if (!step || step.phase !== 'ready' || !draft) return;
+    const message = newMessage.trim();
+    if (!message) return;
+    setConfirmStep(null);
+    const triage = step.status === 'VALID' && step.card
+      ? { ...draft, stamp: step.card.stamp, revision: step.card.revision }
+      : null;
+    const sent = await deliver(message, triage);
+    if (!sent) return;
+    setTriageDraft(null);
+    if (!triage) setTriageNotice({ tone: 'warn', code: 'SENT_UNMARKED' });
+  };
+
+  const discardTriageDraft = () => {
+    if (triageDraft && newMessage === triageDraft.prefill) setNewMessage('');
+    setTriageDraft(null);
+    setConfirmStep(null);
+  };
+
+  const triageNoticeText = (() => {
+    if (!triageNotice) return null;
+    switch (triageNotice.code) {
+      case 'NOT_ASSIGNED': return text.triageNotAssigned;
+      case 'SENT_MARKED': return `${text.sent} ${describeMutationResult(triageNotice.result, locale, { action: triageNotice.action })}`;
+      case 'SENT_NOT_MARKED': return `${text.sentNotMarked} ${describeMutationResult(triageNotice.result, locale)}`;
+      case 'SENT_UNMARKED': return text.sentUnmarked;
+      case 'MARK_FAILED': return `${text.sentNotMarked} ${triageErrorMessage(triageNotice.error, locale)}`;
+      default: return null;
+    }
+  })();
 
   const handleDeleteMessage = async (msgId) => {
     if (!window.confirm(text.deleteConfirm)) return;
@@ -521,7 +658,7 @@ export default function Chat({ embedded = false }) {
         <div className="flex bg-neutral-900 border border-neutral-800 rounded-2xl p-1 max-w-lg mx-auto">
           {profile?.canUseGlobal && (
             <button
-              onClick={() => setActiveTab('GLOBAL_WALL')}
+              onClick={() => selectTab('GLOBAL_WALL')}
               className={`flex-1 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${
                 activeTab === 'GLOBAL_WALL'
                   ? 'bg-white text-black shadow-lg'
@@ -534,7 +671,7 @@ export default function Chat({ embedded = false }) {
 
           {profile?.canUseCoachesRoom && (
             <button
-              onClick={() => setActiveTab('COACHES_ROOM')}
+              onClick={() => selectTab('COACHES_ROOM')}
               className={`flex-1 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${
                 activeTab === 'COACHES_ROOM'
                   ? 'bg-amber-500 text-black shadow-lg'
@@ -546,7 +683,7 @@ export default function Chat({ embedded = false }) {
           )}
 
           <button
-            onClick={() => setActiveTab('PRIVATE')}
+            onClick={() => selectTab('PRIVATE')}
             className={`flex-1 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-all ${
               activeTab === 'PRIVATE'
                 ? 'bg-white text-black shadow-lg'
@@ -569,7 +706,7 @@ export default function Chat({ embedded = false }) {
               {contactList.map((contact) => (
                 <button
                   key={contact.id}
-                  onClick={() => setSelectedContactId(contact.id)}
+                  onClick={() => selectContact(contact.id)}
                   className={`w-full text-left p-3 rounded-2xl flex items-center gap-3 transition-all ${
                     selectedContactId === contact.id
                       ? 'bg-neutral-800 border border-neutral-700 text-white'
@@ -677,6 +814,56 @@ export default function Chat({ embedded = false }) {
             <div ref={messagesEndRef} />
           </div>
 
+          {triageNoticeText ? (
+            <div role="status" data-testid="chat-triage-notice" data-tone={triageNotice.tone}
+              className={`flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3 text-xs ${triageNotice.tone === 'error' ? 'border-red-900/60 bg-red-950/40 text-red-100' : triageNotice.tone === 'warn' ? 'border-amber-900/60 bg-amber-950/40 text-amber-100' : 'border-emerald-900/60 bg-emerald-950/40 text-emerald-100'}`}>
+              <span>{triageNoticeText}</span>
+              <span className="flex gap-2">
+                {triageNotice.retry ? (
+                  <button type="button" onClick={() => { const retry = triageNotice.retry; setTriageNotice(null); void retry(); }}
+                    className="min-h-11 rounded-xl border border-current px-3 font-bold">{text.markRetry}</button>
+                ) : null}
+                <button type="button" onClick={() => setTriageNotice(null)} aria-label={text.dismissNotice}
+                  className="grid min-h-11 min-w-11 place-items-center rounded-xl"><X size={14} aria-hidden="true" /></button>
+              </span>
+            </div>
+          ) : null}
+
+          {triageActive ? (
+            <div data-testid="chat-triage-banner" className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-800 bg-neutral-950 px-4 py-3 text-xs text-neutral-300">
+              <p className="min-w-0 flex-1">{text.triageBanner(triageDraft.athleteName || contactList.find((c) => c.id === triageDraft.athleteUserId)?.name || '')}</p>
+              <button type="button" onClick={discardTriageDraft} className="min-h-11 rounded-xl border border-neutral-700 px-3 font-bold text-neutral-200 hover:bg-white/5">
+                {text.triageDiscard}
+              </button>
+            </div>
+          ) : null}
+
+          {triageActive && confirmStep ? (
+            <div role="group" aria-labelledby="chat-triage-confirm-title" data-testid="chat-triage-confirm" data-status={confirmStep.status || 'CHECKING'}
+              className="space-y-2 border-t border-neutral-800 bg-black/70 px-4 py-3 text-xs text-neutral-200">
+              <p id="chat-triage-confirm-title" className="font-black uppercase tracking-widest text-white">{text.confirmTitle}</p>
+              {confirmStep.phase === 'checking' ? (
+                <p role="status" className="flex items-center gap-2 text-neutral-400"><Loader2 size={14} className="animate-spin" aria-hidden="true" />{text.checking}</p>
+              ) : (
+                <>
+                  <p>{text.confirmText(triageDraft.athleteName || contactList.find((c) => c.id === triageDraft.athleteUserId)?.name || '')}</p>
+                  <blockquote className="whitespace-pre-wrap break-words rounded-xl border border-neutral-800 bg-neutral-950 p-3 font-mono text-neutral-100">{newMessage.trim()}</blockquote>
+                  {confirmStep.status === 'CHANGED' || confirmStep.status === 'RESOLVED' ? <p role="alert" className="text-amber-200">{text.confirmChanged}</p> : null}
+                  {confirmStep.status === 'ERROR' ? <p role="alert" className="text-amber-200">{text.confirmCheckFailed}</p> : null}
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" autoFocus onClick={() => void confirmSend()} disabled={sending || !realtimeReady} data-testid="chat-triage-confirm-send"
+                      className="min-h-11 rounded-xl px-4 font-black disabled:opacity-40" style={{ backgroundColor: brand, color: 'var(--genesis-accent-ink)' }}>
+                      {confirmStep.status === 'VALID' ? text.confirmSend : text.confirmSendUnmarked}
+                    </button>
+                    <button type="button" onClick={() => setConfirmStep(null)} className="min-h-11 rounded-xl border border-neutral-700 px-4 font-bold text-neutral-200 hover:bg-white/5">
+                      {text.keepEditing}
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : null}
+
           {isBanned ? (
             <div className="p-4 bg-red-900/20 border-t border-red-900/50 text-center flex items-center justify-center gap-2">
               <AlertTriangle className="text-red-500" size={16} />
@@ -693,7 +880,7 @@ export default function Chat({ embedded = false }) {
                 type="text"
                 aria-label={locale === 'en' ? uiText("Message", locale) : uiText("Mensaje", locale)}
                 value={newMessage}
-                onChange={(e) => setNewMessage(e.target.value)}
+                onChange={(e) => { setNewMessage(e.target.value); if (confirmStep) setConfirmStep(null); }}
                 placeholder={
                   !realtimeReady
                     ? text.connecting
@@ -715,12 +902,14 @@ export default function Chat({ embedded = false }) {
                 disabled={
                   !realtimeReady ||
                   !newMessage.trim() ||
+                  sending ||
+                  confirmStep?.phase === 'checking' ||
                   (activeTab === 'PRIVATE' && !selectedContactId)
                 }
                 className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all disabled:opacity-40 font-black"
                 style={{ backgroundColor: brand, color: 'var(--genesis-accent-ink)' }}
               >
-                {realtimeReady ? <Send size={16} /> : <Loader2 size={16} className="animate-spin" />}
+                {realtimeReady && !sending ? <Send size={16} /> : <Loader2 size={16} className="animate-spin" />}
               </button>
             </form>
           )}

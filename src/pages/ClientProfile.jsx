@@ -109,7 +109,8 @@ const FROZEN_MESSAGE_UNCONFIRMED = `${FROZEN_NOT_SAVED}No se pudo confirmar la c
 export default function ClientProfile() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
-  const initialTab = { training:'TRAINING', nutrition:'NUTRITION' }[searchParams.get('tab')] || 'OVERVIEW';
+  // Enlaces de la bandeja «Hoy» (F4) y del resto de la app: pestaña inicial explícita; cualquier otro valor abre «General».
+  const initialTab = { training:'TRAINING', nutrition:'NUTRITION', discipline:'DISCIPLINE', overview:'OVERVIEW', gallery:'GALLERY', history:'HISTORY' }[searchParams.get('tab')] || 'OVERVIEW';
   return <ClientProfileContent key={`${id}:${initialTab}`} initialTab={initialTab} />;
 }
 

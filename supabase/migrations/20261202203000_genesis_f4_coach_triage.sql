@@ -803,6 +803,7 @@ declare
   v_state text;
   v_search text;
   v_pattern text;
+  v_athlete uuid;
   v_limit integer;
   v_cursor jsonb;
   v_cur_priority integer;
@@ -848,6 +849,13 @@ begin
     end if;
     v_pattern := case when v_search is not null
       then '%' || pg_catalog.replace(pg_catalog.replace(pg_catalog.replace(v_search, '\', '\\'), '%', '\%'), '_', '\_') || '%' end;
+    -- Revalidación de un atleta concreto (p. ej. antes de enviar un mensaje preparado desde la bandeja). Solo filtra: un
+    -- atleta ajeno no existe para este coach y devuelve una lectura vacía.
+    begin
+      v_athlete := nullif(pg_catalog.btrim(coalesce(v_payload ->> 'athlete_id', '')), '')::uuid;
+    exception when others then
+      raise exception 'GENESIS_TRIAGE_FILTER_INVALID' using errcode = '22023';
+    end;
     begin
       v_limit := coalesce((v_payload ->> 'limit')::integer, 25);
     exception when others then
@@ -872,7 +880,7 @@ begin
     end if;
 
     with c as (
-      select * from private.genesis_triage_cards(v_coach, v_uid, v_plan, v_now, null) x
+      select * from private.genesis_triage_cards(v_coach, v_uid, v_plan, v_now, v_athlete) x
       where v_pattern is null or x.athlete_name ilike v_pattern
     ), eff as (
       select c.*, coalesce(d.revision, 0) as revision, d.reason, d.updated_at as decided_at,
@@ -908,7 +916,8 @@ begin
       'computed', 'ON_READ',
       'rules_version', private.genesis_triage_params() ->> 'rules_version',
       'plan', v_plan,
-      'filters', pg_catalog.jsonb_build_object('queue', v_queue, 'state', v_state, 'search', v_search, 'limit', v_limit),
+      'filters', pg_catalog.jsonb_build_object('queue', v_queue, 'state', v_state, 'search', v_search, 'athlete_id', v_athlete,
+        'limit', v_limit),
       'counts', (select pg_catalog.jsonb_object_agg(k.queue, k.n) from counts k),
       'totals', (select pg_catalog.jsonb_build_object(
         'OPEN', count(*) filter (where e.state = 'OPEN'), 'SNOOZED', count(*) filter (where e.state = 'SNOOZED'),

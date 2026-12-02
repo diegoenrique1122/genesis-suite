@@ -164,6 +164,15 @@ begin
     (select bool_and(x #>> '{athlete,name}' = 'F0 f4-a2') from jsonb_array_elements(r -> 'cards') x)
     and (r #>> '{totals,OPEN}')::int = jsonb_array_length(r -> 'cards')
     and jsonb_array_length(pg_temp.f4read(ce, 'OPEN', '{"search":"%"}') -> 'cards') = 0, left(r::text, 300));
+  r := pg_temp.f4read(ce, 'OPEN', jsonb_build_object('athlete_id', a2));
+  perform pg_temp.f0_record('T.16', 'Revalidación por atleta: solo tarjetas de ese atleta; un atleta de otro coach devuelve una lectura vacía; id inválido rechazado',
+    jsonb_array_length(r -> 'cards') > 0
+    and (select bool_and(x #>> '{athlete,id}' = a2::text) from jsonb_array_elements(r -> 'cards') x)
+    and (r #>> '{totals,OPEN}')::int = jsonb_array_length(r -> 'cards')
+    and r #>> '{filters,athlete_id}' = a2::text
+    and jsonb_array_length(pg_temp.f4read(ce, 'OPEN', jsonb_build_object('athlete_id', a3)) -> 'cards') = 0
+    and (pg_temp.f4read(ce, 'OPEN', jsonb_build_object('athlete_id', a3)) #>> '{not_evaluable,total}')::int = 0
+    and pg_temp.f4t(ce, 'READ', '{"athlete_id":"x"}') ~ 'GENESIS_TRIAGE_FILTER_INVALID', left(r::text, 300));
 
   -- ---------------------------------------------------------------------------------------------- ciclo de vida
   r := pg_temp.f4read(ce);
