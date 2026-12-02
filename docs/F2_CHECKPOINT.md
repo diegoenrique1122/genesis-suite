@@ -7,7 +7,7 @@
 
 ## Estado
 
-**F2 PENDIENTE**: en implementación.
+**F2 CERRADA EN REVISIÓN** (2 dic 2026). Informe: `docs/CLOSING_REPORT_F2.md`. Se espera la revisión de cierre antes de integrar F2 o empezar F3.
 
 ## Base y destino
 
@@ -110,8 +110,8 @@ Las dos fluyen a la misma tabla, por eso el origen se normaliza por **(atleta, r
    - No se generan propuestas para revisiones históricas.
 3. **Candados** (`private.nutrition_meal_locks`), por la clave estable de la comida (día de la semana, tipo de día y número de comida). `SAVE` rechaza cambiar una comida bloqueada.
 4. **Traza** de ajustes manuales y regeneraciones en la propuesta, con autor.
-5. **Vigencia futura:** `scheduled_version_id`, resuelto por **una sola función** que usan la lectura, la lectura semanal y el registro de Disciplina.
-   - «Repetir semana» crea **otra** versión programada; la aprobada no se modifica.
+5. **Vigencia futura:** cola de versiones programadas (`private.nutrition_version_schedule`, tercera migración; sustituye la columna `scheduled_version_id` de la segunda), resuelta por **una sola función** que usan la lectura, la lectura semanal y el registro de Disciplina.
+   - «Repetir semana» crea **otra** versión aprobada y la encola; la de origen no se modifica y las semanas se encadenan.
 6. **Catálogo:**
    - `preparation_state` (`RAW`, `DRY`, `COOKED`, `DRAINED` o `NULL` si se desconoce), solo cuando la descripción USDA lo documenta;
    - el atleta puede leer el catálogo de referencia (lo necesita para generar su propuesta).
@@ -122,18 +122,33 @@ Las dos fluyen a la misma tabla, por eso el origen se normaliza por **(atleta, r
 |---|---|---|
 | `c004fd2` F2.0 | Inventario, laboratorio `genesis-f2` y línea base | verify, F0 117, fotos 13, F1 30, alta E2E 27 |
 | `d6b8e57` F2.A | Motor JS: reglas versionadas, rationale, estados sin cifras inventadas, propuesta semanal, optimizador con candados y precisión, suplementos | 69 unitarias |
-| `ddab8bd` F2.B | Migración `20261202005535` (propuestas, tarea, candados, catálogo) | suite F2 46/46, ciclo 17/17, concurrencia 15/15, paridad JS/SQL 648/648 |
-| `3f27c5c` F2.C | Migración `20261202011916` (vigencia futura, «Repetir semana», resolutor único, Disciplina semanal) | suites F2 75/75, ciclo 16/16 |
+| `ddab8bd` F2.B | Migración `20261202005535` (propuestas, tarea, candados, catálogo) | suite 46/46, ciclo, concurrencia 15/15, paridad 648/648 |
+| `3f27c5c` F2.C | Migración `20261202011916` (vigencia futura, «Repetir semana», resolutor único, Disciplina semanal) | suites 75/75 |
+| `7547a54` F2.D | Cliente (servicio, tarea, explicación, candados, regeneración, precisión, programación) | 78 unitarias |
+| `95a1cf4` F2.E | Instalación y registro en revisión de las dos primeras | historial 86 → 88; posinstalación verde |
+| `bf4f0ab` F2.F | Migración `20261202014755` (cola de vigencias) y cliente | ciclo 46/46; instalada y registrada (89) |
+| `cc912d3` F2.G | E2E alojada | 30/30; regresión F1 32/32 y alta 27/27 |
+| `b705a78` F2.H | Conflictos de candados visibles, reversiones exactas sin datos, comparación en la E2E | ciclo 49/49; E2E 31/31 |
+| `3812781` F2.I | Generación tras aprobar reevaluación o cambio de objetivo | E2E 32/32; F1 32/32; alta 27/27; 79 unitarias |
 
 **Hallazgos durante la implementación** (resueltos en F2):
 - La prueba de concurrencia encontró un interbloqueo entre completar la propuesta y una respuesta simultánea de la encuesta: el disparador tomaba bloqueos de clave sobre programa y coach. `program_id` y `coach_id` de la propuesta quedan sin clave foránea (informativos; la elegibilidad se recalcula siempre).
-- **Defecto previo en Disciplina:** `save_daily_discipline_checkin` contaba las comidas del tipo de día de **toda la semana**, así que un plan de 7 días (como la propuesta semanal que ya existía) no se podía registrar. Reproducido en la base del ciclo; la migración de vigencia futura lo corrige contando solo el día de la semana resuelto. No cambia identificadores, tipo de día ni la selección EVERY_DAY.
+- **Defecto previo en Disciplina:** `save_daily_discipline_checkin` contaba las comidas del tipo de día de **toda la semana**, así que un plan de 7 días (como la propuesta semanal que ya existía) no se podía registrar. Reproducido en la base del ciclo; corregido contando solo el día de la semana resuelto. No cambia identificadores, tipo de día ni la selección EVERY_DAY.
+- **Una sola programada por plan** impedía encadenar «Repetir semana» tras aprobar la propuesta para la semana siguiente: tercera migración con la cola (sin editar la segunda, ya instalada).
+
+## Estado final
+
+| | |
+|---|---|
+| HEAD | Commit de cierre sobre `3812781` (ver `git log`) |
+| Revisión | Catálogo en el estado probado `queue`; historial 89; 0 propuestas, candados, programaciones y cuentas QA |
+| Pruebas | verify (79 unitarias), F2 78/78, F1 30/30, F0 117/117, fotos 13/13, ciclo 49/49, concurrencia 15/15, paridad 648/648, E2E F2 32/32, F1 32/32, alta 27/27 |
 
 ## Próximo paso exacto
 
-Cliente: servicio de propuestas, generación automática en el envío del atleta, tarea y rationale del coach, comparación, candados, regeneración, precisión, programación y «Repetir semana». Después: instalación en revisión y E2E.
+Revisión de cierre de F2 por Diego. No integrar en `develop` ni empezar F3 hasta entonces.
 
 ## Bloqueos y procesos temporales activos
 
-- Laboratorio Docker `genesis-f2` en marcha. Se detiene con `GENESIS_LAB=genesis-f2 node scripts/lab/f0-down.mjs`, que conserva el volumen.
 - Sin bloqueos externos.
+- Laboratorio Docker `genesis-f2` detenido con su volumen (las tres migraciones aplicadas y sin filas de prueba). Se vuelve a levantar con `GENESIS_LAB=genesis-f2 node scripts/lab/f0-up.mjs`.

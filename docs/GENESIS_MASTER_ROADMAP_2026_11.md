@@ -224,3 +224,35 @@ Numeración propia del lote: no sustituye F0–F11 de este mapa. Las decisiones 
 - decidir el fin de la aceptación de textos heredados;
 - paginación y RLS por fila del chat (hallazgo);
 - validación en Safari y en dispositivos reales.
+
+## Lote de actualización F2 · motor nutricional y revisión de propuestas en El Arquitecto (2 dic 2026)
+
+Numeración propia del lote: no sustituye F0–F11 de este mapa. Las decisiones anteriores se conservan.
+
+**Motor** (corresponde a F5.4):
+- reglas centralizadas y versionadas: Mifflin-St Jeor por defecto; el factor de actividad incluye el ejercicio; objetivos de F1; 4/4/9 con redondeo visible;
+- rationale persistido;
+- `REVIEW_REQUIRED`, `PROFESSIONAL_REVIEW` e `INFEASIBLE` sin cifras inventadas;
+- propuesta de 7 días con candados y modos de precisión (3/5/10 % y HÁBITOS);
+- cero sugerencias de suplementos.
+
+**Propuesta y tarea** (F5.3 y F9.2):
+- toda revisión nueva de la encuesta (respuesta, cambio de objetivo o reevaluación) crea en el servidor, en la misma transacción, una propuesta con clave (atleta, revisión) que es la tarea del coach;
+- el cálculo lo hace el navegador de quien originó el evento, y el servidor lo valida (origen, permisos, estado, revisión vigente, cifras con los datos actuales) y lo persiste de forma atómica e idempotente;
+- estados de bloqueo visibles (sin coach, Ignición, sin programa nutricional);
+- sin generación masiva al instalar.
+
+**Edición y vigencia** (F5.3):
+- explicación del cálculo, comparación vigente/borrador, sustitución revalidada y candados por clave estable;
+- regeneración explícita y trazada;
+- aprobada ≠ vigente: una versión futura se programa sin quitar el plan de hoy;
+- cola de vigencias y «Repetir semana» encadenable, con un resolutor único.
+
+**Disciplina** (F3, solo compatibilidad): el registro diario cuenta las comidas del día de la semana resuelto. Antes un plan de 7 días no se podía registrar.
+
+**Estado:** instalado y registrado en revisión (`20261202005535`, `20261202011916`, `20261202014755`; historial 89). Pruebas posteriores: F2 78/78, F1 30/30, F0 117/117, fotos 13/13, concurrencia 15/15 y E2E F2 32/32, con regresión F1 32/32 y alta 27/27. Rama `feat/fase-2-architect-engine`, sin publicar. Detalle en `docs/CLOSING_REPORT_F2.md`.
+
+**Pendiente:**
+- decisiones de producto (sección final del informe);
+- publicación con plan propio;
+- validación en Safari y en dispositivos físicos.
