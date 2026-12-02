@@ -6,7 +6,7 @@ import { estimateNutrition } from '../../src/utils/nutritionProposal.js';
 import { parseNutritionRestrictions } from '../../src/utils/nutritionOptimizer.js';
 import { F0_LAB, assertLocalTarget, fail, psqlLocal } from './f0-lib.mjs';
 
-if (!['genesis-f2', 'genesis-f3'].includes(F0_LAB.id)) fail('la paridad del motor se ejecuta en el laboratorio genesis-f2.');
+if (!['genesis-f2', 'genesis-f3', 'genesis-f4'].includes(F0_LAB.id)) fail('la paridad del motor se ejecuta en el laboratorio genesis-f2.');
 assertLocalTarget();
 
 const cases = [];

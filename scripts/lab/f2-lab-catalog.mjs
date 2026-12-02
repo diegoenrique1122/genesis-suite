@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { F0_LAB, REPO, assertLocalTarget, fail, psqlLocal, queryLocal, rowsStaging } from './f0-lib.mjs';
 
-if (!['genesis-f1', 'genesis-f2', 'genesis-f3'].includes(F0_LAB.id)) fail('solo para los laboratorios genesis-f1/genesis-f2/genesis-f3.');
+if (!['genesis-f1', 'genesis-f2', 'genesis-f3', 'genesis-f4'].includes(F0_LAB.id)) fail('solo para los laboratorios genesis-f1/genesis-f2/genesis-f3/genesis-f4.');
 const HASH = `select md5(string_agg(concat_ws('|', source_code, fdc_id, name_es, description_en, array_to_string(aliases, ','), category,
   default_grams, basis_grams, calories_kcal, protein_g, carbs_g, fat_g, source_name, source_version, source_url, verified_at, active,
   array_to_string(allergens, ',')), E'\\n' order by source_code)) as h, count(*) as n from private.nutrition_food_catalog`;

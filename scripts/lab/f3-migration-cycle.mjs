@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { F0_LAB, REPO, fail, psqlLocal, queryLocal } from './f0-lib.mjs';
 
-if (F0_LAB.id !== 'genesis-f3') fail('el ciclo de F3 se ejecuta en el laboratorio genesis-f3 (GENESIS_LAB=genesis-f3).');
+if (!['genesis-f3', 'genesis-f4'].includes(F0_LAB.id)) fail('el ciclo de F3 se ejecuta en el laboratorio genesis-f3 (GENESIS_LAB=genesis-f3).');
 const MIGRATION = readFileSync(resolve(REPO, 'supabase/migrations/20261202161645_genesis_f3_discipline_today.sql'), 'utf8');
 const REVERT = readFileSync(resolve(REPO, 'supabase/rollbacks/20261202161645_genesis_f3_discipline_today.revert.sql'), 'utf8');
 // F3.1 · cierre del camino antiguo de escritura (se aplica sobre F3; se revierte antes que F3).

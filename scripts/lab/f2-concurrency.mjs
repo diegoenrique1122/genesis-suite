@@ -13,7 +13,7 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { F0_LAB, assertLocalTarget, fail, queryLocal } from './f0-lib.mjs';
 
-if (!['genesis-f2', 'genesis-f3'].includes(F0_LAB.id)) fail('la concurrencia de F2 se ejecuta en el laboratorio genesis-f2.');
+if (!['genesis-f2', 'genesis-f3', 'genesis-f4'].includes(F0_LAB.id)) fail('la concurrencia de F2 se ejecuta en el laboratorio genesis-f2.');
 const ROUNDS = Number(process.env.F2_RACE_ROUNDS ?? 10);
 const PSQL = ['exec', '-i', F0_LAB.container, 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-At'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
