@@ -285,9 +285,14 @@ permisos), con F3.4 (ES/EN, móvil) y F10.3 (validación de Disciplina). Las dec
 - Escritura por ítem con revisión, idempotencia, conflicto visible, fecha local explícita (hoy o ayer) y zona original del día.
 - Sin doble declaración de entrenamiento cuando Trainer Pro registró la sesión; históricos con su procedencia, sin conversión.
 
-**Estado:** instalado y registrado en revisión (`20261202161645`; historial 91). F3 62/62, F2 107/107, F1 30/30, F0 117/117,
-fotos 13/13, ciclo 11/11, concurrencia 14/14, E2E F3 24/24 y regresión E2E alojada F2 41/41, F1 32/32 y alta 27/27. Rama `feat/fase-3-discipline-today`, sin
+**Cierre del camino antiguo (F3.1, revisión de cierre):** la verificación adversarial con sesiones reales demostró que el RPC
+anterior, la escritura directa de `daily_logs` y `discipline_metrics` eludían elegibilidad, ventana, revisión y la guarda de F3.
+Migración `20261202181702`: RPC anterior retirado, sin INSERT/UPDATE directos, guarda estricta y resumen privado cerrado; los
+registros anteriores a F3 se muestran y no se cuentan. Se mantienen la ventana hoy/ayer y el calendario semanal mínimo.
+
+**Estado:** instalado y registrado en revisión (`20261202161645` y `20261202181702`; historial 92). F3 74/74, F2 107/107, F1 30/30, F0 117/117,
+fotos 13/13, ciclo 17/17, concurrencia 14/14, verificación adversarial 9/9, E2E F3 24/24 y regresión E2E alojada F2 41/41, F1 32/32 y alta 27/27. Rama `feat/fase-3-discipline-today`, sin
 publicar. Detalle en `docs/CLOSING_REPORT_F3.md`.
 
 **Pendiente:** revisión de cierre; publicación con plan propio después de F1 y F2; Safari y dispositivos físicos; decisiones de
-producto abiertas (ventana de escritura, excepciones de calendario, objetivos de hábitos, permisos directos de `daily_logs`).
+producto abiertas (excepciones de calendario y objetivos de hábitos, fuera de F3).

@@ -9,8 +9,10 @@
 
 ## Estado
 
-**F3 CERRADA EN REVISIÓN** (detalle y evidencia en `docs/CLOSING_REPORT_F3.md`): migración `20261202161645` instalada y
-registrada (historial 90 → 91), pruebas posteriores, E2E y regresiones en verde, datos conservados y 0 residuos.
+**F3 CERRADA EN REVISIÓN** (detalle y evidencia en `docs/CLOSING_REPORT_F3.md`), con la verificación adversarial del camino
+antiguo de escritura pedida en la revisión de cierre: el camino antiguo eludía las garantías de F3 (sección 0 del informe) y se
+cerró con la migración nueva `20261202181702` (F3.1). Migraciones `20261202161645` y `20261202181702` instaladas y registradas
+(historial 90 → 92); pruebas posteriores, verificación adversarial, E2E y regresiones en verde; datos conservados y 0 residuos.
 
 ## Base y entornos
 
@@ -131,15 +133,17 @@ Escritura: solo el atleta (RPC); el servidor **no comprobaba** la elegibilidad d
 | `f148144` F3.B | Ciclo de migración y concurrencia real | ciclo 11/11; concurrencia 14/14 |
 | `62d7bdb` F3.C | Vista «Hoy», panel del coach Élite, servicio, ES/EN, exportación, E2E | verify 103 unitarias; E2E local 24/24 |
 | `c15e62a` F3.D0 | Instalador de revisión | — |
-| (cierre) | Instalación y registro en revisión; aceptación; informe | ver abajo |
+| `88f2b69` F3 | Primer cierre en revisión (reabierto por la verificación adversarial) | F3 62/62, E2E 24/24, regresiones verdes |
+| `a3cfdfa` F3.E | F3.1: cierre del camino antiguo (migración `20261202181702` + reversión), suite `20_legacy_paths.sql`, verificación adversarial con sesiones reales, regresiones F0/F2/F3 al contrato vigente, históricos sin contar | Docker: adversarial 2/9 → 9/9, F3 74/74, ciclo 17/17, concurrencia 14/14, E2E 24/24 |
+| (cierre) | Instalación y registro de F3.1 en revisión; aceptación; informe | ver abajo |
 
 ## Estado final
 
 | | |
 |---|---|
-| Revisión | Catálogo en el estado F3 probado (`183|82|40|49|8c3fc92b…|…|61ca3ce2…`); historial 91; 0 filas F3 y 0 cuentas QA tras las corridas |
-| Pruebas sobre la instalación | F3 62/62, F2 107/107, F1 30/30, F0 117/117, fotos 13/13; E2E F3 24/24 (`f3dde24f`); regresión E2E F2 41/41, F1 32/32 y alta 27/27 |
-| Datos | 49/52 tablas idénticas a la instantánea previa (las 3 nuevas de F3, vacías) |
+| Revisión | Catálogo en el estado F3.1 probado (`183|82|40|49|4dc25577…|…|61ca3ce2…`); historial 92; 0 filas F3 y 0 cuentas QA de las corridas |
+| Pruebas sobre la instalación | F3 74/74 (62 + 12 del camino antiguo), F2 107/107, F1 30/30, F0 117/117, fotos 13/13; adversarial 9/9 (`f3laa73d0`); E2E F3 24/24 (`f323c768`); regresión E2E F2 41/41 (`f2ed14c7`), F1 32/32 (`f1f95c90`) y alta 27/27 (`alt78e190`) |
+| Datos | Tras F3: 49/52 tablas idénticas (las 3 nuevas, vacías). Tras F3.1 y todas las corridas: 52/52 idénticas a la instantánea previa |
 | Local | `npm run verify` exit 0 (103 unitarias); `git diff --check` limpio |
 
 ## Próximo paso exacto
@@ -149,7 +153,7 @@ Revisión de cierre de F3 por Diego. No integrar en `develop` ni empezar F4 hast
 ## Bloqueos y procesos activos
 
 - Sin bloqueos.
-- Docker `genesis-f3` en marcha (54500–54509) con F3 aplicada y 0 filas de prueba; se detiene con
+- Docker `genesis-f3` en marcha (54500–54509) con F3 y F3.1 aplicadas y 0 filas de prueba; se detiene con
   `GENESIS_LAB=genesis-f3 node scripts/lab/f0-down.mjs` (conserva el volumen). Otros laboratorios (`genesis-f0`, `genesis-a25`,
   `genesis-local-lab`) estaban ya en marcha y no se tocaron.
 - `playwright-core` 1.65.2 copiado en `node_modules` (sin guardar en `package.json`, igual que en F1/F2) y fotos de prueba de F1

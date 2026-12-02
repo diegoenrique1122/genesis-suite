@@ -1,0 +1,62 @@
+{
+  "run": "f3lbaf478",
+  "at": "2026-12-02T18:16:39.407Z",
+  "target": "genesis-f3 (Docker)",
+  "fatal": null,
+  "results": [
+    {
+      "id": "L.1",
+      "desc": "atleta no Élite: INSERT directo, RPC antiguo y UPDATE directo rechazados; solo queda su registro histórico intacto; F3 no elegible",
+      "pass": false,
+      "observed": "insert=OK rpc=OK update=OK/1 filas=2 agua=19 f3=42501:GENESIS_DISCIPLINE_NOT_ELIGIBLE"
+    },
+    {
+      "id": "L.2",
+      "desc": "atleta ajeno: INSERT con user_id de otro y UPDATE de su día rechazados; no se crea ninguna fila (ni ajena ni propia por reescritura) y el día F3 ajeno queda intacto",
+      "pass": false,
+      "observed": "insert=OK update=OK/0 filas_al=1 am_ayer=no am_hoy_intacto=true"
+    },
+    {
+      "id": "L.3",
+      "desc": "Élite con formato antiguo fuera de la ventana: rechazado; el coach no ve adherencia inventada en días cerrados ni filas nuevas en la exportación",
+      "pass": false,
+      "observed": "insert=OK rpc_zona=OK filas=2026-11-27,2026-12-01,2026-12-03 hechas_cerradas=3 previstas_d-5=3 export=3"
+    },
+    {
+      "id": "L.4",
+      "desc": "el RPC antiguo y el UPDATE directo (como registro antiguo o falseando el F3) no sobrescriben el día F3",
+      "pass": true,
+      "observed": "rpc=55000:GENESIS_DISCIPLINE_RECORD_REQUIRES_F3 update_antiguo=55000:GENESIS_DISCIPLINE_RECORD_REQUIRES_F3 update_f3=55000:GENESIS_DISCIPLINE_RECORD_REQUIRES_F3 intacto=true"
+    },
+    {
+      "id": "L.5",
+      "desc": "registro directo con forma F3 falsificada (5.0, «YES», agua 99, foto ajena): rechazado; el coach ve 0 de 3 con registro, hábitos sin dato y nada exportado",
+      "pass": false,
+      "observed": "insert_5=55000:GENESIS_DISCIPLINE_RECORD_REQUIRES_F3 insert_'5'=55000:GENESIS_DISCIPLINE_RECORD_REQUIRES_F3 http_crudo_5.0=201 registradas=2/3 agua=99 export=4"
+    },
+    {
+      "id": "L.6",
+      "desc": "concurrencia entre caminos: en cada ronda F3 se aplica y los otros dos se rechazan; el registro final es F3 (revisión 1), sin datos del camino antiguo dentro",
+      "pass": false,
+      "observed": "[{\"f3\":\"OK\",\"legacy\":\"55000:GENESIS_DISCIPLINE_RECORD_REQUIRES_F3\",\"direct\":\"OK\",\"schema\":5,\"water\":2,\"legacy_inside\":true,\"rev\":1},{\"f3\":\"OK\",\"legacy\":\"OK\",\"direct\":\"OK\",\"schema\":5,\"water\":2,\"legacy_inside\":true,\"rev\":1},{\"f3\":\"OK\",\"legacy\":\"55000:GENESIS_DISCIPLINE_RECORD_REQUIRES_F3\",\"direct\":\"OK\",\"schema\":5,\"water\":2,\"legacy_inside\":true,\"rev\":1}]"
+    },
+    {
+      "id": "L.7",
+      "desc": "el resumen privado de Disciplina no se puede falsear desde el perfil; el coach sigue viendo el registro F3",
+      "pass": false,
+      "observed": "update=OK resumen_schema=4 revision=undefined"
+    },
+    {
+      "id": "L.8",
+      "desc": "F3 sigue escribiendo; el coach ve exactamente lo declarado por F3 (1 realizada y 1 no realizada de 3) y la exportación solo la fila F3; el RPC antiguo responde que está retirado",
+      "pass": false,
+      "observed": "f3=OK hechas=1 no=1 previstas=3 export=F3:1 retirado=false"
+    },
+    {
+      "id": "Z",
+      "desc": "limpieza: 0 cuentas, registros diarios y perfiles QA",
+      "pass": true,
+      "observed": "0/0/0"
+    }
+  ]
+}
