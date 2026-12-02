@@ -4,6 +4,8 @@
 // laboratorio y con un cliente simulado en las pruebas unitarias. La autoridad es del servidor;
 // lo que se calcula aquí solo decide qué botones mostrar.
 
+import { formMealSlots } from '../utils/nutritionSlots.js';
+
 export const NUTRITION_ERROR_MESSAGES = {
   GENESIS_NUTRITION_AUTH_REQUIRED: 'Tu sesión no pudo ser validada. Inicia sesión nuevamente.',
   GENESIS_NUTRITION_ACTOR_FORBIDDEN: 'Tu cuenta no puede gestionar planes nutricionales.',
@@ -266,7 +268,8 @@ export function draftWarnings(form) {
 // Formulario válido -> payload exacto del contrato. Los nutrientes vacíos se omiten (desconocido, no cero);
 // la numeración de comidas es por tipo de día y la de alimentos por comida.
 export function draftFormToPayload(form) {
-  const counters = {};
+  // Misma numeración que la clave estable de los candados (F2): (día, tipo de día, número de comida).
+  const slots = formMealSlots(form.meals);
   const num = (v) => toNumber(v);
   const payload = {
     title: text(form.title),
@@ -277,10 +280,8 @@ export function draftFormToPayload(form) {
     target_carbs_g: num(form.carbs),
     target_fat_g: num(form.fat),
     plan_note: text(form.note),
-    meals: form.meals.map((meal) => {
-      const counterKey = `${Number(meal.weekDay) || 0}:${meal.dayType}`;
-      counters[counterKey] = (counters[counterKey] || 0) + 1;
-      const out = { week_day: Number(meal.weekDay) || 0, day_type: meal.dayType, meal_number: counters[counterKey], title: text(meal.title), instructions: text(meal.instructions) };
+    meals: form.meals.map((meal, index) => {
+      const out = { week_day: slots[index].weekDay, day_type: meal.dayType, meal_number: slots[index].mealNumber, title: text(meal.title), instructions: text(meal.instructions) };
       if (text(meal.localTime) !== '') out.local_time = text(meal.localTime);
       out.items = meal.items.map((item, ii) => {
         const catalogSource = item.nutrientSource === 'FOOD_CATALOG' && text(item.sourceReference) !== '';
@@ -303,6 +304,8 @@ export function draftFormToPayload(form) {
 }
 
 const str = (v) => (v === null || v === undefined ? '' : String(v));
+// Base por 100 g reconstruida desde el alimento guardado: un nutriente desconocido sigue siendo null (nunca 0).
+const per100 = (value, quantity) => (value === null || value === undefined || value === '' ? null : Number(value) * 100 / Number(quantity));
 // Versión guardada (con sus comidas y alimentos) -> formulario editable.
 export function versionToDraftForm(version, meals) {
   const ordered = [...meals].sort((a, b) => ((a.week_day ?? 0) - (b.week_day ?? 0)) || (DAY_TYPE_ORDER[a.day_type] - DAY_TYPE_ORDER[b.day_type]) || (a.meal_number - b.meal_number));
@@ -337,10 +340,10 @@ export function versionToDraftForm(version, meals) {
         catalogBase: item.nutrient_source === 'FOOD_CATALOG' && item.source_reference && Number(item.quantity) > 0 ? {
           sourceCode: item.source_reference,
           basisGrams: 100,
-          calories: Number(item.calories_kcal) * 100 / Number(item.quantity),
-          protein: Number(item.protein_g) * 100 / Number(item.quantity),
-          carbs: Number(item.carbs_g) * 100 / Number(item.quantity),
-          fat: Number(item.fat_g) * 100 / Number(item.quantity),
+          calories: per100(item.calories_kcal, item.quantity),
+          protein: per100(item.protein_g, item.quantity),
+          carbs: per100(item.carbs_g, item.quantity),
+          fat: per100(item.fat_g, item.quantity),
         } : null,
       })),
     })),
