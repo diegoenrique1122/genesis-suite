@@ -11,17 +11,131 @@ Fecha: 2 de diciembre de 2026 (UTC) · Rama `feat/fase-2-architect-engine` (loca
 | Criterio | Estado | Evidencia |
 |---|---|---|
 | Alcance definido implementado | **Cumplido** | Secciones 1–4 |
-| Migraciones instaladas y registradas en revisión | **Cumplido** | `20261202005535`, `20261202011916`, `20261202014755`; historial 86 → 89; catálogo idéntico al probado en Docker (5) |
-| Pruebas posteriores, concurrencia y E2E | **Cumplido** | F2 78/78, F1 30/30, F0 117/117 y fotos 13/13 sobre la instalación; concurrencia 15/15; E2E F2 32/32; regresión F1 32/32 y alta 27/27 (6) |
-| Sin fallos críticos abiertos | **Cumplido** | Tres hallazgos corregidos dentro de F2 (5.3); limitaciones conocidas en la sección 8 |
-| `npm run verify` | **Cumplido** | exit 0, 79 pruebas unitarias; `git diff --check` limpio |
-| Conservación y limpieza | **Cumplido** | 45/49 tablas idénticas al cierre de F1 (las 4 diferencias son las esperadas) y 49/49 entre la primera E2E y el final; 0 residuos (7) |
-| Informe, evidencia y commits | **Cumplido** | Este documento, `docs/F2_CHECKPOINT.md`, `docs/audits/f2-*` y 11 commits locales (10) |
+| Ajustes de la revisión de cierre | **Cumplido** | Interrupción, actividad heredada, alergia sin menú hasta aclarar, zona del plan o confirmada; tolerancias y rangos documentados (0) |
+| Migraciones instaladas y registradas en revisión | **Cumplido** | `20261202005535`, `20261202011916`, `20261202014755` y `20261202032725`; historial 86 → 90; catálogo idéntico al probado en Docker (5) |
+| Pruebas posteriores, concurrencia y E2E | **Cumplido** | F2 107/107, F1 30/30, F0 117/117 y fotos 13/13 sobre la instalación; concurrencia 15/15; E2E F2 41/41; regresión F1 32/32 y alta 27/27 (6) |
+| Sin fallos críticos abiertos | **Cumplido** | Cinco hallazgos corregidos dentro de F2 (5.3); limitaciones conocidas en la sección 8 |
+| `npm run verify` | **Cumplido** | exit 0, 89 pruebas unitarias; `git diff --check` limpio |
+| Conservación y limpieza | **Cumplido** | 45/49 tablas idénticas al cierre de F1 (las 4 diferencias son las esperadas); 49/49 antes de instalar los ajustes y después de todas las E2E; 0 residuos (7) |
+| Informe, evidencia y commits | **Cumplido** | Este documento, `docs/F2_CHECKPOINT.md`, `docs/audits/f2-*` y 13 commits locales (10) |
 
 **Nada está publicado:**
 - sin push, PR, merge, despliegue ni llamadas a Netlify;
 - `main` y `develop` no se tocaron;
 - producción (`kfcprkjhlcimdfcxputm`) no se consultó ni se modificó.
+
+---
+
+## 0. Ajustes de la revisión de cierre (2 dic 2026)
+
+La revisión del primer cierre (`ebcd092`) pidió cuatro ajustes antes de integrar. Se implementaron en `1ee0da5` (F2.J) con una
+migración **nueva**, `20261202032725` (las tres instaladas no se editaron), instalada y registrada en revisión tras sus ensayos.
+
+### 0.1 Interrupción entre guardar la encuesta y completar la propuesta
+
+**Garantía del servidor:**
+- `SAVE` guarda la revisión de la encuesta y crea su propuesta `PENDING` en la **misma transacción**.
+- Si el navegador no llega a completar `FULFILL`, porque la app se cierra o se corta la red, la respuesta queda guardada y la propuesta sigue `PENDING`.
+- Un `FULFILL` repetido o tardío devuelve la existente (`created=false`): no duplica y no pisa la edición que el coach ya haya hecho (Docker A.1–A.2).
+
+**Qué se automatiza, con precisión:**
+- **Momento:** al volver a abrir la app con la sesión del atleta, es decir, al cargar el portal (`/client`) o El Arquitecto (`/client/arquitecto`).
+- **Acción:** el navegador lee su propuesta y, solo si la de la **revisión vigente** está `PENDING`, la calcula y envía `FULFILL` **una vez por carga de pantalla**, nunca en bucle.
+- **Pantalla:** El Arquitecto muestra «la estamos preparando…» y después el resultado.
+- **Si falla otra vez:** quedan «Preparar mi propuesta» para el atleta y «Preparar propuesta» en la ficha del coach.
+
+**Qué no se automatiza:**
+- No hay un proceso de servidor que la calcule solo: no se añadieron servicios.
+- Si nadie vuelve a abrir la app ni la prepara, sigue `PENDING` y visible en la tarea del coach.
+- `BLOCKED` no se reintenta solo, porque requiere resolver la elegibilidad.
+- Lo escrito en el formulario y **no enviado** no se conserva.
+
+**Pruebas:**
+- Unitarias: recuperación solo de `PENDING` vigente; en otro caso, solo lectura.
+- E2E X.12: `FULFILL` cortado → respuesta guardada, `PENDING` y sin borrador → al reabrir, un único `FULFILL`, `READY`, una versión y la respuesta intacta → reabrir de nuevo no repite nada.
+
+### 0.2 Cambio de objetivo: actividad heredada
+
+**Herencia (servidor):** el disparador `BEFORE INSERT` en las respuestas de la encuesta actúa cuando una revisión nueva no trae un nivel de actividad válido. Es lo que ocurre con el cambio de objetivo, porque su evaluación no lo pregunta. Entonces:
+- copia la **última actividad declarada** por ese atleta (nivel y sesiones semanales, si son válidas);
+- añade `activitySource = {revision, answeredAt, inherited: true}`;
+- al encadenar herencias, conserva la procedencia original.
+
+**Sin actividad previa:**
+- no se inventa: la revisión queda sin actividad y la propuesta es una ficha `REVIEW_REQUIRED` que falta solo `activityLevel`;
+- el atleta ve un formulario corto con solo la actividad (nivel y sesiones), sin repetir la encuesta.
+
+**Confirmar o cambiar:**
+
+| Acción | Quién | Qué hace |
+|---|---|---|
+| `CONFIRM_ACTIVITY` | Atleta, coach editor o Super Admin | Registra en la propuesta quién, con qué rol, cuándo y de qué revisión procede. Queda trazado |
+| `genesis_nutrition_survey(UPDATE_ACTIVITY)` | Solo el atleta (el coach no cambia datos declarados) | Inserta una revisión nueva con el resto de respuestas intacto, con control de revisión |
+
+**Lo que se registra y se ve:**
+- el rationale marca la procedencia `SURVEY_INHERITED` con revisión y fecha, y avisa;
+- la ficha del coach muestra la procedencia y si la actividad está confirmada.
+
+Confirmar no es requisito para obtener cifras: el borrador se calcula con la actividad heredada, marcada, y siempre pasa por la aprobación del coach.
+
+**Pruebas:**
+- Docker B.1–B.11;
+- E2E X.13: cambio aprobado en la interfaz y confirmación del atleta;
+- E2E X.14: el atleta la cambia, se crea una revisión nueva y la anterior queda reemplazada;
+- E2E X.15: sin actividad previa, el formulario pide solo ese dato.
+
+### 0.3 Alergia no reconocida: ficha sin menú hasta la aclaración
+
+**Motor:** con términos no reconocidos y sin aclarar, el resultado es `REVIEW_REQUIRED`, que falta `allergyClarification`, **sin borrador ni menú**.
+
+**Servidor:**
+- Detecta los términos pendientes con un analizador SQL idéntico al JS (paridad 28/28 textos).
+- `FULFILL` con menú y `REGENERATE` se rechazan con `GENESIS_PROPOSAL_ALLERGY_CLARIFICATION_REQUIRED` mientras quede alguno, aunque el cliente invente una aclaración (E2E X.2).
+- **`CLARIFY_ALLERGIES`** (coach editor o Super Admin) registra para cada término:
+  - alérgenos de la lista cerrada y/o «evitar»;
+  - una nota obligatoria (1–500);
+  - el autor y la fecha;
+  - una entrada en la traza (`ALLERGY_CLARIFIED`).
+- Cuando no queda nada pendiente, la ficha vuelve a `PENDING` y el menú se prepara **aplicando** la aclaración.
+
+**Interfaz:** mientras haya términos pendientes, ninguna vía prepara un menú.
+- La tarea no muestra «Preparar» ni «Reintentar», sino el formulario de aclaración.
+- La precarga manual del coach («Preparar propuesta semanal») muestra un aviso en lugar del botón.
+- Esa precarga devuelve vacío sin aclaración y, con ella, aplica las restricciones aclaradas.
+
+**Pruebas:**
+- Docker C.1–C.8;
+- E2E X.2: aclaración en la interfaz y traza registrada antes de `GENERATED`.
+
+### 0.4 Zona horaria de las vigencias
+
+Orden de prioridad:
+1. **Zona del plan del atleta** (la de su última versión), que el servidor informa en `READ`.
+2. Si no existe, la del **dispositivo del atleta**, solo cuando prepara él.
+3. Si no existe y prepara el coach, **confirmación explícita**: campo de zona y casilla «Confirmo…», con «Preparar» deshabilitado hasta entonces.
+
+Nunca se toma en silencio la del dispositivo del coach. Si el coach aprueba un cambio de objetivo o una reevaluación de un atleta sin plan, la propuesta queda `PENDING` y su ficha pide la zona.
+
+**Guardas del servidor:**
+
+| Acción | Exige `time_zone_confirmed` cuando… |
+|---|---|
+| `FULFILL` con menú | la zona difiere de la del plan, o no hay plan y no actúa el dueño |
+| `REGENERATE` | la zona difiere de la de la versión |
+
+La traza `GENERATED` guarda la zona y su procedencia: `PLAN`, `CONFIRMED` o `ATHLETE_DEVICE`.
+
+**Pruebas:**
+- Docker D.1–D.7;
+- E2E X.2 (zona confirmada) y X.15 (sin zona, sin preparación silenciosa).
+
+### 0.5 Tolerancias y rangos
+
+- **Las tolerancias de precisión** (±3/5/10 %, HÁBITOS) se conservan como **criterios operativos** del optimizador: indican cuánto se acerca el menú a las cifras objetivo. No son una prescripción.
+- **Los rangos automáticos** (18–75 años, 35–250 kg, 130–220 cm) son **límites técnicos** del cálculo automático, no garantías clínicas:
+  - dentro de ellos, el resultado sigue siendo una estimación editable que revisa el coach;
+  - fuera, no hay cifras y se pide revisión profesional;
+  - el aviso del motor lo dice así.
 
 ---
 
@@ -54,9 +168,9 @@ Fecha: 2 de diciembre de 2026 (UTC) · Rama `feat/fase-2-architect-engine` (loca
 | Capa | Archivos |
 |---|---|
 | Cálculo puro (sin red ni React) | `src/utils/nutritionRules.js` (nuevo), `nutritionProposal.js`, `nutritionOptimizer.js`, `nutritionSlots.js` (nuevo), `nutritionCatalog.js` |
-| Persistencia y autoridad | 3 migraciones (sección 5): tablas privadas, RPC `SECURITY DEFINER`, disparadores y parches anclados |
+| Persistencia y autoridad | 4 migraciones (sección 5): tablas privadas, RPC `SECURITY DEFINER`, disparadores y parches anclados |
 | Servicios de cliente | `src/services/nutritionProposalService.js` (nuevo), `nutritionPlanService.js` |
-| Interfaz | `NutritionProposalPanel.jsx` (nuevo), `NutritionVersionsPanel.jsx`, `NutritionDraftEditor.jsx`, `NutritionSurvey.jsx`, `ProtocolReassessmentPanel.jsx`, `GoalChangePanel.jsx`, textos ES/EN |
+| Interfaz | `NutritionProposalPanel.jsx` (nuevo), `NutritionVersionsPanel.jsx`, `NutritionDraftEditor.jsx`, `NutritionSurvey.jsx`, `ProtocolReassessmentPanel.jsx`, `GoalChangePanel.jsx`, `ClientDashboard.jsx` (recuperación), textos ES/EN |
 
 **Flujo:**
 
@@ -64,7 +178,8 @@ Fecha: 2 de diciembre de 2026 (UTC) · Rama `feat/fase-2-architect-engine` (loca
 2. El navegador de quien originó el evento calcula la propuesta con el motor puro, en el manejador de la acción (no en un efecto):
    - el atleta al enviar la encuesta;
    - el coach al aprobar la reevaluación o el cambio de objetivo;
-   - cualquiera de los dos con «Preparar / Reintentar».
+   - cualquiera de los dos con «Preparar / Reintentar»;
+   - el atleta al volver a abrir la app, si la propuesta vigente quedó `PENDING` (0.1).
 3. `genesis_nutrition_proposal(FULFILL)` valida y persiste de forma atómica el borrador (versión `DRAFT` del plan existente) o la ficha de revisión.
 4. El coach revisa con el editor y el flujo de versiones existentes: enviar, aprobar, seleccionar o programar.
 
@@ -82,7 +197,7 @@ Todas en `src/utils/nutritionRules.js` (`nutrition-rules/2026-12-v1`, motor `gen
 | Proteína | 2 g/kg (pérdida); 1,8 g/kg (resto) | F1. Sin escalado por edad |
 | Grasa | 0,8 g/kg | F1 |
 | Carbohidratos | Resto del presupuesto / 4 | 4/4/9 con redondeo a gramos enteros y diferencia de redondeo visible |
-| Ámbito | 18–75 años, 35–250 kg, 130–220 cm | Fuera de él: revisión profesional, sin cifras |
+| Ámbito | 18–75 años, 35–250 kg, 130–220 cm | **Límites técnicos del cálculo automático, no garantías clínicas** (0.5). Fuera de ellos: revisión profesional, sin cifras |
 | Incertidumbre | Texto fijo: estimación de población, punto de partida editable, **no es una garantía individual** | Sin márgenes porcentuales |
 
 **Estados del motor** (nunca hay cifras si no es `READY`):
@@ -105,7 +220,7 @@ Todas en `src/utils/nutritionRules.js` (`nutrition-rules/2026-12-v1`, motor `gen
 - devuelve desviaciones por comida y por día, alimentos con nutrientes desconocidos y el estado de la solución (`WITHIN_TOLERANCE`, `APPROXIMATE`, `UNKNOWN_NUTRIENTS`, `NOT_EVALUATED`, `INFEASIBLE`, `BLOCKED_BY_RESTRICTIONS`);
 - un día con nutrientes desconocidos nunca se declara cuadrado.
 
-**Modos de precisión** (`precision-rules/2026-12-v1`): tolerancia operativa diaria en cada macronutriente. Las calorías declaradas por los alimentos se muestran como desviación informativa, sin exigir igualdad con 4/4/9.
+**Modos de precisión** (`precision-rules/2026-12-v1`): tolerancia operativa diaria en cada macronutriente. Son **criterios operativos** del optimizador, no una prescripción (0.5). Las calorías declaradas por los alimentos se muestran como desviación informativa, sin exigir igualdad con 4/4/9.
 
 | Modo | Tolerancia |
 |---|---|
@@ -118,7 +233,7 @@ No califican al atleta ni cambian la adherencia de Disciplina.
 
 **Restricciones:**
 - alérgenos reconocidos y términos a evitar excluyen alimentos;
-- una alergia **no reconocida** no equivale a «ninguna»: se marca, se cuenta (sin copiar su texto) y se avisa;
+- una alergia **no reconocida** no equivale a «ninguna»: se marca, se cuenta (sin copiar su texto en el rationale) y produce una **ficha sin menú** hasta que el coach registra su aclaración, que después se aplica al menú (0.3);
 - el rechazo de suplementos es una preferencia, distinta de la alergia a la leche;
 - no se prometen trazas ni se inventan precios o disponibilidad.
 
@@ -137,9 +252,9 @@ No califican al atleta ni cambian la adherencia de Disciplina.
 
 | Estado | Significado |
 |---|---|
-| `PENDING` | Falta calcular. Visible para el coach con «Preparar» |
+| `PENDING` | Falta calcular. Visible para el coach con «Preparar»; el atleta la recupera al volver a abrir la app (0.1) |
 | `READY` | Borrador creado y pendiente de revisión |
-| `REVIEW_REQUIRED` | Ficha de revisión sin cifras (motivo y faltantes visibles). El coach la cierra tras resolverla |
+| `REVIEW_REQUIRED` | Ficha de revisión sin menú (motivo y faltantes visibles: datos, actividad o aclaración de alergias). Tras la aclaración vuelve a `PENDING`; si no, el coach la cierra tras resolverla |
 | `BLOCKED` | `NO_COACH`, `COACH_READ_ONLY` (Ignición), `ASSIGNMENT_MISMATCH`, `NO_NUTRITION_PROGRAM` o `PROGRAM_NOT_WRITABLE`. Sin tarea huérfana ni aprobación simulada |
 | `SUPERSEDED` | Llegó una revisión más nueva |
 | `IN_REVIEW` / `CLOSED` | Siguen al borrador: enviado; aprobado o rechazado |
@@ -151,6 +266,9 @@ No califican al atleta ni cambian la adherencia de Disciplina.
 | READ | Estado, sin rationale ni traza | Completo | Completo (solo lectura) | Completo | Rechazado |
 | FULFILL | Sí | Sí | Rechazado | Sí | Rechazado |
 | PREPARE, REGENERATE, LOCK, UNLOCK, SET_PRECISION, CLOSE | Rechazado | Sí | Rechazado | Sí | Rechazado |
+| CLARIFY_ALLERGIES (0.3) | Rechazado | Sí | Rechazado | Sí | Rechazado |
+| CONFIRM_ACTIVITY (0.2) | Sí | Sí | Rechazado | Sí | Rechazado |
+| `genesis_nutrition_survey(UPDATE_ACTIVITY)` (0.2) | Sí | Rechazado | Rechazado | Rechazado | Rechazado |
 
 **FULFILL** (atómico e idempotente):
 - si la propuesta ya está resuelta, devuelve la existente (`created=false`);
@@ -158,6 +276,7 @@ No califican al atleta ni cambian la adherencia de Disciplina.
 - vuelve a resolver la elegibilidad y, si está bloqueada, **guarda** el bloqueo en vez de lanzar un error;
 - valida el rationale: solo claves del motor (sin datos de Women's), revisión y estado coherentes, cero sugerencias de suplementos;
 - recalcula las cifras con los datos **actuales** y rechaza las que no coinciden (±1 por redondeo) con `GENESIS_PROPOSAL_STALE_CONTEXT`: un resultado atrasado no sustituye un contexto nuevo;
+- con menú, rechaza alergias sin aclarar (`GENESIS_PROPOSAL_ALLERGY_CLARIFICATION_REQUIRED`) y una zona sin confirmar cuando hace falta (`GENESIS_PROPOSAL_TIME_ZONE_CONFIRMATION_REQUIRED`);
 - crea el plan si falta, la versión `DRAFT` (`ATHLETE_PROPOSAL` si actúa el atleta; `COACH_AUTHORED` si actúa el coach; `source_reference = GENESIS_ENGINE:SURVEY:<n>`; autor = quien actúa) y sus comidas con las mismas validaciones que `SAVE`; los alimentos de catálogo los vuelve a validar el disparador existente;
 - un fallo en cualquier punto revierte todo: sin borradores ni tareas huérfanos.
 
@@ -181,7 +300,8 @@ No califican al atleta ni cambian la adherencia de Disciplina.
 ### 4.5 Privacidad
 
 - El rationale solo lleva entradas del motor (peso, estatura, edad, sexo, actividad, sesiones, comidas, objetivo), sin datos de Women's (el servidor lo exige).
-- No copia el texto de alergias no reconocidas ni de términos a evitar con señales clínicas.
+- El rationale no copia el texto de alergias no reconocidas ni de términos a evitar con señales clínicas.
+- Los términos pendientes y sus aclaraciones solo los devuelve la lectura de la propuesta, al coach con acceso, al Super Admin y al propio atleta, porque hacen falta para aclararlos.
 - Los avisos no llevan datos de salud.
 - El atleta ve el estado de su propuesta, no el rationale.
 
@@ -202,6 +322,7 @@ No cambian los identificadores comida/versión, el tipo de día ni la selección
 | `20261202005535` | `genesis_f2_nutrition_proposals.sql` | `c24a67f06a0f23eb52c141e12b0ec26f4c40b6949237b160234c1eeeabb2405c` | `85a6a46e…475afe` | 2 tablas privadas (propuestas y candados); `preparation_state` en el catálogo; RPC de propuestas; disparadores; catálogo para el atleta; parche anclado de `SAVE` |
 | `20261202011916` | `genesis_f2_nutrition_schedule.sql` | `8042603de6371ad76669ecaac1e22e38ed0b328091f2e3a2c98e2f43fb8cba8c` | `1edd737c…2d06e2` | Resolutor único; programar y repetir semana; selección futura; Disciplina por día de la semana; parches anclados de lecturas, selección y guarda |
 | `20261202014755` | `genesis_f2_nutrition_schedule_queue.sql` | `23bcebd555257f13676bccdfc6057731079aa2e50c2fb5cfca88f4b21426d8a4` | `e6971577…b5e27b` | Cola de programadas (sustituye la columna de una sola), cancelar por versión, lista de programadas en la lectura; Disciplina sin punteros |
+| `20261202032725` | `genesis_f2_nutrition_review_adjustments.sql` | `fd04e30d141513876cc161ae6d6759141f0a7aa9a34072fb93b2ddc652575dce` | `ac73ae98…88f533` | Ajustes de la revisión (sección 0): columnas de aclaraciones y confirmación de actividad; analizador SQL de alergias; zona del plan; disparador de actividad heredada; `UPDATE_ACTIVITY` en la encuesta (parche anclado); RPC de propuestas con `CLARIFY_ALLERGIES`, `CONFIRM_ACTIVITY` y guardas de alergias y zona |
 
 Hashes completos de las reversiones: `docs/audits/f2-lab-review-evidence-2026-12-02.json`.
 
@@ -221,8 +342,16 @@ Es el procedimiento de F1, con la huella ampliada a las columnas:
    - aplicación con el texto del blob de Git;
    - catálogo **idéntico** al estado probado;
    - ensayo del registro y registro de **una fila** (sha256 del texto, versión ausente, versión anterior presente y catálogo probado, en la misma transacción).
-   - Historial: 86 → 87 → 88 → 89.
-4. **Huella final:** `162|82|38|46|d78d650f…|e0995e2c…|06a0ac5f…|e3acb465…|53da665f…|ca65ef6b…` (estado `queue`).
+   - Historial: 86 → 87 → 88 → 89 y, con los ajustes, → 90.
+4. **Huella tras las tres primeras:** `162|82|38|46|d78d650f…|e0995e2c…|06a0ac5f…|e3acb465…|53da665f…|ca65ef6b…` (estado `queue`).
+5. **Ajustes (`20261202032725`):**
+   - estado previo `queue` comprobado;
+   - ensayo en staging revertido con la migración antepuesta: F2 107/107, F1 30/30 y F0 117/117;
+   - ensayo de la aplicación;
+   - aplicación del blob de Git (sha256 `fd04e30d1415…`);
+   - catálogo idéntico al estado `adjust` probado en Docker;
+   - ensayo del registro y registro.
+   - **Huella final:** `166|82|39|46|85877dd9…|e0995e2c…|2854a1e3…|e3acb465…|53da665f…|75de4aa5…`.
 
 `apply_migration` del conector no se usó.
 
@@ -231,20 +360,23 @@ Es el procedimiento de F1, con la huella ampliada a las columnas:
 1. **Interbloqueo** entre completar una propuesta y una respuesta simultánea de la encuesta: las claves foráneas de la tarea hacia programa y coach tomaban bloqueos de clave en el disparador. `program_id` y `coach_id` de la propuesta son informativos, sin clave foránea; la elegibilidad se recalcula siempre. Concurrencia 15/15 después, en ambos órdenes.
 2. **Disciplina no registraba planes de 7 días** (4.6).
 3. **Una sola programada por plan** impedía encadenar «Repetir semana» tras aprobar la propuesta para la semana siguiente. Corregido con la cola (tercera migración, sin editar la segunda, ya instalada).
+4. **Paridad de alergias JS/SQL:** con un texto como «níquel\ny a la penicilina», el motor JS partía primero por el salto de línea y PostgreSQL por la conjunción. Se igualó el orden de separación en JS (conjunciones primero); paridad 28/28.
+5. **Precarga manual sin aclaración** (encontrado por la E2E, X.2c): «Preparar propuesta semanal», la vía manual anterior a F2, seguía precargando un menú con una alergia no reconocida. Ahora aplica las mismas reglas que la propuesta automática (0.3) y la ficha del coach se recarga al registrar la aclaración.
 
 ## 6. Pruebas ejecutadas y resultados
 
 | Prueba | Entorno | Resultado |
 |---|---|---|
-| `npm run verify` (lint, verificadores, unitarias, build) | Local | exit 0 · **79 unitarias** (motor 18, servicio 10, F1 y anteriores) |
+| `npm run verify` (lint, verificadores, unitarias, build) | Local | exit 0 · **89 unitarias** (motor 22, servicio 16, F1 y anteriores) |
 | `git diff --check` | Local | Limpio |
-| Suites SQL F2 (propuestas 46, vigencia y cola 32) | Docker `genesis-f2` y staging | **78/78** |
-| Ciclo aplicar → revertir → reaplicar (3 migraciones desde la base) | Docker | **49/49** (reversión exacta sin datos y preservación con datos) |
+| Suites SQL F2 (propuestas 46, vigencia y cola 32, ajustes 29) | Docker `genesis-f2` y staging (ensayo y posinstalación) | **107/107** |
+| Ciclo aplicar → revertir → reaplicar (4 migraciones desde la base) | Docker | **58/58** (reversión exacta sin datos y preservación con datos) |
 | Concurrencia con sesiones psql reales | Docker | **15/15**: bloqueo determinista, 10 rondas libres atleta/coach, PREPARE simultáneos, FULFILL frente a respuesta en ambos órdenes, guardado frente a regeneración, escritor anterior frente a respuesta |
-| Paridad del motor JS/SQL | Docker | **648/648** |
+| Paridad JS/SQL | Docker | Motor **648/648**; alergias no reconocidas **28/28** textos |
 | Regresión F0 / F1 / fotos | Docker y staging (instalado) | **117/117 · 30/30 · 13/13** |
-| E2E F2 alojada `f2c02919` | Revisión, Chromium, paquete de la rama | **32/32** |
-| Regresión E2E F1 `f1209f93` y alta `altb12050` | Revisión | **32/32** y **27/27** |
+| E2E F2 alojada `f2a11b66` (con los ajustes) | Revisión, Chromium, paquete de la rama | **41/41** (la corrida previa `f24ee2f4`, 40/41, encontró el hallazgo 5 de 5.3) |
+| Regresión E2E F1 `f143ad39` y alta `alt67cbb3` | Revisión | **32/32** y **27/27** |
+| Primer cierre: E2E F2 `f2c02919`, F1 `f1209f93` y alta `altb12050` | Revisión | 32/32, 32/32 y 27/27 |
 
 **E2E F2** (Auth, RPC y BD reales; compuertas ausentes; 0 peticiones a producción; sin errores de página):
 - **Recorrido J:**
@@ -268,12 +400,32 @@ Es el procedimiento de F1, con la huella ampliada a las columnas:
   - X.9: coach Élite en EN y móvil.
   - X.10: Disciplina registra hoy un plan de 7 días.
   - X.11: reevaluación aprobada en la interfaz: propuesta de la nueva revisión sin pasos extra.
+- **Ajustes de la revisión de cierre** (corrida `f2a11b66`):
+  - X.2: alergia no reconocida.
+    - El servidor rechaza un menú con una aclaración inventada en el cliente.
+    - El atleta deja una ficha `REVIEW_REQUIRED` sin menú.
+    - El coach no tiene ninguna vía de preparar menú, tampoco la precarga manual.
+    - Registra la aclaración en la interfaz y confirma la zona (el atleta no tiene plan).
+    - Resultado: menú `READY` con zona `CONFIRMED` y la aclaración trazada antes de `GENERATED`.
+  - X.8: los dos `FULFILL` simultáneos envían la zona confirmada.
+  - X.12: interrupción.
+    - Se corta `FULFILL` tras guardar: la respuesta queda guardada, la propuesta `PENDING` y sin borrador.
+    - Al volver a abrir la app: un único `FULFILL`, `READY`, una versión y la respuesta intacta.
+    - Reabrir otra vez no repite nada.
+  - X.13: cambio de objetivo aprobado en la interfaz.
+    - La nueva revisión hereda HIGH/5 con su revisión y fecha.
+    - El coach la ve pendiente de confirmar y el atleta la confirma en su interfaz.
+  - X.14: el atleta cambia solo su actividad: nueva revisión, resto intacto, propuesta nueva y la anterior `SUPERSEDED`.
+  - X.15: cambio de objetivo sin actividad previa.
+    - No se inventa y el coach, sin zona del plan, no prepara en silencio.
+    - Al abrir la app, la ficha pide solo la actividad; el atleta la aporta y la propuesta queda lista con la zona de su dispositivo.
 - **Elegibilidad:** 7 perfiles × 4 apps, en escritorio y móvil, sin discrepancias.
 
 Evidencias redactadas (sin claves, correos, nombres ni identificadores):
-- `docs/audits/f2-hosted-e2e-2026-12-02.json`;
-- `docs/audits/f1-hosted-e2e-f2-regression-2026-12-02.json`;
-- `docs/audits/onboarding-hosted-f2-2026-12-02.json`;
+- `docs/audits/f2-hosted-e2e-ajustes-2026-12-02.json` (41/41, con los ajustes);
+- `docs/audits/f2-hosted-e2e-2026-12-02.json` (primer cierre);
+- `docs/audits/f1-hosted-e2e-f2-ajustes-regression-2026-12-02.json` y `docs/audits/onboarding-hosted-f2-ajustes-2026-12-02.json` (regresión con los ajustes);
+- `docs/audits/f1-hosted-e2e-f2-regression-2026-12-02.json` y `docs/audits/onboarding-hosted-f2-2026-12-02.json` (primer cierre);
 - `docs/audits/f2-lab-review-evidence-2026-12-02.json`.
 
 ## 7. Conservación de datos y limpieza
@@ -282,7 +434,8 @@ Evidencias redactadas (sin claves, correos, nombres ni identificadores):
   - **45/49 tablas idénticas** al estado final de F1. Las 4 diferencias son las esperadas:
     - el catálogo, por `preparation_state` (el hash de sus columnas originales es idéntico al de antes);
     - las 3 tablas nuevas, vacías.
-  - **49/49 idénticas** entre la primera corrida E2E y el final.
+  - **49/49 idénticas** entre la primera corrida E2E y el final del primer cierre.
+  - **49/49 idénticas** antes y después de instalar los ajustes (las columnas nuevas están en una tabla vacía).
 - **Instalación sin efectos sobre datos:**
   - 0 propuestas, candados o programaciones creados al instalar;
   - las migraciones comprueban que ninguna versión vigente cambia.
@@ -296,14 +449,20 @@ Evidencias redactadas (sin claves, correos, nombres ni identificadores):
 
 ## 8. Limitaciones verificadas
 
-1. **El cálculo ocurre en un navegador** (atleta o coach) y el servidor lo valida con su espejo de reglas. Si ninguno lo completa (por ejemplo, el atleta cierra la app al enviar), la tarea queda `PENDING` y visible con «Preparar»; no hay un proceso de servidor que la calcule solo. Es el diseño del contrato, sin servicios nuevos.
-2. **Cambio de objetivo:** su revisión copia preferencias pero no el nivel de actividad. La propuesta resultante es una **ficha de revisión sin cifras** (falta la actividad). Para cifras automáticas, el coach reabre la encuesta. Arrastrar la actividad de la revisión anterior queda como decisión de producto.
-3. **Fechas de las entradas:** el perfil no guarda cuándo se midió cada dato. El rationale registra la procedencia (`PROFILE`, `SURVEY`) y la fecha de la encuesta, no la de cada medida.
+1. **El cálculo ocurre en un navegador** (atleta o coach) y el servidor lo valida con su espejo de reglas.
+   - Si se interrumpe, la propuesta queda `PENDING`.
+   - El navegador del atleta la recupera al volver a abrir la app (0.1).
+   - No hay un proceso de servidor que la calcule solo: es el diseño del contrato, sin servicios nuevos.
+2. **Actividad heredada:** se reutiliza la última declarada y se marca hasta que el atleta o el coach la confirman. La confirmación no bloquea las cifras: el coach revisa el borrador antes de aprobar (0.2).
+3. **Fechas de las entradas:** el perfil no guarda cuándo se midió cada dato. El rationale registra la procedencia (`PROFILE`, `SURVEY`, `SURVEY_INHERITED`) y la fecha de la encuesta o de la revisión de origen, no la de cada medida.
 4. **Señales clínicas por palabras clave** en la encuesta: no es un detector completo (la interfaz lo dice) ni diagnostica.
-5. **Alergia no reconocida:** el borrador se genera marcado y con aviso, y el coach lo revisa antes de aprobar (nada se aprueba solo). No se filtra lo que no se reconoce.
+5. **Aclaración de alergias:** el coach elige entre los alérgenos de la lista cerrada y «evitar el término». Un alérgeno que el catálogo no etiqueta solo se excluye por nombre.
+   - La nota es texto libre del coach.
+   - La ven el coach y el Super Admin en la ficha, y la recibe el propio atleta al leer su propuesta, aunque su interfaz no la muestra.
+   - No va al rationale ni a los avisos.
 6. **Optimizador heurístico** (escalado por grupos, no programación lineal): puede quedar `APPROXIMATE` y lo declara.
 7. **Catálogo de 26 alimentos USDA:** lo que no está en él queda con nutrientes desconocidos.
-8. **Zona horaria:** los borradores del atleta usan la de su navegador; los del coach, la de la última versión del plan (o la de su dispositivo si no hay ninguna). Es editable en el editor.
+8. **Zona horaria sin plan:** el atleta usa la de su dispositivo; el coach la confirma de forma explícita (0.4). Después es editable en el editor, y la regeneración conserva la del borrador.
 9. **«Repetir semana» con Super Admin:** el recorrido de aprobación pasa por `PENDING_REVIEW`, y el disparador existente avisa al coach de una «revisión pendiente» aunque se apruebe en el mismo paso. Con el coach como actor no hay aviso.
 10. **Navegadores:** E2E en Chromium (escritorio y móvil emulado). Sin Safari ni dispositivos físicos.
 11. **Textos de avisos del servidor solo en español:** mismo patrón que los avisos existentes.
@@ -315,6 +474,7 @@ Evidencias redactadas (sin claves, correos, nombres ni identificadores):
 | Paso | Acción |
 |---|---|
 | Interfaz | No integrar la rama, o `git revert -m 1 <merge>` |
+| Ajustes | `supabase/rollbacks/20261202032725_….revert.sql` y `delete … where version = '20261202032725'`. Restaura exactamente el RPC y la lectura de la primera migración, quita `UPDATE_ACTIVITY`, el disparador y los auxiliares, y conserva las columnas si tienen aclaraciones o confirmaciones |
 | Cola | `supabase/rollbacks/20261202014755_….revert.sql` y `delete … where version = '20261202014755'` |
 | Vigencia futura | `…20261202011916_….revert.sql` y su `delete` |
 | Propuestas | `…20261202005535_….revert.sql` y su `delete` |
@@ -354,7 +514,9 @@ Evidencias redactadas (sin claves, correos, nombres ni identificadores):
 | `cc912d3` F2.G | E2E alojada |
 | `b705a78` F2.H | Conflictos de candados visibles, reversiones exactas sin datos y comparación en la E2E |
 | `3812781` F2.I | Generación tras aprobar reevaluación o cambio de objetivo |
-| (este cierre) | Informe, checkpoint, mapa, continuidad y evidencias |
+| `ebcd092` F2 | Primer cierre (reabierto por la revisión) |
+| `1ee0da5` F2.J | Ajustes de la revisión: recuperación tras interrupción, actividad heredada, alergias con aclaración, zona del plan o confirmada; migración `20261202032725` |
+| (este cierre) | Informe, checkpoint, mapa, continuidad, E2E ampliada y evidencias |
 
 **Correspondencias** con `GENESIS_MASTER_ROADMAP_2026_11.md`:
 - **F5.3** (autoría y revisión): tarea, revisión y traza.
@@ -366,12 +528,15 @@ Lo que F2 no adelanta: F3 (seguimiento), F4 (panel), F5 (fatiga) ni F6 (Mi ruta)
 
 ## Pendientes y decisiones de producto
 
-Sin bloqueos externos. Para decidir en la revisión de cierre:
-1. **Cambio de objetivo:** arrastrar el nivel de actividad de la revisión anterior (con su procedencia) para dar cifras automáticas, o mantener la ficha de revisión.
-2. **Tolerancias de precisión** (3/5/10 %) y el modo predeterminado (GOOD).
-3. **Ámbito automático** (18–75 años, 35–250 kg, 130–220 cm) y la lista de señales clínicas.
-4. **Alergia no reconocida:** generar borrador marcado (actual) o solo ficha de revisión.
-5. **Publicación en producción** con su propio plan y la revisión previa de planes de 7 días ya seleccionados.
-6. **Validación en Safari y dispositivos físicos** en el piloto.
+Sin bloqueos externos. **Decididas en la revisión de cierre** y aplicadas (sección 0):
+- actividad heredada con procedencia;
+- ficha sin menú hasta aclarar la alergia;
+- zona del plan o confirmada;
+- tolerancias como criterios operativos y rangos como límites técnicos.
 
-Antes de integrar F2 o empezar F3 se espera la revisión de cierre.
+**Pendientes:**
+1. **Publicación en producción** con su propio plan y la revisión previa de planes de 7 días ya seleccionados.
+2. **Validación en Safari y dispositivos físicos** en el piloto.
+3. **Lista de señales clínicas** por palabras clave, revisable con un profesional.
+
+Antes de integrar F2 en `develop` o empezar F3 se espera la confirmación de este cierre.

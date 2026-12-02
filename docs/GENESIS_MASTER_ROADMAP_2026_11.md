@@ -250,9 +250,20 @@ Numeración propia del lote: no sustituye F0–F11 de este mapa. Las decisiones 
 
 **Disciplina** (F3, solo compatibilidad): el registro diario cuenta las comidas del día de la semana resuelto. Antes un plan de 7 días no se podía registrar.
 
-**Estado:** instalado y registrado en revisión (`20261202005535`, `20261202011916`, `20261202014755`; historial 89). Pruebas posteriores: F2 78/78, F1 30/30, F0 117/117, fotos 13/13, concurrencia 15/15 y E2E F2 32/32, con regresión F1 32/32 y alta 27/27. Rama `feat/fase-2-architect-engine`, sin publicar. Detalle en `docs/CLOSING_REPORT_F2.md`.
+**Ajustes de la revisión de cierre** (migración `20261202032725`):
+- **Interrupción:** recuperación de la propuesta `PENDING` al volver a abrir la app, sin duplicados ni pérdida de ediciones.
+- **Cambio de objetivo:** hereda la última actividad declarada, con revisión y fecha de procedencia; el atleta la confirma o la cambia, y si no existe se pide solo ese dato.
+- **Alergia no reconocida:** ficha sin menú hasta que la aclaración queda registrada.
+- **Zona horaria:** la del plan del atleta; si falta, confirmación explícita.
+- **Criterios:** las tolerancias son criterios operativos; los rangos automáticos son límites técnicos, no garantías clínicas.
+
+**Estado:** instalado y registrado en revisión (`20261202005535`, `20261202011916`, `20261202014755` y `20261202032725`; historial 90). Pruebas posteriores:
+- F2 107/107, F1 30/30, F0 117/117, fotos 13/13 y concurrencia 15/15;
+- E2E F2 41/41, con regresión F1 32/32 y alta 27/27.
+
+Rama `feat/fase-2-architect-engine`, sin publicar. Detalle en `docs/CLOSING_REPORT_F2.md`.
 
 **Pendiente:**
-- decisiones de producto (sección final del informe);
 - publicación con plan propio;
-- validación en Safari y en dispositivos físicos.
+- validación en Safari y en dispositivos físicos;
+- revisión profesional de la lista de señales clínicas.

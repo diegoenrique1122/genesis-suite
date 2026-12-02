@@ -7,13 +7,13 @@
 
 ## Estado
 
-**F2 PENDIENTE**: la revisión de cierre (2 dic 2026) pide cuatro ajustes antes de integrar en develop:
-1. Interrupción entre guardar la encuesta y completar la propuesta: conservar la respuesta, estado pendiente visible y recuperación al reabrir, sin duplicados ni pérdida de ediciones.
-2. Cambio de objetivo: reutilizar la última actividad declarada con revisión y fecha de procedencia, confirmable o modificable; si no existe, pedir solo ese campo.
-3. Alergia no reconocida: ficha de revisión sin menú; la aclaración queda registrada antes de regenerar la propuesta alimentaria.
-4. Zona horaria del plan o del atleta para las vigencias; si falta, confirmación explícita (nunca la del dispositivo del coach en silencio).
+**F2 CERRADA EN REVISIÓN**, con los cuatro ajustes de la revisión de cierre (2 dic 2026) implementados, instalados y probados:
+1. Interrupción entre guardar la encuesta y completar la propuesta: la respuesta se conserva, el estado pendiente es visible y se recupera al volver a abrir la app, sin duplicados ni pérdida de ediciones.
+2. Cambio de objetivo: se reutiliza la última actividad declarada, con revisión y fecha de procedencia, confirmable o modificable; si no existe, se pide solo ese campo.
+3. Alergia no reconocida: ficha de revisión sin menú; la aclaración queda registrada antes de preparar la propuesta alimentaria.
+4. Zona horaria del plan o del dispositivo del atleta para las vigencias; si falta y prepara el coach, confirmación explícita.
 
-El cierre anterior (`ebcd092`) queda como base. Los cambios de servidor van en una migración nueva.
+El primer cierre (`ebcd092`) quedó como base. Los cambios de servidor van en la migración nueva `20261202032725`; las instaladas no se editaron. Tolerancias como criterios operativos y rangos como límites técnicos, no garantías clínicas (informe, 0.5).
 
 ## Base y destino
 
@@ -136,25 +136,39 @@ Las dos fluyen a la misma tabla, por eso el origen se normaliza por **(atleta, r
 | `cc912d3` F2.G | E2E alojada | 30/30; regresión F1 32/32 y alta 27/27 |
 | `b705a78` F2.H | Conflictos de candados visibles, reversiones exactas sin datos, comparación en la E2E | ciclo 49/49; E2E 31/31 |
 | `3812781` F2.I | Generación tras aprobar reevaluación o cambio de objetivo | E2E 32/32; F1 32/32; alta 27/27; 79 unitarias |
+| `ebcd092` F2 | Primer cierre, reabierto por la revisión de cierre | — |
+| `1ee0da5` F2.J | Ajustes de la revisión: recuperación tras interrupción, actividad heredada, alergias con aclaración, zona del plan o confirmada; migración `20261202032725` | 88 unitarias; F2 107/107; ciclo 58/58; paridad 648/648 y 28/28; concurrencia 15/15; instalada y registrada (90) |
+| (cierre) | Precarga manual sin menú con alergias sin aclarar (hallazgo de la E2E), informe y evidencias | 89 unitarias; E2E 41/41 |
 
 **Hallazgos durante la implementación** (resueltos en F2):
 - La prueba de concurrencia encontró un interbloqueo entre completar la propuesta y una respuesta simultánea de la encuesta: el disparador tomaba bloqueos de clave sobre programa y coach. `program_id` y `coach_id` de la propuesta quedan sin clave foránea (informativos; la elegibilidad se recalcula siempre).
 - **Defecto previo en Disciplina:** `save_daily_discipline_checkin` contaba las comidas del tipo de día de **toda la semana**, así que un plan de 7 días (como la propuesta semanal que ya existía) no se podía registrar. Reproducido en la base del ciclo; corregido contando solo el día de la semana resuelto. No cambia identificadores, tipo de día ni la selección EVERY_DAY.
 - **Una sola programada por plan** impedía encadenar «Repetir semana» tras aprobar la propuesta para la semana siguiente: tercera migración con la cola (sin editar la segunda, ya instalada).
+- **Paridad de alergias JS/SQL:** el orden de separación (salto de línea frente a conjunción) difería; se igualó en JS (28/28).
+- **Precarga manual con alergia sin aclarar** (E2E X.2c): «Preparar propuesta semanal» precargaba un menú. Ahora sigue las reglas de la propuesta automática.
+
+**Ajustes de la revisión de cierre** (detalle en la sección 0 del informe):
+
+| Ajuste | Servidor (`20261202032725`) | Cliente |
+|---|---|---|
+| 1. Interrupción | Respuesta y propuesta `PENDING` en la misma transacción; `FULFILL` idempotente que no pisa ediciones | Recuperación única al abrir el portal o El Arquitecto; «Preparar mi propuesta» |
+| 2. Actividad | Disparador que hereda la última actividad declarada con `activitySource`; `UPDATE_ACTIVITY` (atleta); `CONFIRM_ACTIVITY` | Procedencia visible; confirmar o cambiar; formulario solo de actividad si falta |
+| 3. Alergias | Guardas de `FULFILL` y `REGENERATE`; `CLARIFY_ALLERGIES` con nota, autor y fecha | Formulario de aclaración; ninguna vía prepara menú sin ella |
+| 4. Zona | Guardas de `FULFILL` y `REGENERATE`; zona del plan en `READ`; procedencia en la traza | Zona del plan, del dispositivo del atleta o confirmada por el coach |
 
 ## Estado final
 
 | | |
 |---|---|
-| HEAD | Commit de cierre sobre `3812781` (ver `git log`) |
-| Revisión | Catálogo en el estado probado `queue`; historial 89; 0 propuestas, candados, programaciones y cuentas QA |
-| Pruebas | verify (79 unitarias), F2 78/78, F1 30/30, F0 117/117, fotos 13/13, ciclo 49/49, concurrencia 15/15, paridad 648/648, E2E F2 32/32, F1 32/32, alta 27/27 |
+| HEAD | Commit de cierre sobre `1ee0da5` (ver `git log`) |
+| Revisión | Catálogo en el estado probado `adjust`; historial 90; 0 propuestas, candados, programaciones y cuentas QA |
+| Pruebas | verify (89 unitarias), F2 107/107, F1 30/30, F0 117/117, fotos 13/13, ciclo 58/58, concurrencia 15/15, paridad 648/648 y 28/28, E2E F2 41/41, F1 32/32, alta 27/27 |
 
 ## Próximo paso exacto
 
-Revisión de cierre de F2 por Diego. No integrar en `develop` ni empezar F3 hasta entonces.
+Confirmación del cierre por Diego. No integrar en `develop` ni empezar F3 hasta entonces.
 
 ## Bloqueos y procesos temporales activos
 
 - Sin bloqueos externos.
-- Laboratorio Docker `genesis-f2` detenido con su volumen (las tres migraciones aplicadas y sin filas de prueba). Se vuelve a levantar con `GENESIS_LAB=genesis-f2 node scripts/lab/f0-up.mjs`.
+- Laboratorio Docker `genesis-f2` detenido con su volumen (las cuatro migraciones aplicadas y sin filas de prueba). Se vuelve a levantar con `GENESIS_LAB=genesis-f2 node scripts/lab/f0-up.mjs`.

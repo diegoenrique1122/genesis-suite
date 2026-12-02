@@ -49,6 +49,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
   const service = useMemo(() => createNutritionPlanService(supabase), []);
   const proposalService = useMemo(() => createNutritionProposalService(supabase), []);
   const [repeat, setRepeat] = useState(null); // { versionId, startsOn, endsOn }
+  const [proposalTick, setProposalTick] = useState(0); // la encuesta del coach recarga al cambiar la propuesta
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -188,10 +189,10 @@ export default function NutritionVersionsPanel({ athleteId }) {
       <p className="mt-2 text-[11px] text-neutral-500">{uiText("El atleta ve la versión seleccionada solo mientras esté dentro de su vigencia y el programa esté efectivo (lo decide el servidor). Para cambiarla: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo.", locale)}</p>
 
       <NutritionProposalPanel athleteId={athleteId} data={data} canManage={canManage} writable={writable} planService={service}
-        proposalService={proposalService} onChanged={() => void load({ silent: true })}
+        proposalService={proposalService} onChanged={() => { setProposalTick((n) => n + 1); void load({ silent: true }); }}
         onOpenDraft={(proposal) => { setNotice(null); setPending(null); setSurveyForm(null); setEditor({ versionId: proposal.versionId, proposal }); }} />
 
-      <NutritionSurvey key={athleteId} athleteId={athleteId} coach onPrefill={canManage && writable ? (form) => {
+      <NutritionSurvey key={athleteId} athleteId={athleteId} coach refreshToken={proposalTick} onPrefill={canManage && writable ? (form) => {
         if (!form) return;
         if (editor && !window.confirm(uiText("¿Cerrar el borrador abierto y preparar uno nuevo desde la encuesta?", locale))) return;
         setSurveyForm(form);

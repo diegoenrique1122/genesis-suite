@@ -1475,5 +1475,6 @@ export const EN_INTERFACE = {
   "No se pudo confirmar la actividad. Recarga la encuesta.": "The activity could not be confirmed. Reload the survey.",
   "No se pudo guardar tu actividad. Recarga la encuesta y revisa si cambió en otra sesión.": "Your activity could not be saved. Reload the survey and check whether it changed in another session.",
   "Actividad actualizada.": "Activity updated.",
-  "Actividad actualizada. La propuesta quedó pendiente; tu entrenador puede prepararla desde tu ficha.": "Activity updated. The proposal is pending; your coach can prepare it from your profile."
+  "Actividad actualizada. La propuesta quedó pendiente; tu entrenador puede prepararla desde tu ficha.": "Activity updated. The proposal is pending; your coach can prepare it from your profile.",
+  "Hay alergias no reconocidas sin aclarar: regístralas en la propuesta automática antes de preparar un menú.": "There are unclarified unrecognized allergies: record them in the automatic proposal before preparing a menu."
 };

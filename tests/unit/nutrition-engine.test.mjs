@@ -334,3 +334,17 @@ test('límites técnicos: fuera de rango se declara como límite del cálculo, n
   assert.equal(out.status, 'PROFESSIONAL_REVIEW');
   assert.ok(out.rationale.warnings.some((w) => /límites técnicos/.test(w) && /no es un criterio clínico/.test(w)));
 });
+
+test('precarga manual del coach: sin menú con alergias no reconocidas sin aclarar; con la aclaración, menú con la restricción', async () => {
+  const { buildSevenDayNutritionDraft: build } = await import('../../src/utils/nutritionProposal.js');
+  const { pendingAllergyTerms } = await import('../../src/utils/nutritionSurvey.js');
+  const kiwi = survey({ allergies: 'Kiwi', foods: 'pollo, arroz, aceite, avena, leche' });
+  assert.equal(build({ survey: kiwi, profile, catalog }), null);
+  const clarifications = [{ term: 'kiwi', allergenTags: ['MILK'], avoid: true, note: 'Confirmado' }];
+  const draft = build({ survey: kiwi, profile, catalog, clarifications });
+  assert.ok(draft);
+  assert.ok(!draft.meals.flatMap((m) => m.items.map((i) => i.name)).includes('Leche'));
+  assert.deepEqual(pendingAllergyTerms(kiwi.latest.answers, null, 7), ['kiwi']);
+  assert.deepEqual(pendingAllergyTerms(kiwi.latest.answers, { surveyRevision: 7, allergyClarifications: clarifications }, 7), []);
+  assert.deepEqual(pendingAllergyTerms(kiwi.latest.answers, { surveyRevision: 6, allergyClarifications: clarifications }, 7), ['kiwi'], 'una aclaración de otra revisión no cuenta');
+});

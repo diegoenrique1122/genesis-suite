@@ -262,12 +262,15 @@ const noteLines = ({ survey, profile, answers, estimate, foods }) => [
 
 // Precarga manual del coach («Preparar propuesta semanal»), compatible con F1: si el objetivo no permite calcular, el borrador
 // trae las comidas sin cifras objetivo y la nota lo explica (el formulario exige objetivos antes de guardar).
-export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [], catalog = [] }) {
+// Revisión de cierre: con alergias no reconocidas sin aclarar no hay menú (tampoco por esta vía); las aclaraciones registradas
+// se aplican como en la propuesta automática.
+export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [], catalog = [], clarifications = [] }) {
   const answers = survey?.latest?.answers;
   if (!answers || survey.pending) return null;
   const mealCount = Number(answers.meals);
   if (!Number.isInteger(mealCount) || mealCount < 2 || mealCount > 6) return null;
-  const restrictions = parseNutritionRestrictions(answers);
+  const restrictions = applyAllergyClarifications(parseNutritionRestrictions(answers), clarifications);
+  if (restrictions.unrecognizedAllergies.length) return null;
   const foods = selectFoods({ answers, foodGroups, catalog, restrictions });
   if (!foods.allFoods.length || !foods.allowedFoods.length) return null;
   const estimate = estimateNutrition({ profile, answers, survey: survey.latest });

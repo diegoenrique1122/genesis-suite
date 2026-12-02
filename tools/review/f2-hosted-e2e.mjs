@@ -8,6 +8,10 @@
 // Escenarios (X): alergia reconocida (escritorio, EN), alergia no reconocida, rechazo de suplementos, objetivo ambiguo, sin coach,
 // coach Ignición (solo lectura), coach ajeno, reintento y dos solicitudes simultáneas, coach Élite en EN y móvil, Disciplina con
 // plan semanal y elegibilidad de los 7 perfiles en las 4 apps (escritorio y móvil).
+// Ajustes de la revisión de cierre: alergia no reconocida → ficha sin menú, guarda del servidor y aclaración del coach en la
+// interfaz con zona confirmada (X.2); interrupción entre guardar la encuesta y FULFILL con recuperación al volver a abrir la app
+// (X.12); cambio de objetivo con la actividad heredada confirmada por el atleta (X.13), cambiada por el atleta (X.14) o ausente,
+// pedida sola (X.15).
 // Cuentas qa-f2-*-<corrida>@example.com; limpieza en `finally` y comprobación de residuos.
 import { randomBytes } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
@@ -15,7 +19,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
-import { createNutritionProposalService, proposalPayload } from '../../src/services/nutritionProposalService.js';
+import { createNutritionProposalService, generateAfterRevision, proposalPayload } from '../../src/services/nutritionProposalService.js';
 import { legacyFoodPreferences } from '../../src/utils/legacyFoodPreferences.js';
 
 const REF = 'tmavvpogmyhecocmhrtz';
@@ -97,7 +101,7 @@ const VIEWPORTS = {
 };
 const sink = { blocked: new Set(), forbidden: 0, errors: [] };
 let browser;
-async function session(who, vpName = 'escritorio', locale = 'es') {
+async function session(who, vpName = 'escritorio', locale = 'es', { before = null } = {}) {
   const context = await browser.newContext({ ...VIEWPORTS[vpName], locale: locale === 'en' ? 'en-US' : 'es-ES', timezoneId: TZ });
   await context.route('**/*', (route) => {
     const url = new URL(route.request().url());
@@ -112,6 +116,7 @@ async function session(who, vpName = 'escritorio', locale = 'es') {
   const alerts = [];
   page.on('pageerror', (e) => { sink.errors.push(redact(e.message).slice(0, 200)); });
   page.on('dialog', async (d) => { alerts.push(d.message()); await d.accept(); });
+  if (before) await before(page);
   await page.goto(`${APP}/`);
   await page.locator('input[type="email"]').first().fill(who.email);
   await page.locator('input[type="password"]').first().fill(password);
@@ -166,7 +171,7 @@ async function answerByApi(a, extra = {}) {
   const saved = checked(await a.client.rpc('genesis_nutrition_survey', { p_athlete: a.profileId, p_action: 'SAVE', p_revision: pending.revision, p_answers: answers(extra) }), 'encuesta SAVE');
   const catalog = checked(await a.client.rpc('genesis_nutrition_food_catalog', { p_query: null }), 'catálogo');
   const service = createNutritionProposalService(a.client);
-  const generated = await service.generate({ athleteId: a.profileId, survey: saved, catalog, foodGroups: legacyFoodPreferences(saved?.legacyPreferences), timeZone: TZ });
+  const generated = await service.generate({ athleteId: a.profileId, survey: saved, catalog, foodGroups: legacyFoodPreferences(saved?.legacyPreferences), deviceTimeZone: TZ });
   return { saved, generated, catalog };
 }
 // El esquema private no se expone por PostgREST: las comprobaciones de servidor usan la RPC de lectura con la sesión adecuada.
@@ -174,10 +179,32 @@ const readAs = async (who, a, versionId = null) => checked(await who.client.rpc(
 const versionsOf = async (a) => {
   const plan = (await admin.from('athlete_nutrition_plans').select('id').eq('athlete_id', a.profileId).maybeSingle()).data;
   if (!plan) return [];
-  return checked(await admin.from('athlete_nutrition_plan_versions').select('id,version_number,status,origin,source_reference,authored_by,starts_on,ends_on,draft_revision,title').eq('plan_id', plan.id).order('version_number'), 'versiones');
+  return checked(await admin.from('athlete_nutrition_plan_versions').select('id,version_number,status,origin,source_reference,authored_by,starts_on,ends_on,draft_revision,title,time_zone').eq('plan_id', plan.id).order('version_number'), 'versiones');
 };
 const mealsOf = async (versionId) => checked(await admin.from('athlete_nutrition_meals').select('id,week_day,day_type,meal_number,title').eq('version_id', versionId), 'comidas');
 const itemsOf = async (mealIds) => checked(await admin.from('athlete_nutrition_meal_items').select('meal_id,position,food_name,quantity,source_reference').in('meal_id', mealIds), 'alimentos');
+const surveyOf = async (a) => checked(await a.client.rpc('genesis_nutrition_survey', { p_athlete: a.profileId }), `encuesta ${a.label}`).latest;
+const isProposalCall = (action) => (r) => r.url().includes('/rpc/genesis_nutrition_proposal') && r.request().postDataJSON()?.p_action === action;
+const isSurveyCall = (action) => (r) => r.url().includes('/rpc/genesis_nutrition_survey') && r.request().postDataJSON()?.p_action === action;
+const sameInstant = (x, y) => Boolean(x && y) && new Date(x).getTime() === new Date(y).getTime();
+// Cambio de objetivo con las RPC reales: el coach solicita, el atleta responde (sin actividad: la evaluación no la pregunta).
+const GOAL_ANSWERS = { age: 31, weight: 78, height: 179, gender: 'Masculino', injuries: '', foods: 'pollo, pavo, arroz, avena, aceite de oliva, banano, brócoli',
+  allergies: 'Ninguna', avoid: '', schedule: 'Mañanas', meals: '4' };
+async function goalChange(c, a, { approve = true, goal = 'FAT_LOSS' } = {}) {
+  const req = checked(await c.client.rpc('genesis_goal_change', { p_athlete: a.profileId, p_action: 'REQUEST', p_request: null, p_revision: null, p_answers: null, p_note: 'Revisar objetivo (F2)' }), `REQUEST ${a.label}`);
+  const sub = checked(await a.client.rpc('genesis_goal_change', { p_athlete: null, p_action: 'SUBMIT', p_request: req.request.id, p_revision: req.request.revision, p_answers: { ...GOAL_ANSWERS, goal }, p_note: null }), `SUBMIT ${a.label}`);
+  if (!approve) return sub;
+  return checked(await c.client.rpc('genesis_goal_change', { p_athlete: a.profileId, p_action: 'APPROVE', p_request: req.request.id, p_revision: sub.request.revision, p_answers: null, p_note: 'Aprobado' }), `APPROVE ${a.label}`);
+}
+async function waitForState(who, a, states, seconds = 60) {
+  let proposal = null;
+  for (let i = 0; i < seconds; i += 1) {
+    proposal = (await readAs(who, a)).proposal;
+    if (states.includes(proposal?.state)) return proposal;
+    await sleep(1000);
+  }
+  return proposal;
+}
 async function signature(versionId, weekDay, mealNumber) {
   const meal = (await mealsOf(versionId)).find((m) => m.week_day === weekDay && m.meal_number === mealNumber && m.day_type === 'EVERY_DAY');
   if (!meal) return null;
@@ -239,7 +266,11 @@ try {
   checked(await admin.from('athletes_profile').update({ coach_id: null }).eq('id', j6.profileId).select('id').single(), 'quitar coach j6');
   const j8 = await athlete(ce, 'EVOLUCION', 'j8', { goal: 'MAINTENANCE' });
   const j9 = await athlete(ce, 'EVOLUCION', 'j9', { goal: 'MAINTENANCE' });
-  ok('S0', 'datos QA: Super Admin, 3 coaches (Ignición, Evolución, Élite) y 11 atletas', '4/11', `${created.coachProfiles.length}/${created.athleteProfiles.length}`);
+  const j10 = await athlete(ce, 'EVOLUCION', 'j10', { goal: 'MAINTENANCE' });
+  const j11 = await athlete(ce, 'EVOLUCION', 'j11', { goal: 'MAINTENANCE' });
+  const j12 = await athlete(ce, 'EVOLUCION', 'j12', { goal: 'MAINTENANCE' });
+  const j13 = await athlete(ce, 'EVOLUCION', 'j13', { goal: 'MAINTENANCE' });
+  ok('S0', 'datos QA: Super Admin, 3 coaches (Ignición, Evolución, Élite) y 15 atletas', '4/15', `${created.coachProfiles.length}/${created.athleteProfiles.length}`);
 
   // Plan vigente de j1 desde ayer (versión clásica aprobada y seleccionada por el coach con sus RPC reales).
   const classicPayload = { title: 'Plan actual F2', time_zone: TZ, starts_on: localDate(-1), target_calories_kcal: 2300, target_protein_g: 140, target_carbs_g: 270, target_fat_g: 70,
@@ -427,10 +458,63 @@ try {
       `${body.proposal?.state}/${milk}/${(rationale.foods?.excluded ?? []).join(',')}`);
   }
   // X.2–X.5 por la API con sesiones reales.
-  const x2 = await answerByApi(j3, { allergies: 'kiwi' });
-  const r2 = (await readAs(ce, j3)).proposal.rationale;
-  ok('X.2', 'alergia no reconocida: no equivale a «ninguna»; se marca y se avisa', 'READY/1/true',
-    `${x2.generated.data?.proposal?.state}/${r2.restrictions?.unrecognizedAllergyCount}/${r2.warnings.some((w) => /no reconoce/.test(w))}`);
+  // X.2 Alergia no reconocida (ajuste 3). La encuesta se guarda; un menú con una aclaración inventada en el cliente se rechaza; el
+  // navegador del atleta envía la ficha de revisión SIN menú; el coach registra la aclaración en la interfaz y, como j3 no tiene
+  // plan, confirma la zona de forma explícita; solo entonces se prepara el menú.
+  {
+    checked(await j3.client.rpc('genesis_nutrition_survey', { p_athlete: j3.profileId }), 'encuesta j3');
+    const pending3 = checked(await j3.client.rpc('genesis_nutrition_survey', { p_athlete: j3.profileId }), 'encuesta j3');
+    const saved3 = checked(await j3.client.rpc('genesis_nutrition_survey', { p_athlete: j3.profileId, p_action: 'SAVE', p_revision: pending3.revision, p_answers: answers({ allergies: 'kiwi' }) }), 'SAVE j3');
+    const catalog3 = checked(await j3.client.rpc('genesis_nutrition_food_catalog', { p_query: null }), 'catálogo j3');
+    const job3 = (await readAs(j3, j3)).proposal;
+    const invented = proposalPayload({ survey: saved3, profile: saved3.profile, catalog: catalog3, timeZone: TZ, clarifications: [{ term: 'kiwi', allergenTags: [], avoid: true }] }).payload;
+    const forced = await j3.client.rpc('genesis_nutrition_proposal', { p_action: 'FULFILL', p_athlete: j3.profileId, p_proposal: job3.id, p_expected_revision: job3.revision, p_payload: invented });
+    ok('X.2', 'guarda del servidor: un menú con una aclaración inventada en el cliente se rechaza y no crea nada', 'READY/true/0',
+      `${invented.engine_status}/${/GENESIS_PROPOSAL_ALLERGY_CLARIFICATION_REQUIRED/.test(forced.error?.message ?? '')}/${(await versionsOf(j3)).length}`);
+    const gen3 = await createNutritionProposalService(j3.client).generate({ athleteId: j3.profileId, survey: saved3, catalog: catalog3, foodGroups: legacyFoodPreferences(saved3?.legacyPreferences), deviceTimeZone: TZ });
+    const read2 = await readAs(ce, j3);
+    const r2 = read2.proposal.rationale;
+    ok('X.2b', 'alergia no reconocida: ficha REVIEW_REQUIRED sin menú (no equivale a «ninguna»), término pendiente y aviso', 'REVIEW_REQUIRED/0/kiwi/1/true/true',
+      `${gen3.data?.proposal?.state}/${(await versionsOf(j3)).length}/${(read2.pendingAllergies ?? []).join(',')}/${r2.restrictions?.unrecognizedAllergyCount}/${r2.warnings.some((w) => /no reconoce/.test(w))}/${(r2.missing ?? []).includes('allergyClarification')}`);
+    const c = await session(ce, 'escritorio');
+    await c.page.goto(`${APP}/coach/client/${j3.profileId}?tab=nutrition`);
+    const form = c.page.getByTestId('allergy-clarification');
+    await form.waitFor({ timeout: 45000 });
+    // Ninguna vía prepara menú mientras falta la aclaración: ni la tarea (Preparar/Reintentar) ni la precarga manual.
+    const prepareWhilePending = await c.page.getByRole('button', { name: /^(Preparar propuesta|Reintentar|Preparar propuesta semanal)$/ }).count();
+    await c.page.getByTestId('survey-allergy-pending').waitFor({ timeout: 30000 });
+    const legacyNote = await c.page.getByTestId('survey-allergy-pending').count();
+    await c.page.screenshot({ path: join(SHOTS, 'X2-coach-aclaracion-es.png'), fullPage: true });
+    await form.getByLabel('Evitar los alimentos que lo mencionen').check();
+    await form.getByLabel('Nota de la aclaración (obligatoria)').fill('Alergia al kiwi confirmada con el atleta: evitarlo.');
+    const clarified = expectResponse(c.page, isProposalCall('CLARIFY_ALLERGIES'));
+    await form.getByRole('button', { name: 'Registrar aclaración', exact: true }).click();
+    const clarBody = await (await clarified).json();
+    const zone = c.page.getByTestId('time-zone-confirmation');
+    await zone.waitFor({ timeout: 30000 });
+    const prepare = c.page.getByRole('button', { name: 'Preparar propuesta', exact: true });
+    await prepare.waitFor({ timeout: 30000 });
+    const disabledBefore = await prepare.isDisabled();
+    await zone.getByLabel('Zona horaria (IANA)', { exact: true }).fill('America/Lima');
+    await zone.getByLabel('Confirmo que es la zona horaria del atleta').check();
+    const fulfilled = expectResponse(c.page, isProposalCall('FULFILL'), 90000);
+    await prepare.click();
+    const fBody = await (await fulfilled).json();
+    await c.page.locator('[data-testid="proposal-state"][data-state="READY"]').waitFor({ timeout: 30000 });
+    // Con la aclaración registrada, la precarga manual vuelve a estar disponible (aplica la aclaración).
+    await c.page.getByRole('button', { name: 'Preparar propuesta semanal', exact: true }).waitFor({ timeout: 30000 });
+    const legacyAfter = await c.page.getByRole('button', { name: 'Preparar propuesta semanal', exact: true }).count();
+    await c.page.screenshot({ path: join(SHOTS, 'X2-coach-zona-confirmada-es.png'), fullPage: true });
+    await c.close();
+    const after = (await readAs(ce, j3)).proposal;
+    const kinds = after.trace.map((t) => t.kind);
+    const generated = after.trace.filter((t) => t.kind === 'GENERATED').pop();
+    const clar = after.allergyClarifications?.[0];
+    const v3 = (await versionsOf(j3)).find((x) => x.source_reference?.startsWith('GENESIS_ENGINE:'));
+    ok('X.2c', 'el coach registra la aclaración en la interfaz (ninguna vía de preparar menú mientras falta, tampoco la precarga manual) y, sin zona del plan, confirma la zona: menú READY con la restricción, zona confirmada y aclaración trazada antes de generar',
+      `0/1/1/PENDING/true/READY/America/Lima/CONFIRMED/kiwi/true/${ce.id}/1/true`,
+      `${prepareWhilePending}/${legacyNote}/${legacyAfter}/${clarBody.proposal?.state}/${disabledBefore}/${fBody.proposal?.state}/${v3?.time_zone}/${generated?.timeZoneSource}/${clar?.term}/${clar?.avoid}/${clar?.by}/${after.rationale?.restrictions?.clarifiedAllergyCount}/${kinds.lastIndexOf('ALLERGY_CLARIFIED') < kinds.lastIndexOf('GENERATED')}`);
+  }
   await answerByApi(j4, { avoid: 'suplementos, brócoli' });
   const r4 = (await readAs(ce, j4)).proposal.rationale;
   ok('X.3', 'rechazo de suplementos: preferencia registrada, cero sugerencias y no se confunde con alergia a la leche', 'DECLINED/0/',
@@ -466,7 +550,8 @@ try {
     const catalog = checked(await j8.client.rpc('genesis_nutrition_food_catalog', { p_query: null }), 'catálogo j8');
     const job = (await readAs(j8, j8)).proposal;
     const { payload } = proposalPayload({ survey: saved, profile: saved.profile, catalog, timeZone: TZ });
-    const call = (who) => who.client.rpc('genesis_nutrition_proposal', { p_action: 'FULFILL', p_athlete: j8.profileId, p_proposal: job.id, p_expected_revision: job.revision, p_payload: payload });
+    // j8 no tiene plan: la zona se envía confirmada (el coach no puede usar la suya en silencio; ajuste 4).
+    const call = (who) => who.client.rpc('genesis_nutrition_proposal', { p_action: 'FULFILL', p_athlete: j8.profileId, p_proposal: job.id, p_expected_revision: job.revision, p_payload: { ...payload, time_zone_confirmed: true } });
     const [r1, rc] = await Promise.all([call(j8), call(ce)]);
     const retry = await call(j8);
     const created = [r1.data?.created, rc.data?.created].filter(Boolean).length;
@@ -528,6 +613,160 @@ try {
     const after = (await readAs(ce, j3)).proposal;
     ok('X.11', 'reevaluación aprobada en la interfaz: nueva revisión, su propuesta queda lista sin pasos extra y la anterior se reemplaza',
       `${before.surveyRevision + 1}/READY/true`, `${after.surveyRevision}/${after.state}/${body.created === true && after.id !== before.id}`);
+  }
+
+  // X.12 Interrupción (ajuste 1): el atleta guarda la encuesta y la app se cierra antes de completar FULFILL (la petición se corta).
+  checked(await ce.client.rpc('genesis_nutrition_survey', { p_athlete: j10.profileId }), 'solicitud j10');
+  {
+    const a = await session(j10, 'movil');
+    await a.page.route('**/rest/v1/rpc/genesis_nutrition_proposal', (route) => (route.request().postDataJSON()?.p_action === 'FULFILL' ? route.abort('internetdisconnected') : route.fallback()));
+    await a.page.goto(`${APP}/client/arquitecto`);
+    const goalField = a.page.getByLabel('¿Qué objetivo quieres acordar con tu entrenador?');
+    await goalField.waitFor({ timeout: 45000 });
+    await goalField.fill('Mantener');
+    await a.page.getByLabel('Alimentos que disfrutas y puedes conseguir (separados por comas)').fill(answers().foods);
+    await a.page.getByLabel('Alergias o intolerancias. Escribe “ninguna” si corresponde').fill('Ninguna');
+    await a.page.getByLabel('Nivel de actividad habitual').selectOption('MODERATE');
+    await a.page.getByLabel('Sesiones de entrenamiento por semana').fill('4');
+    await a.page.getByLabel('Comidas al día').selectOption('4');
+    const saved = expectResponse(a.page, isSurveyCall('SAVE'));
+    const cut = a.page.waitForEvent('requestfailed', { predicate: (r) => r.url().includes('/rpc/genesis_nutrition_proposal') && r.postDataJSON()?.p_action === 'FULFILL', timeout: 90000 });
+    await a.page.getByRole('button', { name: 'Enviar respuestas al entrenador', exact: true }).click();
+    const saveStatus = (await saved).status();
+    await cut;
+    await a.page.getByText('Respuestas enviadas al entrenador. La propuesta automática no se pudo preparar ahora; tu entrenador puede prepararla desde tu ficha.').waitFor({ timeout: 30000 });
+    await a.close();
+    const s10 = await surveyOf(j10);
+    const p10 = (await readAs(ce, j10)).proposal;
+    ok('X.12', 'interrupción tras guardar: la respuesta queda guardada (200), la propuesta de esa revisión PENDING y sin borrador',
+      `200/${answers().foods}/${s10.revision}/PENDING/0`, `${saveStatus}/${s10.answers.foods}/${p10?.surveyRevision}/${p10?.state}/${(await versionsOf(j10)).length}`);
+    // Volver a abrir la app (portal del atleta): la recupera sola, una vez.
+    const fulfills = [];
+    const b = await session(j10, 'movil', 'es', { before: (page) => page.on('response', (r) => { if (isProposalCall('FULFILL')(r)) fulfills.push(r); }) });
+    const recovered = await waitForState(ce, j10, ['READY', 'REVIEW_REQUIRED']);
+    const bodies = await Promise.all(fulfills.map((r) => r.json().catch(() => null)));
+    await b.page.goto(`${APP}/client/arquitecto`);
+    const own = b.page.getByTestId('own-proposal');
+    await own.waitFor({ timeout: 45000 });
+    const ownState = await own.getAttribute('data-state');
+    await b.page.screenshot({ path: join(SHOTS, 'X12-recuperada-movil-es.png'), fullPage: true });
+    await b.page.goto(`${APP}/client`);
+    await b.page.waitForLoadState('networkidle').catch(() => {});
+    await sleep(3000);
+    await b.close();
+    const s10b = await surveyOf(j10);
+    ok('X.12b', 'al volver a abrir la app se recupera sola: un único FULFILL creado, READY, una versión y la respuesta intacta; abrirla otra vez no repite nada',
+      `READY/1/true/READY/1/${s10.revision}/true`,
+      `${recovered?.state}/${fulfills.length}/${bodies[0]?.created}/${ownState}/${(await versionsOf(j10)).length}/${s10b.revision}/${JSON.stringify(s10b.answers) === JSON.stringify(s10.answers)}`);
+  }
+
+  // X.13 Cambio de objetivo (ajuste 2) aprobado por el coach en la interfaz: la nueva revisión reutiliza la última actividad
+  // declarada, con su revisión y fecha; el coach lo ve pendiente de confirmar y el atleta la confirma en su interfaz.
+  {
+    await answerByApi(j11, { activityLevel: 'HIGH', trainingSessions: '5' });
+    const prior = await surveyOf(j11);
+    await goalChange(ce, j11, { approve: false });
+    const c = await session(ce, 'escritorio');
+    await c.page.goto(`${APP}/coach/client/${j11.profileId}`);
+    const cp = c.page.getByTestId('goal-change-panel');
+    await cp.waitFor({ timeout: 45000 });
+    await cp.getByLabel('Indicaciones de la revisión').fill('Aprobado: nuevo objetivo de pérdida de grasa.');
+    const fulfilled = expectResponse(c.page, isProposalCall('FULFILL'), 90000);
+    await cp.getByRole('button', { name: 'Aprobar objetivo', exact: true }).click();
+    const body = await (await fulfilled).json();
+    await c.page.goto(`${APP}/coach/client/${j11.profileId}?tab=nutrition`);
+    const box = c.page.getByTestId('activity-inherited');
+    await box.waitFor({ timeout: 45000 });
+    const coachText = await box.innerText();
+    await c.page.screenshot({ path: join(SHOTS, 'X13-coach-actividad-heredada-es.png'), fullPage: true });
+    await c.close();
+    const latest = await surveyOf(j11);
+    const job = (await readAs(ce, j11)).proposal;
+    const input = job.rationale?.inputs?.activityLevel;
+    ok('X.13', 'cambio de objetivo aprobado en la interfaz: nueva revisión con la última actividad declarada (HIGH, 5), su revisión y fecha de origen; propuesta lista y el coach la ve pendiente de confirmar',
+      `${prior.revision + 1}/HIGH/5/${prior.revision}/true/READY/SURVEY_INHERITED/${prior.revision}/true`,
+      `${latest.revision}/${latest.answers.activityLevel}/${latest.answers.trainingSessions}/${latest.answers.activitySource?.revision}/${sameInstant(latest.answers.activitySource?.answeredAt, prior.answeredAt)}/${body.proposal?.state}/${input?.provenance}/${input?.revision}/${coachText.includes(`revisión ${prior.revision}`) && /Pendiente de confirmar/.test(coachText)}`);
+    const a = await session(j11, 'movil');
+    await a.page.goto(`${APP}/client/arquitecto`);
+    const own = a.page.getByTestId('own-activity-inherited');
+    await own.waitFor({ timeout: 45000 });
+    const confirmed = expectResponse(a.page, isProposalCall('CONFIRM_ACTIVITY'));
+    await own.getByRole('button', { name: 'Sí, confirmar', exact: true }).click();
+    const confirmStatus = (await confirmed).status();
+    await a.page.getByTestId('own-activity-confirmed').waitFor({ timeout: 30000 });
+    await a.page.screenshot({ path: join(SHOTS, 'X13-atleta-confirma-movil-es.png'), fullPage: true });
+    await a.close();
+    const conf = (await readAs(ce, j11)).proposal.activityConfirmation;
+    ok('X.13b', 'el atleta confirma la actividad heredada en su interfaz: queda registrada (rol, fecha y revisión de origen) sin nueva revisión',
+      `200/OWNER/${prior.revision}/true/${latest.revision}`, `${confirmStatus}/${conf?.role}/${conf?.sourceRevision}/${Boolean(conf?.at)}/${(await surveyOf(j11)).revision}`);
+  }
+
+  // X.14 Cambio de objetivo con actividad heredada que el atleta CAMBIA en su interfaz (formulario corto, sin repetir la encuesta).
+  {
+    await answerByApi(j12, { activityLevel: 'HIGH', trainingSessions: '5' });
+    await goalChange(ce, j12);
+    const gen = await generateAfterRevision(ce.client, j12.profileId); // lo que hace el navegador del coach al aprobar
+    const before = (await readAs(ce, j12)).proposal;
+    const s0 = await surveyOf(j12);
+    const a = await session(j12, 'escritorio');
+    await a.page.goto(`${APP}/client/arquitecto`);
+    const own = a.page.getByTestId('own-activity-inherited');
+    await own.waitFor({ timeout: 45000 });
+    await own.getByRole('button', { name: 'Cambiar', exact: true }).click();
+    const form = a.page.getByTestId('activity-form');
+    await form.getByLabel('Nivel de actividad habitual').selectOption('LIGHT');
+    await form.getByLabel('Sesiones de entrenamiento por semana').fill('2');
+    const updated = expectResponse(a.page, isSurveyCall('UPDATE_ACTIVITY'));
+    const fulfilled = expectResponse(a.page, isProposalCall('FULFILL'), 90000);
+    await form.getByRole('button', { name: 'Guardar mi actividad', exact: true }).click();
+    const updateStatus = (await updated).status();
+    const fBody = await (await fulfilled).json();
+    await a.page.screenshot({ path: join(SHOTS, 'X14-atleta-cambia-actividad-es.png'), fullPage: true });
+    await a.close();
+    const s1 = await surveyOf(j12);
+    const old = checked(await ce.client.rpc('genesis_nutrition_proposal', { p_action: 'READ', p_athlete: j12.profileId, p_proposal: before.id }), 'READ anterior j12').proposal;
+    ok('X.14', 'el atleta cambia solo su actividad: nueva revisión (LIGHT, 2) sin procedencia heredada, resto de respuestas intacto, propuesta nueva lista y la anterior reemplazada',
+      `READY/200/${s0.revision + 1}/LIGHT/2/false/true/READY/SUPERSEDED`,
+      `${gen?.state}/${updateStatus}/${s1.revision}/${s1.answers.activityLevel}/${s1.answers.trainingSessions}/${'activitySource' in s1.answers}/${s1.answers.foods === s0.answers.foods && s1.answers.goal === s0.answers.goal && s1.answers.allergies === s0.answers.allergies && s1.answers.meals === s0.answers.meals}/${fBody.proposal?.state}/${old?.state}`);
+  }
+
+  // X.15 Cambio de objetivo SIN actividad declarada antes (nunca respondió la encuesta): no se inventa. Sin plan, el navegador del
+  // coach no prepara nada y su ficha exige confirmar la zona; el atleta, al abrir la app, deja la ficha que pide solo ese dato y lo
+  // aporta en su interfaz.
+  {
+    await goalChange(ce, j13);
+    const gen = await generateAfterRevision(ce.client, j13.profileId);
+    const p0 = (await readAs(ce, j13)).proposal;
+    const s0 = await surveyOf(j13);
+    const c = await session(ce, 'escritorio');
+    await c.page.goto(`${APP}/coach/client/${j13.profileId}?tab=nutrition`);
+    const zone = c.page.getByTestId('time-zone-confirmation');
+    await zone.waitFor({ timeout: 45000 });
+    const prepareDisabled = await c.page.getByRole('button', { name: 'Preparar propuesta', exact: true }).isDisabled();
+    await c.page.screenshot({ path: join(SHOTS, 'X15-coach-zona-requerida-es.png'), fullPage: true });
+    await c.close();
+    ok('X.15', 'sin actividad previa no se inventa; sin zona del plan el coach no prepara en silencio: su ficha exige confirmar la zona',
+      'null/PENDING/false/false/true', `${gen}/${p0?.state}/${'activityLevel' in s0.answers}/${'activitySource' in s0.answers}/${prepareDisabled}`);
+    const a = await session(j13, 'movil');
+    const sheet = await waitForState(ce, j13, ['REVIEW_REQUIRED', 'READY']);
+    await a.page.goto(`${APP}/client/arquitecto`);
+    const missing = a.page.getByTestId('own-activity-missing');
+    await missing.waitFor({ timeout: 45000 });
+    const form = missing.getByTestId('activity-form');
+    await form.getByLabel('Nivel de actividad habitual').selectOption('MODERATE');
+    await form.getByLabel('Sesiones de entrenamiento por semana').fill('3');
+    const updated = expectResponse(a.page, isSurveyCall('UPDATE_ACTIVITY'));
+    const fulfilled = expectResponse(a.page, isProposalCall('FULFILL'), 90000);
+    await form.getByRole('button', { name: 'Guardar mi actividad', exact: true }).click();
+    const updateStatus = (await updated).status();
+    const fBody = await (await fulfilled).json();
+    await a.page.screenshot({ path: join(SHOTS, 'X15-atleta-aporta-actividad-movil-es.png'), fullPage: true });
+    await a.close();
+    const s1 = await surveyOf(j13);
+    const p1 = (await readAs(ce, j13)).proposal;
+    ok('X.15b', 'al abrir la app la ficha pide solo la actividad; el atleta la aporta en su interfaz: nueva revisión con el resto intacto y propuesta lista con la zona de su dispositivo',
+      `REVIEW_REQUIRED/activityLevel/200/${s0.revision + 1}/MODERATE/3/true/READY/ATHLETE_DEVICE`,
+      `${sheet?.state}/${(sheet?.rationale?.missing ?? []).join(',')}/${updateStatus}/${s1.revision}/${s1.answers.activityLevel}/${s1.answers.trainingSessions}/${s1.answers.foods === s0.answers.foods && s1.answers.goal === s0.answers.goal}/${fBody.proposal?.state}/${p1.trace.filter((t) => t.kind === 'GENERATED').pop()?.timeZoneSource}`);
   }
 
   // ------------------------------------------------------------------ G. elegibilidad: 7 perfiles × 4 apps
