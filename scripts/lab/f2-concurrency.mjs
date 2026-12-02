@@ -80,6 +80,8 @@ function payload(a, revision) {
   }
   return {
     engine_status: 'READY',
+    // Ajustes de la revisión: sin zona del plan, el coach confirma la zona de forma explícita (el atleta podría omitirlo).
+    time_zone_confirmed: true,
     rationale: { engineVersion: 'genesis-architect-engine/2.0.0', rulesVersion: 'nutrition-rules/2026-12-v1', status: 'READY',
       source: { kind: 'NUTRITION_SURVEY', surveyRevision: revision }, inputs: {} },
     draft: { title: 'Carrera F2', time_zone: 'America/Bogota', starts_on: new Date(Date.now() + 86400000).toISOString().slice(0, 10),

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  applyLocks, createNutritionProposalService, localDatePlus, lockKeys, proposalPayload,
+  applyLocks, createNutritionProposalService, localDatePlus, lockKeys, proposalPayload, recoverPendingProposal, resolveProposalTimeZone,
 } from '../../src/services/nutritionProposalService.js';
 import { describeNutritionError, describeSelection, nutritionErrorCode, scheduleActions } from '../../src/services/nutritionPlanService.js';
 
@@ -96,7 +96,7 @@ test('generación: con la propuesta PENDING de la revisión vigente envía FULFI
     FULFILL: (params) => ({ data: { created: true, proposal: { ...pending, state: 'READY', revision: 3, engine: params.p_payload.engine_status } }, error: null }),
   });
   const service = createNutritionProposalService(client);
-  const result = await service.generate({ athleteId: 'ath', survey: survey(), catalog, timeZone: 'America/Bogota', now: NOW });
+  const result = await service.generate({ athleteId: 'ath', survey: survey(), catalog, deviceTimeZone: 'America/Bogota', now: NOW });
   assert.equal(result.ok, true);
   assert.equal(result.data.proposal.state, 'READY');
   const fulfill = client.calls.find((c) => c.params.p_action === 'FULFILL');
@@ -107,7 +107,7 @@ test('generación: con la propuesta PENDING de la revisión vigente envía FULFI
 test('generación: si ya está resuelta, es de otra revisión o no hay propuesta, no envía nada', async () => {
   for (const proposal of [{ id: 'j', state: 'READY', surveyRevision: 4, revision: 3 }, { id: 'j', state: 'PENDING', surveyRevision: 3, revision: 1 }, null]) {
     const client = fakeClient({ READ: { data: { proposal }, error: null } });
-    const result = await createNutritionProposalService(client).generate({ athleteId: 'ath', survey: survey(), catalog, timeZone: 'UTC', now: NOW });
+    const result = await createNutritionProposalService(client).generate({ athleteId: 'ath', survey: survey(), catalog, deviceTimeZone: 'UTC', now: NOW });
     assert.equal(result.ok, true);
     assert.equal(client.calls.some((c) => c.params.p_action === 'FULFILL'), false);
   }
@@ -129,7 +129,7 @@ test('regenerar, fijar y programar envían la revisión esperada correcta', asyn
   assert.deepEqual(client.calls[4], { name: 'genesis_unschedule_nutrition_version', params: { p_program_id: 'p', p_version_id: 'v', p_expected_selection_revision: 9 } });
 });
 
-test('tras aprobar una reevaluación o un cambio de objetivo: se prepara la propuesta con la zona de la última versión', async () => {
+test('tras aprobar una reevaluación o un cambio de objetivo: el coach prepara con la zona del plan que informa el servidor', async () => {
   const { generateAfterRevision } = await import('../../src/services/nutritionProposalService.js');
   const calls = [];
   const query = (data) => {
@@ -142,7 +142,7 @@ test('tras aprobar una reevaluación o un cambio de objetivo: se prepara la prop
       calls.push({ name, params });
       if (name === 'genesis_nutrition_survey') return { data: survey(), error: null };
       if (name === 'genesis_nutrition_food_catalog') return { data: catalog, error: null };
-      if (params.p_action === 'READ') return { data: { proposal: { id: 'job', state: 'PENDING', surveyRevision: 4, revision: 1 } }, error: null };
+      if (params.p_action === 'READ') return { data: { proposal: { id: 'job', state: 'PENDING', surveyRevision: 4, revision: 1 }, planTimeZone: 'America/Lima' }, error: null };
       return { data: { created: true, proposal: { id: 'job', state: 'READY' } }, error: null };
     },
   };
@@ -150,5 +150,100 @@ test('tras aprobar una reevaluación o un cambio de objetivo: se prepara la prop
   assert.equal(proposal.state, 'READY');
   const fulfill = calls.find((c) => c.params?.p_action === 'FULFILL');
   assert.equal(fulfill.params.p_payload.draft.time_zone, 'America/Lima');
+  assert.equal(fulfill.params.p_payload.time_zone_confirmed, undefined, 'la zona del plan no necesita confirmación');
+  assert.deepEqual(fulfill.params.p_payload.rationale.source.timeZone, { value: 'America/Lima', source: 'PLAN' });
   assert.equal(await generateAfterRevision({ rpc: async () => { throw new Error('red'); } }, 'ath'), null, 'un fallo no rompe la aprobación');
+});
+
+test('zona horaria: la del plan; si falta, el atleta usa la de su dispositivo y el coach debe confirmarla (nunca la suya en silencio)', () => {
+  assert.deepEqual(resolveProposalTimeZone({ planTimeZone: 'America/Lima', actor: 'COACH', deviceTimeZone: 'Europe/Madrid' }), { timeZone: 'America/Lima', source: 'PLAN', confirmed: false });
+  assert.deepEqual(resolveProposalTimeZone({ planTimeZone: 'America/Lima', actor: 'ATHLETE', deviceTimeZone: 'Europe/Madrid' }), { timeZone: 'America/Lima', source: 'PLAN', confirmed: false });
+  assert.deepEqual(resolveProposalTimeZone({ planTimeZone: null, actor: 'ATHLETE', deviceTimeZone: 'America/Bogota' }), { timeZone: 'America/Bogota', source: 'ATHLETE_DEVICE', confirmed: false });
+  assert.equal(resolveProposalTimeZone({ planTimeZone: null, actor: 'COACH', deviceTimeZone: 'Europe/Madrid' }), null);
+  assert.deepEqual(resolveProposalTimeZone({ planTimeZone: null, actor: 'COACH', confirmedTimeZone: 'America/Quito', deviceTimeZone: 'Europe/Madrid' }), { timeZone: 'America/Quito', source: 'CONFIRMED', confirmed: true });
+});
+
+test('generación del coach sin zona del plan: no envía nada hasta confirmar; confirmada, la envía marcada y trazada', async () => {
+  const pending = { id: 'job', state: 'PENDING', surveyRevision: 4, revision: 2 };
+  const client = fakeClient({ READ: { data: { proposal: pending, planTimeZone: null }, error: null }, FULFILL: { data: { created: true, proposal: { ...pending, state: 'READY' } }, error: null } });
+  const service = createNutritionProposalService(client);
+  const blocked = await service.generate({ athleteId: 'ath', survey: survey(), catalog, actor: 'COACH', deviceTimeZone: 'Europe/Madrid', now: NOW });
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.needsTimeZone, true);
+  assert.equal(blocked.code, 'GENESIS_PROPOSAL_TIME_ZONE_CONFIRMATION_REQUIRED');
+  assert.equal(client.calls.some((c) => c.params.p_action === 'FULFILL'), false);
+  const confirmed = await service.generate({ athleteId: 'ath', survey: survey(), catalog, actor: 'COACH', confirmedTimeZone: 'America/Quito', deviceTimeZone: 'Europe/Madrid', now: NOW });
+  assert.equal(confirmed.ok, true);
+  const fulfill = client.calls.find((c) => c.params.p_action === 'FULFILL');
+  assert.equal(fulfill.params.p_payload.time_zone_confirmed, true);
+  assert.equal(fulfill.params.p_payload.draft.time_zone, 'America/Quito');
+  assert.deepEqual(fulfill.params.p_payload.rationale.source.timeZone, { value: 'America/Quito', source: 'CONFIRMED' });
+});
+
+test('generación del atleta sin plan: usa su dispositivo, sin marca de confirmación', async () => {
+  const pending = { id: 'job', state: 'PENDING', surveyRevision: 4, revision: 2 };
+  const client = fakeClient({ READ: { data: { proposal: pending, planTimeZone: null }, error: null }, FULFILL: { data: { created: true, proposal: { ...pending, state: 'READY' } }, error: null } });
+  await createNutritionProposalService(client).generate({ athleteId: 'ath', survey: survey(), catalog, deviceTimeZone: 'America/Bogota', now: NOW });
+  const fulfill = client.calls.find((c) => c.params.p_action === 'FULFILL');
+  assert.equal(fulfill.params.p_payload.draft.time_zone, 'America/Bogota');
+  assert.equal('time_zone_confirmed' in fulfill.params.p_payload, false);
+  assert.equal(fulfill.params.p_payload.rationale.source.timeZone.source, 'ATHLETE_DEVICE');
+});
+
+test('alergia no reconocida: sin aclaración se envía la ficha sin menú; con la aclaración registrada en el servidor, el menú', async () => {
+  const kiwi = survey();
+  kiwi.latest.answers.allergies = 'Kiwi';
+  const pending = { id: 'job', state: 'PENDING', surveyRevision: 4, revision: 2 };
+  const run = async (allergyClarifications) => {
+    const client = fakeClient({ READ: { data: { proposal: { ...pending, allergyClarifications }, planTimeZone: 'America/Lima' }, error: null }, FULFILL: { data: { created: true, proposal: pending }, error: null } });
+    await createNutritionProposalService(client).generate({ athleteId: 'ath', survey: kiwi, catalog, now: NOW });
+    return client.calls.find((c) => c.params.p_action === 'FULFILL').params.p_payload;
+  };
+  const sheet = await run([]);
+  assert.equal(sheet.engine_status, 'REVIEW_REQUIRED');
+  assert.equal(sheet.draft, null);
+  const menu = await run([{ term: 'kiwi', allergenTags: [], avoid: true, note: 'Evitar kiwi' }]);
+  assert.equal(menu.engine_status, 'READY');
+  assert.equal(menu.draft.meals.length, 28);
+  assert.equal(menu.rationale.restrictions.clarifiedAllergyCount, 1);
+});
+
+test('aclarar alergias, confirmar actividad y cambiar solo la actividad: cuerpos y revisiones esperadas', async () => {
+  const client = fakeClient({ CLARIFY_ALLERGIES: { data: {}, error: null }, CONFIRM_ACTIVITY: { data: {}, error: null }, UPDATE_ACTIVITY: { data: {}, error: null } });
+  const service = createNutritionProposalService(client);
+  const job = { id: 'job', revision: 6 };
+  await service.clarifyAllergies('ath', job, [{ term: 'kiwi', allergenTags: ['MILK'], avoid: false, note: 'Lácteos ocultos' }]);
+  await service.confirmActivity('ath', job);
+  await service.updateActivity('ath', 9, { activityLevel: 'LIGHT', trainingSessions: 2 });
+  assert.deepEqual([client.calls[0].params.p_proposal, client.calls[0].params.p_expected_revision], ['job', 6]);
+  assert.deepEqual(client.calls[0].params.p_payload, { clarifications: [{ term: 'kiwi', allergen_tags: ['MILK'], avoid: false, note: 'Lácteos ocultos' }] });
+  assert.deepEqual([client.calls[1].params.p_action, client.calls[1].params.p_expected_revision, client.calls[1].params.p_payload], ['CONFIRM_ACTIVITY', 6, null]);
+  assert.deepEqual(client.calls[2], { name: 'genesis_nutrition_survey', params: { p_athlete: 'ath', p_action: 'UPDATE_ACTIVITY', p_revision: 9, p_answers: { activityLevel: 'LIGHT', trainingSessions: '2' } } });
+});
+
+test('recuperación al volver a abrir la app: solo una propuesta PENDING de la revisión vigente; si no, solo lectura', async () => {
+  const build = (proposal, latest = 4) => {
+    const calls = [];
+    return {
+      calls,
+      rpc: async (name, params) => {
+        calls.push({ name, action: params?.p_action });
+        if (name === 'genesis_nutrition_survey') return { data: survey(), error: null };
+        if (name === 'genesis_nutrition_food_catalog') return { data: catalog, error: null };
+        if (params.p_action === 'READ') return { data: { proposal, latestSurveyRevision: latest, planTimeZone: 'America/Lima' }, error: null };
+        return { data: { created: true, proposal: { ...proposal, state: 'READY' } }, error: null };
+      },
+    };
+  };
+  const pendingClient = build({ id: 'job', state: 'PENDING', surveyRevision: 4, revision: 1 });
+  const recovered = await recoverPendingProposal(pendingClient, 'ath', { now: NOW });
+  assert.deepEqual([recovered.attempted, recovered.ok, recovered.proposal.state], [true, true, 'READY']);
+  assert.equal(pendingClient.calls.filter((c) => c.action === 'FULFILL').length, 1);
+  for (const proposal of [{ id: 'j', state: 'READY', surveyRevision: 4, revision: 3 }, { id: 'j', state: 'PENDING', surveyRevision: 3, revision: 1 }, null]) {
+    const client = build(proposal);
+    const result = await recoverPendingProposal(client, 'ath', { now: NOW });
+    assert.equal(result.attempted, false);
+    assert.deepEqual(client.calls.map((c) => c.name), ['genesis_nutrition_proposal'], 'solo una lectura');
+  }
+  assert.deepEqual(await recoverPendingProposal({ rpc: async () => { throw new Error('red'); } }, 'ath'), { attempted: false, proposal: null });
 });

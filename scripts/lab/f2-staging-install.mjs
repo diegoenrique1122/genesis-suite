@@ -1,8 +1,8 @@
 // F2 · Instalación persistente y registro verificable en el proyecto de REVISIÓN (tmavvpogmyhecocmhrtz). Nunca producción.
 //   node scripts/lab/f2-staging-install.mjs status
-//   node scripts/lab/f2-staging-install.mjs apply proposals|schedule|queue            -> ensayo en staging (se revierte siempre)
-//   node scripts/lab/f2-staging-install.mjs apply proposals|schedule|queue --execute  -> aplica y exige la huella probada en Docker
-//   node scripts/lab/f2-staging-install.mjs register proposals|schedule|queue [--execute]
+//   node scripts/lab/f2-staging-install.mjs apply proposals|schedule|queue|adjust            -> ensayo en staging (se revierte siempre)
+//   node scripts/lab/f2-staging-install.mjs apply proposals|schedule|queue|adjust --execute  -> aplica y exige la huella probada en Docker
+//   node scripts/lab/f2-staging-install.mjs register proposals|schedule|queue|adjust [--execute]
 // Mismo procedimiento que F1 (scripts/lab/f1-staging-install.mjs), con la huella ampliada a las COLUMNAS de las tablas
 // (la vigencia futura añade una), igual que scripts/lab/f2-migration-cycle.mjs:
 // - el texto es el blob de Git del commit actual (sha256 comprobado), nunca la copia de trabajo;
@@ -37,11 +37,13 @@ const STATES = {
   proposals: '148|82|37|45|886407b1872701789d318fcf3b2a885e|e0995e2c01eea2db2a1e02e48b615382|4ad8dd49af69a9a71dcf0a7c4a766004|e3acb4653e41da9ada6212f090a8eb88|e818ed69b031727e26216ff47a7ef6bc|757c6e8ef6aa91938e9f249d15317e01',
   schedule: '157|82|38|45|97ac0d18f5f47618ab9f63bb4878a19f|e0995e2c01eea2db2a1e02e48b615382|4773f947d43c76b29aca55aff9aa5243|e3acb4653e41da9ada6212f090a8eb88|e6bd3c517fb237c38bdba54c6c360dfb|9ba5a26ec65ecb4d3a19b12a41037fea',
   queue: '162|82|38|46|d78d650f5fa9fe1d7f4c7b5b3cb37768|e0995e2c01eea2db2a1e02e48b615382|06a0ac5f1a9acb3eeedce695ba66e894|e3acb4653e41da9ada6212f090a8eb88|53da665f136cade1676ff2aa4e38519f|ca65ef6bbc4097eb641b797ba19c9aca',
+  adjust: '166|82|39|46|85877dd9ef75ed0302cbcbab70c34f5f|e0995e2c01eea2db2a1e02e48b615382|2854a1e3d0474a7283a527d2165f615b|e3acb4653e41da9ada6212f090a8eb88|53da665f136cade1676ff2aa4e38519f|75de4aa52493a3a2719e97e253bc6b6f',
 };
 const MIGRATIONS = {
   proposals: { version: '20261202005535', name: 'genesis_f2_nutrition_proposals', before: 'base', after: 'proposals', previous: '20261201225919' },
   schedule: { version: '20261202011916', name: 'genesis_f2_nutrition_schedule', before: 'proposals', after: 'schedule', previous: '20261202005535' },
   queue: { version: '20261202014755', name: 'genesis_f2_nutrition_schedule_queue', before: 'schedule', after: 'queue', previous: '20261202011916' },
+  adjust: { version: '20261202032725', name: 'genesis_f2_nutrition_review_adjustments', before: 'queue', after: 'adjust', previous: '20261202014755' },
 };
 const TAG = '$f2_migration_text$';
 
@@ -70,13 +72,13 @@ assertStagingLink();
 if (action === 'status') {
   const fp = fingerprint();
   const state = Object.entries(STATES).find(([, v]) => v === fp)?.[0] ?? 'DESCONOCIDO';
-  const versions = rowsStaging("select string_agg(version, ',' order by version) as v from supabase_migrations.schema_migrations where version in ('20261202005535','20261202011916','20261202014755')")[0].v;
+  const versions = rowsStaging("select string_agg(version, ',' order by version) as v from supabase_migrations.schema_migrations where version in ('20261202005535','20261202011916','20261202014755','20261202032725')")[0].v;
   const total = rowsStaging('select count(*) as n from supabase_migrations.schema_migrations')[0].n;
   console.log(`F2 staging · estado del catálogo: ${state}\n  huella ${fp}\n  versiones F2 registradas: ${versions ?? 'ninguna'} · historial: ${total}`);
   process.exit(0);
 }
 const m = MIGRATIONS[key];
-if (!m || !['apply', 'register'].includes(action)) fail('uso: f2-staging-install.mjs status | apply proposals|schedule|queue [--execute] | register proposals|schedule|queue [--execute]');
+if (!m || !['apply', 'register'].includes(action)) fail('uso: f2-staging-install.mjs status | apply proposals|schedule|queue|adjust [--execute] | register proposals|schedule|queue|adjust [--execute]');
 const { path, text, sha256 } = migrationText(m);
 
 if (action === 'apply') {

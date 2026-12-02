@@ -53,6 +53,11 @@ export const NUTRITION_ERROR_MESSAGES = {
   GENESIS_PROPOSAL_DRAFT_INVALID: 'La propuesta calculada no tiene un formato válido; no se guardó nada.',
   GENESIS_PROPOSAL_PAYLOAD_INVALID: 'La propuesta calculada no tiene un formato válido; no se guardó nada.',
   GENESIS_PROPOSAL_MEAL_NOT_FOUND: 'Esa comida ya no existe en el borrador. Recargamos el estado.',
+  // Ajustes de la revisión de cierre de F2.
+  GENESIS_PROPOSAL_ALLERGY_CLARIFICATION_REQUIRED: 'Hay alergias no reconocidas sin aclarar: registra la aclaración antes de preparar el menú.',
+  GENESIS_PROPOSAL_CLARIFICATION_INVALID: 'La aclaración no es válida: elige alérgenos o «evitar» para un término pendiente y escribe una nota.',
+  GENESIS_PROPOSAL_TIME_ZONE_CONFIRMATION_REQUIRED: 'Confirma la zona horaria del atleta: no hay una zona del plan que usar.',
+  GENESIS_PROPOSAL_ACTIVITY_NOT_INHERITED: 'La actividad de esta revisión ya la declaró el atleta: no hay nada que confirmar.',
   GENESIS_PROPOSAL_BLOCKED: 'La propuesta está bloqueada: revisa el motivo indicado.',
 };
 const LIMITS_ERROR = 'Un valor está fuera de los límites permitidos. Revisa cantidades, objetivos y fechas.';

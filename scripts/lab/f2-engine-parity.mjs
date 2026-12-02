@@ -3,6 +3,7 @@
 //   GENESIS_LAB=genesis-f2 node scripts/lab/f2-engine-parity.mjs
 // Criterio: mismo estado en todos los casos y cifras idénticas (el servidor admite ±1 solo como margen de redondeo).
 import { estimateNutrition } from '../../src/utils/nutritionProposal.js';
+import { parseNutritionRestrictions } from '../../src/utils/nutritionOptimizer.js';
 import { F0_LAB, assertLocalTarget, fail, psqlLocal } from './f0-lib.mjs';
 
 if (F0_LAB.id !== 'genesis-f2') fail('la paridad del motor se ejecuta en el laboratorio genesis-f2.');
@@ -60,4 +61,17 @@ cases.forEach((c, i) => {
 });
 console.log(`F2 · paridad del motor: ${cases.length} perfiles · mismo estado ${same}/${cases.length} · cifras idénticas ${exact}/${cases.length} · fuera de ±1: ${diffs.length}`);
 for (const d of diffs.slice(0, 5)) console.log('  ✗', JSON.stringify(d));
-process.exit(diffs.length === 0 && same === cases.length ? 0 : 1);
+// Alergias no reconocidas: mismo criterio en el motor y en el servidor (private.genesis_nutrition_unrecognized_allergies).
+const ALLERGY_TEXTS = ['Ninguna', 'ninguna', 'NO', 'N/A', 'nada', 'Sin alergias', '', 'Kiwi', 'Kiwi y lácteos', 'kiwi, KIWI; Kiwi',
+  'Maní, fresa / mango', 'Alergia al Níquel\ny a la penicilina', 'mariscos e hinojo', 'Lactosa and strawberries', 'Gluten; ajo',
+  'frutos secos, Piña', 'Ñame y açaí', 'Pólen; ácaros', '  apio  ,  ', 'Huevo', 'trigo y soja y sésamo', 'pescado azul, almendras',
+  'Intolerancia a la fructosa', 'no tengo', 'ninguna conocida', 'Mostaza/altramuz/sulfitos', 'látex', 'CAMARÓN, langostino y pulpo'];
+const allergySql = `select json_agg(private.genesis_nutrition_unrecognized_allergies(t) order by n) from jsonb_array_elements_text('${JSON.stringify(ALLERGY_TEXTS).replace(/'/g, "''")}'::jsonb) with ordinality as x(t, n);`;
+const ra = psqlLocal(allergySql, { single: false, tuples: true });
+if (ra.status !== 0) fail(`alergias: ${ra.stderr.slice(0, 300)}`);
+const serverAllergies = JSON.parse(ra.stdout.trim());
+const allergyDiffs = ALLERGY_TEXTS.map((text, i) => ({ text, js: parseNutritionRestrictions({ allergies: text }).unrecognizedAllergies, server: serverAllergies[i] }))
+  .filter((d) => JSON.stringify(d.js) !== JSON.stringify(d.server));
+console.log(`F2 · paridad de alergias no reconocidas: ${ALLERGY_TEXTS.length - allergyDiffs.length}/${ALLERGY_TEXTS.length} textos con el mismo resultado`);
+for (const d of allergyDiffs.slice(0, 5)) console.log('  ✗', JSON.stringify(d));
+process.exit(diffs.length === 0 && same === cases.length && allergyDiffs.length === 0 ? 0 : 1);

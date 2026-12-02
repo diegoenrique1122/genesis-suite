@@ -31,6 +31,7 @@ export const ENGINE_STATUS_LABELS = Object.freeze({
 export const MISSING_LABELS = Object.freeze({
   age: 'edad', weight: 'peso', height: 'estatura', sex: 'sexo', activityLevel: 'nivel de actividad', goal: 'objetivo vigente',
   mealsPerDay: 'comidas al día', foods: 'alimentos compatibles', survey: 'encuesta',
+  allergyClarification: 'aclaración de alergias no reconocidas', trainingSessions: 'sesiones por semana',
 });
 
 // Fecha local (YYYY-MM-DD) en una zona horaria, desplazada en días. Sin dependencias: Intl da la fecha local exacta.
@@ -50,9 +51,9 @@ export function browserTimeZone() {
 }
 
 // Resultado del motor → cuerpo de FULFILL/REGENERATE. Sin cifras (form nulo) no hay borrador.
-export function proposalPayload({ survey, profile, catalog = [], foodGroups = [], precisionMode, timeZone, now = new Date(), baseForm = null, lockedSlots = [] }) {
+export function proposalPayload({ survey, profile, catalog = [], foodGroups = [], precisionMode, timeZone, timeZoneSource = null, now = new Date(), baseForm = null, lockedSlots = [], clarifications = [] }) {
   const result = buildWeeklyProposal({
-    survey, profile, catalog, foodGroups, precisionMode, timeZone, startsOn: localDatePlus(timeZone, 1, now), now, baseForm, lockedSlots,
+    survey, profile, catalog, foodGroups, precisionMode, timeZone, timeZoneSource, startsOn: localDatePlus(timeZone, 1, now), now, baseForm, lockedSlots, clarifications,
   });
   const draft = result.form ? draftFormToPayload(result.form) : null;
   const payload = { engine_status: result.status, rationale: result.rationale, draft };
@@ -69,28 +70,56 @@ export function applyLocks(form, locks = []) {
 }
 export const lockKeys = (locks = []) => locks.map((l) => slotKey({ weekDay: l.weekDay, dayType: l.dayType, mealNumber: l.mealNumber }));
 
+// Zona horaria de la propuesta (ajuste de la revisión de cierre): la del plan del atleta si existe (la informa el servidor);
+// si no, la del dispositivo del ATLETA cuando es él quien la prepara; el coach debe confirmarla de forma explícita. Nunca se usa
+// en silencio la del dispositivo del coach.
+export function resolveProposalTimeZone({ planTimeZone = null, actor = 'ATHLETE', confirmedTimeZone = null, deviceTimeZone = browserTimeZone() }) {
+  if (confirmedTimeZone) return { timeZone: confirmedTimeZone, source: 'CONFIRMED', confirmed: true };
+  if (planTimeZone) return { timeZone: planTimeZone, source: 'PLAN', confirmed: false };
+  if (actor === 'ATHLETE' && deviceTimeZone) return { timeZone: deviceTimeZone, source: 'ATHLETE_DEVICE', confirmed: false };
+  return null;
+}
+
 // Tras una aprobación del coach que inserta una revisión de la encuesta (reevaluación o cambio de objetivo), su navegador
-// prepara la propuesta igual que el del atleta al responder. Zona horaria: la de la última versión del plan del atleta (la
-// del dispositivo del coach solo si no hay ninguna). Si falla, la tarea sigue PENDING y se puede preparar desde la ficha.
+// prepara la propuesta igual que el del atleta al responder, con la zona del plan. Si el atleta no tiene plan (no hay zona que
+// usar sin confirmación) o algo falla, la tarea sigue PENDING y la ficha pide confirmar la zona para prepararla.
 export async function generateAfterRevision(client, athleteId, { now = new Date() } = {}) {
   try {
     const survey = await client.rpc('genesis_nutrition_survey', { p_athlete: athleteId });
     if (survey.error || !survey.data?.latest) return null;
     const catalog = await client.rpc('genesis_nutrition_food_catalog', { p_query: null });
-    let timeZone = browserTimeZone() || 'UTC';
-    const plans = await client.from('athlete_nutrition_plans').select('id').eq('athlete_id', athleteId);
-    if (!plans.error && plans.data?.length) {
-      const latest = await client.from('athlete_nutrition_plan_versions').select('time_zone').in('plan_id', plans.data.map((p) => p.id))
-        .order('created_at', { ascending: false }).limit(1).maybeSingle();
-      if (!latest.error && latest.data?.time_zone) timeZone = latest.data.time_zone;
-    }
     const result = await createNutritionProposalService(client).generate({
       athleteId, survey: survey.data, catalog: catalog.error ? [] : catalog.data ?? [],
-      foodGroups: legacyFoodPreferences(survey.data.legacyPreferences), timeZone, now,
+      foodGroups: legacyFoodPreferences(survey.data.legacyPreferences), actor: 'COACH', now,
     });
     return result.ok ? result.data?.proposal ?? null : null;
   } catch {
     return null;
+  }
+}
+
+// Recuperación tras una interrupción (ajuste 1 de la revisión de cierre): si la encuesta se guardó pero la app se cerró antes de
+// completar FULFILL, la propuesta de la revisión vigente queda PENDING en el servidor. Al volver a abrir la app (portal del
+// atleta o El Arquitecto), su navegador la prepara una vez. Solo lectura si no hay nada pendiente; nunca reintenta en bucle;
+// el servidor descarta los duplicados (created=false) y no toca un borrador ya creado ni sus ediciones.
+export async function recoverPendingProposal(client, athleteId, { now = new Date(), deviceTimeZone = browserTimeZone() } = {}) {
+  try {
+    const service = createNutritionProposalService(client);
+    const loaded = await service.read(athleteId);
+    const current = loaded.ok ? loaded.data?.proposal ?? null : null;
+    if (!current || current.state !== 'PENDING' || current.surveyRevision !== loaded.data?.latestSurveyRevision) {
+      return { attempted: false, proposal: current };
+    }
+    const survey = await client.rpc('genesis_nutrition_survey', { p_athlete: athleteId });
+    if (survey.error || !survey.data?.latest || survey.data.pending) return { attempted: false, proposal: current };
+    const catalog = await client.rpc('genesis_nutrition_food_catalog', { p_query: null });
+    const result = await service.generate({
+      athleteId, survey: survey.data, catalog: catalog.error ? [] : catalog.data ?? [],
+      foodGroups: legacyFoodPreferences(survey.data.legacyPreferences), actor: 'ATHLETE', now, deviceTimeZone,
+    });
+    return { attempted: true, ok: result.ok, proposal: result.ok ? result.data?.proposal ?? current : current };
+  } catch {
+    return { attempted: false, proposal: null };
   }
 }
 
@@ -128,20 +157,37 @@ export function createNutritionProposalService(client) {
   const close = (athleteId, proposal) => call('CLOSE', athleteId, { proposalId: proposal.id, revision: proposal.revision });
 
   // Calcula y persiste la propuesta de la revisión vigente si está pendiente. Idempotente: si otra sesión ya la resolvió, el
-  // servidor devuelve la existente (created=false). Nunca reintenta en bucle.
-  async function generate({ athleteId, survey, catalog, foodGroups = [], timeZone = browserTimeZone(), now = new Date(), proposal = null }) {
-    let current = proposal;
-    if (!current) {
-      const loaded = await read(athleteId);
-      if (!loaded.ok) return loaded;
-      current = loaded.data?.proposal ?? null;
-    }
+  // servidor devuelve la existente (created=false). Nunca reintenta en bucle. Lee siempre el estado del servidor (propuesta,
+  // zona del plan y aclaraciones registradas) antes de calcular.
+  async function generate({ athleteId, survey, catalog, foodGroups = [], actor = 'ATHLETE', confirmedTimeZone = null, now = new Date(), deviceTimeZone = browserTimeZone() }) {
+    const loaded = await read(athleteId);
+    if (!loaded.ok) return loaded;
+    const current = loaded.data?.proposal ?? null;
     if (!current || current.surveyRevision !== survey?.latest?.revision || !['PENDING', 'BLOCKED'].includes(current.state)) {
       return { ok: true, data: { created: false, proposal: current } };
     }
-    const { payload } = proposalPayload({ survey, profile: survey?.profile || {}, catalog, foodGroups, precisionMode: current.precisionMode, timeZone, now });
+    const zone = resolveProposalTimeZone({ planTimeZone: loaded.data?.planTimeZone ?? null, actor, confirmedTimeZone, deviceTimeZone });
+    if (!zone) {
+      return { ok: false, code: 'GENESIS_PROPOSAL_TIME_ZONE_CONFIRMATION_REQUIRED', refresh: false, needsTimeZone: true,
+        message: describeNutritionError({ message: 'GENESIS_PROPOSAL_TIME_ZONE_CONFIRMATION_REQUIRED' }).message, proposal: current };
+    }
+    const { payload } = proposalPayload({ survey, profile: survey?.profile || {}, catalog, foodGroups, precisionMode: current.precisionMode,
+      timeZone: zone.timeZone, timeZoneSource: zone.source, now, clarifications: current.allergyClarifications ?? [] });
+    if (zone.confirmed) payload.time_zone_confirmed = true;
     return fulfill(athleteId, current, payload);
   }
+
+  // Aclaración de alergias no reconocidas (coach). Cada una: término, alérgenos y/o evitar, y nota obligatoria.
+  const clarifyAllergies = (athleteId, proposal, clarifications) => call('CLARIFY_ALLERGIES', athleteId, {
+    proposalId: proposal.id, revision: proposal.revision,
+    payload: { clarifications: clarifications.map((c) => ({ term: c.term, allergen_tags: c.allergenTags ?? [], avoid: Boolean(c.avoid), note: c.note })) },
+  });
+  // Confirmación de la actividad heredada de otra revisión (atleta o coach).
+  const confirmActivity = (athleteId, proposal) => call('CONFIRM_ACTIVITY', athleteId, { proposalId: proposal.id, revision: proposal.revision });
+  // El atleta confirma o cambia solo su actividad: nueva revisión de la encuesta con el resto de respuestas.
+  const updateActivity = (athleteId, revision, { activityLevel, trainingSessions }) => rpc('genesis_nutrition_survey', {
+    p_athlete: athleteId, p_action: 'UPDATE_ACTIVITY', p_revision: revision, p_answers: { activityLevel, trainingSessions: String(trainingSessions) },
+  });
 
   const schedule = ({ programId, versionId, plan }) => rpc('genesis_schedule_nutrition_version', {
     p_program_id: programId, p_version_id: versionId, p_expected_selection_revision: plan.selection_revision,
@@ -155,5 +201,5 @@ export function createNutritionProposalService(client) {
     p_program_id: programId, p_version_id: version.id, p_expected_selection_revision: plan.selection_revision,
   });
 
-  return { read, prepare, fulfill, regenerate, lock, setPrecision, close, generate, schedule, unschedule, repeatWeek };
+  return { read, prepare, fulfill, regenerate, lock, setPrecision, close, generate, schedule, unschedule, repeatWeek, clarifyAllergies, confirmActivity, updateActivity };
 }

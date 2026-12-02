@@ -289,3 +289,48 @@ test('catálogo: estado de preparación documentado o desconocido, sin conversi�
   assert.equal(catalogFoodToDraftItem(catalog[2]).portion, '150 g · peso cocido según la referencia');
   assert.equal(catalogFoodToDraftItem(catalog[2]).calories, '195', 'los nutrientes se escalan sobre la misma base, sin convertir');
 });
+
+test('revisión de cierre: alergia no reconocida → ficha sin menú; con la aclaración registrada → menú con la restricción aplicada', () => {
+  const kiwiSurvey = survey({ allergies: 'Kiwi', foods: 'pollo, arroz, aceite, avena, leche' });
+  const pending = estimateNutrition({ profile, answers: kiwiSurvey.latest.answers });
+  assert.equal(pending.status, 'REVIEW_REQUIRED', 'sin aclaración no hay cifras listas para aprobar');
+  assert.equal(pending.targets, null);
+  assert.ok(pending.rationale.missing.includes('allergyClarification'));
+  const sheet = buildWeeklyProposal({ survey: kiwiSurvey, profile, catalog, timeZone: 'America/Bogota', startsOn: '2026-12-03', now: NOW });
+  assert.equal(sheet.form, null, 'la ficha de revisión no trae menú');
+  const clarifications = [{ term: 'kiwi', allergenTags: ['MILK'], avoid: true, note: 'Confirmado con el atleta' }];
+  const clarified = estimateNutrition({ profile, answers: kiwiSurvey.latest.answers, clarifications });
+  assert.equal(clarified.status, 'READY');
+  assert.equal(clarified.rationale.restrictions.clarifiedAllergyCount, 1);
+  assert.ok(clarified.rationale.warnings.some((w) => /aclaración registrada/.test(w)));
+  const menu = buildWeeklyProposal({ survey: kiwiSurvey, profile, catalog, timeZone: 'America/Bogota', startsOn: '2026-12-03', now: NOW, clarifications });
+  assert.equal(menu.status, 'READY');
+  const names = menu.form.meals.flatMap((m) => m.items.map((i) => i.name));
+  assert.ok(!names.includes('Leche'), 'el alérgeno aclarado se excluye del menú');
+  // Una aclaración de un término que no está pendiente no cambia nada; las etiquetas desconocidas se ignoran.
+  const other = estimateNutrition({ profile, answers: kiwiSurvey.latest.answers, clarifications: [{ term: 'mango', allergenTags: ['MILK'], avoid: true }] });
+  assert.equal(other.status, 'REVIEW_REQUIRED');
+});
+
+test('revisión de cierre: actividad heredada con revisión y fecha de origen; la zona horaria y su procedencia quedan en el rationale', () => {
+  const inherited = survey({ activityLevel: 'HIGH', trainingSessions: '5', activitySource: { revision: 3, answeredAt: '2026-11-01T10:00:00Z', inherited: true } });
+  const estimate = estimateNutrition({ profile, answers: inherited.latest.answers, survey: inherited.latest });
+  assert.equal(estimate.status, 'READY');
+  assert.deepEqual(
+    { provenance: estimate.rationale.inputs.activityLevel.provenance, revision: estimate.rationale.inputs.activityLevel.revision, answeredAt: estimate.rationale.inputs.activityLevel.answeredAt },
+    { provenance: 'SURVEY_INHERITED', revision: 3, answeredAt: '2026-11-01T10:00:00Z' });
+  assert.ok(estimate.rationale.warnings.some((w) => /revisión anterior/.test(w)));
+  const own = estimateNutrition({ profile, answers: survey().latest.answers, survey: survey().latest });
+  assert.equal(own.rationale.inputs.activityLevel.provenance, 'SURVEY');
+  const missing = estimateNutrition({ profile, answers: survey({ activityLevel: '' }).latest.answers });
+  assert.equal(missing.status, 'REVIEW_REQUIRED', 'sin actividad declarada no se inventa');
+  assert.ok(missing.rationale.missing.includes('activityLevel'));
+  const weekly = buildWeeklyProposal({ survey: survey(), profile, catalog, timeZone: 'America/Lima', timeZoneSource: 'PLAN', startsOn: '2026-12-03', now: NOW });
+  assert.deepEqual(weekly.rationale.source.timeZone, { value: 'America/Lima', source: 'PLAN' });
+});
+
+test('límites técnicos: fuera de rango se declara como límite del cálculo, no como criterio clínico', () => {
+  const out = estimateNutrition({ profile: { ...profile, age: 16 }, answers });
+  assert.equal(out.status, 'PROFESSIONAL_REVIEW');
+  assert.ok(out.rationale.warnings.some((w) => /límites técnicos/.test(w) && /no es un criterio clínico/.test(w)));
+});

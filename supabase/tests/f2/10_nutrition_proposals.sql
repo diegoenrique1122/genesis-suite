@@ -26,12 +26,14 @@ $$;
 
 -- Resultado del motor con las cifras del servidor (p_delta altera las calorías para simular un cálculo obsoleto).
 create function pg_temp.f2_payload(p_athlete uuid, p_revision integer, p_meals integer default 2, p_delta numeric default 0,
-  p_status text default 'READY', p_extra_inputs jsonb default '{}'::jsonb, p_suggestions jsonb default '[]'::jsonb)
+  p_status text default 'READY', p_extra_inputs jsonb default '{}'::jsonb, p_suggestions jsonb default '[]'::jsonb, p_confirmed boolean default null)
 returns jsonb language plpgsql as $$
 declare s jsonb := private.genesis_nutrition_engine_targets(p_athlete, p_revision);
 begin
   return jsonb_build_object(
     'engine_status', p_status,
+    -- Ajustes de la revisión de cierre: el coach sin zona del plan confirma la zona de forma explícita.
+    'time_zone_confirmed', p_confirmed,
     'rationale', jsonb_build_object('engineVersion', 'genesis-architect-engine/2.0.0', 'rulesVersion', 'nutrition-rules/2026-12-v1',
       'generatedAt', now(), 'status', p_status, 'source', jsonb_build_object('kind', 'NUTRITION_SURVEY', 'surveyRevision', p_revision),
       'inputs', jsonb_build_object('weight', jsonb_build_object('value', 70, 'unit', 'kg', 'provenance', 'PROFILE')) || p_extra_inputs,
@@ -308,7 +310,7 @@ begin
     and (pg_temp.f2_job(noprog)).state = 'PENDING' and (pg_temp.f2_job(noprog)).trace @> '[{"kind":"RETRY"}]'
     and (select count(*) from private.nutrition_proposals where athlete_id = noprog) = 1, out);
   job := pg_temp.f2_job(noprog);
-  out := pg_temp.f2_call(coach, 'FULFILL', noprog, job.id, job.revision, pg_temp.f2_payload(noprog, 1, 3));
+  out := pg_temp.f2_call(coach, 'FULFILL', noprog, job.id, job.revision, pg_temp.f2_payload(noprog, 1, 3, 0, 'READY', '{}'::jsonb, '[]'::jsonb, true));
   perform pg_temp.f0_record('P.40', 'FULFILL por el coach: borrador COACH_AUTHORED con 7 × 3 comidas (crea el plan si no existía)',
     out like 'OK:%' and exists (select 1 from public.athlete_nutrition_plan_versions v where v.id = (pg_temp.f2_job(noprog)).version_id
       and v.origin = 'COACH_AUTHORED' and v.authored_by = coach)

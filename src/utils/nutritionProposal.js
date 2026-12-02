@@ -2,7 +2,7 @@
 // Cálculo puro (sin red ni React): las mismas entradas producen la misma salida. Persistencia y permisos son del servidor.
 import { emptyDraftForm, emptyItem, emptyMeal } from '../services/nutritionPlanService.js';
 import { catalogFoodToDraftItem, matchCatalogFood } from './nutritionCatalog.js';
-import { foodRestrictionConflicts, optimizeNutritionDraft, parseNutritionRestrictions } from './nutritionOptimizer.js';
+import { applyAllergyClarifications, foodRestrictionConflicts, optimizeNutritionDraft, parseNutritionRestrictions } from './nutritionOptimizer.js';
 import { goalLabel, goalReviewMessage, nutritionRuleForGoal } from './goalContract.js';
 import {
   ACTIVITY_LEVELS, CLINICAL_SIGNALS, DEFAULT_ENERGY_METHOD, DEFAULT_PRECISION_MODE, ENERGY_METHODS, ENGINE_SCOPE, MACRO_RULES,
@@ -58,7 +58,8 @@ const scopeIssues = ({ age, weight, height }) => {
 //   READY: objetivos utilizables · REVIEW_REQUIRED: falta un dato crítico o el objetivo es ambiguo/desconocido ·
 //   PROFESSIONAL_REVIEW: fuera del ámbito configurado o con contexto clínico · INFEASIBLE: el reparto 4/4/9 no cuadra.
 // Solo READY trae `targets`; los demás devuelven la ficha (rationale) sin cifras presentadas como válidas.
-export function estimateNutrition({ profile = {}, answers = {}, survey = {}, precisionMode = DEFAULT_PRECISION_MODE, now = new Date() } = {}) {
+// Una alergia no reconocida y sin aclarar deja la ficha en REVIEW_REQUIRED (sin menú) aunque las cifras se puedan calcular.
+export function estimateNutrition({ profile = {}, answers = {}, survey = {}, precisionMode = DEFAULT_PRECISION_MODE, now = new Date(), clarifications = [] } = {}) {
   const method = ENERGY_METHODS[DEFAULT_ENERGY_METHOD];
   const weight = measured(profile.weight);
   const height = measured(profile.height);
@@ -75,8 +76,13 @@ export function estimateNutrition({ profile = {}, answers = {}, survey = {}, pre
   if (!goalRule.ok) missing.push('goal');
   const scope = scopeIssues({ age, weight, height });
   const clinical = detectClinicalContext({ injuries: profile.injuries, allergies: answers.allergies, avoid: answers.avoid, schedule: answers.schedule });
-  const restrictions = parseNutritionRestrictions(answers);
+  const restrictions = applyAllergyClarifications(parseNutritionRestrictions(answers), clarifications);
   const mode = PRECISION_MODES[precisionMode] ? precisionMode : DEFAULT_PRECISION_MODE;
+  // Actividad heredada de una revisión anterior (p. ej. tras un cambio de objetivo): se usa con su revisión y fecha de origen.
+  const activitySource = answers.activitySource && typeof answers.activitySource === 'object' ? answers.activitySource : null;
+  const activityProvenance = activitySource
+    ? { provenance: 'SURVEY_INHERITED', revision: activitySource.revision ?? null, answeredAt: activitySource.answeredAt ?? null }
+    : { provenance: 'SURVEY', revision: survey.revision ?? null, answeredAt: survey.answeredAt ?? null };
 
   const rationale = {
     engineVersion: NUTRITION_ENGINE_VERSION,
@@ -88,8 +94,8 @@ export function estimateNutrition({ profile = {}, answers = {}, survey = {}, pre
       height: { value: height, unit: 'cm', provenance: 'PROFILE' },
       age: { value: age, unit: 'years', provenance: 'PROFILE' },
       sex: { value: sex, provenance: 'PROFILE' },
-      activityLevel: { value: activity ? answers.activityLevel : null, provenance: 'SURVEY', revision: survey.revision ?? null },
-      trainingSessions: { value: measured(answers.trainingSessions) ?? (answers.trainingSessions === '0' ? 0 : null), provenance: 'SURVEY', use: 'CONTEXT_ONLY' },
+      activityLevel: { value: activity ? answers.activityLevel : null, ...activityProvenance },
+      trainingSessions: { value: measured(answers.trainingSessions) ?? (answers.trainingSessions === '0' ? 0 : null), ...activityProvenance, use: 'CONTEXT_ONLY' },
       mealsPerDay: { value: Number.isInteger(Number(answers.meals)) ? Number(answers.meals) : null, provenance: 'SURVEY' },
       goal: { value: goalRule.ok ? goalRule.code : null, status: goalRule.resolution.status, provenance: 'PROFILE_APPROVED' },
     },
@@ -104,6 +110,7 @@ export function estimateNutrition({ profile = {}, answers = {}, survey = {}, pre
     // Las alergias no reconocidas se cuentan, no se copian, y los términos a evitar con señales clínicas se omiten: ese texto
     // puede contener información clínica (sigue en la encuesta, que el coach ya ve).
     restrictions: { allergenTags: restrictions.allergenTags, unrecognizedAllergyCount: restrictions.unrecognizedAllergies.length,
+      clarifiedAllergyCount: restrictions.clarifiedAllergies.length,
       avoidTerms: restrictions.avoidTerms.filter((term) => !CLINICAL_SIGNALS.some((pattern) => pattern.test(term))), supplementPreference: restrictions.supplementPreference },
     missing,
     flags: { outOfScope: scope, clinicalContextFields: clinical.fields, unrecognizedAllergies: restrictions.unrecognizedAllergies.length > 0 },
@@ -112,8 +119,11 @@ export function estimateNutrition({ profile = {}, answers = {}, survey = {}, pre
     warnings: [
       'Estimación editable: no sustituye valoración médica ni nutricional.',
       'Verificar disponibilidad energética, evolución, entrenamiento, alergias y contexto clínico antes de aprobar.',
-      ...(restrictions.unrecognizedAllergies.length ? ['Hay alergias o intolerancias que el sistema no reconoce: revísalas a mano; no se tratan como «ninguna».'] : []),
+      ...(restrictions.unrecognizedAllergies.length ? ['Hay alergias o intolerancias que el sistema no reconoce: no se prepara menú hasta que el coach registre su aclaración; no se tratan como «ninguna».'] : []),
+      ...(restrictions.clarifiedAllergies.length ? ['Las alergias no reconocidas se aplicaron según la aclaración registrada por el coach.'] : []),
+      ...(activitySource ? ['La actividad se tomó de una revisión anterior de la encuesta: confírmala o cámbiala.'] : []),
       ...(clinical.detected ? ['Se detectó información que requiere revisión profesional. La ausencia de estas señales no descarta contraindicaciones.'] : []),
+      ...(scope.length ? ['Fuera de los límites técnicos del cálculo automático: no es un criterio clínico; requiere revisión profesional.'] : []),
     ],
   };
 
@@ -141,6 +151,10 @@ export function estimateNutrition({ profile = {}, answers = {}, survey = {}, pre
     if (carbsExact < 0) {
       status = 'INFEASIBLE';
       rationale.warnings.push('Con la proteína y la grasa de las reglas no queda presupuesto para carbohidratos: el reparto es inviable y no se recorta en silencio.');
+    } else if (restrictions.unrecognizedAllergies.length) {
+      // Cifras calculables, pero sin menú: falta la aclaración de las alergias no reconocidas.
+      status = 'REVIEW_REQUIRED';
+      rationale.missing = [...rationale.missing, 'allergyClarification'];
     } else {
       status = 'READY';
       targets = { calories: budget, protein, carbs, fat };
@@ -276,15 +290,18 @@ export function buildSevenDayNutritionDraft({ survey, profile, foodGroups = [], 
 // Propuesta automática (F2): estimación + 7 días + optimizador con candados y modo de precisión + rationale completo.
 // Si la estimación no es READY devuelve la ficha (form = null): nunca un borrador con cifras presentadas como válidas.
 // baseForm/lockedSlots: regeneración que conserva las comidas fijadas del borrador existente (misma clave estable).
-export function buildWeeklyProposal({ survey, profile, catalog = [], foodGroups = [], precisionMode = DEFAULT_PRECISION_MODE, timeZone = '', startsOn = '', now = new Date(), baseForm = null, lockedSlots = [] }) {
+// clarifications: aclaraciones de alergias no reconocidas registradas por el coach (sin ellas no hay menú).
+// timeZoneSource: de dónde sale la zona horaria del plan (PLAN, ATHLETE_DEVICE o CONFIRMED, como la traza del servidor); queda en el rationale.
+export function buildWeeklyProposal({ survey, profile, catalog = [], foodGroups = [], precisionMode = DEFAULT_PRECISION_MODE, timeZone = '', startsOn = '', now = new Date(), baseForm = null, lockedSlots = [], clarifications = [], timeZoneSource = null }) {
   const latest = survey?.latest;
   const answers = latest?.answers;
   if (!answers) return { status: 'REVIEW_REQUIRED', form: null, rationale: { status: 'REVIEW_REQUIRED', missing: ['survey'] } };
-  const estimate = estimateNutrition({ profile, answers, survey: latest, precisionMode, now });
+  const estimate = estimateNutrition({ profile, answers, survey: latest, precisionMode, now, clarifications });
   const restrictions = estimate.restrictions;
   const foods = selectFoods({ answers, foodGroups, catalog, restrictions });
   const mealCount = Number(answers.meals);
   const rationale = { ...estimate.rationale, foods: { matched: foods.matched, unmatched: foods.unmatched, excluded: foods.excludedFoods } };
+  rationale.source = { ...rationale.source, timeZone: { value: timeZone || null, source: timeZone ? timeZoneSource : null } };
   if (!Number.isInteger(mealCount) || mealCount < 2 || mealCount > 6) rationale.missing = [...new Set([...rationale.missing, 'mealsPerDay'])];
   if (!foods.allowedFoods.length) rationale.missing = [...new Set([...rationale.missing, 'foods'])];
   if (estimate.status !== 'READY' || rationale.missing.length) {

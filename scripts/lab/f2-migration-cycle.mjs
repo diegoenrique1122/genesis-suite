@@ -28,14 +28,21 @@ export const F2_MIGRATIONS = Object.freeze({
     revert: 'supabase/rollbacks/20261202014755_genesis_f2_nutrition_schedule_queue.revert.sql',
     applied: "select (to_regprocedure('public.genesis_unschedule_nutrition_version(uuid,uuid,integer)') is not null)::text",
   },
+  adjust: {
+    migration: 'supabase/migrations/20261202032725_genesis_f2_nutrition_review_adjustments.sql',
+    revert: 'supabase/rollbacks/20261202032725_genesis_f2_nutrition_review_adjustments.revert.sql',
+    applied: "select (to_regprocedure('private.genesis_nutrition_unrecognized_allergies(text)') is not null)::text",
+  },
 });
+// La reversión de los ajustes conserva estas columnas si tienen datos (aclaraciones y confirmaciones).
+const ADJUST_COLUMNS = ['private.nutrition_proposals.allergy_clarifications', 'private.nutrition_proposals.activity_confirmation'];
 const QUEUE_TABLE = 'private.nutrition_version_schedule';
 const PRESERVED = ['private.nutrition_proposals', 'private.nutrition_meal_locks'];
 // La reversión de la vigencia futura conserva la columna de programaciones (y su índice parcial).
 const PRESERVED_COLUMN = 'public.athlete_nutrition_plans.scheduled_version_id';
 const PRESERVED_INDEX = 'public.athlete_nutrition_plans_scheduled_version_idx';
 
-const fp = (exclude = [], { column = '', index = '' } = {}) => {
+const fp = (exclude = [], { column = '', index = '', columns = [] } = {}) => {
   const ex = exclude.length ? exclude.map((t) => `'${t}'`).join(',') : "''";
   return `select concat_ws('|',
   (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','private')),
@@ -48,7 +55,7 @@ const fp = (exclude = [], { column = '', index = '' } = {}) => {
      || coalesce((select string_agg(p.oid::regprocedure::text || '=' || (select string_agg(x::text, ' ' order by x::text) from unnest(coalesce(p.proacl, acldefault('f'::"char", p.proowner))) x), ',' order by p.oid::regprocedure::text) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','private')), ''))),
   (select md5(coalesce(string_agg(policyname || ':' || permissive || ':' || cmd || ':' || coalesce(qual, '') || '|' || coalesce(with_check, ''), ',' order by policyname), '')) from pg_policies where schemaname = 'storage' and tablename = 'objects'),
   (select md5(coalesce(string_agg(schemaname || '.' || indexname || ':' || indexdef, ',' order by schemaname, indexname), '')) from pg_indexes where schemaname in ('public','private') and schemaname || '.' || tablename not in (${ex}) and schemaname || '.' || indexname <> '${index}'),
-  (select md5(coalesce(string_agg(c.oid::regclass::text || '.' || a.attname || ':' || format_type(a.atttypid, a.atttypmod), ',' order by c.oid::regclass::text, a.attnum), '')) from pg_attribute a join pg_class c on c.oid = a.attrelid join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('public','private') and c.relkind = 'r' and a.attnum > 0 and not a.attisdropped and c.oid::regclass::text not in (${ex}) and n.nspname || '.' || c.relname || '.' || a.attname <> '${column}')
+  (select md5(coalesce(string_agg(c.oid::regclass::text || '.' || a.attname || ':' || format_type(a.atttypid, a.atttypmod), ',' order by c.oid::regclass::text, a.attnum), '')) from pg_attribute a join pg_class c on c.oid = a.attrelid join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('public','private') and c.relkind = 'r' and a.attnum > 0 and not a.attisdropped and c.oid::regclass::text not in (${ex}) and n.nspname || '.' || c.relname || '.' || a.attname <> '${column}' and n.nspname || '.' || c.relname || '.' || a.attname not in (${columns.length ? columns.map((x) => `'${x}'`).join(',') : "''"}))
 )`.replace(/\n/g, ' ');
 };
 
@@ -383,6 +390,51 @@ function cycleQueue() {
   return { a, b, c, d, aEx };
 }
 
+// ---------------------------------------------------------------------------------------------------- ajustes de la revisión
+function cycleAdjust() {
+  const { migration, revert, applied } = F2_MIGRATIONS.adjust;
+  if (value(F2_MIGRATIONS.queue.applied) !== 'true') fail('los ajustes requieren las tres migraciones anteriores de F2.');
+  if (value(applied) !== 'false') fail('los ajustes ya están aplicados: el ciclo parte de su base.');
+  console.log('F2 · ciclo de la migración de ajustes de la revisión de cierre (genesis-f2)');
+  const a = fingerprint();
+  const aEx = fingerprint([], { columns: ADJUST_COLUMNS });
+  run(migration);
+  run(revert);
+  check('E1', 'sin aclaraciones ni confirmaciones: aplicar y revertir devuelve EXACTAMENTE el catálogo previo', fingerprint() === a, `${a}\n             vs ${fingerprint()}`);
+  seed();
+  const athlete = athleteId();
+  // Revisión 1 con actividad y una alergia no reconocida (la semilla ya trae una revisión con LIGHT y «Ninguna»).
+  queryLocal(`begin; update private.nutrition_survey_answers set answers = answers || '{"allergies":"kiwi"}'::jsonb where athlete_id = '${athlete}' and revision = 1; commit;`);
+  run(migration);
+  const b = fingerprint();
+  queryLocal(`begin; insert into private.nutrition_survey_answers (athlete_id, revision, answers)
+    select athlete_id, 2, answers - 'activityLevel' - 'trainingSessions' from private.nutrition_survey_answers where athlete_id = '${athlete}' and revision = 1;
+    update private.nutrition_survey_requests set revision = 2 where athlete_id = '${athlete}'; commit;`);
+  const inherited = value(`select (answers->>'activityLevel') || '/' || (answers #>> '{activitySource,revision}') from private.nutrition_survey_answers where athlete_id = '${athlete}' and revision = 2`);
+  check('B1', 'aplicar: una revisión sin actividad hereda la última declarada con su revisión de origen', inherited === 'LIGHT/1', inherited);
+  const job = queryLocal(`select id, revision from private.nutrition_proposals where athlete_id = '${athlete}' and survey_revision = 2`)[0];
+  const clarified = as(SEEDS.coach, `select public.genesis_nutrition_proposal('CLARIFY_ALLERGIES', '${athlete}', '${job[0]}', ${job[1]},
+    '{"clarifications":[{"term":"kiwi","avoid":true,"note":"Excluir kiwi"}]}'::jsonb)->>'pendingAllergies';`);
+  check('B2', 'aplicar: el coach registra la aclaración de la alergia no reconocida', clarified === 'OK:[]', clarified);
+  const data = value(`select md5(string_agg(x, ',' order by x)) from (select to_jsonb(p)::text x from private.nutrition_proposals p
+    union all select to_jsonb(s)::text from private.nutrition_survey_answers s) t`);
+  let rejected = false;
+  try { run(migration); } catch { rejected = true; }
+  check('B3', 'reaplicar sobre la migración aplicada: el preflight lo detiene', rejected);
+
+  run(revert);
+  const c = fingerprint([], { columns: ADJUST_COLUMNS });
+  check('C1', 'revertir: catálogo idéntico al previo salvo las columnas de aclaraciones conservadas', c === aEx, `${aEx}\n             vs ${c}`);
+  check('C2', 'revertir: respuestas (con su actividad heredada) y aclaraciones CONSERVADAS', value(`select md5(string_agg(x, ',' order by x)) from (select to_jsonb(p)::text x from private.nutrition_proposals p
+    union all select to_jsonb(s)::text from private.nutrition_survey_answers s) t`) === data);
+  run(migration);
+  const d = fingerprint();
+  check('D1', 'reaplicar: mismo catálogo que la primera aplicación', d === b, `${b}\n             vs ${d}`);
+  check('D2', 'reaplicar: la aclaración conservada vuelve a contar (sin alergias pendientes)',
+    value(`select cardinality(private.genesis_nutrition_pending_allergies(p)) from private.nutrition_proposals p where id = '${job[0]}'`) === '0');
+  return { a, b, c, d, aEx };
+}
+
 function cleanup() {
   const ids = Object.values(SEEDS).map((id) => `'${id}'`).join(',');
   queryLocal(`begin;
@@ -404,7 +456,7 @@ try {
   assertLocalTarget();
   if (value("select count(*) from auth.users where email like 'f0-%@example.test'") !== '0') fail('el laboratorio tiene cuentas f0-* antes de empezar.');
   const which = process.argv[2] ?? 'proposals';
-  if (!['proposals', 'schedule', 'queue', 'all'].includes(which)) fail('uso: f2-migration-cycle.mjs proposals|schedule|queue|all');
+  if (!['proposals', 'schedule', 'queue', 'adjust', 'all'].includes(which)) fail('uso: f2-migration-cycle.mjs proposals|schedule|queue|adjust|all');
   let prints;
   if (which === 'all') {
     // Base sin F2 → propuestas (ciclo completo) → vigencia futura (ciclo completo). Termina con las dos aplicadas.
@@ -413,8 +465,10 @@ try {
     prints = cycleSchedule();
     cleanup();
     prints = cycleQueue();
+    cleanup();
+    prints = cycleAdjust();
   } else {
-    prints = which === 'proposals' ? cycleProposals() : which === 'schedule' ? cycleSchedule() : cycleQueue();
+    prints = ({ proposals: cycleProposals, schedule: cycleSchedule, queue: cycleQueue, adjust: cycleAdjust })[which]();
   }
   cleanup();
   console.log(`\nHuellas  A base ${prints.a}\n         B F2   ${prints.b}\n         C rev  ${prints.c} (sin tablas conservadas; base: ${prints.aEx})\n         D F2   ${prints.d}`);

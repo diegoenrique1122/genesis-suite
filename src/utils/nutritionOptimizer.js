@@ -33,21 +33,41 @@ const NONE = new Set(['', 'ninguna', 'ninguno', 'ningun', 'no', 'none', 'n/a', '
 // Rechazo de suplementos: preferencia, no alergia. No crea etiquetas de alérgenos.
 const SUPPLEMENT_TERMS = ['suplemento', 'suplementos', 'proteina en polvo', 'batido de proteina', 'batidos de proteina', 'supplement', 'supplements', 'protein powder'];
 
-// Fragmentos de un texto libre: comas, punto y coma, saltos de línea, barras y conjunciones «y/e/and».
-const fragments = (text) => normalized(text).split(/[,;\n/]|\s+y\s+|\s+e\s+|\s+and\s+/).map((part) => part.trim()).filter(Boolean);
+// Fragmentos de un texto libre: conjunciones «y/e/and» primero (así «\ny » cuenta entero, igual que en PostgreSQL, que toma la
+// coincidencia más larga), después comas, punto y coma, saltos de línea y barras.
+const fragments = (text) => normalized(text).split(/\s+y\s+|\s+e\s+|\s+and\s+|[,;\n/]/).map((part) => part.trim()).filter(Boolean);
 
 export function parseNutritionRestrictions({ allergies = '', avoid = '' } = {}) {
   const allergyText = normalized(allergies);
   const allergenTags = Object.entries(ALLERGEN_TERMS)
     .filter(([, terms]) => terms.some((term) => allergyText.includes(term)))
     .map(([tag]) => tag);
-  // Cada fragmento de alergias que no es «ninguna» ni contiene un término conocido queda como NO reconocido.
-  const unrecognizedAllergies = fragments(allergies)
-    .filter((part) => !NONE.has(part) && !Object.values(ALLERGEN_TERMS).some((terms) => terms.some((term) => part.includes(term))));
+  // Cada fragmento de alergias que no es «ninguna» ni contiene un término conocido queda como NO reconocido (sin repetir, en
+  // orden de aparición). Un texto que en conjunto dice «ninguna» («N/A», «no tengo») no se trocea. Espejo exacto en servidor:
+  // private.genesis_nutrition_unrecognized_allergies (paridad probada en scripts/lab/f2-engine-parity.mjs).
+  const unrecognizedAllergies = NONE.has(allergyText) ? [] : [...new Set(fragments(allergies)
+    .filter((part) => !NONE.has(part) && !Object.values(ALLERGEN_TERMS).some((terms) => terms.some((term) => part.includes(term)))))];
   const avoidParts = String(avoid || '').split(/[,;\n]/).map(normalized).filter((term) => !NONE.has(term) && term.length >= 3);
   const supplementPreference = avoidParts.some((part) => SUPPLEMENT_TERMS.some((term) => part.includes(term))) ? 'DECLINED' : null;
   const avoidTerms = avoidParts.filter((part) => !SUPPLEMENT_TERMS.some((term) => part.includes(term)));
   return { allergenTags, unrecognizedAllergies, avoidTerms, supplementPreference, rawAllergies: allergies, rawAvoid: avoid };
+}
+
+export const ALLERGEN_TAGS = Object.freeze(Object.keys(ALLERGEN_TERMS));
+
+// Aclaraciones registradas por el coach para alergias no reconocidas: cada término aclarado deja de estar pendiente y aporta
+// sus alérgenos y/o se excluye como alimento a evitar. Un término sin aclarar sigue pendiente (ficha de revisión, sin menú).
+export function applyAllergyClarifications(restrictions, clarifications = []) {
+  const byTerm = new Map((clarifications || []).map((c) => [normalized(c.term), c]));
+  const clarified = restrictions.unrecognizedAllergies.filter((term) => byTerm.has(term));
+  const allergenTags = [...new Set([...restrictions.allergenTags, ...clarified.flatMap((term) => byTerm.get(term).allergenTags || [])
+    .filter((tag) => ALLERGEN_TAGS.includes(tag))])];
+  const avoidTerms = [...new Set([...restrictions.avoidTerms, ...clarified.filter((term) => byTerm.get(term).avoid)])];
+  return {
+    ...restrictions, allergenTags, avoidTerms,
+    unrecognizedAllergies: restrictions.unrecognizedAllergies.filter((term) => !byTerm.has(term)),
+    clarifiedAllergies: clarified,
+  };
 }
 
 export function foodRestrictionConflicts(food, restrictions = {}) {

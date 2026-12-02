@@ -7,7 +7,13 @@
 
 ## Estado
 
-**F2 CERRADA EN REVISIÓN** (2 dic 2026). Informe: `docs/CLOSING_REPORT_F2.md`. Se espera la revisión de cierre antes de integrar F2 o empezar F3.
+**F2 PENDIENTE**: la revisión de cierre (2 dic 2026) pide cuatro ajustes antes de integrar en develop:
+1. Interrupción entre guardar la encuesta y completar la propuesta: conservar la respuesta, estado pendiente visible y recuperación al reabrir, sin duplicados ni pérdida de ediciones.
+2. Cambio de objetivo: reutilizar la última actividad declarada con revisión y fecha de procedencia, confirmable o modificable; si no existe, pedir solo ese campo.
+3. Alergia no reconocida: ficha de revisión sin menú; la aclaración queda registrada antes de regenerar la propuesta alimentaria.
+4. Zona horaria del plan o del atleta para las vigencias; si falta, confirmación explícita (nunca la del dispositivo del coach en silencio).
+
+El cierre anterior (`ebcd092`) queda como base. Los cambios de servidor van en una migración nueva.
 
 ## Base y destino
 
