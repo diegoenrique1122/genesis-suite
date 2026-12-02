@@ -54,7 +54,7 @@ for (const code of ['GENESIS_NUTRITION_COACH_FORBIDDEN', 'GENESIS_NUTRITION_REVI
 }
 // Cada código conocido tiene un mensaje en español y ninguno filtra su identificador.
 for (const [code, message] of Object.entries(NUTRITION_ERROR_MESSAGES)) {
-  assert.ok(code.startsWith('GENESIS_NUTRITION_') && message.length > 10 && !message.includes('GENESIS_'), code);
+  assert.ok(/^GENESIS_(NUTRITION|PROPOSAL)_/.test(code) && message.length > 10 && !message.includes('GENESIS_'), code);
 }
 
 // 2. Quién ve acciones: super admin y coach EVOLUCION/ELITE; el coach IGNICION y el atleta no.

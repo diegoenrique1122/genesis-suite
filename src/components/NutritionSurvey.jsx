@@ -1,11 +1,32 @@
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { surveyDraft } from '../utils/nutritionSurvey';
 import { legacyFoodPreferences } from '../utils/legacyFoodPreferences';
 import { readNutritionCatalog } from '../services/nutritionCatalogService';
 import { goalLabel } from '../utils/goalContract.js';
+import { createNutritionProposalService } from '../services/nutritionProposalService';
+
+// F2 · Lo que ve el atleta sobre su propuesta (sin cifras ni rationale: eso lo revisa el coach).
+const ATHLETE_PROPOSAL_TEXT = {
+  PENDING: 'Tu propuesta semanal está pendiente de prepararse. Tu entrenador también puede prepararla.',
+  READY: 'Tu propuesta semanal está lista y tu entrenador la revisará antes de aprobarla.',
+  REVIEW_REQUIRED: 'Tu entrenador revisará tus datos antes de proponerte un plan.',
+  IN_REVIEW: 'Tu entrenador está revisando tu propuesta semanal.',
+  CLOSED: 'Tu entrenador ya revisó la propuesta de tu última encuesta.',
+  SUPERSEDED: 'Se reemplazó por una encuesta más reciente.',
+};
+const ATHLETE_BLOCK_TEXT = {
+  NO_COACH: 'Todavía no tienes un entrenador asignado: la propuesta se preparará cuando lo tengas.',
+  COACH_READ_ONLY: 'Tu entrenador revisará tus respuestas; tu plan actual no incluye propuestas nutricionales automáticas.',
+  ASSIGNMENT_MISMATCH: 'Tu entrenador revisará tus respuestas antes de preparar una propuesta.',
+  NO_NUTRITION_PROGRAM: 'Tu programa actual no incluye nutrición; tu entrenador decidirá los siguientes pasos.',
+  PROGRAM_NOT_WRITABLE: 'Tu programa no está activo ahora; la propuesta se preparará cuando lo esté.',
+};
+const athleteProposalText = (proposal) => (proposal?.state === 'BLOCKED'
+  ? ATHLETE_BLOCK_TEXT[proposal.blockReason] || 'Tu entrenador revisará tus respuestas.'
+  : ATHLETE_PROPOSAL_TEXT[proposal?.state] || '');
 
 const fields = [
  ['goal','¿Qué objetivo quieres acordar con tu entrenador?',250],
@@ -31,6 +52,8 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill })
   const [message,setMessage]=useState('');
   const [catalog,setCatalog]=useState([]);
   const [catalogError,setCatalogError]=useState('');
+  const [ownProposal,setOwnProposal]=useState(null);
+  const proposals=useMemo(()=>createNutritionProposalService(supabase),[]);
   const load=useCallback(async()=>{
     const {data,error:failure}=await supabase.rpc('genesis_nutrition_survey',{p_athlete:athleteId ?? null});
     if(failure) { setError('No se pudo cargar la encuesta.'); return; }
@@ -38,8 +61,25 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill })
     if (coach) {
       try { setCatalog(await readNutritionCatalog()); setCatalogError(''); }
       catch { setCatalog([]); setCatalogError('No se pudo cargar el catálogo nutricional verificado.'); }
+    } else if (athleteId) {
+      const read = await proposals.read(athleteId);
+      setOwnProposal(read.ok ? read.data?.proposal ?? null : null);
     }
-  },[athleteId,coach]);
+  },[athleteId,coach,proposals]);
+  // F2: tras enviar la encuesta, el motor calcula la propuesta en este navegador y el servidor la valida y la guarda. La tarea
+  // del coach ya existe (la creó el servidor al guardar la revisión): si esto falla, el coach puede prepararla desde la ficha.
+  async function generateOwnProposal(saved) {
+    if (coach || !athleteId) return null;
+    try {
+      const ownCatalog = await readNutritionCatalog().catch(() => []);
+      const result = await proposals.generate({ athleteId, survey: saved, catalog: ownCatalog, foodGroups: legacyFoodPreferences(saved?.legacyPreferences) });
+      const proposal = result.ok ? result.data?.proposal ?? null : null;
+      setOwnProposal(proposal);
+      return result.ok ? proposal : null;
+    } catch {
+      return null;
+    }
+  }
   useEffect(()=>{let active=true; queueMicrotask(()=>{if(active) void load();}); return()=>{active=false;};},[load]);
   async function action(kind) {
     if(busy) return;
@@ -50,6 +90,11 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill })
       });
       if(failure) throw failure;
       setSurvey(data); setDraft(null); setMessage(kind==='RESET'?'Se solicitó una nueva encuesta.':'Respuestas enviadas al entrenador.');
+      if (kind==='SAVE') {
+        const proposal = await generateOwnProposal(data);
+        if (!coach) setMessage(proposal ? athleteProposalText(proposal) || 'Respuestas enviadas al entrenador.'
+          : 'Respuestas enviadas al entrenador. La propuesta automática no se pudo preparar ahora; tu entrenador puede prepararla desde tu ficha.');
+      }
     } catch { setError('No se pudo guardar. Recarga la encuesta y revisa si cambió en otra sesión.'); }
     finally {setBusy(false);}
   }
@@ -76,6 +121,7 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill })
     {error && <p role="alert">{uiText(error, locale)} <button type="button" onClick={load} className="underline">{uiText("Recargar", locale)}</button></p>}
     {!survey ? <p>{uiText("Cargando encuesta…", locale)}</p> : <>
       <p className="text-sm text-neutral-300">{survey.pending?uiText("Pendiente de respuesta · revisión ", locale)+survey.revision:uiText("Respondida · revisión ", locale)+survey.latest?.revision}</p>
+      {!coach && ownProposal && !message ? <p data-testid="own-proposal" data-state={ownProposal.state} className="text-sm text-sky-200">{uiText(athleteProposalText(ownProposal), locale)}</p> : null}
       {!answers && previousFoods.length>0 && <details className="text-sm"><summary className="cursor-pointer">{uiText("Preferencias de la encuesta anterior", locale)}</summary><dl className="mt-3 space-y-3">{previousFoods.map(group=><div key={group.key}><dt className="font-semibold">{uiText(group.label, locale)}</dt><dd className="mt-1 leading-relaxed">{group.foods.map(food=>uiText(food,locale)).join(' · ')}</dd></div>)}</dl></details>}
       {answers && <dl className="space-y-2 text-sm">{fields.map(([key,label])=><div key={key}><dt className="text-neutral-400">{uiText(label, locale)}</dt><dd className="whitespace-pre-wrap break-words">{(key==='goal'?goalLabel(answers[key],locale):answers[key])||uiText("Sin respuesta", locale)}</dd></div>)}<div><dt>{uiText("Nivel de actividad", locale)}</dt><dd>{activityLevels.find(([id])=>id===answers.activityLevel)?.[1]||uiText("Sin respuesta", locale)}</dd></div><div><dt>{uiText("Sesiones por semana", locale)}</dt><dd>{answers.trainingSessions||uiText("Sin respuesta", locale)}</dd></div><div><dt>{uiText("Comidas al día", locale)}</dt><dd>{answers.meals}</dd></div></dl>}
       {coach ? <>

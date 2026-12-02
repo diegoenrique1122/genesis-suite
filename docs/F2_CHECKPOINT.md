@@ -116,9 +116,22 @@ Las dos fluyen a la misma tabla, por eso el origen se normaliza por **(atleta, r
    - `preparation_state` (`RAW`, `DRY`, `COOKED`, `DRAINED` o `NULL` si se desconoce), solo cuando la descripción USDA lo documenta;
    - el atleta puede leer el catálogo de referencia (lo necesita para generar su propuesta).
 
+## Avance
+
+| Commit | Contenido | Evidencia |
+|---|---|---|
+| `c004fd2` F2.0 | Inventario, laboratorio `genesis-f2` y línea base | verify, F0 117, fotos 13, F1 30, alta E2E 27 |
+| `d6b8e57` F2.A | Motor JS: reglas versionadas, rationale, estados sin cifras inventadas, propuesta semanal, optimizador con candados y precisión, suplementos | 69 unitarias |
+| `ddab8bd` F2.B | Migración `20261202005535` (propuestas, tarea, candados, catálogo) | suite F2 46/46, ciclo 17/17, concurrencia 15/15, paridad JS/SQL 648/648 |
+| `3f27c5c` F2.C | Migración `20261202011916` (vigencia futura, «Repetir semana», resolutor único, Disciplina semanal) | suites F2 75/75, ciclo 16/16 |
+
+**Hallazgos durante la implementación** (resueltos en F2):
+- La prueba de concurrencia encontró un interbloqueo entre completar la propuesta y una respuesta simultánea de la encuesta: el disparador tomaba bloqueos de clave sobre programa y coach. `program_id` y `coach_id` de la propuesta quedan sin clave foránea (informativos; la elegibilidad se recalcula siempre).
+- **Defecto previo en Disciplina:** `save_daily_discipline_checkin` contaba las comidas del tipo de día de **toda la semana**, así que un plan de 7 días (como la propuesta semanal que ya existía) no se podía registrar. Reproducido en la base del ciclo; la migración de vigencia futura lo corrige contando solo el día de la semana resuelto. No cambia identificadores, tipo de día ni la selección EVERY_DAY.
+
 ## Próximo paso exacto
 
-Motor en JS con pruebas unitarias. Después la migración de propuestas, candados y catálogo, y luego la de vigencia futura.
+Cliente: servicio de propuestas, generación automática en el envío del atleta, tarea y rationale del coach, comparación, candados, regeneración, precisión, programación y «Repetir semana». Después: instalación en revisión y E2E.
 
 ## Bloqueos y procesos temporales activos
 

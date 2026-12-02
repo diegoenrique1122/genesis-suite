@@ -36,6 +36,24 @@ export const NUTRITION_ERROR_MESSAGES = {
   GENESIS_NUTRITION_VERSION_REQUIRED: 'Falta indicar la versión que se quiere modificar.',
   GENESIS_NUTRITION_SUBMITTED_VERSION_IMMUTABLE: 'La versión ya fue enviada a revisión y no puede editarse.',
   GENESIS_NUTRITION_REVIEWED_VERSION_IMMUTABLE: 'La versión ya fue revisada y no puede editarse.',
+  // F2 · candados, programación y propuesta automática.
+  GENESIS_NUTRITION_MEAL_LOCKED: 'Una comida fijada no puede cambiarse ni quitarse. Desfíjala primero o déjala como estaba.',
+  GENESIS_NUTRITION_SCHEDULE_FUTURE_REQUIRED: 'Solo se puede programar una versión aprobada que empiece después de hoy.',
+  GENESIS_NUTRITION_SCHEDULE_OCCUPIED: 'Ya hay otro cambio programado. Cancélalo antes de programar uno nuevo.',
+  GENESIS_NUTRITION_REPEAT_DATES_INVALID: 'La fecha de fin debe ser posterior a la de inicio.',
+  GENESIS_NUTRITION_SCHEDULED_VERSION_INVALID: 'Esa versión no puede programarse.',
+  GENESIS_PROPOSAL_FORBIDDEN: 'Tu cuenta no puede realizar esta acción sobre la propuesta nutricional.',
+  GENESIS_PROPOSAL_STALE: 'Llegó una revisión más nueva de la encuesta: esta propuesta ya no se actualiza. Recargamos el estado.',
+  GENESIS_PROPOSAL_STALE_REVISION: 'Otra sesión cambió la propuesta. Recargamos el estado; revísalo y vuelve a intentar.',
+  GENESIS_PROPOSAL_STALE_CONTEXT: 'Los datos del atleta cambiaron mientras se calculaba la propuesta. Vuelve a prepararla.',
+  GENESIS_PROPOSAL_STATE_INVALID: 'La propuesta ya no está en un estado que permita esta acción. Recargamos el estado.',
+  GENESIS_PROPOSAL_NOT_FOUND: 'No encontramos esa propuesta. Recargamos el estado.',
+  GENESIS_PROPOSAL_NO_SURVEY: 'El atleta todavía no respondió la encuesta nutricional.',
+  GENESIS_PROPOSAL_RATIONALE_INVALID: 'La propuesta calculada no tiene un formato válido; no se guardó nada.',
+  GENESIS_PROPOSAL_DRAFT_INVALID: 'La propuesta calculada no tiene un formato válido; no se guardó nada.',
+  GENESIS_PROPOSAL_PAYLOAD_INVALID: 'La propuesta calculada no tiene un formato válido; no se guardó nada.',
+  GENESIS_PROPOSAL_MEAL_NOT_FOUND: 'Esa comida ya no existe en el borrador. Recargamos el estado.',
+  GENESIS_PROPOSAL_BLOCKED: 'La propuesta está bloqueada: revisa el motivo indicado.',
 };
 const LIMITS_ERROR = 'Un valor está fuera de los límites permitidos. Revisa cantidades, objetivos y fechas.';
 const GENERIC_ERROR = 'No pudimos completar la acción. Intenta nuevamente.';
@@ -44,11 +62,13 @@ const GENERIC_ERROR = 'No pudimos completar la acción. Intenta nuevamente.';
 const REFRESH_CODES = new Set([
   'GENESIS_NUTRITION_STALE_REVISION', 'GENESIS_NUTRITION_STALE_SELECTION',
   'GENESIS_NUTRITION_DRAFT_REQUIRED', 'GENESIS_NUTRITION_PENDING_REQUIRED',
+  'GENESIS_NUTRITION_MEAL_LOCKED', 'GENESIS_PROPOSAL_STALE', 'GENESIS_PROPOSAL_STALE_REVISION', 'GENESIS_PROPOSAL_STATE_INVALID',
+  'GENESIS_PROPOSAL_NOT_FOUND', 'GENESIS_PROPOSAL_MEAL_NOT_FOUND',
 ]);
 
 export function nutritionErrorCode(error) {
   const text = [error?.message, error?.details, error?.hint].filter(Boolean).join(' ');
-  return text.match(/GENESIS_NUTRITION_[A-Z_]+/)?.[0] ?? null;
+  return text.match(/GENESIS_(?:NUTRITION|PROPOSAL)_[A-Z_]+/)?.[0] ?? null;
 }
 
 // Nunca devuelve texto crudo del servidor: solo un mensaje conocido o el genérico.
@@ -82,6 +102,25 @@ export function versionActions({ version, plan, program, canManage, now = new Da
   return [];
 }
 
+// F2 · Programación de versiones aprobadas (vigencia futura). La fecha la decide el servidor en la zona de la versión; aquí solo
+// se decide qué botones mostrar: programar una aprobada futura, cancelar la programada y repetir una aprobada.
+export function scheduleActions({ version, plan, program, canManage, now = new Date(), today = null }) {
+  if (!canManage || !programWritable(program, now) || version.status !== 'APPROVED') return [];
+  const actions = [];
+  const localToday = today ?? localDateIn(version.time_zone, now);
+  if (plan?.scheduled_version_id === version.id) actions.push('UNSCHEDULE');
+  else if (plan?.active_version_id !== version.id && version.starts_on && version.starts_on > localToday) actions.push('SCHEDULE');
+  actions.push('REPEAT');
+  return actions;
+}
+function localDateIn(timeZone, now) {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  } catch {
+    return now.toISOString().slice(0, 10);
+  }
+}
+
 // Selección frente a vigencia. `plan.active_version_id` solo dice qué versión está SELECCIONADA; que el atleta la vea depende de
 // la autoridad del servidor (genesis_get_effective_nutrition_plan: estado del programa, fecha local y vigencia de la versión).
 // Esta función no calcula fechas ni estados: traduce el `state` que devolvió el servidor. Si no hay respuesta, o no corresponde a
@@ -96,7 +135,9 @@ export const SELECTION_PROGRAM_REASON = {
   PROGRAM_UNAVAILABLE: 'el estado del programa no permite mostrar el plan',
 };
 export function describeSelection({ plan, effective }) {
-  const selectedId = plan?.active_version_id ?? null;
+  // F2: una versión programada cuya fecha ya llegó es la vigente aunque todavía no se haya consolidado como seleccionada.
+  const scheduledNow = plan?.scheduled_version_id && effective?.selected_version_id === plan.scheduled_version_id;
+  const selectedId = scheduledNow ? plan.scheduled_version_id : plan?.active_version_id ?? null;
   if (!selectedId) return { kind: 'NONE', selectedId: null, serverState: null };
   const state = typeof effective?.state === 'string' ? effective.state : null;
   const answered = effective?.selected_version_id ?? null;
@@ -388,7 +429,7 @@ export function createNutritionPlanService(client) {
     if (!program) return { actor, canManage, program: null, plan: null, versions: [] };
 
     const { data: plan, error: planError } = await client
-      .from('athlete_nutrition_plans').select('id, active_version_id, selection_revision, selected_at').eq('program_id', program.id).maybeSingle();
+      .from('athlete_nutrition_plans').select('id, active_version_id, scheduled_version_id, selection_revision, selected_at').eq('program_id', program.id).maybeSingle();
     if (planError) throw planError;
     if (!plan) return { actor, canManage, program, plan: null, versions: [] };
 
@@ -398,7 +439,7 @@ export function createNutritionPlanService(client) {
     // Vigencia según el servidor (misma RPC que lee el atleta). Un fallo aquí NO rompe el panel: `effective` queda en null y el panel
     // muestra la versión como «seleccionada» sin afirmar su vigencia.
     let effective = null;
-    if (plan.active_version_id) {
+    if (plan.active_version_id || plan.scheduled_version_id) {
       try {
         const { data, error } = await client.rpc('genesis_get_effective_nutrition_plan', { p_program_id: program.id, p_day_type: 'EVERY_DAY' });
         effective = error || !data || typeof data !== 'object' ? null : data;
