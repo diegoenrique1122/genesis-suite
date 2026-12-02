@@ -18,10 +18,18 @@ export const F2_MIGRATIONS = Object.freeze({
     revert: 'supabase/rollbacks/20261202005535_genesis_f2_nutrition_proposals.revert.sql',
     applied: "select (to_regprocedure('public.genesis_nutrition_proposal(text,uuid,uuid,integer,jsonb)') is not null)::text",
   },
+  schedule: {
+    migration: 'supabase/migrations/20261202011916_genesis_f2_nutrition_schedule.sql',
+    revert: 'supabase/rollbacks/20261202011916_genesis_f2_nutrition_schedule.revert.sql',
+    applied: "select (to_regprocedure('private.genesis_nutrition_effective_version_id(uuid,timestamp with time zone)') is not null)::text",
+  },
 });
 const PRESERVED = ['private.nutrition_proposals', 'private.nutrition_meal_locks'];
+// La reversión de la vigencia futura conserva la columna de programaciones (y su índice parcial).
+const PRESERVED_COLUMN = 'public.athlete_nutrition_plans.scheduled_version_id';
+const PRESERVED_INDEX = 'public.athlete_nutrition_plans_scheduled_version_idx';
 
-const fp = (exclude = []) => {
+const fp = (exclude = [], { column = '', index = '' } = {}) => {
   const ex = exclude.length ? exclude.map((t) => `'${t}'`).join(',') : "''";
   return `select concat_ws('|',
   (select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','private')),
@@ -33,12 +41,12 @@ const fp = (exclude = []) => {
   (select md5(coalesce((select string_agg(c.oid::regclass::text || '=' || (select string_agg(x::text, ' ' order by x::text) from unnest(coalesce(c.relacl, acldefault((case when c.relkind = 'S' then 's' else 'r' end)::"char", c.relowner))) x), ',' order by c.oid::regclass::text) from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r','v','m','S','p') and c.oid::regclass::text not in (${ex})), '')
      || coalesce((select string_agg(p.oid::regprocedure::text || '=' || (select string_agg(x::text, ' ' order by x::text) from unnest(coalesce(p.proacl, acldefault('f'::"char", p.proowner))) x), ',' order by p.oid::regprocedure::text) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','private')), ''))),
   (select md5(coalesce(string_agg(policyname || ':' || permissive || ':' || cmd || ':' || coalesce(qual, '') || '|' || coalesce(with_check, ''), ',' order by policyname), '')) from pg_policies where schemaname = 'storage' and tablename = 'objects'),
-  (select md5(coalesce(string_agg(schemaname || '.' || indexname || ':' || indexdef, ',' order by schemaname, indexname), '')) from pg_indexes where schemaname in ('public','private') and schemaname || '.' || tablename not in (${ex})),
-  (select md5(coalesce(string_agg(c.oid::regclass::text || '.' || a.attname || ':' || format_type(a.atttypid, a.atttypmod), ',' order by c.oid::regclass::text, a.attnum), '')) from pg_attribute a join pg_class c on c.oid = a.attrelid join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('public','private') and c.relkind = 'r' and a.attnum > 0 and not a.attisdropped and c.oid::regclass::text not in (${ex}))
+  (select md5(coalesce(string_agg(schemaname || '.' || indexname || ':' || indexdef, ',' order by schemaname, indexname), '')) from pg_indexes where schemaname in ('public','private') and schemaname || '.' || tablename not in (${ex}) and schemaname || '.' || indexname <> '${index}'),
+  (select md5(coalesce(string_agg(c.oid::regclass::text || '.' || a.attname || ':' || format_type(a.atttypid, a.atttypmod), ',' order by c.oid::regclass::text, a.attnum), '')) from pg_attribute a join pg_class c on c.oid = a.attrelid join pg_namespace n on n.oid = c.relnamespace where n.nspname in ('public','private') and c.relkind = 'r' and a.attnum > 0 and not a.attisdropped and c.oid::regclass::text not in (${ex}) and n.nspname || '.' || c.relname || '.' || a.attname <> '${column}')
 )`.replace(/\n/g, ' ');
 };
 
-const fingerprint = (exclude = []) => queryLocal(fp(exclude))[0].join('|');
+const fingerprint = (exclude = [], extra = {}) => queryLocal(fp(exclude, extra))[0].join('|');
 const run = (file) => {
   const r = psqlLocal(readFileSync(resolve(REPO, file), 'utf8'), { single: false, tuples: false });
   // Lanza (no sale del proceso) para que la limpieza de la semilla se ejecute también ante un fallo.
@@ -61,6 +69,7 @@ ${sql}`, { single: true, tuples: true });
 const SEEDS = {
   coach: 'f2000000-0000-4000-8000-000000000001',
   athlete: 'f2000000-0000-4000-8000-000000000002',
+  athlete2: 'f2000000-0000-4000-8000-000000000003',
 };
 const seedUser = (id, tag, type) => queryLocal(`begin;
   insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -177,9 +186,131 @@ function cycleProposals() {
   return { a, b, c, d, aEx };
 }
 
+// ---------------------------------------------------------------------------------------------------- vigencia futura
+const SESSION = { athlete: 'f2000000-0000-4000-8000-0000000000a1', athlete2: 'f2000000-0000-4000-8000-0000000000a2' };
+const TZ = 'America/Bogota';
+// Disciplina es SECURITY INVOKER: se ejecuta con rol authenticated y una sesión real (la RLS la exige).
+const asAthlete = (uid, sid, sql) => {
+  const r = psqlLocal(`select set_config('request.jwt.claims', json_build_object('sub', '${uid}', 'role', 'authenticated', 'aal', 'aal1', 'session_id', '${sid}')::text, true);
+select set_config('request.jwt.claim.sub', '${uid}', true);
+set local role authenticated;
+${sql}`, { single: true, tuples: true });
+  return r.status === 0 ? `OK:${r.stdout.trim().split('\n').pop()}` : `ERR:${redact(r.stderr).split('\n').find((l) => /ERROR/.test(l)) ?? ''}`;
+};
+const approvedSql = (athleteUser, title, startsExpr, weekly, meals) => `
+  insert into public.athlete_nutrition_plan_versions (plan_id, version_number, title, time_zone, starts_on, target_calories_kcal, target_protein_g, target_carbs_g, target_fat_g, authored_by)
+  select n.id, (select coalesce(max(version_number), 0) + 1 from public.athlete_nutrition_plan_versions where plan_id = n.id), '${title}', '${TZ}', ${startsExpr}, 2000, 140, 220, 60, '${SEEDS.coach}'
+  from public.athlete_nutrition_plans n join public.athletes_profile a on a.id = n.athlete_id where a.user_id = '${athleteUser}';
+  insert into public.athlete_nutrition_meals (version_id, week_day, day_type, meal_number, title)
+  select v.id, d, 'EVERY_DAY', m, '${title} ' || d || '-' || m from public.athlete_nutrition_plan_versions v,
+    generate_series(${weekly ? 1 : 0}, ${weekly ? 7 : 0}) d, generate_series(1, ${meals}) m where v.title = '${title}';
+  insert into public.athlete_nutrition_meal_items (meal_id, position, food_name, quantity, quantity_unit)
+  select m.id, 1, 'Ciclo', 100, 'G' from public.athlete_nutrition_meals m join public.athlete_nutrition_plan_versions v on v.id = m.version_id where v.title = '${title}';
+  update public.athlete_nutrition_plan_versions set status = 'PENDING_REVIEW', submitted_at = clock_timestamp() where title = '${title}';
+  update public.athlete_nutrition_plan_versions set status = 'APPROVED', reviewed_by = '${SEEDS.coach}', reviewed_at = clock_timestamp(), review_note = 'Ciclo' where title = '${title}';`;
+const versionIdOf = (title) => value(`select id from public.athlete_nutrition_plan_versions where title = '${title}'`);
+const programOf = (uid) => value(`select p.id from public.athlete_programs p join public.athletes_profile a on a.id = p.athlete_id where a.user_id = '${uid}'`);
+
+function seedSchedule() {
+  seedUser(SEEDS.coach, 'f2s-coach', 'COACH');
+  seedUser(SEEDS.athlete, 'f2s-athlete', 'ATHLETE');
+  seedUser(SEEDS.athlete2, 'f2s-athlete2', 'ATHLETE');
+  const athletes = [[SEEDS.athlete, SESSION.athlete], [SEEDS.athlete2, SESSION.athlete2]];
+  queryLocal(`begin;
+    update public.users_master set account_status = 'ACTIVE' where id in ('${SEEDS.coach}', '${SEEDS.athlete}', '${SEEDS.athlete2}');
+    update public.coaches_profile set b2b_plan = 'EVOLUCION' where user_id = '${SEEDS.coach}';
+    ${athletes.map(([uid, sid]) => `
+    insert into auth.sessions (id, user_id, created_at, updated_at, aal) values ('${sid}', '${uid}', now(), now(), 'aal1');
+    update public.athletes_profile set coach_id = (select id from public.coaches_profile where user_id = '${SEEDS.coach}'),
+      b2c_plan = 'EVOLUCION', is_onboarded = true, legal_accepted = true, full_name = 'F2 ciclo', gender = 'Masculino', age = 30, weight = 75, height = 178,
+      goal = 'MAINTENANCE' where user_id = '${uid}';
+    insert into public.athlete_programs (athlete_id, coach_id, package_tier, service_focus, duration_value, duration_unit, starts_at, ends_at, status)
+    select id, coach_id, 'EVOLUCION', 'BOTH', 4, 'WEEK', now() - interval '2 days', now() + interval '26 days', 'ACTIVE' from public.athletes_profile where user_id = '${uid}';
+    insert into public.athlete_nutrition_plans (athlete_id, program_id)
+    select p.athlete_id, p.id from public.athlete_programs p join public.athletes_profile a on a.id = p.athlete_id where a.user_id = '${uid}';`).join('\n')}
+    ${approvedSql(SEEDS.athlete, 'Ciclo semanal', `(now() at time zone '${TZ}')::date - 1`, true, 3)}
+    ${approvedSql(SEEDS.athlete, 'Ciclo futura', `(now() at time zone '${TZ}')::date + 3`, true, 3)}
+    ${approvedSql(SEEDS.athlete2, 'Ciclo clasica', `(now() at time zone '${TZ}')::date - 1`, false, 2)}
+    ${approvedSql(SEEDS.athlete2, 'Ciclo vigente programada', `(now() at time zone '${TZ}')::date - 1`, false, 2)}
+    update public.athlete_nutrition_plans n set active_version_id = (select id from public.athlete_nutrition_plan_versions where title = 'Ciclo semanal')
+    from public.athletes_profile a where a.id = n.athlete_id and a.user_id = '${SEEDS.athlete}';
+    update public.athlete_nutrition_plans n set active_version_id = (select id from public.athlete_nutrition_plan_versions where title = 'Ciclo clasica')
+    from public.athletes_profile a where a.id = n.athlete_id and a.user_id = '${SEEDS.athlete2}';
+    commit;`);
+}
+
+const checkinWeekly = () => {
+  const version = versionIdOf('Ciclo semanal');
+  const payload = value(`select jsonb_build_object('time_zone', '${TZ}', 'metrics', jsonb_build_object('water', '2', 'sleep', '7', 'steps', '9000'),
+    'training', jsonb_build_object('completed', 'YES'), 'plan_version_id', '${version}', 'resolved_day_type', 'EVERY_DAY',
+    'meals', jsonb_agg(jsonb_build_object('meal_num', m.meal_number, 'status', 'YES', 'meal_id', m.id, 'plan_version_id', '${version}') order by m.meal_number))::text
+    from public.athlete_nutrition_meals m where m.version_id = '${version}' and m.week_day = extract(isodow from (now() at time zone '${TZ}'))::int`);
+  const r = asAthlete(SEEDS.athlete, SESSION.athlete, `select saved_payload->>'plan_version_id' from public.save_daily_discipline_checkin('${payload}'::jsonb);`);
+  queryLocal(`delete from public.daily_logs where user_id = '${SEEDS.athlete}';`);
+  return r;
+};
+const effectiveOf = (uid) => as(uid, `select public.genesis_get_effective_nutrition_plan('${programOf(uid)}', 'EVERY_DAY')->'effective_plan'->>'version_id';`);
+const versionsHash = () => value(`select md5(string_agg(to_jsonb(v)::text, ',' order by v.id)) from public.athlete_nutrition_plan_versions v where v.title like 'Ciclo %'`);
+
+function cycleSchedule() {
+  const { migration, revert, applied } = F2_MIGRATIONS.schedule;
+  if (value(F2_MIGRATIONS.proposals.applied) !== 'true') fail('la vigencia futura requiere la migración de propuestas aplicada.');
+  if (value(applied) !== 'false') fail('la migración de vigencia futura ya está aplicada: el ciclo parte de su base.');
+  console.log('F2 · ciclo de la migración de vigencia futura (genesis-f2)');
+  const a = fingerprint();
+  const aEx = fingerprint([], { column: PRESERVED_COLUMN, index: PRESERVED_INDEX });
+  seedSchedule();
+  const weekly = versionIdOf('Ciclo semanal');
+  const future = versionIdOf('Ciclo futura');
+  const classic = versionIdOf('Ciclo clasica');
+  const promoted = versionIdOf('Ciclo vigente programada');
+  const base = checkinWeekly();
+  check('S1', 'base (antes de F2): Disciplina NO puede registrar un plan de 7 días (defecto previo documentado)',
+    base.startsWith('ERR') && /meal records do not match/.test(base), base);
+  check('S2', 'base: las versiones vigentes son las seleccionadas', effectiveOf(SEEDS.athlete) === `OK:${weekly}` && effectiveOf(SEEDS.athlete2) === `OK:${classic}`);
+
+  run(migration);
+  check('B1', 'aplicar: ninguna versión vigente cambia', effectiveOf(SEEDS.athlete) === `OK:${weekly}` && effectiveOf(SEEDS.athlete2) === `OK:${classic}`);
+  const fixed = checkinWeekly();
+  check('B2', 'aplicar: Disciplina registra el plan de 7 días con las comidas de hoy', fixed === `OK:${weekly}`, fixed);
+  const rev = value(`select selection_revision from public.athlete_nutrition_plans n join public.athletes_profile a on a.id = n.athlete_id where a.user_id = '${SEEDS.athlete}'`);
+  const scheduled = as(SEEDS.coach, `select public.genesis_schedule_nutrition_version('${programOf(SEEDS.athlete)}', '${future}', ${rev})->>'scheduled_version_id';`);
+  check('B3', 'aplicar: el coach programa la versión futura y hoy sigue la actual', scheduled === `OK:${future}` && effectiveOf(SEEDS.athlete) === `OK:${weekly}`, scheduled);
+  queryLocal(`update public.athlete_nutrition_plans n set scheduled_version_id = '${promoted}' from public.athletes_profile a where a.id = n.athlete_id and a.user_id = '${SEEDS.athlete2}';`);
+  check('B4', 'aplicar: una programación cuya fecha ya llegó es la vigente (resolutor único)', effectiveOf(SEEDS.athlete2) === `OK:${promoted}`);
+  const versions = versionsHash();
+  const b = fingerprint();
+  let rejected = false;
+  try { run(migration); } catch { rejected = true; }
+  check('B5', 'reaplicar sobre la migración aplicada: el preflight lo detiene', rejected);
+
+  run(revert);
+  const c = fingerprint([], { column: PRESERVED_COLUMN, index: PRESERVED_INDEX });
+  check('C1', 'revertir: catálogo idéntico a la base salvo la columna de programaciones conservada', c === aEx, `${aEx}\n             vs ${c}`);
+  check('C2', 'revertir: la programación ya vigente se consolida y el atleta conserva su plan de hoy',
+    effectiveOf(SEEDS.athlete2) === `OK:${promoted}`
+    && value(`select (active_version_id = '${promoted}' and scheduled_version_id is null)::text from public.athlete_nutrition_plans n join public.athletes_profile a on a.id = n.athlete_id where a.user_id = '${SEEDS.athlete2}'`) === 'true');
+  check('C3', 'revertir: la programación futura se conserva (inerte) y hoy sigue la actual',
+    effectiveOf(SEEDS.athlete) === `OK:${weekly}`
+    && value(`select scheduled_version_id from public.athlete_nutrition_plans n join public.athletes_profile a on a.id = n.athlete_id where a.user_id = '${SEEDS.athlete}'`) === future);
+  check('C4', 'revertir: versiones intactas (ninguna se borra ni se modifica)', versionsHash() === versions);
+  const reverted = checkinWeekly();
+  check('C5', 'revertir: vuelve el comportamiento anterior de Disciplina (por eso la interfaz de F2 se retira antes)', reverted.startsWith('ERR'), reverted);
+
+  run(migration);
+  const d = fingerprint();
+  check('D1', 'reaplicar: mismo catálogo que la primera aplicación', d === b, `${b}\n             vs ${d}`);
+  check('D2', 'reaplicar: la programación conservada vuelve a regir en su fecha y hoy sigue la actual',
+    effectiveOf(SEEDS.athlete) === `OK:${weekly}` && value(`select private.genesis_nutrition_effective_version_id(n.id, ((now() at time zone '${TZ}')::date + 3)::timestamp at time zone '${TZ}') from public.athlete_nutrition_plans n join public.athletes_profile a on a.id = n.athlete_id where a.user_id = '${SEEDS.athlete}'`) === future);
+  const again = checkinWeekly();
+  check('D3', 'reaplicar: Disciplina vuelve a registrar el plan de 7 días', again === `OK:${weekly}`, again);
+  return { a, b, c, d, aEx };
+}
+
 function cleanup() {
   const ids = Object.values(SEEDS).map((id) => `'${id}'`).join(',');
   queryLocal(`begin;
+    delete from public.daily_logs where user_id in (${ids});
     delete from public.system_notifications where recipient_id in (${ids});
     delete from public.athletes_profile where user_id in (${ids});
     delete from public.coaches_profile where user_id in (${ids});
@@ -197,8 +328,16 @@ try {
   assertLocalTarget();
   if (value("select count(*) from auth.users where email like 'f0-%@example.test'") !== '0') fail('el laboratorio tiene cuentas f0-* antes de empezar.');
   const which = process.argv[2] ?? 'proposals';
-  if (!['proposals'].includes(which)) fail('uso: f2-migration-cycle.mjs proposals');
-  const prints = cycleProposals();
+  if (!['proposals', 'schedule', 'all'].includes(which)) fail('uso: f2-migration-cycle.mjs proposals|schedule|all');
+  let prints;
+  if (which === 'all') {
+    // Base sin F2 → propuestas (ciclo completo) → vigencia futura (ciclo completo). Termina con las dos aplicadas.
+    prints = cycleProposals();
+    cleanup();
+    prints = cycleSchedule();
+  } else {
+    prints = which === 'proposals' ? cycleProposals() : cycleSchedule();
+  }
   cleanup();
   console.log(`\nHuellas  A base ${prints.a}\n         B F2   ${prints.b}\n         C rev  ${prints.c} (sin tablas conservadas; base: ${prints.aEx})\n         D F2   ${prints.d}`);
   console.log(`F2 · ciclo: ${results.filter(Boolean).length}/${results.length} correctas. El laboratorio queda con la migración aplicada.`);
