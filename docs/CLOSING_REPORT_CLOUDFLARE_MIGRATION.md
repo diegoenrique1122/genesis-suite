@@ -64,6 +64,10 @@ seguir el procedimiento de reversión de servidor ensayado. Conservar respaldos,
 
 ## Pendiente para el cierre de aceptación
 
+Diego confirmó el 3 de diciembre de 2026: «perfecto luce bien». Se registra como aceptación visual de lo publicado.
+No especificó el recorrido autenticado ni sus resultados por función; no se atribuyen pruebas de chat, exportación,
+idioma, unidades ni entrega push a esa confirmación.
+
 1. Diego entra con su propia cuenta de coach y comprueba Hoy, roster, ficha de atleta, chat, PDF/Excel, ES/EN y kg/lb,
    sin modificar datos reales. No se solicita ni utiliza la contraseña de ningún atleta.
 2. Push: la clave pública está en el paquete, pero no hay prueba de entrega aceptada en el nuevo dominio. Los usuarios

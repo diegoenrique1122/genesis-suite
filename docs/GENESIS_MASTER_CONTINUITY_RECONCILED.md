@@ -9,7 +9,8 @@ Cloudflare sirve https://genesis-os.diegoenrique1122.workers.dev/; verificación
 Auth Site URL actualizado al dominio nuevo; Netlify conserva su interfaz antigua bajo bloqueo PostgREST (8/8).
 Datos: 46 tablas previas idénticas, catálogo alimentario con columnas originales preservadas y ocho tablas nuevas vacías.
 Respaldos `prod-E` y `prod-cloudflare-post-20261203` fuera de Git. No se crearon QA en producción ni se activaron banderas.
-Falta prueba autenticada de Diego; push y dispositivos físicos sin aceptación. F5 no iniciado.
+Diego aceptó visualmente la publicación («perfecto luce bien»). Falta detalle del recorrido autenticado completo;
+push y dispositivos físicos sin aceptación. F5 no iniciado.
 No repetir instalación ni fusionar de nuevo el PR. Informe: `docs/CLOSING_REPORT_CLOUDFLARE_MIGRATION.md`.
 
 Fecha de revisión: 31 de octubre de 2026, America/New_York.
