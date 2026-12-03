@@ -276,7 +276,7 @@ Solo cambia el frontend: 7 archivos de `src/` (+85/−20), sin migraciones, Edge
 arneses, pruebas y documentación. La rama también contiene los dos commits de documentación de la ventana
 (`b2e290c`, `64f5e1a`).
 
-1. Diego revisa la rama `qa/cloudflare-acceptance-20261203`.
+1. Diego revisa la rama `qa/cloudflare-acceptance-20261203`, que hoy es solo local. Para abrir el PR, la publica con `git push -u origin qa/cloudflare-acceptance-20261203`. La rama remota `release/cloudflare-migration-f4` ya está en `691c892`: contiene todas las correcciones de código, pero no QA-CF.5 (diagnóstico del arnés) ni QA-CF.6 (documentación).
 2. Diego abre un PR contra `main`. El CI debe quedar en verde (`npm run verify`).
 3. Fusionar con merge commit. Workers Builds publica `main` en `genesis-os`.
 4. Verificar sin cuentas, con `GENESIS_APP_COMMIT=<merge>`:
