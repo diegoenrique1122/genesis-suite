@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { OPEN_PROGRAM_MESSAGE, describeConcurrencyError, isNoRows, isOpenProgramExists, requireWrittenRow } from '../src/utils/writeResult.js';
 import { ATHLETE_LIMIT_MESSAGE, CUSTOM_PLAN_STUDY_MESSAGE, describeAthleteLimitError } from '../src/utils/coachCapacity.js';
+import { programActivationConfirmText } from '../src/utils/programActivationText.js';
 
 const raw = readFileSync(new URL('../src/pages/ClientProfile.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const cut = (startMarker, endMarker) => {
@@ -43,7 +44,7 @@ function world({ gate = { data: null, error: null }, update = { data: [{ id: 'a1
   w.handlers = (extra = {}) => {
     const deps = {
       uiText, locale: 'es',
-      supabase, requireWrittenRow, isNoRows, describeConcurrencyError, isOpenProgramExists, OPEN_PROGRAM_MESSAGE, describeAthleteLimitError, window: { confirm: (m) => { w.confirms.push(m); return true; } },
+      supabase, requireWrittenRow, isNoRows, describeConcurrencyError, isOpenProgramExists, OPEN_PROGRAM_MESSAGE, describeAthleteLimitError, programActivationConfirmText, window: { confirm: (m) => { w.confirms.push(m); return true; } },
       // Renovación: el vencimiento lo decide la pantalla (solo para mostrar) y, tras confirmar, el estado se recarga del servidor.
       programExpired: false, reloadProgramState: async () => { w.reloads += 1; return true; },
       usesVersionedNutrition: w.uses, athlete: { id: 'a1', coach_customizations: { alerts: [] } },
@@ -192,13 +193,16 @@ assert.match(raw, /<NutritionVersionsPanel key=\{nutritionPanelKey\} athleteId=\
 assert.match(raw, /const gate = await queryNutritionGate\(profileData\.id\);\s+setUsesVersionedNutrition\(gate\.error \? null : gate\.has\);/, 'la carga inicial usa el mismo helper');
 assert.equal((raw.match(/setUsesVersionedNutrition\(/g) || []).length, 2, 'la bandera solo se escribe en la carga y en refreshNutritionGate');
 assert.ok(!/setTimeout|setInterval/.test(SOURCES.save + SOURCES.refresh + SOURCES.activate), 'ningún reintento automático');
-// 9. Renovación de un programa vencido: la confirmación explica el cierre (EXPIRED), el estado se recarga del servidor tras confirmar
+// 9. Renovación de un programa vencido: la confirmación explica el cierre (en palabras, sin códigos), el estado se recarga del servidor tras confirmar
 //    y no se recarga si el servidor rechaza.
 {
   const w = world({ gate: { data: null, error: null }, rpc: { data: { ok: true, service_focus: 'TRAINING', package_tier: 'IGNICION', ends_at: '2027-01-31T00:00:00Z', closed_program_ids: ['old'] }, error: null } });
   await w.handlers({ programExpired: true, programPlan: 'IGNICION', programFocus: 'TRAINING' }).handleActivateAthleteProgram();
   assert.match(w.confirms[0], /Renovar/, 'renovación: la confirmación habla de renovar');
-  assert.match(w.confirms[0], /EXPIRED/, 'renovación: explica que el programa vencido se cierra como EXPIRED');
+  // QA posterior a Cloudflare (3 dic 2026): antes se exigía el código EXPIRED en el diálogo; ahora se exige el texto legible
+  // y se prohíben los códigos internos (plan, unidad y estado).
+  assert.match(w.confirms[0], /El programa vencido se cerrará como vencido/, 'renovación: explica que el programa vencido se cierra');
+  assert.doesNotMatch(w.confirms[0], /\b(EXPIRED|IGNICION|EVOLUCION|ELITE|DAY|WEEK|MONTH|YEAR)\b/, 'renovación: sin códigos internos');
   assert.equal(w.reloads, 1, 'renovación: tras confirmar el servidor, el estado se recarga del servidor');
   const n = world({ rpc: { data: null, error: { message: 'GENESIS_PROGRAM_OPEN_PROGRAM_EXISTS' } } });
   await n.handlers({ programExpired: true }).handleActivateAthleteProgram();

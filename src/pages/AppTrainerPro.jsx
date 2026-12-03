@@ -355,7 +355,7 @@ export default function AppTrainerPro() {
       <nav className="border-b border-neutral-800 bg-[#0a0a0a]/80 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <button onClick={() => navigate('/client')} className="text-neutral-500 hover:text-white transition-colors"><ArrowLeft size={20} /></button>
+            <button aria-label={uiText("Atrás", locale)} onClick={() => navigate('/client')} className="text-neutral-500 hover:text-white transition-colors"><ArrowLeft size={20} /></button>
             <div className="flex items-center gap-2">
               {theme.logoUrl ? <img src={theme.logoUrl} alt={uiText("Coach Logo", locale)} className="h-6 object-contain" /> : <Dumbbell size={16} style={{ color: theme.brandColor }} />}
               <h1 className="text-sm font-black uppercase tracking-widest">{uiText("Trainer Pro", locale)}</h1>

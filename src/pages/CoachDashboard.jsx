@@ -1,4 +1,5 @@
 import { uiText } from '../i18n/interfaceText.js';
+import { programTierLabel } from '../utils/programActivationText.js';
 import GenesisLoading from '../components/GenesisLoading';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -468,7 +469,7 @@ const fetchDashboardData = useCallback(async () => {
                             </h3>
 
                             <p className="text-[10px] font-mono text-neutral-500">
-                              {copy('Plan:', 'Plan:')} {athlete.b2c_plan}
+                              {copy('Plan:', 'Plan:')} {programTierLabel(athlete.b2c_plan, locale) ?? ''}
                             </p>
                           </div>
                         </div>
