@@ -86,7 +86,10 @@ async function check(expectActive) {
     results.push({ origin: origin ?? '(sin Origin)', expected: blocked ? '503 GENESIS_MOVED' : 'sin bloqueo', observed: `${got.status}${got.code ? ` ${got.code}` : ''}`, pass });
   }
   // Escritura por RPC desde el origen antiguo (sin sesión): con el bloqueo, 503 antes de llegar a la función.
-  const rpc = await probe('https://genesis-os-pro.netlify.app', '/rest/v1/rpc/genesis_coach_triage', 'POST', JSON.stringify({ p_action: 'READ', p_payload: {} }));
+  // La función debe existir ANTES y DESPUÉS del lote F1–F4 (el bloqueo se aplica en producción antes del lote): con una
+  // función inexistente PostgREST responde 404 PGRST202 sin ejecutar db_pre_request. genesis_platform_signature la usa la
+  // interfaz antigua, ninguna de las 9 migraciones la toca y anon no tiene EXECUTE (sin bloqueo: 401 42501, nada se escribe).
+  const rpc = await probe('https://genesis-os-pro.netlify.app', '/rest/v1/rpc/genesis_platform_signature', 'POST', JSON.stringify({ p_visible: true }));
   const rpcPass = expectActive ? rpc.status === 503 && rpc.code === 'GENESIS_MOVED' : rpc.status !== 503;
   results.push({ origin: 'https://genesis-os-pro.netlify.app (RPC POST)', expected: expectActive ? '503 GENESIS_MOVED' : 'sin 503', observed: `${rpc.status}${rpc.code ? ` ${rpc.code}` : ''}`, pass: rpcPass });
   for (const r of results) console.log(`  ${r.pass ? 'PASS' : 'FAIL'} ${r.origin} → esperado ${r.expected} · observado ${r.observed}`);

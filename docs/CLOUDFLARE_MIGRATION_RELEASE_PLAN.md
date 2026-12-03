@@ -50,8 +50,8 @@ el commit final; el enlace del CLI se copia de `genesis-release-prod` sin modifi
 
 | # | Paso | Herramienta | Criterio para seguir |
 |---|---|---|---|
-| 1 | Respaldo final `prod-F` (si `prod-E` tiene más de 2 h) y comparación de deriva | `backup.mjs --execute`, `storage-backup.mjs --execute`, `compare-backups.mjs <prod-E> <prod-F>` | Catálogo e historial iguales a la base ensayada (79) |
-| 2 | Preflight | `apply-batch.mjs --ref kfcprkjhlcimdfcxputm --expected <prod-E>/expected-fingerprint-f1-f4.json --commit <final> preflight` | Sin problemas |
+| 1 | Respaldo final `prod-F` (si `prod-E` tiene más de 2 h) y comparación de deriva | `backup.mjs --execute`, `storage-backup.mjs --execute`, `compare-backups.mjs <prod-E> <prod-F>` | Catálogo e historial iguales a la base ensayada (79). Si alguna tabla cambió de datos por el uso real, se repite `restore-rehearse` + `rehearse-batch --commit <final>` sobre `prod-F` (≈ 5 min, antes del bloqueo: sin indisponibilidad) y en adelante se usa `<prod-F>/expected-fingerprint-f1-f4.json`; después se retira el laboratorio |
+| 2 | Preflight | `apply-batch.mjs --ref kfcprkjhlcimdfcxputm --expected <respaldo ensayado>/expected-fingerprint-f1-f4.json --commit <final> preflight` | Sin problemas |
 | 3 | Bloqueo de la interfaz antigua | `gate.mjs --target production --ref kfcprkjhlcimdfcxputm apply` | Orígenes de Netlify → 503 `GENESIS_MOVED`; Cloudflare, sin Origin y orígenes parecidos → sin bloqueo |
 | 4 | Lote F1–F4 | `apply-batch.mjs … run --execute` (por paso: ensayo en transacción revertida → aplicación → huella = ensayo → registro de una fila) | 9/9 registradas, historial 88, huella final = `after_all` del ensayo |
 | 5 | Fusionar el PR en `main` con **merge commit** (sin squash ni rebase: no se reescriben commits aceptados). Antes: árbol del PR = árbol ensayado | GitHub (usuario) | CI en verde; `git rev-parse <merge>^{tree}` = árbol del commit ensayado |

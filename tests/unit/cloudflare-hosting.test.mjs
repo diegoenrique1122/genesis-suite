@@ -173,3 +173,18 @@ test('CLI enlazado: solo se reintenta el 5xx de la API de gestión al preparar e
   assert.equal(TRANSIENT_LOGIN_ROLE.test('ERROR: duplicate key value violates unique constraint (SQLSTATE 23505)'), false);
   assert.equal(TRANSIENT_LOGIN_ROLE.test('failed to execute query: status 502 Bad Gateway'), false);
 });
+
+test('bloqueo de Netlify: la sonda RPC de gate.mjs usa una función que el lote F1–F4 no crea ni modifica', async () => {
+  // En producción el bloqueo se aplica ANTES del lote; con una función inexistente PostgREST responde 404 PGRST202 sin
+  // ejecutar db_pre_request y la comprobación del paso 3 fallaría (visto en el ensayo del orden de la ventana sobre prod-E).
+  const { BATCH_F1_F4 } = await import('../../tools/release/batch-f1-f4.mjs');
+  const gate = readFileSync(new URL('../../tools/release/transition/gate.mjs', import.meta.url), 'utf8');
+  const probes = [...gate.matchAll(/\/rest\/v1\/rpc\/([a-z0-9_]+)/g)].map((m) => m[1]);
+  assert.ok(probes.length >= 1, 'gate.mjs debe sondear al menos un RPC');
+  for (const name of probes) {
+    for (const step of BATCH_F1_F4) {
+      const sql = readFileSync(new URL(`../../${step.path}`, import.meta.url), 'utf8');
+      assert.equal(sql.toLowerCase().includes(name), false, `${step.version} toca ${name}`);
+    }
+  }
+});
