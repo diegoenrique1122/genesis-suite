@@ -1,5 +1,17 @@
 # Genesis OS — Memoria maestra reconciliada y registro de avance
 
+## Último estado operativo — 3 diciembre 2026
+
+Ventana de migración autorizada por Diego y ejecutada: nueve migraciones F1–F4 instaladas y registradas en producción
+`kfcprkjhlcimdfcxputm` (historial 88), catálogo final idéntico al ensayo. PR #4 fusionado mediante merge commit
+`92fa65d2ec7807bdcd09be4e78892417cb669746`, árbol idéntico al candidato `b753260`.
+Cloudflare sirve https://genesis-os.diegoenrique1122.workers.dev/; verificación pública 16/16 y pantalla de acceso correcta.
+Auth Site URL actualizado al dominio nuevo; Netlify conserva su interfaz antigua bajo bloqueo PostgREST (8/8).
+Datos: 46 tablas previas idénticas, catálogo alimentario con columnas originales preservadas y ocho tablas nuevas vacías.
+Respaldos `prod-E` y `prod-cloudflare-post-20261203` fuera de Git. No se crearon QA en producción ni se activaron banderas.
+Falta prueba autenticada de Diego; push y dispositivos físicos sin aceptación. F5 no iniciado.
+No repetir instalación ni fusionar de nuevo el PR. Informe: `docs/CLOSING_REPORT_CLOUDFLARE_MIGRATION.md`.
+
 Fecha de revisión: 31 de octubre de 2026, America/New_York.
 Repositorio: diegoenrique1122/genesis-suite.
 Rama canónica de trabajo: rebuild/core-architecture.

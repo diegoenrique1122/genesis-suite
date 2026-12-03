@@ -1,5 +1,14 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+## Estado de publicación actualizado — 3 diciembre 2026
+
+La app histórica preservada y el lote de mejoras F1–F4 están publicados en
+https://genesis-os.diegoenrique1122.workers.dev/ desde `main` = `92fa65d` (PR #4).
+Supabase de producción tiene las nueve migraciones nuevas registradas (historial 88), con catálogo idéntico al ensayo.
+Paquete público verificado 16/16; datos previos conservados. Aceptación autenticada de Diego pendiente; push y dispositivos
+físicos sin aceptación. F5 no se inició. Detalle: `CLOSING_REPORT_CLOUDFLARE_MIGRATION.md`.
+Este cambio de hosting no sustituye las fases históricas ni declara terminado el piloto.
+
 Rama: rebuild/core-architecture. Baseline: 439c036165174a9dc299b604715f50696326830e.
 Este documento fija el orden operativo y prevalece sobre instrucciones anteriores que entren en conflicto. Complementa GENESIS_MASTER_CONTINUITY_RECONCILED.md, GENESIS_BETA_EMERGENCY_RELEASE.md, GENESIS_BETA_VISUAL_ANALYTICS_PLAN.md, GENESIS_BETA_EXPANDED_A1_INVENTORY.md y GENESIS_C3B14_3C_PRODUCT_REDUCTION_CONTRACT.md. Los cierres históricos se conservan. La primera tabla literal y las 22 jornadas completas no se recuperaron: no inventarlas.
 

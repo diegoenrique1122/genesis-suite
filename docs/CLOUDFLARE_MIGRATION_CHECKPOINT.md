@@ -5,20 +5,24 @@
 
 ## Estado
 
-**MIGRACIÓN PENDIENTE.** Producción sin cambios: historial 79 y Netlify sigue sirviendo `2eb55d3`. Las puertas A y B están
-superadas en lo técnico. La publicación espera las acciones del usuario (PR, URL de Auth, Worker `genesis-os` y ventana).
+**PUBLICADA; ACEPTACIÓN AUTENTICADA DEL USUARIO PENDIENTE.** El 3 de diciembre de 2026 se ejecutó la ventana autorizada.
+Producción tiene las nueve migraciones F1–F4 registradas (historial 88), catálogo final idéntico al ensayo y Worker
+`genesis-os` publicado desde `main` = `92fa65d2ec7807bdcd09be4e78892417cb669746` (PR #4). Verificación pública: **16/16**.
+Auth tiene Site URL y Redirect URL en Cloudflare. Netlify conserva la interfaz antigua con bloqueo PostgREST activo.
+Detalle y límites actuales: `docs/CLOSING_REPORT_CLOUDFLARE_MIGRATION.md`. Las secciones posteriores conservan la preparación
+previa como antecedente; ya no son instrucciones para repetir la instalación.
 
 | Punto | Estado |
 |---|---|
 | 1 · Reconciliación | **Hecho.** Inventario, clasificación de ramas, referencias de recuperación y paquete Git fuera del repo |
 | 2 · Cloudflare de revisión + aceptación (puerta A) | **Aceptado en revisión.** Worker `genesis-os-review` conectado a Git; batería completa sobre el paquete servido `a083d5c` en verde (`docs/audits/cloudflare-gate-a-review-2026-12-03.md`) |
-| 3 · Preparación de producción (puerta B) | **Superada en lo técnico** (`docs/audits/cloudflare-gate-b-production-2026-12-03.md`). Hechos: `prod-E` + Storage verificados, sin deriva, restauración idéntica, ensayo 433/433 y orden exacto de la ventana en el laboratorio (bloqueo → 9/9 → bloqueo), y preflight limpio. Quedan los puntos 2, 7, 8 y 9 del plan (usuario) |
-| 4 · Publicación y cierre | Pendiente. Depende de la puerta B y de las acciones del usuario: PR, URL de Auth, Worker de producción y ventana |
+| 3 · Preparación de producción (puerta B) | **Superada.** PR #4 y CI correctos; paneles preparados; respaldo `prod-E` comprobado al abrir la ventana, sin deriva y con Storage 74/74 íntegro |
+| 4 · Publicación y cierre | **Publicada y verificada públicamente (16/16).** Nueve migraciones registradas y datos conservados. Falta la aceptación autenticada del usuario; push y dispositivos físicos siguen sin aceptación |
 
 Leyenda: *implementado* = en la rama; *probado en local*; *aceptado en revisión* = sobre el paquete servido por
 `genesis-os-review`; *instalado en producción* = migraciones registradas; *publicado* = Worker `genesis-os` sirviendo el commit
-de `main`; *verificado públicamente* = comprobación servida + prueba autenticada del usuario. Hoy nada está instalado en
-producción ni publicado.
+de `main`; *verificado públicamente* = comprobación HTTP del paquete; *aceptado por el usuario* = prueba autenticada propia.
+Servidor e interfaz ya están publicados. La aceptación autenticada aún no se ha realizado.
 
 ## Commits de la rama `release/cloudflare-migration-f4`
 
