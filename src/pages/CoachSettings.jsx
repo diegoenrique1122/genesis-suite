@@ -9,6 +9,7 @@ import { useLocale } from '../contexts/LocaleContext';
 import GenesisTabs from '../components/ui/GenesisTabs';
 import { loadCoachSettings, coachRegistrationLink } from '../services/coachSettingsService';
 import { COACH_PLAN_IDS, getCoachAthleteLimit } from '../core/plans/planDefinitions.js';
+import { programTierLabel } from '../utils/programActivationText.js';
 import {
   ArrowLeft, User, Lock, Send,
   CheckCircle2, Loader2, Building2, Upload, Palette, AtSign, CreditCard,
@@ -312,7 +313,7 @@ export default function CoachSettings() {
             <h2 className="text-3xl font-bold tracking-tight mt-2">{copy('Tu espacio de trabajo', 'Your workspace')}</h2>
             <p className="text-sm opacity-60 mt-2">{copy('Administra tu experiencia, comunicación e identidad en un solo lugar.', 'Manage your experience, communication and identity in one place.')}</p>
           </div>
-          <span className={`rounded-full border ${activeTheme.border} px-4 py-2 text-xs font-bold self-start`}>{uiText("Plan ", locale)}{coach.b2b_plan}</span>
+          <span className={`rounded-full border ${activeTheme.border} px-4 py-2 text-xs font-bold self-start`}>{uiText("Plan ", locale)}{programTierLabel(coach.b2b_plan, locale) ?? ''}</span>
         </header>
         {notice ? (
           <div role={notice.type === 'error' ? 'alert' : 'status'} className={`rounded-2xl border p-4 text-sm flex items-start gap-3 ${notice.type === 'error' ? 'border-red-500/40 bg-red-500/10' : 'border-green-500/40 bg-green-500/10'}`}>
@@ -473,7 +474,7 @@ export default function CoachSettings() {
                       </div>
                     </div>
                     <span className={`text-[9px] font-bold uppercase px-3 py-1 rounded-full border ${activeTheme.border} ${activeTheme.accent}`}>
-                      {refCoach.b2b_plan}
+                      {programTierLabel(refCoach.b2b_plan, locale) ?? ''}
                     </span>
                   </div>
                 ))
@@ -487,7 +488,7 @@ export default function CoachSettings() {
           <div className={`${activeTheme.card} bg-opacity-70 backdrop-blur-xl border ${activeTheme.border} p-6 sm:p-8 rounded-3xl space-y-6 shadow-xl`}>
             <div className="flex items-center justify-between border-b border-neutral-800/50 pb-6">
               <div className="flex items-center gap-4"><div className={`w-12 h-12 rounded-xl bg-black/5 flex items-center justify-center border ${activeTheme.border}`}><CreditCard className={activeTheme.accent} size={24}/></div><div><h2 className="text-xl font-black uppercase tracking-tight">{copy('Licencia & Facturación', 'License & Billing')}</h2><p className="text-[11px] font-mono opacity-60 mt-1">{copy('Solicita modificaciones de tu plan B2B.', 'Request changes to your B2B plan.')}</p></div></div>
-              <span className={`text-[10px] bg-black/5 border ${activeTheme.border} px-4 py-2 rounded-full ${activeTheme.accent} font-black uppercase tracking-widest`}>{uiText("Plan: ", locale)}{coach?.b2b_plan}</span>
+              <span className={`text-[10px] bg-black/5 border ${activeTheme.border} px-4 py-2 rounded-full ${activeTheme.accent} font-black uppercase tracking-widest`}>{uiText("Plan: ", locale)}{programTierLabel(coach?.b2b_plan, locale) ?? ''}</span>
             </div>
             {/* Condiciones de cada plan B2B (F0): fuente única en planDefinitions; el servidor aplica los mismos topes. */}
             <ul data-testid="coach-plan-terms" className="grid grid-cols-1 gap-3 md:grid-cols-3 text-xs">

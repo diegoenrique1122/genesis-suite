@@ -64,3 +64,12 @@ test('insignias de plan en los paneles del coach y del atleta: nombre corto legi
   assert.ok(coach.includes("{copy('Plan:', 'Plan:')} {programTierLabel(athlete.b2c_plan, locale) ?? ''}"));
   assert.ok(athlete.includes('badge={programTierLabel(athlete?.b2c_plan, locale) || text.pending}'));
 });
+
+test('plan B2B del coach (panel y ajustes, incluidos coaches referidos): nombre legible, sin códigos', () => {
+  const dashboard = readFileSync(new URL('../../src/pages/CoachDashboard.jsx', import.meta.url), 'utf8');
+  const settings = readFileSync(new URL('../../src/pages/CoachSettings.jsx', import.meta.url), 'utf8');
+  assert.ok(dashboard.includes("badge={programTierLabel(coachProfile?.b2b_plan, locale) || copy('Sin plan', 'No plan')}"));
+  assert.doesNotMatch(dashboard, /\{coachProfile\?\.b2b_plan \|\|/);
+  assert.doesNotMatch(settings, /\{(coach\??|refCoach)\.b2b_plan\}/);
+  assert.equal((settings.match(/programTierLabel\((coach\??|refCoach)\.b2b_plan, locale\)/g) ?? []).length, 3);
+});

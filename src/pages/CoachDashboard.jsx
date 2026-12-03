@@ -252,7 +252,7 @@ const fetchDashboardData = useCallback(async () => {
         'Gestiona atletas, auditorías, comunicación y herramientas desde un solo espacio.',
         'Manage athletes, reviews, communication, and tools from one workspace.'
       )}
-      badge={coachProfile?.b2b_plan || copy('Sin plan', 'No plan')}
+      badge={programTierLabel(coachProfile?.b2b_plan, locale) || copy('Sin plan', 'No plan')}
       navigation={navigation}
       actions={actions}
     >
