@@ -68,6 +68,14 @@ const na = (id, desc, why) => {
   results.push({ id, desc, expected: 'n/a', observed: why, pass: true, notApplicable: true });
   log(`N/A  ${id} | ${desc} | ${why}`);
 };
+// Espera a que un localizador llegue a `target` elementos (máx. `timeout` ms) y devuelve el recuento final y el tiempo.
+// Sustituye esperas fijas tras relecturas asíncronas; la aserción sobre el recuento no cambia.
+const settleCount = async (locator, target, timeout = 10000) => {
+  const start = Date.now();
+  let count = await locator.count();
+  while (count !== target && Date.now() - start < timeout) { await new Promise((r) => setTimeout(r, 200)); count = await locator.count(); }
+  return { count, ms: Date.now() - start };
+};
 process.on('unhandledRejection', (error) => log(`aviso: rechazo no gestionado (${String(error?.message ?? error).split('\n')[0].slice(0, 160)})`));
 const expectResponse = (page, predicate, timeout = 60000) => { const p = page.waitForResponse(predicate, { timeout }); p.catch(() => {}); return p; };
 const isTriage = (action) => (r) => r.url().includes('/rpc/genesis_coach_triage') && r.request().method() === 'POST' && r.request().postDataJSON()?.p_action === action;
@@ -463,8 +471,9 @@ try {
     const result = await (await decided).json();
     await CL.page.locator('[data-testid="triage-notice"]').waitFor();
     const notice = await CL.page.locator('[data-testid="triage-notice"]').innerText();
-    await CL.page.waitForTimeout(800);
-    const still = await card(CL.page, 'WOMENS', al).count();
+    const settledW = await settleCount(card(CL.page, 'WOMENS', al), 0);
+    const still = settledW.count;
+    log(`  W.1 relectura tras SOURCE_RESOLVED: ${settledW.ms} ms`);
     ok('W.1', 'Women\'s revocado con la página abierta: aplazar devuelve SOURCE_RESOLVED, aviso «ya no aplica» y la tarjeta desaparece al releer',
       '1/SOURCE_RESOLVED/true/0/null', `${visible}/${result.status}/${/no longer applies/.test(notice)}/${still}/${(await cardOf(cl, 'WOMENS', al.profileId))?.key ?? null}`);
   }
@@ -484,8 +493,11 @@ try {
     const second = await (await snoozed).json();
     await B.page.locator('[data-testid="triage-notice"]').waitFor();
     const notice = await B.page.locator('[data-testid="triage-notice"]').innerText();
-    await B.page.waitForTimeout(800);
-    const leftOnB = await card(B.page, 'GOAL_AMBIGUOUS', ar).count();
+    // La relectura de B tras el conflicto es asíncrona: antes se contaba a los 800 ms fijos y falló una vez (1 tarjeta aún
+    // visible; repetición sin cambios 24/24). Ahora se espera a que desaparezca (máx. 10 s) y se registra cuánto tardó.
+    const settledB = await settleCount(card(B.page, 'GOAL_AMBIGUOUS', ar), 0);
+    const leftOnB = settledB.count;
+    log(`  K.1 relectura de B tras CONFLICT: ${settledB.ms} ms`);
     const dx = await overflow(B.page);
     await B.page.screenshot({ path: join(SHOTS, 'K1-conflicto-movil-en.png'), fullPage: true });
     await B.close();
