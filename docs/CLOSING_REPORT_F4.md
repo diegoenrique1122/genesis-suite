@@ -284,8 +284,15 @@ cobertura SQL ↔ cliente F3: **5/5** (14 días cerrados, mismos numeradores y d
 | `a191d0f` F4.3 | Concurrencia y E2E (Docker y revisión) |
 | (cierre) | Instalador de revisión, instalación y registro, evidencias, informe, checkpoint, mapa y continuidad |
 
-**Próximo paso:** revisión del cierre por Diego. Sin integrar en `develop`, sin push ni publicación, y sin empezar F5 hasta la
-aceptación.
+**Aceptación (2 dic 2026):** Diego aceptó el cierre en revisión en `47d6b9b`. La rama se integró en `develop` local por avance
+rápido (`3a22065` → `47d6b9b`, 6 commits conservados, sin commit de fusión); etiqueta anotada local `f4-closed` → `47d6b9b`;
+`npm run verify` (119 unitarias, compilación) y `git diff --check` correctos sobre el resultado.
 
-**Pendientes para decidir en la revisión:** si la interfaz debe ofrecer el lote administrativo (aplazar o descartar varias
-tarjetas); cadencia autorizada para Ignición y Evolución; expectativa medible para el peso; publicación coordinada con F1–F3.
+**Decisiones confirmadas en la revisión (se conservan; no cambian código):**
+1. **Sin acciones administrativas en lote en la interfaz.** El lote existe solo en el servidor (aplazar o descartar, ≤ 25); la
+   pestaña «Hoy» sigue decidiendo tarjeta a tarjeta.
+2. **Sin alertas de inactividad para Ignición y Evolución** mientras no exista una cadencia acordada: se mantiene el resumen
+   «seguimiento no evaluable».
+3. **Peso descriptivo**, sin expectativas inventadas: ninguna tarjeta de peso.
+
+**Publicación:** coordinada con F1–F3.1 dentro de la migración a Cloudflare (`docs/CLOUDFLARE_MIGRATION_CHECKPOINT.md`).

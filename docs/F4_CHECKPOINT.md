@@ -10,8 +10,9 @@
 
 **F4 CERRADA EN REVISIÓN.** Migración `20261202203000_genesis_f4_coach_triage` instalada y registrada en `genesis-f5-review`
 (historial 92 → 93) con catálogo idéntico al probado en Docker; pruebas, E2E y regresiones verdes sobre la instalación; datos
-conservados y sin residuos. Sin push ni producción. **Espera revisión** antes de integrar en `develop` o empezar F5.
-Detalle: `docs/CLOSING_REPORT_F4.md`.
+conservados y sin residuos. Sin push ni producción. **Aceptada e integrada (2 dic 2026):** `develop` = `f4-closed` = `47d6b9b`
+(avance rápido desde `3a22065`). Decisiones confirmadas: sin lote administrativo en la interfaz; sin inactividad para Ignición y
+Evolución sin cadencia acordada; peso descriptivo. Detalle: `docs/CLOSING_REPORT_F4.md`.
 
 ## Base y entornos
 

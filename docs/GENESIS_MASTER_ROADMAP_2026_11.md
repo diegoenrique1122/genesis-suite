@@ -325,5 +325,9 @@ anteriores se conservan.
 adversarial 9/9 y E2E F3 24, F2 41, F1 32, alta 27; datos 52/52. Rama `feat/fase-4-coach-triage`, sin publicar. Detalle en
 `docs/CLOSING_REPORT_F4.md`.
 
-**Pendiente:** revisión de cierre antes de integrar en `develop` o empezar F5; publicación coordinada después de F1–F3.1;
-cadencia autorizada para Ignición y Evolución; expectativa medible para el peso; Safari y dispositivos físicos.
+**Aceptada e integrada (2 dic 2026):** `develop` = `f4-closed` = `47d6b9b`. Decisiones confirmadas en la revisión: sin lote
+administrativo en la interfaz (solo servidor); sin alertas de inactividad para Ignición y Evolución sin cadencia acordada; peso
+descriptivo, sin expectativas inventadas.
+
+**Pendiente:** publicación coordinada con F1–F3.1 dentro de la migración a Cloudflare
+(`docs/CLOUDFLARE_MIGRATION_CHECKPOINT.md`); Safari y dispositivos físicos.
