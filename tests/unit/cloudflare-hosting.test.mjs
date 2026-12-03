@@ -19,12 +19,15 @@ test('revisión y producción son Workers, proyectos y directorios distintos', (
   assert.notEqual(review.worker, production.worker);
   assert.notEqual(review.supabaseRef, production.supabaseRef);
   assert.notEqual(review.outDir, production.outDir);
-  assert.equal(review.wranglerEnv, null);
-  assert.equal(production.wranglerEnv, 'production');
+  assert.equal(review.wranglerEnv, 'review');
+  assert.equal(production.wranglerEnv, null);
+  // Workers Builds: el Worker con entorno se llama <name>-<entorno>; revisión = genesis-os + -review.
+  assert.equal(review.worker, `${production.worker}-${review.wranglerEnv}`);
   assert.throws(() => resolveTarget('staging'), /destino desconocido/);
   const wrangler = readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8');
-  assert.match(wrangler, /"name": "genesis-os-review"/);
+  assert.equal((wrangler.match(/"name": "/g) ?? []).length, 1);
   assert.match(wrangler, /"name": "genesis-os"/);
+  assert.match(wrangler, /"review": {/);
   assert.match(wrangler, /"directory": "\.\/dist-cloudflare\/review"/);
   assert.match(wrangler, /"directory": "\.\/dist-cloudflare\/production"/);
   assert.equal((wrangler.match(/"not_found_handling": "single-page-application"/g) ?? []).length, 2);

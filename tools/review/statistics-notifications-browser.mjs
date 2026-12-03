@@ -6,6 +6,10 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
 import { createNutritionPlanService, emptyDraftForm } from '../../src/services/nutritionPlanService.js';
+import { assertServedCandidate, servedApp } from './served-app.mjs';
+// GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite local; se verifica antes de crear cuentas QA.
+const SERVED = servedApp();
+if (SERVED) console.log(`paquete servido ${SERVED.host} · commit ${(await assertServedCandidate(SERVED)).commit}`);
 const api = 'https://tmavvpogmyhecocmhrtz.supabase.co';
 const opts = { auth:{persistSession:false,autoRefreshToken:false} };
 const admin = createClient(api,process.env.GENESIS_REVIEW_ADMIN_KEY,opts);
@@ -32,10 +36,10 @@ try {
  assert.equal((await notices(athlete,'PROGRAM_ACTIVATED')).length,1);
  checked(await admin.from('athlete_programs').update({status:'ACTIVE'}).eq('id',program.id));
  assert.equal((await notices(athlete,'PROGRAM_ACTIVATED')).length,1);pass('program event generated once; unchanged status does not duplicate');
- const app='http://127.0.0.1:5196';
+ const app=SERVED?.origin ?? 'http://127.0.0.1:5196';
  const env={...process.env,VITE_SUPABASE_URL:api,VITE_SUPABASE_ANON_KEY:pub,VITE_GENESIS_VAPID_PUBLIC_KEY:process.env.GENESIS_QA_VAPID_PUBLIC};
  delete env.GENESIS_REVIEW_ADMIN_KEY;
- dev=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5196','--strictPort'],{env,stdio:'ignore'});
+ dev=SERVED ? null : spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5196','--strictPort'],{env,stdio:'ignore'});
  for(let i=0;;i++){try{if((await fetch(app)).ok)break;}catch{}if(i>80)throw Error('Vite unavailable');await new Promise(r=>setTimeout(r,200));}
  browser=await chromium.launch({executablePath:['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync)});
  const errors=[];

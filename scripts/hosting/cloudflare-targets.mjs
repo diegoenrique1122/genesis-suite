@@ -3,8 +3,9 @@
 // Nunca contiene claves privadas: la clave pública de Supabase llega en la compilación como variable
 // VITE_SUPABASE_ANON_KEY (variable de compilación de Workers Builds o del entorno local), nunca desde Git.
 //
-// Revisión y producción son Workers distintos (wrangler.jsonc: nivel superior = revisión; `env.production` = producción),
-// con directorios de salida distintos, de modo que un despliegue sin `--env production` nunca publica producción.
+// Revisión y producción son Workers distintos (wrangler.jsonc: nivel superior = producción `genesis-os`; `env.review` =
+// revisión `genesis-os-review`, nombre que Workers Builds deriva como <name>-<entorno>), con directorios de salida distintos:
+// cada uno publica solo lo que compiló su destino.
 
 export const SUPABASE_REFS = Object.freeze({
   review: 'tmavvpogmyhecocmhrtz',
@@ -24,7 +25,7 @@ export const TARGETS = Object.freeze({
   review: Object.freeze({
     key: 'review',
     worker: 'genesis-os-review',
-    wranglerEnv: null,
+    wranglerEnv: 'review',
     url: 'https://genesis-os-review.diegoenrique1122.workers.dev',
     supabaseRef: SUPABASE_REFS.review,
     outDir: 'dist-cloudflare/review',
@@ -40,7 +41,7 @@ export const TARGETS = Object.freeze({
   production: Object.freeze({
     key: 'production',
     worker: 'genesis-os',
-    wranglerEnv: 'production',
+    wranglerEnv: null,
     url: 'https://genesis-os.diegoenrique1122.workers.dev',
     supabaseRef: SUPABASE_REFS.production,
     outDir: 'dist-cloudflare/production',

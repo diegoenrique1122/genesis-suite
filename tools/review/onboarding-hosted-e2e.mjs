@@ -18,13 +18,16 @@ import { join, resolve } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
+import { assertServedCandidate, servedApp } from './served-app.mjs';
 
 const REF = 'tmavvpogmyhecocmhrtz';
 const FORBIDDEN_REF = 'kfcprkjhlcimdfcxputm';
 const API = `https://${REF}.supabase.co`;
 const EDGE = `${API}/functions/v1/genesis-athlete-boundary`;
 const PORT = 5199;
-const APP = `http://127.0.0.1:${PORT}`;
+// GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite preview local; ver served-app.mjs.
+const SERVED = servedApp();
+const APP = SERVED?.origin ?? `http://127.0.0.1:${PORT}`;
 const REPO = resolve(import.meta.dirname, '../..');
 const OPTS = { auth: { persistSession: false, autoRefreshToken: false } };
 const RUN = `alt${randomBytes(3).toString('hex')}`;
@@ -126,7 +129,7 @@ async function guardedPage(browser, viewport) {
     const url = new URL(route.request().url());
     if (!/^https?:$/.test(url.protocol)) return route.continue();
     if (url.hostname.includes(FORBIDDEN_REF)) { sink.forbidden += 1; return route.abort(); }
-    if ((url.hostname === '127.0.0.1' && url.port === String(PORT)) || url.hostname === `${REF}.supabase.co`) return route.continue();
+    if ((url.hostname === '127.0.0.1' && url.port === String(PORT)) || url.host === SERVED?.host || url.hostname === `${REF}.supabase.co`) return route.continue();
     sink.blocked.add(url.hostname);
     return route.abort();
   });
@@ -269,9 +272,10 @@ try {
   baselineUsers = await authUserCount();
 
   // ---------- Paquete candidato (compuertas ausentes) ----------
-  const bundle = build();
+  const bundle = SERVED ? await assertServedCandidate(SERVED) : build();
   ok('K0', 'paquete candidato: apunta a revisión, sin el ref de producción, sin compuertas en el entorno de compilación ni archivos .env',
     'true/false/0/0', `${bundle.hasReview}/${bundle.hasForbidden}/${bundle.flagsInEnv}/${bundle.envFiles}`);
+  if (SERVED) ok('K0.S', `paquete servido por ${SERVED.host}: version.json de revisión, commit esperado y árbol limpio`, bundle.expectedCommit, bundle.commit, bundle.commitOk);
 
   // ---------- Datos QA ----------
   const coach = await actor('COACH', 'coach', `QA Alta Coach ${RUN}`);
@@ -286,7 +290,7 @@ try {
   const reuse = await actor('ATHLETE', 'reuso', `QA Alta Reuso ${RUN}`);
   ok('S0', 'datos QA: 2 coaches Evolución (uno con código propio) y 5 atletas sin alta', '2/5', `${created.coaches.length}/${created.athletes.length}`);
 
-  server = await preview(bundle.outDir);
+  server = SERVED ? null : await preview(bundle.outDir);
   const executablePath = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
   browser = await chromium.launch({ executablePath, headless: true });
   const photoFile = resolve(REPO, '.lab/review-dist', `qa-frente-${RUN}.png`);

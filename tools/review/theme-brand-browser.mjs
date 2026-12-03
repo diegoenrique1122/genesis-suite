@@ -4,6 +4,10 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
+import { assertServedCandidate, servedApp } from './served-app.mjs';
+// GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite local; se verifica antes de crear cuentas QA.
+const SERVED = servedApp();
+if (SERVED) console.log(`paquete servido ${SERVED.host} · commit ${(await assertServedCandidate(SERVED)).commit}`);
 const api='https://tmavvpogmyhecocmhrtz.supabase.co';
 const options={auth:{persistSession:false,autoRefreshToken:false}};
 if (!process.env.GENESIS_REVIEW_ADMIN_KEY || !process.env.GENESIS_REVIEW_PUBLIC_KEY) throw Error('Faltan las claves del proyecto de revisión');
@@ -27,10 +31,10 @@ check(await admin.storage.from('genesis_brand_assets').upload(imagePath,Buffer.f
 const image=admin.storage.from('genesis_brand_assets').getPublicUrl(imagePath).data.publicUrl;
 check(await admin.from('coaches_profile').update({theme_id:'crimson',brand_logo_url:image,watermark_opacity:35,watermark_size:65}).eq('id',cp.id).select('id').single());
 check(await admin.from('athlete_programs').insert({athlete_id:ap.id,coach_id:cp.id,package_tier:'ELITE',service_focus:'BOTH',status:'ACTIVE',duration_value:4,duration_unit:'WEEK',starts_at:new Date(Date.now()-86400000).toISOString(),ends_at:new Date(Date.now()+27*86400000).toISOString()}));
-const app='http://127.0.0.1:5194';
+const app=SERVED?.origin ?? 'http://127.0.0.1:5194';
 const env={...process.env,VITE_SUPABASE_URL:api,VITE_SUPABASE_ANON_KEY:pub};
 delete env.GENESIS_REVIEW_ADMIN_KEY;
-const dev=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5194','--strictPort'],{env,stdio:'ignore'});
+const dev=SERVED ? null : spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5194','--strictPort'],{env,stdio:'ignore'});
 let browser;
 try {
  for(let i=0;;i++){try{if((await fetch(app)).ok)break;}catch{}if(i>60)throw Error('Vite');await new Promise(r=>setTimeout(r,200));}
@@ -69,4 +73,4 @@ try {
  await athletePage.evaluate(()=>window.dispatchEvent(new Event('focus')));
  await athletePage.locator('.genesis-theme-root[data-theme-id="midnight"]').waitFor();
  console.log('PASS actualización de marca del coach en sesión abierta del atleta');
-} finally {await browser?.close();dev.kill();}
+} finally {await browser?.close();dev?.kill();}

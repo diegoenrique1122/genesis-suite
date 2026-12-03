@@ -1,24 +1,26 @@
 // Génesis OS en Cloudflare Workers: solo assets estáticos (React/Vite), sin script de Worker. Supabase sigue siendo el backend.
-// Nivel superior = REVISIÓN (Worker genesis-os-review → Supabase tmavvpogmyhecocmhrtz).
-// `env.production` = PRODUCCIÓN (Worker genesis-os → Supabase kfcprkjhlcimdfcxputm); solo con `wrangler deploy --env production`.
+// Nivel superior = PRODUCCIÓN (Worker genesis-os → Supabase kfcprkjhlcimdfcxputm): `wrangler deploy`.
+// `env.review` = REVISIÓN (Worker genesis-os-review → Supabase tmavvpogmyhecocmhrtz): `wrangler deploy --env review`.
+// Workers Builds exige que el Worker del panel se llame como `name` o, con entornos, `<name>-<entorno>`: por eso producción es
+// el nivel superior y revisión hereda el nombre genesis-os-review (= genesis-os + -review), el del Worker ya existente.
 // Cada destino publica su propio directorio, generado por `npm run build:cloudflare:<destino>`
-// (scripts/hosting/cloudflare-build.mjs): sin ese paso no hay nada que desplegar.
+// (scripts/hosting/cloudflare-build.mjs): sin ese paso no hay nada que desplegar. La compilación de producción exige árbol
+// limpio y la clave pública de producción; sin ella no existe ./dist-cloudflare/production y `wrangler deploy` falla.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "genesis-os-review",
+  "name": "genesis-os",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./dist-cloudflare/review",
+    "directory": "./dist-cloudflare/production",
     // Rutas profundas y recarga directa → index.html (200). Sustituye a public/_redirects de Netlify, que aquí no se publica.
     "not_found_handling": "single-page-application"
   },
   "workers_dev": true,
   "preview_urls": false,
   "env": {
-    "production": {
-      "name": "genesis-os",
+    "review": {
       "assets": {
-        "directory": "./dist-cloudflare/production",
+        "directory": "./dist-cloudflare/review",
         "not_found_handling": "single-page-application"
       },
       "workers_dev": true,

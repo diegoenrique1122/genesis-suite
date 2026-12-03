@@ -17,13 +17,17 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
+import { assertServedCandidate, servedApp } from './served-app.mjs';
 
 const REF = 'tmavvpogmyhecocmhrtz';
 const FORBIDDEN_REF = 'kfcprkjhlcimdfcxputm';
 const TARGET = process.argv.includes('--target') ? process.argv[process.argv.indexOf('--target') + 1] : 'review';
 if (!['review', 'local'].includes(TARGET)) throw new Error('--target review|local');
 const PORT = 5199;
-const APP = `http://127.0.0.1:${PORT}`;
+// GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite preview local; ver served-app.mjs.
+const SERVED = servedApp();
+if (SERVED && TARGET !== 'review') throw new Error('GENESIS_APP_URL solo se admite con --target review');
+const APP = SERVED?.origin ?? `http://127.0.0.1:${PORT}`;
 const REPO = resolve(import.meta.dirname, '../..');
 const OPTS = { auth: { persistSession: false, autoRefreshToken: false } };
 const RUN = `f3${randomBytes(3).toString('hex')}`;
@@ -120,7 +124,7 @@ async function session(who, vpName = 'escritorio', locale = 'es') {
     const url = new URL(route.request().url());
     if (!/^https?:$/.test(url.protocol)) return route.continue();
     if (url.hostname.includes(FORBIDDEN_REF)) { sink.forbidden += 1; return route.abort(); }
-    if ((url.hostname === '127.0.0.1' && url.port === String(PORT)) || url.host === API_HOST.host) return route.continue();
+    if ((url.hostname === '127.0.0.1' && url.port === String(PORT)) || url.host === SERVED?.host || url.host === API_HOST.host) return route.continue();
     sink.blocked.add(url.hostname);
     return route.abort();
   });
@@ -265,9 +269,10 @@ try {
   await assertKeysBelongToTarget();
   ok('G0', `destino: ${TARGET === 'local' ? 'laboratorio Docker genesis-f3' : 'genesis-f5-review'} (nunca producción)`, TARGET === 'local' ? '127.0.0.1:54501' : REF,
     TARGET === 'local' ? API_HOST.host : API_HOST.hostname.split('.')[0]);
-  const bundle = build();
+  const bundle = SERVED ? await assertServedCandidate(SERVED) : build();
   ok('K0', 'paquete de F3: apunta al destino, sin el ref de producción, sin compuertas en el entorno ni archivos .env',
     'true/false/0/0', `${bundle.hasTarget}/${bundle.hasForbidden}/${bundle.flagsInEnv}/${bundle.envFiles}`);
+  if (SERVED) ok('K0.S', `paquete servido por ${SERVED.host}: version.json de revisión, commit esperado y árbol limpio`, bundle.expectedCommit, bundle.commit, bundle.commitOk);
   if (!existsSync(PHOTO)) {
     // PNG de 8×8 generado aquí (sin datos personales): la compresión de F1 lo convierte en WebP/JPEG.
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC', 'base64');
@@ -292,7 +297,7 @@ try {
   await weeklyPlan(cl, an, { variants: false, mealsTraining: ['Desayuno', 'Almuerzo', 'Cena'] });
   ok('S0', 'datos QA: Super Admin, 4 coaches y 6 atletas; planes semanales F2 aprobados y seleccionados con las RPC del coach', '5/6', `${created.coachProfiles.length}/${created.athleteProfiles.length}`);
 
-  server = await preview(bundle.outDir);
+  server = SERVED ? null : await preview(bundle.outDir);
   const executablePath = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
   browser = await chromium.launch({ executablePath, headless: true });
   const today = localDate(0);
@@ -599,7 +604,7 @@ try {
   const fail = results.length - pass;
   mkdirSync(resolve(REPO, '.lab/review-evidence'), { recursive: true });
   const evidence = resolve(REPO, '.lab/review-evidence', `f3-${TARGET}-${RUN}.json`);
-  writeFileSync(evidence, JSON.stringify({ run: RUN, at: new Date().toISOString(), target: TARGET === 'local' ? 'genesis-f3 (Docker)' : REF, fatal: fatal ? redact(fatal.message) : null, results }, null, 2));
+  writeFileSync(evidence, JSON.stringify({ run: RUN, at: new Date().toISOString(), app: SERVED ? APP : 'vite preview local', target: TARGET === 'local' ? 'genesis-f3 (Docker)' : REF, fatal: fatal ? redact(fatal.message) : null, results }, null, 2));
   log(`RESUMEN F3 E2E ${TARGET.toUpperCase()} ${RUN}: ${pass} PASS, ${fail} FAIL${fatal ? ' (con error fatal)' : ''}. Evidencia: ${evidence.replace(REPO, '.')}`);
   process.exit(fail === 0 && !fatal ? 0 : 1);
 }

@@ -22,13 +22,16 @@ import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
 import { EN_INTERFACE } from '../../src/i18n/interfaceCatalog.js';
 import { readImageHeader } from '../../src/utils/imageCompression.js';
+import { assertServedCandidate, servedApp } from './served-app.mjs';
 
 const REF = 'tmavvpogmyhecocmhrtz';
 const FORBIDDEN_REF = 'kfcprkjhlcimdfcxputm';
 const API = `https://${REF}.supabase.co`;
 const EDGE = `${API}/functions/v1/genesis-athlete-boundary`;
 const PORT = 5197;
-const APP = `http://127.0.0.1:${PORT}`;
+// GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite preview local; ver served-app.mjs.
+const SERVED = servedApp();
+const APP = SERVED?.origin ?? `http://127.0.0.1:${PORT}`;
 const REPO = resolve(import.meta.dirname, '../..');
 const OPTS = { auth: { persistSession: false, autoRefreshToken: false } };
 const RUN = `f1${randomBytes(3).toString('hex')}`;
@@ -111,7 +114,7 @@ async function session(who, vpName = 'escritorio', locale = 'es') {
     const url = new URL(route.request().url());
     if (!/^https?:$/.test(url.protocol)) return route.continue();
     if (url.hostname.includes(FORBIDDEN_REF)) { sink.forbidden += 1; return route.abort(); }
-    if ((url.hostname === '127.0.0.1' && url.port === String(PORT)) || url.hostname === `${REF}.supabase.co`) return route.continue();
+    if ((url.hostname === '127.0.0.1' && url.port === String(PORT)) || url.host === SERVED?.host || url.hostname === `${REF}.supabase.co`) return route.continue();
     sink.blocked.add(url.hostname);
     return route.abort();
   });
@@ -301,9 +304,10 @@ let server; let fatal = null;
 try {
   await assertKeysBelongToReview();
   ok('G0', 'claves y URL corresponden solo a genesis-f5-review', REF, new URL(API).hostname.split('.')[0]);
-  const bundle = build();
+  const bundle = SERVED ? await assertServedCandidate(SERVED) : build();
   ok('K0', 'paquete de F1: apunta a revisión, sin el ref de producción, sin compuertas en el entorno ni archivos .env',
     'true/false/0/0', `${bundle.hasReview}/${bundle.hasForbidden}/${bundle.flagsInEnv}/${bundle.envFiles}`);
+  if (SERVED) ok('K0.S', `paquete servido por ${SERVED.host}: version.json de revisión, commit esperado y árbol limpio`, bundle.expectedCommit, bundle.commit, bundle.commitOk);
 
   // ------------------------------------------------------------------ cuentas QA (7 perfiles + recorridos)
   const sa = await actor('COACH', 'sa');
@@ -321,7 +325,7 @@ try {
   const lg = await actor('ATHLETE', 'legado');
   ok('S0', 'datos QA: Super Admin, 3 coaches (Ignición, Evolución, Élite) y 5 atletas', '4/5', `${created.coachProfiles.length}/${created.athleteProfiles.length}`);
 
-  server = await preview(bundle.outDir);
+  server = SERVED ? null : await preview(bundle.outDir);
   const executablePath = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
   browser = await chromium.launch({ executablePath, headless: true });
 
@@ -601,7 +605,7 @@ try {
   const fail = results.length - pass;
   mkdirSync(resolve(REPO, '.lab/review-evidence'), { recursive: true });
   const evidence = resolve(REPO, '.lab/review-evidence', `f1-hosted-${RUN}.json`);
-  writeFileSync(evidence, JSON.stringify({ run: RUN, at: new Date().toISOString(), target: REF, fatal: fatal ? redact(fatal.message) : null, results }, null, 2));
+  writeFileSync(evidence, JSON.stringify({ run: RUN, at: new Date().toISOString(), app: SERVED ? APP : 'vite preview local', target: REF, fatal: fatal ? redact(fatal.message) : null, results }, null, 2));
   log(`RESUMEN F1 E2E ALOJADA ${RUN}: ${pass} PASS, ${fail} FAIL${fatal ? ' (con error fatal)' : ''}. Evidencia: ${evidence.replace(REPO, '.')}`);
   process.exit(fail === 0 && !fatal ? 0 : 1);
 }

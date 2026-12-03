@@ -1,0 +1,26 @@
+BLOQUEO NETLIFY · review · tmavvpogmyhecocmhrtz.supabase.co · rol authenticator: sin pgrst · esquema genesis_transition: no
+  PASS https://genesis-os-pro.netlify.app → esperado sin bloqueo · observado 401 42501
+  PASS https://main--genesis-os-pro.netlify.app → esperado sin bloqueo · observado 401 42501
+  PASS https://6b0cf5da7319addf2c27d645--genesis-os-pro.netlify.app → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-review.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app.example.com → esperado sin bloqueo · observado 401 42501
+  PASS (sin Origin) → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app (RPC POST) → esperado sin 503 · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://main--genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://6b0cf5da7319addf2c27d645--genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://genesis-os.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-review.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app.example.com → esperado sin bloqueo · observado 401 42501
+  PASS (sin Origin) → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app (RPC POST) → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://genesis-os-pro.netlify.app → esperado sin bloqueo · observado 401 42501
+  PASS https://main--genesis-os-pro.netlify.app → esperado sin bloqueo · observado 401 42501
+  PASS https://6b0cf5da7319addf2c27d645--genesis-os-pro.netlify.app → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-review.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app.example.com → esperado sin bloqueo · observado 401 42501
+  PASS (sin Origin) → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app (RPC POST) → esperado sin 503 · observado 401 42501
+  ciclo: sin_bloqueo_inicial=true · activo_bloquea_solo_netlify=true · catalogo_publico_intacto_con_bloqueo=true · idempotente=true · retirada_restablece_rol_y_esquema=true · catalogo_igual_tras_retirar=true · sin_bloqueo_tras_retirar=true

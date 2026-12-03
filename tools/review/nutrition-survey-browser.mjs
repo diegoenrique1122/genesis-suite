@@ -5,6 +5,10 @@ import { chromium } from 'playwright-core';
 import { randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { createNutritionPlanService, emptyDraftForm, emptyMeal, emptyItem } from '../../src/services/nutritionPlanService.js';
+import { assertServedCandidate, servedApp } from './served-app.mjs';
+// GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite local; se verifica antes de crear cuentas QA.
+const SERVED = servedApp();
+if (SERVED) console.log(`paquete servido ${SERVED.host} · commit ${(await assertServedCandidate(SERVED)).commit}`);
 const api='https://tmavvpogmyhecocmhrtz.supabase.co';
 const options={auth:{persistSession:false,autoRefreshToken:false}};
 if (!process.env.GENESIS_REVIEW_ADMIN_KEY || !process.env.GENESIS_REVIEW_PUBLIC_KEY) throw Error('Faltan claves del proyecto aislado de revisión');
@@ -52,11 +56,11 @@ assert.equal(check(await ath.c.rpc('genesis_get_effective_nutrition_plan',{p_pro
 console.log('PASS encuesta, acceso cruzado, borrador, revisión, aprobación, selección, plan efectivo y reinicio conservando el plan');
 
 
-const app='http://127.0.0.1:5195';
+const app=SERVED?.origin ?? 'http://127.0.0.1:5195';
 const environment={...process.env};
 delete environment.GENESIS_REVIEW_ADMIN_KEY;
 delete environment.GENESIS_REVIEW_PUBLIC_KEY;
-const dev=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5195','--strictPort'],{env:{...environment,VITE_SUPABASE_URL:api,VITE_SUPABASE_ANON_KEY:pub},stdio:'ignore'});
+const dev=SERVED ? null : spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5195','--strictPort'],{env:{...environment,VITE_SUPABASE_URL:api,VITE_SUPABASE_ANON_KEY:pub},stdio:'ignore'});
 let browser;
 try{
  for(let i=0;;i++){try{if((await fetch(app)).ok)break;}catch{} if(i>60)throw Error('Vite');await new Promise(r=>setTimeout(r,200));}
@@ -87,7 +91,7 @@ try{
  await coachPage.getByText('Se solicitó una nueva encuesta.',{exact:true}).waitFor();
  console.log('PASS interfaz del atleta, plan efectivo, prellenado y solicitud de nueva encuesta');
 }finally{
- await browser?.close();dev.kill();
+ await browser?.close();dev?.kill();
  for(const user of [other,ath,coach]) check(await admin.auth.admin.deleteUser(user.id));
  console.log('PASS cuentas sintéticas eliminadas');
 }

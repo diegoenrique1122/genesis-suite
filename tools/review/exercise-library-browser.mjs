@@ -4,7 +4,11 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
-const api='https://tmavvpogmyhecocmhrtz.supabase.co',app='http://127.0.0.1:5198';
+import { assertServedCandidate, servedApp } from './served-app.mjs';
+// GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite local; se verifica antes de crear cuentas QA.
+const SERVED = servedApp();
+if (SERVED) console.log(`paquete servido ${SERVED.host} · commit ${(await assertServedCandidate(SERVED)).commit}`);
+const api='https://tmavvpogmyhecocmhrtz.supabase.co',app=SERVED?.origin ?? 'http://127.0.0.1:5198';
 const opts={auth:{persistSession:false,autoRefreshToken:false}},pub=process.env.GENESIS_REVIEW_PUBLIC_KEY;
 const admin=createClient(api,process.env.GENESIS_REVIEW_ADMIN_KEY,opts),password=randomBytes(24).toString('base64url')+'A9!',run=randomBytes(4).toString('hex'),users=[];
 const check=r=>{if(r.error)throw Error(r.error.code+': '+r.error.message);return r.data;};
@@ -21,7 +25,7 @@ try{
  check(await athlete.c.rpc('genesis_athlete_complete_training_session',{p_routine_day:1,p_time_zone:'America/Bogota',p_performance_data:{}}));
  const history=check(await athlete.c.from('athlete_training_sessions').select('*').eq('athlete_id',ap.id));assert.equal(history.length,1);
  const env={...process.env,VITE_SUPABASE_URL:api,VITE_SUPABASE_ANON_KEY:pub};delete env.GENESIS_REVIEW_ADMIN_KEY;
- dev=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5198','--strictPort'],{env,stdio:'ignore'});
+ dev=SERVED ? null : spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5198','--strictPort'],{env,stdio:'ignore'});
  for(let i=0;;i++){try{if((await fetch(app)).ok)break;}catch{}if(i>80)throw Error('Vite unavailable');await new Promise(r=>setTimeout(r,200));}
  browser=await chromium.launch({executablePath:['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync)});
  const errors=[];
