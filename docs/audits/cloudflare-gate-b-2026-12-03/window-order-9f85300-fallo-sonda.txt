@@ -1,0 +1,38 @@
+=== node tools/release/restore-rehearse.mjs --backup C:/Users/diego/genesis-backups/prod-E
+RESTAURACIÓN · respaldo de kfcprkjhlcimdfcxputm (2026-12-03T18:04:49.484Z) · 6 archivos íntegros
+  · roles de plataforma ausentes en el laboratorio, líneas omitidas: supabase_realtime_admin
+  · auth.custom_oauth_providers: columnas sin equivalente local omitidas: client_auth_method, client_assertion_audience (0 filas)
+  · auth.mfa_recovery_code_sets: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.mfa_recovery_codes: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.one_time_tokens: columnas sin equivalente local omitidas: expires_at, link_token_hash (0 filas)
+  · auth.saml_providers: columnas sin equivalente local omitidas: dedicated_scope (0 filas)
+  · auth.scim_tokens: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.scim_users: tabla ausente en el laboratorio, omitida (0 filas)
+  · storage.buckets: columnas sin equivalente local omitidas: lifecycle_configuration, lifecycle_configuration_generation (7 filas)
+  · storage.bucket_lifecycle_states: tabla ausente en el laboratorio, omitida (0 filas)
+  · storage.lifecycle_abandoned_artifacts: tabla ausente en el laboratorio, omitida (0 filas)
+  ✓ cargado: roles, esquema public/private, disparadores de Auth, políticas de Storage y datos
+RESTAURACIÓN: 47/47 tablas idénticas (342 filas) · catálogo idéntico
+exit=0
+=== node tools/release/apply-batch.mjs --target local --ref kfcprkjhlcimdfcxputm --expected C:/Users/diego/genesis-backups/prod-E/expected-fingerprint-f1-f4.json --commit 9f85300a99a19486f2be6ba5fa1792cb4565dc68 history-load
+HISTORIAL del respaldo cargado en el laboratorio: 79 versiones
+exit=0
+=== node tools/release/apply-batch.mjs --target local --ref kfcprkjhlcimdfcxputm --expected C:/Users/diego/genesis-backups/prod-E/expected-fingerprint-f1-f4.json --commit 9f85300a99a19486f2be6ba5fa1792cb4565dc68 preflight
+PREFLIGHT laboratorio genesis-restore · historial 79 · lote registrado 0/9 · próximo 20261201222303 genesis_f1_goal_contract
+  huella de fase actual 132|82|35|43… · esperada 132|82|35|43…
+exit=0
+=== node tools/release/transition/gate.mjs --target local status
+BLOQUEO NETLIFY · local · 127.0.0.1:54471 · rol authenticator: sin pgrst · esquema genesis_transition: no
+exit=0
+=== node tools/release/transition/gate.mjs --target local apply
+BLOQUEO NETLIFY · local · 127.0.0.1:54471 · rol authenticator: sin pgrst · esquema genesis_transition: no
+  aplicado · pgrst.db_pre_request=genesis_transition.block_legacy_origin
+  PASS https://genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://main--genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://6b0cf5da7319addf2c27d645--genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://genesis-os.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-review.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app.example.com → esperado sin bloqueo · observado 401 42501
+  PASS (sin Origin) → esperado sin bloqueo · observado 401 42501
+  FAIL https://genesis-os-pro.netlify.app (RPC POST) → esperado 503 GENESIS_MOVED · observado 404 PGRST202
+exit=1

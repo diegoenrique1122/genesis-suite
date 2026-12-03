@@ -5,14 +5,14 @@
 
 ## Estado
 
-**MIGRACIÓN PENDIENTE.** Producción sin cambios: historial 79 y Netlify sigue sirviendo `2eb55d3`. La puerta A está superada
-en revisión. La puerta B está en curso.
+**MIGRACIÓN PENDIENTE.** Producción sin cambios: historial 79 y Netlify sigue sirviendo `2eb55d3`. Las puertas A y B están
+superadas en lo técnico. La publicación espera las acciones del usuario (PR, URL de Auth, Worker `genesis-os` y ventana).
 
 | Punto | Estado |
 |---|---|
 | 1 · Reconciliación | **Hecho.** Inventario, clasificación de ramas, referencias de recuperación y paquete Git fuera del repo |
 | 2 · Cloudflare de revisión + aceptación (puerta A) | **Aceptado en revisión.** Worker `genesis-os-review` conectado a Git; batería completa sobre el paquete servido `a083d5c` en verde (`docs/audits/cloudflare-gate-a-review-2026-12-03.md`) |
-| 3 · Preparación de producción (puerta B) | Hecho con `prod-D` y el commit `fe9e976`. Pendiente: respaldo `prod-E` + Storage, deriva, restauración y ensayo ligados al commit final, y preflight |
+| 3 · Preparación de producción (puerta B) | **Superada en lo técnico** (`docs/audits/cloudflare-gate-b-production-2026-12-03.md`). Hechos: `prod-E` + Storage verificados, sin deriva, restauración idéntica, ensayo 433/433 y orden exacto de la ventana en el laboratorio (bloqueo → 9/9 → bloqueo), y preflight limpio. Quedan los puntos 2, 7, 8 y 9 del plan (usuario) |
 | 4 · Publicación y cierre | Pendiente. Depende de la puerta B y de las acciones del usuario: PR, URL de Auth, Worker de producción y ventana |
 
 Leyenda: *implementado* = en la rama; *probado en local*; *aceptado en revisión* = sobre el paquete servido por
@@ -29,7 +29,10 @@ producción ni publicado.
 | `dfe8a00` CFM3.0 | Herramientas del lote F1–F4 (ensayo, instalación y registro por paso) y bloqueo reversible de Netlify |
 | `6cf51b2` CFM4.0 | Modo «paquete servido» en las pruebas de navegador, comprobación de Auth sin correo, entornos de Wrangler alineados con Workers Builds, aviso de Netlify y plan de publicación |
 | `a083d5c` CFM4.1 | Dependencias: `npm audit fix` sin `--force` (12 de 15 resueltas; residual solo de desarrollo, `docs/audits/cloudflare-npm-audit-2026-12-03.md`). **Paquete de la app aceptado en la puerta A** |
-| CFM5.0 (este) | Puerta A: arneses alineados con la interfaz vigente, limpieza completa de sus cuentas, reintento acotado del CLI, pestañas antiguas autenticadas, SW servido, respaldo de Storage, deriva entre respaldos y evidencias. Sin cambios en `src/` |
+| `56482a8` CFM5.0 | Puerta A: arneses alineados con la interfaz vigente, limpieza completa de sus cuentas, reintento acotado del CLI, pestañas antiguas autenticadas, SW servido, respaldo de Storage, deriva entre respaldos y evidencias. Sin cambios en `src/` |
+| `9f85300` CFM5.1 | `storage-backup`: destino relativo (el CLI rechaza rutas absolutas de Windows), sin mezclar descargas, sin restos del CLI |
+| `d6a4eff` CFM5.2 | `gate.mjs`: la sonda RPC usaba una función de F4 y habría fallado en el paso 3 de la ventana (antes del lote). Ahora usa una función estable, con prueba de regresión. Plan: repetir el ensayo sobre `prod-F` si cambian datos |
+| CFM5.3 (este) | Puerta B: informe, evidencias redactadas, plan y checkpoint. Solo documentación. **Es la punta del PR**: la huella definitiva se liga a este commit |
 
 ## Entorno
 
@@ -133,7 +136,23 @@ Informe: `docs/audits/cloudflare-gate-a-review-2026-12-03.md`. Evidencias redact
 - **Push:** no está aceptado; revisión no tiene VAPID. Se verificó que el botón aparece deshabilitado con su aviso.
 - **Dispositivos:** sin dispositivos físicos; Chrome de escritorio con emulación móvil.
 
-## Punto 3 · Preparación de producción (puerta B)
+## Punto 3 · Preparación de producción (puerta B): superada en lo técnico
+
+Informe: `docs/audits/cloudflare-gate-b-production-2026-12-03.md`. Evidencias: `docs/audits/cloudflare-gate-b-2026-12-03/`.
+
+| Puerta B | Resultado |
+|---|---|
+| Lecturas de producción | Historial 79, último `20261130170000`, lote 0/9, sin bloqueo |
+| `prod-E` (18:04 UTC) | Base de datos 47 tablas y 342 filas; Storage 74/74 objetos (82 348 907 B) verificados. ACL solo del usuario y SYSTEM |
+| Deriva `prod-D` → `prod-E` | Ninguna: catálogo, historial, 47/47 tablas y 74/74 objetos iguales |
+| Restauración en Docker | 47/47 tablas y catálogo idénticos |
+| Ensayo F1–F4 | 433/433 con `9f85300` y con `d6a4eff`; huellas idénticas entre sí y a las de `prod-D` |
+| Orden exacto de la ventana (laboratorio) | Bloqueo 8/8 → instalador 9/9 con el historial real (historial 88) → bloqueo 8/8 |
+| Producción compilable | `build:cloudflare:production` + `wrangler deploy --dry-run` correctos (`d6a4eff`) |
+| Paquete aceptado = servido | 50/50 assets idénticos (`a083d5c` y `9f85300`) |
+| CI simulada | Clon limpio: `npm ci` + `verify` 132/132 |
+
+### Antecedentes (`prod-D`)
 
 | Elemento | Resultado |
 |---|---|
@@ -149,17 +168,13 @@ Secuencia mínima en producción: `20261201222303` → `20261201225919` → `202
 
 ## Próximo paso exacto
 
-1. Revisión sirve el commit CFM5.0. Comprobar que es apto y que los assets son iguales a los de `a083d5c`, porque la app no
-   cambia.
-2. Puerta B en `genesis-cloudflare-prod`, con el commit final desacoplado:
-   - lecturas de producción;
-   - respaldo `prod-E` y su Storage;
-   - deriva `prod-D` → `prod-E`;
-   - restauración en Docker;
-   - `rehearse-batch --commit <final>`;
-   - `apply-batch preflight`;
-   - retirada del laboratorio.
-3. Acciones del usuario (plan, puerta B 2, 7, 8 y 9) y después la ventana.
+1. Ensayo ligado a la punta del PR (CFM5.3), preflight de producción con ese commit y retirada del laboratorio.
+2. Acciones del usuario:
+   - abrir el PR sin fusionar, con CI en verde;
+   - añadir la URL de Cloudflare en Redirect URLs de producción;
+   - crear el Worker `genesis-os` conectado a `main`;
+   - confirmar la ventana.
+3. Ventana: pasos 1–4 ejecutados aquí, paso 5 (fusión) por el usuario, pasos 6–7 verificados aquí y pasos 8–9 por el usuario.
 
 ## Herramienta rechazada
 

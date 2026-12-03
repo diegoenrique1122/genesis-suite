@@ -1,7 +1,11 @@
 # Migración a Cloudflare · Plan de publicación y transición (puerta B)
 
-Estado: **preparado, no ejecutado**. Se ejecuta solo tras superar la puerta A (aceptación completa sobre el paquete servido por
-Cloudflare de revisión) y con la puerta B de abajo completa. Ninguna fase de F5/F6 entra en esta publicación.
+Estado: **preparado, no ejecutado**.
+- **Puerta A:** superada el 3 dic 2026 (aceptación completa sobre el paquete servido por Cloudflare de revisión).
+- **Puerta B:** completa en lo que depende de la ejecución técnica. Quedan los puntos 2, 7, 8 y 9, que son acciones del
+  usuario.
+
+Ninguna fase de F5/F6 entra en esta publicación.
 
 ## Qué cambia en producción
 
@@ -13,9 +17,14 @@ Cloudflare de revisión) y con la puerta B de abajo completa. Ninguna fase de F5
 | Funciones Edge | Sin cambios desde `b1d00ca` | Sin cambios |
 | Compuertas | `VITE_TRAINER_PRO_V2_WRITE` y `VITE_COACH_ATHLETE_INVITATIONS` apagadas | Apagadas (fijadas en `scripts/hosting/cloudflare-targets.mjs`; no dependen del panel) |
 
-Ensayo vigente (respaldo `prod-D`, 2 dic 2026 04:29 UTC): 9 pasos aplicados, 433/433 pruebas SQL, reversión exacta paso a paso,
-datos iguales al respaldo tras revertir y reaplicación idéntica. Único cambio de datos: F2 actualiza 26 filas de
-`private.nutrition_food_catalog` (relleno de `preparation_state`); el resto crea 8 tablas privadas vacías.
+Ensayo vigente (respaldo `prod-E`, 3 dic 2026 18:04 UTC; antes `prod-D` con huellas idénticas):
+- 9 pasos aplicados y 433/433 pruebas SQL;
+- reversión exacta paso a paso, con datos iguales al respaldo tras revertir;
+- reaplicación idéntica;
+- orden exacto de la ventana ensayado en el laboratorio: bloqueo → instalador 9/9 con el historial real → bloqueo comprobado.
+
+Único cambio de datos: F2 actualiza 26 filas de `private.nutrition_food_catalog` (relleno de `preparation_state`); el resto
+crea 8 tablas privadas vacías. Evidencia: `docs/audits/cloudflare-gate-b-production-2026-12-03.md`.
 
 ## Puerta B (todo debe estar en verde antes de la ventana)
 
@@ -156,7 +165,9 @@ CI y del PR se hace por la API pública sin credenciales.
 - Respaldos `prod-D`, `prod-E` (y `prod-F` si existe) en `C:\Users\diego\genesis-backups\`: se conservan como mínimo 30 días
   desde la estabilidad confirmada (si se publica el día D y se confirma estable el día E, hasta E + 30). Nunca se borran
   automáticamente.
-- Laboratorio Docker `genesis-restore` (contiene datos reales): se retira al terminar la publicación con
-  `npx supabase stop --no-backup --workdir .lab/restore` y se comprueba que no quedan volúmenes `supabase_*_genesis-restore`.
+- Laboratorio Docker `genesis-restore` (contiene datos reales): se retira al terminar la puerta B con
+  `npx supabase stop --no-backup --workdir .lab/restore` y se comprueba que no quedan contenedores ni volúmenes
+  `supabase_*_genesis-restore`. Si el paso 1 de la ventana exige repetir el ensayo sobre `prod-F`, se recrea y se retira de
+  nuevo al terminar ese ensayo.
 - El bloqueo de Netlify se mantiene mientras exista la interfaz antigua publicada; retirarlo (`gate.mjs … revert`) es una
   decisión posterior.
