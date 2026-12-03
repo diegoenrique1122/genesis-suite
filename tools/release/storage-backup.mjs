@@ -7,7 +7,7 @@
 // Los archivos contienen fotos reales: el directorio debe estar fuera de Git y de la nube, con ACL solo del usuario y SYSTEM.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { REPO, arg, assertLinked, cliRows, fail } from './release-common.mjs';
 
@@ -29,11 +29,25 @@ if (!execute) { console.log('Ensayo: no se descargó nada (añade --execute).');
 
 const dir = join(out, 'storage');
 mkdirSync(dir, { recursive: true });
+// El CLI 2.x interpreta un destino absoluto de Windows («C:\…») como no local (LegacyStorageUnsupportedOperationError):
+// se descarga con destino RELATIVO desde <out>/storage, con el CLI local del repositorio (npx no lo resuelve fuera de él).
+const cli = join(REPO, 'node_modules', '.bin', process.platform === 'win32' ? 'supabase.cmd' : 'supabase');
+if (!existsSync(cli)) fail(`no existe el CLI local de Supabase (${cli}); ejecuta npm ci.`);
+const redact = (text) => text.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<uuid>');
+// El CLI deja supabase/.temp (versión y proyecto enlazado) en su directorio de trabajo: se retira al terminar.
+const cliTemp = join(dir, 'supabase');
+if (buckets.includes('supabase')) fail('un bucket se llama «supabase» y chocaría con la carpeta temporal del CLI.');
+const hadCliTemp = existsSync(cliTemp);
+process.on('exit', () => { if (!hadCliTemp) rmSync(cliTemp, { recursive: true, force: true }); });
 for (const bucket of buckets) {
-  const r = spawnSync(`npx --no-install supabase storage cp -r "ss:///${bucket}" "${join(dir, bucket)}" --project-ref ${ref} --experimental -j 4`, {
-    cwd: REPO, shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
+  if (existsSync(join(dir, bucket))) fail(`${join(dir, bucket)} ya existe: usa un respaldo nuevo (no se mezclan descargas).`);
+  const r = spawnSync(`"${cli}" storage cp -r "ss:///${bucket}" "${bucket}" --project-ref ${ref} --experimental -j 4`, {
+    cwd: dir, shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
   });
-  if (r.status !== 0) fail(`descarga de ${bucket} fallida (código ${r.status}).`);
+  if (r.status !== 0) {
+    const tail = redact(`${r.stdout ?? ''}${r.stderr ?? ''}`).split('\n').filter((l) => /error|Error/.test(l)).slice(-3).join('\n');
+    fail(`descarga de ${bucket} fallida (código ${r.status}).${tail ? `\n${tail}` : ''}`);
+  }
 }
 
 const files = [];
