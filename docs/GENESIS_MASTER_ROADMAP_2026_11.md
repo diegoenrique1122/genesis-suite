@@ -191,3 +191,143 @@ Sustituir el favicon violeta predeterminado por el logotipo oficial de Genesis S
 - Ficha → Entreno: catálogo inicial de 101 ejercicios / 13 grupos; búsqueda por músculo/nombre, zonas de énfasis y filtros por equipo/entorno. Añadir o sustituir con dosis conservada; prellenado editable y ejercicios personalizados.
 - Rutina desde cero y días adicionales; borrador local hasta guardar/aprobar. Conserva historial, generador y permiso Élite. Zonas prácticas sin promesas de aislamiento muscular.
 - Contrato y evidencia de navegador con servicios reales del aislado en `GENESIS_MASTER_CONTINUITY_RECONCILED.md`, sección «F4.3 — biblioteca de ejercicios para el coach». Pendiente aceptación visual de Diego en producción.
+
+## Lote de actualización F1 · objetivos, imágenes y rendimiento (1–2 dic 2026)
+
+Numeración propia del lote: no sustituye F0–F11 de este mapa. Las decisiones anteriores se conservan.
+
+**Objetivos** (corresponde a F1.2, F4.1, F5.4 y al cambio de objetivo del 28 nov):
+- **Contrato central** con cuatro códigos estables: MAINTENANCE, MUSCLE_GAIN, RECOMPOSITION y FAT_LOSS, con etiquetas ES/EN que solo se muestran.
+- **Valores heredados:** se conservan sin convertir.
+  - «Pérdida de Grasa» y «Ganancia Muscular» tienen correspondencia inequívoca.
+  - «Recomposición» es ambigua y se aclara en una revisión voluntaria (cambio de objetivo).
+- **Flujos separados:**
+  - la encuesta es contexto;
+  - el cambio de objetivo necesita aprobación del coach;
+  - la reevaluación es versionada.
+- **Estimadores existentes** (Mifflin-St Jeor y el reparto por kilo heredado), con las mismas reglas. Ante un objetivo ambiguo o datos ausentes devuelven un resultado que requiere revisión.
+
+**Compresión en cliente** (decisión «Compresión en cliente» y F6.3/F6.4, solo la compresión):
+- **Dónde:** fotos iniciales, progreso y comidas. Perfiles 720 px / 0,65 y 1080 px / 0,80, sin cambios tras medirlos.
+- **Formato:** WebP, con JPEG verificado como alternativa.
+- **Antes de decodificar:** límites de píxeles e integridad del archivo.
+- **Sin cambios:** retención y purgas.
+
+**Índices con evidencia** (sin subfase directa; sirve a F9.2 y F11.3):
+- **Añadido:** `system_notifications (created_at desc)` para la actividad del Super Admin, de unos 5,7 s a unos 1,2 ms con 301 000 avisos sintéticos.
+- **Descartados con medida:** el chat y las claves foráneas sin índice.
+
+**Estado:** instalado y registrado en revisión (`20261201222303` y `20261201225919`). Las pruebas posteriores pasan: F1 30/30, F0 117/117, fotos 13/13, E2E 32/32 y alta 27/27. Rama `feat/fase-1-goals-storage`, sin publicar. Detalle en `docs/CLOSING_REPORT_F1.md`.
+
+**Pendiente:**
+- aceptación de las etiquetas por Diego;
+- decidir el fin de la aceptación de textos heredados;
+- paginación y RLS por fila del chat (hallazgo);
+- validación en Safari y en dispositivos reales.
+
+## Lote de actualización F2 · motor nutricional y revisión de propuestas en El Arquitecto (2 dic 2026)
+
+Numeración propia del lote: no sustituye F0–F11 de este mapa. Las decisiones anteriores se conservan.
+
+**Motor** (corresponde a F5.4):
+- reglas centralizadas y versionadas: Mifflin-St Jeor por defecto; el factor de actividad incluye el ejercicio; objetivos de F1; 4/4/9 con redondeo visible;
+- rationale persistido;
+- `REVIEW_REQUIRED`, `PROFESSIONAL_REVIEW` e `INFEASIBLE` sin cifras inventadas;
+- propuesta de 7 días con candados y modos de precisión (3/5/10 % y HÁBITOS);
+- cero sugerencias de suplementos.
+
+**Propuesta y tarea** (F5.3 y F9.2):
+- toda revisión nueva de la encuesta (respuesta, cambio de objetivo o reevaluación) crea en el servidor, en la misma transacción, una propuesta con clave (atleta, revisión) que es la tarea del coach;
+- el cálculo lo hace el navegador de quien originó el evento, y el servidor lo valida (origen, permisos, estado, revisión vigente, cifras con los datos actuales) y lo persiste de forma atómica e idempotente;
+- estados de bloqueo visibles (sin coach, Ignición, sin programa nutricional);
+- sin generación masiva al instalar.
+
+**Edición y vigencia** (F5.3):
+- explicación del cálculo, comparación vigente/borrador, sustitución revalidada y candados por clave estable;
+- regeneración explícita y trazada;
+- aprobada ≠ vigente: una versión futura se programa sin quitar el plan de hoy;
+- cola de vigencias y «Repetir semana» encadenable, con un resolutor único.
+
+**Disciplina** (F3, solo compatibilidad): el registro diario cuenta las comidas del día de la semana resuelto. Antes un plan de 7 días no se podía registrar.
+
+**Ajustes de la revisión de cierre** (migración `20261202032725`):
+- **Interrupción:** recuperación de la propuesta `PENDING` al volver a abrir la app, sin duplicados ni pérdida de ediciones.
+- **Cambio de objetivo:** hereda la última actividad declarada, con revisión y fecha de procedencia; el atleta la confirma o la cambia, y si no existe se pide solo ese dato.
+- **Alergia no reconocida:** ficha sin menú hasta que la aclaración queda registrada.
+- **Zona horaria:** la del plan del atleta; si falta, confirmación explícita.
+- **Criterios:** las tolerancias son criterios operativos; los rangos automáticos son límites técnicos, no garantías clínicas.
+
+**Estado:** instalado y registrado en revisión (`20261202005535`, `20261202011916`, `20261202014755` y `20261202032725`; historial 90). Pruebas posteriores:
+- F2 107/107, F1 30/30, F0 117/117, fotos 13/13 y concurrencia 15/15;
+- E2E F2 41/41, con regresión F1 32/32 y alta 27/27.
+
+Rama `feat/fase-2-architect-engine`, sin publicar. Detalle en `docs/CLOSING_REPORT_F2.md`.
+
+**Pendiente:**
+- publicación con plan propio;
+- validación en Safari y en dispositivos físicos;
+- revisión profesional de la lista de señales clínicas.
+
+## Lote de actualización F3 · Disciplina «Hoy»: planificación, registros y seguimiento (2 dic 2026)
+
+Numeración propia del lote: no sustituye F0–F11 de este mapa. Corresponde sobre todo a **F6** (F6.1 registro diario, F6.2
+comidas previstas y cumplimiento declarado, F6.3 revisión de rachas e insignias sin cambios, F6.5 seguimiento del coach y
+permisos), con F3.4 (ES/EN, móvil) y F10.3 (validación de Disciplina). Las decisiones anteriores se conservan.
+
+**Contrato:**
+- PREVISTO (tipo de día y comidas por el resolutor de F2), EJECUTADO REGISTRADO (Trainer Pro), DECLARADO (comidas,
+  entrenamiento sin sesión, hábitos) y EVIDENCIA VISUAL (foto opcional) separados en dominio e interfaz.
+- Calendario mínimo explícito del coach Élite (patrón semanal entreno/descanso desde hoy o una fecha futura, con traza); sin
+  calendario, planificación desconocida. El atleta declara el tipo de día solo para leer una variante nutricional.
+- Estados canónicos REALIZADO, PARCIAL, NO_REALIZADO, SIN_REGISTRAR y NO_PROGRAMADO; indicadores de contexto desconocido y de
+  detalle insuficiente; nada empieza marcado; vacío = sin dato.
+- Adherencia y cobertura por ámbito, sin puntuación global; semana sumando numeradores y denominadores.
+- Escritura por ítem con revisión, idempotencia, conflicto visible, fecha local explícita (hoy o ayer) y zona original del día.
+- Sin doble declaración de entrenamiento cuando Trainer Pro registró la sesión; históricos con su procedencia, sin conversión.
+
+**Cierre del camino antiguo (F3.1, revisión de cierre):** la verificación adversarial con sesiones reales demostró que el RPC
+anterior, la escritura directa de `daily_logs` y `discipline_metrics` eludían elegibilidad, ventana, revisión y la guarda de F3.
+Migración `20261202181702`: RPC anterior retirado, sin INSERT/UPDATE directos, guarda estricta y resumen privado cerrado; los
+registros anteriores a F3 se muestran y no se cuentan. Se mantienen la ventana hoy/ayer y el calendario semanal mínimo.
+
+**Estado:** instalado y registrado en revisión (`20261202161645` y `20261202181702`; historial 92). F3 74/74, F2 107/107, F1 30/30, F0 117/117,
+fotos 13/13, ciclo 17/17, concurrencia 14/14, verificación adversarial 9/9, E2E F3 24/24 y regresión E2E alojada F2 41/41, F1 32/32 y alta 27/27. Rama `feat/fase-3-discipline-today`, sin
+publicar. Detalle en `docs/CLOSING_REPORT_F3.md`.
+
+**Aceptación:** cierre aceptado e integrado en `develop` (`3a22065`, etiqueta `f3-closed`); ventana de escritura hoy/ayer confirmada.
+
+**Pendiente:** publicación con plan propio después de F1 y F2 (F3, F3.1 y su interfaz en la misma ventana); Safari y dispositivos
+físicos; excepciones de calendario y objetivos de hábitos (fuera de F3).
+
+## Lote de actualización F4 · Decisiones de hoy y recordatorios de continuidad (2 dic 2026)
+
+Numeración propia del lote: no sustituye F0–F11 de este mapa. Corresponde sobre todo a **F3.2** (tablero del coach), **F6.5**
+(el coach ve datos y alertas reales), **F9.1–F9.2** (comunicación y notificaciones) y **F1.3** (renovación). Las decisiones
+anteriores se conservan.
+
+**Contrato:**
+- Pestaña «Hoy» del coach con cuatro colas: CONTACTO (chat sin responder, Women's compartido, arranque sin registros),
+  REVISIONES (propuestas F2, rutina, cambio de objetivo, reevaluación), CONTINUIDAD (objetivo heredado ambiguo, renovación,
+  vencido reciente, hitos 28/56, fin de versión nutricional) y REGISTROS (inactividad ≥ 72 h y caída de cobertura de 20 pp, Élite).
+- Calculada en servidor al abrir o refrescar; sin cron; la lectura no escribe. No diagnostica, no prescribe, no aprueba ni envía.
+- Inactividad = ausencia de registros elegibles (sesión Trainer Pro o declaración F3, NO_REALIZADO incluido) en instantes del
+  servidor; zona explícita; Día 1 = inicio. Sin alerta si no ha empezado, está cancelado, vencido, pausado o sin acceso.
+  Ignición y Evolución: «seguimiento no evaluable». Peso solo descriptivo.
+- Tarjetas con clave y sello estables; OPEN, SNOOZED, INFO_REQUESTED y DISMISSED con revisión esperada, idempotencia y
+  conflicto visible. Chat: borrador editable con confirmación explícita y revalidación; nunca envío automático.
+- Recordatorios propios del atleta (renovación, hito, retorno), descartables e independientes del coach.
+- Capacidad heredada (`max_clients_limit`, `active_clients_count`) sin lectores y marcada LEGACY; coaches referidos con el
+  conteo canónico de F0.
+
+**Estado:** instalado y registrado en revisión (`20261202203000`; historial 93) con catálogo idéntico al probado en Docker.
+119 unitarias; SQL F4 92/92; ciclo 11/11; concurrencia 18/18; paridad 5/5; escala 9/9 (149 atletas, p95 HTTP < 0,6 s,
+≤ 25 tarjetas y ≤ 32 KiB; atleta 150 rechazado); E2E F4 23/23; regresiones F0 117, F1 30, F2 107, F3 74, fotos 13, F3.1
+adversarial 9/9 y E2E F3 24, F2 41, F1 32, alta 27; datos 52/52. Rama `feat/fase-4-coach-triage`, sin publicar. Detalle en
+`docs/CLOSING_REPORT_F4.md`.
+
+**Aceptada e integrada (2 dic 2026):** `develop` = `f4-closed` = `47d6b9b`. Decisiones confirmadas en la revisión: sin lote
+administrativo en la interfaz (solo servidor); sin alertas de inactividad para Ignición y Evolución sin cadencia acordada; peso
+descriptivo, sin expectativas inventadas.
+
+**Pendiente:** publicación coordinada con F1–F3.1 dentro de la migración a Cloudflare
+(`docs/CLOUDFLARE_MIGRATION_CHECKPOINT.md`); Safari y dispositivos físicos.

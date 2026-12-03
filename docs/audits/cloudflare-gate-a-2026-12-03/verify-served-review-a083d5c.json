@@ -1,0 +1,125 @@
+{
+  "target": "review",
+  "origin": "https://genesis-os-review.diegoenrique1122.workers.dev",
+  "checked_at": "2026-12-03T17:15:39.544Z",
+  "version": {
+    "app": "genesis-os",
+    "target": "review",
+    "worker": "genesis-os-review",
+    "commit": "a083d5ccc6a45b925342d01a69c46e6c3ecea09c",
+    "branch": "release/cloudflare-migration-f4",
+    "dirty": false,
+    "built_at": "2026-12-03T17:15:04.165Z",
+    "source": "workers-builds",
+    "supabase_ref": "tmavvpogmyhecocmhrtz",
+    "flags": {
+      "VITE_TRAINER_PRO_V2_WRITE": "false",
+      "VITE_COACH_ATHLETE_INVITATIONS": "false"
+    },
+    "push_public_key": false
+  },
+  "results": [
+    {
+      "id": "S.1",
+      "description": "index.html servido",
+      "pass": true,
+      "observed": "200 text/html"
+    },
+    {
+      "id": "S.2",
+      "description": "version.json del destino",
+      "pass": true,
+      "observed": "review · genesis-os-review · tmavvpogmyhecocmhrtz · workers-builds"
+    },
+    {
+      "id": "S.3",
+      "description": "commit servido = commit esperado",
+      "pass": true,
+      "observed": "a083d5ccc6a45b925342d01a69c46e6c3ecea09c"
+    },
+    {
+      "id": "S.4",
+      "description": "<meta genesis-build> coherente con version.json",
+      "pass": true,
+      "observed": "review a083d5ccc6a4"
+    },
+    {
+      "id": "S.5",
+      "description": "módulos alcanzables descargados sin faltantes",
+      "pass": true,
+      "observed": "53 archivos, 0 faltantes"
+    },
+    {
+      "id": "S.6",
+      "description": "paquete: destino, compuertas efectivas y sin secretos",
+      "pass": true,
+      "observed": "Supabase tmavvpogmyhecocmhrtz; VITE_TRAINER_PRO_V2_WRITE=false, VITE_COACH_ATHLETE_INVITATIONS=false; VAPID false"
+    },
+    {
+      "id": "S.7",
+      "description": "no indexación en revisión (X-Robots-Tag)",
+      "pass": true,
+      "observed": "noindex, nofollow"
+    },
+    {
+      "id": "S.8",
+      "description": "robots.txt de revisión",
+      "pass": true,
+      "observed": "200 text/plain"
+    },
+    {
+      "id": "S.9",
+      "description": "service worker JavaScript sin caché",
+      "pass": true,
+      "observed": "200 text/javascript · no-cache"
+    },
+    {
+      "id": "S.10",
+      "description": "cabeceras de seguridad",
+      "pass": true,
+      "observed": "nosniff=nosniff frame=DENY"
+    },
+    {
+      "id": "S.11.1",
+      "description": "recarga directa de /coach/notifications",
+      "pass": true,
+      "observed": "200 text/html"
+    },
+    {
+      "id": "S.11.2",
+      "description": "recarga directa de /client/disciplina",
+      "pass": true,
+      "observed": "200 text/html"
+    },
+    {
+      "id": "S.11.3",
+      "description": "recarga directa de /coach/client/00000000-0000-4000-8000-000000000000",
+      "pass": true,
+      "observed": "200 text/html"
+    },
+    {
+      "id": "S.11.4",
+      "description": "recarga directa de /chat",
+      "pass": true,
+      "observed": "200 text/html"
+    },
+    {
+      "id": "S.11.5",
+      "description": "recarga directa de /register/athlete",
+      "pass": true,
+      "observed": "200 text/html"
+    },
+    {
+      "id": "S.12",
+      "description": "_redirects no publicado como archivo",
+      "pass": true,
+      "observed": "200 text/html"
+    },
+    {
+      "id": "S.13",
+      "description": "asset inexistente: alternativa SPA documentada (HTML, nunca JS de otra versión)",
+      "pass": true,
+      "observed": "200 text/html"
+    }
+  ]
+}

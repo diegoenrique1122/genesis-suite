@@ -253,3 +253,35 @@ as $$
     ))
   );
 $$;
+
+-- F3.1 · ¿Está retirado el camino antiguo de escritura de Disciplina? Las suites comprueban el contrato VIGENTE del catálogo:
+-- con F3.1, el camino antiguo debe rechazarse y la misma garantía se comprueba por public.genesis_discipline.
+create function pg_temp.f0_discipline_legacy_retired()
+returns boolean
+language sql
+stable
+as $$
+  select coalesce(obj_description(to_regprocedure('public.save_daily_discipline_checkin(jsonb)'), 'pg_proc'), '') like 'F3.1%';
+$$;
+
+-- Registro diario ya existente como fixture (p. ej., para probar quién lo lee). Con F3.1 solo el RPC de F3 escribe el
+-- registro diario; un fixture lo crea como mantenimiento explícito, con la marca que exige la guarda (sin efecto antes de F3).
+create function pg_temp.f0_daily_log_fixture(p_uid uuid, p_date date, p_payload jsonb)
+returns void
+language plpgsql
+as $$
+begin
+  perform set_config('genesis.discipline_writer', 'f3', true);
+  insert into public.daily_logs (user_id, log_date, habits_data) values (p_uid, p_date, p_payload);
+  perform set_config('genesis.discipline_writer', '', true);
+end;
+$$;
+
+-- Escritura de Disciplina por la vía vigente (F3) con petición nueva.
+create function pg_temp.f0_discipline(p_uid uuid, p_action text, p_date date, p_payload jsonb)
+returns text
+language sql
+as $$
+  select pg_temp.f0_as(p_uid, format('select public.genesis_discipline(%L, null, %L::date, %L::jsonb)::text', p_action, p_date,
+    p_payload || jsonb_build_object('request_id', gen_random_uuid())));
+$$;

@@ -1,6 +1,9 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # Migración a Cloudflare (dic 2026): Netlify no compila salvo GENESIS_NETLIFY_BUILDS=enabled en las variables del sitio.
+  # Evita publicar ramas o PR contra producción y consumir créditos. Ver scripts/hosting/netlify-ignore.mjs.
+  ignore = "node scripts/hosting/netlify-ignore.mjs"
 
 [build.environment]
   NODE_VERSION = "24"

@@ -1,0 +1,1 @@
+Access checks OK: desktop/mobile, ES/EN, login error, recovery, signup links, labels, no overflow or JS errors. Auth requests simulated; no real accounts used.

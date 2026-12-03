@@ -1,64 +1,47 @@
+// Integridad de las comidas de Disciplina (contrato F3). Sustituye a la verificación de src/utils/disciplineMeals.js, cuyo
+// relleno de 5 comidas sin versión era el defecto que corrige F3: lo previsto sale del contexto capturado por el servidor.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import {
-  disciplineNutritionContext,
-  legacyDisciplineMeals,
-  mergeDisciplineMeals,
-  prescribedDisciplineMeals,
-} from '../src/utils/disciplineMeals.js';
+import { DISCIPLINE_STATUS as S, buildDayView } from '../src/utils/disciplineToday.js';
 
 const versionId = '11111111-1111-4111-8111-111111111111';
-const effective = {
-  state: 'EFFECTIVE',
-  effective_plan: {
-    version_id: versionId,
-    resolved_day_type: 'EVERY_DAY',
-    meals: [
-      { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', meal_number: 1, title: 'Desayuno', local_time: '08:00:00' },
-      { id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', meal_number: 2, title: 'Cena', local_time: '19:00:00' },
-    ],
-  },
-};
+const newVersion = '22222222-2222-4222-8222-222222222222';
+const context = (version, meals) => ({ nutrition: { state: 'PLANNED', version_id: version, version_number: 1, resolution: 'EVERY_DAY',
+  resolved_day_type: 'EVERY_DAY', meals } });
+const prescribed = [
+  { meal_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', meal_number: 1, title: 'Desayuno', local_time: '08:00:00' },
+  { meal_id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', meal_number: 2, title: 'Cena', local_time: '19:00:00' },
+];
+const view = (record, ctx) => buildDayView({ day_status: 'OPEN', record, context: ctx, sessions: [] });
 
-const prescribed = prescribedDisciplineMeals(effective);
-assert.equal(prescribed.length, 2, 'uses the real prescribed meal count');
-assert.deepEqual(
-  prescribed.map(({ meal_num, meal_title, planned_local_time }) => ({ meal_num, meal_title, planned_local_time })),
-  [
-    { meal_num: 1, meal_title: 'Desayuno', planned_local_time: '08:00:00' },
-    { meal_num: 2, meal_title: 'Cena', planned_local_time: '19:00:00' },
-  ],
-  'keeps canonical prescription labels and schedules',
-);
+const fresh = view(null, context(versionId, prescribed));
+assert.equal(fresh.nutrition.items.length, 2, 'uses the real prescribed meal count');
+assert.deepEqual(fresh.nutrition.items.map(({ number, title, time }) => ({ number, title, time })),
+  [{ number: 1, title: 'Desayuno', time: '08:00:00' }, { number: 2, title: 'Cena', time: '19:00:00' }], 'keeps canonical labels and schedules');
+assert.ok(fresh.nutrition.items.every((i) => i.status === S.SIN_REGISTRAR && i.versionId === versionId), 'nothing starts as done');
 
-const saved = [{
-  ...prescribed[0], status: 'NO', photo_path: 'athlete/day/meal.jpg',
-}];
-const sameVersion = mergeDisciplineMeals(saved, prescribed);
-assert.equal(sameVersion[0].status, 'NO', 'restores declared compliance for the same prescribed meal');
-assert.equal(sameVersion[0].photo_path, 'athlete/day/meal.jpg', 'restores evidence for the same prescribed meal');
+const saved = { schema_version: 5, revision: 1, meals: [{ key: `meal:${versionId}:${prescribed[0].meal_id}`, meal_id: prescribed[0].meal_id,
+  plan_version_id: versionId, status: S.NO_REALIZADO, photo_path: 'athlete/daily_meals/meal.jpg', revision: 1 }] };
+const sameVersion = view(saved, context(versionId, prescribed));
+assert.equal(sameVersion.nutrition.items[0].status, S.NO_REALIZADO, 'restores declared compliance for the same prescribed meal');
+assert.equal(sameVersion.nutrition.items[0].photoPath, 'athlete/daily_meals/meal.jpg', 'restores evidence for the same prescribed meal');
 
-const replacement = prescribed.map((meal) => ({
-  ...meal,
-  meal_id: meal.meal_id.replace(/^a|^b/, 'c'),
-  plan_version_id: '22222222-2222-4222-8222-222222222222',
-}));
-const changedVersion = mergeDisciplineMeals(saved, replacement);
-assert.equal(changedVersion[0].status, 'PENDING', 'does not inherit compliance by meal position after a plan change');
-assert.equal(changedVersion[0].photo_path, null, 'does not attach old evidence to a new prescription');
+const replacement = prescribed.map((meal) => ({ ...meal, meal_id: meal.meal_id.replace(/^a|^b/, 'c') }));
+const changedVersion = view(saved, context(newVersion, replacement));
+assert.equal(changedVersion.nutrition.items[0].status, S.SIN_REGISTRAR, 'does not inherit compliance by meal position after a plan change');
+assert.equal(changedVersion.nutrition.items[0].photoPath, null, 'does not attach old evidence to a new prescription');
+assert.equal(changedVersion.nutrition.superseded.length, 1, 'keeps the earlier declaration as superseded history');
 
-assert.equal(legacyDisciplineMeals().length, 5, 'keeps the five-slot legacy fallback');
-assert.deepEqual(disciplineNutritionContext(prescribed), {
-  plan_version_id: versionId,
-  resolved_day_type: 'EVERY_DAY',
-});
+const noPlan = view(null, null);
+assert.equal(noPlan.nutrition.items.length, 0, 'no invented legacy slots without a known prescription');
+assert.equal(noPlan.nutrition.planning, 'UNKNOWN');
 
 const pageSource = await readFile(new URL('../src/pages/MonitoreoDisciplina.jsx', import.meta.url), 'utf8');
-const uploadUpdate = pageSource.slice(
-  pageSource.indexOf('const handleMealPhotoUpload'),
-  pageSource.indexOf('const handleSave'),
-);
-assert.ok(uploadUpdate.includes('photo_path: filePath'), 'upload stores evidence path');
-assert.ok(!uploadUpdate.includes("status: 'YES'"), 'upload never declares compliance automatically');
+const upload = pageSource.slice(pageSource.indexOf('const attachMealPhoto'), pageSource.indexOf('const addExtra'));
+assert.ok(upload.includes('item.status'), 'photo upload keeps the declared status');
+assert.ok(!/'(YES|REALIZADO)'/.test(upload), 'upload never declares compliance automatically');
+assert.ok(!/useState\('(YES|REALIZADO)'\)/.test(pageSource), 'no item starts as done');
+assert.ok(!pageSource.includes('save_daily_discipline_checkin'), 'the F3 screen writes through genesis_discipline only');
+assert.equal(pageSource.split(/\brequired\b/).length - 1, 1, 'habits are optional (only the progress-report weight stays required)');
 
-console.log('Discipline prescribed-meal integrity: OK');
+console.log('Discipline prescribed-meal integrity (F3): OK');

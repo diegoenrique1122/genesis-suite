@@ -1,0 +1,3422 @@
+{
+ "at": "2026-12-01T22:41:19.851Z",
+ "note": "Evidencia de compresión en navegadores reales (tools/review/photo-compression-browser.mjs). Solo cifras: sin imágenes ni datos personales. Fotos reales sin personas, usadas solo en local y no distribuidas (Wikimedia Commons): «Good Food Display - NCI Visuals Online» (dominio público), Discóbolo en el Palazzo Massimo (CC BY-SA 4.0, Livioandronico2013) y «David von Michelangelo» (CC BY-SA 3.0, Rico Heil).",
+ "browsers": {
+  "chrome": {
+   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+   "checks": [
+    {
+     "id": "C1",
+     "desc": "Comida 4032×3024 → 720×540, tipo verificado y nombre coherente",
+     "ok": true,
+     "observed": "2957660 B → 18722 B, image/webp, 720×540, PSNR 34.6 dB, 199 ms"
+    },
+    {
+     "id": "C2",
+     "desc": "Físico con EXIF 6: sale vertical 810×1080 con la marca arriba a la izquierda (orientación aplicada)",
+     "ok": true,
+     "observed": "2583850 B → 35868 B, image/webp, 810×1080, marca true, PSNR 37 dB, 213 ms"
+    },
+    {
+     "id": "C3",
+     "desc": "Metadatos: la entrada tenía EXIF/GPS y la salida no",
+     "ok": true,
+     "observed": "entrada true · salida false"
+    },
+    {
+     "id": "C4",
+     "desc": "Alternativa JPEG verificable: image/jpeg, .jpg, 810×1080 y orientación correcta",
+     "ok": true,
+     "observed": "78497 B, IMG_4411.jpg"
+    },
+    {
+     "id": "C5",
+     "desc": "Pequeña 400×300: no se amplía y la salida no pesa más que el original",
+     "ok": true,
+     "observed": "15482 → 10778 B, recodificada true (—)"
+    },
+    {
+     "id": "C6",
+     "desc": "PNG con transparencia: se recodifica a un tipo de salida (no se sube PNG) con 720×480",
+     "ok": true,
+     "observed": "image/webp, 1478 B"
+    },
+    {
+     "id": "C7",
+     "desc": "PNG transparente por la alternativa JPEG: fondo blanco, no negro",
+     "ok": true,
+     "observed": "esquina blanca true"
+    },
+    {
+     "id": "E1",
+     "desc": "JPEG truncado (60 %): rechazado antes de decodificarlo «a medias»",
+     "ok": true,
+     "observed": "PHOTO_INCOMPLETE"
+    },
+    {
+     "id": "C9",
+     "desc": "JPEG con datos tras el fin de imagen (foto en movimiento): se acepta y se recodifica",
+     "ok": true,
+     "observed": "image/webp"
+    },
+    {
+     "id": "E2",
+     "desc": "HEIC que el navegador no decodifica: se explica, no se promete soporte",
+     "ok": true,
+     "observed": "PHOTO_HEIC_NOT_DECODABLE"
+    },
+    {
+     "id": "E3",
+     "desc": "GIF renombrado a .jpg: rechazado por su tipo real",
+     "ok": true,
+     "observed": "PHOTO_UNSUPPORTED_TYPE"
+    },
+    {
+     "id": "E4",
+     "desc": "PNG de 29 bytes que declara 20 000×20 000: rechazado antes de decodificar",
+     "ok": true,
+     "observed": "PHOTO_DIMENSIONS_TOO_LARGE"
+    },
+    {
+     "id": "E5",
+     "desc": "Archivo vacío: rechazado",
+     "ok": true,
+     "observed": "PHOTO_EMPTY"
+    },
+    {
+     "id": "C8",
+     "desc": "Sin createImageBitmap: decodifica con <img>, orientación correcta y object URL revocado",
+     "ok": true,
+     "observed": "marca true, URLs sin revocar 0"
+    },
+    {
+     "id": "R1",
+     "desc": "Recursos liberados en todos los casos (ImageBitmap cerrados, Canvas a 0×0, object URLs revocados)",
+     "ok": true,
+     "observed": "0 fugas"
+    },
+    {
+     "id": "P1",
+     "desc": "Todas las salidas aceptadas son archivos preparados (la subida rechaza los no preparados)",
+     "ok": true,
+     "observed": ""
+    }
+   ],
+   "cases": [
+    {
+     "label": "comida-4032x3024",
+     "ok": true,
+     "code": null,
+     "ms": 199,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 2957660,
+      "originalType": "image/jpeg",
+      "originalWidth": 4032,
+      "originalHeight": 3024,
+      "outputBytes": 18722,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 540,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 99.4
+     },
+     "type": "image/webp",
+     "psnr": 34.6,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "fisico-exif6-gps",
+     "ok": true,
+     "code": null,
+     "ms": 213,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 2583850,
+      "originalType": "image/jpeg",
+      "originalWidth": 3024,
+      "originalHeight": 4032,
+      "outputBytes": 35868,
+      "outputType": "image/webp",
+      "outputWidth": 810,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 98.6
+     },
+     "type": "image/webp",
+     "psnr": 37,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "fisico-alternativa-jpeg",
+     "ok": true,
+     "code": null,
+     "ms": 128,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 2583850,
+      "originalType": "image/jpeg",
+      "originalWidth": 3024,
+      "originalHeight": 4032,
+      "outputBytes": 78497,
+      "outputType": "image/jpeg",
+      "outputWidth": 810,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 97
+     },
+     "type": "image/jpeg",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "pequena-400x300",
+     "ok": true,
+     "code": null,
+     "ms": 14,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 15482,
+      "originalType": "image/jpeg",
+      "originalWidth": 400,
+      "originalHeight": 300,
+      "outputBytes": 10778,
+      "outputType": "image/webp",
+      "outputWidth": 400,
+      "outputHeight": 300,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 30.4
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "png-transparente",
+     "ok": true,
+     "code": null,
+     "ms": 32,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 33085,
+      "originalType": "image/png",
+      "originalWidth": 1500,
+      "originalHeight": 1000,
+      "outputBytes": 1478,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 480,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 95.5
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "png-transparente-jpeg",
+     "ok": true,
+     "code": null,
+     "ms": 17,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 33085,
+      "originalType": "image/png",
+      "originalWidth": 1500,
+      "originalHeight": 1000,
+      "outputBytes": 2883,
+      "outputType": "image/jpeg",
+      "outputWidth": 720,
+      "outputHeight": 480,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 91.3
+     },
+     "type": "image/jpeg",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "jpeg-danado",
+     "ok": false,
+     "code": "PHOTO_INCOMPLETE",
+     "ms": 8,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "jpeg-con-datos-tras-eoi",
+     "ok": true,
+     "code": null,
+     "ms": 137,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 2959708,
+      "originalType": "image/jpeg",
+      "originalWidth": 4032,
+      "originalHeight": 3024,
+      "outputBytes": 18722,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 540,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 99.4
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "heic-no-decodificable",
+     "ok": false,
+     "code": "PHOTO_HEIC_NOT_DECODABLE",
+     "ms": 2,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "gif-renombrado",
+     "ok": false,
+     "code": "PHOTO_UNSUPPORTED_TYPE",
+     "ms": 0,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "png-20000x20000",
+     "ok": false,
+     "code": "PHOTO_DIMENSIONS_TOO_LARGE",
+     "ms": 0,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "vacio",
+     "ok": false,
+     "code": "PHOTO_EMPTY",
+     "ms": 0,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "fisico-sin-createImageBitmap",
+     "ok": true,
+     "code": null,
+     "ms": 170,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 2583850,
+      "originalType": "image/jpeg",
+      "originalWidth": 3024,
+      "originalHeight": 4032,
+      "outputBytes": 35720,
+      "outputType": "image/webp",
+      "outputWidth": 810,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 98.6
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    }
+   ],
+   "synthetic_sweep": [
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.55,
+     "bytes": 17894,
+     "psnr": 33.8
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.65,
+     "bytes": 20580,
+     "psnr": 34.2
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.75,
+     "bytes": 23670,
+     "psnr": 34.7
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.8,
+     "bytes": 30102,
+     "psnr": 35.5
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.85,
+     "bytes": 37290,
+     "psnr": 36.1
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.9,
+     "bytes": 55686,
+     "psnr": 37
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.55,
+     "bytes": 29668,
+     "psnr": 33.2
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.65,
+     "bytes": 34792,
+     "psnr": 33.6
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.75,
+     "bytes": 42886,
+     "psnr": 34.3
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.8,
+     "bytes": 49899,
+     "psnr": 34.7
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.85,
+     "bytes": 60454,
+     "psnr": 35.3
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.9,
+     "bytes": 79001,
+     "psnr": 36.1
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.55,
+     "bytes": 23212,
+     "psnr": 36
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.65,
+     "bytes": 26732,
+     "psnr": 36.3
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.75,
+     "bytes": 34370,
+     "psnr": 36.9
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.8,
+     "bytes": 52812,
+     "psnr": 37.7
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.85,
+     "bytes": 77064,
+     "psnr": 38.6
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.9,
+     "bytes": 139346,
+     "psnr": 40.2
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.55,
+     "bytes": 42764,
+     "psnr": 35.8
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.65,
+     "bytes": 55045,
+     "psnr": 36.2
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.75,
+     "bytes": 73428,
+     "psnr": 37.1
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.8,
+     "bytes": 89674,
+     "psnr": 37.6
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.85,
+     "bytes": 113600,
+     "psnr": 38.3
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.9,
+     "bytes": 159540,
+     "psnr": 39.2
+    }
+   ],
+   "public_domain_photos": [
+    {
+     "label": "body-DavidvonMi.jpg",
+     "ok": true,
+     "ms": 101,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 1221244,
+      "originalType": "image/jpeg",
+      "originalWidth": 1068,
+      "originalHeight": 2046,
+      "outputBytes": 28598,
+      "outputType": "image/webp",
+      "outputWidth": 564,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 97.7
+     },
+     "psnr": 37.5,
+     "sweep": [
+      {
+       "type": "image/webp",
+       "q": 0.55,
+       "bytes": 18154,
+       "psnr": 36.1
+      },
+      {
+       "type": "image/webp",
+       "q": 0.65,
+       "bytes": 20492,
+       "psnr": 36.6
+      },
+      {
+       "type": "image/webp",
+       "q": 0.75,
+       "bytes": 24968,
+       "psnr": 37.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.8,
+       "bytes": 34358,
+       "psnr": 38
+      },
+      {
+       "type": "image/webp",
+       "q": 0.85,
+       "bytes": 47176,
+       "psnr": 38.8
+      },
+      {
+       "type": "image/webp",
+       "q": 0.9,
+       "bytes": 82478,
+       "psnr": 40.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.55,
+       "bytes": 31825,
+       "psnr": 36.5
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.65,
+       "bytes": 38953,
+       "psnr": 37
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.75,
+       "bytes": 50473,
+       "psnr": 37.8
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.8,
+       "bytes": 61280,
+       "psnr": 38.3
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.85,
+       "bytes": 77365,
+       "psnr": 38.9
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.9,
+       "bytes": 107224,
+       "psnr": 39.8
+      }
+     ]
+    },
+    {
+     "label": "body-Discobolusi.jpg",
+     "ok": true,
+     "ms": 275,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 5380947,
+      "originalType": "image/jpeg",
+      "originalWidth": 3235,
+      "originalHeight": 5409,
+      "outputBytes": 23908,
+      "outputType": "image/webp",
+      "outputWidth": 646,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 99.6
+     },
+     "psnr": 40.2,
+     "sweep": [
+      {
+       "type": "image/webp",
+       "q": 0.55,
+       "bytes": 16008,
+       "psnr": 38.7
+      },
+      {
+       "type": "image/webp",
+       "q": 0.65,
+       "bytes": 17858,
+       "psnr": 39.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.75,
+       "bytes": 20262,
+       "psnr": 39.8
+      },
+      {
+       "type": "image/webp",
+       "q": 0.8,
+       "bytes": 24740,
+       "psnr": 40.7
+      },
+      {
+       "type": "image/webp",
+       "q": 0.85,
+       "bytes": 30888,
+       "psnr": 41.6
+      },
+      {
+       "type": "image/webp",
+       "q": 0.9,
+       "bytes": 42736,
+       "psnr": 43
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.55,
+       "bytes": 31274,
+       "psnr": 38.8
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.65,
+       "bytes": 36360,
+       "psnr": 39.7
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.75,
+       "bytes": 44148,
+       "psnr": 40.8
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.8,
+       "bytes": 51205,
+       "psnr": 41.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.85,
+       "bytes": 61648,
+       "psnr": 42.2
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.9,
+       "bytes": 82139,
+       "psnr": 43.4
+      }
+     ]
+    },
+    {
+     "label": "food-nci.jpg",
+     "ok": true,
+     "ms": 149,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 3194980,
+      "originalType": "image/jpeg",
+      "originalWidth": 2700,
+      "originalHeight": 1800,
+      "outputBytes": 56898,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 480,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 98.2
+     },
+     "psnr": 28.3,
+     "sweep": [
+      {
+       "type": "image/webp",
+       "q": 0.55,
+       "bytes": 55664,
+       "psnr": 28.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.65,
+       "bytes": 62314,
+       "psnr": 28.7
+      },
+      {
+       "type": "image/webp",
+       "q": 0.75,
+       "bytes": 70296,
+       "psnr": 29.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.8,
+       "bytes": 85110,
+       "psnr": 29.8
+      },
+      {
+       "type": "image/webp",
+       "q": 0.85,
+       "bytes": 103414,
+       "psnr": 30.5
+      },
+      {
+       "type": "image/webp",
+       "q": 0.9,
+       "bytes": 129084,
+       "psnr": 31.1
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.55,
+       "bytes": 60670,
+       "psnr": 27.1
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.65,
+       "bytes": 70454,
+       "psnr": 27.6
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.75,
+       "bytes": 84734,
+       "psnr": 28.3
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.8,
+       "bytes": 96316,
+       "psnr": 28.8
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.85,
+       "bytes": 113129,
+       "psnr": 29.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.9,
+       "bytes": 142241,
+       "psnr": 30.3
+      }
+     ]
+    }
+   ]
+  },
+  "msedge": {
+   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+   "checks": [
+    {
+     "id": "C1",
+     "desc": "Comida 4032×3024 → 720×540, tipo verificado y nombre coherente",
+     "ok": true,
+     "observed": "2957660 B → 18722 B, image/webp, 720×540, PSNR 34.6 dB, 214 ms"
+    },
+    {
+     "id": "C2",
+     "desc": "Físico con EXIF 6: sale vertical 810×1080 con la marca arriba a la izquierda (orientación aplicada)",
+     "ok": true,
+     "observed": "2583850 B → 35868 B, image/webp, 810×1080, marca true, PSNR 37 dB, 186 ms"
+    },
+    {
+     "id": "C3",
+     "desc": "Metadatos: la entrada tenía EXIF/GPS y la salida no",
+     "ok": true,
+     "observed": "entrada true · salida false"
+    },
+    {
+     "id": "C4",
+     "desc": "Alternativa JPEG verificable: image/jpeg, .jpg, 810×1080 y orientación correcta",
+     "ok": true,
+     "observed": "78497 B, IMG_4411.jpg"
+    },
+    {
+     "id": "C5",
+     "desc": "Pequeña 400×300: no se amplía y la salida no pesa más que el original",
+     "ok": true,
+     "observed": "15482 → 10778 B, recodificada true (—)"
+    },
+    {
+     "id": "C6",
+     "desc": "PNG con transparencia: se recodifica a un tipo de salida (no se sube PNG) con 720×480",
+     "ok": true,
+     "observed": "image/webp, 1478 B"
+    },
+    {
+     "id": "C7",
+     "desc": "PNG transparente por la alternativa JPEG: fondo blanco, no negro",
+     "ok": true,
+     "observed": "esquina blanca true"
+    },
+    {
+     "id": "E1",
+     "desc": "JPEG truncado (60 %): rechazado antes de decodificarlo «a medias»",
+     "ok": true,
+     "observed": "PHOTO_INCOMPLETE"
+    },
+    {
+     "id": "C9",
+     "desc": "JPEG con datos tras el fin de imagen (foto en movimiento): se acepta y se recodifica",
+     "ok": true,
+     "observed": "image/webp"
+    },
+    {
+     "id": "E2",
+     "desc": "HEIC que el navegador no decodifica: se explica, no se promete soporte",
+     "ok": true,
+     "observed": "PHOTO_HEIC_NOT_DECODABLE"
+    },
+    {
+     "id": "E3",
+     "desc": "GIF renombrado a .jpg: rechazado por su tipo real",
+     "ok": true,
+     "observed": "PHOTO_UNSUPPORTED_TYPE"
+    },
+    {
+     "id": "E4",
+     "desc": "PNG de 29 bytes que declara 20 000×20 000: rechazado antes de decodificar",
+     "ok": true,
+     "observed": "PHOTO_DIMENSIONS_TOO_LARGE"
+    },
+    {
+     "id": "E5",
+     "desc": "Archivo vacío: rechazado",
+     "ok": true,
+     "observed": "PHOTO_EMPTY"
+    },
+    {
+     "id": "C8",
+     "desc": "Sin createImageBitmap: decodifica con <img>, orientación correcta y object URL revocado",
+     "ok": true,
+     "observed": "marca true, URLs sin revocar 0"
+    },
+    {
+     "id": "R1",
+     "desc": "Recursos liberados en todos los casos (ImageBitmap cerrados, Canvas a 0×0, object URLs revocados)",
+     "ok": true,
+     "observed": "0 fugas"
+    },
+    {
+     "id": "P1",
+     "desc": "Todas las salidas aceptadas son archivos preparados (la subida rechaza los no preparados)",
+     "ok": true,
+     "observed": ""
+    }
+   ],
+   "cases": [
+    {
+     "label": "comida-4032x3024",
+     "ok": true,
+     "code": null,
+     "ms": 214,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 2957660,
+      "originalType": "image/jpeg",
+      "originalWidth": 4032,
+      "originalHeight": 3024,
+      "outputBytes": 18722,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 540,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 99.4
+     },
+     "type": "image/webp",
+     "psnr": 34.6,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "fisico-exif6-gps",
+     "ok": true,
+     "code": null,
+     "ms": 186,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 2583850,
+      "originalType": "image/jpeg",
+      "originalWidth": 3024,
+      "originalHeight": 4032,
+      "outputBytes": 35868,
+      "outputType": "image/webp",
+      "outputWidth": 810,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 98.6
+     },
+     "type": "image/webp",
+     "psnr": 37,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "fisico-alternativa-jpeg",
+     "ok": true,
+     "code": null,
+     "ms": 135,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 2583850,
+      "originalType": "image/jpeg",
+      "originalWidth": 3024,
+      "originalHeight": 4032,
+      "outputBytes": 78497,
+      "outputType": "image/jpeg",
+      "outputWidth": 810,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 97
+     },
+     "type": "image/jpeg",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "pequena-400x300",
+     "ok": true,
+     "code": null,
+     "ms": 18,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 15482,
+      "originalType": "image/jpeg",
+      "originalWidth": 400,
+      "originalHeight": 300,
+      "outputBytes": 10778,
+      "outputType": "image/webp",
+      "outputWidth": 400,
+      "outputHeight": 300,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 30.4
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "png-transparente",
+     "ok": true,
+     "code": null,
+     "ms": 35,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 33085,
+      "originalType": "image/png",
+      "originalWidth": 1500,
+      "originalHeight": 1000,
+      "outputBytes": 1478,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 480,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 95.5
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "png-transparente-jpeg",
+     "ok": true,
+     "code": null,
+     "ms": 19,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 33085,
+      "originalType": "image/png",
+      "originalWidth": 1500,
+      "originalHeight": 1000,
+      "outputBytes": 2883,
+      "outputType": "image/jpeg",
+      "outputWidth": 720,
+      "outputHeight": 480,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 91.3
+     },
+     "type": "image/jpeg",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "jpeg-danado",
+     "ok": false,
+     "code": "PHOTO_INCOMPLETE",
+     "ms": 8,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "jpeg-con-datos-tras-eoi",
+     "ok": true,
+     "code": null,
+     "ms": 144,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 2959708,
+      "originalType": "image/jpeg",
+      "originalWidth": 4032,
+      "originalHeight": 3024,
+      "outputBytes": 18722,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 540,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 99.4
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "heic-no-decodificable",
+     "ok": false,
+     "code": "PHOTO_HEIC_NOT_DECODABLE",
+     "ms": 8,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "gif-renombrado",
+     "ok": false,
+     "code": "PHOTO_UNSUPPORTED_TYPE",
+     "ms": 1,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "png-20000x20000",
+     "ok": false,
+     "code": "PHOTO_DIMENSIONS_TOO_LARGE",
+     "ms": 0,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "vacio",
+     "ok": false,
+     "code": "PHOTO_EMPTY",
+     "ms": 0,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "fisico-sin-createImageBitmap",
+     "ok": true,
+     "code": null,
+     "ms": 197,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 2583850,
+      "originalType": "image/jpeg",
+      "originalWidth": 3024,
+      "originalHeight": 4032,
+      "outputBytes": 35720,
+      "outputType": "image/webp",
+      "outputWidth": 810,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 98.6
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    }
+   ],
+   "synthetic_sweep": [
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.55,
+     "bytes": 17894,
+     "psnr": 33.8
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.65,
+     "bytes": 20580,
+     "psnr": 34.2
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.75,
+     "bytes": 23670,
+     "psnr": 34.7
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.8,
+     "bytes": 30102,
+     "psnr": 35.5
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.85,
+     "bytes": 37290,
+     "psnr": 36.1
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.9,
+     "bytes": 55686,
+     "psnr": 37
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.55,
+     "bytes": 29668,
+     "psnr": 33.2
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.65,
+     "bytes": 34792,
+     "psnr": 33.6
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.75,
+     "bytes": 42886,
+     "psnr": 34.3
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.8,
+     "bytes": 49899,
+     "psnr": 34.7
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.85,
+     "bytes": 60454,
+     "psnr": 35.3
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.9,
+     "bytes": 79001,
+     "psnr": 36.1
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.55,
+     "bytes": 23212,
+     "psnr": 36
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.65,
+     "bytes": 26732,
+     "psnr": 36.3
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.75,
+     "bytes": 34370,
+     "psnr": 36.9
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.8,
+     "bytes": 52812,
+     "psnr": 37.7
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.85,
+     "bytes": 77064,
+     "psnr": 38.6
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.9,
+     "bytes": 139346,
+     "psnr": 40.2
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.55,
+     "bytes": 42764,
+     "psnr": 35.8
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.65,
+     "bytes": 55045,
+     "psnr": 36.2
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.75,
+     "bytes": 73428,
+     "psnr": 37.1
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.8,
+     "bytes": 89674,
+     "psnr": 37.6
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.85,
+     "bytes": 113600,
+     "psnr": 38.3
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.9,
+     "bytes": 159540,
+     "psnr": 39.2
+    }
+   ],
+   "public_domain_photos": [
+    {
+     "label": "body-DavidvonMi.jpg",
+     "ok": true,
+     "ms": 103,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 1221244,
+      "originalType": "image/jpeg",
+      "originalWidth": 1068,
+      "originalHeight": 2046,
+      "outputBytes": 28598,
+      "outputType": "image/webp",
+      "outputWidth": 564,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 97.7
+     },
+     "psnr": 37.5,
+     "sweep": [
+      {
+       "type": "image/webp",
+       "q": 0.55,
+       "bytes": 18154,
+       "psnr": 36.1
+      },
+      {
+       "type": "image/webp",
+       "q": 0.65,
+       "bytes": 20492,
+       "psnr": 36.6
+      },
+      {
+       "type": "image/webp",
+       "q": 0.75,
+       "bytes": 24968,
+       "psnr": 37.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.8,
+       "bytes": 34358,
+       "psnr": 38
+      },
+      {
+       "type": "image/webp",
+       "q": 0.85,
+       "bytes": 47176,
+       "psnr": 38.8
+      },
+      {
+       "type": "image/webp",
+       "q": 0.9,
+       "bytes": 82478,
+       "psnr": 40.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.55,
+       "bytes": 31825,
+       "psnr": 36.5
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.65,
+       "bytes": 38953,
+       "psnr": 37
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.75,
+       "bytes": 50473,
+       "psnr": 37.8
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.8,
+       "bytes": 61280,
+       "psnr": 38.3
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.85,
+       "bytes": 77365,
+       "psnr": 38.9
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.9,
+       "bytes": 107224,
+       "psnr": 39.8
+      }
+     ]
+    },
+    {
+     "label": "body-Discobolusi.jpg",
+     "ok": true,
+     "ms": 266,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 5380947,
+      "originalType": "image/jpeg",
+      "originalWidth": 3235,
+      "originalHeight": 5409,
+      "outputBytes": 23908,
+      "outputType": "image/webp",
+      "outputWidth": 646,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 99.6
+     },
+     "psnr": 40.2,
+     "sweep": [
+      {
+       "type": "image/webp",
+       "q": 0.55,
+       "bytes": 16008,
+       "psnr": 38.7
+      },
+      {
+       "type": "image/webp",
+       "q": 0.65,
+       "bytes": 17858,
+       "psnr": 39.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.75,
+       "bytes": 20262,
+       "psnr": 39.8
+      },
+      {
+       "type": "image/webp",
+       "q": 0.8,
+       "bytes": 24740,
+       "psnr": 40.7
+      },
+      {
+       "type": "image/webp",
+       "q": 0.85,
+       "bytes": 30888,
+       "psnr": 41.6
+      },
+      {
+       "type": "image/webp",
+       "q": 0.9,
+       "bytes": 42736,
+       "psnr": 43
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.55,
+       "bytes": 31274,
+       "psnr": 38.8
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.65,
+       "bytes": 36360,
+       "psnr": 39.7
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.75,
+       "bytes": 44148,
+       "psnr": 40.8
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.8,
+       "bytes": 51205,
+       "psnr": 41.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.85,
+       "bytes": 61648,
+       "psnr": 42.2
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.9,
+       "bytes": 82139,
+       "psnr": 43.4
+      }
+     ]
+    },
+    {
+     "label": "food-nci.jpg",
+     "ok": true,
+     "ms": 219,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 3194980,
+      "originalType": "image/jpeg",
+      "originalWidth": 2700,
+      "originalHeight": 1800,
+      "outputBytes": 56898,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 480,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 98.2
+     },
+     "psnr": 28.3,
+     "sweep": [
+      {
+       "type": "image/webp",
+       "q": 0.55,
+       "bytes": 55664,
+       "psnr": 28.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.65,
+       "bytes": 62314,
+       "psnr": 28.7
+      },
+      {
+       "type": "image/webp",
+       "q": 0.75,
+       "bytes": 70296,
+       "psnr": 29.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.8,
+       "bytes": 85110,
+       "psnr": 29.8
+      },
+      {
+       "type": "image/webp",
+       "q": 0.85,
+       "bytes": 103414,
+       "psnr": 30.5
+      },
+      {
+       "type": "image/webp",
+       "q": 0.9,
+       "bytes": 129084,
+       "psnr": 31.1
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.55,
+       "bytes": 60670,
+       "psnr": 27.1
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.65,
+       "bytes": 70454,
+       "psnr": 27.6
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.75,
+       "bytes": 84734,
+       "psnr": 28.3
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.8,
+       "bytes": 96316,
+       "psnr": 28.8
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.85,
+       "bytes": 113129,
+       "psnr": 29.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.9,
+       "bytes": 142241,
+       "psnr": 30.3
+      }
+     ]
+    }
+   ]
+  },
+  "webkit": {
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "checks": [
+    {
+     "id": "C1",
+     "desc": "Comida 4032×3024 → 720×540, tipo verificado y nombre coherente",
+     "ok": true,
+     "observed": "2965687 B → 32868 B, image/webp, 720×540, PSNR 32.1 dB, 308 ms"
+    },
+    {
+     "id": "C2",
+     "desc": "Físico con EXIF 6: sale vertical 810×1080 con la marca arriba a la izquierda (orientación aplicada)",
+     "ok": true,
+     "observed": "2584182 B → 93244 B, image/webp, 810×1080, marca true, PSNR 36.6 dB, 535 ms"
+    },
+    {
+     "id": "C3",
+     "desc": "Metadatos: la entrada tenía EXIF/GPS y la salida no",
+     "ok": true,
+     "observed": "entrada true · salida false"
+    },
+    {
+     "id": "C4",
+     "desc": "Alternativa JPEG verificable: image/jpeg, .jpg, 810×1080 y orientación correcta",
+     "ok": true,
+     "observed": "110876 B, IMG_4411.jpg"
+    },
+    {
+     "id": "C5",
+     "desc": "Pequeña 400×300: no se amplía y la salida no pesa más que el original",
+     "ok": true,
+     "observed": "15498 → 10776 B, recodificada true (—)"
+    },
+    {
+     "id": "C6",
+     "desc": "PNG con transparencia: se recodifica a un tipo de salida (no se sube PNG) con 720×480",
+     "ok": true,
+     "observed": "image/webp, 1516 B"
+    },
+    {
+     "id": "C7",
+     "desc": "PNG transparente por la alternativa JPEG: fondo blanco, no negro",
+     "ok": true,
+     "observed": "esquina blanca true"
+    },
+    {
+     "id": "E1",
+     "desc": "JPEG truncado (60 %): rechazado antes de decodificarlo «a medias»",
+     "ok": true,
+     "observed": "PHOTO_INCOMPLETE"
+    },
+    {
+     "id": "C9",
+     "desc": "JPEG con datos tras el fin de imagen (foto en movimiento): se acepta y se recodifica",
+     "ok": true,
+     "observed": "image/webp"
+    },
+    {
+     "id": "E2",
+     "desc": "HEIC que el navegador no decodifica: se explica, no se promete soporte",
+     "ok": true,
+     "observed": "PHOTO_HEIC_NOT_DECODABLE"
+    },
+    {
+     "id": "E3",
+     "desc": "GIF renombrado a .jpg: rechazado por su tipo real",
+     "ok": true,
+     "observed": "PHOTO_UNSUPPORTED_TYPE"
+    },
+    {
+     "id": "E4",
+     "desc": "PNG de 29 bytes que declara 20 000×20 000: rechazado antes de decodificar",
+     "ok": true,
+     "observed": "PHOTO_DIMENSIONS_TOO_LARGE"
+    },
+    {
+     "id": "E5",
+     "desc": "Archivo vacío: rechazado",
+     "ok": true,
+     "observed": "PHOTO_EMPTY"
+    },
+    {
+     "id": "C8",
+     "desc": "Sin createImageBitmap: decodifica con <img>, orientación correcta y object URL revocado",
+     "ok": true,
+     "observed": "marca true, URLs sin revocar 0"
+    },
+    {
+     "id": "R1",
+     "desc": "Recursos liberados en todos los casos (ImageBitmap cerrados, Canvas a 0×0, object URLs revocados)",
+     "ok": true,
+     "observed": "0 fugas"
+    },
+    {
+     "id": "P1",
+     "desc": "Todas las salidas aceptadas son archivos preparados (la subida rechaza los no preparados)",
+     "ok": true,
+     "observed": ""
+    }
+   ],
+   "cases": [
+    {
+     "label": "comida-4032x3024",
+     "ok": true,
+     "code": null,
+     "ms": 308,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 2965687,
+      "originalType": "image/jpeg",
+      "originalWidth": 4032,
+      "originalHeight": 3024,
+      "outputBytes": 32868,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 540,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 98.9
+     },
+     "type": "image/webp",
+     "psnr": 32.1,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "fisico-exif6-gps",
+     "ok": true,
+     "code": null,
+     "ms": 535,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 2584182,
+      "originalType": "image/jpeg",
+      "originalWidth": 3024,
+      "originalHeight": 4032,
+      "outputBytes": 93244,
+      "outputType": "image/webp",
+      "outputWidth": 810,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 96.4
+     },
+     "type": "image/webp",
+     "psnr": 36.6,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "fisico-alternativa-jpeg",
+     "ok": true,
+     "code": null,
+     "ms": 415,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 2584182,
+      "originalType": "image/jpeg",
+      "originalWidth": 3024,
+      "originalHeight": 4032,
+      "outputBytes": 110876,
+      "outputType": "image/jpeg",
+      "outputWidth": 810,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 95.7
+     },
+     "type": "image/jpeg",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "pequena-400x300",
+     "ok": true,
+     "code": null,
+     "ms": 77,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 15498,
+      "originalType": "image/jpeg",
+      "originalWidth": 400,
+      "originalHeight": 300,
+      "outputBytes": 10776,
+      "outputType": "image/webp",
+      "outputWidth": 400,
+      "outputHeight": 300,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 30.5
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "png-transparente",
+     "ok": true,
+     "code": null,
+     "ms": 109,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 7357,
+      "originalType": "image/png",
+      "originalWidth": 1500,
+      "originalHeight": 1000,
+      "outputBytes": 1516,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 480,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 79.4
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "png-transparente-jpeg",
+     "ok": true,
+     "code": null,
+     "ms": 79,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 7357,
+      "originalType": "image/png",
+      "originalWidth": 1500,
+      "originalHeight": 1000,
+      "outputBytes": 3268,
+      "outputType": "image/jpeg",
+      "outputWidth": 720,
+      "outputHeight": 480,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 55.6
+     },
+     "type": "image/jpeg",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "jpeg-danado",
+     "ok": false,
+     "code": "PHOTO_INCOMPLETE",
+     "ms": 25,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "jpeg-con-datos-tras-eoi",
+     "ok": true,
+     "code": null,
+     "ms": 293,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 2967735,
+      "originalType": "image/jpeg",
+      "originalWidth": 4032,
+      "originalHeight": 3024,
+      "outputBytes": 32868,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 540,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 98.9
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "heic-no-decodificable",
+     "ok": false,
+     "code": "PHOTO_HEIC_NOT_DECODABLE",
+     "ms": 60,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "gif-renombrado",
+     "ok": false,
+     "code": "PHOTO_UNSUPPORTED_TYPE",
+     "ms": 15,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "png-20000x20000",
+     "ok": false,
+     "code": "PHOTO_DIMENSIONS_TOO_LARGE",
+     "ms": 16,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "vacio",
+     "ok": false,
+     "code": "PHOTO_EMPTY",
+     "ms": 2,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "fisico-sin-createImageBitmap",
+     "ok": true,
+     "code": null,
+     "ms": 419,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 2584182,
+      "originalType": "image/jpeg",
+      "originalWidth": 3024,
+      "originalHeight": 4032,
+      "outputBytes": 93282,
+      "outputType": "image/webp",
+      "outputWidth": 810,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 96.4
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    }
+   ],
+   "synthetic_sweep": [
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.55,
+     "bytes": 25378,
+     "psnr": 31.6
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.65,
+     "bytes": 29180,
+     "psnr": 32
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.75,
+     "bytes": 37740,
+     "psnr": 32.5
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.8,
+     "bytes": 51710,
+     "psnr": 33.2
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.85,
+     "bytes": 69434,
+     "psnr": 33.9
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.9,
+     "bytes": 108600,
+     "psnr": 35.2
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.55,
+     "bytes": 35850,
+     "psnr": 30.4
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.65,
+     "bytes": 43999,
+     "psnr": 31
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.75,
+     "bytes": 56070,
+     "psnr": 31.7
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.8,
+     "bytes": 65766,
+     "psnr": 32.3
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.85,
+     "bytes": 80176,
+     "psnr": 32.9
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.9,
+     "bytes": 107349,
+     "psnr": 33.8
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.55,
+     "bytes": 28536,
+     "psnr": 34.8
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.65,
+     "bytes": 36640,
+     "psnr": 35.3
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.75,
+     "bytes": 47836,
+     "psnr": 35.7
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.8,
+     "bytes": 78362,
+     "psnr": 36.6
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.85,
+     "bytes": 114356,
+     "psnr": 37.9
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.9,
+     "bytes": 187292,
+     "psnr": 40.1
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.55,
+     "bytes": 48740,
+     "psnr": 34.5
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.65,
+     "bytes": 63423,
+     "psnr": 34.9
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.75,
+     "bytes": 84976,
+     "psnr": 35.6
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.8,
+     "bytes": 103594,
+     "psnr": 36.1
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.85,
+     "bytes": 131971,
+     "psnr": 36.8
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.9,
+     "bytes": 188620,
+     "psnr": 37.9
+    }
+   ],
+   "public_domain_photos": [
+    {
+     "label": "body-DavidvonMi.jpg",
+     "ok": true,
+     "ms": 191,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 1221244,
+      "originalType": "image/jpeg",
+      "originalWidth": 1068,
+      "originalHeight": 2046,
+      "outputBytes": 39084,
+      "outputType": "image/webp",
+      "outputWidth": 564,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 96.8
+     },
+     "psnr": 38,
+     "sweep": [
+      {
+       "type": "image/webp",
+       "q": 0.55,
+       "bytes": 18140,
+       "psnr": 36.1
+      },
+      {
+       "type": "image/webp",
+       "q": 0.65,
+       "bytes": 20424,
+       "psnr": 36.6
+      },
+      {
+       "type": "image/webp",
+       "q": 0.75,
+       "bytes": 24912,
+       "psnr": 37.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.8,
+       "bytes": 34486,
+       "psnr": 38
+      },
+      {
+       "type": "image/webp",
+       "q": 0.85,
+       "bytes": 47186,
+       "psnr": 38.7
+      },
+      {
+       "type": "image/webp",
+       "q": 0.9,
+       "bytes": 82344,
+       "psnr": 40.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.55,
+       "bytes": 31824,
+       "psnr": 36.5
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.65,
+       "bytes": 38990,
+       "psnr": 37
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.75,
+       "bytes": 50439,
+       "psnr": 37.8
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.8,
+       "bytes": 61263,
+       "psnr": 38.3
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.85,
+       "bytes": 77391,
+       "psnr": 38.9
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.9,
+       "bytes": 107236,
+       "psnr": 39.8
+      }
+     ]
+    },
+    {
+     "label": "body-Discobolusi.jpg",
+     "ok": true,
+     "ms": 505,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 5380947,
+      "originalType": "image/jpeg",
+      "originalWidth": 3235,
+      "originalHeight": 5409,
+      "outputBytes": 28602,
+      "outputType": "image/webp",
+      "outputWidth": 646,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 99.5
+     },
+     "psnr": 40.1,
+     "sweep": [
+      {
+       "type": "image/webp",
+       "q": 0.55,
+       "bytes": 17950,
+       "psnr": 38
+      },
+      {
+       "type": "image/webp",
+       "q": 0.65,
+       "bytes": 19926,
+       "psnr": 38.6
+      },
+      {
+       "type": "image/webp",
+       "q": 0.75,
+       "bytes": 22800,
+       "psnr": 39.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.8,
+       "bytes": 28000,
+       "psnr": 40
+      },
+      {
+       "type": "image/webp",
+       "q": 0.85,
+       "bytes": 35496,
+       "psnr": 40.9
+      },
+      {
+       "type": "image/webp",
+       "q": 0.9,
+       "bytes": 52110,
+       "psnr": 42.2
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.55,
+       "bytes": 32571,
+       "psnr": 37.5
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.65,
+       "bytes": 38365,
+       "psnr": 38.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.75,
+       "bytes": 47034,
+       "psnr": 39.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.8,
+       "bytes": 54831,
+       "psnr": 40
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.85,
+       "bytes": 66718,
+       "psnr": 40.9
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.9,
+       "bytes": 89808,
+       "psnr": 42.1
+      }
+     ]
+    },
+    {
+     "label": "food-nci.jpg",
+     "ok": true,
+     "ms": 247,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 3194980,
+      "originalType": "image/jpeg",
+      "originalWidth": 2700,
+      "originalHeight": 1800,
+      "outputBytes": 71112,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 480,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 97.8
+     },
+     "psnr": 27.6,
+     "sweep": [
+      {
+       "type": "image/webp",
+       "q": 0.55,
+       "bytes": 62342,
+       "psnr": 27.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.65,
+       "bytes": 69004,
+       "psnr": 27.5
+      },
+      {
+       "type": "image/webp",
+       "q": 0.75,
+       "bytes": 78882,
+       "psnr": 28
+      },
+      {
+       "type": "image/webp",
+       "q": 0.8,
+       "bytes": 94458,
+       "psnr": 28.5
+      },
+      {
+       "type": "image/webp",
+       "q": 0.85,
+       "bytes": 113960,
+       "psnr": 29.1
+      },
+      {
+       "type": "image/webp",
+       "q": 0.9,
+       "bytes": 139750,
+       "psnr": 29.5
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.55,
+       "bytes": 63502,
+       "psnr": 26
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.65,
+       "bytes": 73982,
+       "psnr": 26.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.75,
+       "bytes": 89573,
+       "psnr": 27.1
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.8,
+       "bytes": 102634,
+       "psnr": 27.5
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.85,
+       "bytes": 121338,
+       "psnr": 28.1
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.9,
+       "bytes": 153435,
+       "psnr": 28.9
+      }
+     ]
+    }
+   ]
+  },
+  "firefox": {
+   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0",
+   "checks": [
+    {
+     "id": "C1",
+     "desc": "Comida 4032×3024 → 720×540, tipo verificado y nombre coherente",
+     "ok": true,
+     "observed": "3557769 B → 28868 B, image/webp, 720×540, PSNR 32.4 dB, 131 ms"
+    },
+    {
+     "id": "C2",
+     "desc": "Físico con EXIF 6: sale vertical 810×1080 con la marca arriba a la izquierda (orientación aplicada)",
+     "ok": true,
+     "observed": "2911114 B → 80818 B, image/webp, 810×1080, marca true, PSNR 36.4 dB, 266 ms"
+    },
+    {
+     "id": "C3",
+     "desc": "Metadatos: la entrada tenía EXIF/GPS y la salida no",
+     "ok": true,
+     "observed": "entrada true · salida false"
+    },
+    {
+     "id": "C4",
+     "desc": "Alternativa JPEG verificable: image/jpeg, .jpg, 810×1080 y orientación correcta",
+     "ok": true,
+     "observed": "112354 B, IMG_4411.jpg"
+    },
+    {
+     "id": "C5",
+     "desc": "Pequeña 400×300: no se amplía y la salida no pesa más que el original",
+     "ok": true,
+     "observed": "15795 → 10364 B, recodificada true (—)"
+    },
+    {
+     "id": "C6",
+     "desc": "PNG con transparencia: se recodifica a un tipo de salida (no se sube PNG) con 720×480",
+     "ok": true,
+     "observed": "image/webp, 1014 B"
+    },
+    {
+     "id": "C7",
+     "desc": "PNG transparente por la alternativa JPEG: fondo blanco, no negro",
+     "ok": true,
+     "observed": "esquina blanca true"
+    },
+    {
+     "id": "E1",
+     "desc": "JPEG truncado (60 %): rechazado antes de decodificarlo «a medias»",
+     "ok": true,
+     "observed": "PHOTO_INCOMPLETE"
+    },
+    {
+     "id": "C9",
+     "desc": "JPEG con datos tras el fin de imagen (foto en movimiento): se acepta y se recodifica",
+     "ok": true,
+     "observed": "image/webp"
+    },
+    {
+     "id": "E2",
+     "desc": "HEIC que el navegador no decodifica: se explica, no se promete soporte",
+     "ok": true,
+     "observed": "PHOTO_HEIC_NOT_DECODABLE"
+    },
+    {
+     "id": "E3",
+     "desc": "GIF renombrado a .jpg: rechazado por su tipo real",
+     "ok": true,
+     "observed": "PHOTO_UNSUPPORTED_TYPE"
+    },
+    {
+     "id": "E4",
+     "desc": "PNG de 29 bytes que declara 20 000×20 000: rechazado antes de decodificar",
+     "ok": true,
+     "observed": "PHOTO_DIMENSIONS_TOO_LARGE"
+    },
+    {
+     "id": "E5",
+     "desc": "Archivo vacío: rechazado",
+     "ok": true,
+     "observed": "PHOTO_EMPTY"
+    },
+    {
+     "id": "C8",
+     "desc": "Sin createImageBitmap: decodifica con <img>, orientación correcta y object URL revocado",
+     "ok": true,
+     "observed": "marca true, URLs sin revocar 0"
+    },
+    {
+     "id": "R1",
+     "desc": "Recursos liberados en todos los casos (ImageBitmap cerrados, Canvas a 0×0, object URLs revocados)",
+     "ok": true,
+     "observed": "0 fugas"
+    },
+    {
+     "id": "P1",
+     "desc": "Todas las salidas aceptadas son archivos preparados (la subida rechaza los no preparados)",
+     "ok": true,
+     "observed": ""
+    }
+   ],
+   "cases": [
+    {
+     "label": "comida-4032x3024",
+     "ok": true,
+     "code": null,
+     "ms": 131,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 3557769,
+      "originalType": "image/jpeg",
+      "originalWidth": 4032,
+      "originalHeight": 3024,
+      "outputBytes": 28868,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 540,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 99.2
+     },
+     "type": "image/webp",
+     "psnr": 32.4,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "fisico-exif6-gps",
+     "ok": true,
+     "code": null,
+     "ms": 266,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 2911114,
+      "originalType": "image/jpeg",
+      "originalWidth": 3024,
+      "originalHeight": 4032,
+      "outputBytes": 80818,
+      "outputType": "image/webp",
+      "outputWidth": 810,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 97.2
+     },
+     "type": "image/webp",
+     "psnr": 36.4,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "fisico-alternativa-jpeg",
+     "ok": true,
+     "code": null,
+     "ms": 146,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 2911114,
+      "originalType": "image/jpeg",
+      "originalWidth": 3024,
+      "originalHeight": 4032,
+      "outputBytes": 112354,
+      "outputType": "image/jpeg",
+      "outputWidth": 810,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 96.1
+     },
+     "type": "image/jpeg",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "pequena-400x300",
+     "ok": true,
+     "code": null,
+     "ms": 13,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 15795,
+      "originalType": "image/jpeg",
+      "originalWidth": 400,
+      "originalHeight": 300,
+      "outputBytes": 10364,
+      "outputType": "image/webp",
+      "outputWidth": 400,
+      "outputHeight": 300,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 34.4
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "png-transparente",
+     "ok": true,
+     "code": null,
+     "ms": 22,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 10846,
+      "originalType": "image/png",
+      "originalWidth": 1500,
+      "originalHeight": 1000,
+      "outputBytes": 1014,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 480,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 90.7
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "png-transparente-jpeg",
+     "ok": true,
+     "code": null,
+     "ms": 9,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 10846,
+      "originalType": "image/png",
+      "originalWidth": 1500,
+      "originalHeight": 1000,
+      "outputBytes": 6153,
+      "outputType": "image/jpeg",
+      "outputWidth": 720,
+      "outputHeight": 480,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 43.3
+     },
+     "type": "image/jpeg",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "jpeg-danado",
+     "ok": false,
+     "code": "PHOTO_INCOMPLETE",
+     "ms": 3,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "jpeg-con-datos-tras-eoi",
+     "ok": true,
+     "code": null,
+     "ms": 110,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 3559817,
+      "originalType": "image/jpeg",
+      "originalWidth": 4032,
+      "originalHeight": 3024,
+      "outputBytes": 28868,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 540,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 99.2
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "heic-no-decodificable",
+     "ok": false,
+     "code": "PHOTO_HEIC_NOT_DECODABLE",
+     "ms": 1,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "gif-renombrado",
+     "ok": false,
+     "code": "PHOTO_UNSUPPORTED_TYPE",
+     "ms": 3,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "png-20000x20000",
+     "ok": false,
+     "code": "PHOTO_DIMENSIONS_TOO_LARGE",
+     "ms": 0,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "vacio",
+     "ok": false,
+     "code": "PHOTO_EMPTY",
+     "ms": 0,
+     "summary": null,
+     "type": null,
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    },
+    {
+     "label": "fisico-sin-createImageBitmap",
+     "ok": true,
+     "code": null,
+     "ms": 187,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 2911114,
+      "originalType": "image/jpeg",
+      "originalWidth": 3024,
+      "originalHeight": 4032,
+      "outputBytes": 80818,
+      "outputType": "image/webp",
+      "outputWidth": 810,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 97.2
+     },
+     "type": "image/webp",
+     "psnr": null,
+     "leaks": {
+      "openBitmaps": 0,
+      "liveCanvases": 0,
+      "unrevokedUrls": 0
+     }
+    }
+   ],
+   "synthetic_sweep": [
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.55,
+     "bytes": 24886,
+     "psnr": 32
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.65,
+     "bytes": 28868,
+     "psnr": 32.4
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.75,
+     "bytes": 37870,
+     "psnr": 32.9
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.8,
+     "bytes": 52042,
+     "psnr": 33.7
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.85,
+     "bytes": 69906,
+     "psnr": 34.5
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/webp",
+     "q": 0.9,
+     "bytes": 109670,
+     "psnr": 35.8
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.55,
+     "bytes": 39585,
+     "psnr": 30.8
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.65,
+     "bytes": 47932,
+     "psnr": 31.4
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.75,
+     "bytes": 59869,
+     "psnr": 32.1
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.8,
+     "bytes": 69088,
+     "psnr": 32.7
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.85,
+     "bytes": 82980,
+     "psnr": 33.4
+    },
+    {
+     "kind": "MEAL",
+     "type": "image/jpeg",
+     "q": 0.9,
+     "bytes": 140386,
+     "psnr": 35.9
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.55,
+     "bytes": 28536,
+     "psnr": 34.6
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.65,
+     "bytes": 37530,
+     "psnr": 35.1
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.75,
+     "bytes": 49170,
+     "psnr": 35.5
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.8,
+     "bytes": 80818,
+     "psnr": 36.4
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.85,
+     "bytes": 113768,
+     "psnr": 37.6
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/webp",
+     "q": 0.9,
+     "bytes": 181708,
+     "psnr": 39.6
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.55,
+     "bytes": 56650,
+     "psnr": 34.2
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.65,
+     "bytes": 71854,
+     "psnr": 34.7
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.75,
+     "bytes": 94060,
+     "psnr": 35.4
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.8,
+     "bytes": 112354,
+     "psnr": 35.9
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.85,
+     "bytes": 140477,
+     "psnr": 36.6
+    },
+    {
+     "kind": "PHYSIQUE",
+     "type": "image/jpeg",
+     "q": 0.9,
+     "bytes": 221307,
+     "psnr": 38.4
+    }
+   ],
+   "public_domain_photos": [
+    {
+     "label": "body-DavidvonMi.jpg",
+     "ok": true,
+     "ms": 72,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 1221244,
+      "originalType": "image/jpeg",
+      "originalWidth": 1068,
+      "originalHeight": 2046,
+      "outputBytes": 34170,
+      "outputType": "image/webp",
+      "outputWidth": 564,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 97.2
+     },
+     "psnr": 38,
+     "sweep": [
+      {
+       "type": "image/webp",
+       "q": 0.55,
+       "bytes": 17686,
+       "psnr": 36.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.65,
+       "bytes": 20086,
+       "psnr": 36.7
+      },
+      {
+       "type": "image/webp",
+       "q": 0.75,
+       "bytes": 24468,
+       "psnr": 37.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.8,
+       "bytes": 34170,
+       "psnr": 38
+      },
+      {
+       "type": "image/webp",
+       "q": 0.85,
+       "bytes": 46698,
+       "psnr": 38.7
+      },
+      {
+       "type": "image/webp",
+       "q": 0.9,
+       "bytes": 81810,
+       "psnr": 40.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.55,
+       "bytes": 34706,
+       "psnr": 36.5
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.65,
+       "bytes": 41496,
+       "psnr": 37
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.75,
+       "bytes": 52886,
+       "psnr": 37.8
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.8,
+       "bytes": 63437,
+       "psnr": 38.3
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.85,
+       "bytes": 79733,
+       "psnr": 38.9
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.9,
+       "bytes": 140861,
+       "psnr": 40.9
+      }
+     ]
+    },
+    {
+     "label": "body-Discobolusi.jpg",
+     "ok": true,
+     "ms": 220,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "PHYSIQUE",
+      "originalBytes": 5380947,
+      "originalType": "image/jpeg",
+      "originalWidth": 3235,
+      "originalHeight": 5409,
+      "outputBytes": 27138,
+      "outputType": "image/webp",
+      "outputWidth": 646,
+      "outputHeight": 1080,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 99.5
+     },
+     "psnr": 40,
+     "sweep": [
+      {
+       "type": "image/webp",
+       "q": 0.55,
+       "bytes": 17474,
+       "psnr": 38.1
+      },
+      {
+       "type": "image/webp",
+       "q": 0.65,
+       "bytes": 19572,
+       "psnr": 38.7
+      },
+      {
+       "type": "image/webp",
+       "q": 0.75,
+       "bytes": 22436,
+       "psnr": 39.2
+      },
+      {
+       "type": "image/webp",
+       "q": 0.8,
+       "bytes": 27138,
+       "psnr": 40
+      },
+      {
+       "type": "image/webp",
+       "q": 0.85,
+       "bytes": 35086,
+       "psnr": 41
+      },
+      {
+       "type": "image/webp",
+       "q": 0.9,
+       "bytes": 51648,
+       "psnr": 42.3
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.55,
+       "bytes": 35612,
+       "psnr": 37.5
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.65,
+       "bytes": 40910,
+       "psnr": 38.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.75,
+       "bytes": 48895,
+       "psnr": 39.4
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.8,
+       "bytes": 56352,
+       "psnr": 40.1
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.85,
+       "bytes": 67744,
+       "psnr": 40.9
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.9,
+       "bytes": 111645,
+       "psnr": 43.1
+      }
+     ]
+    },
+    {
+     "label": "food-nci.jpg",
+     "ok": true,
+     "ms": 92,
+     "summary": {
+      "profileVersion": "f1-2026-12",
+      "profile": "MEAL",
+      "originalBytes": 3194980,
+      "originalType": "image/jpeg",
+      "originalWidth": 2700,
+      "originalHeight": 1800,
+      "outputBytes": 68080,
+      "outputType": "image/webp",
+      "outputWidth": 720,
+      "outputHeight": 480,
+      "reencoded": true,
+      "reason": null,
+      "reduction": 97.9
+     },
+     "psnr": 28.4,
+     "sweep": [
+      {
+       "type": "image/webp",
+       "q": 0.55,
+       "bytes": 59812,
+       "psnr": 27.9
+      },
+      {
+       "type": "image/webp",
+       "q": 0.65,
+       "bytes": 68080,
+       "psnr": 28.4
+      },
+      {
+       "type": "image/webp",
+       "q": 0.75,
+       "bytes": 76992,
+       "psnr": 28.8
+      },
+      {
+       "type": "image/webp",
+       "q": 0.8,
+       "bytes": 92808,
+       "psnr": 29.4
+      },
+      {
+       "type": "image/webp",
+       "q": 0.85,
+       "bytes": 113222,
+       "psnr": 30.1
+      },
+      {
+       "type": "image/webp",
+       "q": 0.9,
+       "bytes": 142058,
+       "psnr": 30.6
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.55,
+       "bytes": 62595,
+       "psnr": 26.6
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.65,
+       "bytes": 73089,
+       "psnr": 27.1
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.75,
+       "bytes": 88512,
+       "psnr": 27.8
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.8,
+       "bytes": 101732,
+       "psnr": 28.3
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.85,
+       "bytes": 120769,
+       "psnr": 28.9
+      },
+      {
+       "type": "image/jpeg",
+       "q": 0.9,
+       "bytes": 223422,
+       "psnr": 32.6
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

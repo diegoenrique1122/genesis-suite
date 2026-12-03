@@ -1,19 +1,25 @@
 // Arnés de F0: destinos permitidos y ejecución de pruebas SQL sin residuos.
-// Solo dos destinos: el laboratorio Docker local genesis-f0 y el proyecto de revisión tmavvpogmyhecocmhrtz.
+// Solo dos clases de destino: un laboratorio Docker local de la lista (genesis-f0 por defecto; genesis-f1 con
+// GENESIS_LAB=genesis-f1) y el proyecto de revisión tmavvpogmyhecocmhrtz.
 // Nunca imprime claves ni contraseñas (toda salida pasa por redact()).
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { redact } from './lib.mjs';
+import { linkedQuery } from './linked-query.mjs';
 
 export const REPO = resolve(import.meta.dirname, '..', '..');
-export const F0_LAB = Object.freeze({
-  id: 'genesis-f0',
-  api: 54461,
-  db: 54462,
-  container: 'supabase_db_genesis-f0',
-  workdir: '.lab/f0',
+const LABS = Object.freeze({
+  'genesis-f0': { id: 'genesis-f0', api: 54461, db: 54462, container: 'supabase_db_genesis-f0', workdir: '.lab/f0', config: 'tools/local-lab/f0/config.toml' },
+  'genesis-f1': { id: 'genesis-f1', api: 54481, db: 54482, container: 'supabase_db_genesis-f1', workdir: '.lab/f1', config: 'tools/local-lab/f1/config.toml' },
+  'genesis-f2': { id: 'genesis-f2', api: 54491, db: 54492, container: 'supabase_db_genesis-f2', workdir: '.lab/f2lab', config: 'tools/local-lab/f2/config.toml' },
+  'genesis-f3': { id: 'genesis-f3', api: 54501, db: 54502, container: 'supabase_db_genesis-f3', workdir: '.lab/f3lab', config: 'tools/local-lab/f3/config.toml' },
+  'genesis-f4': { id: 'genesis-f4', api: 54511, db: 54512, container: 'supabase_db_genesis-f4', workdir: '.lab/f4lab', config: 'tools/local-lab/f4/config.toml' },
 });
+const selectedLab = process.env.GENESIS_LAB || 'genesis-f0';
+if (!LABS[selectedLab]) throw new Error(`GENESIS_LAB="${selectedLab}" no es un laboratorio admitido (${Object.keys(LABS).join(', ')}).`);
+// Nombre histórico: describe el laboratorio local elegido, no solo el de F0.
+export const F0_LAB = Object.freeze({ ...LABS[selectedLab] });
 export const STAGING = Object.freeze({ ref: 'tmavvpogmyhecocmhrtz', name: 'genesis-f5-review' });
 
 // Variables que podrían redirigir el CLI hacia otro proyecto.
@@ -86,10 +92,8 @@ export function queryStaging({ sql, file }) {
   }
   if (!/^[\w:\\/. -]+$/.test(path)) throw new Error(`ruta de consulta no admitida: ${path}`);
   try {
-    const r = spawnSync(`npx --no-install supabase db query --linked -f "${path}"`, {
-      cwd: REPO, encoding: 'utf8', shell: true, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, SUPABASE_YES: '' },
-    });
-    return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+    const r = linkedQuery(path, { cwd: REPO, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, SUPABASE_YES: '' } });
+    return { status: r.status, stdout: r.stdout, stderr: r.stderr };
   } finally {
     if (!file) rmSync(path, { force: true });
   }
@@ -104,10 +108,10 @@ export function rowsStaging(sql) {
   return JSON.parse(text.slice(start)).rows ?? [];
 }
 
-// URL y claves del stack local genesis-f0, solo en memoria (nunca se imprimen ni se escriben en disco).
+// URL y claves del stack local elegido, solo en memoria (nunca se imprimen ni se escriben en disco).
 export function localKeys() {
   assertLocalTarget();
-  const r = spawnSync('npx --no-install supabase status -o env --workdir .lab/f0', { cwd: REPO, encoding: 'utf8', shell: true });
+  const r = spawnSync(`npx --no-install supabase status -o env --workdir ${F0_LAB.workdir}`, { cwd: REPO, encoding: 'utf8', shell: true });
   if (r.status !== 0) throw new Error(`supabase status falló: ${redact(r.stderr).slice(-300)}`);
   const env = {};
   for (const line of r.stdout.split('\n')) {

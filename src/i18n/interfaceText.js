@@ -19,6 +19,8 @@ export function uiText(value, locale = 'es') {
       [/^Versión (\d+) enviada a revisión\.$/, (_,n)=>`Version ${n} submitted for review.`],
       [/^Versión (\d+) aprobada\.$/, (_,n)=>`Version ${n} approved.`],
       [/^Versión (\d+) rechazada\.$/, (_,n)=>`Version ${n} rejected.`],
+      [/^Versión (\d+) programada: empieza en su fecha y hoy sigue vigente el plan actual\.$/, (_,n)=>`Version ${n} scheduled: it starts on its date and today’s plan stays current.`],
+      [/^Semana repetida como versión (\d+), programada desde (\d{4}-\d{2}-\d{2})\.$/, (_,n,d)=>`Week repeated as version ${n}, scheduled from ${d}.`],
       [/^Versión (\d+) seleccionada \(revisión de selección (\d+|—)\)\. Que el atleta la vea depende de su vigencia y del estado del programa\.$/, (_,n,r)=>`Version ${n} selected (selection revision ${r}). Visibility depends on the effective dates and program status.`],
     ];
     const pattern = patterns.find(([expression])=>expression.test(key));

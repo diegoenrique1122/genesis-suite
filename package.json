@@ -9,6 +9,9 @@
     "lint": "eslint .",
     "lint:changed": "node scripts/lint-changed.mjs",
     "preview": "vite preview",
+    "build:cloudflare:review": "node scripts/hosting/cloudflare-build.mjs --target review",
+    "build:cloudflare:production": "node scripts/hosting/cloudflare-build.mjs --target production",
+    "verify:cloudflare:served": "node scripts/hosting/cloudflare-verify-served.mjs",
     "test": "node scripts/verify-c3b14-measurement-units.mjs && node scripts/verify-coach-settings.mjs && node scripts/verify-nutrition-plan-service.mjs && node scripts/verify-womens-performance-insights.mjs && node scripts/verify-write-result.mjs && node scripts/verify-lint-changed.mjs && node scripts/verify-lab-scripts.mjs && node scripts/verify-coach-nutrition-gate.mjs && node scripts/verify-revalidation.mjs && node scripts/verify-read-errors.mjs && node scripts/verify-legacy-edits.mjs && node scripts/verify-training-report.mjs && node scripts/verify-workout-performance-v2.mjs && node scripts/verify-trainer-pro-flag.mjs && node scripts/verify-admin-analytics.mjs && node scripts/verify-notification-target.mjs && node scripts/verify-legacy-food-preferences.mjs && node scripts/verify-interface-localization.mjs && node scripts/verify-coach-exercise-library.mjs && node scripts/verify-discipline-meals.mjs && npm run test:unit",
     "test:unit": "node --test --import ./tests/unit/support/register.mjs \"tests/unit/*.test.mjs\"",
     "verify": "npm run lint && npm run test && npm run build",
@@ -85,6 +88,7 @@
     "postcss": "^8.5.26",
     "supabase": "2.116.0",
     "tailwindcss": "^3.4.19",
-    "vite": "^8.2.0"
+    "vite": "^8.2.0",
+    "wrangler": "4.170.0"
   }
 }

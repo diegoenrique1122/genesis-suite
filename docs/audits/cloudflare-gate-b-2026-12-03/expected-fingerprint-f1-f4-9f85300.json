@@ -1,0 +1,538 @@
+{
+  "ref": "kfcprkjhlcimdfcxputm",
+  "backup_manifest_sha256": "b4cbf08cb7e2ca32f036ecef8a34017d9ee7aea36b7d76d3d4a3e47e490f7130",
+  "backup_finished_at": "2026-12-03T18:04:49.484Z",
+  "release_commit": "9f85300a99a19486f2be6ba5fa1792cb4565dc68",
+  "started_at": "2026-12-03T18:09:02.607Z",
+  "finished_at": "2026-12-03T18:09:48.558Z",
+  "pass": true,
+  "previous": {
+    "version": "20261130170000",
+    "history": 79
+  },
+  "base": {
+    "phase": "132|82|35|43|1549c7f2d452c5f0d583d5239f50864f|e0995e2c01eea2db2a1e02e48b615382|7fb6269fb8c7f267dbe41eff06b8acab|e3acb4653e41da9ada6212f090a8eb88|5ad5aa07a56ce7b0b87bf8a8da30ab50|28874babb115d9355755f394023110ce",
+    "catalog": {
+      "functions": 132,
+      "policies": 82,
+      "triggers": 35,
+      "tables": 43,
+      "fn_hash": "1549c7f2d452c5f0d583d5239f50864f",
+      "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+      "acl_hash": "7fb6269fb8c7f267dbe41eff06b8acab",
+      "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+      "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+      "requires_three_photos": false
+    }
+  },
+  "after_all": {
+    "phase": "204|82|40|51|0f477ee591ed4a0d2ebcd9bc743dce22|e0995e2c01eea2db2a1e02e48b615382|7bd8e2163d4a68c25ae1db3c1bbf1527|7f9fb3ee301cab6d042932913af64371|2c2165a73ceb2e4e585ec0a6313c9561|3f0309104cbf22636e834d337edcbe77",
+    "catalog": {
+      "functions": 204,
+      "policies": 82,
+      "triggers": 40,
+      "tables": 51,
+      "fn_hash": "0f477ee591ed4a0d2ebcd9bc743dce22",
+      "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+      "acl_hash": "7bd8e2163d4a68c25ae1db3c1bbf1527",
+      "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+      "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+      "requires_three_photos": false
+    }
+  },
+  "steps": [
+    {
+      "key": "f1-goals",
+      "version": "20261201222303",
+      "name": "genesis_f1_goal_contract",
+      "sha256": "f6ad8ef70df61d0b85a1e3ca24ed77ff52c0412f7285995b5a659ae559534c73",
+      "before": {
+        "phase": "132|82|35|43|1549c7f2d452c5f0d583d5239f50864f|e0995e2c01eea2db2a1e02e48b615382|7fb6269fb8c7f267dbe41eff06b8acab|e3acb4653e41da9ada6212f090a8eb88|5ad5aa07a56ce7b0b87bf8a8da30ab50|28874babb115d9355755f394023110ce",
+        "catalog": {
+          "functions": 132,
+          "policies": 82,
+          "triggers": 35,
+          "tables": 43,
+          "fn_hash": "1549c7f2d452c5f0d583d5239f50864f",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "7fb6269fb8c7f267dbe41eff06b8acab",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "134|82|35|43|f2093caf7c5e8dc1c11b87593de0f156|e0995e2c01eea2db2a1e02e48b615382|937be74929f9d3d9d631bc2540c6d2c3|e3acb4653e41da9ada6212f090a8eb88|5ad5aa07a56ce7b0b87bf8a8da30ab50|28874babb115d9355755f394023110ce",
+        "catalog": {
+          "functions": 134,
+          "policies": 82,
+          "triggers": 35,
+          "tables": 43,
+          "fn_hash": "f2093caf7c5e8dc1c11b87593de0f156",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "937be74929f9d3d9d631bc2540c6d2c3",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 1473,
+      "data": {
+        "changed": [],
+        "created": [],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f1-index",
+      "version": "20261201225919",
+      "name": "genesis_f1_notification_activity_index",
+      "sha256": "64b5ace7b6790bff021b4ceff0fc098a86ee43fb462cfa1b84de4ebaddcfc6a7",
+      "before": {
+        "phase": "134|82|35|43|f2093caf7c5e8dc1c11b87593de0f156|e0995e2c01eea2db2a1e02e48b615382|937be74929f9d3d9d631bc2540c6d2c3|e3acb4653e41da9ada6212f090a8eb88|5ad5aa07a56ce7b0b87bf8a8da30ab50|28874babb115d9355755f394023110ce",
+        "catalog": {
+          "functions": 134,
+          "policies": 82,
+          "triggers": 35,
+          "tables": 43,
+          "fn_hash": "f2093caf7c5e8dc1c11b87593de0f156",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "937be74929f9d3d9d631bc2540c6d2c3",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "134|82|35|43|f2093caf7c5e8dc1c11b87593de0f156|e0995e2c01eea2db2a1e02e48b615382|937be74929f9d3d9d631bc2540c6d2c3|e3acb4653e41da9ada6212f090a8eb88|2b10b3291701895e7db1d3130479d29d|28874babb115d9355755f394023110ce",
+        "catalog": {
+          "functions": 134,
+          "policies": 82,
+          "triggers": 35,
+          "tables": 43,
+          "fn_hash": "f2093caf7c5e8dc1c11b87593de0f156",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "937be74929f9d3d9d631bc2540c6d2c3",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 1380,
+      "data": {
+        "changed": [],
+        "created": [],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f2-proposals",
+      "version": "20261202005535",
+      "name": "genesis_f2_nutrition_proposals",
+      "sha256": "c24a67f06a0f23eb52c141e12b0ec26f4c40b6949237b160234c1eeeabb2405c",
+      "before": {
+        "phase": "134|82|35|43|f2093caf7c5e8dc1c11b87593de0f156|e0995e2c01eea2db2a1e02e48b615382|937be74929f9d3d9d631bc2540c6d2c3|e3acb4653e41da9ada6212f090a8eb88|2b10b3291701895e7db1d3130479d29d|28874babb115d9355755f394023110ce",
+        "catalog": {
+          "functions": 134,
+          "policies": 82,
+          "triggers": 35,
+          "tables": 43,
+          "fn_hash": "f2093caf7c5e8dc1c11b87593de0f156",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "937be74929f9d3d9d631bc2540c6d2c3",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "148|82|37|45|eff31fb642543873862998bb6c810910|e0995e2c01eea2db2a1e02e48b615382|4ad8dd49af69a9a71dcf0a7c4a766004|e3acb4653e41da9ada6212f090a8eb88|e818ed69b031727e26216ff47a7ef6bc|757c6e8ef6aa91938e9f249d15317e01",
+        "catalog": {
+          "functions": 148,
+          "policies": 82,
+          "triggers": 37,
+          "tables": 45,
+          "fn_hash": "eff31fb642543873862998bb6c810910",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "4ad8dd49af69a9a71dcf0a7c4a766004",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 1313,
+      "data": {
+        "changed": [
+          {
+            "table": "private.nutrition_food_catalog",
+            "rows_before": 26,
+            "rows_after": 26
+          }
+        ],
+        "created": [
+          {
+            "table": "private.nutrition_meal_locks",
+            "rows": 0
+          },
+          {
+            "table": "private.nutrition_proposals",
+            "rows": 0
+          }
+        ],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f2-schedule",
+      "version": "20261202011916",
+      "name": "genesis_f2_nutrition_schedule",
+      "sha256": "8042603de6371ad76669ecaac1e22e38ed0b328091f2e3a2c98e2f43fb8cba8c",
+      "before": {
+        "phase": "148|82|37|45|eff31fb642543873862998bb6c810910|e0995e2c01eea2db2a1e02e48b615382|4ad8dd49af69a9a71dcf0a7c4a766004|e3acb4653e41da9ada6212f090a8eb88|e818ed69b031727e26216ff47a7ef6bc|757c6e8ef6aa91938e9f249d15317e01",
+        "catalog": {
+          "functions": 148,
+          "policies": 82,
+          "triggers": 37,
+          "tables": 45,
+          "fn_hash": "eff31fb642543873862998bb6c810910",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "4ad8dd49af69a9a71dcf0a7c4a766004",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "157|82|38|45|6a7196156b72b84c209cdfb68f5d03db|e0995e2c01eea2db2a1e02e48b615382|4773f947d43c76b29aca55aff9aa5243|e3acb4653e41da9ada6212f090a8eb88|e6bd3c517fb237c38bdba54c6c360dfb|9ba5a26ec65ecb4d3a19b12a41037fea",
+        "catalog": {
+          "functions": 157,
+          "policies": 82,
+          "triggers": 38,
+          "tables": 45,
+          "fn_hash": "6a7196156b72b84c209cdfb68f5d03db",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "4773f947d43c76b29aca55aff9aa5243",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 1115,
+      "data": {
+        "changed": [],
+        "created": [],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f2-queue",
+      "version": "20261202014755",
+      "name": "genesis_f2_nutrition_schedule_queue",
+      "sha256": "23bcebd555257f13676bccdfc6057731079aa2e50c2fb5cfca88f4b21426d8a4",
+      "before": {
+        "phase": "157|82|38|45|6a7196156b72b84c209cdfb68f5d03db|e0995e2c01eea2db2a1e02e48b615382|4773f947d43c76b29aca55aff9aa5243|e3acb4653e41da9ada6212f090a8eb88|e6bd3c517fb237c38bdba54c6c360dfb|9ba5a26ec65ecb4d3a19b12a41037fea",
+        "catalog": {
+          "functions": 157,
+          "policies": 82,
+          "triggers": 38,
+          "tables": 45,
+          "fn_hash": "6a7196156b72b84c209cdfb68f5d03db",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "4773f947d43c76b29aca55aff9aa5243",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "162|82|38|46|06a271ae4afe955a1e451f8f550b45b7|e0995e2c01eea2db2a1e02e48b615382|06a0ac5f1a9acb3eeedce695ba66e894|e3acb4653e41da9ada6212f090a8eb88|53da665f136cade1676ff2aa4e38519f|ca65ef6bbc4097eb641b797ba19c9aca",
+        "catalog": {
+          "functions": 162,
+          "policies": 82,
+          "triggers": 38,
+          "tables": 46,
+          "fn_hash": "06a271ae4afe955a1e451f8f550b45b7",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "06a0ac5f1a9acb3eeedce695ba66e894",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 1341,
+      "data": {
+        "changed": [],
+        "created": [
+          {
+            "table": "private.nutrition_version_schedule",
+            "rows": 0
+          }
+        ],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f2-review",
+      "version": "20261202032725",
+      "name": "genesis_f2_nutrition_review_adjustments",
+      "sha256": "fd04e30d141513876cc161ae6d6759141f0a7aa9a34072fb93b2ddc652575dce",
+      "before": {
+        "phase": "162|82|38|46|06a271ae4afe955a1e451f8f550b45b7|e0995e2c01eea2db2a1e02e48b615382|06a0ac5f1a9acb3eeedce695ba66e894|e3acb4653e41da9ada6212f090a8eb88|53da665f136cade1676ff2aa4e38519f|ca65ef6bbc4097eb641b797ba19c9aca",
+        "catalog": {
+          "functions": 162,
+          "policies": 82,
+          "triggers": 38,
+          "tables": 46,
+          "fn_hash": "06a271ae4afe955a1e451f8f550b45b7",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "06a0ac5f1a9acb3eeedce695ba66e894",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "166|82|39|46|d3f23fb7c6f1171f4c05d3e9c655acab|e0995e2c01eea2db2a1e02e48b615382|2854a1e3d0474a7283a527d2165f615b|e3acb4653e41da9ada6212f090a8eb88|53da665f136cade1676ff2aa4e38519f|75de4aa52493a3a2719e97e253bc6b6f",
+        "catalog": {
+          "functions": 166,
+          "policies": 82,
+          "triggers": 39,
+          "tables": 46,
+          "fn_hash": "d3f23fb7c6f1171f4c05d3e9c655acab",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "2854a1e3d0474a7283a527d2165f615b",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 1041,
+      "data": {
+        "changed": [],
+        "created": [],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f3-today",
+      "version": "20261202161645",
+      "name": "genesis_f3_discipline_today",
+      "sha256": "36af478768408bf8d5d43d30fa71342842da41649bfec1bcda7e7d8ad86dddd5",
+      "before": {
+        "phase": "166|82|39|46|d3f23fb7c6f1171f4c05d3e9c655acab|e0995e2c01eea2db2a1e02e48b615382|2854a1e3d0474a7283a527d2165f615b|e3acb4653e41da9ada6212f090a8eb88|53da665f136cade1676ff2aa4e38519f|75de4aa52493a3a2719e97e253bc6b6f",
+        "catalog": {
+          "functions": 166,
+          "policies": 82,
+          "triggers": 39,
+          "tables": 46,
+          "fn_hash": "d3f23fb7c6f1171f4c05d3e9c655acab",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "2854a1e3d0474a7283a527d2165f615b",
+          "storage_pol_hash": "e3acb4653e41da9ada6212f090a8eb88",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "183|82|40|49|eb27d87f340553990a560617f0691472|e0995e2c01eea2db2a1e02e48b615382|875d159b77802d7c21e2dcb927ae58aa|7f9fb3ee301cab6d042932913af64371|499f64bde3aab6f3499b0e7638830e0d|61ca3ce23a4b8b8db03df6d94d2c85fa",
+        "catalog": {
+          "functions": 183,
+          "policies": 82,
+          "triggers": 40,
+          "tables": 49,
+          "fn_hash": "eb27d87f340553990a560617f0691472",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "875d159b77802d7c21e2dcb927ae58aa",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 1093,
+      "data": {
+        "changed": [],
+        "created": [
+          {
+            "table": "private.discipline_day_contexts",
+            "rows": 0
+          },
+          {
+            "table": "private.discipline_day_events",
+            "rows": 0
+          },
+          {
+            "table": "private.discipline_training_schedules",
+            "rows": 0
+          }
+        ],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f31-legacy",
+      "version": "20261202181702",
+      "name": "genesis_f3_discipline_legacy_write_closure",
+      "sha256": "ddb23caa777d01d04646ecf89b151d558ffbde26705ceb7882d0f50331d4529e",
+      "before": {
+        "phase": "183|82|40|49|eb27d87f340553990a560617f0691472|e0995e2c01eea2db2a1e02e48b615382|875d159b77802d7c21e2dcb927ae58aa|7f9fb3ee301cab6d042932913af64371|499f64bde3aab6f3499b0e7638830e0d|61ca3ce23a4b8b8db03df6d94d2c85fa",
+        "catalog": {
+          "functions": 183,
+          "policies": 82,
+          "triggers": 40,
+          "tables": 49,
+          "fn_hash": "eb27d87f340553990a560617f0691472",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "875d159b77802d7c21e2dcb927ae58aa",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "183|82|40|49|171094a0b2bc519480540de47b939def|e0995e2c01eea2db2a1e02e48b615382|73a0f840ad2e2aff0d417e80c26391cd|7f9fb3ee301cab6d042932913af64371|499f64bde3aab6f3499b0e7638830e0d|61ca3ce23a4b8b8db03df6d94d2c85fa",
+        "catalog": {
+          "functions": 183,
+          "policies": 82,
+          "triggers": 40,
+          "tables": 49,
+          "fn_hash": "171094a0b2bc519480540de47b939def",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "73a0f840ad2e2aff0d417e80c26391cd",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 979,
+      "data": {
+        "changed": [],
+        "created": [],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f4-triage",
+      "version": "20261202203000",
+      "name": "genesis_f4_coach_triage",
+      "sha256": "c1e87af54c0b3caec4684530004b547232c3edaf256d848e7e01ebd376938880",
+      "before": {
+        "phase": "183|82|40|49|171094a0b2bc519480540de47b939def|e0995e2c01eea2db2a1e02e48b615382|73a0f840ad2e2aff0d417e80c26391cd|7f9fb3ee301cab6d042932913af64371|499f64bde3aab6f3499b0e7638830e0d|61ca3ce23a4b8b8db03df6d94d2c85fa",
+        "catalog": {
+          "functions": 183,
+          "policies": 82,
+          "triggers": 40,
+          "tables": 49,
+          "fn_hash": "171094a0b2bc519480540de47b939def",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "73a0f840ad2e2aff0d417e80c26391cd",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "204|82|40|51|0f477ee591ed4a0d2ebcd9bc743dce22|e0995e2c01eea2db2a1e02e48b615382|7bd8e2163d4a68c25ae1db3c1bbf1527|7f9fb3ee301cab6d042932913af64371|2c2165a73ceb2e4e585ec0a6313c9561|3f0309104cbf22636e834d337edcbe77",
+        "catalog": {
+          "functions": 204,
+          "policies": 82,
+          "triggers": 40,
+          "tables": 51,
+          "fn_hash": "0f477ee591ed4a0d2ebcd9bc743dce22",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "7bd8e2163d4a68c25ae1db3c1bbf1527",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 960,
+      "data": {
+        "changed": [],
+        "created": [
+          {
+            "table": "private.triage_decisions",
+            "rows": 0
+          },
+          {
+            "table": "private.triage_events",
+            "rows": 0
+          }
+        ],
+        "dropped": []
+      }
+    }
+  ],
+  "suites": {
+    "f0/10_characterization.sql": {
+      "total": 40,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f0/20_plan_caps_permissions.sql": {
+      "total": 77,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f1/10_goal_contract.sql": {
+      "total": 24,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f1/20_notification_index.sql": {
+      "total": 6,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f2/10_nutrition_proposals.sql": {
+      "total": 46,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f2/20_nutrition_schedule.sql": {
+      "total": 32,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f2/30_review_adjustments.sql": {
+      "total": 29,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f3/10_discipline_today.sql": {
+      "total": 62,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f3/20_legacy_paths.sql": {
+      "total": 12,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f4/10_triage_rules.sql": {
+      "total": 43,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f4/20_triage_rpc.sql": {
+      "total": 49,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "onboarding/optional_photos_restore.sql": {
+      "total": 13,
+      "failed": 0,
+      "failed_ids": []
+    }
+  },
+  "tests_total": 433,
+  "tests_failed": 0,
+  "residue": 0,
+  "cycle": {
+    "revert_each_step_equals_previous": true,
+    "revert_all_equals_base": true,
+    "data_after_revert_equals_backup": true,
+    "reapply_each_step_equals_first_apply": true,
+    "data_after_reapply_equals_first_apply": true,
+    "suites_left_no_data": true
+  }
+}

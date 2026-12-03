@@ -1,0 +1,177 @@
+{
+  "run": "f42ee27f",
+  "at": "2026-12-03T17:30:57.850Z",
+  "app": "https://genesis-os-review.diegoenrique1122.workers.dev",
+  "target": "tmavvpogmyhecocmhrtz",
+  "fatal": null,
+  "results": [
+    {
+      "id": "G0",
+      "desc": "destino: genesis-f5-review (nunca producción)",
+      "expected": "tmavvpogmyhecocmhrtz",
+      "observed": "tmavvpogmyhecocmhrtz",
+      "pass": true
+    },
+    {
+      "id": "K0",
+      "desc": "paquete de F4: apunta al destino, sin el ref de producción, sin compuertas en el entorno ni archivos .env",
+      "expected": "true/false/0/0",
+      "observed": "true/false/0/0",
+      "pass": true
+    },
+    {
+      "id": "K0.S",
+      "desc": "paquete servido por genesis-os-review.diegoenrique1122.workers.dev: version.json de revisión, commit esperado y árbol limpio",
+      "expected": "a083d5ccc6a45b925342d01a69c46e6c3ecea09c",
+      "observed": "a083d5ccc6a45b925342d01a69c46e6c3ecea09c",
+      "pass": true
+    },
+    {
+      "id": "S0",
+      "desc": "datos QA: Super Admin (con su perfil base), 4 coaches y 5 atletas; plan F2 aprobado y seleccionado por el coach; mensaje y Women's compartido por la atleta",
+      "expected": "5/5",
+      "observed": "5/5",
+      "pass": true
+    },
+    {
+      "id": "H.1",
+      "desc": "coach Élite (EN): chat pendiente, Women's, arranque sin registros, renovación, hito y objetivo ambiguo; sin UUID ni texto del mensaje; resumen de no evaluables; ≤ 32 KiB",
+      "expected": "CHAT,GOAL_AMBIGUOUS,INACTIVITY,MILESTONE,RENEWAL,WOMENS/Today/false/false/1/true",
+      "observed": "CHAT,GOAL_AMBIGUOUS,INACTIVITY,MILESTONE,RENEWAL,WOMENS/Today/false/false/1/true",
+      "pass": true
+    },
+    {
+      "id": "H.1b",
+      "desc": "arranque: motivo, día de programa, horas ≥ 72, ancla «program start» y zona explícita",
+      "expected": "true/true/true",
+      "observed": "true/true/true",
+      "pass": true
+    },
+    {
+      "id": "H.2",
+      "desc": "coach Evolución (móvil, ES): objetivo ambiguo, hito y renovación; ni Women's ni inactividad; «sin cadencia autorizada»; sin desbordamiento horizontal",
+      "expected": "GOAL_AMBIGUOUS,MILESTONE,RENEWAL/Hoy/true/0",
+      "observed": "GOAL_AMBIGUOUS,MILESTONE,RENEWAL/Hoy/true/0",
+      "pass": true
+    },
+    {
+      "id": "H.3",
+      "desc": "coach Ignición: solo la rutina por auditar (sin propuestas ni nutrición versionada); «Revisar» abre la ficha en Entreno",
+      "expected": "ROUTINE/<uuid>/training",
+      "observed": "ROUTINE/<uuid>/training",
+      "pass": true
+    },
+    {
+      "id": "H.4",
+      "desc": "Super Admin, atleta Ignición, Evolución y Élite: la bandeja del coach se rechaza en el servidor; Super Admin entra a su panel",
+      "expected": "DENIED/DENIED/DENIED/DENIED//super-admin",
+      "observed": "DENIED/DENIED/DENIED/DENIED//super-admin",
+      "pass": true
+    },
+    {
+      "id": "D.1",
+      "desc": "las lecturas no envían mensajes, ni crean avisos, ni cambian programas o planes, ni registran eventos",
+      "expected": "1/12/5/1/0",
+      "observed": "1/12/5/1/0",
+      "pass": true
+    },
+    {
+      "id": "L.1",
+      "desc": "«Responder»: chat directo con la atleta seleccionada, sin borrador; «Revisar» de inactividad: ficha en Seguimiento (Disciplina)",
+      "expected": "true//0/1",
+      "observed": "true//0/1",
+      "pass": true
+    },
+    {
+      "id": "C.1",
+      "desc": "borrador preparado para el atleta correcto, sin datos íntimos y SIN envío automático",
+      "expected": "true/true/0",
+      "observed": "true/true/0",
+      "pass": true
+    },
+    {
+      "id": "C.2",
+      "desc": "confirmación con el texto editado y revalidación VALID; envío al confirmar; tarjeta marcada «información pedida» (misma clave, revisión 1)",
+      "expected": "true/0/1/true/APPLIED/INFO_REQUESTED/inactivity:<uuid>:1795886965713/1/true",
+      "observed": "true/0/1/true/APPLIED/INFO_REQUESTED/inactivity:<uuid>:1795886965713/1/true",
+      "pass": true
+    },
+    {
+      "id": "C.3",
+      "desc": "recargar el chat no vuelve a preparar el borrador",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "C.4",
+      "desc": "felicitar → borrador con el hito; «Descartar borrador» lo vacía, no envía y la tarjeta sigue abierta",
+      "expected": "true//0/OPEN/0",
+      "observed": "true//0/OPEN/0",
+      "pass": true
+    },
+    {
+      "id": "W.1",
+      "desc": "Women's revocado con la página abierta: aplazar devuelve SOURCE_RESOLVED, aviso «ya no aplica» y la tarjeta desaparece al releer",
+      "expected": "1/SOURCE_RESOLVED/true/0/null",
+      "observed": "1/SOURCE_RESOLVED/true/0/null",
+      "pass": true
+    },
+    {
+      "id": "K.1",
+      "desc": "A descarta; B (móvil, página antigua) aplaza la misma tarjeta → CONFLICT visible, B relee y la tarjeta ya no está pendiente; queda DISMISSED revisión 1; sin desbordes",
+      "expected": "APPLIED/CONFLICT/true/0/DISMISSED/1/0",
+      "observed": "APPLIED/CONFLICT/true/0/DISMISSED/1/0",
+      "pass": true
+    },
+    {
+      "id": "K.2",
+      "desc": "«Descartadas» → Reabrir: la tarjeta vuelve a pendientes (revisión 2); descartar no borró el origen",
+      "expected": "APPLIED/OPEN/2",
+      "observed": "APPLIED/OPEN/2",
+      "pass": true
+    },
+    {
+      "id": "A.1",
+      "desc": "atleta Élite (EN, móvil): renovación e hito sin cobros ni puntuaciones; descartar el hito lo retira y persiste tras recargar; sin desbordes",
+      "expected": "MILESTONE,RENEWAL/true/APPLIED/0/RENEWAL/0",
+      "observed": "MILESTONE,RENEWAL/true/APPLIED/0/RENEWAL/0",
+      "pass": true
+    },
+    {
+      "id": "A.2",
+      "desc": "descartar otra vez: ALREADY_DISMISSED; atleta Evolución ve renovación e hito; atleta Ignición (programa reciente) sin recordatorios",
+      "expected": "ALREADY_DISMISSED/MILESTONE,RENEWAL/0",
+      "observed": "ALREADY_DISMISSED/MILESTONE,RENEWAL/0",
+      "pass": true
+    },
+    {
+      "id": "R.1",
+      "desc": "coaches referidos: lector canónico (0 atletas activos / tope 149) en el servidor y en Ajustes",
+      "expected": "1/0/149/true",
+      "observed": "1/0/149/true",
+      "pass": true
+    },
+    {
+      "id": "N0",
+      "desc": "red: 0 peticiones al proyecto de producción",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N1",
+      "desc": "sin errores de página",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "Z",
+      "desc": "limpieza: 0 cuentas, perfiles, mensajes, avisos, programas, planes y filas privadas (F4 y Women's) de la corrida",
+      "expected": "0/0/0/0/0/0/0/0",
+      "observed": "0/0/0/0/0/0/0/0",
+      "pass": true
+    }
+  ]
+}

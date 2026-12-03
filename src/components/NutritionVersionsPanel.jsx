@@ -4,8 +4,12 @@ import NutritionSurvey from './NutritionSurvey';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, ClipboardCheck, Clock3, Loader2, Lock, Plus } from 'lucide-react';
 import { supabase } from '../supabaseClient';
-import { createNutritionPlanService, describeSelection, programWritable, versionActions } from '../services/nutritionPlanService';
+import { createNutritionPlanService, describeSelection, programWritable, scheduleActions, versionActions } from '../services/nutritionPlanService';
+import { createNutritionProposalService, localDatePlus } from '../services/nutritionProposalService';
 import NutritionDraftEditor from './NutritionDraftEditor';
+import NutritionProposalPanel from './NutritionProposalPanel';
+
+const SCHEDULE_LABELS = { SCHEDULE: 'Programar', UNSCHEDULE: 'Cancelar programación', REPEAT: 'Repetir semana' };
 
 const STATUS = {
   DRAFT: ['Borrador', 'text-neutral-300 border-neutral-600'],
@@ -43,6 +47,9 @@ const ACTION_LABELS = { EDIT: 'Editar borrador', SUBMIT: 'Enviar a revisión', A
 export default function NutritionVersionsPanel({ athleteId }) {
   const { locale } = useLocale();
   const service = useMemo(() => createNutritionPlanService(supabase), []);
+  const proposalService = useMemo(() => createNutritionProposalService(supabase), []);
+  const [repeat, setRepeat] = useState(null); // { versionId, startsOn, endsOn }
+  const [proposalTick, setProposalTick] = useState(0); // la encuesta del coach recarga al cambiar la propuesta
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -86,7 +93,10 @@ export default function NutritionVersionsPanel({ athleteId }) {
 
     let next;
     if (result.ok) {
-      next = { tone: 'ok', text: SUCCESS[action](version.version_number, result.data) };
+      // F2: seleccionar una versión futura con un plan vigente la programa (hoy no cambia).
+      next = { tone: 'ok', text: action === 'SELECT' && result.data?.scheduled_version_id === version.id
+        ? `Versión ${version.version_number} programada: empieza en su fecha y hoy sigue vigente el plan actual.`
+        : SUCCESS[action](version.version_number, result.data) };
       setPending(null);
       setNote('');
     } else {
@@ -97,6 +107,26 @@ export default function NutritionVersionsPanel({ athleteId }) {
     // para que nunca diga «enviada» mientras la lista todavía muestra el estado anterior.
     await load({ silent: true });
     setNotice(next);
+    setBusy(false);
+  };
+
+  // F2: programar / cancelar la programación / repetir semana. El servidor decide fechas en la zona de cada versión.
+  const runSchedule = async (version, action, dates = null) => {
+    if (busy) return;
+    if (action === 'SCHEDULE' && !window.confirm(uiText('¿Programar esta versión? Entrará en vigor en su fecha de inicio; hasta entonces el atleta sigue con su plan actual.', locale))) return;
+    setBusy(true);
+    setNotice(null);
+    const { program, plan } = data;
+    const result = action === 'REPEAT'
+      ? await proposalService.repeatWeek({ programId: program.id, version, startsOn: dates.startsOn, endsOn: dates.endsOn, plan })
+      : action === 'UNSCHEDULE' ? await proposalService.unschedule({ programId: program.id, version, plan })
+        : await proposalService.schedule({ programId: program.id, versionId: version.id, plan });
+    await load({ silent: true });
+    setNotice(result.ok
+      ? { tone: 'ok', text: action === 'REPEAT' ? `Semana repetida como versión ${result.data?.version_number}, programada desde ${dates.startsOn}.`
+        : action === 'SCHEDULE' ? `Versión ${version.version_number} programada: empieza en su fecha y hoy sigue vigente el plan actual.` : 'Programación cancelada.' }
+      : { tone: 'warn', text: result.message });
+    if (result.ok) setRepeat(null);
     setBusy(false);
   };
 
@@ -120,13 +150,24 @@ export default function NutritionVersionsPanel({ athleteId }) {
       </div>
     );
   }
-  if (!data?.program) return <NutritionSurvey key={athleteId} athleteId={athleteId} coach />;
+  if (!data?.program) {
+    return (
+      <>
+        <NutritionProposalPanel athleteId={athleteId} data={data} canManage={false} writable={false} planService={service} proposalService={proposalService} onOpenDraft={() => {}} />
+        <NutritionSurvey key={athleteId} athleteId={athleteId} coach />
+      </>
+    );
+  }
 
   const { program, plan, versions, canManage } = data;
   const writable = programWritable(program);
-  const active = versions.find((v) => v.id === plan?.active_version_id);
   // «Seleccionada» (plan.active_version_id) no es «vigente»: la vigencia la informa el servidor (data.effective).
   const selection = describeSelection({ plan, effective: data.effective });
+  const active = versions.find((v) => v.id === selection.selectedId);
+  // F2: versiones programadas (cola) según la lectura del servidor; la primera es la próxima en entrar en vigor.
+  const scheduledList = Array.isArray(data.effective?.scheduled) ? data.effective.scheduled : [];
+  const scheduledIds = scheduledList.map((entry) => entry.version_id);
+  const scheduled = scheduledList.length ? versions.find((v) => v.id === scheduledList[0].version_id) : null;
   const locked = busy || editor !== null;
 
   return (
@@ -138,6 +179,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
           <p className="mt-2 text-xs text-neutral-400">
             {selectionLine(selection, active, locale)}
           </p>
+          {scheduled ? <p data-testid="scheduled-line" className="mt-1 text-xs text-sky-300">{uiText('Cambio programado: versión ', locale)}{scheduled.version_number} · {scheduled.title} · {uiText('desde ', locale)}{scheduled.starts_on}{scheduledList.length > 1 ? ` · +${scheduledList.length - 1}` : ''}</p> : null}
         </div>
         {canManage && writable && editor === null ? (
           <button type="button" disabled={busy} onClick={() => { setNotice(null); setPending(null); setSurveyForm(null); setEditor({ versionId: null }); }} className="flex items-center gap-1 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200 disabled:opacity-50">
@@ -146,7 +188,11 @@ export default function NutritionVersionsPanel({ athleteId }) {
       </div>
       <p className="mt-2 text-[11px] text-neutral-500">{uiText("El atleta ve la versión seleccionada solo mientras esté dentro de su vigencia y el programa esté efectivo (lo decide el servidor). Para cambiarla: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo.", locale)}</p>
 
-      <NutritionSurvey key={athleteId} athleteId={athleteId} coach onPrefill={canManage && writable ? (form) => {
+      <NutritionProposalPanel athleteId={athleteId} data={data} canManage={canManage} writable={writable} planService={service}
+        proposalService={proposalService} onChanged={() => { setProposalTick((n) => n + 1); void load({ silent: true }); }}
+        onOpenDraft={(proposal) => { setNotice(null); setPending(null); setSurveyForm(null); setEditor({ versionId: proposal.versionId, proposal }); }} />
+
+      <NutritionSurvey key={athleteId} athleteId={athleteId} coach refreshToken={proposalTick} onPrefill={canManage && writable ? (form) => {
         if (!form) return;
         if (editor && !window.confirm(uiText("¿Cerrar el borrador abierto y preparar uno nuevo desde la encuesta?", locale))) return;
         setSurveyForm(form);
@@ -174,6 +220,9 @@ export default function NutritionVersionsPanel({ athleteId }) {
             initialForm={surveyForm}
             programId={program.id}
             versionId={editor.versionId}
+            proposal={editor.proposal ?? null}
+            proposalService={proposalService}
+            athleteId={athleteId}
             onSaved={onDraftSaved}
             onCancel={() => setEditor(null)}
           />
@@ -191,7 +240,9 @@ export default function NutritionVersionsPanel({ athleteId }) {
           {versions.map((version) => {
             const [label, tone] = STATUS[version.status] || [version.status, 'text-neutral-300 border-neutral-600'];
             const actions = versionActions({ version, plan, program, canManage });
-            const isActive = version.id === plan?.active_version_id;
+            const scheduling = scheduleActions({ version, plan, program, canManage, scheduledIds });
+            const isActive = version.id === selection.selectedId;
+            const isScheduled = scheduledIds.includes(version.id) && !isActive;
             const open = pending?.versionId === version.id ? pending.action : null;
             return (
               <li key={version.id} className="rounded-xl border border-neutral-800 bg-black/30 p-4">
@@ -205,6 +256,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
                     ) : null}
                     {isActive && selection.kind === 'VERSION_SCHEDULED' ? <span className="rounded-full border border-sky-500/40 px-2 py-1 text-[10px] font-black uppercase text-sky-300">{uiText("Futura", locale)}</span> : null}
                     {isActive && selection.kind === 'VERSION_EXPIRED' ? <span className="rounded-full border border-amber-500/40 px-2 py-1 text-[10px] font-black uppercase text-amber-300">{uiText("Vencida", locale)}</span> : null}
+                    {isScheduled ? <span data-testid="scheduled-badge" className="rounded-full border border-sky-500/40 px-2 py-1 text-[10px] font-black uppercase text-sky-300">{uiText("Programada", locale)}</span> : null}
                     <span className={`rounded-full border px-2 py-1 text-[10px] font-black uppercase ${tone}`}>{uiText(label,locale)}</span>
                   </span>
                 </div>
@@ -212,8 +264,26 @@ export default function NutritionVersionsPanel({ athleteId }) {
                 </p>
                 {version.review_note ? <p className="mt-2 whitespace-pre-wrap text-xs text-neutral-300">{uiText("Nota de revisión: ", locale)}{version.review_note}</p> : null}
 
-                {actions.length > 0 && !open ? (
+                {(actions.length > 0 || scheduling.length > 0) && !open ? (
                   <div className="mt-3 flex flex-wrap gap-2">
+                    {scheduling.map((action) => (
+                      <button
+                        key={action}
+                        type="button"
+                        disabled={locked}
+                        onClick={() => {
+                          setNotice(null);
+                          if (action !== 'REPEAT') { void runSchedule(version, action); return; }
+                          const tz = version.time_zone || 'UTC';
+                          const startsOn = version.ends_on && version.ends_on > localDatePlus(tz, 0) ? version.ends_on : localDatePlus(tz, 1);
+                          const [y, m, d] = startsOn.split('-').map(Number);
+                          setRepeat({ versionId: version.id, startsOn, endsOn: new Date(Date.UTC(y, m - 1, d + 7)).toISOString().slice(0, 10) });
+                        }}
+                        className="rounded-lg border border-sky-500/40 px-3 py-2 text-xs font-bold text-sky-200 disabled:opacity-50"
+                      >
+                        {uiText(SCHEDULE_LABELS[action], locale)}
+                      </button>
+                    ))}
                     {actions.map((action) => (
                       <button
                         key={action}
@@ -231,6 +301,24 @@ export default function NutritionVersionsPanel({ athleteId }) {
                       </button>
                     ))}
                   </div>
+                ) : null}
+
+                {repeat?.versionId === version.id ? (
+                  <form className="mt-3 space-y-3 rounded-lg border border-sky-500/30 bg-black/40 p-3" onSubmit={(event) => { event.preventDefault(); void runSchedule(version, 'REPEAT', repeat); }}>
+                    <p className="text-xs text-neutral-300">{uiText('Crea una versión NUEVA con el mismo contenido para las fechas elegidas y la programa. Esta versión aprobada no cambia y el plan de hoy tampoco.', locale)}</p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="block text-xs text-neutral-300">{uiText('Desde', locale)}
+                        <input type="date" required value={repeat.startsOn} onChange={(e) => setRepeat({ ...repeat, startsOn: e.target.value })} className="mt-1 w-full rounded-lg border border-neutral-700 bg-black px-2 py-2 text-sm text-white" />
+                      </label>
+                      <label className="block text-xs text-neutral-300">{uiText('Hasta (no incluido, opcional)', locale)}
+                        <input type="date" value={repeat.endsOn} onChange={(e) => setRepeat({ ...repeat, endsOn: e.target.value })} className="mt-1 w-full rounded-lg border border-neutral-700 bg-black px-2 py-2 text-sm text-white" />
+                      </label>
+                    </div>
+                    <div className="flex gap-2">
+                      <button type="submit" disabled={busy} className="flex items-center gap-2 rounded-lg bg-sky-300 px-3 py-2 text-xs font-black text-black disabled:opacity-50">{busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : null}{uiText('Repetir y programar', locale)}</button>
+                      <button type="button" disabled={busy} onClick={() => setRepeat(null)} className="rounded-lg border border-neutral-600 px-3 py-2 text-xs font-bold text-neutral-300 disabled:opacity-50">{uiText('Cancelar', locale)}</button>
+                    </div>
+                  </form>
                 ) : null}
 
                 {open ? (

@@ -34,3 +34,7 @@ supabase/.temp/
 # Laboratorio A2.5 (artefactos generados, nunca versionar)
 .lab/
 .netlify/
+
+# Cloudflare Workers (salidas de compilación y estado local de wrangler)
+dist-cloudflare/
+.wrangler/

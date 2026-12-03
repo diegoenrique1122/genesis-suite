@@ -6,6 +6,9 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { invokeAthleteBoundary } from '../services/athleteBoundaryService';
 import { clearStashedInviteCode, isCoachAthleteInvitationsEnabled, takeStashedInviteCode } from '../utils/invitationFlags';
+import { goalLabel, goalNeedsClarification, goalOptions, preselectableGoalCode } from '../utils/goalContract.js';
+import { preparePhotoForUpload, storageAttributesFor } from '../services/photoCompressionService.js';
+import { PhotoCompressionError, compressionErrorMessage } from '../utils/imageCompression.js';
 import {
   AlertTriangle,
   ArrowRight,
@@ -101,7 +104,10 @@ export default function ClientOnboarding() {
   const [weight, setWeight] = useState('');
   const [height, setHeight] = useState('');
   const [gender, setGender] = useState('Masculino');
-  const [goal, setGoal] = useState('Pérdida de Grasa');
+  // Sin objetivo preseleccionado: el atleta elige uno de los cuatro códigos (no se presupone una intención).
+  const [goal, setGoal] = useState('');
+  // Objetivo de un borrador anterior que no tiene correspondencia inequívoca: se muestra para que el atleta elija.
+  const [draftGoalToClarify, setDraftGoalToClarify] = useState(null);
   const [injuries, setInjuries] = useState('');
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [photosDeferred, setPhotosDeferred] = useState(false);
@@ -257,7 +263,8 @@ export default function ClientOnboarding() {
           setWeight(draft.weight?.toString() || '');
           setHeight(draft.height?.toString() || '');
           setGender(draft.gender || 'Masculino');
-          setGoal(draft.goal || 'Pérdida de Grasa');
+          setGoal(preselectableGoalCode(draft.goal));
+          setDraftGoalToClarify(goalNeedsClarification(draft.goal) ? draft.goal : null);
           setInjuries(draft.injuries || '');
           setLegalAccepted(draft.legalAccepted === true);
           setFrontPath(draft.frontPath || null);
@@ -337,8 +344,9 @@ export default function ClientOnboarding() {
     navigate('/');
   };
 
+  // Solo sube fotos ya preparadas (comprimidas y verificadas): extensión y tipo de contenido salen del archivo preparado.
   const uploadPhotoToStorage = async (file, viewName) => {
-    const fileExt = file.name.split('.').pop()?.toLowerCase();
+    const { extension: fileExt, contentType } = storageAttributesFor(file);
 
     if (!fileExt || !athleteProfileId) {
       throw new Error('No fue posible preparar la fotografía para guardarla.');
@@ -357,7 +365,7 @@ export default function ClientOnboarding() {
 
     const { error } = await supabase.storage
       .from('athlete_evidence')
-      .upload(filePath, file, { upsert: false });
+      .upload(filePath, file, { upsert: false, contentType });
 
     if (error) throw error;
 
@@ -402,10 +410,12 @@ export default function ClientOnboarding() {
 
     setPhotosDeferred(false);
     setUploadingView(viewName);
-    setDraftStatus('Guardando fotografía de forma privada...');
+    setDraftStatus('Optimizando la fotografía en tu dispositivo...');
 
     try {
-      const photoPath = await uploadPhotoToStorage(file, viewName);
+      const prepared = await preparePhotoForUpload(file, 'PHYSIQUE');
+      setDraftStatus('Guardando fotografía de forma privada...');
+      const photoPath = await uploadPhotoToStorage(prepared.file, viewName);
 
       await saveDraft({
         frontPath: viewName === 'front' ? photoPath : frontPath,
@@ -420,8 +430,14 @@ export default function ClientOnboarding() {
       setDraftStatus('Fotografía guardada. Puedes continuar cuando quieras.');
     } catch (err) {
       console.error('Genesis onboarding photo draft:', err);
-      alert(uiText("❌ Error: ", locale) + err.message);
-      setDraftStatus('No se pudo guardar la fotografía. Intenta nuevamente.');
+      if (err instanceof PhotoCompressionError) {
+        // Nada se subió: el archivo no se pudo preparar. Se explica el motivo y se puede elegir otra foto.
+        alert(compressionErrorMessage(err, locale));
+        setDraftStatus('La fotografía no se subió. Elige otra e inténtalo de nuevo.');
+      } else {
+        alert(uiText("❌ Error: ", locale) + err.message);
+        setDraftStatus('No se pudo guardar la fotografía. Intenta nuevamente.');
+      }
     } finally {
       setUploadingView(null);
     }
@@ -429,6 +445,12 @@ export default function ClientOnboarding() {
 
   const handleCompleteOnboarding = async (event) => {
     event.preventDefault();
+
+    if (!goal) {
+      setStep(2);
+      alert(uiText("Elige tu objetivo antes de continuar.", locale));
+      return;
+    }
 
     if (photoCount < 3 && !photosDeferred) {
       setStep(3);
@@ -750,16 +772,19 @@ export default function ClientOnboarding() {
               </div>
 
               <div>
-                <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Objetivo Físico", locale)}</label>
+                <label htmlFor="onboarding-goal" className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Objetivo Físico", locale)}</label>
                 <select
+                  id="onboarding-goal"
+                  data-testid="onboarding-goal"
+                  required
                   value={goal}
-                  onChange={(event) => setGoal(event.target.value)}
+                  onChange={(event) => { setGoal(event.target.value); setDraftGoalToClarify(null); }}
                   className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-sm text-white outline-none focus:border-amber-500"
                 >
-                  <option value="Pérdida de Grasa">{uiText("Pérdida de Grasa", locale)}</option>
-                  <option value="Ganancia Muscular">{uiText("Ganancia Muscular", locale)}</option>
-                  <option value="Recomposición">{uiText("Recomposición (Mantenimiento)", locale)}</option>
+                  <option value="" disabled>{uiText("Selecciona un objetivo", locale)}</option>
+                  {goalOptions(locale).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
+                {draftGoalToClarify && <p role="note" className="mt-2 text-xs text-neutral-300">{uiText("Tu borrador anterior indicaba: ", locale)}«{goalLabel(draftGoalToClarify, locale)}»{uiText(". Elige el objetivo que mejor lo describe.", locale)}</p>}
               </div>
 
               <div>

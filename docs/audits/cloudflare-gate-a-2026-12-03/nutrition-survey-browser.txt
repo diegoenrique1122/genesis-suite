@@ -1,0 +1,4 @@
+paquete servido genesis-os-review.diegoenrique1122.workers.dev · commit a083d5ccc6a45b925342d01a69c46e6c3ecea09c
+PASS encuesta, acceso cruzado, borrador, revisión, aprobación, selección, plan efectivo y reinicio conservando el plan
+PASS interfaz del atleta, plan efectivo, prellenado y solicitud de nueva encuesta
+PASS cuentas sintéticas eliminadas

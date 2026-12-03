@@ -1,5 +1,7 @@
 // src/services/exportService.js
 import { supabase } from '../supabaseClient';
+import { goalLabel } from '../utils/goalContract.js';
+import { disciplineExportRows } from '../utils/disciplineExport.js';
 
 /**
  * Genera un backup B2B en formato .xlsx con el expediente autorizado del atleta.
@@ -56,7 +58,9 @@ export const exportAthleteDataToExcel = async (athleteId) => {
       Edad: profile.age,
       Peso_Inicial: profile.weight,
       Estatura: profile.height,
-      Meta: profile.goal,
+      // Etiqueta legible del contrato de objetivos y el valor guardado tal cual (los heredados no se convierten).
+      Meta: goalLabel(profile.goal, 'es') || '',
+      Meta_valor_guardado: profile.goal ?? '',
       Lesiones: profile.injuries,
       Plan: profile.b2c_plan,
       Inicio_Programa: profile.program_start_date
@@ -72,27 +76,7 @@ export const exportAthleteDataToExcel = async (athleteId) => {
 
     // Hoja 2: Disciplina manual histórica
     if (disciplineLogs?.length) {
-      const disciplineRows = disciplineLogs.map((log) => {
-        const payload = log.habits_data || {};
-        const manualMetrics = payload.metrics || {};
-        const training = payload.training || {};
-        const meals = Array.isArray(payload.meals) ? payload.meals : [];
-
-        return {
-          Fecha: log.log_date,
-          Fuente: payload.source || 'MANUAL_DISCIPLINE',
-          Agua_Litros_Reportada: manualMetrics.water ?? '',
-          Sueno_Horas_Reportado: manualMetrics.sleep ?? '',
-          Pasos_Reportados: manualMetrics.steps ?? '',
-          Entrenamiento: training.completed ?? '',
-          Nota_Entrenamiento: training.difficulty_note ?? '',
-          Comidas_Cumplidas: meals.filter((meal) => meal.status === 'YES').length,
-          Comidas_Parciales: meals.filter((meal) => meal.status === 'PARTIAL').length,
-          Comidas_No_Cumplidas: meals.filter((meal) => meal.status === 'NO').length,
-          Comidas_Pendientes: meals.filter((meal) => meal.status === 'PENDING').length,
-          Cumplimiento_Genesis: log.compliance_score ?? 'No evaluado'
-        };
-      });
+      const disciplineRows = disciplineExportRows(disciplineLogs);
 
       XLSX.utils.book_append_sheet(
         workbook,

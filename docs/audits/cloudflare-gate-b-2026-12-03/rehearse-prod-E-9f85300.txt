@@ -1,0 +1,15 @@
+ENSAYO F1–F4 · respaldo kfcprkjhlcimdfcxputm (2026-12-03T18:04:49.484Z) · commit 9f85300a99a1 · laboratorio = respaldo (47 tablas)
+  ✓ 20261201222303 genesis_f1_goal_contract · 1473 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261201225919 genesis_f1_notification_activity_index · 1380 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261202005535 genesis_f2_nutrition_proposals · 1314 ms · tablas nuevas 2 (0 filas) · tablas con datos cambiados 1 (private.nutrition_food_catalog 26→26)
+  ✓ 20261202011916 genesis_f2_nutrition_schedule · 1115 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261202014755 genesis_f2_nutrition_schedule_queue · 1341 ms · tablas nuevas 1 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261202032725 genesis_f2_nutrition_review_adjustments · 1041 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261202161645 genesis_f3_discipline_today · 1093 ms · tablas nuevas 3 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261202181702 genesis_f3_discipline_legacy_write_closure · 979 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261202203000 genesis_f4_coach_triage · 960 ms · tablas nuevas 2 (0 filas) · tablas con datos cambiados 0
+  ✓ suites: 433/433 · residuos 0 · datos tras suites idénticos
+  ✓ reversión completa: huella = base true · datos = respaldo true
+  ✓ reaplicación: huellas por paso idénticas true · datos idénticos
+ENSAYO F1–F4 SUPERADO · huellas esperadas: C:\Users\diego\genesis-backups\prod-E\expected-fingerprint-f1-f4.json
+exit=0

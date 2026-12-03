@@ -1,0 +1,122 @@
+{
+  "run": "ce71aa9d",
+  "at": "2026-12-03T17:53:49.385Z",
+  "legacy_origin": "https://genesis-os-pro.netlify.app",
+  "results": [
+    {
+      "id": "T0",
+      "what": "bloqueo activo en revisión (lectura anónima desde Netlify)",
+      "pass": true,
+      "observed": "503 GENESIS_MOVED"
+    },
+    {
+      "id": "A.1",
+      "what": "Auth: inicio de sesión desde el origen antiguo responde (fuera del bloqueo, esperado)",
+      "pass": true,
+      "observed": "sesión emitida"
+    },
+    {
+      "id": "A.2",
+      "what": "Auth: renovación de sesión de una pestaña antigua responde (fuera del bloqueo, esperado)",
+      "pass": true,
+      "observed": "token renovado"
+    },
+    {
+      "id": "P.1",
+      "what": "atleta: lectura de su perfil → 503 GENESIS_MOVED",
+      "pass": true,
+      "observed": "503 GENESIS_MOVED"
+    },
+    {
+      "id": "P.2",
+      "what": "atleta: guardado antiguo de Disciplina (RPC save_daily_discipline_checkin) → 503 GENESIS_MOVED",
+      "pass": true,
+      "observed": "503 GENESIS_MOVED"
+    },
+    {
+      "id": "P.3",
+      "what": "atleta: escritura antigua de discipline_metrics → 503 GENESIS_MOVED",
+      "pass": true,
+      "observed": "503 GENESIS_MOVED"
+    },
+    {
+      "id": "P.4",
+      "what": "atleta: insert directo en daily_logs → 503 GENESIS_MOVED",
+      "pass": true,
+      "observed": "503 GENESIS_MOVED"
+    },
+    {
+      "id": "P.5",
+      "what": "atleta: RPC nuevo de Disciplina desde la interfaz antigua → 503 GENESIS_MOVED",
+      "pass": true,
+      "observed": "503 GENESIS_MOVED"
+    },
+    {
+      "id": "P.6",
+      "what": "coach: chat (insert en chat_messages, camino de la interfaz antigua) → 503 GENESIS_MOVED",
+      "pass": true,
+      "observed": "503 GENESIS_MOVED"
+    },
+    {
+      "id": "P.7",
+      "what": "coach: bandeja de avisos → 503 GENESIS_MOVED",
+      "pass": true,
+      "observed": "503 GENESIS_MOVED"
+    },
+    {
+      "id": "P.8",
+      "what": "coach: RPC de la bandeja Hoy (F4) → 503 GENESIS_MOVED",
+      "pass": true,
+      "observed": "503 GENESIS_MOVED"
+    },
+    {
+      "id": "P.9",
+      "what": "coach: lectura de sus atletas → 503 GENESIS_MOVED",
+      "pass": true,
+      "observed": "503 GENESIS_MOVED"
+    },
+    {
+      "id": "C.1",
+      "what": "atleta desde Cloudflare: lee su perfil",
+      "pass": true,
+      "observed": "200"
+    },
+    {
+      "id": "C.2",
+      "what": "coach desde Cloudflare: la bandeja responde sin bloqueo",
+      "pass": true,
+      "observed": "200"
+    },
+    {
+      "id": "S.1",
+      "what": "Storage: subida de foto de comida desde una pestaña antigua (fuera del bloqueo; se mide)",
+      "pass": true,
+      "observed": "aceptada (objeto huérfano: el guardado que lo referenciaría está bloqueado)"
+    },
+    {
+      "id": "E.1",
+      "what": "Edge: borrador de alta para un atleta ya activado desde una pestaña antigua (se mide; el servidor decide)",
+      "pass": true,
+      "observed": "400 INVALID_DRAFT_INPUT"
+    },
+    {
+      "id": "E.2",
+      "what": "Edge: evaluación de insignias desde una pestaña antigua (se mide; lógica de servidor sin cambios en F1–F4)",
+      "pass": true,
+      "observed": "200 OK"
+    },
+    {
+      "id": "D.1",
+      "what": "sin datos de las escrituras bloqueadas (daily_logs 0, chat 0, discipline_metrics sin cambios)",
+      "pass": true,
+      "observed": "daily_logs 0 · chat 0 · discipline_metrics igual"
+    },
+    {
+      "id": "Z",
+      "what": "limpieza: cuentas, perfiles, avisos y objetos de la corrida",
+      "pass": true,
+      "observed": "{\"auth\":0,\"users_master\":0,\"athletes\":0,\"coaches\":0,\"avisos\":0,\"objetos\":0}"
+    }
+  ],
+  "fatal": null
+}

@@ -37,6 +37,8 @@ import { OPEN_PROGRAM_MESSAGE, describeConcurrencyError, isNoRows, isOpenProgram
 import { canCoachEditTraining, canCoachUseEliteModule } from '../core/entitlements/appEligibility.js';
 import { getSellableAthletePlans } from '../core/plans/planDefinitions.js';
 import { ATHLETE_LIMIT_MESSAGE, CUSTOM_PLAN_STUDY_MESSAGE, buildCustomPlanStudyRequest, capacityFromServer, describeAthleteLimitError } from '../utils/coachCapacity.js';
+import { goalLabel, goalNeedsClarification, goalReviewMessage } from '../utils/goalContract.js';
+import { legacyMacroTotals } from '../utils/legacyMacros.js';
 
 const roundToHalf = (num) => Math.round(num * 2) / 2;
 
@@ -61,12 +63,6 @@ const DEFAULT_CHART = {
   ]
 };
 
-const calculateBaseMacros = (weightKg, goal) => {
-  let proMultiplier = 2.2; let fatMultiplier = 0.8; let carbMultiplier = 3.0;
-  if (goal === 'Pérdida de Grasa') { carbMultiplier = 1.5; proMultiplier = 2.5; } else if (goal === 'Ganancia Muscular') { carbMultiplier = 4.5; fatMultiplier = 1.0; }
-  const protein = Math.round((weightKg || 70) * proMultiplier); const fats = Math.round((weightKg || 70) * fatMultiplier); const carbs = Math.round((weightKg || 70) * carbMultiplier);
-  return { calories: Math.round((protein * 4) + (carbs * 4) + (fats * 9)), protein, carbs, fats };
-};
 
 const generateDefaultWeeklyCalendar = (meals) => {
   const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -113,7 +109,8 @@ const FROZEN_MESSAGE_UNCONFIRMED = `${FROZEN_NOT_SAVED}No se pudo confirmar la c
 export default function ClientProfile() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
-  const initialTab = { training:'TRAINING', nutrition:'NUTRITION' }[searchParams.get('tab')] || 'OVERVIEW';
+  // Enlaces de la bandeja «Hoy» (F4) y del resto de la app: pestaña inicial explícita; cualquier otro valor abre «General».
+  const initialTab = { training:'TRAINING', nutrition:'NUTRITION', discipline:'DISCIPLINE', overview:'OVERVIEW', gallery:'GALLERY', history:'HISTORY' }[searchParams.get('tab')] || 'OVERVIEW';
   return <ClientProfileContent key={`${id}:${initialTab}`} initialTab={initialTab} />;
 }
 
@@ -161,7 +158,10 @@ function ClientProfileContent({ initialTab }) {
   const [editProtein, setEditProtein] = useState(0);
   const [editCarbs, setEditCarbs] = useState(0);
   const [editFats, setEditFats] = useState(0);
-  const editCalories = Math.round((editProtein * 4) + (editCarbs * 4) + (editFats * 9));
+  // Un campo vacío es «sin dato», no 0: las calorías solo se calculan con los tres valores.
+  const editCalories = [editProtein, editCarbs, editFats].some((value) => value === '' || value === null) ? '' : Math.round((editProtein * 4) + (editCarbs * 4) + (editFats * 9));
+  // Resultado de la estimación inicial cuando no hay datos suficientes (peso u objetivo): se muestra y no se inventa.
+  const [macroReview, setMacroReview] = useState(null);
   const [weeklyCalendar, setWeeklyCalendar] = useState([]);
   const [selectedCalendarDay, setSelectedCalendarDay] = useState('Lunes');
   const [isSavingDiet, setIsSavingDiet] = useState(false);
@@ -359,6 +359,7 @@ function ClientProfileContent({ initialTab }) {
       // CARGA DE NUTRICIÓN Y CALENDARIO
       let initialTotals; let initialMeals;
       if (profileData.custom_macros) {
+        setMacroReview(null);
         initialTotals = profileData.custom_macros.totals;
         initialMeals = profileData.custom_macros.meals;
         if (profileData.custom_macros.weekly_calendar?.length > 0) {
@@ -367,9 +368,11 @@ function ClientProfileContent({ initialTab }) {
           setWeeklyCalendar(generateDefaultWeeklyCalendar(initialMeals));
         }
       } else {
-        initialTotals = calculateBaseMacros(profileData.weight, profileData.goal);
+        const base = legacyMacroTotals(profileData.weight, profileData.goal);
+        setMacroReview(base.available ? null : base);
+        initialTotals = base.available ? base.totals : { protein: '', carbs: '', fats: '' };
         const dist = [ { p: 0.2, c: 0.20, f: 0.25 }, { p: 0.2, c: 0.25, f: 0.30 }, { p: 0.2, c: 0.30, f: 0.00 }, { p: 0.2, c: 0.15, f: 0.25 }, { p: 0.2, c: 0.10, f: 0.20 } ];
-        initialMeals = dist.map(d => ({ p: Math.round(initialTotals.protein * d.p), c: Math.round(initialTotals.carbs * d.c), f: Math.round(initialTotals.fats * d.f) }));
+        initialMeals = base.available ? dist.map(d => ({ p: Math.round(initialTotals.protein * d.p), c: Math.round(initialTotals.carbs * d.c), f: Math.round(initialTotals.fats * d.f) })) : [];
         setWeeklyCalendar(generateDefaultWeeklyCalendar(initialMeals));
       }
 
@@ -490,6 +493,10 @@ function ClientProfileContent({ initialTab }) {
         requireWrittenRow(await supabase.from('athletes_profile').update({ coach_customizations: next }).eq('id', athlete.id).select('id'));
         setAthlete({ ...athlete, coach_customizations: next });
         alert(uiText("✅ Alertas, herramientas y gráfica guardadas. El plan nutricional que ve el atleta es el de «Versiones del plan nutricional».", locale));
+        return;
+      }
+      if ([editProtein, editCarbs, editFats].some((value) => value === '' || value === null || !Number.isFinite(Number(value)))) {
+        alert(uiText("Completa proteína, carbohidratos y grasas antes de guardar.", locale));
         return;
       }
       const dist = [ { p: 0.2, c: 0.20, f: 0.25 }, { p: 0.2, c: 0.25, f: 0.30 }, { p: 0.2, c: 0.30, f: 0.00 }, { p: 0.2, c: 0.15, f: 0.25 }, { p: 0.2, c: 0.10, f: 0.20 } ];
@@ -805,7 +812,7 @@ function ClientProfileContent({ initialTab }) {
                   <div className="flex justify-between border-b border-neutral-800/50 pb-3"><span className="text-xs text-neutral-500">{uiText("Edad", locale)}</span><span className="text-sm font-bold text-white">{athlete.age || 0}{uiText(" años", locale)}</span></div>
                   <div className="flex justify-between border-b border-neutral-800/50 pb-3"><span className="text-xs text-neutral-500">{uiText("Peso Base", locale)}</span><span className="text-sm font-bold text-white">{formatCoachWeight(athlete.weight)}</span></div>
                   <div className="flex justify-between border-b border-neutral-800/50 pb-3"><span className="text-xs text-neutral-500">{uiText("Altura", locale)}</span><span className="text-sm font-bold text-white">{formatCoachHeight(athlete.height)}</span></div>
-                   <div className="flex justify-between border-b border-neutral-800/50 pb-3"><span className="text-xs text-neutral-500">{uiText("Objetivo", locale)}</span><span className="text-sm font-black text-blue-400">{uiText(athlete.goal,locale) || uiText("N/A", locale)}</span></div>
+                   <div className="flex justify-between border-b border-neutral-800/50 pb-3"><span className="text-xs text-neutral-500">{uiText("Objetivo", locale)}</span><span className="text-sm font-black text-blue-400" data-testid="profile-goal">{goalLabel(athlete.goal,locale) || uiText("N/A", locale)}{goalNeedsClarification(athlete.goal) && <span data-testid="profile-goal-clarify" className="ml-2 rounded border border-amber-500/40 px-1 text-[9px] uppercase text-amber-400">{uiText("por aclarar", locale)}</span>}</span></div>
                   <div className="flex justify-between border-b border-neutral-800/50 pb-3"><span className="text-xs text-neutral-500">{uiText("Lesiones", locale)}</span><span className="text-[10px] font-mono text-red-400 max-w-[60%] text-right">{athlete.injuries || uiText("Ninguna", locale)}</span></div>
                 </div>
               </div>
@@ -1001,6 +1008,7 @@ function ClientProfileContent({ initialTab }) {
               {usesVersionedNutrition === false && (
               <div className="bg-[#111] border border-neutral-800 rounded-3xl p-6 shadow-xl">
                 <h3 className="text-xs font-black uppercase tracking-widest text-neutral-400 mb-4 flex items-center gap-2"><Target size={14}/>{uiText(" Override Metabólico (Macros Totales)", locale)}</h3>
+                {macroReview && <p role="note" data-testid="macro-review" className="mb-4 rounded-xl border border-amber-500/30 p-3 text-xs text-amber-200">{String(macroReview.reason || '').startsWith('GOAL_') ? goalReviewMessage(athlete.goal, locale) : uiText("No hay peso registrado: no se propone un reparto inicial. Escribe los valores manualmente.", locale)}</p>}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-black border border-neutral-800 rounded-xl p-3"><label className="text-[9px] font-black uppercase text-blue-400 block mb-1">{uiText("Proteína (g)", locale)}</label><input type="number" value={editProtein} onChange={(e)=>setEditProtein(Number(e.target.value))} className="w-full bg-transparent text-xl font-mono text-white outline-none"/></div>
                   <div className="bg-black border border-neutral-800 rounded-xl p-3"><label className="text-[9px] font-black uppercase text-amber-500 block mb-1">{uiText("Carbohidratos (g)", locale)}</label><input type="number" value={editCarbs} onChange={(e)=>setEditCarbs(Number(e.target.value))} className="w-full bg-transparent text-xl font-mono text-white outline-none"/></div>
@@ -1321,7 +1329,7 @@ function ClientProfileContent({ initialTab }) {
         {/* =================================================================================== */}
         {activeTab === 'DISCIPLINE' && (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-300 max-w-5xl mx-auto">
-            <CoachMonitoringPanel athlete={athlete} disciplineEnabled={canUseDiscipline} onOpenNutrition={() => setActiveTab('NUTRITION')} />
+            <CoachMonitoringPanel athlete={athlete} disciplineEnabled={canUseDiscipline} onOpenNutrition={() => setActiveTab('NUTRITION')} onOpenTraining={() => setActiveTab('TRAINING')} />
           </div>
         )}
 

@@ -1,0 +1,3 @@
+# Aviso de traslado (solo si Netlify permite publicar sin cargo): todo el sitio antiguo redirige a la app en Cloudflare.
+# 302 (temporal) para poder retirar el aviso sin cachés permanentes en los navegadores. `!` fuerza la regla aunque exista el archivo.
+/*  https://genesis-os.diegoenrique1122.workers.dev/:splat  302!

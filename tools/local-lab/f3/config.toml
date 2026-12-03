@@ -1,0 +1,43 @@
+# Laboratorio local de F3 (lote de actualización: Disciplina «Hoy»). Lo copia
+# `GENESIS_LAB=genesis-f3 npm run lab:f0:up` a .lab/f3lab/supabase/config.toml.
+# Puertos 54500-54509: no solapan con genesis-f2 (54490-54499), genesis-f1 (54480-54489), genesis-local-lab (54321-54329), genesis-a25 (54420-54429), genesis-f0 (54460-54469)
+# ni con el laboratorio de restauración de producción (54470-54479).
+# Storage queda activo porque el alta (complete_athlete_onboarding) comprueba objetos en storage.objects.
+project_id = "genesis-f3"
+
+[api]
+enabled = true
+port = 54501
+
+[db]
+port = 54502
+shadow_port = 54500
+major_version = 17
+
+[db.pooler]
+enabled = false
+port = 54509
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+port = 54503
+
+[inbucket]
+enabled = false
+port = 54504
+
+[storage]
+enabled = true
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+port = 54507
+
+[auth]
+enable_signup = false

@@ -4,6 +4,7 @@ const id = '12345678-1234-1234-1234-123456789abc';
 const coach = { recipient_role:'COACH', resource_type:'ROUTINE', resource_id:id, type:'ROUTINE_REVIEW' };
 assert.equal(notificationTarget(coach), `/coach/client/${id}?tab=training`);
 assert.equal(notificationTarget({...coach,resource_type:'ATHLETE',type:'NUTRITION_REVIEW'}), `/coach/client/${id}?tab=nutrition`);
+assert.equal(notificationTarget({...coach,resource_type:'ATHLETE',type:'NUTRITION_PROPOSAL'}), `/coach/client/${id}?tab=nutrition`);
 assert.equal(notificationTarget({...coach,type:'NEW_ATHLETE'}), `/coach/client/${id}?tab=overview`);
 assert.equal(notificationTarget({...coach,resource_id:'https://evil.invalid'}), '/coach');
 assert.equal(notificationTarget({...coach,recipient_role:'ATHLETE',type:'ROUTINE_APPROVED'}), '/client/entrenamiento');

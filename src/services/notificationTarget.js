@@ -5,7 +5,7 @@ export function notificationTarget(notification) {
   if (resource === 'CHAT_MESSAGE' && uuid.test(id || '')) return '/chat';
   if (role === 'COACH') {
     if ((resource === 'ATHLETE' || resource === 'ROUTINE') && uuid.test(id || '')) {
-      const tab = type === 'ROUTINE_REVIEW' ? 'training' : type === 'NUTRITION_REVIEW' ? 'nutrition' : 'overview';
+      const tab = type === 'ROUTINE_REVIEW' ? 'training' : (type === 'NUTRITION_REVIEW' || type === 'NUTRITION_PROPOSAL' || type === 'NUTRITION_BASE_READY') ? 'nutrition' : 'overview';
       return `/coach/client/${encodeURIComponent(id)}?tab=${tab}`;
     }
     return '/coach';

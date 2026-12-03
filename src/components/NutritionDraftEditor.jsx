@@ -1,13 +1,24 @@
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Loader2, Plus, Save, Trash2 } from 'lucide-react';
+import { AlertCircle, Loader2, Lock, Plus, Save, Trash2, Unlock } from 'lucide-react';
 import {
   DAY_TYPES, QUANTITY_UNITS, WEEK_DAYS, deviceTimeZone, draftWarnings, emptyDraftForm, emptyItem, emptyMeal, listTimeZones, validateDraftForm,
 } from '../services/nutritionPlanService';
 import { readNutritionCatalog } from '../services/nutritionCatalogService';
 import { catalogFoodToDraftItem, nutrientsForGrams } from '../utils/nutritionCatalog';
 import { foodRestrictionConflicts, nutritionDayTotals, optimizeNutritionDraft } from '../utils/nutritionOptimizer';
+import { DEFAULT_PRECISION_MODE, PRECISION_MODES } from '../utils/nutritionRules';
+import { formMealSlots } from '../utils/nutritionSlots';
+import { applyLocks, lockKeys } from '../services/nutritionProposalService';
+
+const MACRO_LABELS = { protein: 'Proteína', carbs: 'Carbohidratos', fat: 'Grasas' };
+const DAY_STATUS = {
+  WITHIN_TOLERANCE: ['Dentro del margen de macros', 'text-emerald-300'],
+  APPROXIMATE: ['Requiere revisión', 'text-amber-300'],
+  UNKNOWN_NUTRIENTS: ['Con nutrientes desconocidos: no se evalúa', 'text-amber-300'],
+  NOT_EVALUATED: ['Hábitos: sin evaluación numérica', 'text-neutral-400'],
+};
 
 const DAY_LABELS = { EVERY_DAY: 'Diario', TRAINING_DAY: 'Día de entrenamiento', REST_DAY: 'Día de descanso' };
 const WEEK_DAY_LABELS = ['Todos los días', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -27,7 +38,9 @@ function Field({ label, error, children }) {
 
 // Editor mínimo de un borrador del plan nutricional: crea (versionId nulo) o reemplaza un borrador mediante
 // genesis_save_nutrition_draft. La zona horaria no se asume: el coach la elige y se confirma para el atleta.
-export default function NutritionDraftEditor({ service, programId, versionId = null, initialForm = null, onSaved, onCancel }) {
+// F2: con `proposal` (borrador de la propuesta automática) se pueden fijar comidas por su clave estable (día, tipo, número);
+// las fijadas no se editan aquí, el ajuste de gramajes no las toca y el servidor rechaza cambiarlas al guardar.
+export default function NutritionDraftEditor({ service, programId, versionId = null, initialForm = null, onSaved, onCancel, proposal = null, proposalService = null, athleteId = null }) {
   const { locale } = useLocale();
   const [form, setForm] = useState(versionId ? null : initialForm ?? emptyDraftForm());
   const [revision, setRevision] = useState(null);
@@ -40,7 +53,12 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
   const [initial, setInitial] = useState(() => JSON.stringify(versionId ? null : initialForm ?? emptyDraftForm()));
   const [catalog, setCatalog] = useState([]);
   const [optimization, setOptimization] = useState(null);
+  const [locks, setLocks] = useState([]);
+  const [lockBusy, setLockBusy] = useState(false);
   const device = useMemo(() => deviceTimeZone(), []);
+  const withProposal = Boolean(proposal && proposalService && versionId && proposal.versionId === versionId);
+  const precisionMode = proposal?.precisionMode || initialForm?.precisionMode || DEFAULT_PRECISION_MODE;
+  const tolerancePct = PRECISION_MODES[precisionMode]?.tolerancePct ?? null;
 
   const loadDraft = useCallback(async () => {
     setLoading(true);
@@ -48,8 +66,16 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
     try {
       const loaded = await service.loadDraftForm(versionId);
       if (loaded.status !== 'DRAFT') throw new Error('La versión ya no es un borrador.');
-      setInitial(JSON.stringify(loaded.form));
-      setForm(loaded.form);
+      let next = loaded.form;
+      if (withProposal) {
+        const read = await proposalService.read(athleteId, versionId);
+        const saved = read.ok ? read.data?.locks ?? [] : [];
+        const restrictions = proposal.rationale?.restrictions;
+        next = applyLocks({ ...next, surveyRestrictions: restrictions ? { allergenTags: restrictions.allergenTags || [], avoidTerms: restrictions.avoidTerms || [] } : undefined }, saved);
+        setLocks(saved);
+      }
+      setInitial(JSON.stringify(next));
+      setForm(next);
       setRevision(loaded.revision);
       setStale(false);
       setNotice(null);
@@ -59,7 +85,7 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
     } finally {
       setLoading(false);
     }
-  }, [service, versionId]);
+  }, [service, versionId, withProposal, proposalService, athleteId, proposal]);
 
   useEffect(() => {
     if (!versionId) return undefined;
@@ -79,7 +105,8 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
   const zones = listTimeZones([form?.timeZone, device].filter(Boolean));
   const errors = useMemo(() => (form ? Object.fromEntries(validateDraftForm(form).map((e) => [e.field, e.message])) : {}), [form]);
   const warnings = useMemo(() => (form ? draftWarnings(form) : []), [form]);
-  const dayTotals = useMemo(() => (form ? nutritionDayTotals(form) : []), [form]);
+  const dayTotals = useMemo(() => (form ? nutritionDayTotals(form, { tolerancePct }) : []), [form, tolerancePct]);
+  const slots = useMemo(() => (form ? formMealSlots(form.meals) : []), [form]);
   const safeCatalog = catalog.filter((food) => foodRestrictionConflicts(food, form?.surveyRestrictions).length === 0);
   const dirty = form !== null && JSON.stringify(form) !== initial;
 
@@ -95,9 +122,31 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
     patchItem(mi, ii, catalogFoodToDraftItem(food));
   };
   const optimize = () => {
-    const result = optimizeNutritionDraft(form, catalog, form.surveyRestrictions);
+    const result = optimizeNutritionDraft(form, catalog, form.surveyRestrictions, { precisionMode, lockedSlots: lockKeys(locks) });
     setOptimization(result);
     if (result.optimized) setForm(result.form);
+  };
+  // Fijar o liberar una comida guardada. Con cambios sin guardar no se permite: el candado protege lo que está en el servidor.
+  const toggleLock = async (mi) => {
+    if (!withProposal || lockBusy) return;
+    if (dirty) { setNotice({ tone: 'warn', text: 'Guarda los cambios antes de fijar o liberar comidas.' }); return; }
+    setLockBusy(true);
+    setNotice(null);
+    const meal = form.meals[mi];
+    const result = await proposalService.lock(athleteId, proposal, revision, slots[mi], !meal.locked);
+    if (result.ok) {
+      const read = await proposalService.read(athleteId, versionId);
+      const saved = read.ok ? read.data?.locks ?? [] : locks;
+      const next = applyLocks(form, saved);
+      setLocks(saved);
+      setForm(next);
+      setInitial(JSON.stringify(next));
+    } else if (result.refresh) {
+      setStale(true);
+    } else {
+      setNotice({ tone: 'warn', text: result.message });
+    }
+    setLockBusy(false);
   };
   const replaceConflict = (conflict, sourceCode) => {
     const replacement = catalog.find((food) => food.sourceCode === sourceCode);
@@ -214,6 +263,8 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
           <div>
             <h5 className="text-xs font-black uppercase tracking-widest text-sky-200">{uiText("Balance diario de la propuesta", locale)}</h5>
             <p className="mt-1 text-[11px] text-neutral-400">{uiText("El ajuste usa únicamente alimentos vinculados al catálogo y redondea las porciones a múltiplos de 5 g. Sigue siendo una propuesta para revisión del coach.", locale)}</p>
+            <p className="mt-1 text-[11px] text-neutral-400">{uiText("Precisión: ", locale)}{precisionMode} · {PRECISION_MODES[precisionMode]?.[locale === 'en' ? 'en' : 'es']}</p>
+            {withProposal ? <p className="mt-1 text-[11px] text-neutral-400">{uiText("Las comidas fijadas no se editan ni se ajustan; para cambiarlas, libéralas primero.", locale)}</p> : null}
           </div>
           <button type="button" disabled={!catalog.length} onClick={optimize} className="rounded-lg border border-sky-400/40 px-3 py-2 text-xs font-bold text-sky-100 disabled:opacity-40">{uiText("Ajustar gramajes a objetivos", locale)}</button>
         </div>
@@ -221,13 +272,19 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
           {dayTotals.map((day) => <div key={day.weekDay} className="rounded-lg border border-white/10 bg-black/30 p-3 text-[11px] text-neutral-300">
             <p className="font-bold text-white">{uiText(WEEK_DAY_LABELS[day.weekDay] || "Todos los días", locale)}</p>
             <p>{day.calories} {uiText("kcal", locale)} · {uiText("P", locale)} {day.protein} · {uiText("C", locale)} {day.carbs} · {uiText("G", locale)} {day.fat}</p>
-            <p className={day.withinTolerance ? 'text-emerald-300' : 'text-amber-300'}>{day.withinTolerance ? uiText("Dentro del margen de macros", locale) : uiText("Requiere revisión", locale)}</p>
+            <p data-testid="day-status" data-status={day.status} className={(DAY_STATUS[day.status] || DAY_STATUS.APPROXIMATE)[1]}>{uiText((DAY_STATUS[day.status] || DAY_STATUS.APPROXIMATE)[0], locale)}</p>
             {day.unknownItems ? <p className="text-amber-300">{day.unknownItems} {uiText("alimentos sin nutrientes verificados", locale)}</p> : null}
           </div>)}
         </div>
-        {optimization?.conflicts?.length ? <div role="alert" className="rounded-lg border border-rose-500/30 p-3 text-xs text-rose-200">
+        {optimization?.conflicts?.some((conflict) => conflict.type === 'LOCKED_EXCEEDS_TARGET') ? <div role="alert" data-testid="locked-conflict" className="rounded-lg border border-amber-500/30 p-3 text-xs text-amber-200">
+          <p className="font-bold">{uiText("Lo fijado ya supera el objetivo: el resto del día no puede compensarlo. La solución queda marcada como inviable; libera o ajusta una comida fijada.", locale)}</p>
+          {optimization.conflicts.filter((conflict) => conflict.type === 'LOCKED_EXCEEDS_TARGET').map((conflict) => (
+            <p key={`${conflict.weekDay}-${conflict.macro}`}>{uiText(WEEK_DAY_LABELS[conflict.weekDay] || "Todos los días", locale)} · {uiText(MACRO_LABELS[conflict.macro] || conflict.macro, locale)}: {`${conflict.locked} g / ${conflict.target} g`}</p>
+          ))}
+        </div> : null}
+        {optimization?.conflicts?.some((conflict) => conflict.type === 'RESTRICTION') ? <div role="alert" className="rounded-lg border border-rose-500/30 p-3 text-xs text-rose-200">
           <p className="font-bold">{uiText("No se ajustaron gramajes porque hay alimentos incompatibles con las restricciones declaradas.", locale)}</p>
-          {optimization.conflicts.map((conflict) => <div className="mt-2" key={`${conflict.weekDay}-${conflict.meal}-${conflict.sourceCode}`}>
+          {optimization.conflicts.filter((conflict) => conflict.type === 'RESTRICTION').map((conflict) => <div className="mt-2" key={`${conflict.weekDay}-${conflict.meal}-${conflict.sourceCode}`}>
             <p>{conflict.meal}: {conflict.food}</p>
             {conflict.substitutions.length ? <div className="mt-1 flex flex-wrap gap-2">
               <span>{uiText("Sustituciones compatibles:", locale)}</span>
@@ -253,8 +310,14 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
         {warnings.map((w) => <p key={w} className="text-[11px] text-amber-300">{uiText(w,locale)}</p>)}
 
         {form.meals.map((meal, mi) => (
-          <fieldset key={mi} className="space-y-3 rounded-xl border border-neutral-800 p-3">
-            <legend className="px-1 text-xs font-bold text-neutral-400">{uiText("Comida ", locale)}{mi + 1}</legend>
+          <fieldset key={mi} disabled={Boolean(meal.locked)} data-testid="draft-meal" data-slot={slots[mi] ? `${slots[mi].weekDay}:${slots[mi].dayType}:${slots[mi].mealNumber}` : ''} data-locked={meal.locked ? 'true' : 'false'} className={`space-y-3 rounded-xl border p-3 ${meal.locked ? 'border-sky-500/40 bg-sky-500/5' : 'border-neutral-800'}`}>
+            <legend className="flex items-center gap-2 px-1 text-xs font-bold text-neutral-400">
+              <span>{uiText("Comida ", locale)}{mi + 1}{meal.title ? ` · ${meal.title}` : ''}</span>
+              {withProposal ? (
+                <button type="button" aria-pressed={Boolean(meal.locked)} disabled={lockBusy || saving} onClick={() => void toggleLock(mi)} className="flex items-center gap-1 rounded-md border border-sky-400/40 px-2 py-1 text-[11px] font-bold text-sky-100 disabled:opacity-50">
+                  {meal.locked ? <Lock size={12} aria-hidden="true" /> : <Unlock size={12} aria-hidden="true" />}{meal.locked ? uiText("Fijada · liberar", locale) : uiText("Fijar comida", locale)}</button>
+              ) : null}
+            </legend>
             <div className="grid gap-3 sm:grid-cols-5">
               <Field label={uiText("Día de la semana", locale)} error={err(`meals.${mi}.weekDay`)}>
                 <select value={meal.weekDay ?? 0} onChange={(e) => patchMeal(mi, { weekDay: Number(e.target.value) })} className={`${INPUT} ${border(`meals.${mi}.weekDay`)}`}>

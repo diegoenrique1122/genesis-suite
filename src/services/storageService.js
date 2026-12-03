@@ -1,4 +1,5 @@
 import { supabase } from '../supabaseClient';
+import { storageAttributesFor } from './photoCompressionService.js';
 
 /**
  * Upload canónico de evidencia corporal.
@@ -29,11 +30,8 @@ export const uploadAthletePhoto = async (
       throw new Error('Tipo de fotografía no permitido.');
     }
 
-    const fileExt = (
-      file.name.split('.').pop() || 'jpg'
-    )
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, '');
+    // F1: solo fotos preparadas por preparePhotoForUpload (comprimidas, verificadas y con tipo coherente).
+    const { extension: fileExt, contentType } = storageAttributesFor(file);
 
     const filePath =
       `${athleteId}/week_${weekNumber}/${photoType}_${Date.now()}.${fileExt}`;
@@ -45,7 +43,8 @@ export const uploadAthletePhoto = async (
         file,
         {
           cacheControl: '3600',
-          upsert: false
+          upsert: false,
+          contentType
         }
       );
 

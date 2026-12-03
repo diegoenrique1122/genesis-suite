@@ -8,7 +8,9 @@ import { resolve } from 'node:path';
 
 const REPO = resolve(import.meta.dirname, '..', '..', '..');
 const STAGING_REF = 'tmavvpogmyhecocmhrtz';
-const CONTAINER = 'supabase_db_genesis-f0';
+const LAB = process.env.GENESIS_LAB || 'genesis-f0';
+if (!['genesis-f0', 'genesis-f1', 'genesis-f2', 'genesis-f3', 'genesis-f4'].includes(LAB)) { console.error(`ALTA: GENESIS_LAB="${LAB}" no admitido.`); process.exit(1); }
+const CONTAINER = `supabase_db_${LAB}`;
 const target = process.argv[process.argv.indexOf('--target') + 1];
 const die = (m) => { console.error(`ALTA: ${m}`); process.exit(1); };
 if (!['local', 'staging'].includes(target)) die('uso: --target local|staging');
@@ -23,7 +25,7 @@ const sql = `${migration}\n${test}`;
 let raw;
 if (target === 'local') {
   const label = spawnSync('docker', ['inspect', CONTAINER, '--format', '{{index .Config.Labels "com.supabase.cli.project"}}'], { encoding: 'utf8' });
-  if (label.status !== 0 || label.stdout.trim() !== 'genesis-f0') die(`${CONTAINER} no es el laboratorio genesis-f0.`);
+  if (label.status !== 0 || label.stdout.trim() !== LAB) die(`${CONTAINER} no es el laboratorio ${LAB}.`);
   const r = spawnSync('docker', ['exec', '-i', CONTAINER, 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-1', '-q'], { input: sql, encoding: 'utf8' });
   raw = `${r.stdout}\n${r.stderr}`;
 } else {

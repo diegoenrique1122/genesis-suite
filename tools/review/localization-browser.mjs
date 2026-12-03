@@ -5,7 +5,11 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
-const api='https://tmavvpogmyhecocmhrtz.supabase.co',app='http://127.0.0.1:5197';
+import { assertServedCandidate, servedApp } from './served-app.mjs';
+// GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite local; se verifica antes de crear cuentas QA.
+const SERVED = servedApp();
+if (SERVED) console.log(`paquete servido ${SERVED.host} · commit ${(await assertServedCandidate(SERVED)).commit}`);
+const api='https://tmavvpogmyhecocmhrtz.supabase.co',app=SERVED?.origin ?? 'http://127.0.0.1:5197';
 const options={auth:{persistSession:false,autoRefreshToken:false}},pub=process.env.GENESIS_REVIEW_PUBLIC_KEY;
 const admin=createClient(api,process.env.GENESIS_REVIEW_ADMIN_KEY,options);
 const password=randomBytes(24).toString('base64url')+'A9!',run=randomBytes(4).toString('hex'),users=[];
@@ -28,7 +32,7 @@ try{
  const lp=checked(await admin.from('athletes_profile').update({coach_id:cp.id,full_name:'QA legacy',age:30,weight:80,height:175,gender:'Masculino',goal:'Ganancia Muscular',is_onboarded:true,legal_accepted:true,b2c_plan:'ELITE',custom_macros:{totals:{protein:150,carbs:200,fats:60},weekly_calendar:[{day:'Lunes',meal:'Comida personal',food:'Monday meal stays original',scale:'100 g',macros:'10 P',reason:'Razón del coach'}]}}).eq('user_id',legacy.id).select('id').single());
  checked(await admin.from('athlete_programs').insert({athlete_id:ap.id,coach_id:cp.id,package_tier:'ELITE',service_focus:'BOTH',status:'ACTIVE',duration_value:4,duration_unit:'WEEK',starts_at:new Date(Date.now()-86400000).toISOString(),ends_at:new Date(Date.now()+27*86400000).toISOString()}));
  const env={...process.env,VITE_SUPABASE_URL:api,VITE_SUPABASE_ANON_KEY:pub};delete env.GENESIS_REVIEW_ADMIN_KEY;
- dev=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5197','--strictPort'],{env,stdio:'ignore'});
+ dev=SERVED ? null : spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5197','--strictPort'],{env,stdio:'ignore'});
  for(let i=0;;i++){try{if((await fetch(app)).ok)break;}catch{}if(i>80)throw Error('Vite unavailable');await new Promise(r=>setTimeout(r,200));}
  browser=await chromium.launch({executablePath:['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync)});
  const errors=[];
@@ -41,10 +45,10 @@ try{
  assert.equal(checked(await athlete.c.from('user_preferences').select('preferred_locale').eq('user_id',athlete.id).single()).preferred_locale,'en');pass('coach and athlete settings save English to the real account; document language updates');
  const route=async(page,path,text)=>{await page.goto(app+path);await page.waitForFunction(()=>document.documentElement.lang==='en');await contains(page,text);pass('English '+path);};
  await route(pc,'/coach','Global Athlete Radar');
- await route(pc,'/coach/client/'+ap.id,'Global protocol status');await contains(pc,'Statistics and history');await contains(pc,'Female');await contains(pc,'Muscle gain');
+ await route(pc,'/coach/client/'+ap.id,'Global protocol status');await contains(pc,'Female');await contains(pc,'Muscle gain');
  assert.equal(await pc.getByRole('combobox',{name:'Global protocol status',exact:true}).inputValue(),'APPROVED');
  const help=pc.getByTestId('protocol-status-help');await help.locator('summary').click();await contains(pc,'Versioned nutrition requires its own');
- await pc.getByTestId('athlete-statistics').locator(':scope > summary').click();await contains(pc,'Athlete statistics and history');await contains(pc,'Stimulus distribution');
+ await pc.goto(app+'/coach/client/'+ap.id+'?tab=history');await pc.waitForFunction(()=>document.documentElement.lang==='en');await contains(pc,'Statistics and history');await pc.getByTestId('athlete-statistics').locator(':scope > summary').click();await contains(pc,'Athlete statistics and history');await contains(pc,'Stimulus distribution');
  assert.ok(!(await pc.locator('body').innerText()).includes('Estado Global del Protocolo'));
  await pc.getByRole('button',{name:'Nutrition and display',exact:true}).click();await contains(pc,'Nutrition plan versions');await contains(pc,'Nutrition survey');
  await pc.getByRole('button',{name:'New draft',exact:true}).click();await contains(pc,'Plan title');await pc.getByRole('button',{name:'Save draft',exact:true}).click();await contains(pc,'Title is required');
@@ -52,7 +56,8 @@ try{
  await pc.goto(app+'/coach/client/'+lp.id+'?tab=nutrition');await contains(pc,'Weekly calendar editor');await pc.getByRole('button',{name:'Monday',exact:true}).click();assert.equal(await pc.locator('input[value="Monday meal stays original"]').count(),1);pass('English weekday labels preserve canonical Monday calendar filtering and coach-written food text');
  await route(pa,'/client/entrenamiento','Biomechanical matrix');await contains(pa,'Your coach’s note');await contains(pa,'Nota personal del coach: conservar');await contains(pa,'Rutina personal sin traducir');await contains(pa,'Press personalizado');
  await route(pa,'/client/arquitecto','Approved nutrition plan');await contains(pa,'Nutrition survey');await contains(pa,'Which goal would you like to agree on with your coach?');await pa.getByText('Previous survey preferences',{exact:true}).click();await contains(pa,'Chicken breast');
- await route(pa,'/client/disciplina','Habit check-in');await contains(pa,'Reported sleep (hours)');
+ // Desde F3 (Disciplina · Hoy) el formulario antiguo de hábitos ya no existe: se comprueba la pantalla nueva en inglés.
+ await route(pa,'/client/disciplina','Discipline · Today');await contains(pa,'What is planned');await contains(pa,'Habits (optional)');
  await route(pa,'/client/womens-performance','Personal check-in');await contains(pa,'Perceived energy');await contains(pa,'Cramps');await contains(pa,'Consult my coach');
  await route(pa,'/chat','Global wall');
  // Verify the three status values through the assigned coach's real control.
@@ -64,7 +69,7 @@ try{
   if(value==='PENDING_AUDIT')await contains(pa,'Review pending');
   const complete=pa.getByRole('button',{name:value==='APPROVED'?/Complete day/:/Locked: awaiting coach review/});await complete.waitFor();assert.equal(await complete.isEnabled(),value==='APPROVED');
  }
- const requested=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'REQUEST',p_note:'QA English assessment'}));await pa.goto(app+'/client');await contains(pa,'Proposed new goal');await contains(pa,'Awaiting athlete response');await contains(pa,'Muscle gain');const goals=pa.getByRole('combobox',{name:'Proposed new goal',exact:true});await goals.selectOption('Pérdida de Grasa');assert.equal(await goals.inputValue(),'Pérdida de Grasa');assert.equal(await goals.locator('option:checked').innerText(),'Fat loss');checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'CANCEL',p_request:requested.request.id,p_revision:requested.request.revision,p_note:'QA complete'}));
+ const requested=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'REQUEST',p_note:'QA English assessment'}));await pa.goto(app+'/client');await contains(pa,'Proposed new goal');await contains(pa,'Awaiting athlete response');await contains(pa,'Muscle gain');const goals=pa.getByRole('combobox',{name:'Proposed new goal',exact:true});await goals.selectOption('FAT_LOSS');assert.equal(await goals.inputValue(),'FAT_LOSS');assert.equal(await goals.locator('option:checked').innerText(),'Fat loss while preserving muscle');checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'CANCEL',p_request:requested.request.id,p_revision:requested.request.revision,p_note:'QA complete'}));
  assert.equal(checked(await coach.c.from('athletes_profile').select('goal').eq('id',ap.id).single()).goal,'Ganancia Muscular');pass('NEW/PENDING_AUDIT/APPROVED preserve canonical values and control recording correctly; goal unaffected');
  await pc.reload();await contains(pc,'Global protocol status');assert.equal(await pc.locator('html').getAttribute('lang'),'en');
  // Onboarding language selector now drives the whole questionnaire immediately.

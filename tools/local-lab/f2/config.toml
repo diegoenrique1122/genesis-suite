@@ -1,0 +1,43 @@
+# Laboratorio local de F2 (lote de actualización: motor nutricional de El Arquitecto). Lo copia
+# `GENESIS_LAB=genesis-f2 npm run lab:f0:up` a .lab/f2lab/supabase/config.toml.
+# Puertos 54490-54499: no solapan con genesis-f1 (54480-54489), genesis-local-lab (54321-54329), genesis-a25 (54420-54429), genesis-f0 (54460-54469)
+# ni con el laboratorio de restauración de producción (54470-54479).
+# Storage queda activo porque el alta (complete_athlete_onboarding) comprueba objetos en storage.objects.
+project_id = "genesis-f2"
+
+[api]
+enabled = true
+port = 54491
+
+[db]
+port = 54492
+shadow_port = 54490
+major_version = 17
+
+[db.pooler]
+enabled = false
+port = 54499
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+port = 54493
+
+[inbucket]
+enabled = false
+port = 54494
+
+[storage]
+enabled = true
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+port = 54497
+
+[auth]
+enable_signup = false

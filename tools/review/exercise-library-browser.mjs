@@ -4,7 +4,11 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
-const api='https://tmavvpogmyhecocmhrtz.supabase.co',app='http://127.0.0.1:5198';
+import { assertServedCandidate, servedApp } from './served-app.mjs';
+// GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite local; se verifica antes de crear cuentas QA.
+const SERVED = servedApp();
+if (SERVED) console.log(`paquete servido ${SERVED.host} · commit ${(await assertServedCandidate(SERVED)).commit}`);
+const api='https://tmavvpogmyhecocmhrtz.supabase.co',app=SERVED?.origin ?? 'http://127.0.0.1:5198';
 const opts={auth:{persistSession:false,autoRefreshToken:false}},pub=process.env.GENESIS_REVIEW_PUBLIC_KEY;
 const admin=createClient(api,process.env.GENESIS_REVIEW_ADMIN_KEY,opts),password=randomBytes(24).toString('base64url')+'A9!',run=randomBytes(4).toString('hex'),users=[];
 const check=r=>{if(r.error)throw Error(r.error.code+': '+r.error.message);return r.data;};
@@ -21,7 +25,7 @@ try{
  check(await athlete.c.rpc('genesis_athlete_complete_training_session',{p_routine_day:1,p_time_zone:'America/Bogota',p_performance_data:{}}));
  const history=check(await athlete.c.from('athlete_training_sessions').select('*').eq('athlete_id',ap.id));assert.equal(history.length,1);
  const env={...process.env,VITE_SUPABASE_URL:api,VITE_SUPABASE_ANON_KEY:pub};delete env.GENESIS_REVIEW_ADMIN_KEY;
- dev=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5198','--strictPort'],{env,stdio:'ignore'});
+ dev=SERVED ? null : spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5198','--strictPort'],{env,stdio:'ignore'});
  for(let i=0;;i++){try{if((await fetch(app)).ok)break;}catch{}if(i>80)throw Error('Vite unavailable');await new Promise(r=>setTimeout(r,200));}
  browser=await chromium.launch({executablePath:['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync)});
  const errors=[];
@@ -62,7 +66,8 @@ try{
  // Language is presentation only; saved names and catalog identifiers remain canonical.
  check(await admin.from('user_preferences').update({preferred_locale:'en'}).in('user_id',[coach.id,athlete.id]));await pc.reload();await pc.getByRole('button',{name:'Exercise library',exact:true}).click();await search.fill('chest');await library.getByRole('button',{name:'Add Incline dumbbell bench press',exact:true}).waitFor();await pc.screenshot({path:'.lab/exercise-library-shots/english.png',fullPage:true});
  await pa.reload();await pa.getByRole('heading',{name:'Decline dumbbell bench press',exact:true}).waitFor();pass('ES/EN catalog and athlete names localize without changing stored exercise names');
- check(await admin.from('coaches_profile').update({b2b_plan:'EVOLUCION',subscription_tier:'EVOLUCION'}).eq('id',cp.id));await pc.reload();await pc.getByText('Override locked',{exact:true}).waitFor();assert.equal(await pc.getByRole('button',{name:'Exercise library',exact:true}).isEnabled(),false);
- assert.equal(check(await other.c.from('athletes_profile').select('id').eq('id',ap.id)).length,0);assert.deepEqual(errors,[]);pass('existing Elite editing gate, foreign coach isolation and no JavaScript errors');
+ // Desde F0 (c2c659d) Evolución y Élite editan rutinas; solo Ignición queda bloqueado (planDefinitions.trainingOverride).
+ check(await admin.from('coaches_profile').update({b2b_plan:'IGNICION',subscription_tier:'IGNICION'}).eq('id',cp.id));await pc.reload();await pc.getByText('Override locked',{exact:true}).waitFor();assert.equal(await pc.getByRole('button',{name:'Exercise library',exact:true}).isEnabled(),false);
+ assert.equal(check(await other.c.from('athletes_profile').select('id').eq('id',ap.id)).length,0);assert.deepEqual(errors,[]);pass('plan editing gate (Ignición locked, F0 rule), foreign coach isolation and no JavaScript errors');
 }catch(error){for(const ctx of browser?.contexts()||[])for(const page of ctx.pages())console.log('DEBUG '+page.url()+' '+(await page.locator('body').innerText()).slice(0,650));throw error;}
 finally{await browser?.close();dev?.kill();for(const id of users.reverse())check(await admin.auth.admin.deleteUser(id));pass('isolated test accounts removed');}

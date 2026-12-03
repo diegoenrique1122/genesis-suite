@@ -1,0 +1,26 @@
+{
+  "ref": "kfcprkjhlcimdfcxputm",
+  "previous": {
+    "dir": "C:\\Users\\diego\\genesis-backups\\prod-D",
+    "finished_at": "2026-12-03T04:29:57.154Z",
+    "history": 79,
+    "last": "20261130170000"
+  },
+  "next": {
+    "dir": "C:\\Users\\diego\\genesis-backups\\prod-E",
+    "finished_at": "2026-12-03T18:04:49.484Z",
+    "history": 79,
+    "last": "20261130170000"
+  },
+  "tables": 47,
+  "identical_tables": 47,
+  "changed": [],
+  "checks": {
+    "mismo_proyecto": true,
+    "catalogo_identico": true,
+    "historial_identico": true,
+    "volcado_estable": true,
+    "mismas_tablas": true
+  },
+  "pass": true
+}

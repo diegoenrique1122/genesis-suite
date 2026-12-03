@@ -1,0 +1,195 @@
+=== node tools/release/restore-rehearse.mjs --backup C:/Users/diego/genesis-backups/prod-E
+RESTAURACIÓN · respaldo de kfcprkjhlcimdfcxputm (2026-12-03T18:04:49.484Z) · 6 archivos íntegros
+  · roles de plataforma ausentes en el laboratorio, líneas omitidas: supabase_realtime_admin
+  · auth.custom_oauth_providers: columnas sin equivalente local omitidas: client_auth_method, client_assertion_audience (0 filas)
+  · auth.mfa_recovery_code_sets: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.mfa_recovery_codes: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.one_time_tokens: columnas sin equivalente local omitidas: expires_at, link_token_hash (0 filas)
+  · auth.saml_providers: columnas sin equivalente local omitidas: dedicated_scope (0 filas)
+  · auth.scim_tokens: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.scim_users: tabla ausente en el laboratorio, omitida (0 filas)
+  · storage.buckets: columnas sin equivalente local omitidas: lifecycle_configuration, lifecycle_configuration_generation (7 filas)
+  · storage.bucket_lifecycle_states: tabla ausente en el laboratorio, omitida (0 filas)
+  · storage.lifecycle_abandoned_artifacts: tabla ausente en el laboratorio, omitida (0 filas)
+  ✓ cargado: roles, esquema public/private, disparadores de Auth, políticas de Storage y datos
+RESTAURACIÓN: 47/47 tablas idénticas (342 filas) · catálogo idéntico
+exit=0
+=== node tools/release/rehearse-batch.mjs --backup C:/Users/diego/genesis-backups/prod-E --commit d6a4effb8e1510c42a91ef78e8089b753fecfcdc
+ENSAYO F1–F4 · respaldo kfcprkjhlcimdfcxputm (2026-12-03T18:04:49.484Z) · commit d6a4effb8e15 · laboratorio = respaldo (47 tablas)
+  ✓ 20261201222303 genesis_f1_goal_contract · 772 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261201225919 genesis_f1_notification_activity_index · 796 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261202005535 genesis_f2_nutrition_proposals · 850 ms · tablas nuevas 2 (0 filas) · tablas con datos cambiados 1 (private.nutrition_food_catalog 26→26)
+  ✓ 20261202011916 genesis_f2_nutrition_schedule · 935 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261202014755 genesis_f2_nutrition_schedule_queue · 778 ms · tablas nuevas 1 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261202032725 genesis_f2_nutrition_review_adjustments · 821 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261202161645 genesis_f3_discipline_today · 787 ms · tablas nuevas 3 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261202181702 genesis_f3_discipline_legacy_write_closure · 777 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261202203000 genesis_f4_coach_triage · 774 ms · tablas nuevas 2 (0 filas) · tablas con datos cambiados 0
+  ✓ suites: 433/433 · residuos 0 · datos tras suites idénticos
+  ✓ reversión completa: huella = base true · datos = respaldo true
+  ✓ reaplicación: huellas por paso idénticas true · datos idénticos
+ENSAYO F1–F4 SUPERADO · huellas esperadas: C:\Users\diego\genesis-backups\prod-E\expected-fingerprint-f1-f4.json
+exit=0
+=== node tools/release/restore-rehearse.mjs --backup C:/Users/diego/genesis-backups/prod-E
+RESTAURACIÓN · respaldo de kfcprkjhlcimdfcxputm (2026-12-03T18:04:49.484Z) · 6 archivos íntegros
+  · roles de plataforma ausentes en el laboratorio, líneas omitidas: supabase_realtime_admin
+  · auth.custom_oauth_providers: columnas sin equivalente local omitidas: client_auth_method, client_assertion_audience (0 filas)
+  · auth.mfa_recovery_code_sets: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.mfa_recovery_codes: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.one_time_tokens: columnas sin equivalente local omitidas: expires_at, link_token_hash (0 filas)
+  · auth.saml_providers: columnas sin equivalente local omitidas: dedicated_scope (0 filas)
+  · auth.scim_tokens: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.scim_users: tabla ausente en el laboratorio, omitida (0 filas)
+  · storage.buckets: columnas sin equivalente local omitidas: lifecycle_configuration, lifecycle_configuration_generation (7 filas)
+  · storage.bucket_lifecycle_states: tabla ausente en el laboratorio, omitida (0 filas)
+  · storage.lifecycle_abandoned_artifacts: tabla ausente en el laboratorio, omitida (0 filas)
+  ✓ cargado: roles, esquema public/private, disparadores de Auth, políticas de Storage y datos
+RESTAURACIÓN: 47/47 tablas idénticas (342 filas) · catálogo idéntico
+exit=0
+=== node tools/release/apply-batch.mjs --target local --ref kfcprkjhlcimdfcxputm --expected C:/Users/diego/genesis-backups/prod-E/expected-fingerprint-f1-f4.json --commit d6a4effb8e1510c42a91ef78e8089b753fecfcdc history-load
+HISTORIAL del respaldo cargado en el laboratorio: 79 versiones
+exit=0
+=== node tools/release/apply-batch.mjs --target local --ref kfcprkjhlcimdfcxputm --expected C:/Users/diego/genesis-backups/prod-E/expected-fingerprint-f1-f4.json --commit d6a4effb8e1510c42a91ef78e8089b753fecfcdc preflight
+PREFLIGHT laboratorio genesis-restore · historial 79 · lote registrado 0/9 · próximo 20261201222303 genesis_f1_goal_contract
+  huella de fase actual 132|82|35|43… · esperada 132|82|35|43…
+exit=0
+=== node tools/release/transition/gate.mjs --target local status
+BLOQUEO NETLIFY · local · 127.0.0.1:54471 · rol authenticator: sin pgrst · esquema genesis_transition: no
+exit=0
+=== node tools/release/transition/gate.mjs --target local apply
+BLOQUEO NETLIFY · local · 127.0.0.1:54471 · rol authenticator: sin pgrst · esquema genesis_transition: no
+  aplicado · pgrst.db_pre_request=genesis_transition.block_legacy_origin
+  PASS https://genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://main--genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://6b0cf5da7319addf2c27d645--genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://genesis-os.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-review.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app.example.com → esperado sin bloqueo · observado 401 42501
+  PASS (sin Origin) → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app (RPC POST) → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+exit=0
+=== node tools/release/transition/gate.mjs --target local check
+BLOQUEO NETLIFY · local · 127.0.0.1:54471 · rol authenticator: pgrst.db_pre_request=genesis_transition.block_legacy_origin · esquema genesis_transition: sí
+  PASS https://genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://main--genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://6b0cf5da7319addf2c27d645--genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://genesis-os.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-review.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app.example.com → esperado sin bloqueo · observado 401 42501
+  PASS (sin Origin) → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app (RPC POST) → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+exit=0
+=== node tools/release/apply-batch.mjs --target local --ref kfcprkjhlcimdfcxputm --expected C:/Users/diego/genesis-backups/prod-E/expected-fingerprint-f1-f4.json --commit d6a4effb8e1510c42a91ef78e8089b753fecfcdc run --execute
+PREFLIGHT laboratorio genesis-restore · historial 79 · lote registrado 0/9 · próximo 20261201222303 genesis_f1_goal_contract
+  huella de fase actual 132|82|35|43… · esperada 132|82|35|43…
+PREFLIGHT laboratorio genesis-restore · historial 79 · lote registrado 0/9 · próximo 20261201222303 genesis_f1_goal_contract
+  huella de fase actual 132|82|35|43… · esperada 132|82|35|43…
+  ✓ ensayo 20261201222303 genesis_f1_goal_contract: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 79 · lote registrado 0/9 · próximo 20261201222303 genesis_f1_goal_contract
+  huella de fase actual 132|82|35|43… · esperada 132|82|35|43…
+  ✓ aplicada 20261201222303 genesis_f1_goal_contract · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261201222303: guardas cumplidas; revertido
+  ✓ registrada 20261201222303 · 1 sentencia · sha256 f6ad8ef70df6… · historial 80
+PREFLIGHT laboratorio genesis-restore · historial 80 · lote registrado 1/9 · próximo 20261201225919 genesis_f1_notification_activity_index
+  huella de fase actual 134|82|35|43… · esperada 134|82|35|43…
+PREFLIGHT laboratorio genesis-restore · historial 80 · lote registrado 1/9 · próximo 20261201225919 genesis_f1_notification_activity_index
+  huella de fase actual 134|82|35|43… · esperada 134|82|35|43…
+  ✓ ensayo 20261201225919 genesis_f1_notification_activity_index: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 80 · lote registrado 1/9 · próximo 20261201225919 genesis_f1_notification_activity_index
+  huella de fase actual 134|82|35|43… · esperada 134|82|35|43…
+  ✓ aplicada 20261201225919 genesis_f1_notification_activity_index · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261201225919: guardas cumplidas; revertido
+  ✓ registrada 20261201225919 · 1 sentencia · sha256 64b5ace7b679… · historial 81
+PREFLIGHT laboratorio genesis-restore · historial 81 · lote registrado 2/9 · próximo 20261202005535 genesis_f2_nutrition_proposals
+  huella de fase actual 134|82|35|43… · esperada 134|82|35|43…
+PREFLIGHT laboratorio genesis-restore · historial 81 · lote registrado 2/9 · próximo 20261202005535 genesis_f2_nutrition_proposals
+  huella de fase actual 134|82|35|43… · esperada 134|82|35|43…
+  ✓ ensayo 20261202005535 genesis_f2_nutrition_proposals: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 81 · lote registrado 2/9 · próximo 20261202005535 genesis_f2_nutrition_proposals
+  huella de fase actual 134|82|35|43… · esperada 134|82|35|43…
+  ✓ aplicada 20261202005535 genesis_f2_nutrition_proposals · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261202005535: guardas cumplidas; revertido
+  ✓ registrada 20261202005535 · 1 sentencia · sha256 c24a67f06a0f… · historial 82
+PREFLIGHT laboratorio genesis-restore · historial 82 · lote registrado 3/9 · próximo 20261202011916 genesis_f2_nutrition_schedule
+  huella de fase actual 148|82|37|45… · esperada 148|82|37|45…
+PREFLIGHT laboratorio genesis-restore · historial 82 · lote registrado 3/9 · próximo 20261202011916 genesis_f2_nutrition_schedule
+  huella de fase actual 148|82|37|45… · esperada 148|82|37|45…
+  ✓ ensayo 20261202011916 genesis_f2_nutrition_schedule: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 82 · lote registrado 3/9 · próximo 20261202011916 genesis_f2_nutrition_schedule
+  huella de fase actual 148|82|37|45… · esperada 148|82|37|45…
+  ✓ aplicada 20261202011916 genesis_f2_nutrition_schedule · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261202011916: guardas cumplidas; revertido
+  ✓ registrada 20261202011916 · 1 sentencia · sha256 8042603de637… · historial 83
+PREFLIGHT laboratorio genesis-restore · historial 83 · lote registrado 4/9 · próximo 20261202014755 genesis_f2_nutrition_schedule_queue
+  huella de fase actual 157|82|38|45… · esperada 157|82|38|45…
+PREFLIGHT laboratorio genesis-restore · historial 83 · lote registrado 4/9 · próximo 20261202014755 genesis_f2_nutrition_schedule_queue
+  huella de fase actual 157|82|38|45… · esperada 157|82|38|45…
+  ✓ ensayo 20261202014755 genesis_f2_nutrition_schedule_queue: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 83 · lote registrado 4/9 · próximo 20261202014755 genesis_f2_nutrition_schedule_queue
+  huella de fase actual 157|82|38|45… · esperada 157|82|38|45…
+  ✓ aplicada 20261202014755 genesis_f2_nutrition_schedule_queue · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261202014755: guardas cumplidas; revertido
+  ✓ registrada 20261202014755 · 1 sentencia · sha256 23bcebd55525… · historial 84
+PREFLIGHT laboratorio genesis-restore · historial 84 · lote registrado 5/9 · próximo 20261202032725 genesis_f2_nutrition_review_adjustments
+  huella de fase actual 162|82|38|46… · esperada 162|82|38|46…
+PREFLIGHT laboratorio genesis-restore · historial 84 · lote registrado 5/9 · próximo 20261202032725 genesis_f2_nutrition_review_adjustments
+  huella de fase actual 162|82|38|46… · esperada 162|82|38|46…
+  ✓ ensayo 20261202032725 genesis_f2_nutrition_review_adjustments: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 84 · lote registrado 5/9 · próximo 20261202032725 genesis_f2_nutrition_review_adjustments
+  huella de fase actual 162|82|38|46… · esperada 162|82|38|46…
+  ✓ aplicada 20261202032725 genesis_f2_nutrition_review_adjustments · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261202032725: guardas cumplidas; revertido
+  ✓ registrada 20261202032725 · 1 sentencia · sha256 fd04e30d1415… · historial 85
+PREFLIGHT laboratorio genesis-restore · historial 85 · lote registrado 6/9 · próximo 20261202161645 genesis_f3_discipline_today
+  huella de fase actual 166|82|39|46… · esperada 166|82|39|46…
+PREFLIGHT laboratorio genesis-restore · historial 85 · lote registrado 6/9 · próximo 20261202161645 genesis_f3_discipline_today
+  huella de fase actual 166|82|39|46… · esperada 166|82|39|46…
+  ✓ ensayo 20261202161645 genesis_f3_discipline_today: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 85 · lote registrado 6/9 · próximo 20261202161645 genesis_f3_discipline_today
+  huella de fase actual 166|82|39|46… · esperada 166|82|39|46…
+  ✓ aplicada 20261202161645 genesis_f3_discipline_today · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261202161645: guardas cumplidas; revertido
+  ✓ registrada 20261202161645 · 1 sentencia · sha256 36af47876840… · historial 86
+PREFLIGHT laboratorio genesis-restore · historial 86 · lote registrado 7/9 · próximo 20261202181702 genesis_f3_discipline_legacy_write_closure
+  huella de fase actual 183|82|40|49… · esperada 183|82|40|49…
+PREFLIGHT laboratorio genesis-restore · historial 86 · lote registrado 7/9 · próximo 20261202181702 genesis_f3_discipline_legacy_write_closure
+  huella de fase actual 183|82|40|49… · esperada 183|82|40|49…
+  ✓ ensayo 20261202181702 genesis_f3_discipline_legacy_write_closure: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 86 · lote registrado 7/9 · próximo 20261202181702 genesis_f3_discipline_legacy_write_closure
+  huella de fase actual 183|82|40|49… · esperada 183|82|40|49…
+  ✓ aplicada 20261202181702 genesis_f3_discipline_legacy_write_closure · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261202181702: guardas cumplidas; revertido
+  ✓ registrada 20261202181702 · 1 sentencia · sha256 ddb23caa777d… · historial 87
+PREFLIGHT laboratorio genesis-restore · historial 87 · lote registrado 8/9 · próximo 20261202203000 genesis_f4_coach_triage
+  huella de fase actual 183|82|40|49… · esperada 183|82|40|49…
+PREFLIGHT laboratorio genesis-restore · historial 87 · lote registrado 8/9 · próximo 20261202203000 genesis_f4_coach_triage
+  huella de fase actual 183|82|40|49… · esperada 183|82|40|49…
+  ✓ ensayo 20261202203000 genesis_f4_coach_triage: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 87 · lote registrado 8/9 · próximo 20261202203000 genesis_f4_coach_triage
+  huella de fase actual 183|82|40|49… · esperada 183|82|40|49…
+  ✓ aplicada 20261202203000 genesis_f4_coach_triage · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261202203000: guardas cumplidas; revertido
+  ✓ registrada 20261202203000 · 1 sentencia · sha256 c1e87af54c0b… · historial 88
+PREFLIGHT laboratorio genesis-restore · historial 88 · lote registrado 9/9 · lote completo
+  huella de fase actual 204|82|40|51… · esperada 204|82|40|51…
+LOTE F1–F4 en laboratorio genesis-restore: COMPLETO · catálogo = estado final ensayado · historial 88
+exit=0
+=== node tools/release/apply-batch.mjs --target local --ref kfcprkjhlcimdfcxputm --expected C:/Users/diego/genesis-backups/prod-E/expected-fingerprint-f1-f4.json --commit d6a4effb8e1510c42a91ef78e8089b753fecfcdc status
+PREFLIGHT laboratorio genesis-restore · historial 88 · lote registrado 9/9 · lote completo
+  huella de fase actual 204|82|40|51… · esperada 204|82|40|51…
+exit=0
+=== node tools/release/transition/gate.mjs --target local check
+BLOQUEO NETLIFY · local · 127.0.0.1:54471 · rol authenticator: pgrst.db_pre_request=genesis_transition.block_legacy_origin · esquema genesis_transition: sí
+  PASS https://genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://main--genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://6b0cf5da7319addf2c27d645--genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://genesis-os.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-review.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app.example.com → esperado sin bloqueo · observado 401 42501
+  PASS (sin Origin) → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app (RPC POST) → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+exit=0
+=== node tools/release/transition/gate.mjs --target local status
+BLOQUEO NETLIFY · local · 127.0.0.1:54471 · rol authenticator: pgrst.db_pre_request=genesis_transition.block_legacy_origin · esquema genesis_transition: sí
+exit=0
+DONE

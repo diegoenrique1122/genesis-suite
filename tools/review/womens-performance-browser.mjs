@@ -4,9 +4,13 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
+import { assertServedCandidate, servedApp } from './served-app.mjs';
+// GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite local; se verifica antes de crear cuentas QA.
+const SERVED = servedApp();
+if (SERVED) console.log(`paquete servido ${SERVED.host} · commit ${(await assertServedCandidate(SERVED)).commit}`);
 
 const api = 'https://tmavvpogmyhecocmhrtz.supabase.co';
-const app = 'http://127.0.0.1:5199';
+const app = SERVED?.origin ?? 'http://127.0.0.1:5199';
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const publicKey = process.env.GENESIS_REVIEW_PUBLIC_KEY;
 const adminKey = process.env.GENESIS_REVIEW_ADMIN_KEY;
@@ -64,7 +68,7 @@ try {
   const environment = { ...process.env, VITE_SUPABASE_URL: api, VITE_SUPABASE_ANON_KEY: publicKey };
   delete environment.GENESIS_REVIEW_ADMIN_KEY;
   delete environment.GENESIS_REVIEW_PUBLIC_KEY;
-  dev = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '5199', '--strictPort'], { env: environment, stdio: 'ignore' });
+  dev = SERVED ? null : spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', '5199', '--strictPort'], { env: environment, stdio: 'ignore' });
   for (let attempt = 0; attempt < 80; attempt += 1) {
     try { if ((await fetch(app)).ok) break; } catch { /* esperando Vite */ }
     if (attempt === 79) throw new Error('Vite no respondió');

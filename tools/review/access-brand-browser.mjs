@@ -14,8 +14,9 @@ await page.route('https://*.supabase.co/**',async route=>{
 });
 page.on('dialog',d=>d.accept());
 await page.goto(process.env.GENESIS_ACCESS_URL || 'http://127.0.0.1:5196');
-await page.getByRole('heading',{level:1}).waitFor();
-assert.match(await page.locator('h1').innerText(),/El cambio/i);
+// Espera el titular del acceso, no la pantalla de carga inicial (también un h1), que dura más sobre la red real.
+await page.locator('#access-headline').waitFor();
+assert.match(await page.locator('#access-headline').innerText(),/El cambio/i);
 await page.locator('input[type=email]').fill('test@example.com');
 await page.locator('input[type=password]').fill('invalid-password');
 await page.getByRole('button',{name:/iniciar sesi/i}).click();
@@ -28,7 +29,7 @@ assert.equal(await page.locator('a[href="/register/coach"]').count(),1);
 mkdirSync('.lab/access-shots',{recursive:true});
 await page.screenshot({path:'.lab/access-shots/desktop.png',fullPage:true});
 await page.getByRole('button',{name:'Idioma: EN',exact:true}).click();
-assert.match(await page.locator('h1').innerText(),/Change/i);
+assert.match(await page.locator('#access-headline').innerText(),/Change/i);
 await page.getByRole('button',{name:'Language: ES',exact:true}).click();
 await page.setViewportSize({width:390,height:844});
 await page.screenshot({path:'.lab/access-shots/mobile.png',fullPage:true});

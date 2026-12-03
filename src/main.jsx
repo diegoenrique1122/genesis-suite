@@ -4,6 +4,9 @@ import App from './App.jsx'
 import './index.css'
 
 import { registerGenesisServiceWorker } from './services/pushNotifications.js'
+import { installStaleBundleRecovery } from './services/staleBundleRecovery.js'
+
+installStaleBundleRecovery()
 
 registerGenesisServiceWorker().catch((error) => {
   console.error(

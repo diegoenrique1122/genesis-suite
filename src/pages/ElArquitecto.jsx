@@ -22,6 +22,8 @@ import { hasLegacyCalendar } from '../utils/legacyNutritionExport';
 import { isNoRows, requireWrittenRow, describeConcurrencyError } from '../utils/writeResult';
 import { startRevalidation } from '../utils/revalidation';
 import { summarizeLegacyEdits } from '../utils/legacyEdits';
+import { goalLabel, goalReviewMessage } from '../utils/goalContract.js';
+import { legacyMacroTotals } from '../utils/legacyMacros.js';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, Filler);
 
@@ -75,6 +77,9 @@ export default function ElArquitecto() {
   const [athlete, setAthlete] = useState(null);
   const [coachName, setCoachName] = useState('Coach Élite');
   const [macros, setMacros] = useState({ calories: 0, protein: 0, carbs: 0, fats: 0 });
+  // Sin peso u objetivo interpretable no se muestra un requerimiento inventado: se explica qué falta.
+  const [macroReview, setMacroReview] = useState(null);
+  const shownMacro = (value, unit = '') => (macroReview ? '—' : `${value}${unit}`);
   const [customWeeklyCalendar, setCustomWeeklyCalendar] = useState(null);
   const [nutritionProgramAvailable, setNutritionProgramAvailable] = useState(false);
   const [nutritionProgramResolved, setNutritionProgramResolved] = useState(false);
@@ -87,7 +92,8 @@ export default function ElArquitecto() {
   // ⚖️ ESTADOS DE RECALIBRACIÓN BIOMÉTRICA (NUEVO)
   const [showRecalibration, setShowRecalibration] = useState(false);
   const [recalWeight, setRecalWeight] = useState('');
-  const [recalGoal, setRecalGoal] = useState('Pérdida de Grasa');
+  // Solo lectura: la recalibración heredada ya no escribe el objetivo (se cambia con «Cambio de objetivo» y aprobación del coach).
+  const [recalGoal, setRecalGoal] = useState(null);
 
   // 🧪 LABORATORIO
   const [showFoodLab, setShowFoodLab] = useState(false);
@@ -103,11 +109,9 @@ export default function ElArquitecto() {
   const [selectedToolModal, setSelectedToolModal] = useState(null);
 
   const calculateMacros = useCallback((weightKg, goal) => {
-    if (!weightKg) return;
-    let proMultiplier = 2.2; let fatMultiplier = 0.8; let carbMultiplier = 3.0;
-    if (goal === 'Pérdida de Grasa') { carbMultiplier = 1.5; proMultiplier = 2.5; } else if (goal === 'Ganancia Muscular') { carbMultiplier = 4.5; fatMultiplier = 1.0; }
-    const protein = Math.round(weightKg * proMultiplier); const fats = Math.round(weightKg * fatMultiplier); const carbs = Math.round(weightKg * carbMultiplier);
-    setMacros({ calories: Math.round((protein * 4) + (carbs * 4) + (fats * 9)), protein, carbs, fats });
+    const base = legacyMacroTotals(weightKg, goal);
+    setMacroReview(base.available ? null : base);
+    if (base.available) setMacros(base.totals);
   }, []);
 
   const fetchAthleteData = useCallback(async () => {
@@ -158,7 +162,7 @@ export default function ElArquitecto() {
           // Si el coach reseteó al atleta, le pedimos sus datos primero
           setShowRecalibration(true);
           setRecalWeight(profile.weight || '');
-          setRecalGoal(profile.goal || 'Pérdida de Grasa');
+          setRecalGoal(profile.goal ?? null);
           setShowFoodLab(false);
         } else if (!hasNutritionProgram && profile.b2c_plan === 'ELITE' && !profile.food_preferences && profile.routine_status !== 'APPROVED') {
           // Si no es nuevo, pero no tiene comidas y no está aprobado, mostramos el laboratorio
@@ -170,6 +174,7 @@ export default function ElArquitecto() {
         }
 
         if (profile.custom_macros) {
+            setMacroReview(null);
             setMacros(profile.custom_macros.totals);
             if (profile.custom_macros.weekly_calendar) setCustomWeeklyCalendar(profile.custom_macros.weekly_calendar);
         } else {
@@ -235,18 +240,17 @@ export default function ElArquitecto() {
   // ⚖️ GUARDAR RECALIBRACIÓN (Paso 1 del Reset)
   const handleUpdateBiometrics = async () => {
     if (nutritionProgramAvailable) return alert(uiText("Tu programa nutricional se gestiona desde el plan aprobado por tu coach.", locale));
-    if (!recalWeight || !recalGoal) return alert(uiText("Completa tus datos biológicos.", locale));
+    if (!recalWeight) return alert(uiText("Completa tus datos biológicos.", locale));
     setIsGeneratingDiet(true);
     try {
       // Actualizamos datos y reseteamos preferencias para obligar a crearlas de nuevo
       requireWrittenRow(await supabase.from('athletes_profile').update({
         weight: recalWeight,
-        goal: recalGoal,
         food_preferences: null,
         custom_macros: null
       }).eq('id', athlete.id).select('id'));
 
-      setAthlete({...athlete, weight: recalWeight, goal: recalGoal});
+      setAthlete({...athlete, weight: recalWeight});
       setShowRecalibration(false);
 
       // Si es élite, el siguiente paso es el laboratorio. Si no, directo a auditoría.
@@ -281,10 +285,12 @@ export default function ElArquitecto() {
     setIsGeneratingDiet(true);
     try {
       // Usamos los macros ya recalibrados en memoria (athlete.weight, athlete.goal)
-      let proMultiplier = 2.2; let fatMultiplier = 0.8; let carbMultiplier = 3.0;
-      if (athlete.goal === 'Pérdida de Grasa') { carbMultiplier = 1.5; proMultiplier = 2.5; } else if (athlete.goal === 'Ganancia Muscular') { carbMultiplier = 4.5; fatMultiplier = 1.0; }
-      const protein = Math.round(athlete.weight * proMultiplier); const fats = Math.round(athlete.weight * fatMultiplier); const carbs = Math.round(athlete.weight * carbMultiplier);
-      const newMacros = { calories: Math.round((protein * 4) + (carbs * 4) + (fats * 9)), protein, carbs, fats };
+      const base = legacyMacroTotals(athlete.weight, athlete.goal);
+      if (!base.available) {
+        alert(String(base.reason || '').startsWith('GOAL_') ? goalReviewMessage(athlete.goal, locale) : uiText("Completa tus datos biológicos.", locale));
+        return;
+      }
+      const newMacros = base.totals;
 
       const dist = [ { p: 0.2, c: 0.20, f: 0.25 }, { p: 0.2, c: 0.25, f: 0.30 }, { p: 0.2, c: 0.30, f: 0.00 }, { p: 0.2, c: 0.15, f: 0.25 }, { p: 0.2, c: 0.10, f: 0.20 } ];
       const meals = dist.map(d => ({ p: Math.round(newMacros.protein * d.p), c: Math.round(newMacros.carbs * d.c), f: Math.round(newMacros.fats * d.f) }));
@@ -394,7 +400,7 @@ export default function ElArquitecto() {
               </div>
               <div className="bg-black border border-neutral-800 rounded-xl p-4">
                 <label className="text-[10px] font-black uppercase tracking-widest text-amber-500 block mb-2">{uiText("Objetivo vigente", locale)}</label>
-                <input readOnly aria-label={uiText("Objetivo vigente",locale)} value={uiText(athlete?.goal || recalGoal,locale)} className="w-full bg-transparent text-sm font-bold text-white py-2 border-b border-neutral-800"/>
+                <input readOnly aria-label={uiText("Objetivo vigente",locale)} value={goalLabel(athlete?.goal ?? recalGoal, locale) || uiText("Sin definir", locale)} className="w-full bg-transparent text-sm font-bold text-white py-2 border-b border-neutral-800"/>
               </div>
             </div>
 
@@ -532,13 +538,14 @@ export default function ElArquitecto() {
           )}
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-sm font-black uppercase tracking-widest text-neutral-400 flex items-center gap-2"><Target size={18} style={{ color: theme?.brandColor || '#f59e0b' }}/>{uiText(" Requerimiento Base Diario", locale)}</h2>
-            <span className="text-xl font-black font-mono text-white bg-neutral-900 px-4 py-1 rounded-xl border border-neutral-800">{macros.calories} <span className="text-[10px] text-neutral-500">{uiText("KCAL", locale)}</span></span>
+            <span className="text-xl font-black font-mono text-white bg-neutral-900 px-4 py-1 rounded-xl border border-neutral-800" data-testid="arquitecto-kcal">{shownMacro(macros.calories)} <span className="text-[10px] text-neutral-500">{uiText("KCAL", locale)}</span></span>
           </div>
           <div className="grid grid-cols-3 gap-4">
-            <div className="bg-black border border-neutral-800 rounded-2xl p-4 text-center"><span className="text-[9px] font-black uppercase tracking-widest text-blue-400 block mb-1">{uiText("Proteína", locale)}</span><span className="text-xl font-black font-mono text-white">{macros.protein}g</span></div>
-            <div className="bg-black border border-neutral-800 rounded-2xl p-4 text-center"><span className="text-[9px] font-black uppercase tracking-widest text-amber-500 block mb-1">{uiText("Carbos", locale)}</span><span className="text-xl font-black font-mono text-white">{macros.carbs}g</span></div>
-            <div className="bg-black border border-neutral-800 rounded-2xl p-4 text-center"><span className="text-[9px] font-black uppercase tracking-widest text-red-400 block mb-1">{uiText("Grasas", locale)}</span><span className="text-xl font-black font-mono text-white">{macros.fats}g</span></div>
+            <div className="bg-black border border-neutral-800 rounded-2xl p-4 text-center"><span className="text-[9px] font-black uppercase tracking-widest text-blue-400 block mb-1">{uiText("Proteína", locale)}</span><span className="text-xl font-black font-mono text-white">{shownMacro(macros.protein, 'g')}</span></div>
+            <div className="bg-black border border-neutral-800 rounded-2xl p-4 text-center"><span className="text-[9px] font-black uppercase tracking-widest text-amber-500 block mb-1">{uiText("Carbos", locale)}</span><span className="text-xl font-black font-mono text-white">{shownMacro(macros.carbs, 'g')}</span></div>
+            <div className="bg-black border border-neutral-800 rounded-2xl p-4 text-center"><span className="text-[9px] font-black uppercase tracking-widest text-red-400 block mb-1">{uiText("Grasas", locale)}</span><span className="text-xl font-black font-mono text-white">{shownMacro(macros.fats, 'g')}</span></div>
           </div>
+          {macroReview && <p role="note" data-testid="arquitecto-macro-review" className="mt-4 rounded-xl border border-amber-500/30 p-3 text-xs text-amber-200">{String(macroReview.reason || '').startsWith('GOAL_') ? goalReviewMessage(athlete?.goal, locale) : uiText("No hay peso registrado: el requerimiento se mostrará cuando lo registres.", locale)}</p>}
         </div>
 
         {alertsBlock}

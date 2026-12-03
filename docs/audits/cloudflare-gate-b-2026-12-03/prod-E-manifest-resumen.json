@@ -1,0 +1,53 @@
+{
+  "ref": "kfcprkjhlcimdfcxputm",
+  "finished_at": "2026-12-03T18:04:49.484Z",
+  "tooling_commit": "56482a81411149d7a27882bd8bf41ed10a86183f",
+  "manifest_sha256": "b4cbf08cb7e2ca32f036ecef8a34017d9ee7aea36b7d76d3d4a3e47e490f7130",
+  "files": [
+    {
+      "file": "data.sql",
+      "bytes": 210357,
+      "sha256": "9299acbf5571ed3211302ce287142a582fe68080ac3c94101f1d2122645b27cc"
+    },
+    {
+      "file": "history.json",
+      "bytes": 750412,
+      "sha256": "c3b5021122fa829518e3d01c0021fe624a966aea479258420ee7c5f24dff0844"
+    },
+    {
+      "file": "preimage.json",
+      "bytes": 376749,
+      "sha256": "d008fb1b0faea5abfcdeea53c810d4a0fa07e86bdab33bb11c45188ceb4919d2"
+    },
+    {
+      "file": "roles.sql",
+      "bytes": 431,
+      "sha256": "0decd601faa70260a3a31e8ce63208cc4a4c1f99921bc6f3ed4faf1cd980da3a"
+    },
+    {
+      "file": "schema.sql",
+      "bytes": 441637,
+      "sha256": "21d777fe1e5be9caf4ebbcd3a43a96a32dfe1401502915e8006b4f72d028ec6b"
+    },
+    {
+      "file": "snapshot.json",
+      "bytes": 5139,
+      "sha256": "dec9140d5b0b3dc276c4da73be9e446aaa056027336a54f8c364258cc2c1d402"
+    }
+  ],
+  "storage": {
+    "objects": 74,
+    "bytes": 82348907,
+    "verified": 74,
+    "by_bucket": {
+      "athlete_evidence": {
+        "objects": 62,
+        "bytes": 75971087
+      },
+      "genesis_brand_assets": {
+        "objects": 12,
+        "bytes": 6377820
+      }
+    }
+  }
+}
