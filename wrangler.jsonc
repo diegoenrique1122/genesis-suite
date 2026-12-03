@@ -1,0 +1,28 @@
+// Génesis OS en Cloudflare Workers: solo assets estáticos (React/Vite), sin script de Worker. Supabase sigue siendo el backend.
+// Nivel superior = REVISIÓN (Worker genesis-os-review → Supabase tmavvpogmyhecocmhrtz).
+// `env.production` = PRODUCCIÓN (Worker genesis-os → Supabase kfcprkjhlcimdfcxputm); solo con `wrangler deploy --env production`.
+// Cada destino publica su propio directorio, generado por `npm run build:cloudflare:<destino>`
+// (scripts/hosting/cloudflare-build.mjs): sin ese paso no hay nada que desplegar.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "genesis-os-review",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist-cloudflare/review",
+    // Rutas profundas y recarga directa → index.html (200). Sustituye a public/_redirects de Netlify, que aquí no se publica.
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  "env": {
+    "production": {
+      "name": "genesis-os",
+      "assets": {
+        "directory": "./dist-cloudflare/production",
+        "not_found_handling": "single-page-application"
+      },
+      "workers_dev": true,
+      "preview_urls": false
+    }
+  }
+}
