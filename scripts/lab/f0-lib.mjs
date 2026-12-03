@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { redact } from './lib.mjs';
+import { linkedQuery } from './linked-query.mjs';
 
 export const REPO = resolve(import.meta.dirname, '..', '..');
 const LABS = Object.freeze({
@@ -91,10 +92,8 @@ export function queryStaging({ sql, file }) {
   }
   if (!/^[\w:\\/. -]+$/.test(path)) throw new Error(`ruta de consulta no admitida: ${path}`);
   try {
-    const r = spawnSync(`npx --no-install supabase db query --linked -f "${path}"`, {
-      cwd: REPO, encoding: 'utf8', shell: true, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, SUPABASE_YES: '' },
-    });
-    return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+    const r = linkedQuery(path, { cwd: REPO, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, SUPABASE_YES: '' } });
+    return { status: r.status, stdout: r.stdout, stderr: r.stderr };
   } finally {
     if (!file) rmSync(path, { force: true });
   }

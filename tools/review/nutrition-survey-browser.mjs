@@ -87,7 +87,8 @@ try{
  assert.ok(await coachPage.locator('input').evaluateAll(items=>items.some(input=>/pollo/i.test(input.value))));
  await coachPage.getByRole('button',{name:'Cancelar',exact:true}).click();
  coachPage.once('dialog',d=>d.accept());
- await coachPage.getByRole('button',{name:'Solicitar nueva encuesta'}).click();
+ // Desde 2eb55d3 el botón se llama «Solicitar actualización nutricional» (misma acción RESET y mismo mensaje).
+ await coachPage.getByRole('button',{name:'Solicitar actualización nutricional',exact:true}).click();
  await coachPage.getByText('Se solicitó una nueva encuesta.',{exact:true}).waitFor();
  console.log('PASS interfaz del atleta, plan efectivo, prellenado y solicitud de nueva encuesta');
 }finally{

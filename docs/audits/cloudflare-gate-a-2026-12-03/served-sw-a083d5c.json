@@ -1,0 +1,85 @@
+{
+  "app": "https://genesis-os-review.diegoenrique1122.workers.dev",
+  "commit": "a083d5ccc6a45b925342d01a69c46e6c3ecea09c",
+  "at": "2026-12-03T17:24:02.818Z",
+  "results": [
+    {
+      "id": "K0.S",
+      "what": "paquete servido por genesis-os-review.diegoenrique1122.workers.dev: commit esperado y paquete apto",
+      "pass": true,
+      "observed": "a083d5ccc6a45b925342d01a69c46e6c3ecea09c"
+    },
+    {
+      "id": "W.0",
+      "what": "genesis-sw.js servido sin manejador fetch (no intercepta ni cachea la app)",
+      "pass": true,
+      "observed": "4539 bytes"
+    },
+    {
+      "id": "W.1",
+      "what": "ruta profunda pública carga con la identidad del paquete servido",
+      "pass": true,
+      "observed": "review a083d5ccc6a4"
+    },
+    {
+      "id": "W.2",
+      "what": "service worker activo en el ámbito raíz",
+      "pass": true,
+      "observed": "{\"scope\":\"https://genesis-os-review.diegoenrique1122.workers.dev/\",\"script\":\"https://genesis-os-review.diegoenrique1122.workers.dev/genesis-sw.js\",\"waiting\":false,\"updateViaCache\":\"imports\"}"
+    },
+    {
+      "id": "W.3",
+      "what": "tras recargar, la página está controlada por el SW y no existe ninguna caché de la app",
+      "pass": true,
+      "observed": "controlada true · cachés 0"
+    },
+    {
+      "id": "W.4",
+      "what": "la recarga del documento llega de la red (el SW no lo sirve desde caché)",
+      "pass": true,
+      "observed": "{\"type\":\"reload\",\"status\":200,\"transfer\":798}"
+    },
+    {
+      "id": "W.5",
+      "what": "actualización del SW sin quedar en espera (skipWaiting/clients.claim)",
+      "pass": true,
+      "observed": "{\"waiting\":false,\"installing\":false,\"active\":true}"
+    },
+    {
+      "id": "W.6 /coach/notifications",
+      "what": "ruta profunda protegida: carga, recarga y vuelve al acceso sin sesión",
+      "pass": true,
+      "observed": "200 → /"
+    },
+    {
+      "id": "W.6 /client/disciplina",
+      "what": "ruta profunda protegida: carga, recarga y vuelve al acceso sin sesión",
+      "pass": true,
+      "observed": "200 → /"
+    },
+    {
+      "id": "W.6 /coach/client/00000000-0000-4000-8000-000000000000",
+      "what": "ruta profunda protegida: carga, recarga y vuelve al acceso sin sesión",
+      "pass": true,
+      "observed": "200 → /"
+    },
+    {
+      "id": "W.6 /chat",
+      "what": "ruta profunda protegida: carga, recarga y vuelve al acceso sin sesión",
+      "pass": true,
+      "observed": "200 → /"
+    },
+    {
+      "id": "W.7",
+      "what": "carga limpia sin marca anti-bucle de módulos antiguos",
+      "pass": true,
+      "observed": "null"
+    },
+    {
+      "id": "W.8",
+      "what": "sin errores de página",
+      "pass": true,
+      "observed": "0"
+    }
+  ]
+}

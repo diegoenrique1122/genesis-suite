@@ -23,6 +23,7 @@ import { createClient } from '@supabase/supabase-js';
 import { EN_INTERFACE } from '../../src/i18n/interfaceCatalog.js';
 import { readImageHeader } from '../../src/utils/imageCompression.js';
 import { assertServedCandidate, servedApp } from './served-app.mjs';
+import { linkedQuery } from '../../scripts/lab/linked-query.mjs';
 
 const REF = 'tmavvpogmyhecocmhrtz';
 const FORBIDDEN_REF = 'kfcprkjhlcimdfcxputm';
@@ -159,7 +160,7 @@ function runReviewSql(sqlText, mustContain) {
   try {
     const env = { ...process.env, SUPABASE_YES: '' };
     for (const key of Object.keys(env)) if (key.startsWith('GENESIS_')) delete env[key];
-    const r = spawnSync(`npx --no-install supabase db query --linked -f "${file}"`, { cwd: REPO, shell: true, encoding: 'utf8', env });
+    const r = linkedQuery(file, { cwd: REPO, env });
     if (r.status !== 0 || (mustContain && !r.stdout.includes(mustContain))) throw new Error(`SQL QA no aplicado: ${redact(`${r.stdout}${r.stderr}`).slice(0, 300)}`);
   } finally { rmSync(file, { force: true }); }
 }

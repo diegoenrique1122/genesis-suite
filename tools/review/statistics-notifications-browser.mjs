@@ -9,7 +9,11 @@ import { createNutritionPlanService, emptyDraftForm } from '../../src/services/n
 import { assertServedCandidate, servedApp } from './served-app.mjs';
 // GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite local; se verifica antes de crear cuentas QA.
 const SERVED = servedApp();
-if (SERVED) console.log(`paquete servido ${SERVED.host} · commit ${(await assertServedCandidate(SERVED)).commit}`);
+const SERVED_BUNDLE = SERVED ? await assertServedCandidate(SERVED) : null;
+if (SERVED) console.log(`paquete servido ${SERVED.host} · commit ${SERVED_BUNDLE.commit} · VAPID pública ${SERVED_BUNDLE.pushPublicKey ? 'sí' : 'no'}`);
+// Push del dispositivo: con clave VAPID pública el botón «Activar» queda disponible; sin ella (revisión) debe quedar deshabilitado
+// con el aviso de configuración pendiente. Esto NO acepta push: solo comprueba el comportamiento previsto de cada entorno.
+const PUSH_CONFIGURED = SERVED ? SERVED_BUNDLE.pushPublicKey : Boolean(process.env.GENESIS_QA_VAPID_PUBLIC);
 const api = 'https://tmavvpogmyhecocmhrtz.supabase.co';
 const opts = { auth:{persistSession:false,autoRefreshToken:false} };
 const admin = createClient(api,process.env.GENESIS_REVIEW_ADMIN_KEY,opts);
@@ -59,7 +63,7 @@ try {
  assert.equal(checked(await athlete.c.rpc('genesis_coach_shortcut')).url,'https://www.instagram.com/qa.coach/');
  assert.equal(checked(await other.c.rpc('genesis_coach_shortcut')).destination,'GENESIS');
  pass('Elite shortcut inherited by athlete, safe Instagram URL, owner/foreign isolation');
- await pc.goto(app+'/coach/client/'+ap.id);const card=pc.getByTestId('athlete-statistics');await card.waitFor();
+ await pc.goto(app+'/coach/client/'+ap.id+'?tab=history');const card=pc.getByTestId('athlete-statistics');await card.waitFor();
  assert.equal(await card.evaluate(e=>e.open),false);assert.equal(await pc.getByTestId('training-report').count(),0);
  const box=await card.boundingBox();assert.ok(box.height<120);assert.ok(box.width>750);pass('statistics closed by default, compact height and full profile width, report lazy-loaded');
  await card.locator(':scope > summary').focus();await pc.keyboard.press('Enter');await pc.getByTestId('training-report').waitFor();
@@ -71,7 +75,9 @@ try {
  await pc.setViewportSize({width:1280,height:900});await card.locator(':scope > summary').click();await pc.screenshot({path:'.lab/notifications-shots/statistics-expanded.png',fullPage:true});
  await pc.goto(app+'/coach');await pc.getByRole('button',{name:'Abrir notificaciones',exact:true}).click();
  const center=pc.getByRole('dialog',{name:'Centro de notificaciones',exact:true});await center.waitFor();
- assert.equal(await center.evaluate(e=>e.parentElement===document.body),true);assert.equal(await center.getByRole('button',{name:'Activar',exact:true}).isEnabled(),true);pass('coach bell opens unclipped portal; public push configuration available');
+ assert.equal(await center.evaluate(e=>e.parentElement===document.body),true);
+ if(PUSH_CONFIGURED){assert.equal(await center.getByRole('button',{name:'Activar',exact:true}).isEnabled(),true);pass('coach bell opens unclipped portal; public push configuration available');}
+ else{assert.equal(await center.getByRole('button',{name:'Activar',exact:true}).isDisabled(),true);await center.getByText('Avisos del dispositivo pendientes de configuración.',{exact:true}).waitFor();pass('coach bell opens unclipped portal; without a public VAPID key push stays disabled with the pending-configuration notice (push NOT accepted here)');}
  await pc.keyboard.press('Escape');assert.equal(await center.count(),0);assert.equal(await pc.getByRole('button',{name:'Abrir notificaciones',exact:true}).evaluate(e=>e===document.activeElement),true);
  checked(await admin.from('athletes_profile').update({routine_status:'PENDING_AUDIT',training_plan:[{day:1,title:'QA Día',exercises:[{name:'Press QA',muscle:'Pecho',sets:1,reps:'8-10',rir:2,restSets:'90s'}]}]}).eq('id',ap.id));
  checked(await admin.from('athletes_profile').update({routine_status:'PENDING_AUDIT'}).eq('id',ap.id));
@@ -121,7 +127,8 @@ try {
  assert.ok((await athlete.c.from('athletes_profile').update({goal:'Pérdida de Grasa'}).eq('id',ap.id).select('id')).error);
  assert.ok((await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'REQUEST',p_note:'Duplicate'})).error);
  await pa.goto(app+'/client');const ag=pa.getByTestId('goal-change-panel');await ag.waitFor();
- await ag.getByLabel('Nuevo objetivo propuesto',{exact:true}).selectOption('Pérdida de Grasa');
+ // Contrato F1 (20261201222303): la interfaz solo ofrece los cuatro códigos estables; el servidor sigue aceptando heredados.
+ await ag.getByLabel('Nuevo objetivo propuesto',{exact:true}).selectOption('FAT_LOSS');
  await ag.getByLabel('Peso actual (kg)',{exact:true}).fill('75');
  await ag.getByLabel('Alimentos que disfrutas y puedes conseguir',{exact:true}).fill('Pollo, arroz, aguacate');
  await ag.getByLabel('Alergias o intolerancias (o “ninguna”)',{exact:true}).fill('Ninguna');
@@ -131,15 +138,15 @@ try {
  assert.ok((await athlete.c.rpc('genesis_goal_change',{p_action:'APPROVE',p_request:goal.request.id,p_revision:goal.request.revision,p_note:'Bypass'})).error);
  await pc.reload();await gp.getByLabel('Indicaciones de la revisión',{exact:true}).fill('Aprobado; ajustaremos la propuesta nutricional tras revisar el seguimiento.');
  await gp.getByRole('button',{name:'Aprobar objetivo',exact:true}).click();await gp.getByText('Objetivo aprobado. Revisa los ajustes de rutina y nutrición antes de cambiar el plan.',{exact:true}).waitFor();
- const afterGoal=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id}));assert.equal(afterGoal.profile.goal,'Pérdida de Grasa');assert.equal(afterGoal.profile.weight,80);assert.equal(afterGoal.request.answers.weight,75);assert.equal(afterGoal.request.before_profile.weight,80);
+ const afterGoal=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id}));assert.equal(afterGoal.profile.goal,'FAT_LOSS');assert.equal(afterGoal.profile.weight,80);assert.equal(afterGoal.request.answers.weight,75);assert.equal(afterGoal.request.before_profile.weight,80);
  assert.ok((await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'APPROVE',p_request:goal.request.id,p_revision:goal.request.revision,p_note:'Duplicate approval'})).error);
  assert.deepEqual(checked(await admin.from('athlete_nutrition_plans').select('active_version_id,selection_revision').eq('program_id',program.id).single()),initialPlan);
- assert.equal(checked(await athlete.c.rpc('genesis_nutrition_survey')).latest.answers.goal,'Pérdida de Grasa');
+ assert.equal(checked(await athlete.c.rpc('genesis_nutrition_survey')).latest.answers.goal,'FAT_LOSS');
  assert.equal((await notices(athlete,'GOAL_CHANGE_APPROVED')).length,1);assert.equal((await notices(coach,'GOAL_CHANGE_REVIEW')).length,1);
  pass('coach requests, athlete reevaluates, coach approves through UI; goal changes only on approval, baseline/selected diet preserved, snapshots and notifications retained');
  let req=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'REQUEST',p_note:'Second assessment'})).request;
  let resubmitted=checked(await athlete.c.rpc('genesis_goal_change',{p_action:'SUBMIT',p_request:req.id,p_revision:req.revision,p_answers:{...afterGoal.request.answers,goal:'Ganancia Muscular'}})).request;
- let rejected=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'REJECT',p_request:resubmitted.id,p_revision:resubmitted.revision,p_note:'Continuar el objetivo acordado.'}));assert.equal(rejected.profile.goal,'Pérdida de Grasa');assert.equal(rejected.request.status,'REJECTED');
+ let rejected=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'REJECT',p_request:resubmitted.id,p_revision:resubmitted.revision,p_note:'Continuar el objetivo acordado.'}));assert.equal(rejected.profile.goal,'FAT_LOSS');assert.equal(rejected.request.status,'REJECTED');
  req=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'REQUEST',p_note:'Cancelled assessment'})).request;
  const cancelled=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'CANCEL',p_request:req.id,p_revision:req.revision,p_note:'No se necesita reevaluar ahora.'}));assert.equal(cancelled.request.status,'CANCELLED');assert.equal(cancelled.history.length,3);pass('foreign/self-approval/direct-goal/duplicate requests rejected; decline and cancellation preserve goal and history');
  const survey=checked(await coach.c.rpc('genesis_nutrition_survey',{p_athlete:ap.id}));checked(await coach.c.rpc('genesis_nutrition_survey',{p_athlete:ap.id,p_action:'RESET',p_revision:survey.revision}));assert.equal((await notices(athlete,'NUTRITION_SURVEY_REQUEST')).length,1);pass('reopening existing nutrition survey also notifies athlete without replacing selected diet');
@@ -162,6 +169,11 @@ try {
  throw error;
 } finally {
  await browser?.close();dev?.kill();
- for(const id of users.reverse())checked(await admin.auth.admin.deleteUser(id));
- pass('isolated synthetic accounts removed');
+ // chat_messages no se borra en cascada con las cuentas: se eliminan antes los mensajes de la corrida.
+ if(users.length){checked(await admin.from('chat_messages').delete().in('sender_id',users));checked(await admin.from('chat_messages').delete().in('recipient_id',users));}
+ for(const id of [...users].reverse())checked(await admin.auth.admin.deleteUser(id));
+ const leftChat=users.length?((await admin.from('chat_messages').select('id',{count:'exact',head:true}).or(`sender_id.in.(${users.join(',')}),recipient_id.in.(${users.join(',')})`)).count ?? -1):0;
+ const leftAuth=(await Promise.all(users.map(id=>admin.auth.admin.getUserById(id)))).filter(r=>r.data?.user).length;
+ if(leftChat!==0||leftAuth!==0){console.log('FAIL cleanup residue: accounts '+leftAuth+', chat '+leftChat);process.exitCode=1;}
+ else pass('isolated synthetic accounts and their chat messages removed');
 }

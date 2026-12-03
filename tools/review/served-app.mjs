@@ -40,7 +40,7 @@ async function get(origin, path) {
 /**
  * Lee lo que sirve Cloudflare y devuelve los mismos hechos que la compilación local de las pruebas (K0), más la identidad.
  * @returns {Promise<{ outDir: null, served: true, commit: string|null, expectedCommit: string|null, commitOk: boolean,
- *   hasReview: boolean, hasTarget: boolean, hasForbidden: boolean, flagsInEnv: number, envFiles: number, problems: string[] }>}
+ *   hasReview: boolean, hasTarget: boolean, hasForbidden: boolean, flagsInEnv: number, pushPublicKey: boolean, envFiles: number, problems: string[] }>}
  */
 export async function servedBundle(app, env = process.env) {
   const target = TARGETS.review;
@@ -80,6 +80,7 @@ export async function servedBundle(app, env = process.env) {
     hasTarget: allText.includes(`${target.supabaseRef}.supabase.co`),
     hasForbidden: allText.includes(TARGETS.production.supabaseRef),
     flagsInEnv: effectiveOn,
+    pushPublicKey: info?.push_public_key === true,
     envFiles: problems.filter((p) => /archivo no publicable/.test(p)).length,
     problems,
   };

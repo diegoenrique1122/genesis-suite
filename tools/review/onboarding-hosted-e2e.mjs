@@ -19,6 +19,7 @@ import { deflateSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
 import { assertServedCandidate, servedApp } from './served-app.mjs';
+import { linkedQuery } from '../../scripts/lab/linked-query.mjs';
 
 const REF = 'tmavvpogmyhecocmhrtz';
 const FORBIDDEN_REF = 'kfcprkjhlcimdfcxputm';
@@ -181,7 +182,7 @@ function assignInviteCode(profileId, code) {
   try {
     const env = { ...process.env, SUPABASE_YES: '' };
     for (const key of Object.keys(env)) if (key.startsWith('GENESIS_')) delete env[key];
-    const r = spawnSync(`npx --no-install supabase db query --linked -f "${file}"`, { cwd: REPO, shell: true, encoding: 'utf8', env });
+    const r = linkedQuery(file, { cwd: REPO, env });
     if (r.status !== 0 || !r.stdout.includes(profileId)) throw new Error(`código QA no asignado: ${redact(`${r.stdout}${r.stderr}`).slice(0, 300)}`);
   } finally {
     rmSync(file, { force: true });
@@ -294,6 +295,8 @@ try {
   const executablePath = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
   browser = await chromium.launch({ executablePath, headless: true });
   const photoFile = resolve(REPO, '.lab/review-dist', `qa-frente-${RUN}.png`);
+  // En modo servido no hay compilación local que cree .lab/review-dist.
+  mkdirSync(resolve(REPO, '.lab/review-dist'), { recursive: true });
   writeFileSync(photoFile, png());
 
   // Alta real por la interfaz: código del coach, datos, fotos (0 o 1) y términos.

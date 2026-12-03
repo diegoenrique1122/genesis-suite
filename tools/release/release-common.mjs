@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
+import { linkedQuery } from '../../scripts/lab/linked-query.mjs';
 
 export const REPO = resolve(import.meta.dirname, '..', '..');
 export const REFS = Object.freeze({ production: 'kfcprkjhlcimdfcxputm', review: 'tmavvpogmyhecocmhrtz' });
@@ -101,10 +102,9 @@ export function cliQuery(sql) {
   const file = resolve(dir, `q-${process.pid}-${Date.now()}.sql`);
   writeFileSync(file, sql);
   try {
-    const r = spawnSync(`npx --no-install supabase db query --linked -f "${file}"`, {
-      cwd: REPO, shell: true, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, env: sanitizedEnv(),
-    });
-    return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+    // Reintenta solo el 5xx de la API de gestión al preparar el rol del CLI (antes de enviar el SQL; ver linked-query.mjs).
+    const r = linkedQuery(file, { cwd: REPO, env: sanitizedEnv() });
+    return { status: r.status, stdout: r.stdout, stderr: r.stderr };
   } finally {
     rmSync(file, { force: true });
   }

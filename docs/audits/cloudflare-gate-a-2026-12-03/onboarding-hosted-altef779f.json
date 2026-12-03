@@ -1,0 +1,205 @@
+{
+  "run": "altef779f",
+  "target": "tmavvpogmyhecocmhrtz",
+  "date": "2026-12-03T17:32:26.258Z",
+  "results": [
+    {
+      "id": "G0",
+      "desc": "claves y URL corresponden solo a genesis-f5-review",
+      "expected": "tmavvpogmyhecocmhrtz",
+      "observed": "tmavvpogmyhecocmhrtz",
+      "pass": true
+    },
+    {
+      "id": "K0",
+      "desc": "paquete candidato: apunta a revisión, sin el ref de producción, sin compuertas en el entorno de compilación ni archivos .env",
+      "expected": "true/false/0/0",
+      "observed": "true/false/0/0",
+      "pass": true
+    },
+    {
+      "id": "K0.S",
+      "desc": "paquete servido por genesis-os-review.diegoenrique1122.workers.dev: version.json de revisión, commit esperado y árbol limpio",
+      "expected": "a083d5ccc6a45b925342d01a69c46e6c3ecea09c",
+      "observed": "a083d5ccc6a45b925342d01a69c46e6c3ecea09c",
+      "pass": true
+    },
+    {
+      "id": "S0",
+      "desc": "datos QA: 2 coaches Evolución (uno con código propio) y 5 atletas sin alta",
+      "expected": "2/5",
+      "observed": "2/5",
+      "pass": true
+    },
+    {
+      "id": "A0.1",
+      "desc": "navegador: alta omitiendo fotos (aviso «0/3», photosDeferred, 3 rutas nulas, 200 OK, plan Evolución)",
+      "expected": "true/true/null,null,null/200/true/EVOLUCION",
+      "observed": "true/true/null,null,null/200/true/EVOLUCION",
+      "pass": true
+    },
+    {
+      "id": "A0.2",
+      "desc": "perfil confirmado (también por la sesión del atleta), asignado al coach con plan Evolución, en Sala de Espera (sin programa hasta que el coach lo active) y semana 0 con peso y sin rutas",
+      "expected": "true/true/true/EVOLUCION/0/1:80:null,null,null",
+      "observed": "true/true/true/EVOLUCION/0/1:80:null,null,null",
+      "pass": true
+    },
+    {
+      "id": "A1.1",
+      "desc": "navegador: foto subida a la carpeta propia (Storage 200) y alta con esa foto (aviso «1/3», 200 OK)",
+      "expected": "true/true/true/null,null/200/true",
+      "observed": "true/true/true/null,null/200/true",
+      "pass": true
+    },
+    {
+      "id": "A1.2",
+      "desc": "semana 0 con la ruta de la foto propia y el objeto presente en el bucket privado; perfil asignado",
+      "expected": "true/null,null/1/true",
+      "observed": "true/null,null/1/true",
+      "pass": true
+    },
+    {
+      "id": "F.1",
+      "desc": "Storage: otro atleta no puede subir a la carpeta ajena, ni firmar ni descargar la foto ajena",
+      "expected": "true/true/true",
+      "observed": "true/true/true",
+      "pass": true
+    },
+    {
+      "id": "F.2",
+      "desc": "Edge real: alta declarando la foto de otro atleta rechazada (400 FRONT_PHOTO_PATH_OWNERSHIP_INVALID), sin alta ni programa",
+      "expected": "400/FRONT_PHOTO_PATH_OWNERSHIP_INVALID/false/0",
+      "observed": "400/FRONT_PHOTO_PATH_OWNERSHIP_INVALID/false/0",
+      "pass": true
+    },
+    {
+      "id": "F.3",
+      "desc": "coach ajeno: 0 perfiles, sin acceso a la foto y sin avisos",
+      "expected": "0/true/0",
+      "observed": "0/true/0",
+      "pass": true
+    },
+    {
+      "id": "I.1",
+      "desc": "el coach crea una invitación nominal por su RPC (sin la compuerta de interfaz): PENDING, Evolución",
+      "expected": "PENDING/EVOLUCION/true",
+      "observed": "PENDING/EVOLUCION/true",
+      "pass": true
+    },
+    {
+      "id": "I.2",
+      "desc": "Edge real: el invitado resuelve y completa el alta sin fotos; invitación ACCEPTED; asignado al coach",
+      "expected": "200/200/EVOLUCION/ACCEPTED/true",
+      "observed": "200/200/EVOLUCION/ACCEPTED/true",
+      "pass": true
+    },
+    {
+      "id": "I.3",
+      "desc": "navegador: otra cuenta con el código nominal ya usado recibe el rechazo y no avanza del paso 1",
+      "expected": "true/true/true",
+      "observed": "true/true/true",
+      "pass": true
+    },
+    {
+      "id": "I.4",
+      "desc": "Edge real: completar el alta con la invitación ya consumida se rechaza (404 INVALID_OR_UNAUTHORIZED_INVITE_CODE), sin alta",
+      "expected": "404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false",
+      "observed": "404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false",
+      "pass": true
+    },
+    {
+      "id": "C.0",
+      "desc": "panel del coach sin «Invitar atleta» (compuerta de invitaciones apagada en el paquete)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "C.1",
+      "desc": "navegador: el coach recibe 3 avisos legibles con el número real de fotos (0/3, 1/3, 0/3) y sin texto mal codificado",
+      "expected": "3/true/true/true/false",
+      "observed": "3/true/true/true/false",
+      "pass": true
+    },
+    {
+      "id": "C.2",
+      "desc": "avisos en la base vistos por el coach: 3 NEW_ATHLETE con título «¡Nuevo Atleta…» bien codificado",
+      "expected": "3/3/0",
+      "observed": "3/3/0",
+      "pass": true
+    },
+    {
+      "id": "C.3",
+      "desc": "navegador: roster del coach con los 3 atletas dados de alta y sin los rechazados",
+      "expected": "true/true/true/false/false",
+      "observed": "true/true/true/false/false",
+      "pass": true
+    },
+    {
+      "id": "C.4",
+      "desc": "ficha del atleta con 1 foto: «1/3», la foto de frente se carga (64 px) y perfil y espalda sin foto",
+      "expected": "1/3/64/true/true",
+      "observed": "1/3/64/true/true",
+      "pass": true
+    },
+    {
+      "id": "C.5a",
+      "desc": "navegador: el coach activa el programa desde la ficha (capacidad «0 / 15», solo planes vendibles sin Élite, RPC 200, «Vigente», programa Evolución activo)",
+      "expected": "true/true/true/0/200/active/1:EVOLUCION:ACTIVE",
+      "observed": "true/true/true/0/200/active/1:EVOLUCION:ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "C.5",
+      "desc": "ficha del atleta sin fotos: «0/3» y las tres vistas sin foto",
+      "expected": "0/3/true/true/true",
+      "observed": "0/3/true/true/true",
+      "pass": true
+    },
+    {
+      "id": "C.6",
+      "desc": "límite por plan tras activar: Evolución 1 de 15 activos (14 libres); las altas en Sala de Espera no consumen plaza",
+      "expected": "EVOLUCION/15/1/14",
+      "observed": "EVOLUCION/15/1/14",
+      "pass": true
+    },
+    {
+      "id": "C.7",
+      "desc": "servidor: un coach Evolución no puede activar un programa Élite (rechazo y sin programa)",
+      "expected": "true/0",
+      "observed": "true/0",
+      "pass": true
+    },
+    {
+      "id": "T.1",
+      "desc": "Trainer Pro (atleta Evolución) en el paquete candidato: modo v1, sin omitir, omitir restantes ni sustituciones",
+      "expected": "true/0/0/0",
+      "observed": "true/0/0/0",
+      "pass": true
+    },
+    {
+      "id": "N0",
+      "desc": "red: 0 peticiones al proyecto de producción",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N1",
+      "desc": "sin errores de página",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "Z",
+      "desc": "limpieza: 0 cuentas, usuarios, perfiles, preferencias, avisos, programas, fotos, invitaciones, borradores, audit_logs y objetos QA; total de cuentas igual al inicial",
+      "expected": "0/0/0/0/0/0/0/0/0/0/0/23",
+      "observed": "0/0/0/0/0/0/0/0/0/0/0/23",
+      "pass": true
+    }
+  ],
+  "fatal": null,
+  "blockedHosts": []
+}

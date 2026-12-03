@@ -1,0 +1,16 @@
+paquete servido genesis-os-review.diegoenrique1122.workers.dev · commit a083d5ccc6a45b925342d01a69c46e6c3ecea09c
+PASS coach and athlete settings save English to the real account; document language updates
+PASS English /coach
+PASS English /coach/client/8b502cca-ab5d-4d85-897b-3c126fee7588
+PASS nutrition editor labels/validation translate while canonical day types remain unchanged
+PASS English weekday labels preserve canonical Monday calendar filtering and coach-written food text
+PASS English /client/entrenamiento
+PASS English /client/arquitecto
+PASS English /client/disciplina
+PASS English /client/womens-performance
+PASS English /chat
+PASS NEW/PENDING_AUDIT/APPROVED preserve canonical values and control recording correctly; goal unaffected
+PASS onboarding translates in place, preserving stored sex values
+PASS Super Admin language restored from account preference
+PASS Spanish restored, language isolated between accounts, no JavaScript exceptions
+PASS isolated fixtures removed

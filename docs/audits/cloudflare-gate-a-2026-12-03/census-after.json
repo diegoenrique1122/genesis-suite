@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-03T17:56:35.887Z",
+  "auth_users": 23,
+  "by_prefix": {
+    "qa-nutrition": 3,
+    "qa-recorrido": 5,
+    "qa-womens": 4,
+    "qa-controles": 7,
+    "example.com": 4
+  },
+  "tables": {
+    "users_master": 23,
+    "coaches_profile": 13,
+    "athletes_profile": 10,
+    "athlete_programs": 6,
+    "system_notifications": 9,
+    "chat_messages": 9,
+    "daily_logs": 1
+  },
+  "ids_sha": "9d6132d6c0d021b15dd14c002fba0da6a04e237f1d70b8568796a1b1c4135229"
+}

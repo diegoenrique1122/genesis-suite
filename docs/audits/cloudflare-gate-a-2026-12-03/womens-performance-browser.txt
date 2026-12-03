@@ -1,0 +1,4 @@
+paquete servido genesis-os-review.diegoenrique1122.workers.dev · commit a083d5ccc6a45b925342d01a69c46e6c3ecea09c
+PASS resumen consentido sin diario y aislamiento de coach ajeno
+PASS sugerencias por app, borrador editable, respuesta del coach y lectura de la atleta
+PASS cuentas sintéticas Women’s Performance eliminadas

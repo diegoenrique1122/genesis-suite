@@ -1,0 +1,20 @@
+PASS T0 | bloqueo activo en revisión (lectura anónima desde Netlify) | 503 GENESIS_MOVED
+PASS A.1 | Auth: inicio de sesión desde el origen antiguo responde (fuera del bloqueo, esperado) | sesión emitida
+PASS A.2 | Auth: renovación de sesión de una pestaña antigua responde (fuera del bloqueo, esperado) | token renovado
+PASS P.1 | atleta: lectura de su perfil → 503 GENESIS_MOVED | 503 GENESIS_MOVED
+PASS P.2 | atleta: guardado antiguo de Disciplina (RPC save_daily_discipline_checkin) → 503 GENESIS_MOVED | 503 GENESIS_MOVED
+PASS P.3 | atleta: escritura antigua de discipline_metrics → 503 GENESIS_MOVED | 503 GENESIS_MOVED
+PASS P.4 | atleta: insert directo en daily_logs → 503 GENESIS_MOVED | 503 GENESIS_MOVED
+PASS P.5 | atleta: RPC nuevo de Disciplina desde la interfaz antigua → 503 GENESIS_MOVED | 503 GENESIS_MOVED
+PASS P.6 | coach: chat (insert en chat_messages, camino de la interfaz antigua) → 503 GENESIS_MOVED | 503 GENESIS_MOVED
+PASS P.7 | coach: bandeja de avisos → 503 GENESIS_MOVED | 503 GENESIS_MOVED
+PASS P.8 | coach: RPC de la bandeja Hoy (F4) → 503 GENESIS_MOVED | 503 GENESIS_MOVED
+PASS P.9 | coach: lectura de sus atletas → 503 GENESIS_MOVED | 503 GENESIS_MOVED
+PASS C.1 | atleta desde Cloudflare: lee su perfil | 200
+PASS C.2 | coach desde Cloudflare: la bandeja responde sin bloqueo | 200
+PASS S.1 | Storage: subida de foto de comida desde una pestaña antigua (fuera del bloqueo; se mide) | aceptada (objeto huérfano: el guardado que lo referenciaría está bloqueado)
+PASS E.1 | Edge: borrador de alta para un atleta ya activado desde una pestaña antigua (se mide; el servidor decide) | 400 INVALID_DRAFT_INPUT
+PASS E.2 | Edge: evaluación de insignias desde una pestaña antigua (se mide; lógica de servidor sin cambios en F1–F4) | 200 OK
+PASS D.1 | sin datos de las escrituras bloqueadas (daily_logs 0, chat 0, discipline_metrics sin cambios) | daily_logs 0 · chat 0 · discipline_metrics igual
+PASS Z | limpieza: cuentas, perfiles, avisos y objetos de la corrida | {"auth":0,"users_master":0,"athletes":0,"coaches":0,"avisos":0,"objetos":0}
+PESTAÑAS ANTIGUAS AUTENTICADAS · revisión · corrida ce71aa9d: 19/19

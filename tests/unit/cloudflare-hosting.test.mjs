@@ -160,3 +160,16 @@ test('vite:preloadError recarga una vez y evita el error por defecto solo cuando
   dispose();
   assert.equal(listeners['vite:preloadError'], undefined);
 });
+
+test('CLI enlazado: solo se reintenta el 5xx de la API de gestión al preparar el rol (antes de enviar el SQL)', async () => {
+  const { TRANSIENT_LOGIN_ROLE } = await import('../../scripts/lab/linked-query.mjs');
+  // Salida real observada el 3 dic 2026 (502 de Cloudflare delante de la API de gestión).
+  assert.equal(TRANSIENT_LOGIN_ROLE.test('{"_tag":"Error","error":{"code":"LegacyDbConfigLoginRoleStatusError","message":"unexpected login role status 502: {\\"title\\":\\"Error 502: Bad gateway\\"}"}}'), true);
+  assert.equal(TRANSIENT_LOGIN_ROLE.test('LegacyDbConfigLoginRoleStatusError: unexpected login role status 503'), true);
+  // Permisos o autenticación del CLI: no es transitorio.
+  assert.equal(TRANSIENT_LOGIN_ROLE.test('LegacyDbConfigLoginRoleStatusError: unexpected login role status 401'), false);
+  assert.equal(TRANSIENT_LOGIN_ROLE.test('LegacyDbConfigLoginRoleStatusError: unexpected login role status 403'), false);
+  // Errores del SQL o durante la consulta: nunca se repiten (podrían haber ejecutado algo).
+  assert.equal(TRANSIENT_LOGIN_ROLE.test('ERROR: duplicate key value violates unique constraint (SQLSTATE 23505)'), false);
+  assert.equal(TRANSIENT_LOGIN_ROLE.test('failed to execute query: status 502 Bad Gateway'), false);
+});

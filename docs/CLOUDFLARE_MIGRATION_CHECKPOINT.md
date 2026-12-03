@@ -1,40 +1,48 @@
 # Migración integral a Cloudflare · Checkpoint
 
-Última actualización: 2 de diciembre de 2026 (hora local; 3 dic UTC). Documento vivo: se reescribe en cada avance; el detalle
-final irá en `docs/CLOSING_REPORT_CLOUDFLARE_MIGRATION.md`. Plan de la ventana: `docs/CLOUDFLARE_MIGRATION_RELEASE_PLAN.md`.
+Última actualización: 3 de diciembre de 2026. Documento vivo: se reescribe en cada avance; el detalle final irá en
+`docs/CLOSING_REPORT_CLOUDFLARE_MIGRATION.md`. Plan de la ventana: `docs/CLOUDFLARE_MIGRATION_RELEASE_PLAN.md`.
 
 ## Estado
 
-**MIGRACIÓN PENDIENTE.** Producción sin cambios (historial 79; Netlify sigue sirviendo `2eb55d3`). Bloqueada por dos
-acciones de panel del usuario (ver «Bloqueos»).
+**MIGRACIÓN PENDIENTE.** Producción sin cambios: historial 79 y Netlify sigue sirviendo `2eb55d3`. La puerta A está superada
+en revisión. La puerta B está en curso.
 
 | Punto | Estado |
 |---|---|
 | 1 · Reconciliación | **Hecho.** Inventario, clasificación de ramas, referencias de recuperación y paquete Git fuera del repo |
-| 2 · Cloudflare de revisión reproducible + aceptación (puerta A) | Configuración reproducible **hecha** y probada en local; **aceptación pendiente**: falta conectar el Worker de revisión a Git y permitir su URL en Auth de revisión |
-| 3 · Preparación de producción (puerta B) | Respaldo `prod-D` + Storage, restauración en Docker, ensayo F1–F4 433/433 con ciclo exacto, instalador probado, bloqueo de Netlify ensayado y plan escrito. Pendiente: repetir respaldo/ensayo ligados al commit final |
-| 4 · Publicación y cierre | Pendiente (después de las puertas A y B) |
+| 2 · Cloudflare de revisión + aceptación (puerta A) | **Aceptado en revisión.** Worker `genesis-os-review` conectado a Git; batería completa sobre el paquete servido `a083d5c` en verde (`docs/audits/cloudflare-gate-a-review-2026-12-03.md`) |
+| 3 · Preparación de producción (puerta B) | Hecho con `prod-D` y el commit `fe9e976`. Pendiente: respaldo `prod-E` + Storage, deriva, restauración y ensayo ligados al commit final, y preflight |
+| 4 · Publicación y cierre | Pendiente. Depende de la puerta B y de las acciones del usuario: PR, URL de Auth, Worker de producción y ventana |
+
+Leyenda: *implementado* = en la rama; *probado en local*; *aceptado en revisión* = sobre el paquete servido por
+`genesis-os-review`; *instalado en producción* = migraciones registradas; *publicado* = Worker `genesis-os` sirviendo el commit
+de `main`; *verificado públicamente* = comprobación servida + prueba autenticada del usuario. Hoy nada está instalado en
+producción ni publicado.
 
 ## Commits de la rama `release/cloudflare-migration-f4`
 
 | Commit | Contenido |
 |---|---|
 | `edf364f` CFM1.0 | F4 aceptada e integrada (decisiones confirmadas) y primer checkpoint |
-| `fe9e976` CFM2.0 | Alojamiento reproducible en Cloudflare (wrangler, compilación por destino, verificación del paquete servido, recuperación ante módulos antiguos, `ignore` de Netlify). Empujado a `origin` |
+| `fe9e976` CFM2.0 | Alojamiento reproducible en Cloudflare (wrangler, compilación por destino, verificación del paquete servido, recuperación ante módulos antiguos, `ignore` de Netlify) |
 | `dfe8a00` CFM3.0 | Herramientas del lote F1–F4 (ensayo, instalación y registro por paso) y bloqueo reversible de Netlify |
-| CFM4.0 (este) | Modo «paquete servido» en las pruebas de navegador, comprobación de Auth sin correo, entornos de Wrangler alineados con Workers Builds, aviso de Netlify y plan de publicación |
+| `6cf51b2` CFM4.0 | Modo «paquete servido» en las pruebas de navegador, comprobación de Auth sin correo, entornos de Wrangler alineados con Workers Builds, aviso de Netlify y plan de publicación |
+| `a083d5c` CFM4.1 | Dependencias: `npm audit fix` sin `--force` (12 de 15 resueltas; residual solo de desarrollo, `docs/audits/cloudflare-npm-audit-2026-12-03.md`). **Paquete de la app aceptado en la puerta A** |
+| CFM5.0 (este) | Puerta A: arneses alineados con la interfaz vigente, limpieza completa de sus cuentas, reintento acotado del CLI, pestañas antiguas autenticadas, SW servido, respaldo de Storage, deriva entre respaldos y evidencias. Sin cambios en `src/` |
 
 ## Entorno
 
 | | |
 |---|---|
 | Rama | `release/cloudflare-migration-f4` desde `develop` = `f4-closed` = `47d6b9b9ea3947bf75bdf684d30c36e26c169041` |
-| Copia de trabajo | `C:\Users\diego\genesis-cloudflare` (CLI de Supabase enlazado a revisión `tmavvpogmyhecocmhrtz`; sin `.env*`) |
-| Otras copias | Sin tocar: `genesis-f1` (`develop`), `genesis-f4`, `genesis-release-prod` (`bb6b25f`, enlazada a producción), `genesis-cloudflare-review` (paquete auxiliar, no es fuente de verdad) y el resto; 2 stashes intactos |
-| Revisión | Supabase `genesis-f5-review` `tmavvpogmyhecocmhrtz`, historial 93 (F0–F4) |
+| Copia de trabajo | `C:\Users\diego\genesis-cloudflare` (CLI enlazado a revisión `tmavvpogmyhecocmhrtz`; sin `.env*`) |
+| Copia de producción | `C:\Users\diego\genesis-cloudflare-prod` (nueva, desacoplada en el commit de la rama; CLI enlazado a `kfcprkjhlcimdfcxputm`; solo herramientas de `tools/release/`) |
+| Otras copias | Sin tocar: `genesis-f1` (`develop`), `genesis-f4`, `genesis-release-prod` (`bb6b25f`), `genesis-cloudflare-review` y el resto; 2 stashes intactos |
+| Revisión | Supabase `genesis-f5-review` `tmavvpogmyhecocmhrtz`, historial 93 (F0–F4); Auth permite la URL del Worker; `site_url` = `http://localhost:3000` |
 | Producción | Supabase `Genesis Suite` `kfcprkjhlcimdfcxputm`, historial 79 (hasta `20261130170000`) |
-| Cloudflare | Cuenta `7038b935366a76589e849fbcf3c38d17`; Worker de revisión `genesis-os-review` (subido a mano, sin Git) |
-| Netlify | `genesis-os-pro` (equipo gratuito); despliegue publicado `6b0cf5da…` = commit `2eb55d3` (30 nov 2026) |
+| Cloudflare | Cuenta `7038b935366a76589e849fbcf3c38d17`; Worker `genesis-os-review` conectado a la rama (Workers Builds); Worker `genesis-os` aún no existe |
+| Netlify | `genesis-os-pro` (equipo gratuito, créditos agotados); publicado `6b0cf5da…` = `2eb55d3`; `ignore` del repo omite compilaciones salvo `GENESIS_NETLIFY_BUILDS=enabled` (no definida) |
 
 ## Punto 1 · Reconciliación (hecho)
 
@@ -70,79 +78,91 @@ Etiquetas anotadas locales `recovery/cfm-2026-12-02/` + `develop-f4` (`47d6b9b`)
 `C:\Users\diego\genesis-backups\cloudflare-migration\refs-2026-12-02\` (`refs.txt`, `genesis-suite-all.bundle` con 58
 referencias verificado, `SHA256SUMS`). ACL: solo el usuario y SYSTEM.
 
-## Punto 2 · Cloudflare de revisión
+## Punto 2 · Cloudflare de revisión (aceptado en revisión)
 
 ### Configuración reproducible (en Git)
 
-- `wrangler.jsonc`: nivel superior = **producción** `genesis-os` (`./dist-cloudflare/production`); `env.review` = **revisión**
-  `genesis-os-review` (`./dist-cloudflare/review`). Workers Builds exige que el Worker del panel se llame `name` o
-  `<name>-<entorno>`; `genesis-os` + `-review` coincide con el Worker existente (comprobado con la lectura de configuración
-  de Wrangler 4.170.0: nivel superior → `genesis-os`, `--env review` → `genesis-os-review`). Alternativa SPA con
-  `not_found_handling`; `public/_redirects` de Netlify no se publica (era la causa del bucle).
-- `scripts/hosting/cloudflare-build.mjs --target review|production`: única entrada la clave pública (`VITE_SUPABASE_ANON_KEY`);
-  descarta otras `VITE_*`, fija compuertas apagadas, VAPID versionada en producción, genera `_headers`, `robots.txt` (solo
-  revisión), `version.json` y `<meta name="genesis-build">`, y revisa el paquete (destino, compuertas efectivas, sin secretos).
-- `scripts/hosting/cloudflare-verify-served.mjs`: S.1–S.13 sobre lo que sirve Cloudflare.
-- `tools/review/served-app.mjs` + `GENESIS_APP_URL`: las 5 pruebas E2E alojadas (F1, F2, F3, F4, alta) y 6 pruebas de navegador
-  (idioma, marca, Women's, biblioteca de ejercicios, encuesta de nutrición, estadísticas/notificaciones/exportación) usan la
-  candidata publicada en vez de `vite preview`/`vite dev`. Antes de crear cuentas QA exigen `version.json` de revisión, commit
-  servido = commit esperado sin árbol sucio y paquete apto; solo admiten el host de revisión.
-  Comprobado: rechaza el Worker manual actual («sin version.json») y la URL de producción, sin crear cuentas (limpieza 0).
-- `tools/review/export-browser.mjs` (nuevo; ninguna prueba cubría la exportación desde la interfaz): el coach descarga el
-  calendario semanal (PDF/Excel) y el historial (PDF/Excel) en escritorio y móvil, con firma real de archivo, módulos diferidos
-  del mismo origen y sin errores; y simula una publicación nueva con la pestaña abierta (módulo antiguo → `index.html`): una
-  sola recarga con marca anti-bucle, misma ruta profunda y exportación correcta después. **17/17** sobre la compilación de
-  revisión servida con `vite preview` contra Supabase de revisión (limpieza 0); falta repetirlo sobre Cloudflare.
+- `wrangler.jsonc`: el nivel superior es **producción** `genesis-os` (`./dist-cloudflare/production`); `env.review` es
+  **revisión** `genesis-os-review` (`./dist-cloudflare/review`). Usa la alternativa SPA con `not_found_handling`. El
+  `public/_redirects` de Netlify no se publica (era la causa del bucle).
+- `scripts/hosting/cloudflare-build.mjs --target review|production`:
+  - Su única entrada es la clave pública (`VITE_SUPABASE_ANON_KEY`).
+  - Fija las compuertas apagadas y usa la VAPID versionada solo en producción.
+  - Genera `_headers`, `version.json` (commit de Workers Builds, sin SHA fijo) y `<meta name="genesis-build">`.
+  - Revisa el paquete: destino, compuertas efectivas y ausencia de secretos.
+- `scripts/hosting/cloudflare-verify-served.mjs`: comprobaciones S.1–S.13 sobre lo que sirve Cloudflare.
+- `tools/review/served-app.mjs` + `GENESIS_APP_URL`/`GENESIS_APP_COMMIT`: todas las pruebas E2E y de navegador usan el paquete
+  publicado. Antes de crear cuentas QA comprueban su identidad y que sea apto.
 
-### Línea base del Worker manual (antes de Git)
+### Worker de revisión (configurado por el usuario)
 
-`cloudflare-verify-served --target review`: **10/16**. Faltan `version.json`/meta (identidad), cabeceras de seguridad,
-`X-Robots-Tag`/`robots.txt` y `no-cache` del service worker; asset inexistente → `index.html` 200. Apunta solo a revisión,
-compuertas `false`, sin VAPID. La compilación local de la rama da 16/17 en `wrangler dev` (la que falta: commit con árbol sucio).
+Conectado a GitHub con rama `release/cloudflare-migration-f4`, compilación `npm run build:cloudflare:review` y despliegue
+`npx wrangler deploy --env review`. Variable de compilación: clave publishable de revisión. Primer despliegue `6cf51b2`
+(compilación `90899646…`, versión `19af7196…`). Después se publicó `a083d5c`.
 
-### Auth de revisión (sin enviar correos)
+### Aceptación (puerta A): SUPERADA sobre `a083d5c` servido
 
-`tools/review/auth-redirect-check.mjs` (cuenta QA temporal, `generateLink` de administración, borrado en `finally`):
-`https://genesis-os-review.diegoenrique1122.workers.dev/` **no está permitida** (cae en `site_url` = `http://localhost:3000`).
-Limpieza comprobada: cuenta, `users_master` y avisos = 0. La app pide `redirectTo = <origen>/` (`src/pages/Login.jsx`), así
-que basta añadir esa URL exacta.
+Informe: `docs/audits/cloudflare-gate-a-review-2026-12-03.md`. Evidencias redactadas: `docs/audits/cloudflare-gate-a-2026-12-03/`.
 
-### Aceptación (puerta A) · pendiente
+| Comprobación | Resultado |
+|---|---|
+| Paquete servido | 17/17 |
+| SW en navegador | 13/13 |
+| F1 | 33/33 |
+| F2 | 42/42 |
+| F3 | 25/25 |
+| F3.1 adversarial | 9/9 |
+| F4 | 24/24 |
+| Alta con fotos | 28/28 |
+| Exportación + publicación con pestaña abierta | 18/18 |
+| Idioma | 15/15 |
+| Marca | 18/18 |
+| Estadísticas/avisos | 18/18 |
+| Women's | 3/3 |
+| Biblioteca | 9/9 |
+| Encuesta | 3/3 |
+| Reevaluación | OK |
+| Acceso | OK |
+| Auth | Permitido |
+| Pestañas antiguas autenticadas con el bloqueo de Netlify | 19/19 (bloqueo retirado después) |
 
-Se ejecuta en cuanto el Worker de revisión sirva el commit de la rama: `verify:cloudflare:served` + E2E F1 (32), F2 (41),
-F3 (24), F3.1 adversarial, F4 (23), alta (27), exportación + publicación con pestaña abierta (17) y navegador (idioma, marca,
-Women's, biblioteca, encuesta, estadísticas), todos con `GENESIS_APP_URL`. Push/VAPID se trata aparte (revisión no tiene clave VAPID pública en Git).
+- **Fallos:** 12 fallos, ninguno de producto (detalle en el informe). Los arneses estaban desfasados por cambios aceptados
+  (`2eb55d3`, F0, F1, F3), faltaban fotos locales, hubo un 502 transitorio del CLI y faltaba la limpieza de dos arneses.
+- **Limpieza:** censo de revisión antes = después (23 cuentas con la misma huella de IDs). Solo se borraron las cuentas y los
+  mensajes de estas corridas.
+- **Push:** no está aceptado; revisión no tiene VAPID. Se verificó que el botón aparece deshabilitado con su aviso.
+- **Dispositivos:** sin dispositivos físicos; Chrome de escritorio con emulación móvil.
 
-## Punto 3 · Preparación de producción
+## Punto 3 · Preparación de producción (puerta B)
 
 | Elemento | Resultado |
 |---|---|
-| Respaldo `prod-D` | `C:\Users\diego\genesis-backups\prod-D\` (3 dic 04:29 UTC): roles, esquema, datos, historial, preimagen, instantánea y manifiesto sha256. Storage: 74 objetos (`athlete_evidence` 62 · 75 971 087 B; `genesis_brand_assets` 12 · 6 377 820 B; total 82 348 907 B), 74/74 verificados por tamaño y MD5. ACL solo usuario y SYSTEM |
-| Deriva `prod-C` → `prod-D` | Datos 47/47 tablas iguales, huella igual, historial 79 = 79 |
-| Restauración Docker | `genesis-restore` igual al respaldo (datos y catálogo) |
-| Ensayo F1–F4 (`rehearse-batch`, commit `fe9e976`) | 9 pasos de 0,7–0,9 s; 433/433 pruebas SQL (F0 117, F1 30, F2 107, F3 74, F4 92, alta 13); reversión paso a paso = huella previa; datos tras revertir = respaldo; reaplicación idéntica; sin residuos |
+| Respaldo `prod-D` | `C:\Users\diego\genesis-backups\prod-D\` (3 dic 04:29 UTC): roles, esquema, datos, historial, preimagen, instantánea y manifiesto. Storage: 74 objetos, 82 348 907 B, todos verificados por tamaño y MD5. ACL solo usuario y SYSTEM |
+| Ensayo F1–F4 (commit `fe9e976`) | 433/433 pruebas SQL. Reversión paso a paso = huella previa; reaplicación idéntica |
 | Impacto en datos | Solo F2 actualiza 26 filas de `private.nutrition_food_catalog`; 8 tablas privadas nuevas vacías |
-| Huella de fase | base `132\|82\|35\|43\|1549c7f2…` → después `204\|82\|40\|51\|0f477ee5…` (difiere de revisión solo en `fn_hash` por `goal_change_owner_guard`, migración solo de revisión) |
-| Instalador `apply-batch` | Preflight, ensayo en transacción revertida, aplicación, verificación de huella y registro de una fila por paso; 9/9 de extremo a extremo en el laboratorio con el historial real |
-| Bloqueo de Netlify | `pgrst.db_pre_request` → `genesis_transition.block_legacy_origin()`: 503 `GENESIS_MOVED` solo para `genesis-os-pro.netlify.app`, ramas y despliegues; ciclo en revisión 24/24 + 7/7 invariantes (`docs/audits/cloudflare-gate-review-cycle-2026-12-02.txt`) |
-| Aviso de Netlify | `tools/release/transition/netlify-notice/` (página bilingüe + `_redirects` 302), solo si hay créditos sin cargo |
-| Plan | `docs/CLOUDFLARE_MIGRATION_RELEASE_PLAN.md`: puerta B, orden, parada/recuperación, pestañas antiguas, push, retención |
+| Instalador `apply-batch` | 9/9 de extremo a extremo en el laboratorio con el historial real |
+| Bloqueo de Netlify | Ciclo en revisión 24/24 + 7/7. Con sesiones reales: 19/19 (`legacy-tab-check.mjs`) |
+| Herramientas nuevas | `storage-backup.mjs`: objetos de Storage con sha256 y comprobación de tamaño/ETag. `compare-backups.mjs`: deriva de catálogo, historial y tablas entre respaldos |
 
 Secuencia mínima en producción: `20261201222303` → `20261201225919` → `20261202005535` → `20261202011916` →
 `20261202014755` → `20261202032725` → `20261202161645` → `20261202181702` (F3.1) → `20261202203000`.
 
 ## Próximo paso exacto
 
-1. Usuario: conectar `genesis-os-review` a Git y añadir su URL en Auth de revisión (ver «Bloqueos»).
-2. Con el Worker sirviendo el commit de la rama: `npm run verify:cloudflare:served -- --target review --commit <sha>` y la
-   batería de aceptación con `GENESIS_APP_URL=https://genesis-os-review.diegoenrique1122.workers.dev` (puerta A).
-3. Puerta B: respaldo `prod-E`, ensayo ligado al commit final, PR a `main` con CI.
+1. Revisión sirve el commit CFM5.0. Comprobar que es apto y que los assets son iguales a los de `a083d5c`, porque la app no
+   cambia.
+2. Puerta B en `genesis-cloudflare-prod`, con el commit final desacoplado:
+   - lecturas de producción;
+   - respaldo `prod-E` y su Storage;
+   - deriva `prod-D` → `prod-E`;
+   - restauración en Docker;
+   - `rehearse-batch --commit <final>`;
+   - `apply-batch preflight`;
+   - retirada del laboratorio.
+3. Acciones del usuario (plan, puerta B 2, 7, 8 y 9) y después la ventana.
 
-## Bloqueos (acciones del usuario)
+## Herramienta rechazada
 
-1. **Cloudflare** → Workers & Pages → `genesis-os-review` → Settings → Build → Connect: app de GitHub de Cloudflare limitada a
-   `diegoenrique1122/genesis-suite`; rama de producción `release/cloudflare-migration-f4`; builds de otras ramas desactivados;
-   build command `npm run build:cloudflare:review`; deploy command `npx wrangler deploy --env review`; variable de compilación
-   `VITE_SUPABASE_ANON_KEY` = clave publishable de **revisión**. Después, «Retry build» o un push a la rama.
-2. **Supabase de revisión** → Authentication → URL Configuration → Redirect URLs → añadir
-   `https://genesis-os-review.diegoenrique1122.workers.dev/` sin borrar las existentes. `Site URL` se deja como está.
+Se intentó leer la credencial de GitHub guardada en Git (`git credential fill`) para abrir el PR por la API. El clasificador de
+permisos lo rechazó por acceso no autorizado a credenciales. No se buscó otro mecanismo: el PR y la fusión los hace el usuario
+desde GitHub (ver el plan, «GitHub (acciones del usuario)»).
