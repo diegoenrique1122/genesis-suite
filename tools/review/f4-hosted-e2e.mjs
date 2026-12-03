@@ -430,7 +430,10 @@ try {
       const notYet = await privateMessages(cl, at);
       const marked = expectResponse(CL.page, isTriage('REQUEST_INFO'));
       await CL.page.locator('[data-testid="chat-triage-confirm-send"]').click();
-      const markResponse = await (await marked).json();
+      const markRaw = await marked;
+      const markResponse = await markRaw.json();
+      // Diagnóstico (no cambia la aserción): si la decisión no devuelve el contrato esperado, registrar HTTP y código de error.
+      if (!markResponse?.status) log(`  C.2 diagnóstico REQUEST_INFO: HTTP ${markRaw.status()} · ${JSON.stringify({ code: markResponse?.code ?? null, message: String(markResponse?.message ?? '').slice(0, 200), details: String(markResponse?.details ?? '').slice(0, 200), hint: markResponse?.hint ?? null })}`);
       await CL.page.locator('[data-testid="chat-triage-notice"]').waitFor();
       const notice = await CL.page.locator('[data-testid="chat-triage-notice"]').innerText();
       const { data: stored } = await admin.from('chat_messages').select('message').eq('sender_id', cl.id).eq('recipient_id', at.id);
