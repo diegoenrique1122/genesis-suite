@@ -1,0 +1,4 @@
+# 2026-12-03T19:44:36Z · apply-batch status (solo lectura)
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 88 · lote registrado 9/9 · lote completo
+  huella de fase actual 204|82|40|51… · esperada 204|82|40|51…
+exit=0

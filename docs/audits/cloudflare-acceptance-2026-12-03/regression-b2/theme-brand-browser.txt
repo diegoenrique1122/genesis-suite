@@ -1,0 +1,19 @@
+paquete servido genesis-os-review.diegoenrique1122.workers.dev · commit 691c8924d60cf709cddf6ea9b266a27c36506a83
+PASS crimson /coach
+PASS crimson /coach/settings
+PASS crimson /coach/client/<uuid>
+PASS crimson /client
+PASS crimson /client/entrenamiento
+PASS crimson /client/arquitecto
+PASS crimson /client/disciplina
+PASS crimson /client/womens-performance
+PASS light /coach
+PASS light /coach/settings
+PASS light /coach/client/<uuid>
+PASS light /client
+PASS light /client/entrenamiento
+PASS light /client/arquitecto
+PASS light /client/disciplina
+PASS light /client/womens-performance
+PASS actualización de marca del coach en sesión abierta del atleta
+PASS limpieza: cuentas, perfiles, avisos y logo de prueba de la corrida 66aac82d {"auth":0,"users_master":0,"coaches":0,"athletes":0,"avisos":0,"objetos":0}

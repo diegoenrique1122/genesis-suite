@@ -1,0 +1,45 @@
+PASS G0 | claves y URL corresponden solo a genesis-f5-review | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+PASS K0 | paquete de F2: apunta a revisión, sin el ref de producción, sin compuertas en el entorno ni archivos .env | esperado: true/false/0/0 | observado: true/false/0/0
+PASS K0.S | paquete servido por genesis-os-review.diegoenrique1122.workers.dev: version.json de revisión, commit esperado y árbol limpio | esperado: b7532606e45b3d8e420b9a0b28d6654394f5d626 | observado: b7532606e45b3d8e420b9a0b28d6654394f5d626
+PASS S0 | datos QA: Super Admin, 3 coaches (Ignición, Evolución, Élite) y 15 atletas | esperado: 4/15 | observado: 4/15
+PASS J.1 | el atleta responde (móvil, ES) y su navegador completa la propuesta: el servidor la guarda sin el coach conectado | esperado: 200/200/true/READY | observado: 200/200/true/READY
+PASS J.1b | borrador de la propuesta: DRAFT, ATHLETE_PROPOSAL, autor = atleta, 7 × 4 comidas, empieza mañana (Bogotá) | esperado: DRAFT/ATHLETE_PROPOSAL/true/28/2026-12-04 | observado: DRAFT/ATHLETE_PROPOSAL/true/28/2026-12-04
+PASS J.1c | el coach recibe un único aviso NUTRITION_PROPOSAL sin datos de la encuesta | esperado: 1/false | observado: 1/false
+PASS J.2 | la tarea del coach muestra la propuesta lista para revisar | esperado: READY | observado: READY
+PASS J.2b | el coach abre «Cómo se calculó»: método, factor de actividad con ejercicio incluido, datos con unidad y sin suplementos | esperado: true | observado: true
+PASS J.2c | comparar vigente y borrador: 7 días y, como el plan actual tiene nutrientes desconocidos, la diferencia no se inventa | esperado: 7/true | observado: 7/true
+PASS J.3 | el coach fija la comida 1 del lunes por su clave estable; queda guardada y la interfaz la bloquea | esperado: 200/1:EVERY_DAY:1/true | observado: 200/1:EVERY_DAY:1/true
+PASS J.4 | sustituir un alimento recalcula con el catálogo y se guarda; la comida fijada no cambia | esperado: 200/USDA_FDC:171477/true | observado: 200/USDA_FDC:171477/true
+PASS J.5 | regenerar: la comida fijada queda idéntica, la libre se recalcula y queda traza (ajuste manual y regeneración) | esperado: 200/true/true/true | observado: 200/true/true/true
+PASS J.6 | guardar y recargar: el ajuste persiste y la comida sigue fijada tras recargar | esperado: 200/true/Martes · Comida 3 (ajustada por el coach) | observado: 200/true/Martes · Comida 3 (ajustada por el coach)
+PASS J.7 | aprobar ≠ vigente: seleccionarla para mañana la programa y la tarea se cierra | esperado: <uuid>/CLOSED | observado: <uuid>/CLOSED
+PASS J.8 | hoy el atleta sigue con su plan actual y ve el cambio programado | esperado: EFFECTIVE/<uuid>/<uuid>/2026-12-04 | observado: EFFECTIVE/<uuid>/<uuid>/2026-12-04
+PASS J.9 | repetir semana: versión NUEVA aprobada (REPEAT:origen) en cola tras la programada; la aprobada no cambia y hoy sigue el plan actual | esperado: APPROVED/REPEAT:<uuid>/2026-12-11/2/2026-12-04/<uuid> | observado: APPROVED/REPEAT:<uuid>/2026-12-11/2/2026-12-04/<uuid>
+PASS X.1 | alergia reconocida (EN, escritorio): leche y yogur excluidos, ningún alimento con leche en el borrador | esperado: READY/0/leche,yogur | observado: READY/0/leche,yogur
+PASS X.2 | guarda del servidor: un menú con una aclaración inventada en el cliente se rechaza y no crea nada | esperado: READY/true/0 | observado: READY/true/0
+PASS X.2b | alergia no reconocida: ficha REVIEW_REQUIRED sin menú (no equivale a «ninguna»), término pendiente y aviso | esperado: REVIEW_REQUIRED/0/kiwi/1/true/true | observado: REVIEW_REQUIRED/0/kiwi/1/true/true
+PASS X.2c | el coach registra la aclaración en la interfaz (ninguna vía de preparar menú mientras falta, tampoco la precarga manual) y, sin zona del plan, confirma la zona: menú READY con la restricción, zona confirmada y aclaración trazada antes de generar | esperado: 0/1/1/PENDING/true/READY/America/Lima/CONFIRMED/kiwi/true/<uuid>/1/true | observado: 0/1/1/PENDING/true/READY/America/Lima/CONFIRMED/kiwi/true/<uuid>/1/true
+PASS X.3 | rechazo de suplementos: preferencia registrada, cero sugerencias y no se confunde con alergia a la leche | esperado: DECLINED/0/ | observado: DECLINED/0/
+PASS X.4 | objetivo heredado ambiguo: ficha REVIEW_REQUIRED sin cifras ni borrador | esperado: REVIEW_REQUIRED/0 | observado: REVIEW_REQUIRED/0
+  X.5 avisos existentes sobre el atleta (otros flujos): ROUTINE_APPROVED
+PASS X.5 | sin coach: propuesta BLOCKED (NO_COACH) visible para el atleta, sin aviso de propuesta para nadie | esperado: BLOCKED/NO_COACH/0 | observado: BLOCKED/NO_COACH/0
+PASS X.6 | coach Ignición: propuesta BLOCKED (COACH_READ_ONLY), ninguna acción en su interfaz y el servidor rechaza preparar | esperado: BLOCKED/COACH_READ_ONLY/0/true | observado: BLOCKED/COACH_READ_ONLY/0/true
+  X.6 texto de solo lectura visible: 1
+PASS X.7 | coach ajeno: no puede leer ni actuar sobre la propuesta de otro atleta | esperado: true | observado: true
+PASS X.8 | dos FULFILL simultáneos (atleta y coach) y un reintento: una sola versión creada, el resto recibe la existente | esperado: 1/false/1 | observado: 1/false/1
+PASS X.9 | coach Élite (EN, móvil): tarea y «How it was calculated» en inglés | esperado: READY/true | observado: READY/true
+PASS X.10 | Disciplina (F3; camino antiguo retirado) registra hoy un plan semanal de 7 días (3 comidas del día resuelto) | esperado: EFFECTIVE/2026-12-03/3/3/null/<uuid> | observado: EFFECTIVE/2026-12-03/3/3/null/<uuid>
+PASS X.11 | reevaluación aprobada en la interfaz: nueva revisión, su propuesta queda lista sin pasos extra y la anterior se reemplaza | esperado: 2/READY/true | observado: 2/READY/true
+PASS X.12 | interrupción tras guardar: la respuesta queda guardada (200), la propuesta de esa revisión PENDING y sin borrador | esperado: 200/pollo, pavo, arroz, avena, aceite de oliva, banano, brócoli/1/PENDING/0 | observado: 200/pollo, pavo, arroz, avena, aceite de oliva, banano, brócoli/1/PENDING/0
+PASS X.12b | al volver a abrir la app se recupera sola: un único FULFILL creado, READY, una versión y la respuesta intacta; abrirla otra vez no repite nada | esperado: READY/1/true/READY/1/1/true | observado: READY/1/true/READY/1/1/true
+PASS X.13 | cambio de objetivo aprobado en la interfaz: nueva revisión con la última actividad declarada (HIGH, 5), su revisión y fecha de origen; propuesta lista y el coach la ve pendiente de confirmar | esperado: 2/HIGH/5/1/true/READY/SURVEY_INHERITED/1/true | observado: 2/HIGH/5/1/true/READY/SURVEY_INHERITED/1/true
+PASS X.13b | el atleta confirma la actividad heredada en su interfaz: queda registrada (rol, fecha y revisión de origen) sin nueva revisión | esperado: 200/OWNER/1/true/2 | observado: 200/OWNER/1/true/2
+PASS X.14 | el atleta cambia solo su actividad: nueva revisión (LIGHT, 2) sin procedencia heredada, resto de respuestas intacto, propuesta nueva lista y la anterior reemplazada | esperado: READY/200/3/LIGHT/2/false/true/READY/SUPERSEDED | observado: READY/200/3/LIGHT/2/false/true/READY/SUPERSEDED
+PASS X.15 | sin actividad previa no se inventa; sin zona del plan el coach no prepara en silencio: su ficha exige confirmar la zona | esperado: null/PENDING/false/false/true | observado: null/PENDING/false/false/true
+PASS X.15b | al abrir la app la ficha pide solo la actividad; el atleta la aporta en su interfaz: nueva revisión con el resto intacto y propuesta lista con la zona de su dispositivo | esperado: REVIEW_REQUIRED/activityLevel/200/3/MODERATE/3/true/READY/ATHLETE_DEVICE | observado: REVIEW_REQUIRED/activityLevel/200/3/MODERATE/3/true/READY/ATHLETE_DEVICE
+PASS G.escritorio | 7 perfiles × 4 apps (escritorio): acceso solo donde corresponde y bloqueo esperado en el resto | esperado: 0 | observado: 0
+PASS G.movil | 7 perfiles × 4 apps (movil): acceso solo donde corresponde y bloqueo esperado en el resto | esperado: 0 | observado: 0
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, avisos, programas, planes, diarios y audit_logs QA | esperado: 0/0/0/0/0/0/0/0 | observado: 0/0/0/0/0/0/0/0
+RESUMEN F2 E2E ALOJADA f2b217a8: 42 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f2-hosted-f2b217a8.json

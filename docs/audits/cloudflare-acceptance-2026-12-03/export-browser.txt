@@ -1,0 +1,19 @@
+PASS K0.S | paquete servido por genesis-os-review.diegoenrique1122.workers.dev: commit esperado y paquete apto | b7532606e45b3d8e420b9a0b28d6654394f5d626
+PASS escritorio.1 | calendario semanal → PDF | Calendario_VIP_QA_export_<corrida>.pdf · 6212 B
+PASS escritorio.2 | calendario semanal → Excel | Calendario_VIP_QA_export_<corrida>.xlsx · 16686 B
+PASS escritorio.3 | historial → PDF | historial-atleta-<uuid>.pdf · 13253 B
+PASS escritorio.4 | historial → Excel | historial-atleta-<uuid>.xlsx · 17870 B
+PASS escritorio.5 | módulos JS (incluidos los diferidos de exportación) del mismo origen, 200 y tipo JavaScript | 58 módulos (10 diferidos al exportar) · ajenos 0 · fallidos 0
+PASS escritorio.6 | sin errores de página | 0
+PASS movil.1 | calendario semanal → PDF | Calendario_VIP_QA_export_<corrida>.pdf · 6212 B
+PASS movil.2 | calendario semanal → Excel | Calendario_VIP_QA_export_<corrida>.xlsx · 16686 B
+PASS movil.3 | historial → PDF | historial-atleta-<uuid>.pdf · 13253 B
+PASS movil.4 | historial → Excel | historial-atleta-<uuid>.xlsx · 17870 B
+PASS movil.5 | módulos JS (incluidos los diferidos de exportación) del mismo origen, 200 y tipo JavaScript | 58 módulos (10 diferidos al exportar) · ajenos 0 · fallidos 0
+PASS movil.6 | sin errores de página | 0
+PASS S.1 | módulo de una publicación anterior → una sola recarga con marca anti-bucle | módulo sustituido document-export-CErAqt4q.js · recarga true · marca sí
+PASS S.2 | tras la recarga sigue en la ruta profunda | https://genesis-os-review.diegoenrique1122.workers.dev/coach/client/<uuid>?tab=history
+PASS S.3 | tras la recarga la exportación PDF funciona | 13253 B
+PASS S.4 | sin errores de página no gestionados | 0
+PASS Z | limpieza: cuentas, users_master y perfiles de la corrida | {"auth":0,"users_master":0,"athletes":0,"coaches":0}
+RESUMEN EXPORTACIÓN 4ebe3283: 18 PASS, 0 FAIL. Evidencia: C:\Users\diego\genesis-cloudflare\.lab\review-evidence\export-4ebe3283.json

@@ -18,6 +18,7 @@ previa como antecedente; ya no son instrucciones para repetir la instalación.
 | 2 · Cloudflare de revisión + aceptación (puerta A) | **Aceptado en revisión.** Worker `genesis-os-review` conectado a Git; batería completa sobre el paquete servido `a083d5c` en verde (`docs/audits/cloudflare-gate-a-review-2026-12-03.md`) |
 | 3 · Preparación de producción (puerta B) | **Superada.** PR #4 y CI correctos; paneles preparados; respaldo `prod-E` comprobado al abrir la ventana, sin deriva y con Storage 74/74 íntegro |
 | 4 · Publicación y cierre | **Publicada y verificada públicamente (16/16).** Nueve migraciones registradas y datos conservados. Falta la aceptación autenticada del usuario; push y dispositivos físicos siguen sin aceptación |
+| 5 · Aceptación técnica posterior (QA) | **APTO CON LIMITACIONES (hosting y uso operativo).** Producción solo en lectura; batería completa, brechas y barrido en revisión. Correcciones de interfaz en `qa/cloudflare-acceptance-20261203`, validadas en revisión y **no publicadas**. Informe: `docs/audits/cloudflare-acceptance-2026-12-03.md` |
 
 Leyenda: *implementado* = en la rama; *probado en local*; *aceptado en revisión* = sobre el paquete servido por
 `genesis-os-review`; *instalado en producción* = migraciones registradas; *publicado* = Worker `genesis-os` sirviendo el commit
@@ -172,13 +173,11 @@ Secuencia mínima en producción: `20261201222303` → `20261201225919` → `202
 
 ## Próximo paso exacto
 
-1. Ensayo ligado a la punta del PR (CFM5.3), preflight de producción con ese commit y retirada del laboratorio.
-2. Acciones del usuario:
-   - abrir el PR sin fusionar, con CI en verde;
-   - añadir la URL de Cloudflare en Redirect URLs de producción;
-   - crear el Worker `genesis-os` conectado a `main`;
-   - confirmar la ventana.
-3. Ventana: pasos 1–4 ejecutados aquí, paso 5 (fusión) por el usuario, pasos 6–7 verificados aquí y pasos 8–9 por el usuario.
+Lo anterior (ensayo, PR, Worker y ventana) ya está hecho. Después de la aceptación técnica del 3 de diciembre:
+
+1. Diego retira de producción la función Edge `generate-athlete-analysis` y el secreto `GEMINI_API_KEY` (defecto D2 del informe de QA; procedimiento en ese informe).
+2. Diego hace el recorrido autenticado con su propia cuenta de coach (lista mínima en el informe de QA) y reactiva push en su dispositivo.
+3. Si Diego aprueba, se publican las correcciones de `qa/cloudflare-acceptance-20261203` con el procedimiento del informe (PR a `main`, Workers Builds y verificación sin cuentas).
 
 ## Herramienta rechazada
 

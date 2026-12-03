@@ -1,0 +1,16 @@
+# 2026-12-03T20:27Z · inventario de funciones Edge (solo metadatos: list_edge_functions; nada se invocó ni se cambió)
+REVISIÓN tmavvpogmyhecocmhrtz
+  genesis-account-lifecycle   ACTIVE v1  verify_jwt=true  ezbr 9728e2fd…
+  genesis-athlete-boundary    ACTIVE v2  verify_jwt=true  ezbr 793c2441…
+  (sin genesis-push-delivery: la entrega push no puede probarse en revisión)
+PRODUCCIÓN kfcprkjhlcimdfcxputm
+  genesis-push-delivery       ACTIVE v2  verify_jwt=false ezbr 545a48ba…
+  generate-athlete-analysis   ACTIVE v11 verify_jwt=true  ezbr 6da5fc4d…  ← retirada del código en 2eb55d3 («reemplazar IA por historial exportable»); sigue desplegada
+  genesis-athlete-boundary    ACTIVE v6  verify_jwt=true  ezbr 793c2441…  (= revisión)
+  genesis-account-lifecycle   ACTIVE v8  verify_jwt=true  ezbr 22df7287…
+Revisión version.json: push_public_key=false (sin VITE_GENESIS_VAPID_PUBLIC_KEY en la compilación de revisión).
+Paridad genesis-account-lifecycle: se descargó el fuente de ambos proyectos (supabase functions download en un directorio temporal, sin tocar enlaces): index.ts idéntico entre producción y revisión (sha256 a5783cb5…), deno.json idéntico (f88b21c9…). Las huellas del paquete difieren solo por la ruta de entrada. El repositorio difiere textualmente porque la descarga es el fuente transpilado (sin tipos TypeScript); no se afirma diferencia funcional con el repositorio.
+Nombres de secretos Edge (supabase secrets list -o json, solo el campo name; valores nunca leídos ni impresos):
+  revisión:   SUPABASE_* (7) · sin GENESIS_VAPID_PUBLIC_KEY / GENESIS_VAPID_PRIVATE_KEY / GENESIS_VAPID_SUBJECT
+  producción: GEMINI_API_KEY · GENESIS_VAPID_PRIVATE_KEY · GENESIS_VAPID_PUBLIC_KEY · GENESIS_VAPID_SUBJECT · SUPABASE_* (7)
+  → producción conserva GEMINI_API_KEY junto a generate-athlete-analysis ACTIVE; no se sabe si esa clave sigue siendo válida.

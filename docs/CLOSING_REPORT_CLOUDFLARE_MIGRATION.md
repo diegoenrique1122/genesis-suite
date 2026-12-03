@@ -75,3 +75,25 @@ idioma, unidades ni entrega push a esa confirmación.
 3. Safari y dispositivos físicos siguen sin aceptación. F5 permanece sin iniciar.
 
 No declarar el piloto ni la aceptación autenticada completos a partir de las comprobaciones HTTP.
+
+## Aceptación técnica posterior (QA, 3 de diciembre de 2026)
+
+Informe completo, matriz de cobertura y defectos: `docs/audits/cloudflare-acceptance-2026-12-03.md`.
+
+- **A. Commit publicado** (`92fa65d`; en revisión, `b753260` con el mismo árbol):
+  - producción, solo en lectura: 16/16 paquete, 13/13 service worker, 8/8 bloqueo de Netlify, acceso público correcto y lote 9/9 con historial 88;
+  - revisión: 262/262 en 17 arneses y 36/38 en el arnés de brechas (tope Ignición en la app servida, activaciones simultáneas por el último cupo, invitaciones, rutas, peticiones manipuladas, lb, chat);
+  - barrido de 45 pantallas.
+- **Defectos corregidos** en la rama `qa/cloudflare-acceptance-20261203`, solo frontend, **no publicados en producción**:
+  - diálogo de activación con códigos y en español para coaches en inglés;
+  - contraste 1,14:1;
+  - 14 controles sin nombre accesible;
+  - códigos de plan visibles.
+- **B. Regresión** en revisión sobre los commits servidos `ab0de4c` y `691c892`: 262/262 en 17 arneses, brechas 38/38 y barrido sin controles sin nombre ni códigos en las pantallas de coach y atleta.
+  Un fallo intermitente de la bandeja se debe a un timeout del servidor (57014) y queda como defecto D13 pendiente.
+- **Pendiente de Diego:**
+  - retirar de producción la función Edge `generate-athlete-analysis` (retirada del código en `2eb55d3`), que sigue ACTIVE con el secreto `GEMINI_API_KEY`;
+  - el recorrido autenticado con su cuenta;
+  - push en el dominio nuevo, Safari y dispositivos físicos;
+  - aprobar la publicación de las correcciones.
+- **Veredicto:** APTO CON LIMITACIONES para el hosting y el uso operativo. No es una aceptación clínica ni comercial, ni del piloto completo. F5 sigue sin iniciar.
