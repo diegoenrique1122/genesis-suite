@@ -1,4 +1,5 @@
-// Service worker, caché y rutas profundas EN EL NAVEGADOR sobre la candidata servida por Cloudflare (solo revisión).
+// Service worker, caché y rutas profundas EN EL NAVEGADOR sobre la candidata servida por Cloudflare (revisión) o, con
+// --production-public, sobre el dominio oficial sin sesión (GENESIS_APP_COMMIT=<sha> node tools/review/served-sw-browser.mjs --production-public).
 //   GENESIS_APP_URL=https://genesis-os-review.diegoenrique1122.workers.dev [GENESIS_APP_COMMIT=<sha>] \
 //     node tools/review/with-review-keys.mjs tools/review/served-sw-browser.mjs
 // Complementa a scripts/hosting/cloudflare-verify-served.mjs (comprobaciones HTTP) con lo que solo se ve en un navegador real:
@@ -10,13 +11,27 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { assertServedCandidate, servedApp } from './served-app.mjs';
 
-const SERVED = servedApp();
-if (!SERVED) throw new Error('served-sw-browser solo funciona con GENESIS_APP_URL (candidata servida por Cloudflare).');
+// --production-public: el mismo recorrido sobre el dominio OFICIAL, sin claves ni sesión. Todas las llamadas a Supabase ya se
+// responden localmente (ver más abajo), así que nada llega al proyecto de producción. Exige GENESIS_APP_COMMIT.
+const PRODUCTION = process.argv.includes('--production-public');
+const PRODUCTION_URL = 'https://genesis-os.diegoenrique1122.workers.dev';
+const SERVED = PRODUCTION ? { origin: PRODUCTION_URL, host: new URL(PRODUCTION_URL).host } : servedApp();
+if (!SERVED) throw new Error('served-sw-browser solo funciona con GENESIS_APP_URL (candidata servida por Cloudflare) o --production-public.');
+async function productionIdentity() {
+  const want = process.env.GENESIS_APP_COMMIT?.trim();
+  if (!want) throw new Error('--production-public exige GENESIS_APP_COMMIT');
+  const info = await (await fetch(`${SERVED.origin}/version.json`, { headers: { 'cache-control': 'no-cache' } })).json();
+  const flagsOff = Object.values(info.flags ?? {}).every((v) => v === 'false') && Object.keys(info.flags ?? {}).length === 2;
+  if (info.target !== 'production' || info.worker !== 'genesis-os' || info.supabase_ref !== 'kfcprkjhlcimdfcxputm' || info.dirty !== false || !info.commit?.startsWith(want) || !flagsOff) {
+    throw new Error(`producción no sirve el commit esperado con compuertas apagadas: ${info.target} ${info.commit}`);
+  }
+  return { commit: info.commit };
+}
 const REPO = resolve(import.meta.dirname, '../..');
 const results = [];
 const ok = (id, what, pass, observed) => { results.push({ id, what, pass: Boolean(pass), observed }); console.log(`${pass ? 'PASS' : 'FAIL'} ${id} | ${what} | ${observed}`); };
 
-const bundle = await assertServedCandidate(SERVED);
+const bundle = PRODUCTION ? await productionIdentity() : await assertServedCandidate(SERVED);
 ok('K0.S', `paquete servido por ${SERVED.host}: commit esperado y paquete apto`, true, bundle.commit);
 const swText = await (await fetch(`${SERVED.origin}/genesis-sw.js`, { headers: { 'cache-control': 'no-cache' } })).text();
 ok('W.0', 'genesis-sw.js servido sin manejador fetch (no intercepta ni cachea la app)', !/addEventListener\(\s*["']fetch["']/.test(swText) && /addEventListener\(\s*["']push["']/.test(swText), `${swText.length} bytes`);
@@ -34,7 +49,7 @@ try {
   await page.goto(`${SERVED.origin}/register/athlete`);
   await page.locator('h1').first().waitFor();
   const meta = await page.locator('meta[name="genesis-build"]').getAttribute('content');
-  ok('W.1', 'ruta profunda pública carga con la identidad del paquete servido', meta?.startsWith(`review ${bundle.commit.slice(0, 12)}`), meta);
+  ok('W.1', 'ruta profunda pública carga con la identidad del paquete servido', meta?.startsWith(`${PRODUCTION ? 'production' : 'review'} ${bundle.commit.slice(0, 12)}`), meta);
 
   const reg = await page.evaluate(async () => {
     const r = await navigator.serviceWorker.ready;
@@ -80,6 +95,6 @@ try {
 const passed = results.filter((r) => r.pass).length;
 const dir = resolve(REPO, '.lab/review-evidence');
 mkdirSync(dir, { recursive: true });
-writeFileSync(resolve(dir, `served-sw-${bundle.commit.slice(0, 7)}.json`), JSON.stringify({ app: SERVED.origin, commit: bundle.commit, at: new Date().toISOString(), results }, null, 2));
+writeFileSync(resolve(dir, `served-sw-${PRODUCTION ? 'production-' : ''}${bundle.commit.slice(0, 7)}.json`), JSON.stringify({ app: SERVED.origin, commit: bundle.commit, at: new Date().toISOString(), results }, null, 2));
 console.log(`SERVICE WORKER Y RUTAS · ${SERVED.host} · ${passed}/${results.length}`);
 process.exit(passed === results.length ? 0 : 1);
