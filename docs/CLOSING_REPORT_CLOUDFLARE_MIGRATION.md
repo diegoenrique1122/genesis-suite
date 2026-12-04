@@ -120,6 +120,6 @@ Informe completo y matriz de cierre: `docs/audits/post-cloudflare-closure-2026-1
   - REQUEST_INFO con 149 atletas: 50,8 → 15,3 ms.
 - **Interfaz D1, D3–D12:**
   - aceptada en revisión sobre `37b6d26`;
-  - publicación mediante PR de `fix/post-cloudflare-closure-20261203`, que Diego abre y fusiona (no hay `gh`).
+  - publicada mediante PR #5, commit `375f10a`; verificación posterior correcta (informe del 4 diciembre, sección 8).
 - **Push:** inventariado; entrega y clic en el dominio de Cloudflare siguen sin probar (prueba manual de Diego).
 - F5 sigue sin iniciar. El piloto no se declara aceptado.

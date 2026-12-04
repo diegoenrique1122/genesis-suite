@@ -278,9 +278,9 @@ Los párrafos previos al PR que siguen se conservan como antecedentes, no como a
 |---|---|
 | Servidor (D13) | **Publicado y verificado** en producción (sección 4) |
 | Retirada de la IA (D2) | **Hecha y verificada** en producción |
-| Interfaz (D1, D3–D12) | Aceptada en revisión sobre `37b6d26`. Pendiente de PR y merge (abajo) |
+| Interfaz (D1, D3–D12) | Publicada mediante PR #5, `375f10a`; verificaciones posteriores correctas (arriba) |
 
-**Bloqueo concreto.** En este equipo no está instalado `gh`. El uso de la credencial de Git contra la API de GitHub fue
+**Bloqueo histórico, resuelto mediante integración oficial.** En este equipo no está instalado `gh`. El uso de la credencial de Git contra la API de GitHub fue
 rechazado por el control de permisos el 3 dic (`docs/CLOUDFLARE_MIGRATION_RELEASE_PLAN.md`, «GitHub»). Por eso Diego tiene
 que abrir y fusionar el PR en github.com. No se sorteó.
 
@@ -377,10 +377,9 @@ idénticos: `git diff --stat 37b6d26 <punta> -- src public index.html package.js
 **Publicado y verificado públicamente:** las correcciones de interfaz D1, D3–D12 mediante PR #5 (sección 8).
 
 **Cierre integral del bloque: NO DECLARADO.** Faltan pasos de Diego:
-1. PR #5 y verificación posterior completados (sección 8); no repetir la publicación por este pendiente histórico;
-2. revocar las dos credenciales de Google (D2, D2b);
-3. el recorrido autenticado con su cuenta;
-4. la entrega y el clic de push en su dispositivo.
+1. revocar las dos credenciales de Google (D2, D2b);
+2. el recorrido autenticado con su cuenta;
+3. la entrega y el clic de push en su dispositivo.
 
 **¿Se puede empezar F5?** **Todavía no.** Queda en condiciones de empezar cuando:
 1. el PR esté fusionado y la verificación posterior en verde (paquete 16/16, SW 13/13, páginas públicas sin textos bajo 4,5:1 y escaneo con 0);
