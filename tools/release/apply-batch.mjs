@@ -16,7 +16,12 @@ import { join, resolve } from 'node:path';
 import {
   FINGERPRINT_SQL, arg, assertLinked, cliQuery, fail, flag, gitBlob, psqlContainer, readJson, redact, resolveCommit, sha256,
 } from './release-common.mjs';
-import { BATCH_F1_F4, BATCH_PREVIOUS } from './batch-f1-f4.mjs';
+import { selectedBatch } from './batches.mjs';
+
+// Lote: --batch f1-f4 (por defecto) o --batch d13 (tools/release/batches.mjs).
+const BATCH = selectedBatch();
+const BATCH_F1_F4 = BATCH.migrations;
+const BATCH_PREVIOUS = BATCH.previous;
 
 const ref = arg('--ref', { required: true });
 const expectedFile = resolve(arg('--expected', { required: true }));
@@ -30,6 +35,7 @@ const stepKey = ['apply', 'register'].includes(action) ? process.argv[process.ar
 
 const expected = readJson(expectedFile);
 if (expected.ref !== ref) fail(`la huella esperada es de ${expected.ref}, no de ${ref}.`);
+if ((expected.batch ?? 'f1-f4') !== BATCH.name) fail(`la huella esperada es del lote ${expected.batch ?? 'f1-f4'}, no de ${BATCH.name}.`);
 if (expected.pass !== true) fail('el ensayo de esa huella no se superó.');
 if (expected.release_commit !== commit) fail(`la huella se ensayó con ${expected.release_commit.slice(0, 12)}, no con ${commit.slice(0, 12)}.`);
 if (!local) assertLinked(ref);
@@ -203,5 +209,5 @@ for (;;) {
   registerStep(s.next, true);
 }
 const final = state();
-console.log(`LOTE F1–F4 en ${where}: ${same(final, expected.after_all) ? 'COMPLETO · catálogo = estado final ensayado' : 'catálogo DISTINTO del estado final ensayado'} · historial ${registeredVersions().length}`);
+console.log(`LOTE ${BATCH.label} en ${where}: ${same(final, expected.after_all) ? 'COMPLETO · catálogo = estado final ensayado' : 'catálogo DISTINTO del estado final ensayado'} · historial ${registeredVersions().length}`);
 process.exit(same(final, expected.after_all) ? 0 : 1);

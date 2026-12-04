@@ -13,7 +13,13 @@ import { join, resolve } from 'node:path';
 import {
   FINGERPRINT_SQL, SNAPSHOT_SQL, arg, compareMaps, fail, gitBlob, localJson, psqlContainer, readJson, redact, resolveCommit, sha256, writeJson,
 } from './release-common.mjs';
-import { BATCH_F1_F4, BATCH_PREVIOUS, BATCH_SUITES } from './batch-f1-f4.mjs';
+import { selectedBatch } from './batches.mjs';
+
+// Lote: --batch f1-f4 (por defecto) o --batch d13 (tools/release/batches.mjs).
+const BATCH = selectedBatch();
+const BATCH_F1_F4 = BATCH.migrations;
+const BATCH_PREVIOUS = BATCH.previous;
+const BATCH_SUITES = BATCH.suites;
 
 const LAB = Object.freeze({ id: 'genesis-restore', container: 'supabase_db_genesis-restore' });
 const backup = resolve(arg('--backup', { required: true }));
@@ -60,7 +66,7 @@ const snapshotBase = json(SNAPSHOT_SQL);
 const labDiffs = compareMaps('laboratorio≠respaldo', expected.snapshot, snapshotBase);
 const catalogDiffs = compareMaps('catálogo≠respaldo', expected.fingerprint, json(FINGERPRINT_SQL));
 if (labDiffs.length || catalogDiffs.length) fail('el laboratorio no es la copia exacta del respaldo; restaura de nuevo antes de ensayar.');
-console.log(`ENSAYO F1–F4 · respaldo ${manifest.ref} (${manifest.finished_at}) · commit ${commit.slice(0, 12)} · laboratorio = respaldo (${Object.keys(snapshotBase).length} tablas)`);
+console.log(`ENSAYO ${BATCH.label} · respaldo ${manifest.ref} (${manifest.finished_at}) · commit ${commit.slice(0, 12)} · laboratorio = respaldo (${Object.keys(snapshotBase).length} tablas)`);
 
 // ---------- 1. Aplicación en orden ----------
 const base = state();
@@ -143,13 +149,13 @@ const cycle = {
 };
 const pass = failedTotal === 0 && Number(residue) === 0 && Object.values(cycle).every(Boolean);
 const result = {
-  ref: manifest.ref, backup_manifest_sha256: manifestSha, backup_finished_at: manifest.finished_at, release_commit: commit,
+  batch: BATCH.name, ref: manifest.ref, backup_manifest_sha256: manifestSha, backup_finished_at: manifest.finished_at, release_commit: commit,
   started_at: started, finished_at: new Date().toISOString(), pass,
   previous: BATCH_PREVIOUS, base, after_all: afterAll,
   steps: steps.map(({ key, version, name, sha256: hash, before, after, ms, data }) => ({ key, version, name, sha256: hash, before, after, ms, data })),
   suites, tests_total: totalTests, tests_failed: failedTotal, residue: Number(residue), cycle,
 };
-const out = join(backup, 'expected-fingerprint-f1-f4.json');
+const out = join(backup, `expected-fingerprint-${BATCH.name}.json`);
 writeJson(out, result);
-console.log(`ENSAYO F1–F4 ${pass ? 'SUPERADO' : 'NO SUPERADO'} · huellas esperadas: ${out}`);
+console.log(`ENSAYO ${BATCH.label} ${pass ? 'SUPERADO' : 'NO SUPERADO'} · huellas esperadas: ${out}`);
 process.exit(pass ? 0 : 1);
