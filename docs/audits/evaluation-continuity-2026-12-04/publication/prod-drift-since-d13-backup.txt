@@ -1,0 +1,7 @@
+DERIVA kfcprkjhlcimdfcxputm: 2026-12-04T03:55:26.470Z → 2026-12-04T21:15:18.143Z
+  historial 88 → 89 (último 20261204031242) · catálogo DISTINTO · tablas 53/56 sin cambios
+  datos cambiados por uso: private.genesis_time_zone_names (null → 598 filas)
+  datos cambiados por uso: private.nutrition_survey_requests (4 → 5 filas)
+  datos cambiados por uso: system_notifications (18 → 18 filas)
+  mismo_proyecto=true · catalogo_identico=false · historial_identico=false · volcado_estable=true · mismas_tablas=false
+RESULTADO: deriva no prevista — no seguir sin analizarla.

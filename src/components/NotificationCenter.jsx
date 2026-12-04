@@ -32,6 +32,12 @@ const notificationTypeLabel = (type, copy) => {
     GOAL_CHANGE_REVIEW: copy('Revisar objetivo', 'Review objective'),
     GOAL_CHANGE_APPROVED: copy('Objetivo aprobado', 'Objective approved'),
     GOAL_CHANGE_UPDATED: copy('Revisión de objetivo', 'Objective review'),
+    PROTOCOL_REASSESSMENT_REQUEST: copy('Actualiza tu evaluación', 'Update your assessment'),
+    PROTOCOL_REASSESSMENT_REVIEW: copy('Evaluación lista para revisar', 'Assessment ready for review'),
+    PROTOCOL_REASSESSMENT_APPROVED: copy('Evaluación aprobada', 'Assessment approved'),
+    PROTOCOL_REASSESSMENT_UPDATED: copy('Evaluación actualizada', 'Assessment updated'),
+    NUTRITION_BASE_READY: copy('Base nutricional lista', 'Nutrition base ready'),
+    NUTRITION_PROPOSAL: copy('Propuesta nutricional por revisar', 'Nutrition proposal to review'),
     PROGRAM_UPDATED: copy('Programa actualizado', 'Program updated'),
     NEW_ATHLETE: copy('Nuevo atleta', 'New athlete'),
     ROUTINE_APPROVED: copy('Rutina aprobada', 'Routine approved'),
@@ -55,6 +61,30 @@ const notificationMessage = (type, copy, fallback) => {
     GOAL_CHANGE_REVIEW: copy('Un atleta respondió la evaluación de cambio de objetivo.', 'An athlete submitted a goal-change assessment. Open their record to review it.'),
     GOAL_CHANGE_APPROVED: copy('Tu entrenador revisó el cambio de objetivo.', 'Your coach reviewed your goal change. Check the decision and instructions on your dashboard.'),
     GOAL_CHANGE_UPDATED: copy('Hay una actualización en tu cambio de objetivo.', 'Your goal-change request has been updated. Check the decision on your dashboard.'),
+    PROTOCOL_REASSESSMENT_REQUEST: copy(
+      'Tu entrenador solicita actualizar tu evaluación. Revisa tus objetivos, actividad y preferencias para preparar una propuesta adaptada a tu situación actual. Tu historial y tu plan vigente se conservarán.',
+      'Your coach is asking you to update your assessment. Review your goals, activity and preferences so a proposal can be prepared for your current situation. Your history and current plan will be kept.'
+    ),
+    PROTOCOL_REASSESSMENT_REVIEW: copy(
+      'Un atleta completó la actualización de su evaluación. Revísala en General de su ficha.',
+      'An athlete completed their assessment update. Review it in the Overview tab of their record.'
+    ),
+    PROTOCOL_REASSESSMENT_APPROVED: copy(
+      'Tu entrenador aprobó la actualización de tu evaluación. Consulta sus indicaciones en tu panel.',
+      'Your coach approved your assessment update. Check their instructions on your dashboard.'
+    ),
+    PROTOCOL_REASSESSMENT_UPDATED: copy(
+      'Tu entrenador actualizó la solicitud de evaluación. Consulta sus indicaciones en tu panel.',
+      'Your coach updated the assessment request. Check their instructions on your dashboard.'
+    ),
+    NUTRITION_BASE_READY: copy(
+      'La evaluación aprobada ya puede convertirse en una propuesta semanal editable en Nutrición.',
+      'The approved assessment can now become an editable weekly proposal in Nutrition.'
+    ),
+    NUTRITION_PROPOSAL: copy(
+      'Hay una nueva revisión de la encuesta nutricional. La propuesta semanal aparece en la ficha del atleta.',
+      'There is a new nutrition survey revision. The weekly proposal appears in the athlete’s record.'
+    ),
     PROGRAM_UPDATED: copy('Tu programa fue actualizado. Revisa su estado y fechas.', 'Your program changed. Review its status and dates.'),
     ROUTINE_APPROVED: copy('Tu entrenador aprobó la rutina. Ya puedes revisarla.', 'Your coach approved the routine. You can now review it.'),
     NUTRITION_REVIEW: copy('Hay un plan nutricional listo para revisión.', 'A nutrition plan is ready for review.'),

@@ -1,0 +1,4 @@
+PASS encuesta, acceso cruzado, borrador, revisión, aprobación, selección, plan efectivo y reinicio conservando el plan
+PASS interfaz del atleta, plan efectivo, prellenado y solicitud de nueva encuesta
+PASS cuentas sintéticas eliminadas
+EXIT 0

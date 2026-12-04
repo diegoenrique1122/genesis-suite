@@ -1,0 +1,39 @@
+Publicación del servidor EVAL en producción (kfcprkjhlcimdfcxputm), 4 dic 2026 (~21:35 UTC), desde C:\Users\diego\genesis-closure-prod
+(desacoplada en 56ee006, CLI enlazado a producción). Salida literal de tools/release/apply-batch.mjs --batch eval
+--ref kfcprkjhlcimdfcxputm --expected <respaldo prod-eval-20261204>/expected-fingerprint-eval.json --commit 56ee006247618a2d125148cd883f7d69f44989c8
+
+$ ... preflight
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 89 · lote registrado 0/2 · próximo 20261204230000 genesis_evaluation_continuity
+  huella de fase actual 206|82|40|52… · esperada 206|82|40|52…
+
+$ ... apply eval-continuity
+  ✓ ensayo 20261204230000 genesis_evaluation_continuity: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+$ ... apply eval-continuity --execute
+  ✓ aplicada 20261204230000 genesis_evaluation_continuity · catálogo = estado ensayado
+$ ... register eval-continuity
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 89 · lote registrado 0/2 · próximo 20261204230000 genesis_evaluation_continuity (APLICADO, falta registrar)
+  huella de fase actual 211|82|41|52… · esperada 211|82|41|52…
+  ✓ registro (ensayo) 20261204230000: guardas cumplidas; revertido
+$ ... register eval-continuity --execute
+  ✓ registrada 20261204230000 · 1 sentencia · sha256 6cba73bb8e50… · historial 90
+
+$ ... apply eval-answers-contract
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 90 · lote registrado 1/2 · próximo 20261204234500 genesis_evaluation_answers_contract
+  huella de fase actual 211|82|41|52… · esperada 211|82|41|52…
+  ✓ ensayo 20261204234500 genesis_evaluation_answers_contract: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+$ ... apply eval-answers-contract --execute
+  ✓ aplicada 20261204234500 genesis_evaluation_answers_contract · catálogo = estado ensayado
+$ ... register eval-answers-contract
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 90 · lote registrado 1/2 · próximo 20261204234500 genesis_evaluation_answers_contract (APLICADO, falta registrar)
+  huella de fase actual 212|82|41|52… · esperada 212|82|41|52…
+  ✓ registro (ensayo) 20261204234500: guardas cumplidas; revertido
+$ ... register eval-answers-contract --execute
+  ✓ registrada 20261204234500 · 1 sentencia · sha256 ec8479397044… · historial 91
+
+$ ... status
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 91 · lote registrado 2/2 · lote completo
+  huella de fase actual 212|82|41|52… · esperada 212|82|41|52…
+
+Filas registradas (lectura posterior): 20261204230000 genesis_evaluation_continuity · 1 sentencia · sha256 6cba73bb8e50ee23b9f45f019a78a15222bdd5e83622e0d47bd475118830a18a
+                                       20261204234500 genesis_evaluation_answers_contract · 1 sentencia · sha256 ec8479397044b7104906bab8bf029df3c04f8ed9af8d1d5a623be884cc86c4b2
+Registros de Postgres desde las 21:00 UTC: sin ERROR/FATAL nuevos; solo GENESIS_MOVED (bloqueo de Netlify), el cron de push y las dos migraciones.

@@ -1,0 +1,992 @@
+{
+  "at": "2026-12-04T16:41:58.796Z",
+  "project": "review",
+  "functions": [
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "complete_athlete_onboarding",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "ensure_immersive_athlete_profile",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "evaluate_athlete_badges",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_account_lifecycle_apply_status",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_account_lifecycle_approve_coach",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_account_lifecycle_begin_hard_delete_v2",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_account_lifecycle_claim_hard_delete_recovery",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_account_lifecycle_finalize_hard_delete_v2",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_account_lifecycle_mark_hard_delete_recovery_required",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_account_lifecycle_preflight",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_athlete_complete_onboarding",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_athlete_complete_training_session",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_athlete_evaluate_badges",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_athlete_get_onboarding_draft",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_athlete_reminders",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_athlete_resolve_coach_invite",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_athlete_save_onboarding_draft",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_claim_push_delivery_jobs",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_coach_activate_athlete_program",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_coach_athlete_capacity",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_coach_create_athlete_invitation",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_coach_list_athlete_invitations",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_coach_revoke_athlete_invitation",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_coach_shortcut",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_coach_triage",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_discipline",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_discipline_snapshot",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_get_effective_nutrition_plan",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_goal_change",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_nutrition_food_catalog",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_nutrition_proposal",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_nutrition_survey",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_platform_signature",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_protocol_reevaluation",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_referred_coaches",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_register_push_subscription",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_repeat_nutrition_week",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_request_push_self_test",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_review_nutrition_version",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_save_nutrition_draft",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_schedule_nutrition_version",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_select_nutrition_version",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_settle_push_delivery",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_submit_nutrition_draft",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_unregister_push_subscription",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "genesis_unschedule_nutrition_version",
+      "uid": false
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_womens_performance_checkin",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": false,
+      "name": "genesis_womens_performance_read",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_womens_performance_reply",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": true,
+      "denies": true,
+      "name": "genesis_womens_performance_share",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": false,
+      "name": "get_coach_roster_activity",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": false,
+      "definer": true,
+      "denies": false,
+      "name": "resolve_coach_invite",
+      "uid": true
+    },
+    {
+      "anon": false,
+      "authenticated": true,
+      "definer": false,
+      "denies": true,
+      "name": "save_daily_discipline_checkin",
+      "uid": false
+    }
+  ],
+  "policies": [
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.account_lifecycle_operations"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.admin_announcements"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.admin_requests"
+    },
+    {
+      "cmd": "DELETE",
+      "n": 1,
+      "t": "public.admin_requests"
+    },
+    {
+      "cmd": "INSERT",
+      "n": 1,
+      "t": "public.admin_requests"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.admin_requests"
+    },
+    {
+      "cmd": "UPDATE",
+      "n": 1,
+      "t": "public.admin_requests"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.athlete_daily_metrics"
+    },
+    {
+      "cmd": "DELETE",
+      "n": 1,
+      "t": "public.athlete_daily_metrics"
+    },
+    {
+      "cmd": "INSERT",
+      "n": 1,
+      "t": "public.athlete_daily_metrics"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.athlete_daily_metrics"
+    },
+    {
+      "cmd": "UPDATE",
+      "n": 1,
+      "t": "public.athlete_daily_metrics"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.athlete_earned_badges"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.athlete_earned_badges"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.athlete_nutrition_meal_items"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.athlete_nutrition_meal_items"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.athlete_nutrition_meals"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.athlete_nutrition_meals"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.athlete_nutrition_plan_versions"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.athlete_nutrition_plan_versions"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.athlete_nutrition_plans"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.athlete_nutrition_plans"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.athlete_onboarding_drafts"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.athlete_photos"
+    },
+    {
+      "cmd": "INSERT",
+      "n": 1,
+      "t": "public.athlete_photos"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.athlete_photos"
+    },
+    {
+      "cmd": "UPDATE",
+      "n": 1,
+      "t": "public.athlete_photos"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.athlete_programs"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.athlete_programs"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.athlete_schedules"
+    },
+    {
+      "cmd": "DELETE",
+      "n": 1,
+      "t": "public.athlete_schedules"
+    },
+    {
+      "cmd": "INSERT",
+      "n": 1,
+      "t": "public.athlete_schedules"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.athlete_schedules"
+    },
+    {
+      "cmd": "UPDATE",
+      "n": 1,
+      "t": "public.athlete_schedules"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.athlete_training_sessions"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.athlete_training_sessions"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.athletes_profile"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.athletes_profile"
+    },
+    {
+      "cmd": "UPDATE",
+      "n": 1,
+      "t": "public.athletes_profile"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.audit_logs"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.audit_logs"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.badges_dictionary"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.badges_dictionary"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.biomechanical_library"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.chat_groups"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.chat_groups"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.chat_messages"
+    },
+    {
+      "cmd": "DELETE",
+      "n": 1,
+      "t": "public.chat_messages"
+    },
+    {
+      "cmd": "INSERT",
+      "n": 1,
+      "t": "public.chat_messages"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.chat_messages"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.coaches_profile"
+    },
+    {
+      "cmd": "INSERT",
+      "n": 1,
+      "t": "public.coaches_profile"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.coaches_profile"
+    },
+    {
+      "cmd": "UPDATE",
+      "n": 1,
+      "t": "public.coaches_profile"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.community_messages"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.community_messages"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.daily_logs"
+    },
+    {
+      "cmd": "DELETE",
+      "n": 1,
+      "t": "public.daily_logs"
+    },
+    {
+      "cmd": "INSERT",
+      "n": 1,
+      "t": "public.daily_logs"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.daily_logs"
+    },
+    {
+      "cmd": "UPDATE",
+      "n": 1,
+      "t": "public.daily_logs"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.global_announcements"
+    },
+    {
+      "cmd": "DELETE",
+      "n": 1,
+      "t": "public.global_announcements"
+    },
+    {
+      "cmd": "INSERT",
+      "n": 1,
+      "t": "public.global_announcements"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.global_announcements"
+    },
+    {
+      "cmd": "UPDATE",
+      "n": 1,
+      "t": "public.global_announcements"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.profiles"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.push_delivery_jobs"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.push_subscriptions"
+    },
+    {
+      "cmd": "INSERT",
+      "n": 1,
+      "t": "public.super_admin_settings"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.super_admin_settings"
+    },
+    {
+      "cmd": "UPDATE",
+      "n": 1,
+      "t": "public.super_admin_settings"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.system_notifications"
+    },
+    {
+      "cmd": "DELETE",
+      "n": 1,
+      "t": "public.system_notifications"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.system_notifications"
+    },
+    {
+      "cmd": "UPDATE",
+      "n": 1,
+      "t": "public.system_notifications"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "public.user_preferences"
+    },
+    {
+      "cmd": "INSERT",
+      "n": 1,
+      "t": "public.user_preferences"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.user_preferences"
+    },
+    {
+      "cmd": "UPDATE",
+      "n": 1,
+      "t": "public.user_preferences"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 1,
+      "t": "public.users_master"
+    },
+    {
+      "cmd": "UPDATE",
+      "n": 1,
+      "t": "public.users_master"
+    },
+    {
+      "cmd": "ALL",
+      "n": 1,
+      "t": "storage.objects"
+    },
+    {
+      "cmd": "DELETE",
+      "n": 1,
+      "t": "storage.objects"
+    },
+    {
+      "cmd": "INSERT",
+      "n": 2,
+      "t": "storage.objects"
+    },
+    {
+      "cmd": "SELECT",
+      "n": 2,
+      "t": "storage.objects"
+    }
+  ],
+  "rls": [
+    {
+      "rls": true,
+      "t": "public.admin_announcements"
+    },
+    {
+      "rls": true,
+      "t": "public.admin_requests"
+    },
+    {
+      "rls": true,
+      "t": "public.athlete_daily_metrics"
+    },
+    {
+      "rls": true,
+      "t": "public.athlete_earned_badges"
+    },
+    {
+      "rls": true,
+      "t": "public.athlete_nutrition_meal_items"
+    },
+    {
+      "rls": true,
+      "t": "public.athlete_nutrition_meals"
+    },
+    {
+      "rls": true,
+      "t": "public.athlete_nutrition_plan_versions"
+    },
+    {
+      "rls": true,
+      "t": "public.athlete_nutrition_plans"
+    },
+    {
+      "rls": true,
+      "t": "public.athlete_onboarding_drafts"
+    },
+    {
+      "rls": true,
+      "t": "public.athlete_photos"
+    },
+    {
+      "rls": true,
+      "t": "public.athlete_programs"
+    },
+    {
+      "rls": true,
+      "t": "public.athlete_schedules"
+    },
+    {
+      "rls": true,
+      "t": "public.athlete_training_sessions"
+    },
+    {
+      "rls": true,
+      "t": "public.athletes_profile"
+    },
+    {
+      "rls": true,
+      "t": "public.audit_logs"
+    },
+    {
+      "rls": true,
+      "t": "public.badges_dictionary"
+    },
+    {
+      "rls": true,
+      "t": "public.biomechanical_library"
+    },
+    {
+      "rls": true,
+      "t": "public.chat_groups"
+    },
+    {
+      "rls": true,
+      "t": "public.chat_messages"
+    },
+    {
+      "rls": true,
+      "t": "public.coaches_profile"
+    },
+    {
+      "rls": true,
+      "t": "public.account_lifecycle_operations"
+    },
+    {
+      "rls": true,
+      "t": "public.community_messages"
+    },
+    {
+      "rls": true,
+      "t": "public.global_announcements"
+    },
+    {
+      "rls": true,
+      "t": "public.daily_logs"
+    },
+    {
+      "rls": true,
+      "t": "public.profiles"
+    },
+    {
+      "rls": true,
+      "t": "public.push_delivery_jobs"
+    },
+    {
+      "rls": true,
+      "t": "public.push_subscriptions"
+    },
+    {
+      "rls": true,
+      "t": "public.super_admin_settings"
+    },
+    {
+      "rls": true,
+      "t": "public.system_notifications"
+    },
+    {
+      "rls": true,
+      "t": "public.user_preferences"
+    },
+    {
+      "rls": true,
+      "t": "public.users_master"
+    },
+    {
+      "rls": true,
+      "t": "public.coach_athlete_invitations"
+    }
+  ]
+}

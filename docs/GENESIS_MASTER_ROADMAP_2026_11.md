@@ -1,5 +1,10 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+Estado del 4 diciembre (EVAL): corrección transversal de continuidad de evaluación y propuesta, y auditoría de 429 controles,
+validada en revisión en la rama `feat/reevaluation-continuity-20261204`. **Servidor publicado en producción** (historial 91);
+interfaz pendiente del PR, que abre y fusiona Diego.
+No es F5 ni amplía su alcance. Véase `docs/audits/evaluation-continuity-2026-12-04.md`.
+
 Estado operativo del 4 diciembre: correcciones posteriores a Cloudflare D1 y D3–D12 publicadas mediante PR #5
 (`375f10a`) y verificadas públicamente. D13 instalada; producción con historial 89. No se repite instalación.
 F5 sigue sin iniciar: faltan revocación de credenciales antiguas en Google y aceptación autenticada; push sin entrega/clic
@@ -353,3 +358,25 @@ descriptivo, sin expectativas inventadas.
 
 **Pendiente:** publicación coordinada con F1–F3.1 dentro de la migración a Cloudflare
 (`docs/CLOUDFLARE_MIGRATION_CHECKPOINT.md`); Safari y dispositivos físicos.
+
+## Corrección transversal EVAL · continuidad de evaluación y controles (4 dic 2026)
+
+Fuera de la numeración F0–F11 y del lote de diciembre: no inicia F5. Afecta a las capas C (evaluación), D (propuesta) y E
+(plan) y a los controles que las tocan. Las decisiones anteriores se conservan.
+
+**Contrato:**
+- Un solo canal abierto para pedir datos al atleta (encuesta, reevaluación nutricional o cambio de objetivo), individual y del
+  coach asignado; «Actualizar evaluación» en General con motivo, alcance, confirmación previa, continuar, reemplazar o cancelar.
+- Siguiente paso único calculado en servidor (13 códigos con texto para coach y atleta); una encuesta válida sin propuesta se
+  prepara sin volver a preguntar; sin programa con nutrición no se pide nada.
+- Versión del cuestionario (2) separada de la versión de la app y de la revisión de respuestas; respuestas antiguas conservadas,
+  solo se informa lo que falta; precarga sin inventar valores; origen y versión en cada revisión nueva.
+- (EVAL.5) Un cambio cosmético del cuestionario no pide nada; una pregunta nueva necesaria pide solo lo que falta: el atleta lo
+  completa en El Arquitecto (`COMPLETE_MISSING`, revisión `MISSING_UPDATE`) sin repetir la encuesta, con respuestas, revisiones
+  y plan intactos. La reevaluación guarda y valida solo los módulos solicitados (EV-15 cerrado también en el servidor).
+- Semáforo: revisión y acceso; nunca reinicia (vuelta a «Nuevo» rechazada en servidor). Activar programa no crea ni aprueba
+  planes; aprobar, seleccionar y entrar en vigor se explican por separado.
+
+**Estado:** servidor (EVAL + EVAL.5) e interfaz validados en Docker y revisión (historial 97); el Worker de revisión sirve `d29a376` (EVAL.6) y pasa EVAL, encuesta, F1 y F2. **Servidor publicado en producción el 4 dic** (89 → 91, tras respaldo y ensayo; datos intactos). Interfaz: PR pendiente (Diego). Detalle en las secciones 13 y 14 del informe.
+**Pendiente:** aprobación de Diego → respaldo, ensayo `--batch eval`, servidor y PR. Safari y dispositivos físicos.
+Huecos de entrenamiento anotados para el lote F5 sin implementarlos.

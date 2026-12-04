@@ -485,7 +485,7 @@ try {
     const form = c.page.getByTestId('allergy-clarification');
     await form.waitFor({ timeout: 45000 });
     // Ninguna vía prepara menú mientras falta la aclaración: ni la tarea (Preparar/Reintentar) ni la precarga manual.
-    const prepareWhilePending = await c.page.getByRole('button', { name: /^(Preparar propuesta|Reintentar|Preparar propuesta semanal)$/ }).count();
+    const prepareWhilePending = await c.page.getByRole('button', { name: /^(Preparar propuesta|Reintentar|Crear borrador manual desde la encuesta)$/ }).count();
     await c.page.getByTestId('survey-allergy-pending').waitFor({ timeout: 30000 });
     const legacyNote = await c.page.getByTestId('survey-allergy-pending').count();
     await c.page.screenshot({ path: join(SHOTS, 'X2-coach-aclaracion-es.png'), fullPage: true });
@@ -506,8 +506,9 @@ try {
     const fBody = await (await fulfilled).json();
     await c.page.locator('[data-testid="proposal-state"][data-state="READY"]').waitFor({ timeout: 30000 });
     // Con la aclaración registrada, la precarga manual vuelve a estar disponible (aplica la aclaración).
-    await c.page.getByRole('button', { name: 'Preparar propuesta semanal', exact: true }).waitFor({ timeout: 30000 });
-    const legacyAfter = await c.page.getByRole('button', { name: 'Preparar propuesta semanal', exact: true }).count();
+    // EVAL: la precarga manual se llama ahora «Crear borrador manual desde la encuesta» (antes «Preparar propuesta semanal»).
+    await c.page.getByRole('button', { name: 'Crear borrador manual desde la encuesta', exact: true }).waitFor({ timeout: 30000 });
+    const legacyAfter = await c.page.getByRole('button', { name: 'Crear borrador manual desde la encuesta', exact: true }).count();
     await c.page.screenshot({ path: join(SHOTS, 'X2-coach-zona-confirmada-es.png'), fullPage: true });
     await c.close();
     const after = (await readAs(ce, j3)).proposal;
@@ -628,7 +629,8 @@ try {
     if (!(await panel.evaluate((el) => el.open))) await panel.locator('summary').first().click();
     await panel.getByLabel('Indicaciones de la revisión').fill('Aprobada: nueva base nutricional.');
     const fulfilled = expectResponse(c.page, (r) => r.url().includes('/rpc/genesis_nutrition_proposal') && r.request().postDataJSON()?.p_action === 'FULFILL', 90000);
-    await panel.getByRole('button', { name: 'Aprobar reevaluación', exact: true }).click();
+    // EVAL: el botón se llama «Aprobar evaluación» (misma acción APPROVE).
+    await panel.getByRole('button', { name: 'Aprobar evaluación', exact: true }).click();
     const body = await (await fulfilled).json();
     await c.close();
     const after = (await readAs(ce, j3)).proposal;
@@ -771,23 +773,29 @@ try {
     const a = await session(j13, 'movil');
     const sheet = await waitForState(ce, j13, ['REVIEW_REQUIRED', 'READY']);
     await a.page.goto(`${APP}/client/arquitecto`);
-    const missing = a.page.getByTestId('own-activity-missing');
+    // EVAL.5: el formulario universal de datos que faltan pide SOLO lo que la respuesta vigente no tiene (aquí, la actividad).
+    const missing = a.page.getByTestId('own-survey-missing');
     await missing.waitFor({ timeout: 45000 });
-    const form = missing.getByTestId('activity-form');
+    const form = missing.getByTestId('missing-form');
+    const askedFields = await form.getAttribute('data-fields');
+    const askedInputs = await form.locator('input, select, textarea').count();
     await form.getByLabel('Nivel de actividad habitual').selectOption('MODERATE');
     await form.getByLabel('Sesiones de entrenamiento por semana').fill('3');
-    const updated = expectResponse(a.page, isSurveyCall('UPDATE_ACTIVITY'));
+    const updated = expectResponse(a.page, isSurveyCall('COMPLETE_MISSING'));
     const fulfilled = expectResponse(a.page, isProposalCall('FULFILL'), 90000);
-    await form.getByRole('button', { name: 'Guardar mi actividad', exact: true }).click();
-    const updateStatus = (await updated).status();
+    await form.getByRole('button', { name: 'Guardar los datos que faltan', exact: true }).click();
+    const updatedResponse = await updated;
+    const updateStatus = updatedResponse.status();
+    const sentKeys = Object.keys(updatedResponse.request().postDataJSON()?.p_answers ?? {}).sort().join(',');
     const fBody = await (await fulfilled).json();
     await a.page.screenshot({ path: join(SHOTS, 'X15-atleta-aporta-actividad-movil-es.png'), fullPage: true });
     await a.close();
     const s1 = await surveyOf(j13);
     const p1 = (await readAs(ce, j13)).proposal;
-    ok('X.15b', 'al abrir la app la ficha pide solo la actividad; el atleta la aporta en su interfaz: nueva revisión con el resto intacto y propuesta lista con la zona de su dispositivo',
-      `REVIEW_REQUIRED/activityLevel/200/${s0.revision + 1}/MODERATE/3/true/READY/ATHLETE_DEVICE`,
-      `${sheet?.state}/${(sheet?.rationale?.missing ?? []).join(',')}/${updateStatus}/${s1.revision}/${s1.answers.activityLevel}/${s1.answers.trainingSessions}/${s1.answers.foods === s0.answers.foods && s1.answers.goal === s0.answers.goal}/${fBody.proposal?.state}/${p1.trace.filter((t) => t.kind === 'GENERATED').pop()?.timeZoneSource}`);
+    const restKept = ['goal', 'foods', 'allergies', 'avoid', 'schedule', 'meals'].every((key) => s1.answers[key] === s0.answers[key]);
+    ok('X.15b', 'al abrir la app la ficha pide solo la actividad; el atleta aporta solo esos datos en su interfaz: nueva revisión (origen «datos que faltaban», cuestionario vigente) con el resto intacto y propuesta lista con la zona de su dispositivo',
+      `REVIEW_REQUIRED/activityLevel/activityLevel,trainingSessions/2/activityLevel,trainingSessions/200/${s0.revision + 1}/MODERATE/3/MISSING_UPDATE:${s0.revision}/2/true/READY/ATHLETE_DEVICE`,
+      `${sheet?.state}/${(sheet?.rationale?.missing ?? []).join(',')}/${askedFields}/${askedInputs}/${sentKeys}/${updateStatus}/${s1.revision}/${s1.answers.activityLevel}/${s1.answers.trainingSessions}/${s1.answers.origin?.kind}:${s1.answers.origin?.fromRevision}/${s1.answers.questionnaireVersion}/${restKept}/${fBody.proposal?.state}/${p1.trace.filter((t) => t.kind === 'GENERATED').pop()?.timeZoneSource}`);
   }
 
   // ------------------------------------------------------------------ G. elegibilidad: 7 perfiles × 4 apps

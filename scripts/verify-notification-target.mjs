@@ -10,6 +10,12 @@ assert.equal(notificationTarget({...coach,resource_id:'https://evil.invalid'}), 
 assert.equal(notificationTarget({...coach,recipient_role:'ATHLETE',type:'ROUTINE_APPROVED'}), '/client/entrenamiento');
 assert.equal(notificationTarget({...coach,recipient_role:'ATHLETE',type:'NUTRITION_UPDATED'}), '/client/arquitecto');
 assert.equal(notificationTarget({...coach,resource_type:'CHAT_MESSAGE'}), '/chat');
+// EVAL: cada aviso de «Actualizar evaluación» lleva a la pantalla donde se actúa (sin depender de push).
+assert.equal(notificationTarget({...coach,resource_type:'ATHLETE',type:'PROTOCOL_REASSESSMENT_REVIEW'}), `/coach/client/${id}?tab=overview`);
+assert.equal(notificationTarget({...coach,resource_type:'ATHLETE',type:'NUTRITION_BASE_READY'}), `/coach/client/${id}?tab=nutrition`);
+assert.equal(notificationTarget({...coach,recipient_role:'ATHLETE',resource_type:'ATHLETE',type:'PROTOCOL_REASSESSMENT_REQUEST'}), '/client');
+assert.equal(notificationTarget({...coach,recipient_role:'ATHLETE',resource_type:'ATHLETE',type:'PROTOCOL_REASSESSMENT_APPROVED'}), '/client');
+assert.equal(notificationTarget({...coach,recipient_role:'ATHLETE',resource_type:'ATHLETE',type:'PROTOCOL_REASSESSMENT_UPDATED'}), '/client');
 assert.equal(notificationTarget({...coach,recipient_role:'SUPER_ADMIN'}), '/super-admin');
 assert.equal(notificationTarget({}), null);
 console.log('PASS notification destinations: role, resource, valid identifiers and safe fallbacks');

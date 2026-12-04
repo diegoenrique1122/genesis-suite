@@ -174,7 +174,7 @@ export default function CoachNotifications() {
                       <button onClick={() => markAsRead(notif.id)} className="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 rounded-lg text-[10px] font-bold uppercase tracking-widest transition-colors flex items-center gap-2">
                         <CheckCircle size={14} />{uiText(" Leído", locale)}</button>
                     )}
-                    <button onClick={() => deleteNotification(notif.id)} className="p-2 text-neutral-600 hover:text-red-500 transition-colors bg-neutral-900 rounded-lg border border-neutral-800">
+                    <button type="button" aria-label={uiText("Eliminar aviso", locale)} onClick={() => deleteNotification(notif.id)} className="p-2 text-neutral-600 hover:text-red-500 transition-colors bg-neutral-900 rounded-lg border border-neutral-800">
                       <Trash2 size={16} />
                     </button>
                   </div>

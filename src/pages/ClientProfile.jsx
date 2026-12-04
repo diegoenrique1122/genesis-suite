@@ -6,6 +6,7 @@ import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import GoalChangePanel from '../components/GoalChangePanel';
 import ProtocolReassessmentPanel from '../components/ProtocolReassessmentPanel';
+import { routineStatusOptions } from '../utils/evaluationContract.js';
 import GenesisLoading from '../components/GenesisLoading';
 import AthleteStatisticsCard from '../components/AthleteStatisticsCard';
 import { useCallback, useEffect, useState } from 'react';
@@ -112,10 +113,12 @@ export default function ClientProfile() {
   const [searchParams] = useSearchParams();
   // Enlaces de la bandeja «Hoy» (F4) y del resto de la app: pestaña inicial explícita; cualquier otro valor abre «General».
   const initialTab = { training:'TRAINING', nutrition:'NUTRITION', discipline:'DISCIPLINE', overview:'OVERVIEW', gallery:'GALLERY', history:'HISTORY' }[searchParams.get('tab')] || 'OVERVIEW';
-  return <ClientProfileContent key={`${id}:${initialTab}`} initialTab={initialTab} />;
+  // EVAL: ?evaluar=nutrition|training abre «Actualizar evaluación» con ese alcance preseleccionado.
+  const initialEvaluation = ['nutrition', 'training'].includes(searchParams.get('evaluar')) ? searchParams.get('evaluar') : null;
+  return <ClientProfileContent key={`${id}:${initialTab}:${initialEvaluation || ''}`} initialTab={initialTab} initialEvaluation={initialEvaluation} />;
 }
 
-function ClientProfileContent({ initialTab }) {
+function ClientProfileContent({ initialTab, initialEvaluation = null }) {
   const { locale } = useLocale();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -154,6 +157,9 @@ function ClientProfileContent({ initialTab }) {
   const [calculatedCurrentDay, setCalculatedCurrentDay] = useState(1);
 
   const [activeTab, setActiveTab] = useState(initialTab);
+  // EVAL: «Actualizar evaluación» con alcance preseleccionado (desde Nutrición o con ?evaluar=nutrition|training).
+  const [evaluationScope, setEvaluationScope] = useState(initialEvaluation);
+  const requestEvaluation = (scope) => { setEvaluationScope(scope); setActiveTab('OVERVIEW'); };
 
   // 🍎 ESTADOS NUTRICIÓN
   const [editProtein, setEditProtein] = useState(0);
@@ -461,7 +467,7 @@ function ClientProfileContent({ initialTab }) {
       setRoutineStatus(newStatus);
       setAthlete({ ...athlete, routine_status: newStatus });
       alert(newStatus === 'APPROVED' ? "✅ Expediente APROBADO y Desbloqueado." : uiText("🔒 Expediente en AUDITORÍA y Bloqueado.", locale));
-    } catch(err) { alert(isNoRows(err) ? uiText("No se guardó nada: el servidor no aplicó el cambio de estado (puede que este atleta ya no esté asignado a ti). El estado mostrado no cambió; recarga la página.", locale) : describeConcurrencyError(err) || uiText("Error al cambiar estado: ", locale) + err.message); }
+    } catch(err) { alert(String(err?.message || '').includes('GENESIS_ROUTINE_RESET_RETIRED') ? uiText("Volver a «Nuevo» ya no está disponible: no reinicia la evaluación y ocultaba la rutina aprobada. Para pedir datos nuevos usa «Actualizar evaluación» en General.", locale) : isNoRows(err) ? uiText("No se guardó nada: el servidor no aplicó el cambio de estado (puede que este atleta ya no esté asignado a ti). El estado mostrado no cambió; recarga la página.", locale) : describeConcurrencyError(err) || uiText("Error al cambiar estado: ", locale) + err.message); }
   };
 
   // Vuelve a leer la puerta del plan versionado SIN recargar la pantalla (así no se pierden las ediciones sin guardar). El servidor manda:
@@ -654,7 +660,7 @@ function ClientProfileContent({ initialTab }) {
       if (['NUTRITION', 'BOTH'].includes(data.service_focus ?? programFocus)) {
         const gate = await refreshNutritionGate(athlete.id, { expectNutrition: true });
         nutritionNote = gate.confirmed
-          ? ' El plan versionado ya está disponible: se vuelve a cargar «Versiones del plan nutricional».'
+          ? ' La sección «Versiones del plan nutricional» ya admite borradores para este atleta.'
           : ' No se pudo confirmar el plan versionado de este atleta: la activación sí se realizó, pero recarga la página antes de editar su nutrición (mientras tanto no se guardan cambios de nutrición).';
       }
 
@@ -662,7 +668,8 @@ function ClientProfileContent({ initialTab }) {
         ? new Intl.DateTimeFormat(locale==='en'?'en-US':'es-US', { dateStyle: 'medium' }).format(new Date(data.ends_at))
         : 'fecha no disponible';
 
-      alert(`Programa activado correctamente. Vence el ${endsAtLabel}.${nutritionNote}`);
+      // EVAL: activar el programa no crea ni aprueba una dieta ni una rutina (no debe parecerlo).
+      alert(`${uiText('Programa activado correctamente. Vence el', locale)} ${endsAtLabel}.${uiText(nutritionNote, locale)} ${uiText('Activar el programa no crea ni aprueba una dieta ni una rutina: prepara, revisa y aprueba cada plan desde Nutrición y Entreno.', locale)}`);
     } catch (error) {
       const message = describeConcurrencyError(error)
         || (isOpenProgramExists(error) ? OPEN_PROGRAM_MESSAGE : null)
@@ -762,7 +769,7 @@ function ClientProfileContent({ initialTab }) {
             <div>
               <h2 className="text-sm md:text-lg font-black uppercase tracking-widest text-white flex items-center gap-2">
                 <Target size={18} className="text-amber-500"/>{uiText(" Estado Global del Protocolo", locale)}</h2>
-              <p className="mt-2 text-xs text-neutral-400">{uiText("Controla la revisión y el acceso al protocolo. Para cambiar la meta, usa «Cambio de objetivo» en General.", locale)}</p>
+              <p className="mt-2 text-xs text-neutral-400">{uiText("Controla la revisión y el acceso al registro de entrenamientos. No reinicia evaluaciones, no borra planes y no cambia el objetivo: para pedir datos nuevos usa «Actualizar evaluación» y para cambiar la meta, «Cambio de objetivo», ambos en General.", locale)}</p>
               <ProtocolStatusHelp />
             </div>
             <div className="flex items-center gap-3 w-full md:w-auto">
@@ -772,9 +779,8 @@ function ClientProfileContent({ initialTab }) {
                 onChange={(e) => handleStatusChange(e.target.value)}
                 className={`w-full md:w-auto text-xs font-black uppercase tracking-widest p-3 rounded-xl outline-none appearance-none cursor-pointer transition-colors ${routineStatus === 'APPROVED' ? 'bg-green-500/10 text-green-500 border border-green-500/30' : routineStatus === 'PENDING_AUDIT' ? 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/30' : 'bg-red-500/10 text-red-500 border border-red-500/30'}`}
               >
-                <option value="NEW">{uiText("🔴 Nuevo / Incompleto", locale)}</option>
-                <option value="PENDING_AUDIT">{uiText("🔒 Bloqueado (En Auditoría)", locale)}</option>
-                <option value="APPROVED">{uiText("✅ Aprobado (Desbloqueado)", locale)}</option>
+                {/* EVAL: «Nuevo» solo describe el estado inicial; volver a él está retirado (no es un reinicio de evaluación). */}
+                {routineStatusOptions(routineStatus).map((option) => <option key={option.value} value={option.value} disabled={option.disabled}>{uiText(option.label, locale)}</option>)}
               </select>
             </div>
           </div>
@@ -806,7 +812,7 @@ function ClientProfileContent({ initialTab }) {
         {/* ================================================== */}
         {activeTab === 'OVERVIEW' && (
           <div className="space-y-6">
-          <ProtocolReassessmentPanel athleteId={athlete.id} coach athleteGender={athlete.gender}/>
+          <ProtocolReassessmentPanel key={evaluationScope || 'default'} athleteId={athlete.id} coach athleteGender={athlete.gender} athleteName={athlete.full_name || ''} initialScope={evaluationScope} onOpenNutrition={() => { setEvaluationScope(null); setActiveTab('NUTRITION'); }}/>
           <GoalChangePanel athleteId={athlete.id} coach onChanged={profile=>setAthlete(current=>({...current,goal:profile.goal}))}/>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
             <div className="space-y-6">
@@ -993,7 +999,7 @@ function ClientProfileContent({ initialTab }) {
         {/* =================================================================================== */}
         {activeTab === 'NUTRITION' && (
           <div className="space-y-6 animate-in fade-in duration-300">
-            {athlete?.id ? <NutritionVersionsPanel key={nutritionPanelKey} athleteId={athlete.id} /> : null}
+            {athlete?.id ? <NutritionVersionsPanel key={nutritionPanelKey} athleteId={athlete.id} onRequestEvaluation={() => requestEvaluation('nutrition')} /> : null}
             <div role="note" className="rounded-2xl border border-neutral-700 bg-black/40 p-4 text-xs leading-relaxed text-neutral-300">
               {usesVersionedNutrition === true ? (
                 <>
@@ -1035,7 +1041,7 @@ function ClientProfileContent({ initialTab }) {
                   {editAlerts.length === 0 && <p className="text-xs text-neutral-600 font-mono text-center py-4">{uiText("No hay banners activos.", locale)}</p>}
                   {editAlerts.map(alert => (
                     <div key={alert.id} className="bg-black border border-neutral-800 rounded-2xl p-3 flex flex-col gap-2 relative">
-                      <button onClick={() => handleRemoveAlert(alert.id)} className="absolute top-3 right-3 text-neutral-600 hover:text-red-500"><X size={14}/></button>
+                      <button type="button" aria-label={uiText("Eliminar alerta", locale)} onClick={() => handleRemoveAlert(alert.id)} className="absolute top-3 right-3 text-neutral-600 hover:text-red-500"><X size={14}/></button>
                       <select value={alert.color} onChange={(e) => handleAlertChange(alert.id, 'color', e.target.value)} className="bg-neutral-900 border border-neutral-700 rounded p-1.5 text-[10px] font-bold outline-none text-white w-2/3">
                         <option value="red">{uiText("🔴 Rojo (Máxima/Innegociable)", locale)}</option><option value="amber">{uiText("🟠 Ámbar (Aviso/Nota)", locale)}</option><option value="blue">{uiText("🔵 Azul (Info/Teoría)", locale)}</option><option value="green">{uiText("🟢 Verde (Éxito/Motivación)", locale)}</option><option value="purple">{uiText("🟣 Púrpura (Especial)", locale)}</option>
                       </select>
@@ -1063,7 +1069,7 @@ function ClientProfileContent({ initialTab }) {
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 max-h-[400px] overflow-y-auto pr-2">
                 {editTools.map(tool => (
                   <div key={tool.id} className="bg-black border border-neutral-800 rounded-2xl p-4 relative group">
-                    <button onClick={() => handleRemoveTool(tool.id)} className="absolute top-2 right-2 text-neutral-600 hover:text-red-500"><X size={16}/></button>
+                    <button type="button" aria-label={uiText("Eliminar herramienta", locale)} onClick={() => handleRemoveTool(tool.id)} className="absolute top-2 right-2 text-neutral-600 hover:text-red-500"><X size={16}/></button>
 
                     <div className="flex gap-2 mb-3">
                       <div className="w-1/3">
@@ -1140,7 +1146,7 @@ function ClientProfileContent({ initialTab }) {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {editChart.datasets?.map(ds => (
                           <div key={ds.id} className="bg-neutral-950 border border-neutral-800 rounded-xl p-3 flex flex-col gap-3 relative group">
-                            <button onClick={() => handleRemoveDataset(ds.id)} className="absolute top-3 right-3 text-neutral-600 hover:text-red-500"><X size={14}/></button>
+                            <button type="button" aria-label={uiText("Eliminar serie", locale)} onClick={() => handleRemoveDataset(ds.id)} className="absolute top-3 right-3 text-neutral-600 hover:text-red-500"><X size={14}/></button>
                             <div className="flex gap-2 w-[90%]">
                               <input type="text" value={ds.label} onChange={(e) => handleDatasetChange(ds.id, 'label', e.target.value)} placeholder={uiText("Nombre de la Leyenda", locale)} className="flex-1 bg-black border border-neutral-800 rounded p-1.5 text-xs font-bold text-white outline-none focus:border-neutral-500"/>
                               <select value={ds.color} onChange={(e) => handleDatasetChange(ds.id, 'color', e.target.value)} className={`bg-black border border-neutral-800 rounded p-1.5 text-[10px] font-bold outline-none cursor-pointer w-24 ${ds.color === 'blue' ? 'text-blue-500' : ds.color === 'red' ? 'text-red-500' : ds.color === 'green' ? 'text-green-500' : ds.color === 'amber' ? 'text-amber-500' : ds.color === 'orange' ? 'text-orange-500' : 'text-slate-400'}`}>
@@ -1385,21 +1391,21 @@ function ClientProfileContent({ initialTab }) {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="bg-black border border-neutral-800 rounded-2xl p-3 relative group">
                       <div className="aspect-[3/4] rounded-xl overflow-hidden bg-neutral-900 mb-2">
-                        {signedGalleryUrls.front ? (<img src={signedGalleryUrls.front || undefined} alt={uiText("Frente", locale)} className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" onClick={() => signedGalleryUrls.front && window.open(signedGalleryUrls.front, '_blank', 'noopener,noreferrer')} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? uiText("Cargando foto…", locale) : currentPhotoSet.front_path || currentPhotoSet.front_url ? uiText("Foto no disponible", locale) : uiText("Sin foto de frente", locale)}</div>}
+                        {signedGalleryUrls.front ? (<img src={signedGalleryUrls.front || undefined} alt={uiText("Frente", locale)} className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" role="button" tabIndex={0} onClick={() => signedGalleryUrls.front && window.open(signedGalleryUrls.front, '_blank', 'noopener,noreferrer')} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.click(); } }} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? uiText("Cargando foto…", locale) : currentPhotoSet.front_path || currentPhotoSet.front_url ? uiText("Foto no disponible", locale) : uiText("Sin foto de frente", locale)}</div>}
                       </div>
                       <span className="text-[10px] font-black uppercase text-neutral-400 tracking-widest block text-center">{uiText("1. Frente", locale)}</span>
                     </div>
 
                     <div className="bg-black border border-neutral-800 rounded-2xl p-3 relative group">
                       <div className="aspect-[3/4] rounded-xl overflow-hidden bg-neutral-900 mb-2">
-                        {signedGalleryUrls.side ? (<img src={signedGalleryUrls.side || undefined} alt={uiText("Perfil", locale)} className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" onClick={() => signedGalleryUrls.side && window.open(signedGalleryUrls.side, '_blank', 'noopener,noreferrer')} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? uiText("Cargando foto…", locale) : currentPhotoSet.side_path || currentPhotoSet.side_url ? uiText("Foto no disponible", locale) : uiText("Sin foto de perfil", locale)}</div>}
+                        {signedGalleryUrls.side ? (<img src={signedGalleryUrls.side || undefined} alt={uiText("Perfil", locale)} className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" role="button" tabIndex={0} onClick={() => signedGalleryUrls.side && window.open(signedGalleryUrls.side, '_blank', 'noopener,noreferrer')} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.click(); } }} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? uiText("Cargando foto…", locale) : currentPhotoSet.side_path || currentPhotoSet.side_url ? uiText("Foto no disponible", locale) : uiText("Sin foto de perfil", locale)}</div>}
                       </div>
                       <span className="text-[10px] font-black uppercase text-neutral-400 tracking-widest block text-center">{uiText("2. Perfil / Lado", locale)}</span>
                     </div>
 
                     <div className="bg-black border border-neutral-800 rounded-2xl p-3 relative group">
                       <div className="aspect-[3/4] rounded-xl overflow-hidden bg-neutral-900 mb-2">
-                        {signedGalleryUrls.back ? (<img src={signedGalleryUrls.back || undefined} alt={uiText("Espalda", locale)} className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" onClick={() => signedGalleryUrls.back && window.open(signedGalleryUrls.back, '_blank', 'noopener,noreferrer')} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? uiText("Cargando foto…", locale) : currentPhotoSet.back_path || currentPhotoSet.back_url ? uiText("Foto no disponible", locale) : uiText("Sin foto de espalda", locale)}</div>}
+                        {signedGalleryUrls.back ? (<img src={signedGalleryUrls.back || undefined} alt={uiText("Espalda", locale)} className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" role="button" tabIndex={0} onClick={() => signedGalleryUrls.back && window.open(signedGalleryUrls.back, '_blank', 'noopener,noreferrer')} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.click(); } }} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? uiText("Cargando foto…", locale) : currentPhotoSet.back_path || currentPhotoSet.back_url ? uiText("Foto no disponible", locale) : uiText("Sin foto de espalda", locale)}</div>}
                       </div>
                       <span className="text-[10px] font-black uppercase text-neutral-400 tracking-widest block text-center">{uiText("3. Espalda", locale)}</span>
                     </div>

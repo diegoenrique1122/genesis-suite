@@ -1,0 +1,9 @@
+BLOQUEO NETLIFY · production · kfcprkjhlcimdfcxputm.supabase.co · rol authenticator: pgrst.db_pre_request=genesis_transition.block_legacy_origin · esquema genesis_transition: sí
+  PASS https://genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://main--genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://6b0cf5da7319addf2c27d645--genesis-os-pro.netlify.app → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED
+  PASS https://genesis-os.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-review.diegoenrique1122.workers.dev → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app.example.com → esperado sin bloqueo · observado 401 42501
+  PASS (sin Origin) → esperado sin bloqueo · observado 401 42501
+  PASS https://genesis-os-pro.netlify.app (RPC POST) → esperado 503 GENESIS_MOVED · observado 503 GENESIS_MOVED

@@ -44,7 +44,7 @@ const ACTION_LABELS = { EDIT: 'Editar borrador', SUBMIT: 'Enviar a revisión', A
 
 // Panel del coach para crear y editar borradores, enviarlos, revisarlos y seleccionarlos. Toda decisión de
 // autoridad la toma el servidor; aquí solo se decide qué mostrar.
-export default function NutritionVersionsPanel({ athleteId }) {
+export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation }) {
   const { locale } = useLocale();
   const service = useMemo(() => createNutritionPlanService(supabase), []);
   const proposalService = useMemo(() => createNutritionProposalService(supabase), []);
@@ -154,7 +154,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
     return (
       <>
         <NutritionProposalPanel athleteId={athleteId} data={data} canManage={false} writable={false} planService={service} proposalService={proposalService} onOpenDraft={() => {}} />
-        <NutritionSurvey key={athleteId} athleteId={athleteId} coach />
+        <NutritionSurvey key={athleteId} athleteId={athleteId} coach onRequestEvaluation={onRequestEvaluation} />
       </>
     );
   }
@@ -192,7 +192,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
         proposalService={proposalService} onChanged={() => { setProposalTick((n) => n + 1); void load({ silent: true }); }}
         onOpenDraft={(proposal) => { setNotice(null); setPending(null); setSurveyForm(null); setEditor({ versionId: proposal.versionId, proposal }); }} />
 
-      <NutritionSurvey key={athleteId} athleteId={athleteId} coach refreshToken={proposalTick} onPrefill={canManage && writable ? (form) => {
+      <NutritionSurvey key={athleteId} athleteId={athleteId} coach refreshToken={proposalTick} onRequestEvaluation={onRequestEvaluation} onPrefill={canManage && writable ? (form) => {
         if (!form) return;
         if (editor && !window.confirm(uiText("¿Cerrar el borrador abierto y preparar uno nuevo desde la encuesta?", locale))) return;
         setSurveyForm(form);
@@ -324,6 +324,7 @@ export default function NutritionVersionsPanel({ athleteId }) {
                 {open ? (
                   <div className="mt-3 space-y-3 rounded-lg border border-neutral-700 bg-black/40 p-3">
                     {open === 'APPROVE' || open === 'REJECT' ? (
+                      <>
                       <label className="block text-xs text-neutral-300">{uiText("Nota de revisión (obligatoria)", locale)}<textarea
                           value={note}
                           onChange={(event) => setNote(event.target.value)}
@@ -332,6 +333,9 @@ export default function NutritionVersionsPanel({ athleteId }) {
                           className="mt-1 w-full rounded-lg border border-neutral-700 bg-black p-2 text-sm text-white"
                         />
                       </label>
+                      {/* EVAL: aprobar, seleccionar y entrar en vigor son pasos distintos. */}
+                      {open === 'APPROVE' ? <p data-testid="approve-explainer" className="text-xs text-neutral-300">{uiText("Aprobar valida el contenido, pero el atleta aún no lo ve: después selecciona esta versión para que entre en vigor dentro de su vigencia.", locale)}</p> : null}
+                      </>
                     ) : (
                       <p className="text-sm text-neutral-200">
                         {open === 'SUBMIT' ? [uiText("¿Enviar la versión ", locale), (version.version_number), uiText(" a revisión? Ya no podrá editarse.", locale)].join('') : [uiText("¿Seleccionar la versión ", locale), (version.version_number), uiText("? El atleta la verá mientras esté dentro de su vigencia y el programa esté efectivo.", locale)].join('')}
