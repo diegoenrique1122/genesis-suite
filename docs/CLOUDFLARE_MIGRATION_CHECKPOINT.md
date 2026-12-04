@@ -5,6 +5,13 @@
 
 ## Estado
 
+**Actualización de producto, 4 diciembre 2026:** correcciones D1, D3–D12 publicadas mediante PR #5, merge
+`375f10aa57055bc185131b9a84d75365cf98790d`. Paquete 16/16, service worker 13/13, registro ES/EN con contraste mínimo
+8,79:1 en 36 textos y escaneo público con cero claves/referencias IA. D13 ya instalada: historial 89; catálogo idéntico
+al ensayo. Netlify bloqueado 8/8. Laboratorio `genesis-restore` retirado. Detalle actualizado en la sección 8 de
+`docs/audits/post-cloudflare-closure-2026-12-04.md`. Pendientes: revocación Google, recorrido autenticado y push.
+Las referencias a producción `92fa65d` e historial 88 que siguen describen la ventana inicial, no el último producto publicado.
+
 **PUBLICADA; ACEPTACIÓN AUTENTICADA DEL USUARIO PENDIENTE.** El 3 de diciembre de 2026 se ejecutó la ventana autorizada.
 Producción tiene las nueve migraciones F1–F4 registradas (historial 88), catálogo final idéntico al ensayo y Worker
 `genesis-os` publicado desde `main` = `92fa65d2ec7807bdcd09be4e78892417cb669746` (PR #4). Verificación pública: **16/16**.
@@ -19,7 +26,7 @@ previa como antecedente; ya no son instrucciones para repetir la instalación.
 | 3 · Preparación de producción (puerta B) | **Superada.** PR #4 y CI correctos; paneles preparados; respaldo `prod-E` comprobado al abrir la ventana, sin deriva y con Storage 74/74 íntegro |
 | 4 · Publicación y cierre | **Publicada y verificada públicamente (16/16).** Nueve migraciones registradas y datos conservados. Falta la aceptación autenticada del usuario; push y dispositivos físicos siguen sin aceptación |
 | 5 · Aceptación técnica posterior (QA) | **APTO CON LIMITACIONES (hosting y uso operativo).** Producción solo en lectura; batería completa, brechas y barrido en revisión. Informe: `docs/audits/cloudflare-acceptance-2026-12-03.md` |
-| 6 · Bloque de cierre posterior (4 dic) | **Servidor publicado y verificado.** D2: función IA borrada y `GEMINI_API_KEY` retirado en producción. D13: migración `20261204031242` instalada (historial 89). Interfaz D1, D3–D12 aceptada en revisión sobre `37b6d26`, rama `fix/post-cloudflare-closure-20261203`; **la publicación espera a que Diego abra y fusione el PR** (no hay `gh`). Pendientes de Diego: revocar las claves en Google (D2, D2b), recorrido autenticado y push en su dispositivo. Informe: `docs/audits/post-cloudflare-closure-2026-12-04.md` |
+| 6 · Bloque de cierre posterior (4 dic) | **Servidor e interfaz publicados.** D2: función IA borrada y secreto retirado. D13: historial 89. Interfaz publicada mediante PR #5 (`375f10a`), paquete 16/16 y SW 13/13. Pendientes de Diego: revocar claves en Google, recorrido autenticado y push. Informe: `docs/audits/post-cloudflare-closure-2026-12-04.md` |
 
 Leyenda: *implementado* = en la rama; *probado en local*; *aceptado en revisión* = sobre el paquete servido por
 `genesis-os-review`; *instalado en producción* = migraciones registradas; *publicado* = Worker `genesis-os` sirviendo el commit

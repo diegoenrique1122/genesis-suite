@@ -2,6 +2,12 @@
 
 Fecha: 3 de diciembre de 2026. La ventana fue autorizada expresamente por Diego. No se inicia F5.
 
+Actualización de producto del 4 diciembre: PR #5 fusionado y desplegado, commit `375f10a`. Correcciones de interfaz
+publicadas y verificadas: paquete 16/16, service worker 13/13, registro ES/EN 36 textos con mínimo 8,79:1 y escaneo
+público con cero claves detectadas. D13 está instalada (historial 89). Informe vigente:
+`docs/audits/post-cloudflare-closure-2026-12-04.md`, sección 8. Sigue pendiente revocar las claves en Google y completar
+la aceptación autenticada y push de Diego. Las cifras de la ventana inicial se conservan como antecedentes.
+
 ## Publicación
 
 - URL oficial: https://genesis-os.diegoenrique1122.workers.dev/
@@ -114,6 +120,6 @@ Informe completo y matriz de cierre: `docs/audits/post-cloudflare-closure-2026-1
   - REQUEST_INFO con 149 atletas: 50,8 → 15,3 ms.
 - **Interfaz D1, D3–D12:**
   - aceptada en revisión sobre `37b6d26`;
-  - publicación mediante PR de `fix/post-cloudflare-closure-20261203`, que Diego abre y fusiona (no hay `gh`).
+  - publicada mediante PR #5, commit `375f10a`; verificación posterior correcta (informe del 4 diciembre, sección 8).
 - **Push:** inventariado; entrega y clic en el dominio de Cloudflare siguen sin probar (prueba manual de Diego).
 - F5 sigue sin iniciar. El piloto no se declara aceptado.

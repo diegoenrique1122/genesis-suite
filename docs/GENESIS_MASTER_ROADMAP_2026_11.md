@@ -1,5 +1,10 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+Estado operativo del 4 diciembre: correcciones posteriores a Cloudflare D1 y D3–D12 publicadas mediante PR #5
+(`375f10a`) y verificadas públicamente. D13 instalada; producción con historial 89. No se repite instalación.
+F5 sigue sin iniciar: faltan revocación de credenciales antiguas en Google y aceptación autenticada; push sin entrega/clic
+aceptados. Véase `docs/audits/post-cloudflare-closure-2026-12-04.md`, sección 8, para evidencia y límites de cobertura.
+
 ## Estado de publicación actualizado — 3 diciembre 2026
 
 La app histórica preservada y el lote de mejoras F1–F4 están publicados en

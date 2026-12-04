@@ -249,13 +249,38 @@ Aun así, la entrega real exige un navegador con permiso, así que sería igualm
 
 ## 8. Publicación
 
+### Actualización posterior: PR #5 publicado y verificado (4 diciembre 2026)
+
+La integración oficial de GitHub permitió crear y fusionar https://github.com/diegoenrique1122/genesis-suite/pull/5
+sin leer credenciales guardadas de Git. CI del PR `47323508539` y del merge `47323710636`: success.
+Merge commit de producto: `375f10aa57055bc185131b9a84d75365cf98790d`, árbol idéntico al candidato `e21d9a7`
+(`ac3acd945e72a52a47a95816b33ceb2e928d2029`).
+
+Cloudflare build `4aa98c49-d141-426b-87ea-413ca105ba57` completado; Worker version
+`eda92b33-bc6a-4588-96e8-fb890fff7ca7`. El dominio oficial sirve ese commit.
+
+Verificación posterior, sin iniciar sesión ni escribir datos en producción:
+- Paquete servido: **16/16**, 54 archivos descargados sin faltantes; destino correcto y banderas apagadas.
+- Service worker y rutas profundas en navegador: **13/13**, sin cachés de la app ni errores de página.
+- Registro ES/EN, 1280 y 390 px: **36 textos secundarios**, mínimo **8,79:1**, cero por debajo de 4,5:1.
+  Esta comprobación se limita a esos textos; no acredita todo el contraste de todas las pantallas.
+- Escaneo público: **56 archivos**, cero claves detectadas, cero referencias IA y cero errores de descarga.
+- Función retirada: POST sin credenciales devuelve **404**; no se llamó al proveedor.
+- Catálogo de producción idéntico al ensayo D13, historial **89**, versión D13 presente exactamente una vez.
+- Bloqueo Netlify: **8/8**; Cloudflare permitido. No se modificó ni reaplicó ninguna migración.
+- Docker: no quedan contenedores ni volúmenes cuyo nombre incluya `genesis-restore`.
+
+La interfaz D1, D3–D12 ya está publicada. Sigue pendiente la revocación de las dos claves en Google,
+el recorrido autenticado de Diego y la entrega/clic push. F5 y el piloto no se dan por iniciados ni aceptados.
+Los párrafos previos al PR que siguen se conservan como antecedentes, no como acciones pendientes actuales.
+
 | Pieza | Estado |
 |---|---|
 | Servidor (D13) | **Publicado y verificado** en producción (sección 4) |
 | Retirada de la IA (D2) | **Hecha y verificada** en producción |
-| Interfaz (D1, D3–D12) | Aceptada en revisión sobre `37b6d26`. Pendiente de PR y merge (abajo) |
+| Interfaz (D1, D3–D12) | Publicada mediante PR #5, `375f10a`; verificaciones posteriores correctas (arriba) |
 
-**Bloqueo concreto.** En este equipo no está instalado `gh`. El uso de la credencial de Git contra la API de GitHub fue
+**Bloqueo histórico, resuelto mediante integración oficial.** En este equipo no está instalado `gh`. El uso de la credencial de Git contra la API de GitHub fue
 rechazado por el control de permisos el 3 dic (`docs/CLOUDFLARE_MIGRATION_RELEASE_PLAN.md`, «GitHub»). Por eso Diego tiene
 que abrir y fusionar el PR en github.com. No se sorteó.
 
@@ -349,13 +374,12 @@ idénticos: `git diff --stat 37b6d26 <punta> -- src public index.html package.js
 - D2: la función IA está retirada y el secreto quitado.
 - D13: la causa está demostrada; la migración, medida, ensayada, publicada y verificada, con los datos preservados.
 
-**Aceptado en revisión, falta publicarlo:** las correcciones de interfaz D1, D3–D12 (PR en la sección 10).
+**Publicado y verificado públicamente:** las correcciones de interfaz D1, D3–D12 mediante PR #5 (sección 8).
 
 **Cierre integral del bloque: NO DECLARADO.** Faltan pasos de Diego:
-1. fusionar el PR, y después la verificación posterior de la sección 8;
-2. revocar las dos credenciales de Google (D2, D2b);
-3. el recorrido autenticado con su cuenta;
-4. la entrega y el clic de push en su dispositivo.
+1. revocar las dos credenciales de Google (D2, D2b);
+2. el recorrido autenticado con su cuenta;
+3. la entrega y el clic de push en su dispositivo.
 
 **¿Se puede empezar F5?** **Todavía no.** Queda en condiciones de empezar cuando:
 1. el PR esté fusionado y la verificación posterior en verde (paquete 16/16, SW 13/13, páginas públicas sin textos bajo 4,5:1 y escaneo con 0);
