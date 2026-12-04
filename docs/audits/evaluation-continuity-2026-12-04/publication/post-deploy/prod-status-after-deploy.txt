@@ -1,0 +1,3 @@
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 91 · lote registrado 2/2 · lote completo
+  huella de fase actual 212|82|41|52… · esperada 212|82|41|52…
+EXIT 0
