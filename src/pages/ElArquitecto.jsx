@@ -159,12 +159,13 @@ export default function ElArquitecto() {
 
         // 🧠 LÓGICA DE INTERCEPCIÓN (RECALIBRACIÓN -> LABORATORIO -> AUDITORÍA)
         if (profile.routine_status === 'NEW' && !hasNutritionProgram) {
-          // Si el coach reseteó al atleta, le pedimos sus datos primero
+          // Alta inicial sin programa de nutrición: se pide el peso actual. (EVAL: el coach ya no puede devolver a «Nuevo» un
+          // protocolo en curso; para pedir datos nuevos existe «Actualizar evaluación».)
           setShowRecalibration(true);
           setRecalWeight(profile.weight || '');
           setRecalGoal(profile.goal ?? null);
           setShowFoodLab(false);
-        } else if (!hasNutritionProgram && profile.b2c_plan === 'ELITE' && !profile.food_preferences && profile.routine_status !== 'APPROVED') {
+        } else if (!hasNutritionProgram && profile.b2c_plan === 'ELITE' && !profile.food_preferences && !profile.custom_macros && profile.routine_status !== 'APPROVED') {
           // Si no es nuevo, pero no tiene comidas y no está aprobado, mostramos el laboratorio
           setShowRecalibration(false);
           setShowFoodLab(true);
@@ -243,18 +244,17 @@ export default function ElArquitecto() {
     if (!recalWeight) return alert(uiText("Completa tus datos biológicos.", locale));
     setIsGeneratingDiet(true);
     try {
-      // Actualizamos datos y reseteamos preferencias para obligar a crearlas de nuevo
+      // EVAL: solo se actualiza el peso. Las preferencias y la dieta anteriores se conservan (antes se borraban para obligar a
+      // crearlas de nuevo: era un reinicio encubierto).
       requireWrittenRow(await supabase.from('athletes_profile').update({
         weight: recalWeight,
-        food_preferences: null,
-        custom_macros: null
       }).eq('id', athlete.id).select('id'));
 
       setAthlete({...athlete, weight: recalWeight});
       setShowRecalibration(false);
 
-      // Si es élite, el siguiente paso es el laboratorio. Si no, directo a auditoría.
-      if (athlete.b2c_plan === 'ELITE') {
+      // Si es élite y todavía no tiene preferencias ni dieta, el siguiente paso es el laboratorio. Si no, directo a auditoría.
+      if (athlete.b2c_plan === 'ELITE' && !athlete.food_preferences && !athlete.custom_macros) {
         setShowFoodLab(true);
       } else {
         try {
@@ -407,6 +407,8 @@ export default function ElArquitecto() {
             <button onClick={handleUpdateBiometrics} disabled={isGeneratingDiet} className="w-full bg-blue-600 hover:bg-blue-500 text-white font-black uppercase tracking-widest text-xs py-4 rounded-xl transition-all shadow-lg flex items-center justify-center gap-2">
               {isGeneratingDiet ? <Loader2 size={16} className="animate-spin"/> : <><Activity size={16}/>{uiText(" Iniciar Recalibración", locale)}</>}
             </button>
+            {/* EVAL: el paso no bloquea la plataforma: siempre hay salida al portal. */}
+            <button type="button" onClick={() => navigate('/client')} className="mt-4 flex w-full items-center justify-center gap-2 text-neutral-400 hover:text-white transition-colors text-[10px] font-black uppercase tracking-widest"><ArrowLeft size={16} />{uiText(" Volver al Portal", locale)}</button>
           </div>
         </div>
       )}
@@ -442,6 +444,7 @@ export default function ElArquitecto() {
             <button onClick={handleCompileDiet} disabled={isGeneratingDiet || selectedFoods.proteins.length < 2 || selectedFoods.carbs.length < 2 || selectedFoods.fats.length < 2} className="w-full bg-amber-500 hover:bg-amber-400 text-black font-black uppercase tracking-widest text-sm py-5 rounded-2xl transition-all shadow-[0_0_30px_rgba(245,158,11,0.3)] disabled:opacity-50 flex items-center justify-center gap-3">
               {isGeneratingDiet ? <Loader2 size={24} className="animate-spin"/> : <><Utensils size={24}/>{uiText(" Generar Mi Dieta y Enviar a Coach", locale)}</>}
             </button>
+            <button type="button" onClick={() => navigate('/client')} className="mt-4 flex w-full items-center justify-center gap-2 text-neutral-400 hover:text-white transition-colors text-[10px] font-black uppercase tracking-widest"><ArrowLeft size={16} />{uiText(" Volver al Portal", locale)}</button>
           </div>
         </div>
       )}

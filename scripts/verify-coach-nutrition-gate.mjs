@@ -74,7 +74,9 @@ for (const focus of ['BOTH', 'NUTRITION']) {
   assert.deepEqual(w.flagWrites, [true], `${focus}: bandera en true solo tras confirmarlo el servidor`);
   assert.equal(w.panelKey, 1, `${focus}: el panel se vuelve a montar una vez`);
   assert.match(w.alerts[0], /^Programa activado correctamente\./);
-  assert.match(w.alerts[0], /ya está disponible/, `${focus}: avisa del plan versionado`);
+  // EVAL (D8): avisa de que la sección del plan versionado admite borradores, sin dar a entender que ya existe una dieta.
+  assert.match(w.alerts[0], /«Versiones del plan nutricional» ya admite borradores/, `${focus}: avisa del plan versionado`);
+  assert.match(w.alerts[0], /no crea ni aprueba una dieta ni una rutina/, `${focus}: aclara que activar no crea ni aprueba planes`);
 }
 
 // 2. Programa SOLO de entrenamiento: no se lee la puerta, no se toca la bandera ni el panel.
@@ -87,6 +89,7 @@ for (const focus of ['BOTH', 'NUTRITION']) {
   assert.equal(w.panelKey, 0, 'entrenamiento: el panel no se remonta');
   assert.match(w.alerts[0], /^Programa activado correctamente\./);
   assert.doesNotMatch(w.alerts[0], /versionado/, 'entrenamiento: no menciona el plan versionado');
+  assert.match(w.alerts[0], /no crea ni aprueba una dieta ni una rutina/, 'entrenamiento: aclara que activar no crea ni aprueba planes');
 }
 
 // 3. La lectura de la puerta falla tras activar con nutrición: no se afirma que el panel se cargó y la activación no pasa a ser un error.
@@ -98,7 +101,7 @@ for (const [name, gate] of [['error del servidor', { data: null, error: { messag
   assert.equal(w.panelKey, 0, `${name}: no se remonta el panel como si hubiera cargado`);
   assert.match(w.alerts[0], /^Programa activado correctamente\./, `${name}: la activación sigue siendo un éxito`);
   assert.match(w.alerts[0], /No se pudo confirmar el plan versionado/, `${name}: se pide recargar`);
-  assert.doesNotMatch(w.alerts[0], /ya está disponible/, `${name}: no afirma que el panel cargó`);
+  assert.doesNotMatch(w.alerts[0], /ya admite borradores/, `${name}: no afirma que el panel cargó`);
   assert.deepEqual(w.programErrors, [''], `${name}: setProgramError solo se limpia, no se inventa un error`);
   assert.ok(!w.alerts.some((m) => /Error al activar/.test(m)), `${name}: no se presenta como error de activación`);
   assert.match(w.alerts[0], /la activación sí se realizó/, `${name}: el aviso dice que la activación sí tuvo éxito`);
@@ -189,7 +192,7 @@ for (const [name, gate] of [['error de lectura', { data: null, error: { message:
 }
 
 // 9. Estáticos: el panel se vuelve a montar con la clave, la carga inicial usa el mismo helper y la bandera solo se escribe donde corresponde.
-assert.match(raw, /<NutritionVersionsPanel key=\{nutritionPanelKey\} athleteId=\{athlete\.id\} \/>/, 'el panel usa la clave');
+assert.match(raw, /<NutritionVersionsPanel key=\{nutritionPanelKey\} athleteId=\{athlete\.id\}(?: onRequestEvaluation=\{[^\n]*?\})? \/>/, 'el panel usa la clave');
 assert.match(raw, /const gate = await queryNutritionGate\(profileData\.id\);\s+setUsesVersionedNutrition\(gate\.error \? null : gate\.has\);/, 'la carga inicial usa el mismo helper');
 assert.equal((raw.match(/setUsesVersionedNutrition\(/g) || []).length, 2, 'la bandera solo se escribe en la carga y en refreshNutritionGate');
 assert.ok(!/setTimeout|setInterval/.test(SOURCES.save + SOURCES.refresh + SOURCES.activate), 'ningún reintento automático');
