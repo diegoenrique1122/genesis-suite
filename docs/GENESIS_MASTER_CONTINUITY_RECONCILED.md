@@ -1,5 +1,13 @@
 # Genesis OS — Memoria maestra reconciliada y registro de avance
 
+## Publicación de correcciones — 4 diciembre 2026
+
+PR #5 fusionado y publicado: `375f10a`, mismo árbol del candidato aceptado `e21d9a7`. D1 y D3–D12 ya en producción;
+D13 previamente instalada, historial 89. Comprobación nueva: paquete 16/16, SW 13/13, registro ES/EN sin fallos de
+contraste en 36 textos y escaneo público sin claves/referencias IA. IA retirada devuelve 404. Netlify bloqueado 8/8.
+No quedan contenedores ni volúmenes `genesis-restore`. Pendientes: Google, recorrido autenticado y entrega/clic push.
+F5 no iniciada. Detalle: sección 8 de `docs/audits/post-cloudflare-closure-2026-12-04.md`.
+
 ## Último estado operativo — 3 diciembre 2026
 
 Ventana de migración autorizada por Diego y ejecutada: nueve migraciones F1–F4 instaladas y registradas en producción

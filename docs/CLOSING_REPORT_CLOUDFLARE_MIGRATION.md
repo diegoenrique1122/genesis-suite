@@ -2,6 +2,12 @@
 
 Fecha: 3 de diciembre de 2026. La ventana fue autorizada expresamente por Diego. No se inicia F5.
 
+Actualización de producto del 4 diciembre: PR #5 fusionado y desplegado, commit `375f10a`. Correcciones de interfaz
+publicadas y verificadas: paquete 16/16, service worker 13/13, registro ES/EN 36 textos con mínimo 8,79:1 y escaneo
+público con cero claves detectadas. D13 está instalada (historial 89). Informe vigente:
+`docs/audits/post-cloudflare-closure-2026-12-04.md`, sección 8. Sigue pendiente revocar las claves en Google y completar
+la aceptación autenticada y push de Diego. Las cifras de la ventana inicial se conservan como antecedentes.
+
 ## Publicación
 
 - URL oficial: https://genesis-os.diegoenrique1122.workers.dev/

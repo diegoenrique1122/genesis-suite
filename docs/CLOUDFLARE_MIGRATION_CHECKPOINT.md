@@ -5,6 +5,13 @@
 
 ## Estado
 
+**Actualización de producto, 4 diciembre 2026:** correcciones D1, D3–D12 publicadas mediante PR #5, merge
+`375f10aa57055bc185131b9a84d75365cf98790d`. Paquete 16/16, service worker 13/13, registro ES/EN con contraste mínimo
+8,79:1 en 36 textos y escaneo público con cero claves/referencias IA. D13 ya instalada: historial 89; catálogo idéntico
+al ensayo. Netlify bloqueado 8/8. Laboratorio `genesis-restore` retirado. Detalle actualizado en la sección 8 de
+`docs/audits/post-cloudflare-closure-2026-12-04.md`. Pendientes: revocación Google, recorrido autenticado y push.
+Las referencias a producción `92fa65d` e historial 88 que siguen describen la ventana inicial, no el último producto publicado.
+
 **PUBLICADA; ACEPTACIÓN AUTENTICADA DEL USUARIO PENDIENTE.** El 3 de diciembre de 2026 se ejecutó la ventana autorizada.
 Producción tiene las nueve migraciones F1–F4 registradas (historial 88), catálogo final idéntico al ensayo y Worker
 `genesis-os` publicado desde `main` = `92fa65d2ec7807bdcd09be4e78892417cb669746` (PR #4). Verificación pública: **16/16**.
