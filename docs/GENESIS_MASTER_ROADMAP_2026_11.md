@@ -370,9 +370,12 @@ Fuera de la numeración F0–F11 y del lote de diciembre: no inicia F5. Afecta a
   prepara sin volver a preguntar; sin programa con nutrición no se pide nada.
 - Versión del cuestionario (2) separada de la versión de la app y de la revisión de respuestas; respuestas antiguas conservadas,
   solo se informa lo que falta; precarga sin inventar valores; origen y versión en cada revisión nueva.
+- (EVAL.5) Un cambio cosmético del cuestionario no pide nada; una pregunta nueva necesaria pide solo lo que falta: el atleta lo
+  completa en El Arquitecto (`COMPLETE_MISSING`, revisión `MISSING_UPDATE`) sin repetir la encuesta, con respuestas, revisiones
+  y plan intactos. La reevaluación guarda y valida solo los módulos solicitados (EV-15 cerrado también en el servidor).
 - Semáforo: revisión y acceso; nunca reinicia (vuelta a «Nuevo» rechazada en servidor). Activar programa no crea ni aprueba
   planes; aprobar, seleccionar y entrar en vigor se explican por separado.
 
-**Estado:** servidor y interfaz validados en Docker y revisión; el Worker de revisión sirve `70129d1` (EVAL.3) y pasa EVAL, encuesta, F1 y F2 (detalle y cifras en el informe). Producción solo leída.
+**Estado:** servidor (EVAL + EVAL.5) e interfaz validados en Docker y revisión (historial 97); el Worker de revisión sirve `d29a376` (EVAL.6) y pasa EVAL, encuesta, F1 y F2 (detalle y cifras en el informe). Producción solo leída (89).
 **Pendiente:** aprobación de Diego → respaldo, ensayo `--batch eval`, servidor y PR. Safari y dispositivos físicos.
 Huecos de entrenamiento anotados para el lote F5 sin implementarlos.

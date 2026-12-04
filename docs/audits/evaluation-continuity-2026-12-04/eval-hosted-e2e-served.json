@@ -1,13 +1,13 @@
 {
-  "run": "ev78e0ab",
+  "run": "ev87b316",
   "served": "genesis-os-review.diegoenrique1122.workers.dev",
-  "at": "2026-12-04T17:28:45.058Z",
+  "at": "2026-12-04T19:05:25.780Z",
   "results": [
     {
       "id": "K0.S",
       "desc": "paquete servido por genesis-os-review.diegoenrique1122.workers.dev: revisión, commit esperado y árbol limpio",
-      "expected": "70129d1bd9cc5fecf163fa03a4406c45aeb366a7",
-      "observed": "70129d1bd9cc5fecf163fa03a4406c45aeb366a7",
+      "expected": "d29a376",
+      "observed": "d29a37645522089e99d0eb28aa6cf49bcbd4e0f5",
       "pass": true
     },
     {
@@ -22,6 +22,13 @@
       "desc": "fixtures: J sin propuesta, X con cuestionario v1, C2 sin programa, N2 nuevo con datos heredados",
       "expected": "PREPARE_PROPOSAL/COMPLETE_MISSING/SURVEY_WAITS_PROGRAM/NUTRITION_NOT_INCLUDED",
       "observed": "PREPARE_PROPOSAL/COMPLETE_MISSING/SURVEY_WAITS_PROGRAM/NUTRITION_NOT_INCLUDED",
+      "pass": true
+    },
+    {
+      "id": "S0b",
+      "desc": "fixture M: el servidor indica exactamente los datos que faltan y el siguiente paso",
+      "expected": "schedule,meals,activityLevel,trainingSessions/COMPLETE_MISSING",
+      "observed": "schedule,meals,activityLevel,trainingSessions/COMPLETE_MISSING",
       "pass": true
     },
     {
@@ -131,9 +138,9 @@
     },
     {
       "id": "V4.1",
-      "desc": "El Arquitecto remite a «Revisar mi evaluación» y no ofrece otro formulario",
-      "expected": "0/0",
-      "observed": "0/0",
+      "desc": "El Arquitecto remite a «Revisar mi evaluación» y no ofrece otro formulario (ni encuesta, ni actividad, ni datos que faltan)",
+      "expected": "0/0/0",
+      "observed": "0/0/0",
       "pass": true
     },
     {
@@ -323,6 +330,90 @@
       "desc": "un coach ajeno no lee ni solicita (42501)",
       "expected": "42501/42501",
       "observed": "42501/42501",
+      "pass": true
+    },
+    {
+      "id": "V14.1",
+      "desc": "J (respuesta completa sin versión registrada): El Arquitecto no pide ningún dato ni la encuesta",
+      "expected": "0/0",
+      "observed": "0/0",
+      "pass": true
+    },
+    {
+      "id": "V14.2",
+      "desc": "M: se piden solo los 4 datos que faltan (horario, comidas, actividad, sesiones); ni la encuesta completa ni lo ya respondido",
+      "expected": "schedule,meals,activityLevel,trainingSessions/4/0/0",
+      "observed": "schedule,meals,activityLevel,trainingSessions/4/0/0",
+      "pass": true
+    },
+    {
+      "id": "V14.2b",
+      "desc": "M: contraste del aviso y de las etiquetas del formulario (tema light) ≥ 4,5:1",
+      "expected": "≥ 4.5",
+      "observed": "6.5 / 6.5",
+      "pass": true
+    },
+    {
+      "id": "V14.3",
+      "desc": "M: no se puede guardar hasta completar cada dato con un valor válido",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V14.4",
+      "desc": "M: viajan solo los datos que faltaban; nueva revisión 2 con origen «datos que faltaban» (desde la 1, con sus campos) y cuestionario v2",
+      "expected": "200/activityLevel,meals,schedule,trainingSessions/2/MISSING_UPDATE/2/1/[\"schedule\", \"meals\", \"activityLevel\", \"trainingSessions\"]",
+      "observed": "200/activityLevel,meals,schedule,trainingSessions/2/MISSING_UPDATE/2/1/[\"schedule\", \"meals\", \"activityLevel\", \"trainingSessions\"]",
+      "pass": true
+    },
+    {
+      "id": "V14.5",
+      "desc": "M: la revisión 1 queda intacta y la 2 conserva objetivo, alimentos, alergias y evitar, con los datos aportados",
+      "expected": "46b887dd45bf18115dd70c2424054e21/Ganar masa muscular|huevo, arepa, pollo, arroz, avena|Ninguna|Pescado|Mañanas; cocino los domingos|3|LIGHT|2",
+      "observed": "46b887dd45bf18115dd70c2424054e21/Ganar masa muscular|huevo, arepa, pollo, arroz, avena|Ninguna|Pescado|Mañanas; cocino los domingos|3|LIGHT|2",
+      "pass": true
+    },
+    {
+      "id": "V14.5b",
+      "desc": "M: la revisión 1 sigue sin los datos que faltaban (no se reescribe el historial)",
+      "expected": "///",
+      "observed": "///",
+      "pass": true
+    },
+    {
+      "id": "V14.6",
+      "desc": "M: el plan vigente, el objetivo, las preferencias y el semáforo no cambian",
+      "expected": "MUSCLE_GAIN|APPROVED|07d83f1581f5f1f8d712f27f876ffc9a|d41d8cd98f00b204e9800998ecf8427e|d41d8cd98f00b204e9800998ecf8427e",
+      "observed": "MUSCLE_GAIN|APPROVED|07d83f1581f5f1f8d712f27f876ffc9a|d41d8cd98f00b204e9800998ecf8427e|d41d8cd98f00b204e9800998ecf8427e",
+      "pass": true
+    },
+    {
+      "id": "V14.7",
+      "desc": "M: el siguiente paso deja de ser «completar datos» y El Arquitecto ya no pide nada",
+      "expected": "false/0",
+      "observed": "false/0",
+      "pass": true
+    },
+    {
+      "id": "V14.8",
+      "desc": "pestaña antigua (móvil): mensaje accionable, el formulario desaparece y no se crea otra revisión",
+      "expected": "0/2",
+      "observed": "0/2",
+      "pass": true
+    },
+    {
+      "id": "V14.8b",
+      "desc": "pestaña antigua (móvil): el estado de la propuesta se lee (≥ 4,5:1)",
+      "expected": "≥ 4.5",
+      "observed": "5.44",
+      "pass": true
+    },
+    {
+      "id": "V14.9",
+      "desc": "coach: la revisión muestra su origen y el cuestionario v2, sin datos pendientes",
+      "expected": "0",
+      "observed": "0",
       "pass": true
     },
     {

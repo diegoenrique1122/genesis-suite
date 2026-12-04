@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-04T15:59:40.245Z",
+  "at": "2026-12-04T18:14:05.168Z",
   "rounds": 10,
   "results": [
     {
@@ -18,25 +18,25 @@
       "id": "3.1",
       "description": "en cada ronda gana uno y el otro recibe STALE; una sola solicitud abierta; respuestas enviadas conservadas",
       "ok": true,
-      "detail": "10/10 (reemplazo 2, envío 8) · PROTOCOL_REASSESSMENT_STALE/PENDING_COACH PENDING_ATHLETE/PROTOCOL_REASSESSMENT_STALE"
+      "detail": "10/10 (reemplazo 8, envío 2) · PENDING_ATHLETE/PROTOCOL_REASSESSMENT_STALE PROTOCOL_REASSESSMENT_STALE/PENDING_COACH"
     },
     {
       "id": "4.1",
       "description": "en cada ronda solo se abre uno de los dos canales y el otro recibe un código accionable",
       "ok": true,
-      "detail": "10/10 · PROTOCOL_REASSESSMENT_GOAL_CHANGE_OPEN/PENDING_ATHLETE PENDING_ATHLETE/GOAL_CHANGE_REASSESSMENT_OPEN"
+      "detail": "10/10 · PENDING_ATHLETE/GOAL_CHANGE_REASSESSMENT_OPEN PROTOCOL_REASSESSMENT_GOAL_CHANGE_OPEN/PENDING_ATHLETE"
     },
     {
       "id": "5.1",
       "description": "sin interbloqueo; la reevaluación queda abierta y la encuesta solo se reabre si llegó antes",
       "ok": true,
-      "detail": "10/10 · true/PENDING_ATHLETE NUTRITION_SURVEY_REASSESSMENT_OPEN/PENDING_ATHLETE"
+      "detail": "10/10 · NUTRITION_SURVEY_REASSESSMENT_OPEN/PENDING_ATHLETE true/PENDING_ATHLETE"
     },
     {
       "id": "5.2",
       "description": "encuesta pendiente + reevaluación abierta: responder la encuesta se rechaza y el siguiente paso es la reevaluación",
       "ok": true,
-      "detail": "CONTEXT:  PL/pgSQL function public.genesis_nutrition_survey(uuid,text,integer,jsonb) line 34 at RAISE · REASSESSMENT_PENDING_ATHLETE"
+      "detail": "CONTEXT:  PL/pgSQL function public.genesis_nutrition_survey(uuid,text,integer,jsonb) line 39 at RAISE · REASSESSMENT_PENDING_ATHLETE"
     },
     {
       "id": "6.1",
@@ -48,13 +48,31 @@
       "id": "6.2",
       "description": "B espera el bloqueo que retiene A",
       "ok": true,
-      "detail": "espera=Lock|95966"
+      "detail": "espera=Lock|105763"
     },
     {
       "id": "6.3",
       "description": "al confirmar A, B recibe ALREADY_OPEN y queda una sola solicitud",
       "ok": true,
       "detail": "PROTOCOL_REASSESSMENT_ALREADY_OPEN · abiertas=1"
+    },
+    {
+      "id": "7.1",
+      "description": "dos pestañas completan a la vez: una crea la revisión 2 (MISSING_UPDATE), la otra STALE; la revisión 1 intacta",
+      "ok": true,
+      "detail": "10/10 · 2/NUTRITION_SURVEY_STALE"
+    },
+    {
+      "id": "7.2",
+      "description": "completar frente a la reevaluación nutricional: sin interbloqueo; uno primero y el otro coherente; un solo canal abierto",
+      "ok": true,
+      "detail": "10/10 (completar primero 6) · NUTRITION_SURVEY_REASSESSMENT_OPEN/PENDING_ATHLETE 2/PENDING_ATHLETE"
+    },
+    {
+      "id": "7.3",
+      "description": "completar frente al cambio de objetivo: sin interbloqueo; uno primero y el otro coherente; un solo canal abierto",
+      "ok": true,
+      "detail": "10/10 (completar primero 8) · NUTRITION_SURVEY_GOAL_CHANGE_OPEN/PENDING_ATHLETE 2/PENDING_ATHLETE"
     },
     {
       "id": "L",

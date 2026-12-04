@@ -31,18 +31,45 @@ para «pedir información» se usaban el reinicio de la encuesta o el semáforo,
 | EV-12 | (E2E) El siguiente paso del coach quedaba oculto en un panel plegado. | J | El panel se abre solo cuando el coach tiene algo que hacer. |
 | EV-13 | (E2E) Pestaña antigua: tras «ya hay una solicitud abierta» no se mostraba la vigente (un `return` dentro de `try` saltaba la relectura). | — | Relectura conservando el mensaje; lo escrito no se pierde. |
 | EV-14 | (Inventario) 13 controles sin nombre accesible o sin teclado. | — | `aria-label`, rol y teclado sin cambio visual. |
-| EV-15 | (Regresión F1 con la interfaz nueva) El atleta no podía enviar una actualización **solo de nutrición** (ni solo de entrenamiento) si no tenía respuestas anteriores del otro módulo: «No se pudo guardar» (`22P02`). La precarga sin valores inventados (EV-7) dejaba `''` en el módulo no pedido, el formulario lo enviaba igualmente y `private.genesis_protocol_training_base` (`IMMUTABLE`, migración base) convertía `''` a entero: Postgres la evalúa por adelantado aunque esté en una rama `CASE` que no se toma (reproducido en Docker). La interfaz anterior no fallaba porque rellenaba entrenamiento con valores por defecto (`3`/`60`) que se guardaban como si el atleta los hubiera declarado. | N, J | El atleta solo envía (y se guarda) lo de los módulos solicitados (`answersForScopes`). Unitaria y E2E V13 desde la interfaz (solo nutrición y solo entrenamiento). Endurecer la función del servidor se recomienda para un lote posterior: hoy ningún cliente de la app envía módulos no pedidos. |
+| EV-15 | (Regresión F1 con la interfaz nueva) El atleta no podía enviar una actualización **solo de nutrición** (ni solo de entrenamiento) si no tenía respuestas anteriores del otro módulo: «No se pudo guardar» (`22P02`). La precarga sin valores inventados (EV-7) dejaba `''` en el módulo no pedido, el formulario lo enviaba igualmente y `private.genesis_protocol_training_base` (`IMMUTABLE`, migración base) convertía `''` a entero: Postgres la evalúa por adelantado aunque esté en una rama `CASE` que no se toma (reproducido en Docker). La interfaz anterior no fallaba porque rellenaba entrenamiento con valores por defecto (`3`/`60`) que se guardaban como si el atleta los hubiera declarado. | N, J | **Cliente (EVAL.3):** el atleta solo envía lo de los módulos solicitados (`answersForScopes`); unitaria y E2E V13. **Servidor (EVAL.5, migración nueva `20261204234500`):** `private.genesis_reassessment_answers` valida con lista blanca, tipos y rangos SOLO los módulos solicitados y guarda solo esos (un módulo no pedido se descarta, no falla: la interfaz anterior sigue funcionando); `training_base` ya no convierte con `::integer` lo que puede no ser número y solo se calcula con entrenamiento solicitado. Ninguna petición, ni manipulada, termina en `22P02` (suite SQL A.1–A.13). |
+| EV-16 | (Contrato del cuestionario) Completar datos que el cuestionario vigente necesita solo estaba resuelto para la actividad (formulario corto de F2); cualquier otro dato nuevo obligaba a una reevaluación completa, y `UPDATE_ACTIVITY` no registraba la versión del cuestionario aunque la respuesta quedara completa. | X | Acción universal `COMPLETE_MISSING`: el atleta aporta **solo** los datos que faltan (los decide el servidor con la misma regla que el resumen), en una revisión nueva con origen `MISSING_UPDATE` y versión vigente; respuestas, revisiones anteriores, propuesta y plan intactos. Sin datos que falten: `NOTHING_MISSING` (un cambio cosmético no pide nada). Formulario genérico en El Arquitecto. Ver «Contrato de versión del cuestionario». |
+| EV-17 | (Capturas de la E2E servida) En el tema claro, los avisos del atleta en El Arquitecto con tonos `sky-*` y `amber-100` (datos que faltan, estado de la propuesta, actividad heredada) se leían casi blancos sobre blanco: contraste 1,02:1 y 1,22:1. El tema claro ya oscurecía verde, cian, azul, amarillo, rojo y violeta, pero no esos dos. | — | Mismo criterio para `sky-*` y `amber-100` (solo tema claro; el oscuro no cambia): 6,5:1 y 5,44:1. E2E V14.2b y V14.8b miden el contraste y fallaron antes de corregir. |
+
+### Contrato de versión del cuestionario frente a revisión de respuestas (EVAL.5)
+
+Tres números distintos que no se confunden: **versión de la app** (código publicado), **versión del cuestionario**
+(`private.genesis_nutrition_questionnaire_version()` = 2; cambia solo si cambian las preguntas necesarias) y **revisión de la
+respuesta** (cada respuesta guardada, inmutable, con su origen). Lo que «falta» no se deduce del número de versión sino de la
+regla `private.genesis_nutrition_answers_missing` aplicada a la última respuesta; el cliente tiene la regla espejo y el servidor
+decide.
+
+| Requisito | Estado antes de EVAL.5 | Evidencia ahora |
+|---|---|---|
+| Publicar una versión nueva de la app no pide nada | Ya implementado (EVAL): nada depende de la versión de la app | E.7 (suite EVAL); E2E V14.1: una respuesta completa sin versión registrada no muestra ningún formulario |
+| Una actualización cosmética del cuestionario no solicita evaluación | Ya implementado: el resumen usa la regla, no el número | Q.1 y Q.1b: versión 3 sin pregunta nueva → mismo siguiente paso, nada falta, ninguna solicitud ni aviso, encuesta no reabierta, respuestas y plan intactos |
+| Una pregunta nueva necesaria pide **solo** lo que falta | **Parcial**: solo la actividad tenía formulario propio; lo demás exigía una reevaluación completa | Q.2 y Q.2b: falta solo el dato nuevo, sin solicitud ni aviso automáticos; Q.3–Q.3d: `COMPLETE_MISSING` crea la revisión nueva (`MISSING_UPDATE`, versión vigente), conserva el resto y la revisión anterior, el plan seleccionado (misma versión y revisión de selección) y crea la tarea de propuesta; E2E V14 (cuatro datos que faltan, solo esos en pantalla y en la petición) y F2 X.15b |
+| Conserva respuestas y plan vigente | Sí para la actividad | Q.3b–Q.3c, Q.5c, Q.8 (la actividad heredada conserva su marca), V14.5–V14.6 |
+| Peticiones manipuladas | — | Q.2c–Q.2h (reescribir un dato que no falta, carga vacía, valor fuera de la regla, valor no escalar, revisión antigua, el coach en lugar del atleta), Q.2i (nada cambió), Q.5b (solo una parte de lo que falta), Q.1c (`NOTHING_MISSING`) y Q.9: siempre con código propio |
+| Un solo canal y concurrencia | — | Q.6–Q.6c (`REASSESSMENT_OPEN`, `GOAL_CHANGE_OPEN`, encuesta reabierta → `STALE`); carreras 7.1–7.3 en Docker (dos pestañas: una gana, otra `STALE`; frente a reevaluación o cambio de objetivo: sin interbloqueo y un solo canal); E2E V14.8 (pestaña antigua) |
+
+EV-15 en el servidor (A.*): solo nutrición con entrenamiento vacío (A.1, A.1b), interfaz anterior (A.2), solo entrenamiento
+(A.3, A.3b), ambos (A.4), módulos vacíos o ausentes (A.5a–A.5i y A.5z), 28 valores manipulados en módulos solicitados (A.6,
+A.6b), claves inyectadas (A.7, A.7b), carga > 12 000 caracteres (A.8), números JSON (A.9), coach, revisión antigua y otro
+atleta (A.10–A.10c), fila anterior con módulos no pedidos (A.11), base de entrenamiento con vacíos y tipos raros (A.12),
+reproducción del plegado de constantes (A.12b) y ningún `22P02` (A.13).
 
 ## 2. Matriz completa de controles
 
 Generada desde el código con `node tools/audit/controls-inventory.mjs --refresh-catalog` (AST de cada `.jsx`, manejadores
 seguidos hasta servicios, permisos leídos del catálogo real de revisión en solo lectura):
 
-- [controls-inventory-2026-12-04.csv](controls-inventory-2026-12-04.csv): **425 controles**, todas las columnas pedidas
+- [controls-inventory-2026-12-04.csv](controls-inventory-2026-12-04.csv): **429 controles** (425 antes de EVAL.5; los
+  nuevos son el formulario de datos que faltan), todas las columnas pedidas
   (perfil; ruta; ubicación; tipo; texto ES/EN; data-testid; visibilidad; acción/manejador; destino/RPC; datos que lee y
   modifica; permiso del servidor; estados de entrada/salida; confirmación; error; duplicidad; evidencia; decisión y motivo).
-- [controls-inventory-2026-12-04.md](controls-inventory-2026-12-04.md): resumen por perfil y decisión, tabla de las 65
-  decisiones manuales, controles no ejecutados por pantalla y límites del método.
+- [controls-inventory-2026-12-04.md](controls-inventory-2026-12-04.md): resumen por perfil y decisión, tabla de las 67
+  decisiones manuales, controles no ejecutados por pantalla y límites del método. Regenerado con el catálogo de revisión
+  con EVAL.5 instalada; 127 controles nombrados en arneses E2E.
 
 No se declara «todo probado»: la columna de evidencia distingue controles nombrados en un arnés E2E, en verificadores o
 unitarias y los que **no** tienen prueba que los nombre (revisados solo en código). La decisión «por defecto» significa que
@@ -98,7 +125,9 @@ lo ve) en `src/utils/evaluationContract.js`; una prueba unitaria comprueba que n
 | El Arquitecto heredado: «Iniciar Recalibración» | Borraba preferencias y macros | CORREGIR | Solo actualiza el peso. |
 | Modales heredados de El Arquitecto | Sin salida | CORREGIR | «Volver al Portal». |
 | 13 controles de varias pantallas | Sin nombre accesible o sin teclado | CORREGIR | `aria-label`, rol y teclado. |
-| «Enviar evaluación al coach» (atleta) | Enviaba también los módulos no pedidos vacíos: fallaba con solo nutrición o solo entrenamiento (EV-15) | CORREGIR | Envía y guarda solo los módulos solicitados. |
+| «Enviar evaluación al coach» (atleta) | Enviaba también los módulos no pedidos vacíos: fallaba con solo nutrición o solo entrenamiento (EV-15) | CORREGIR | Envía solo los módulos solicitados y el servidor valida y guarda solo esos aunque reciba otros (EVAL.5). El resumen del coach muestra solo los módulos solicitados. |
+| «Guardar mi actividad» cuando faltaba la actividad | Formulario solo de actividad (F2); otros datos nuevos exigían reevaluación completa | CONSOLIDAR | «Guardar los datos que faltan»: un formulario universal con solo los datos que pide el servidor (`COMPLETE_MISSING`). «Guardar mi actividad» queda solo para cambiar una actividad heredada. |
+| «Completa tu actividad» (panel del atleta) | Solo hablaba de la actividad | ACLARAR | «Completar los datos que faltan», hacia El Arquitecto. |
 
 Ningún control se retiró por parecerse a otro. El único destino retirado es «Nuevo» del semáforo, por ser un reinicio.
 
@@ -125,7 +154,14 @@ actualizar tu evaluación. Revisa tus objetivos, actividad y preferencias para p
 actual. Tu historial y tu plan vigente se conservarán.» con «Revisar mi evaluación»: respuestas anteriores precargadas, lo que
 falta resaltado, foco en el primer campo; solo se ven, envían y guardan los módulos solicitados. Si otra sesión cambió la solicitud, el envío se rechaza con un mensaje accionable y
 lo escrito se conserva. Sin solicitud, los pasos pendientes (sin coach, encuesta pendiente, espera de programa, completar
-actividad, cambio de objetivo abierto) se informan sin bloquear la plataforma.
+los datos que faltan, cambio de objetivo abierto) se informan sin bloquear la plataforma.
+
+**Datos que faltan (EVAL.5).** Si el cuestionario vigente necesita algo que la última respuesta no tiene, El Arquitecto muestra
+qué falta y un formulario con **solo** esos campos («Guardar los datos que faltan»); no repite la encuesta. Al guardar se crea
+una revisión nueva (origen «Datos que faltaban») y se prepara la propuesta como de costumbre; las demás respuestas, las
+revisiones anteriores y el plan vigente no cambian. Con una reevaluación o un cambio de objetivo abiertos, el formulario no se
+ofrece (un solo canal). El coach ve en Nutrición qué falta, que el atleta puede completarlo él mismo y, después, el origen y la
+versión de la revisión.
 
 ## 7. Compatibilidad con usuarios existentes y futuros
 
@@ -137,6 +173,11 @@ actividad, cambio de objetivo abierto) se informan sin bloquear la plataforma.
   válido. No hay envíos masivos: toda solicitud es individual del coach asignado y respeta la licencia.
 - **Orden de publicación seguro:** servidor primero. La interfaz anterior (`37b6d26`) contra el servidor con EVAL pasó
   encuesta, reevaluación, F1 33/33 y F2 42/42 en revisión; la interfaz nueva necesita el servidor con EVAL.
+- **EVAL.5 compatible hacia atrás:** el envío de la interfaz anterior (todos los módulos con valores por defecto) sigue
+  aceptándose y se guarda solo lo solicitado (A.2); comidas y sesiones como número JSON se aceptan (A.9); una solicitud
+  guardada antes con módulos no pedidos se aprueba y no se usa lo no pedido (A.11); `SAVE`, `RESET` y `UPDATE_ACTIVITY` no
+  cambian de contrato. Si EVAL.5 se revirtiera con la interfaz nueva publicada, completar solo la actividad usa la acción
+  anterior (unitaria); otros datos que faltan mostrarían un error accionable.
 - **Futuros:** cualquier atleta nuevo sigue los mismos estados; nada depende de IDs, nombres ni correos.
 
 ## 8. Pruebas ejecutadas y pendientes
@@ -152,11 +193,34 @@ Ejecutadas (todas con cuentas o filas sintéticas):
 | Suites en revisión con EVAL instalada (revertidas, sin residuos) | EVAL 69, F0 117, F1 30, F2 107, F3 74, F4 92, D13 12 |
 | Interfaz anterior servida + servidor EVAL (revisión) | encuesta PASS, reevaluación PASS, F1 33/33, F2 42/42 |
 | `npm run verify` | lint, 20 verificadores, 164/164 unitarias y build en verde |
-| E2E alojada de EVAL (revisión, navegador real, paquete de esta rama compilado en local) | **53/53** (incluye V13, regresión de EV-15), red 0 peticiones a producción, sin errores de página, limpieza 0/0/0/0/0/0/0 (`evaluation-continuity-2026-12-04/eval-hosted-e2e.json`) |
+| E2E alojada de EVAL (revisión, navegador real, paquete de esta rama compilado en local) | **53/53** (incluye V13, regresión de EV-15), red 0 peticiones a producción, sin errores de página, limpieza 0/0/0/0/0/0/0 (EVAL.3; el archivo `eval-hosted-e2e.json` contiene ahora la corrida local de EVAL.6, 66/66) |
 | Encuesta, plan efectivo y «Actualizar evaluación» (`nutrition-survey-browser`, actualizado a los controles consolidados) | PASS (3/3 bloques; cuentas sintéticas borradas) |
 | Regresión F2 alojada con la interfaz nueva (paquete local) | **41/41** (K0.S solo existe con paquete servido), limpieza 0 |
 | Regresión F1 alojada con la interfaz nueva (paquete local) | Primero **detectó EV-15** (fallo real del envío solo de nutrición, sección D); tras la corrección **32/32** (K0.S solo con paquete servido), limpieza 0 |
-| **Paquete servido por el Worker de revisión** (`70129d1`, comprobado por `version.json` en cada arnés: K0.S) | EVAL **53/53**, encuesta PASS, F1 **33/33**, F2 **42/42**; limpieza 0 en todas (`evaluation-continuity-2026-12-04/eval-hosted-e2e-served.json`) |
+| **Paquete servido por el Worker de revisión** (`70129d1`, comprobado por `version.json` en cada arnés: K0.S) | EVAL **53/53**, encuesta PASS, F1 **33/33**, F2 **42/42**; limpieza 0 en todas |
+
+EVAL.5 (EV-15 en el servidor, datos que faltan y contraste del tema claro):
+
+| Ámbito | Resultado |
+|---|---|
+| Suite SQL `20_answers_contract` en Docker | **56/56**; sin la migración **27/56** (detecta EV-15 y el hueco del contrato) |
+| Directorio `evaluation` (EVAL + EVAL.5) en Docker y en revisión | **125/125** en ambos |
+| Ciclo aplicar / reaplicar / revertir / revertir / divergencia / sin EVAL / reaplicar | **11/11**, huella exacta de EVAL al revertir, sin cambios de datos (`docker-answers-migration-cycle.json`) |
+| Concurrencia real (sesiones psql) | **13/13** (`docker-concurrency.json`): las 10 de EVAL + 7.1 dos pestañas completan (una gana, otra `STALE`), 7.2 frente a reevaluación (6 de 10 completó primero) y 7.3 frente a cambio de objetivo (8 de 10), sin interbloqueos |
+| Regresiones SQL con EVAL.5 en Docker y en revisión | F0 117, F1 30, F2 107, F3 74, F4 92, D13 12, push 29 (todas correctas en ambos) |
+| Instalación en revisión | ensayo (huella idéntica a Docker) → aplicación → registro con sha256 `ec847939…`; historial **96 → 97** |
+| `npm run verify` | lint, 20 verificadores, **166/166** unitarias y build |
+| E2E EVAL, paquete local | **66/66** (V14 completo, V14.2b/V14.8b contraste) |
+| E2E EVAL contra el paquete servido `e115cef` (sin la corrección de contraste) | 64/66: **V14.2b y V14.8b fallan** (1,02:1 y 1,22:1) → EV-17 (`eval-hosted-e2e-served-e115cef-contrast.json`) |
+| F2 y F1, paquete local | F2 **41/41** (X.15b por `COMPLETE_MISSING`), F1 **32/32** |
+| Paquete servido `e115cef` | encuesta PASS, F1 **33/33**, F2 **42/42** |
+| **Paquete servido `d29a376`** (candidato; K0.S en cada arnés, banderas de Trainer Pro V2 e invitaciones en `false`) | EVAL **66/66** (`eval-hosted-e2e-served.json`), F2 **42/42**, F1 **33/33**, encuesta PASS, tema y marca PASS (claro en las cuatro apps del atleta), F4 **24/24**; limpieza 0 en todas |
+
+Cobertura nueva: S0b (el servidor indica exactamente lo que falta), V4.1 (con reevaluación abierta no hay formulario de datos
+que faltan), V14.1 (respuesta completa: nada que pedir), V14.2–V14.9 (solo los cuatro datos que faltan en pantalla y en la
+petición, botón deshabilitado hasta completar, revisión 2 `MISSING_UPDATE` desde la 1 con sus campos y versión 2, revisión 1
+intacta, plan/objetivo/semáforo intactos, siguiente paso actualizado, pestaña antigua móvil con mensaje accionable y sin
+revisión extra, origen y versión visibles para el coach), F2 X.15b (con origen y campos enviados).
 
 Cobertura E2E de la lista pedida: alta con encuesta válida sin propuesta (V1), versión del cuestionario y datos que faltan
 (V2), dos pestañas del coach y pestaña antigua (V3), un solo canal (V4), aviso, precarga y foco en móvil (V5), reemplazo (V6),
@@ -176,7 +240,8 @@ por los permisos del coach asignado, sin E2E); los controles sin prueba que los 
 Producción: solo lecturas; ningún dato tocado. Revisión: cada corrida crea cuentas `qa-eval-*-<corrida>@example.com` y las
 borra al final con recuento (cuentas, perfiles, avisos, programas, filas `private` y cuentas QA de la corrida = 0/0/0/0/0/0/0).
 Las suites SQL corren en una transacción revertida con comprobación de residuos. El tema claro aplicado al coach QA se borra con
-la cuenta. Docker `genesis-f4` queda con EVAL instalada (huella `eval`).
+la cuenta. Docker `genesis-f4` queda con EVAL y EVAL.5 instaladas (huella `eval5`); las carreras de concurrencia dejan 0 filas
+de prueba. La suite de push se copió temporalmente desde la rama de PUSH-ST para ejecutarla y se retiró después.
 
 ## 10. Commits, rama y PR
 
@@ -187,25 +252,31 @@ Rama `feat/reevaluation-continuity-20261204` (desde `main` = `7d4a1c5`), publica
 | EVAL.1 `9101a69` | Servidor: migración `20261204230000` y su reversión, suite SQL, ciclo y concurrencia |
 | EVAL.2 `e2c0029` | Interfaz: «Actualizar evaluación», siguiente paso, precarga, semáforo, textos ES/EN |
 | EVAL.3 `70129d1` | EV-15, apertura automática del panel, pestaña antigua, explicación de «Aprobar», 13 correcciones de accesibilidad, arneses, inventario, lote `eval` e informe |
-| EVAL.4 | Este estado final (solo documentación) |
+| EVAL.4 `4297ad5` | Aceptación sobre el paquete servido `70129d1` (solo documentación) |
+| EVAL.5 `e115cef` | EV-15 en el servidor y datos que faltan: migración `20261204234500` y su reversión, suite `20_answers_contract`, ciclo, carreras 7.1–7.3, formulario universal, textos ES/EN, unitarias, arneses, instalador de revisión y lote `eval` con dos migraciones |
+| EVAL.6 `d29a376` | Contraste del tema claro (EV-17), comprobación de contraste en V14, inventario regenerado |
+| EVAL.7 | Este informe, continuidad y mapa (solo documentación) |
 
 PR: este equipo no tiene integración con GitHub. Diego lo abre desde
 https://github.com/diegoenrique1122/genesis-suite/compare/main...feat/reevaluation-continuity-20261204.
-**No fusionarlo antes de aplicar el servidor** (sección 11): la interfaz nueva necesita EVAL instalada.
+**No fusionarlo antes de aplicar el servidor** (sección 11): la interfaz nueva necesita EVAL y EVAL.5 instaladas.
 
 ## 11. Plan de publicación y recuperación (requiere aprobación de Diego)
 
 1. **Aprobación expresa** de este resultado.
 2. **Respaldo fresco** de producción (`tools/release/backup.mjs` y `storage-backup.mjs`) y ensayo de restauración
    (`restore-rehearse.mjs`).
-3. **Ensayo del lote** sobre ese respaldo: `node tools/release/rehearse-batch.mjs --batch eval` (migración fijada por sha256
-   `6cba73bb…`, reversión `377ab14e…`; suites F0, F1, F2, F3, F4 y EVAL; revertir cada paso = estado anterior).
-4. **Servidor primero:** `apply-batch.mjs --batch eval` (preflight → apply → register → status). Historial 89 → 90 (si PUSH-ST
-   se publica antes, el lote se actualiza a 90 → 91 y se repite el ensayo). La interfaz publicada sigue funcionando.
+3. **Ensayo del lote** sobre ese respaldo: `node tools/release/rehearse-batch.mjs --batch eval` (dos migraciones en orden,
+   fijadas por sha256: EVAL `6cba73bb…` / reversión `377ab14e…` y EVAL.5 `ec847939…` / reversión `74810fa0…`; suites F0, F1,
+   F2, F3, F4, EVAL y `20_answers_contract`; revertir cada paso = estado anterior).
+4. **Servidor primero:** `apply-batch.mjs --batch eval` (preflight → apply → register → status). Historial **89 → 91** (si
+   PUSH-ST se publica antes, la referencia pasa a 90 → 92 y se repite el ensayo). La interfaz publicada sigue funcionando: EVAL.5
+   acepta el envío de la interfaz anterior.
 5. **Interfaz:** Diego fusiona el PR; Workers Builds publica `main`; verificación del paquete servido y del recorrido.
-6. **Recuperación:** interfaz → volver al despliegue anterior del Worker o revertir el merge; servidor → ejecutar
-   `supabase/rollbacks/20261204230000_genesis_evaluation_continuity.revert.sql` (restaura las tres definiciones exactas, retira
-   lo nuevo, conserva filas) y retirar la versión del historial. La interfaz anterior funciona con y sin EVAL.
+6. **Recuperación:** interfaz → volver al despliegue anterior del Worker o revertir el merge; servidor, en orden inverso →
+   `supabase/rollbacks/20261204234500_genesis_evaluation_answers_contract.revert.sql` (devuelve la huella exacta de EVAL; ciclo
+   11/11) y, si hace falta, `supabase/rollbacks/20261204230000_genesis_evaluation_continuity.revert.sql`; retirar cada versión
+   del historial. Ambas conservan las filas creadas mientras estuvieron aplicadas.
 
 No hay campañas ni envíos masivos asociados a la publicación.
 
@@ -216,17 +287,24 @@ entrenamiento documentados para el lote F5, sin implementarlos: la programación
 extremo a extremo (el motor actual se conserva); «Enviar al Coach para Auditoría» de Trainer Pro no comprueba filas
 afectadas; los datos de entrenamiento de la reevaluación se guardan y se muestran al coach, pero no alimentan aún una rutina.
 
-## Estado final (4 de diciembre de 2026)
+## Estado final (4 de diciembre de 2026, tras EVAL.5 y EVAL.6)
 
-- **Revisión lista para publicar.** `release/cloudflare-migration-f4` avanzó por avance rápido `37b6d26 → 70129d1` y el
-  Worker `genesis-os-review` sirve `70129d1`. Contra ese paquete, en navegador real y con cuentas sintéticas borradas al
-  final: EVAL 53/53, encuesta PASS, F1 33/33 y F2 42/42. Base de revisión: EVAL instalada y registrada (historial 96).
+- **Candidato listo para publicar: `d29a376`.** `release/cloudflare-migration-f4` avanzó por avance rápido
+  `70129d1 → e115cef → d29a376` y el Worker `genesis-os-review` sirve `d29a376` (árbol limpio; Trainer Pro V2 e invitaciones
+  siguen en `false`). Contra ese paquete, en navegador real y con cuentas sintéticas borradas al final: EVAL 66/66, F2 42/42,
+  F1 33/33, encuesta PASS, tema y marca PASS y F4 24/24. Base de revisión: EVAL y EVAL.5 instaladas y registradas (historial
+  97, huella idéntica a la probada en Docker).
+- **EV-15 cerrado también en el servidor** (EVAL.5): solo se validan y guardan los módulos solicitados; nutrición sola,
+  entrenamiento solo, ambos, módulos vacíos y peticiones manipuladas probados (A.1–A.13); la interfaz anterior sigue
+  funcionando. Esto sustituye la recomendación anterior de endurecer `training_base` en un lote posterior: ya está hecho, en
+  una migración nueva, sin editar las instaladas.
+- **Contrato del cuestionario:** lo cosmético ya era correcto (evidencia Q.1, E.7, V14.1); pedir solo lo que falta estaba
+  limitado a la actividad y se completó de forma universal (`COMPLETE_MISSING`, Q.2–Q.9, V14, X.15b, carreras 7.1–7.3).
+- **Hallazgo de las capturas (EV-17):** contraste del tema claro en los avisos del atleta; corregido y medido (V14.2b, V14.8b).
 - **Producción sin cambios.** Solo lecturas: historial 89, última D13 (`20261204031242`), releído al cerrar; `main` = `7d4a1c5`.
   No se reinició, solicitó, preparó, modificó ni borró nada, y no se crearon cuentas QA.
-- **Hallazgo de la regresión final (EV-15).** Con la interfaz nueva, el envío del atleta solo de nutrición (o solo de
-  entrenamiento) fallaba en el servidor. Se corrigió en el cliente antes de publicar y queda cubierto por una unitaria y por
-  E2E V13. Recomendación para un lote posterior, sin aplicarla ahora: endurecer `private.genesis_protocol_training_base`
-  (conversión protegida o función no `IMMUTABLE`) para que ningún cliente pueda provocar `22P02`.
-- **Pendiente de Diego:** aprobar este resultado; después, la secuencia de la sección 11 (respaldo, ensayo `--batch eval`,
-  servidor y PR). Safari y dispositivos físicos siguen sin probar. Ningún punto anterior pendiente (recorrido autenticado,
-  prueba push, A2, publicación de PUSH-ST) cambia con este trabajo.
+- **Riesgo residual conocido, fuera de este alcance:** `text-amber-300` (32 usos en otras pantallas) tampoco se oscurece en el
+  tema claro; no está en los recorridos modificados y no se cambió.
+- **Pendiente de Diego:** aprobar este resultado; después, la secuencia de la sección 11 (respaldo, ensayo `--batch eval` con
+  las dos migraciones, servidor 89 → 91 y PR). Safari y dispositivos físicos siguen sin probar. Ningún punto anterior
+  pendiente (recorrido autenticado, prueba push, A2, publicación de PUSH-ST) cambia con este trabajo. F5 no se ha iniciado.
