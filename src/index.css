@@ -834,5 +834,9 @@ svg {
 .genesis-theme-root[data-theme-id="light"][data-brand-theme="true"] :is([class*="text-yellow-"],[class*="text-orange-"]) { color:#854d0e !important; }
 .genesis-theme-root[data-theme-id="light"][data-brand-theme="true"] [class*="text-red-"] { color:#b91c1c !important; }
 .genesis-theme-root[data-theme-id="light"][data-brand-theme="true"] [class*="text-violet-"] { color:#6d28d9 !important; }
+/* EVAL.5: los avisos del atleta en El Arquitecto (datos que faltan, propuesta, actividad heredada) usan tonos sky y amber-100,
+   pensados para fondo oscuro; en el tema claro se leían casi blancos sobre blanco. Mismo criterio que los demás tonos. */
+.genesis-theme-root[data-theme-id="light"][data-brand-theme="true"] [class*="text-sky-"] { color:#0369a1 !important; }
+.genesis-theme-root[data-theme-id="light"][data-brand-theme="true"] .text-amber-100 { color:#92400e !important; }
 .genesis-theme-root[data-theme-id="light"][data-brand-theme="true"] :is([class~="bg-blue-600"],[class~="bg-red-600"]) { color:#fff !important; }
 .genesis-theme-root[data-theme-id="light"][data-brand-theme="true"] :is([class~="bg-green-500"],[class~="bg-green-600"],[class~="bg-blue-500"],[class~="bg-red-500"]) { color:#080a0b !important; }

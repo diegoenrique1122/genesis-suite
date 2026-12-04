@@ -551,6 +551,11 @@ try {
       'schedule,meals,activityLevel,trainingSessions/4/0/0',
       `${await form.getAttribute('data-fields')}/${await form.locator('input, select, textarea').count()}/${await form.getByLabel('Alimentos que disfrutas', { exact: false }).count()}/${await s.page.getByRole('button', { name: 'Enviar respuestas al entrenador' }).count()}`);
     await shot(s.page, 'missing-form');
+    // Tema del atleta (claro por defecto): el aviso y las etiquetas deben leerse (≥ 4,5:1), no casi blancos sobre blanco.
+    const theme = await s.page.locator('.genesis-theme-root').first().getAttribute('data-theme-id').catch(() => '');
+    const contrasts = [await contrastOf(box.locator('p').first()), await contrastOf(form.locator('label').first())];
+    ok('V14.2b', `M: contraste del aviso y de las etiquetas del formulario (tema ${theme || 'por defecto'}) ≥ 4,5:1`, '≥ 4.5',
+      contrasts.join(' / '), contrasts.every((value) => value >= 4.5));
     const submit = form.getByRole('button', { name: 'Guardar los datos que faltan', exact: true });
     ok('V14.3', 'M: no se puede guardar hasta completar cada dato con un valor válido', true, await submit.isDisabled());
     await fillMissing(form);
@@ -582,6 +587,9 @@ try {
     ok('V14.8', 'pestaña antigua (móvil): mensaje accionable, el formulario desaparece y no se crea otra revisión', '0/2',
       `${await stale.page.getByTestId('missing-form').count()}/${answersOf(am).length}`);
     await shot(stale.page, 'missing-stale');
+    const proposalLine = stale.page.getByTestId('own-proposal');
+    const proposalContrast = (await proposalLine.count()) ? await contrastOf(proposalLine) : 0;
+    ok('V14.8b', 'pestaña antigua (móvil): el estado de la propuesta se lee (≥ 4,5:1)', '≥ 4.5', proposalContrast, proposalContrast >= 4.5);
     await stale.close();
     const c = await session(ce);
     await c.page.goto(`${APP}/coach/client/${am.profileId}?tab=nutrition`);
