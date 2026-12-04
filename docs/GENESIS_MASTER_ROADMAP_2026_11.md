@@ -373,6 +373,6 @@ Fuera de la numeración F0–F11 y del lote de diciembre: no inicia F5. Afecta a
 - Semáforo: revisión y acceso; nunca reinicia (vuelta a «Nuevo» rechazada en servidor). Activar programa no crea ni aprueba
   planes; aprobar, seleccionar y entrar en vigor se explican por separado.
 
-**Estado:** servidor y interfaz validados en Docker y revisión (detalle y cifras en el informe). Producción solo leída.
+**Estado:** servidor y interfaz validados en Docker y revisión; el Worker de revisión sirve `70129d1` (EVAL.3) y pasa EVAL, encuesta, F1 y F2 (detalle y cifras en el informe). Producción solo leída.
 **Pendiente:** aprobación de Diego → respaldo, ensayo `--batch eval`, servidor y PR. Safari y dispositivos físicos.
 Huecos de entrenamiento anotados para el lote F5 sin implementarlos.

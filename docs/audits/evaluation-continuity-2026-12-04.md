@@ -156,7 +156,7 @@ Ejecutadas (todas con cuentas o filas sintéticas):
 | Encuesta, plan efectivo y «Actualizar evaluación» (`nutrition-survey-browser`, actualizado a los controles consolidados) | PASS (3/3 bloques; cuentas sintéticas borradas) |
 | Regresión F2 alojada con la interfaz nueva (paquete local) | **41/41** (K0.S solo existe con paquete servido), limpieza 0 |
 | Regresión F1 alojada con la interfaz nueva (paquete local) | Primero **detectó EV-15** (fallo real del envío solo de nutrición, sección D); tras la corrección **32/32** (K0.S solo con paquete servido), limpieza 0 |
-| Paquete servido por el Worker de revisión | ver «Estado final» al pie |
+| **Paquete servido por el Worker de revisión** (`70129d1`, comprobado por `version.json` en cada arnés: K0.S) | EVAL **53/53**, encuesta PASS, F1 **33/33**, F2 **42/42**; limpieza 0 en todas (`evaluation-continuity-2026-12-04/eval-hosted-e2e-served.json`) |
 
 Cobertura E2E de la lista pedida: alta con encuesta válida sin propuesta (V1), versión del cuestionario y datos que faltan
 (V2), dos pestañas del coach y pestaña antigua (V3), un solo canal (V4), aviso, precarga y foco en móvil (V5), reemplazo (V6),
@@ -180,7 +180,18 @@ la cuenta. Docker `genesis-f4` queda con EVAL instalada (huella `eval`).
 
 ## 10. Commits, rama y PR
 
-Ver la sección «Estado final» al pie (se completa al cerrar).
+Rama `feat/reevaluation-continuity-20261204` (desde `main` = `7d4a1c5`), publicada en `origin`:
+
+| Commit | Contenido |
+|---|---|
+| EVAL.1 `9101a69` | Servidor: migración `20261204230000` y su reversión, suite SQL, ciclo y concurrencia |
+| EVAL.2 `e2c0029` | Interfaz: «Actualizar evaluación», siguiente paso, precarga, semáforo, textos ES/EN |
+| EVAL.3 `70129d1` | EV-15, apertura automática del panel, pestaña antigua, explicación de «Aprobar», 13 correcciones de accesibilidad, arneses, inventario, lote `eval` e informe |
+| EVAL.4 | Este estado final (solo documentación) |
+
+PR: este equipo no tiene integración con GitHub. Diego lo abre desde
+https://github.com/diegoenrique1122/genesis-suite/compare/main...feat/reevaluation-continuity-20261204.
+**No fusionarlo antes de aplicar el servidor** (sección 11): la interfaz nueva necesita EVAL instalada.
 
 ## 11. Plan de publicación y recuperación (requiere aprobación de Diego)
 
@@ -204,3 +215,18 @@ EVAL es una corrección transversal de continuidad (capas C–E) y de controles;
 entrenamiento documentados para el lote F5, sin implementarlos: la programación de entrenamiento no es personalizada de
 extremo a extremo (el motor actual se conserva); «Enviar al Coach para Auditoría» de Trainer Pro no comprueba filas
 afectadas; los datos de entrenamiento de la reevaluación se guardan y se muestran al coach, pero no alimentan aún una rutina.
+
+## Estado final (4 de diciembre de 2026)
+
+- **Revisión lista para publicar.** `release/cloudflare-migration-f4` avanzó por avance rápido `37b6d26 → 70129d1` y el
+  Worker `genesis-os-review` sirve `70129d1`. Contra ese paquete, en navegador real y con cuentas sintéticas borradas al
+  final: EVAL 53/53, encuesta PASS, F1 33/33 y F2 42/42. Base de revisión: EVAL instalada y registrada (historial 96).
+- **Producción sin cambios.** Solo lecturas: historial 89, última D13 (`20261204031242`), releído al cerrar; `main` = `7d4a1c5`.
+  No se reinició, solicitó, preparó, modificó ni borró nada, y no se crearon cuentas QA.
+- **Hallazgo de la regresión final (EV-15).** Con la interfaz nueva, el envío del atleta solo de nutrición (o solo de
+  entrenamiento) fallaba en el servidor. Se corrigió en el cliente antes de publicar y queda cubierto por una unitaria y por
+  E2E V13. Recomendación para un lote posterior, sin aplicarla ahora: endurecer `private.genesis_protocol_training_base`
+  (conversión protegida o función no `IMMUTABLE`) para que ningún cliente pueda provocar `22P02`.
+- **Pendiente de Diego:** aprobar este resultado; después, la secuencia de la sección 11 (respaldo, ensayo `--batch eval`,
+  servidor y PR). Safari y dispositivos físicos siguen sin probar. Ningún punto anterior pendiente (recorrido autenticado,
+  prueba push, A2, publicación de PUSH-ST) cambia con este trabajo.
