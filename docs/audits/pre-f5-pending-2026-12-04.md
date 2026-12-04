@@ -1,5 +1,23 @@
 # Pendientes previos a F5: credenciales de Google, recorrido autenticado y push
 
+## Actualización Google verificada por Codex — 4 diciembre 2026
+
+Por petición expresa de Diego se retiró la credencial del servidor IA en Google Cloud. La clave `Gemini API Key`,
+proyecto `gen-lang-client-0570973342` (Proyecto de Genesis), se identificó por coincidencia de SHA-256
+`ea1a53962efa…`. Se eliminó desde APIs y servicios → Credenciales mediante el diálogo que indica inutilización inmediata
+y recuperación durante 30 días. Se verificó ausencia en la lista activa y presencia en Credenciales borradas con fecha
+4 dic 2026. No se llamó al proveedor ni se creó una clave nueva. A1 pasa a **VD: eliminada en Google**.
+
+La segunda huella, `c2eb08f327e1…`, no se encontró en las listas activas de los cinco proyectos accesibles de esa cuenta:
+`gen-lang-client-0570973342`, `gen-lang-client-0619659740`, `aqueous-cargo-468401-s2`, `model-fastness-413917` y
+`useful-atlas-395522`. Todos mostraron cero claves API activas al terminar. A2 queda **no localizada como clave activa**,
+no «segunda eliminación verificada». Su aparición en un paquete antiguo demuestra exposición del valor, no vigencia.
+No se afirma revocación directa de A2 ni se restauraron claves para identificarlas.
+
+Se conservaron cuentas de servicio, proyectos, acceso personal a Gemini y demás recursos de Google; no se modificaron
+Cloudflare, Supabase ni datos de la app. Detalle de evidencia redactada: `google-ia-retirement-codex-2026-12-04.md`.
+Las tablas posteriores conservan el diagnóstico anterior y deben interpretarse con esta actualización.
+
 Fecha: 4 de diciembre de 2026 (UTC), después de publicar PR #5 y PR #6. Roles: Seguridad, QA y Continuidad.
 **F5 no se ha iniciado.** El piloto completo no se declara aceptado. Continúa `post-cloudflare-closure-2026-12-04.md`.
 Evidencias redactadas: `docs/audits/pre-f5-pending-2026-12-04/`.
