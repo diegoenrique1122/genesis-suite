@@ -1,0 +1,43 @@
+# Laboratorio local de F5 (lote de diciembre: Trainer Pro, sustituciones auditadas y alertas de rendimiento y volumen). Lo copia
+# `GENESIS_LAB=genesis-f5 npm run lab:f0:up` a .lab/f5lab/supabase/config.toml.
+# Puertos 54520-54529: no solapan con genesis-f4 (54510-54519), genesis-f3 (54500-54509), genesis-f2 (54490-54499), genesis-f1 (54480-54489), genesis-local-lab (54321-54329), genesis-a25 (54420-54429), genesis-f0 (54460-54469)
+# ni con el laboratorio de restauración de producción (54470-54479).
+# Storage queda activo porque el alta (complete_athlete_onboarding) comprueba objetos en storage.objects.
+project_id = "genesis-f5"
+
+[api]
+enabled = true
+port = 54521
+
+[db]
+port = 54522
+shadow_port = 54520
+major_version = 17
+
+[db.pooler]
+enabled = false
+port = 54529
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+port = 54523
+
+[inbucket]
+enabled = false
+port = 54524
+
+[storage]
+enabled = true
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+port = 54527
+
+[auth]
+enable_signup = false
