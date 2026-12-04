@@ -1,0 +1,21 @@
+D13 · latencia alojada en revisión (tmavvpogmyhecocmhrtz) · antes · corrida d132e6444
+PASS S.0 | Cuentas sintéticas de la corrida: 2 coaches Élite y 3 atletas Élite; plan nutricional aprobado y seleccionado | 5 cuentas
+PASS S.1 | La bandeja del coach muestra la tarjeta de inactividad de arranque del atleta | STARTUP/CONTACT
+  referencia de red (RPC trivial) n=30 mediana 73.9 ms · p95 92.7 · p99 105.2 · máx 105.2
+  servidor (pg_stat_statements de esta corrida): bandeja 273 llamadas, media 177.6 ms · recordatorios 50, 120.1 ms · Disciplina 50, 126 ms
+  L.1 lectura completa       n=100 mediana 203.7 ms · p95 308.4 · p99 502.1 · máx 607.5
+  L.2 revalidación           n=30 mediana 122.8 ms · p95 210.2 · p99 215.4 · máx 215.4
+  L.2 REQUEST_INFO           n=30 mediana 126.9 ms · p95 211.5 · p99 250.2 · máx 250.2
+  L.2 REOPEN                 n=30 mediana 124.6 ms · p95 231.6 · p99 233.6 · máx 233.6
+  L.3 lecturas en paralelo   n=80 mediana 649.4 ms · p95 817.5 · p99 817.6 · máx 817.6
+  L.4 recordatorios          n=50 mediana 174.8 ms · p95 640.2 · p99 1434.2 · máx 1434.2
+  L.4 Disciplina (READ)      n=50 mediana 154.8 ms · p95 609.3 · p99 1842.4 · máx 1842.4
+PASS L.0 | paquete de revisión servido (691c892) y proyecto tmavvpogmyhecocmhrtz | tmavvpogmyhecocmhrtz
+PASS L.1 | 100 lecturas completas en serie sin errores | 0 errores
+PASS L.2 | 30 ciclos revalidar → REQUEST_INFO → REOPEN: 60 decisiones APPLIED, sin errores | 60/60
+PASS L.3 | 80 lecturas en paralelo (10 × 8) sin errores | 0 errores
+PASS L.4 | 50 recordatorios y 50 lecturas de Disciplina sin errores | 0 errores
+PASS L.5 | Aislamiento: el coach ajeno lee 0 tarjetas, no ve al atleta y su decisión devuelve SOURCE_RESOLVED | 0/0/SOURCE_RESOLVED
+PASS L.6 | Ninguna cancelación por statement_timeout (57014) en las 412 llamadas | 0
+PASS Z | Limpieza: 0 cuentas, perfiles, programas, mensajes, avisos y diarios de la corrida | {"authUsers":0,"usersMaster":0,"profiles":0,"programs":0,"messages":0,"notifications":0,"dailyLogs":0,"triageDecisions":0,"triageEvents":0,"disciplineContexts":0,"nutritionPlans":0}
+D13 · revisión antes: 10/10 PASS

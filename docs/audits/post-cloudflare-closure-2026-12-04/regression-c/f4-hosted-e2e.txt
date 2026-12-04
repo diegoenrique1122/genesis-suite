@@ -1,0 +1,27 @@
+PASS G0 | destino: genesis-f5-review (nunca producción) | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+PASS K0 | paquete de F4: apunta al destino, sin el ref de producción, sin compuertas en el entorno ni archivos .env | esperado: true/false/0/0 | observado: true/false/0/0
+PASS K0.S | paquete servido por genesis-os-review.diegoenrique1122.workers.dev: version.json de revisión, commit esperado y árbol limpio | esperado: 37b6d2674928da444c95d23c2e4f83ae38aedd89 | observado: 37b6d2674928da444c95d23c2e4f83ae38aedd89
+PASS S0 | datos QA: Super Admin (con su perfil base), 4 coaches y 5 atletas; plan F2 aprobado y seleccionado por el coach; mensaje y Women's compartido por la atleta | esperado: 5/5 | observado: 5/5
+PASS H.1 | coach Élite (EN): chat pendiente, Women's, arranque sin registros, renovación, hito y objetivo ambiguo; sin UUID ni texto del mensaje; resumen de no evaluables; ≤ 32 KiB | esperado: CHAT,GOAL_AMBIGUOUS,INACTIVITY,MILESTONE,RENEWAL,WOMENS/Today/false/false/1/true | observado: CHAT,GOAL_AMBIGUOUS,INACTIVITY,MILESTONE,RENEWAL,WOMENS/Today/false/false/1/true
+PASS H.1b | arranque: motivo, día de programa, horas ≥ 72, ancla «program start» y zona explícita | esperado: true/true/true | observado: true/true/true
+PASS H.2 | coach Evolución (móvil, ES): objetivo ambiguo, hito y renovación; ni Women's ni inactividad; «sin cadencia autorizada»; sin desbordamiento horizontal | esperado: GOAL_AMBIGUOUS,MILESTONE,RENEWAL/Hoy/true/0 | observado: GOAL_AMBIGUOUS,MILESTONE,RENEWAL/Hoy/true/0
+PASS H.3 | coach Ignición: solo la rutina por auditar (sin propuestas ni nutrición versionada); «Revisar» abre la ficha en Entreno | esperado: ROUTINE/<uuid>/training | observado: ROUTINE/<uuid>/training
+PASS H.4 | Super Admin, atleta Ignición, Evolución y Élite: la bandeja del coach se rechaza en el servidor; Super Admin entra a su panel | esperado: DENIED/DENIED/DENIED/DENIED//super-admin | observado: DENIED/DENIED/DENIED/DENIED//super-admin
+PASS D.1 | las lecturas no envían mensajes, ni crean avisos, ni cambian programas o planes, ni registran eventos | esperado: 1/12/5/1/0 | observado: 1/12/5/1/0
+PASS L.1 | «Responder»: chat directo con la atleta seleccionada, sin borrador; «Revisar» de inactividad: ficha en Seguimiento (Disciplina) | esperado: true//0/1 | observado: true//0/1
+PASS C.1 | borrador preparado para el atleta correcto, sin datos íntimos y SIN envío automático | esperado: true/true/0 | observado: true/true/0
+PASS C.2 | confirmación con el texto editado y revalidación VALID; envío al confirmar; tarjeta marcada «información pedida» (misma clave, revisión 1) | esperado: true/0/1/true/APPLIED/INFO_REQUESTED/inactivity:<uuid>:1795924640632/1/true | observado: true/0/1/true/APPLIED/INFO_REQUESTED/inactivity:<uuid>:1795924640632/1/true
+PASS C.3 | recargar el chat no vuelve a preparar el borrador | esperado: 0 | observado: 0
+PASS C.4 | felicitar → borrador con el hito; «Descartar borrador» lo vacía, no envía y la tarjeta sigue abierta | esperado: true//0/OPEN/0 | observado: true//0/OPEN/0
+  W.1 relectura tras SOURCE_RESOLVED: 205 ms
+PASS W.1 | Women's revocado con la página abierta: aplazar devuelve SOURCE_RESOLVED, aviso «ya no aplica» y la tarjeta desaparece al releer | esperado: 1/SOURCE_RESOLVED/true/0/null | observado: 1/SOURCE_RESOLVED/true/0/null
+  K.1 relectura de B tras CONFLICT: 2114 ms
+PASS K.1 | A descarta; B (móvil, página antigua) aplaza la misma tarjeta → CONFLICT visible, B relee y la tarjeta ya no está pendiente; queda DISMISSED revisión 1; sin desbordes | esperado: APPLIED/CONFLICT/true/0/DISMISSED/1/0 | observado: APPLIED/CONFLICT/true/0/DISMISSED/1/0
+PASS K.2 | «Descartadas» → Reabrir: la tarjeta vuelve a pendientes (revisión 2); descartar no borró el origen | esperado: APPLIED/OPEN/2 | observado: APPLIED/OPEN/2
+PASS A.1 | atleta Élite (EN, móvil): renovación e hito sin cobros ni puntuaciones; descartar el hito lo retira y persiste tras recargar; sin desbordes | esperado: MILESTONE,RENEWAL/true/APPLIED/0/RENEWAL/0 | observado: MILESTONE,RENEWAL/true/APPLIED/0/RENEWAL/0
+PASS A.2 | descartar otra vez: ALREADY_DISMISSED; atleta Evolución ve renovación e hito; atleta Ignición (programa reciente) sin recordatorios | esperado: ALREADY_DISMISSED/MILESTONE,RENEWAL/0 | observado: ALREADY_DISMISSED/MILESTONE,RENEWAL/0
+PASS R.1 | coaches referidos: lector canónico (0 atletas activos / tope 149) en el servidor y en Ajustes | esperado: 1/0/149/true | observado: 1/0/149/true
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, mensajes, avisos, programas, planes y filas privadas (F4 y Women's) de la corrida | esperado: 0/0/0/0/0/0/0/0 | observado: 0/0/0/0/0/0/0/0
+RESUMEN F4 E2E REVIEW f44258a4: 24 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f4-review-f44258a4.json

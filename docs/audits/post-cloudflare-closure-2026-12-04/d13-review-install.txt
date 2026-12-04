@@ -1,0 +1,10 @@
+D13 · ensayo de aplicación de 20261204031242 en staging: correcto y revertido (sha256 1d1800865037…).
+  huella dentro del ensayo 206|82|40|52|493ad835b017d37d197fa49c966f8307|e0995e2c01eea2db2a1e02e48b615382|1e1cda3f0845696833064dda78ca78aa|7f9fb3ee301cab6d042932913af64371|2ed1c1f7f849208592aa30b76a0adf4d|833bb7f994791b5b3cd1da074d423d47
+  IDÉNTICA al estado D13 probado en Docker
+D13 · 20261204031242 aplicada en staging. Catálogo idéntico al estado probado en Docker (d13).
+  huella 206|82|40|52|493ad835b017d37d197fa49c966f8307|e0995e2c01eea2db2a1e02e48b615382|1e1cda3f0845696833064dda78ca78aa|7f9fb3ee301cab6d042932913af64371|2ed1c1f7f849208592aa30b76a0adf4d|833bb7f994791b5b3cd1da074d423d47
+D13 · registro (ensayo) de 20261204031242: todas las guardas se cumplen; revertido.
+D13 · registro: versión 20261204031242 · genesis_time_zone_catalog_d13 · 1 sentencia · sha256 1d1800865037… · historial con 94 versiones.
+D13 staging · estado del catálogo: d13
+  huella 206|82|40|52|493ad835b017d37d197fa49c966f8307|e0995e2c01eea2db2a1e02e48b615382|1e1cda3f0845696833064dda78ca78aa|7f9fb3ee301cab6d042932913af64371|2ed1c1f7f849208592aa30b76a0adf4d|833bb7f994791b5b3cd1da074d423d47
+  versiones F4/D13 registradas: 20261202203000,20261204031242 · historial: 94

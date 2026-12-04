@@ -1,5 +1,6 @@
 import { useLocale } from '../contexts/LocaleContext';
 import { buildAdminAnalytics } from '../services/adminAnalytics';
+import { adminPlanLabel } from '../utils/adminDisplayText.js';
 
 export default function AdminAnalytics({ coaches, athletes, plan, onPlanChange, onViewAthletes, className = '' }) {
   const { locale } = useLocale();
@@ -13,7 +14,7 @@ export default function AdminAnalytics({ coaches, athletes, plan, onPlanChange, 
         <p className="mt-2 text-xs opacity-70">{copy('Corte actual de coaches activos. El filtro corresponde a la licencia del entrenador; las barras muestran los planes de sus atletas.','Current snapshot of active coaches. The filter is the coach license; bars show their athletes’ plans.')}</p></div>
       <label className="text-xs">{copy('Licencia del coach','Coach license')}
         <select className="admin-filter ml-2" value={plan} onChange={event => onPlanChange(event.target.value)}>
-          <option value="ALL">{copy('Todas','All')}</option>{['IGNICION','EVOLUCION','ELITE'].map(value => <option key={value}>{value}</option>)}
+          <option value="ALL">{copy('Todas','All')}</option>{['IGNICION','EVOLUCION','ELITE'].map(value => <option key={value} value={value}>{adminPlanLabel(value, locale)}</option>)}
         </select>
       </label>
     </div>
@@ -37,8 +38,8 @@ export default function AdminAnalytics({ coaches, athletes, plan, onPlanChange, 
       <div><h4 className="font-bold text-sm">{copy('Distribución de planes de atletas','Athlete plan distribution')}</h4>
         <p className="mt-1 text-xs opacity-60">{copy('Porcentaje sobre los atletas vinculados del filtro.','Percentage of linked athletes in this filter.')} {copy('Total:','Total:')} {data.managedCount}</p>
         <div className="mt-4 space-y-5">{data.plans.map(({key,count,percent}) => <div key={key}>
-          <div className="flex justify-between text-xs"><span>{key === 'SIN_PLAN' ? copy('Sin plan','No plan') : key}</span><strong>{count} · {format(percent)} %</strong></div>
-          <div className="mt-2 h-3 rounded bg-current/10" role="meter" aria-label={key} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-valuetext={`${count} / ${data.managedCount}`}>
+          <div className="flex justify-between text-xs"><span>{adminPlanLabel(key, locale)}</span><strong>{count} · {format(percent)} %</strong></div>
+          <div className="mt-2 h-3 rounded bg-current/10" role="meter" aria-label={adminPlanLabel(key, locale)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-valuetext={`${count} / ${data.managedCount}`}>
             <div className="h-full rounded" style={{width:`${percent}%`,background:key==='ELITE'?'var(--genesis-accent)':key==='EVOLUCION'?'#60a5fa':'#9ca3af'}}/>
           </div>
         </div>)}</div>

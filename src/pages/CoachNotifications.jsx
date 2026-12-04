@@ -109,7 +109,7 @@ export default function CoachNotifications() {
       <nav className="border-b border-neutral-800 bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-40 shadow-lg">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <button onClick={() => navigate('/coach')} className="text-neutral-500 hover:text-white transition-colors">
+            <button aria-label={uiText("Atrás", locale)} onClick={() => navigate('/coach')} className="text-neutral-500 hover:text-white transition-colors">
               <ArrowLeft size={20} />
             </button>
             <h1 className="text-sm font-black uppercase tracking-widest flex items-center gap-2">

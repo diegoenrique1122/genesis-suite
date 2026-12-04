@@ -1,0 +1,21 @@
+paquete servido: 37b6d2674928da444c95d23c2e4f83ae38aedd89 (https://genesis-os-review.diegoenrique1122.workers.dev)
+PASS ES.1 | filtro de licencia: valores canónicos y textos con etiqueta | esperado: [["ALL","Todas"],["IGNICION","Ignición"],["EVOLUCION","Evolución"],["ELITE","Élite"]] | observado: [["ALL","Todas"],["IGNICION","Ignición"],["EVOLUCION","Evolución"],["ELITE","Élite"]]
+PASS ES.2 | tabla de coaches: plan y estado con etiqueta | esperado: ["Evolución","Activa"] | observado: ["Evolución","Activa"]
+PASS ES.3 | solicitud pendiente: tipo y plan con etiqueta | esperado: "Upgrade de plan · Élite" | observado: "Upgrade de plan · Élite"
+PASS ES.4 | filtro EVOLUCION: medidores con nombre accesible de etiqueta, sin códigos | esperado: ["Ignición","Evolución","Élite"] | observado: ["Ignición","Evolución","Élite"]
+PASS ES.5 | desglose: el directorio filtra por el coach (valor canónico) y muestra el plan del atleta con etiqueta | esperado: ["<uuid>","Evolución","Ignición"] | observado: ["<uuid>","Evolución","Ignición"]
+PASS ES.6 | directorio: ninguna fila muestra el plan del atleta como código | esperado: [] | observado: []
+PASS ES.7 | tabla de coaches: ninguna fila muestra plan o estado como código | esperado: [] | observado: []
+  ES: 2 atletas y 13 coaches revisados
+PASS EN.1 | filtro de licencia: valores canónicos y textos con etiqueta | esperado: [["ALL","All"],["IGNICION","Ignition"],["EVOLUCION","Evolution"],["ELITE","Elite"]] | observado: [["ALL","All"],["IGNICION","Ignition"],["EVOLUCION","Evolution"],["ELITE","Elite"]]
+PASS EN.2 | tabla de coaches: plan y estado con etiqueta | esperado: ["Evolution","Active"] | observado: ["Evolution","Active"]
+PASS EN.3 | solicitud pendiente: tipo y plan con etiqueta | esperado: "Plan upgrade · Elite" | observado: "Plan upgrade · Elite"
+PASS EN.4 | filtro EVOLUCION: medidores con nombre accesible de etiqueta, sin códigos | esperado: ["Ignition","Evolution","Elite"] | observado: ["Ignition","Evolution","Elite"]
+PASS EN.5 | desglose: el directorio filtra por el coach (valor canónico) y muestra el plan del atleta con etiqueta | esperado: ["<uuid>","Evolution","Ignition"] | observado: ["<uuid>","Evolution","Ignition"]
+PASS EN.6 | directorio: ninguna fila muestra el plan del atleta como código | esperado: [] | observado: []
+PASS EN.7 | tabla de coaches: ninguna fila muestra plan o estado como código | esperado: [] | observado: []
+  EN: 2 atletas y 13 coaches revisados
+PASS N.0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N.1 | sin errores de página | esperado: [] | observado: []
+PASS Z | limpieza: cuentas, perfiles, preferencias, solicitudes QA y sus avisos a otros Super Admin | esperado: [] | observado: []
+RESUMEN D9 SUPER ADMIN adldc3547: 17 PASS, 0 FAIL

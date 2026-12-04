@@ -1,0 +1,9 @@
+  /register/athlete es 1280px: 4 textos secundarios (lang=es; p. ej. «Crea tu cuenta para iniciar tu programa.»)
+  /register/coach es 1280px: 5 textos secundarios (lang=es; p. ej. «SaaS profesional para entrenadores B2B.»)
+  /register/athlete en 1280px: 4 textos secundarios (lang=en; p. ej. «Create your account to begin your progra»)
+  /register/coach en 1280px: 5 textos secundarios (lang=en; p. ej. «Professional SaaS for B2B coaches.»)
+  /register/athlete es 390px: 4 textos secundarios (lang=es; p. ej. «Crea tu cuenta para iniciar tu programa.»)
+  /register/coach es 390px: 5 textos secundarios (lang=es; p. ej. «SaaS profesional para entrenadores B2B.»)
+  /register/athlete en 390px: 4 textos secundarios (lang=en; p. ej. «Create your account to begin your progra»)
+  /register/coach en 390px: 5 textos secundarios (lang=en; p. ej. «Professional SaaS for B2B coaches.»)
+PASS D10 registro: 36 textos medidos, mínimo 8.79:1, bajo 4,5:1: 0

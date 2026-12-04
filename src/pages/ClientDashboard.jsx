@@ -1,4 +1,5 @@
 import { uiText } from '../i18n/interfaceText.js';
+import { programTierLabel } from '../utils/programActivationText.js';
 import GoalChangePanel from '../components/GoalChangePanel';
 import ProtocolReassessmentPanel from '../components/ProtocolReassessmentPanel';
 import GenesisLoading from '../components/GenesisLoading';
@@ -366,7 +367,7 @@ export default function ClientDashboard({ apps }) {
       eyebrow={text.activePlan}
       title={`${text.greeting}, ${athleteName}`}
       description={isActive ? text.appsDescription : text.accessProgram}
-      badge={athlete?.b2c_plan || text.pending}
+      badge={programTierLabel(athlete?.b2c_plan, locale) || text.pending}
       actions={actions}
     >
       {preferencesOpen ? (

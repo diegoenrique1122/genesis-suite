@@ -1,0 +1,12 @@
+# Diagnóstico del fallo intermitente f4 C.2 en B2 (ejecución f4f3ffa0, revisión 691c892). Solo lecturas en revisión.
+Registros unificados de revisión (query_logs, 21:12:00–21:12:30 UTC):
+  21:12:13.860 edge_logs      POST 500 /rest/v1/rpc/genesis_coach_triage (navegador del arnés)
+  21:12:22.069 postgres_logs  canceling statement due to statement timeout
+  21:12:23.228 postgrest_logs {"code":"57014","message":"canceling statement due to statement timeout"}
+  21:12:23.420 postgrest_logs POST /rpc/genesis_coach_triage → 500
+En la repetición sin cambios (f4b43311, 21:17–21:18 UTC) no hay ningún 500; los 403 de ambas ejecuciones son los rechazos esperados de H.4.
+pg_stat_statements (revisión), llamada PostgREST a genesis_coach_triage: 209 llamadas completadas · media 403,0 ms · máx 4921,5 ms · desv. 635,6 ms
+(las llamadas canceladas por statement_timeout no se cuentan en esas cifras).
+Efecto en la interfaz: el mensaje se envió (1 fila, texto editado) y el aviso dice «Message sent» con la tarjeta sin marcar
+(rama MARK_FAILED del chat); la tarjeta queda OPEN. No hubo pérdida ni duplicado de datos.
+Causa raíz no demostrada: tiempo de ejecución de la RPC cerca del límite, espera de bloqueo o carga del proyecto gratuito.

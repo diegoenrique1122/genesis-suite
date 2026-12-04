@@ -44,11 +44,11 @@ export const formatLocalDate = (localDate, locale = 'es') => {
   return match ? (locale === 'en' ? `${match[2]}/${match[3]}/${match[1]}` : `${match[3]}/${match[2]}/${match[1]}`) : (locale === 'en' ? 'Date unavailable' : 'Fecha no disponible');
 };
 
-export const formatCompletedAt = (completedAt, timeZone) => {
+export const formatCompletedAt = (completedAt, timeZone, locale = 'es') => {
   const parsed = Date.parse(completedAt || '');
   if (!Number.isFinite(parsed)) return '';
   try {
-    return new Intl.DateTimeFormat('es', {
+    return new Intl.DateTimeFormat(locale === 'en' ? 'en' : 'es', {
       hour: '2-digit',
       minute: '2-digit',
       timeZone: typeof timeZone === 'string' && timeZone.trim() ? timeZone : undefined
@@ -205,6 +205,7 @@ export const buildSessionReport = (session) => {
     localDate: session?.local_date ?? null,
     dateLabel: formatLocalDate(session?.local_date),
     timeLabel: formatCompletedAt(session?.completed_at, session?.time_zone),
+    completedAt: session?.completed_at ?? null,
     timeZone: typeof session?.time_zone === 'string' ? session.time_zone : '',
     routineTitle: normalizeName(snapshot?.title),
     weightUnit,
@@ -245,6 +246,6 @@ export function summarizeTrainingHistory(reports) {
       }
     }
 
-    return { id: report.id, label: report.dateLabel, completedSets, skippedSets, volumeSets, volumeKg };
+    return { id: report.id, label: report.dateLabel, localDate: report.localDate, completedSets, skippedSets, volumeSets, volumeKg };
   });
 }

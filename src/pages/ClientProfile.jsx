@@ -37,6 +37,7 @@ import { OPEN_PROGRAM_MESSAGE, describeConcurrencyError, isNoRows, isOpenProgram
 import { canCoachEditTraining, canCoachUseEliteModule } from '../core/entitlements/appEligibility.js';
 import { getSellableAthletePlans } from '../core/plans/planDefinitions.js';
 import { ATHLETE_LIMIT_MESSAGE, CUSTOM_PLAN_STUDY_MESSAGE, buildCustomPlanStudyRequest, capacityFromServer, describeAthleteLimitError } from '../utils/coachCapacity.js';
+import { programActivationConfirmText, programPlanLabel, programSummaryText } from '../utils/programActivationText.js';
 import { goalLabel, goalNeedsClarification, goalReviewMessage } from '../utils/goalContract.js';
 import { legacyMacroTotals } from '../utils/legacyMacros.js';
 
@@ -600,9 +601,13 @@ function ClientProfileContent({ initialTab }) {
       return;
     }
 
-    const confirmText = programExpired
-      ? `¿Renovar ${programPlan} durante ${durationValue} ${programDurationUnit}? El programa vencido se cerrará como EXPIRED; su historial no se modifica.`
-      : `¿Activar ${programPlan} durante ${durationValue} ${programDurationUnit}?`;
+    const confirmText = programActivationConfirmText({
+      plan: programPlan,
+      durationValue,
+      durationUnit: programDurationUnit,
+      renewal: programExpired,
+      locale,
+    });
 
     if (!window.confirm(confirmText)) {
       return;
@@ -779,13 +784,13 @@ function ClientProfileContent({ initialTab }) {
               <div className="flex items-center gap-3">
                 <h1 className="text-2xl font-black uppercase tracking-tight">{uiText("Expediente 360°", locale)}</h1>
               </div>
-              <p className="text-xs text-neutral-400 font-mono mt-0.5">{uiText("Atleta: ", locale)}<span className="font-bold text-white uppercase">{athlete.full_name || uiText("Sin Nombre", locale)}</span>{uiText(" | Plan: ", locale)}<span style={{ color: theme?.brandColor || '#f59e0b' }} className="font-bold">{athlete.b2c_plan || uiText("N/A", locale)}</span></p>
+              <p className="text-xs text-neutral-400 font-mono mt-0.5">{uiText("Atleta: ", locale)}<span className="font-bold text-white uppercase">{athlete.full_name || uiText("Sin Nombre", locale)}</span>{uiText(" | Plan: ", locale)}<span style={{ color: theme?.brandColor || '#f59e0b' }} className="font-bold">{programPlanLabel(athlete.b2c_plan, locale) || uiText("N/A", locale)}</span></p>
             </div>
 
             <div className="flex overflow-x-auto w-full sm:w-auto gap-2 pb-1 scrollbar-hide">
               <button onClick={() => setActiveTab('OVERVIEW')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'OVERVIEW' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><LayoutDashboard size={14}/>{uiText(" General", locale)}</button>
               <button onClick={() => setActiveTab('TRAINING')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'TRAINING' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Dumbbell size={14}/>{uiText(" Entreno", locale)}</button>
-              <button onClick={() => setActiveTab('NUTRITION')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'NUTRITION' ? 'bg-white text-black shadow border border-amber-500/30 text-amber-500' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Utensils size={14}/>{uiText(" Nutrición y UI", locale)}</button>
+              <button onClick={() => setActiveTab('NUTRITION')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'NUTRITION' ? 'bg-white text-black shadow border border-amber-500/30' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Utensils size={14}/>{uiText(" Nutrición y UI", locale)}</button>
               <button onClick={() => setActiveTab('DISCIPLINE')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'DISCIPLINE' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Activity size={14}/>{uiText(" Seguimiento", locale)}</button>
               <button onClick={() => setActiveTab('GALLERY')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'GALLERY' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Camera size={14}/>{uiText(" Galería", locale)}</button>
               <button onClick={() => setActiveTab('HISTORY')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'HISTORY' ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(34,211,238,0.32)]' : 'bg-neutral-900 text-cyan-300 hover:text-white border border-cyan-900/50'}`}><BarChart3 size={14}/>{uiText(" Historial", locale)}</button>
@@ -848,8 +853,7 @@ function ClientProfileContent({ initialTab }) {
                             : uiText("Vigente", locale)}
                     </span>
                     <span className="text-[11px] font-mono text-neutral-300">
-                      {program.package_tier} · {program.service_focus}
-                      {program.duration_value ? ` · ${program.duration_value} ${program.duration_unit}` : ''}
+                      {programSummaryText({ plan: program.package_tier, focus: program.service_focus, durationValue: program.duration_value, durationUnit: program.duration_unit, locale })}
                     </span>
                   </div>
                   {program.ends_at && (
@@ -948,7 +952,7 @@ function ClientProfileContent({ initialTab }) {
                   <div className="flex items-center justify-between relative z-10 bg-black/50 p-4 rounded-xl border border-neutral-800">
                     <div>
                       <p className="text-[10px] font-black uppercase text-neutral-500 mb-1">{uiText("Plan Actual", locale)}</p>
-                      <p className="text-sm font-bold text-white">{athlete.b2c_plan}</p>
+                      <p className="text-sm font-bold text-white">{programPlanLabel(athlete.b2c_plan, locale) || uiText("N/A", locale)}</p>
                     </div>
                     <div>
                       <select
@@ -1301,10 +1305,10 @@ function ClientProfileContent({ initialTab }) {
                               </div>
                               {exe.catalog_id&&<p className="text-xs text-neutral-400">{regionLabel(exe.muscle,exe.muscle_region,locale)}</p>}
                               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                                <div><label className="text-[8px] uppercase text-neutral-500 font-bold block mb-1">{uiText("Sets", locale)}</label><input value={exe.sets} onChange={(e) => handleExChange(dayIndex, exIndex, 'sets', e.target.value)} className="w-full bg-neutral-900 rounded p-1.5 text-xs text-center border border-neutral-800 outline-none text-white"/></div>
-                                <div><label className="text-[8px] uppercase text-neutral-500 font-bold block mb-1">{uiText("Reps", locale)}</label><input value={exe.reps} onChange={(e) => handleExChange(dayIndex, exIndex, 'reps', e.target.value)} className="w-full bg-neutral-900 rounded p-1.5 text-xs text-center border border-neutral-800 outline-none text-white"/></div>
-                                <div><label className="text-[8px] uppercase text-neutral-500 font-bold block mb-1">{uiText("RIR (Fallo)", locale)}</label><input value={exe.rir} onChange={(e) => handleExChange(dayIndex, exIndex, 'rir', e.target.value)} className="w-full bg-neutral-900 rounded p-1.5 text-xs text-center border border-neutral-800 outline-none text-white"/></div>
-                                <div><label className="text-[8px] uppercase text-neutral-500 font-bold block mb-1">{uiText("Descanso", locale)}</label><input value={exe.restSets} onChange={(e) => handleExChange(dayIndex, exIndex, 'restSets', e.target.value)} className="w-full bg-neutral-900 rounded p-1.5 text-xs text-center border border-neutral-800 outline-none text-white"/></div>
+                                <div><label className="text-[8px] uppercase text-neutral-500 font-bold block mb-1">{uiText("Sets", locale)}</label><input aria-label={uiText("Sets", locale)+' '+(exIndex+1)} value={exe.sets} onChange={(e) => handleExChange(dayIndex, exIndex, 'sets', e.target.value)} className="w-full bg-neutral-900 rounded p-1.5 text-xs text-center border border-neutral-800 outline-none text-white"/></div>
+                                <div><label className="text-[8px] uppercase text-neutral-500 font-bold block mb-1">{uiText("Reps", locale)}</label><input aria-label={uiText("Reps", locale)+' '+(exIndex+1)} value={exe.reps} onChange={(e) => handleExChange(dayIndex, exIndex, 'reps', e.target.value)} className="w-full bg-neutral-900 rounded p-1.5 text-xs text-center border border-neutral-800 outline-none text-white"/></div>
+                                <div><label className="text-[8px] uppercase text-neutral-500 font-bold block mb-1">{uiText("RIR (Fallo)", locale)}</label><input aria-label={uiText("RIR (Fallo)", locale)+' '+(exIndex+1)} value={exe.rir} onChange={(e) => handleExChange(dayIndex, exIndex, 'rir', e.target.value)} className="w-full bg-neutral-900 rounded p-1.5 text-xs text-center border border-neutral-800 outline-none text-white"/></div>
+                                <div><label className="text-[8px] uppercase text-neutral-500 font-bold block mb-1">{uiText("Descanso", locale)}</label><input aria-label={uiText("Descanso", locale)+' '+(exIndex+1)} value={exe.restSets} onChange={(e) => handleExChange(dayIndex, exIndex, 'restSets', e.target.value)} className="w-full bg-neutral-900 rounded p-1.5 text-xs text-center border border-neutral-800 outline-none text-white"/></div>
                               </div>
                               <label className="block text-xs text-neutral-400">{uiText('Indicaciones del ejercicio',locale)}<textarea value={exe.execution||''} onChange={e=>handleExChange(dayIndex,exIndex,'execution',e.target.value)} className="genesis-workflow-input" rows={2}/></label>
                             </div>
@@ -1316,7 +1320,7 @@ function ClientProfileContent({ initialTab }) {
                   )}
 
                   {/* ANCHOR V4: BOTÓN DE GUARDADO Y APROBACIÓN GLOBAL DEL PROTOCOLO */}
-                  <button onClick={handleApproveRoutine} className="w-full mt-4 flex justify-center gap-2 bg-green-600 hover:bg-green-500 text-white font-black uppercase tracking-widest text-[10px] py-4 rounded-xl shadow-[0_0_15px_rgba(34,197,94,0.3)]">
+                  <button onClick={handleApproveRoutine} className="w-full mt-4 flex justify-center gap-2 bg-green-700 hover:bg-green-800 text-white font-black uppercase tracking-widest text-[10px] py-4 rounded-xl shadow-[0_0_15px_rgba(34,197,94,0.3)]">
                     <CheckCircle2 size={16}/>{uiText(" Guardar Override y Aprobar Protocolo General", locale)}</button>
                 </fieldset>
               ) : (<div className="py-12 text-center border-2 border-dashed border-neutral-800 rounded-2xl"><p className="text-xs font-mono text-neutral-500">{uiText("Atleta no ha generado su matriz base en Trainer Pro.", locale)}</p>{canEditTraining&&<button type="button" onClick={handleCreateDay} className="genesis-workflow-primary mt-4">{uiText('Preparar rutina desde biblioteca',locale)}</button>}</div>)}

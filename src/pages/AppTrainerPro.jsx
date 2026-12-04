@@ -1,6 +1,7 @@
 import { exerciseDisplayName } from '../data/coachExerciseCatalog';
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
+import { trainerExerciseLabel, trainerSetLabel } from '../utils/trainerProLabels.js';
 import GenesisLoading from '../components/GenesisLoading';
 import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
 import { useEffect, useState } from 'react';
@@ -355,7 +356,7 @@ export default function AppTrainerPro() {
       <nav className="border-b border-neutral-800 bg-[#0a0a0a]/80 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <button onClick={() => navigate('/client')} className="text-neutral-500 hover:text-white transition-colors"><ArrowLeft size={20} /></button>
+            <button aria-label={uiText("Atrás", locale)} onClick={() => navigate('/client')} className="text-neutral-500 hover:text-white transition-colors"><ArrowLeft size={20} /></button>
             <div className="flex items-center gap-2">
               {theme.logoUrl ? <img src={theme.logoUrl} alt={uiText("Coach Logo", locale)} className="h-6 object-contain" /> : <Dumbbell size={16} style={{ color: theme.brandColor }} />}
               <h1 className="text-sm font-black uppercase tracking-widest">{uiText("Trainer Pro", locale)}</h1>
@@ -528,7 +529,7 @@ export default function AppTrainerPro() {
                     {V2_WRITE && (substitutionData[substitutionKey(activeDay, index)] === undefined ? (
                       <button
                         type="button"
-                        aria-label={`${exe.name} hice otro ejercicio`}
+                        aria-label={trainerExerciseLabel(exe.name, 'substitute', locale)}
                         onClick={() =>
                           handleSubstitutionChange({
                             routineDay: activeDay,
@@ -545,7 +546,7 @@ export default function AppTrainerPro() {
                           <input
                             type="text"
                             maxLength={120}
-                            aria-label={`${exe.name} ejercicio ejecutado`}
+                            aria-label={trainerExerciseLabel(exe.name, 'performed', locale)}
                             value={substitutionData[substitutionKey(activeDay, index)]}
                             onChange={(event) =>
                               handleSubstitutionChange({
@@ -636,7 +637,7 @@ export default function AppTrainerPro() {
                               max="5000"
                               step="0.5"
                               inputMode="decimal"
-                              aria-label={`${exe.name} serie ${setNumber} peso`}
+                              aria-label={trainerSetLabel(exe.name, setNumber, 'weight', locale)}
                               disabled={setData.skipped === true}
                               value={setData.weight ?? ''}
                               onChange={(event) =>
@@ -658,7 +659,7 @@ export default function AppTrainerPro() {
                               max="1000"
                               step="1"
                               inputMode="numeric"
-                              aria-label={`${exe.name} serie ${setNumber} repeticiones`}
+                              aria-label={trainerSetLabel(exe.name, setNumber, 'reps', locale)}
                               disabled={setData.skipped === true}
                               value={setData.reps ?? ''}
                               onChange={(event) =>
@@ -680,7 +681,7 @@ export default function AppTrainerPro() {
                               max="10"
                               step="0.5"
                               inputMode="decimal"
-                              aria-label={`${exe.name} serie ${setNumber} RIR`}
+                              aria-label={trainerSetLabel(exe.name, setNumber, 'rir', locale)}
                               disabled={setData.skipped === true}
                               value={setData.rir ?? ''}
                               onChange={(event) =>
@@ -699,7 +700,7 @@ export default function AppTrainerPro() {
                             {V2_WRITE && (
                             <button
                               type="button"
-                              aria-label={`${exe.name} serie ${setNumber} ${setData.skipped === true ? 'deshacer omisión' : 'omitir'}`}
+                              aria-label={trainerSetLabel(exe.name, setNumber, setData.skipped === true ? 'unskip' : 'skip', locale)}
                               onClick={() =>
                                 handleToggleSkipSet({
                                   routineDay: activeDay,

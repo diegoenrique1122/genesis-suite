@@ -1,0 +1,14 @@
+PASS K0.S | paquete servido por genesis-os-review.diegoenrique1122.workers.dev: commit esperado y paquete apto | b7532606e45b3d8e420b9a0b28d6654394f5d626
+PASS W.0 | genesis-sw.js servido sin manejador fetch (no intercepta ni cachea la app) | 4539 bytes
+PASS W.1 | ruta profunda pública carga con la identidad del paquete servido | review b7532606e45b
+PASS W.2 | service worker activo en el ámbito raíz | {"scope":"https://genesis-os-review.diegoenrique1122.workers.dev/","script":"https://genesis-os-review.diegoenrique1122.workers.dev/genesis-sw.js","waiting":false,"updateViaCache":"imports"}
+PASS W.3 | tras recargar, la página está controlada por el SW y no existe ninguna caché de la app | controlada true · cachés 0
+PASS W.4 | la recarga del documento llega de la red (el SW no lo sirve desde caché) | {"type":"reload","status":200,"transfer":801}
+PASS W.5 | actualización del SW sin quedar en espera (skipWaiting/clients.claim) | {"waiting":false,"installing":false,"active":true}
+PASS W.6 /coach/notifications | ruta profunda protegida: carga, recarga y vuelve al acceso sin sesión | 200 → /
+PASS W.6 /client/disciplina | ruta profunda protegida: carga, recarga y vuelve al acceso sin sesión | 200 → /
+PASS W.6 /coach/client/00000000-0000-4000-8000-000000000000 | ruta profunda protegida: carga, recarga y vuelve al acceso sin sesión | 200 → /
+PASS W.6 /chat | ruta profunda protegida: carga, recarga y vuelve al acceso sin sesión | 200 → /
+PASS W.7 | carga limpia sin marca anti-bucle de módulos antiguos | null
+PASS W.8 | sin errores de página | 0
+SERVICE WORKER Y RUTAS · genesis-os-review.diegoenrique1122.workers.dev · 13/13

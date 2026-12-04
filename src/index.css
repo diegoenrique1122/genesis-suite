@@ -47,6 +47,8 @@
 .genesis-public-auth button[type="submit"]:hover:not(:disabled) { background:#edff80; transform:translateY(-1px); }
 .genesis-public-auth > div { border-top:3px solid #dfff00; }
 .genesis-public-auth a:hover { color:#dfff00; }
+/* D10: textos secundarios del registro con el mismo gris del acceso (8,8:1 sobre la tarjeta; antes 3,98:1). */
+.genesis-public-auth .text-neutral-500 { color:#aeb1b7; }
 .genesis-theme-root[data-brand-theme="true"] :is(.text-amber-500,[class~="text-[#dfff00]"]) { color:var(--genesis-accent) !important; }
 .genesis-theme-root[data-brand-theme="true"] :is(.bg-amber-500,.bg-amber-400,[class~="bg-[#dfff00]"]) { background-color:var(--genesis-accent) !important; color:var(--genesis-accent-ink) !important; }
 .genesis-theme-root[data-brand-theme="true"] :is([class~="bg-amber-500/5"],[class~="bg-amber-500/10"],[class~="bg-amber-500/20"]) { background-color:color-mix(in srgb,var(--genesis-accent) 12%,transparent) !important; }

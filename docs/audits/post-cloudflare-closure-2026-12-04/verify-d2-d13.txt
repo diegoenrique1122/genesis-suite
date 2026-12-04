@@ -1,0 +1,261 @@
+
+> genesis-suite@0.0.0 verify
+> npm run lint && npm run test && npm run build
+
+
+> genesis-suite@0.0.0 lint
+> eslint .
+
+
+> genesis-suite@0.0.0 test
+> node scripts/verify-c3b14-measurement-units.mjs && node scripts/verify-coach-settings.mjs && node scripts/verify-nutrition-plan-service.mjs && node scripts/verify-womens-performance-insights.mjs && node scripts/verify-write-result.mjs && node scripts/verify-lint-changed.mjs && node scripts/verify-lab-scripts.mjs && node scripts/verify-coach-nutrition-gate.mjs && node scripts/verify-revalidation.mjs && node scripts/verify-read-errors.mjs && node scripts/verify-legacy-edits.mjs && node scripts/verify-training-report.mjs && node scripts/verify-workout-performance-v2.mjs && node scripts/verify-trainer-pro-flag.mjs && node scripts/verify-admin-analytics.mjs && node scripts/verify-notification-target.mjs && node scripts/verify-legacy-food-preferences.mjs && node scripts/verify-interface-localization.mjs && node scripts/verify-coach-exercise-library.mjs && node scripts/verify-discipline-meals.mjs && npm run test:unit
+
+GENESIS_C3B14_MEASUREMENT_CORE_TEST_PASS
+GENESIS_COACH_SETTINGS_CONTRACT_PASS
+GENESIS_NUTRITION_PLAN_SERVICE_PASS
+GENESIS_WOMENS_PERFORMANCE_INSIGHTS_PASS
+verify-write-result OK
+verify-lint-changed OK
+verify-lab-scripts OK
+verify-coach-nutrition-gate OK
+verify-revalidation OK
+verify-read-errors OK
+verify-legacy-edits OK
+verify-training-report: OK
+verify-workout-performance-v2: OK
+verify-trainer-pro-flag: OK
+verify-admin-analytics: OK
+PASS notification destinations: role, resource, valid identifiers and safe fallbacks
+PASS previous food preferences: readable Spanish names, malformed values and duplicates
+PASS interface localization: 1215 static messages checked, canonical values and user content preserved
+PASS coach library: 101 exercises, 13 groups, canonical reuse, search taxonomy and immutable drafts
+Discipline prescribed-meal integrity (F3): OK
+
+> genesis-suite@0.0.0 test:unit
+> node --test --import ./tests/unit/support/register.mjs "tests/unit/*.test.mjs"
+
+✔ revisión y producción son Workers, proyectos y directorios distintos (4.2454ms)
+✔ la clave VAPID pública de producción es la de netlify.toml (6.8845ms)
+✔ las compuertas siguen apagadas en ambos destinos (2.1206ms)
+✔ clave pública: solo anon o publishable del proyecto destino (1.4918ms)
+✔ entorno de compilación: URL del destino, compuertas versionadas y variables VITE ajenas descartadas (1.3859ms)
+✔ cabeceras y robots: revisión sin indexar; service worker y versión sin caché (0.8254ms)
+✔ paquete correcto de revisión (3.6109ms)
+✔ el paquete se rechaza con compuerta encendida, secretos, otro proyecto o archivos no publicables (3.1366ms)
+✔ referencias de assets en index.html y en módulos (0.7868ms)
+✔ Netlify omite compilaciones salvo habilitación explícita (0.3603ms)
+✔ paquete antiguo: una sola recarga por ventana, sin bucles (0.4325ms)
+✔ vite:preloadError recarga una vez y evita el error por defecto solo cuando recarga (0.4273ms)
+✔ CLI enlazado: solo se reintenta el 5xx de la API de gestión al preparar el rol (antes de enviar el SQL) (4.09ms)
+✔ bloqueo de Netlify: la sonda RPC de gate.mjs usa una función que el lote F1–F4 no crea ni modifica (20.5579ms)
+✔ reconoce el rechazo por tope y lee su detalle (3.2757ms)
+✔ mensaje: cambio de plan (Ignición/Evolución) o estudio de plan a medida (Élite) (0.6331ms)
+✔ los mensajes de tope tienen traducción al inglés (0.4173ms)
+✔ plazas del servidor -> estado de interfaz; respuesta inválida no bloquea (0.4557ms)
+✔ solicitud de estudio de plan a medida cumple la política de admin_requests (0.7372ms)
+✔ la ficha del coach usa el plan (no solo Élite) y bloquea la activación al tope (6.6293ms)
+✔ cada categoría tiene un motivo concreto, sin UUID en el texto visible, en ES y EN (65.5856ms)
+✔ nunca «lista para aprobar» y resolver una tarjeta no aprueba ni rechaza (4.4384ms)
+✔ chat pendiente: cuenta y fechas, nunca el contenido; Women’s: solo foco y fecha (1.0952ms)
+✔ inactividad: arranque frente a episodio en curso, con ancla, zona explícita y lo que no cuenta (2.037ms)
+✔ cobertura: denominadores, puntos de caída y días desconocidos excluidos; no es adherencia (1.7527ms)
+✔ renovación sin cobro; fechas locales sin desplazamiento por la zona del navegador (4.9971ms)
+✔ estado de una tarjeta no abierta y resumen de no evaluables (2.0144ms)
+✔ borradores de chat: editables, sin datos íntimos y vacíos para «Responder» (3.8177ms)
+✔ estado de navegación hacia el chat: ida y vuelta, y cualquier manipulación lo invalida (5.0322ms)
+✔ resultados de una decisión: aplicada, conflicto, obsoleta, resuelta y no permitida (1.2903ms)
+✔ recordatorios del atleta: amables, sin puntuaciones ni cobros (1.058ms)
+✔ cliente: la lectura nunca envía un coach_id y recorta la búsqueda; decisiones con request_id y revisión (2.2118ms)
+✔ revalidación antes de enviar: VALID, CHANGED (sello distinto) o RESOLVED (ya no está) (0.6024ms)
+✔ errores: códigos conocidos con texto propio, red reintentable y nunca el texto crudo del servidor (1.6072ms)
+✔ recordatorios: descartar exige request_id y clave; la lectura no lleva parámetros del navegador (0.585ms)
+✔ interfaz: sin aprobaciones ni acciones masivas; el chat no envía nada sin confirmación (10.7341ms)
+✔ botones de volver con solo icono tienen nombre accesible (13.7271ms)
+✔ los campos de series, repeticiones, RIR y descanso del editor de rutina tienen nombre accesible (7.0609ms)
+✔ la pestaña Nutrición activa conserva texto oscuro sobre fondo blanco (3.4163ms)
+✔ solo lo previsto vigente (PLANNED) produce comidas, con su version_id (5.1964ms)
+✔ un registro guardado de otra versión no se reasigna por posición a la versión nueva (0.6203ms)
+✔ sin plan vigente ni contexto: ninguna comida inventada (antes: 5 registros heredados sin versión) (0.3682ms)
+✔ estados canónicos: identificadores fijos, etiquetas ES/EN solo al pintar, nada se declara NO_PROGRAMADO (4.515ms)
+✔ día sin interacción: todas las comidas SIN_REGISTRAR; ningún realizado ni entrenamiento predeterminado (3.4723ms)
+✔ tipo de día: sin calendario la planificación es desconocida; una declaración no crea plan de entrenamiento (2.1093ms)
+✔ variantes frente a EVERY_DAY: dato pedido, ausencia conocida y fallo de lectura no se confunden (1.1982ms)
+✔ métricas exactas del contrato: 3 REALIZADO + 1 NO_REALIZADO + 1 SIN_REGISTRAR (0.4523ms)
+✔ parciales explícitos y sin peso 0,5; NO_PROGRAMADO fuera; denominador 0 = No aplica (0.47ms)
+✔ sesiones V1 y V2: detalle ausente, series vacías, omitidas y carga ausente (48.9949ms)
+✔ entrenamiento sin doble declaración: la sesión manda; el autorreporte previo queda como histórico (5.171ms)
+✔ cambio de versión el mismo día: lo vigente se cuenta una vez; lo declarado con la versión anterior se conserva sin remapear (1.087ms)
+✔ históricos anteriores a F3: procedencia LEGACY, se muestran y no se cuentan (ni comidas «YES» ni entrenamiento) (1.5897ms)
+✔ resumen semanal: suma numeradores y denominadores; abierto, cerrados y futuros separados; días desconocidos aparte (0.9076ms)
+✔ fecha local: medianoche, horario de verano y zona explícita (4.8243ms)
+✔ hábitos opcionales: vacío = null, valor = dato (nunca «objetivo cumplido»), rangos (0.9912ms)
+✔ foto opcional: nunca cambia el estado ni la adherencia (0.4539ms)
+✔ Super Admin (modo ADMIN): consola sin apps de atleta (3.4637ms)
+✔ Coach Ignición: TrainerPro y Arquitecto en gestión básica, tope 5 (1.4994ms)
+✔ Coach Evolución: edita y aprueba TrainerPro/Arquitecto, sin módulos Élite, tope 15 (0.6556ms)
+✔ Coach Élite: acceso completo, tope 149 (0.4834ms)
+✔ Atleta Ignición: una sola app según selected_app_single (0.9812ms)
+✔ Atleta Evolución: TrainerPro y Arquitecto (0.3881ms)
+✔ Atleta Élite: todo; Women's solo si es elegible (femenino) (0.6688ms)
+✔ rol desconocido o ausente: falla cerrado (0.5636ms)
+✔ capacidades del coach por plan (F0) (2.5438ms)
+✔ Women's Performance: solo la cuenta de atleta Élite elegible (0.5726ms)
+✔ cuatro códigos estables con etiqueta en español e inglés (5.4664ms)
+✔ las opciones usan el código como valor y la etiqueta solo para mostrar (0.6676ms)
+✔ heredados inequívocos: se interpretan sin convertir el valor guardado (0.4018ms)
+✔ «Recomposición» heredada es ambigua: no se adivina y sigue legible (0.6538ms)
+✔ valores desconocidos o ausentes: legibles, sin interpretación (0.3549ms)
+✔ mismo objetivo: texto idéntico o mismo código inequívoco (0.2624ms)
+✔ reglas nutricionales: las previas, por código; mantenimiento y recomposición comparten estimación (0.5733ms)
+✔ Mifflin-St Jeor interpreta los códigos canónicos directamente (5.2381ms)
+✔ heredados inequívocos conservan exactamente la regla anterior (1.2164ms)
+✔ ambiguo, desconocido o sin datos: resultado explícito que requiere revisión, sin ceros (6.5311ms)
+✔ reparto por kilo heredado: misma tabla, sin 70 kg por defecto (0.631ms)
+✔ la propuesta semanal usa el objetivo vigente del perfil; la encuesta es contexto (5.4692ms)
+✔ la propuesta con objetivo heredado ambiguo deja las cifras vacías y lo explica (1.1138ms)
+✔ una respuesta de encuesta copiada de un cambio de objetivo aprobado se muestra legible (0.781ms)
+✔ el tipo se detecta por los bytes, no por el nombre (3.2789ms)
+✔ dimensiones desde la cabecera, sin decodificar (3.7378ms)
+✔ orientación EXIF: con 5–8 el lado visible se intercambia (0.9984ms)
+✔ validación previa: vacío, tamaño, tipo, dimensiones ilegibles y bomba de descompresión (0.8904ms)
+✔ tamaño planificado: proporción, sin ampliar, perfiles 720 y 1080 (1.4587ms)
+✔ MIME, extensión y nombre coherentes (1.1102ms)
+✔ qué se sube: nunca algo mayor que un original que ya cumple el perfil (1.0824ms)
+✔ mensajes comprensibles en español e inglés para cada error (1.107ms)
+✔ resumen medible sin contenido de la imagen (0.6524ms)
+✔ integridad antes de decodificar: un archivo truncado no se acepta (4.0059ms)
+✔ reglas centralizadas y versionadas; Mifflin-St Jeor por defecto; el factor de actividad incluye el ejercicio (10.1464ms)
+✔ 4/4/9 con redondeo visible y sin escalar por edad (1.3946ms)
+✔ faltan datos u objetivo ambiguo: ficha de revisión, sin cifras y sin ceros por defecto (2.8014ms)
+✔ fuera de ámbito o con contexto clínico: revisión profesional, sin diagnóstico ni copia del texto (1.7106ms)
+✔ reparto inviable: se declara, no se recorta en silencio a 0 (0.6652ms)
+✔ restricciones: alérgenos reconocidos, alergias no reconocidas y rechazo de suplementos (1.3256ms)
+✔ suplementos: cero sugerencias automáticas; «no», «más adelante» o «reactivar» no son consentimiento (27.7365ms)
+✔ propuesta semanal: 7 días × comidas acordadas, EVERY_DAY, sin horas inventadas y determinista (67.1225ms)
+✔ respuestas largas: la nota se recorta de forma visible y el borrador sigue siendo válido (9.0057ms)
+✔ objetivo ambiguo o datos críticos ausentes: sin borrador con cifras (1.5288ms)
+✔ alimentos sin catálogo: nutrientes desconocidos y la solución nunca se declara cuadrada (8.155ms)
+✔ nutrientes desconocidos en totales: se cuentan, nunca suman 0 (0.518ms)
+✔ optimizador: no negativo, límites, redondeo útil y modos de precisión con tolerancias versionadas (12.2648ms)
+✔ candados por clave estable: la regeneración conserva la comida fijada y el optimizador no la toca (12.1803ms)
+✔ lo fijado supera el objetivo: solución inviable declarada (1.1417ms)
+✔ claves estables y precedencia de días como el servidor (0.7911ms)
+✔ comparar vigente y borrador: diferencia nula si algún lado tiene desconocidos (7.9416ms)
+✔ catálogo: estado de preparación documentado o desconocido, sin conversión crudo/cocido (0.3356ms)
+✔ revisión de cierre: alergia no reconocida → ficha sin menú; con la aclaración registrada → menú con la restricción aplicada (8.9323ms)
+✔ revisión de cierre: actividad heredada con revisión y fecha de origen; la zona horaria y su procedencia quedan en el rationale (8.0093ms)
+✔ límites técnicos: fuera de rango se declara como límite del cálculo, no como criterio clínico (0.6283ms)
+✔ precarga manual del coach: sin menú con alergias no reconocidas sin aclarar; con la aclaración, menú con la restricción (13.3902ms)
+✔ fecha local por zona horaria: mañana se calcula en la zona del plan, no en UTC (41.7552ms)
+✔ cuerpo para el servidor: borrador con 7 × 4 comidas numeradas por día, zona y mañana local; sin cifras no hay borrador (21.6477ms)
+✔ candados guardados → comidas fijadas del formulario por clave estable (0.9213ms)
+✔ selección: una programada cuya fecha llegó cuenta como vigente; una futura no cambia la vigente (0.6041ms)
+✔ acciones de programación: programar solo aprobadas futuras; cancelar la programada; repetir aprobadas (0.7644ms)
+✔ errores de la propuesta: código reconocido, mensaje propio y sin texto crudo del servidor (1.0123ms)
+✔ generación: con la propuesta PENDING de la revisión vigente envía FULFILL una vez con la revisión esperada (8.6605ms)
+✔ generación: si ya está resuelta, es de otra revisión o no hay propuesta, no envía nada (0.7033ms)
+✔ regenerar, fijar y programar envían la revisión esperada correcta (1.1228ms)
+✔ tras aprobar una reevaluación o un cambio de objetivo: el coach prepara con la zona del plan que informa el servidor (11.2017ms)
+✔ zona horaria: la del plan; si falta, el atleta usa la de su dispositivo y el coach debe confirmarla (nunca la suya en silencio) (0.543ms)
+✔ generación del coach sin zona del plan: no envía nada hasta confirmar; confirmada, la envía marcada y trazada (6.2321ms)
+✔ generación del atleta sin plan: usa su dispositivo, sin marca de confirmación (5.9423ms)
+✔ alergia no reconocida: sin aclaración se envía la ficha sin menú; con la aclaración registrada en el servidor, el menú (6.6587ms)
+✔ aclarar alergias, confirmar actividad y cambiar solo la actividad: cuerpos y revisiones esperadas (0.6677ms)
+✔ recuperación al volver a abrir la app: solo una propuesta PENDING de la revisión vigente; si no, solo lectura (8.2639ms)
+✔ topes de atletas activos por plan: 5 / 15 / 149 (2.1228ms)
+✔ venta de planes por plan del coach (1.6395ms)
+✔ (a) interfaz: Ignición bloquea la activación del atleta n.º 6 (0.4752ms)
+✔ (b) interfaz: Evolución bloquea la activación del atleta n.º 16 (0.2783ms)
+✔ (c) interfaz: Élite permite 149 y el n.º 150 pide estudio de plan a medida (0.2931ms)
+✔ un atleta que ya ocupa plaza no cuenta dos veces (0.2792ms)
+✔ plan desconocido o conteo inválido: falla cerrado (0.4604ms)
+✔ la interfaz y la migración SQL de F0 aplican exactamente la misma regla (4.7056ms)
+✔ activación en español: plan y unidad legibles, singular y plural (2.8886ms)
+✔ activación y renovación en inglés: sin español ni códigos internos (0.8704ms)
+✔ ninguna combinación muestra códigos internos (1.1719ms)
+✔ la ficha del coach usa el texto legible (no la plantilla con códigos) (3.5362ms)
+✔ resumen del programa y plan actual: etiquetas legibles, sin códigos (3.496ms)
+✔ la ficha del coach no pinta códigos de plan, enfoque ni unidad (3.1403ms)
+✔ insignias de plan en los paneles del coach y del atleta: nombre corto legible (4.8953ms)
+✔ plan B2B del coach (panel y ajustes, incluidos coaches referidos): nombre legible, sin códigos (4.718ms)
+ℹ tests 144
+ℹ suites 0
+ℹ pass 144
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 748.2687
+
+> genesis-suite@0.0.0 build
+> vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 2161 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                      1.06 kB │ gzip:   0.46 kB
+dist/assets/Login-BnHadR5g.css                       3.93 kB │ gzip:   1.32 kB
+dist/assets/index-DKCwGir5.css                      82.23 kB │ gzip:  15.36 kB
+dist/assets/trainerProFlags-DpKAqeuS.js              0.17 kB │ gzip:   0.17 kB
+dist/assets/measurementUnits-BA4t_GoH.js             0.52 kB │ gzip:   0.30 kB
+dist/assets/invitationFlags-DVObkvyr.js              0.60 kB │ gzip:   0.41 kB
+dist/assets/rolldown-runtime-BLXQ4ufn.js             0.77 kB │ gzip:   0.44 kB
+dist/assets/LocaleToggle-BJ_4kSmH.js                 1.14 kB │ gzip:   0.67 kB
+dist/assets/trainingHistoryService-DLgHpaeW.js       1.44 kB │ gzip:   0.69 kB
+dist/assets/programActivationText-B-kpeeoq.js        1.46 kB │ gzip:   0.79 kB
+dist/assets/document-export-DdBB-4Xk.js              1.71 kB │ gzip:   0.88 kB
+dist/assets/athleteHistoryAnalytics-DfYJdKcn.js      3.16 kB │ gzip:   1.49 kB
+dist/assets/athleteBoundaryService-CfKIxr6Q.js       3.39 kB │ gzip:   1.59 kB
+dist/assets/RegisterAthlete-DyLko8ut.js              4.09 kB │ gzip:   1.69 kB
+dist/assets/RegisterCoach-BxoGPD-s.js                4.10 kB │ gzip:   1.46 kB
+dist/assets/trainingExecutionReport-BiYiYlXT.js      4.34 kB │ gzip:   2.03 kB
+dist/assets/GenesisAppShell-2i_tRKd3.js              4.78 kB │ gzip:   1.48 kB
+dist/assets/goalContract-Cu0DnTqN.js                 5.03 kB │ gzip:   1.62 kB
+dist/assets/womensPerformanceGuidance-Bl8KXS9J.js    5.15 kB │ gzip:   2.31 kB
+dist/assets/WomensPerformanceContext-De94dOzj.js     5.50 kB │ gzip:   2.07 kB
+dist/assets/CoachNotifications-D9qXZiw1.js           7.44 kB │ gzip:   2.35 kB
+dist/assets/Login-CIOakIAF.js                        8.58 kB │ gzip:   2.25 kB
+dist/assets/photoCompressionService-ybctvAtb.js     10.62 kB │ gzip:   4.29 kB
+dist/assets/WomensPerformance-CEWcaQpA.js           13.27 kB │ gzip:   4.45 kB
+dist/assets/NotificationCenter-KX8_LGJu.js          16.24 kB │ gzip:   5.96 kB
+dist/assets/disciplineToday-HSDDkKaT.js             20.25 kB │ gzip:   7.28 kB
+dist/assets/coachExerciseCatalog-CVnOeMVE.js        20.36 kB │ gzip:   6.78 kB
+dist/assets/Chat-K1Xvv0JL.js                        21.41 kB │ gzip:   7.10 kB
+dist/assets/ClientDashboard-Cf32tdpM.js             21.89 kB │ gzip:   7.33 kB
+dist/assets/triageService-wGwemIu5.js               22.43 kB │ gzip:   8.44 kB
+dist/assets/ProtocolReassessmentPanel-D6LvkGz5.js   24.38 kB │ gzip:   6.85 kB
+dist/assets/ClientOnboarding-C37egurf.js            24.50 kB │ gzip:   7.36 kB
+dist/assets/AppTrainerPro-BNHh99OK.js               25.22 kB │ gzip:   7.49 kB
+dist/assets/ElArquitecto-8e8GGQau.js                30.96 kB │ gzip:   9.40 kB
+dist/assets/legacyMacros-BckkLt6U.js                32.24 kB │ gzip:  10.84 kB
+dist/assets/CoachSettings-Dqmc9eeN.js               32.57 kB │ gzip:   9.39 kB
+dist/assets/MonitoreoDisciplina-DWn8izrI.js         32.99 kB │ gzip:   9.61 kB
+dist/assets/CoachDashboard-DsgXLzg9.js              42.69 kB │ gzip:  12.13 kB
+dist/assets/SuperAdminDashboard-BCe1g80s.js         46.01 kB │ gzip:  12.70 kB
+dist/assets/document-export-DTPqqRxG.js             46.21 kB │ gzip:  14.75 kB
+dist/assets/document-export-5S9S2TKM.js             50.94 kB │ gzip:  19.84 kB
+dist/assets/nutritionProposalService-CkJCPx5J.js    53.20 kB │ gzip:  18.78 kB
+dist/assets/vendor-CuPasghe.js                      81.74 kB │ gzip:  23.83 kB
+dist/assets/vendor-D4WFsSBe.js                      92.02 kB │ gzip:  33.17 kB
+dist/assets/index-BaMQp25n.js                      165.88 kB │ gzip:  55.89 kB
+dist/assets/ClientProfile-BLrv0PTe.js              180.77 kB │ gzip:  47.25 kB
+dist/assets/charts-vendor-CcXNRogH.js              181.36 kB │ gzip:  63.08 kB
+dist/assets/document-export-BgNYiK4Z.js            204.81 kB │ gzip:  47.77 kB
+dist/assets/supabase-vendor-IJu4k8qz.js            207.44 kB │ gzip:  53.53 kB
+dist/assets/react-vendor-hAhGmzHp.js               228.38 kB │ gzip:  73.21 kB
+dist/assets/document-export-CErAqt4q.js            356.61 kB │ gzip: 115.64 kB
+dist/assets/document-export-BN1j4uYL.js            488.37 kB │ gzip: 159.82 kB
+
+✓ built in 5.24s
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 2.2s of the 5.2s build (42%).
+
+  total  %build  calls  avg  max  callback
+      -       -      2    -    -  plugin vite:css · transform
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+

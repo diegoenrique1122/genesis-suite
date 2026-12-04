@@ -1,0 +1,4 @@
+# 2026-12-03T20:24:36Z · cabeceras de caché servidas por producción (HEAD públicos)
+/ → Cache-Control: public, max-age=0, must-revalidate
+/sw.js → Cache-Control: public, max-age=0, must-revalidate
+/assets/<entrada>.js → Cache-Control: public, max-age=0, must-revalidate

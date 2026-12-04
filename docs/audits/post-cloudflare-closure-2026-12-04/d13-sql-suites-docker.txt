@@ -1,0 +1,17 @@
+== d13
+F0 SQL/RLS · ensayo transaccional con supabase/migrations/20261204031242_genesis_time_zone_catalog_d13.sql (se revierte con cada suite; no se persiste)
+  ✗ T.6    Zona presente en pg_timezone_names pero ausente de la copia: válida igualmente; el refresco la añade (added = 1)
+  ✗ T.7    Nombre retirado de tzdata y aún en la copia: el refresco lo retira (removed = 1) y deja de ser válido
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+F0 SQL/RLS · local: 10/12 comprobaciones correctas, 2 fallos.
+== f3
+F0 SQL/RLS · ensayo transaccional con supabase/migrations/20261204031242_genesis_time_zone_catalog_d13.sql (se revierte con cada suite; no se persiste)
+  ✓ D.26   Plan sin comidas para el día de hoy: NO_MEALS (ausencia conocida), no un error
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+F0 SQL/RLS · local: 74/74 comprobaciones correctas, 0 fallos.
+== f4
+F0 SQL/RLS · ensayo transaccional con supabase/migrations/20261204031242_genesis_time_zone_catalog_d13.sql (se revierte con cada suite; no se persiste)
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+F0 SQL/RLS · local: 92/92 comprobaciones correctas, 0 fallos.

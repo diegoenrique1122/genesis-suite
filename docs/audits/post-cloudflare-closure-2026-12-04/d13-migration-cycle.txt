@@ -1,0 +1,10 @@
+D13 · ciclo de la migración en Docker genesis-f4
+  ✓ C.1   Aplicar sobre el estado base (comprobaciones internas de la migración en verde)
+  ✓ C.2   La huella de catálogo cambia (tabla, funciones y cuerpos nuevos) y los datos de personas no
+  ✓ C.3   Reaplicar se rechaza (GENESIS_D13_PREFLIGHT_ALREADY_APPLIED) sin cambios
+  ✓ C.4   Revertir devuelve la huella EXACTA del estado base (cuerpos de F3/F4, permisos, tablas e índices)
+  ✓ C.5   Datos de personas idénticos tras revertir
+  ✓ C.6   Revertir dos veces se rechaza (GENESIS_D13_NOT_APPLIED) sin cambios
+  ✓ C.7   Reaplicar tras revertir deja la MISMA huella que la primera aplicación
+  ✓ C.8   Fin: laboratorio en el estado base
+D13 · ciclo: 8/8 correctas

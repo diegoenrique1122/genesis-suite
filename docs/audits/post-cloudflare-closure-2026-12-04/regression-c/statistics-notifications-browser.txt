@@ -1,0 +1,19 @@
+paquete servido genesis-os-review.diegoenrique1122.workers.dev · commit 37b6d2674928da444c95d23c2e4f83ae38aedd89 · VAPID pública no
+PASS program event generated once; unchanged status does not duplicate
+PASS Elite shortcut inherited by athlete, safe Instagram URL, owner/foreign isolation
+PASS statistics closed by default, compact height and full profile width, report lazy-loaded
+PASS keyboard expands report inline with matching width
+PASS coach bell opens unclipped portal; without a public VAPID key push stays disabled with the pending-configuration notice (push NOT accepted here)
+PASS routine review reaches assigned coach only, opens Entreno and persists read state
+PASS athlete sees approval and opens training
+PASS legacy survey renders food names in Spanish, with no raw JSON block
+PASS private chat creates safe alert; foreign coach cannot read or mutate it
+PASS approved selected nutrition creates athlete alert; self-review alert suppressed
+PASS nutrition notification opens El Arquitecto
+PASS network failure retains last inbox and retry recovers
+PASS mobile panel remains inside viewport, outside click closes, no JavaScript exceptions
+PASS coach requests, athlete reevaluates, coach approves through UI; goal changes only on approval, baseline/selected diet preserved, snapshots and notifications retained
+PASS foreign/self-approval/direct-goal/duplicate requests rejected; decline and cancellation preserve goal and history
+PASS reopening existing nutrition survey also notifies athlete without replacing selected diet
+PASS all six palettes: muscle label and kg/lb foreground/background, selected unit accessibility
+PASS isolated synthetic accounts and their chat messages removed
