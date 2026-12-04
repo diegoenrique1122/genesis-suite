@@ -11,12 +11,16 @@
 al ensayo. Netlify bloqueado 8/8. Laboratorio `genesis-restore` retirado. Detalle actualizado en la sección 8 de
 `docs/audits/post-cloudflare-closure-2026-12-04.md`. Pendientes: revocación Google, recorrido autenticado y push.
 
-**Pendientes previos a F5, 4 dic (tarde):**
-- Google: las dos credenciales siguen sin revocar, y la de Netlify sigue publicada en el paquete antiguo.
-- Recorrido autenticado y push: sin ejecutar. Están preparados la identidad verificada, los observadores de solo lectura y la
-  prueba individual, a falta de la confirmación de Diego.
-- Hallazgo P1: las dos suscripciones push activas son de Netlify.
-- O2: decisión pendiente.
+**Pendientes previos a F5, 4 dic (actualizado):**
+- Google: A1 eliminada en Google (Codex, `cfb1328`). A2 (valor del paquete de Netlify) no localizada como clave activa en los
+  5 proyectos accesibles; queda una incertidumbre acotada, sin efecto en la app.
+- Recorrido autenticado: sin ejecutar; observador con comprobación de identidad listo.
+- Push: vía de prueba individual PUSH-ST (`feat/push-self-test-20261204`) aceptada en revisión: Docker 29/29, revisión 17/17,
+  historial de revisión 95. En producción no está publicada (lote `pst` preparado). Entrega y clic en el dispositivo de
+  Diego sin ejecutar.
+- P1: la única suscripción activa de Diego sigue siendo la heredada de Netlify. O2: decisión pendiente.
+- La F5 pendiente es la del lote de diciembre (TrainerPro: sustituciones auditadas y alertas de fatiga/MRV), no la F5
+  histórica.
 
 Veredicto: **NO LISTO PARA F5**. Detalle: `docs/audits/pre-f5-pending-2026-12-04.md`.
 Las referencias a producción `92fa65d` e historial 88 que siguen describen la ventana inicial, no el último producto publicado.
@@ -36,7 +40,7 @@ previa como antecedente; ya no son instrucciones para repetir la instalación.
 | 4 · Publicación y cierre | **Publicada y verificada públicamente (16/16).** Nueve migraciones registradas y datos conservados. Falta la aceptación autenticada del usuario; push y dispositivos físicos siguen sin aceptación |
 | 5 · Aceptación técnica posterior (QA) | **APTO CON LIMITACIONES (hosting y uso operativo).** Producción solo en lectura; batería completa, brechas y barrido en revisión. Informe: `docs/audits/cloudflare-acceptance-2026-12-03.md` |
 | 6 · Bloque de cierre posterior (4 dic) | **Servidor e interfaz publicados.** D2: función IA borrada y secreto retirado. D13: historial 89. Interfaz publicada mediante PR #5 (`375f10a`), paquete 16/16 y SW 13/13. Pendientes de Diego: revocar claves en Google, recorrido autenticado y push. Informe: `docs/audits/post-cloudflare-closure-2026-12-04.md` |
-| 7 · Pendientes previos a F5 (4 dic) | **NO LISTO PARA F5.** Revocación Google (2 claves), recorrido autenticado y push sin completar; preparados y documentados. Informe: `docs/audits/pre-f5-pending-2026-12-04.md` |
+| 7 · Pendientes previos a F5 (4 dic) | **NO LISTO PARA F5.** A1 eliminada; A2 no localizada como activa. Recorrido autenticado y push en el dispositivo sin ejecutar; vía PUSH-ST aceptada en revisión, sin publicar. Informe: `docs/audits/pre-f5-pending-2026-12-04.md` |
 
 Leyenda: *implementado* = en la rama; *probado en local*; *aceptado en revisión* = sobre el paquete servido por
 `genesis-os-review`; *instalado en producción* = migraciones registradas; *publicado* = Worker `genesis-os` sirviendo el commit

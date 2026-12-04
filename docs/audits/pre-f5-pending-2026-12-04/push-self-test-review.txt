@@ -1,0 +1,68 @@
+PUSH-ST · prueba de push dirigida a la propia cuenta · evidencia redactada (4 dic 2026, UTC)
+Rama feat/push-self-test-20261204 (desde main 7d4a1c5): PUSH-ST.1 49eb798, PUSH-ST.2 b734362. Sin PR. Sin publicar en producción.
+Sin endpoints, claves, correos ni identificadores completos.
+
+1. Por qué hace falta
+- Ningún evento real permite una prueba individual sin acciones excluidas (programas, objetivos, encuestas, atletas reales),
+  sin cuentas ajenas o sin difusión a un grupo (push-contract.txt).
+- No se usa `SYSTEM_TEST` (no es un tipo del contrato vigente) ni se inserta un aviso con service_role.
+
+2. Contrato de la función public.genesis_request_push_self_test(p_locale text default 'es') -> jsonb
+- Destinatario = auth.uid(); no hay parámetro de destinatario. SECURITY DEFINER, search_path vacío.
+- EXECUTE solo para authenticated (revocado a public, anon y service_role).
+- Exige cuenta ACTIVE y al menos una suscripción propia activa; si no, no crea nada.
+- Crea UN aviso PUSH_SELF_TEST sin recurso, con texto fijo sin datos personales (ES o EN).
+- El disparador existente encola una entrega por cada suscripción activa de esa cuenta; el cron existente la despacha.
+- Una prueba cada 5 minutos por cuenta, con bloqueo consultivo ante peticiones simultáneas.
+- Clic: inicio del rol en el mismo origen (Super Admin /super-admin, coach /coach/notifications en el SW, atleta /client).
+- Reversión: retira la función; conserva avisos y entregas ya creados.
+
+3. Docker (laboratorio genesis-f4 = F4 + D13)
+- Suite supabase/tests/push/10_push_self_test.sql: 29/29, sin residuos.
+  Cubre: anónimo, sin suscripción, cuenta suspendida, QUEUED con 2 entregas (desactivada y caducada excluidas), un aviso,
+  entregas solo propias, límite, límite al envejecer, inglés, Super Admin, idioma desconocido → español, otra cuenta intacta,
+  permisos, firma única, suscripciones intactas.
+- Ciclo: aplicar OK → reaplicar rechazado (PREFLIGHT_ALREADY_APPLIED) → revertir OK → revertir otra vez rechazado
+  (NOT_APPLIED) → reaplicar OK.
+- Unitarias: tests/unit/push-self-test.test.mjs 4/4 (respuesta, mensajes, destino y el service worker real ejecutado en vm).
+- npm run verify: 154/154, lint y build.
+
+4. Revisión (tmavvpogmyhecocmhrtz), scripts/lab/push-self-test-staging-install.mjs
+- status: catálogo = estado d13 probado en Docker; historial 94.
+- apply (ensayo): correcto y revertido; huella dentro del ensayo IDÉNTICA al estado PUSH-ST de Docker.
+- apply --execute: el primer intento falló sin línea de error (fallo de la CLI; la transacción no aplicó nada y el catálogo
+  siguió en d13). El reintento aplicó; catálogo idéntico al estado probado en Docker:
+  207|82|40|52|c985af3e2ae97ecd7098a539557acc4b|e0995e2c01eea2db2a1e02e48b615382|9d2b3a151a92125f424ce628bd308637|...
+- register (ensayo y ejecución): versión 20261204170000 · genesis_push_self_test · sha256 cc6a304de3ae… · historial 95.
+
+5. Prueba alojada en revisión: tools/review/push-self-test-hosted-e2e.mjs (cuentas qa-pst-*, contraseña aleatoria)
+Corrida final: 17/17 PASS, residuos 0.
+  R.1  anónimo: la RPC no es ejecutable
+  R.2  sin suscripción: NO_ACTIVE_SUBSCRIPTION y ningún aviso
+  R.3  coach A: QUEUED con 2 entregas (2 activas de 3)
+  R.4  un único aviso de A, sin recurso, rol COACH, texto ES
+  R.5  entregas de A: solo sus suscripciones activas
+  R.6  segunda petición: RATE_LIMITED, sigue un aviso
+  R.7  coach B en inglés: QUEUED, 1 entrega, «Push test»
+  R.8  aislamiento: la entrega de B solo usa su suscripción; A sin avisos nuevos
+  R.9  atleta: QUEUED, rol ATHLETE
+  R.10 sin parámetro de destinatario (PGRST202)
+  R.11 suscripciones intactas; 0 avisos PUSH_SELF_TEST fuera de las cuentas QA
+  U.1  sin suscripción no hay «Enviar prueba»; «Activar» registra la suscripción con la RPC real
+  U.2  «Enviar prueba» encola un aviso propio y muestra «Prueba en cola…»
+  U.3  segundo clic: mensaje de límite, sin aviso nuevo
+  U.4  el aviso aparece en la bandeja; su clic lleva a /coach y lo marca leído
+  U.5  «Desactivar» quita «Enviar prueba» y desactiva la suscripción propia
+  U.6  sin errores de página
+  INFO D.1 entregas QA en PENDING: el despachador de revisión no envía porque faltan sus secretos de Vault
+           (GENESIS_PUSH_DISPATCH_NOT_CONFIGURED). Revisión no tiene VAPID ni despacho por diseño.
+  LIMPIEZA {"authUsers":0,"usersMaster":0,"notifications":0,"subscriptions":0,"jobs":0,"auditLogs":0}
+Alcance de la interfaz: código candidato servido por vite local contra Supabase de revisión; el servicio de push del
+navegador se simuló. NO acredita la entrega real a un dispositivo, la recepción ni el clic en una notificación del sistema.
+La primera corrida dio 15/17: U.4 y U.5 buscaban la campana en /coach/settings, donde no existe. Era un fallo de la prueba,
+no del producto; también se limpió con 0 residuos.
+
+6. Producción (kfcprkjhlcimdfcxputm), solo lectura
+- Historial 89, última 20261204031242 (D13). La función no existe. Disparador de entregas y cron activos.
+- Lote preparado: tools/release/batch-pst.mjs (`--batch pst`, sha256 migración cc6a304de3ae…, reversión af1eba392949…,
+  previo D13 con historial 89). NO aplicado.

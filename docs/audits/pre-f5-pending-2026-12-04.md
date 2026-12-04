@@ -1,228 +1,393 @@
-# Pendientes previos a F5: credenciales de Google, recorrido autenticado y push
+# Aceptación previa a F5: credenciales de Google, recorrido autenticado y push
 
-## Actualización Google verificada por Codex — 4 diciembre 2026
-
-Por petición expresa de Diego se retiró la credencial del servidor IA en Google Cloud. La clave `Gemini API Key`,
-proyecto `gen-lang-client-0570973342` (Proyecto de Genesis), se identificó por coincidencia de SHA-256
-`ea1a53962efa…`. Se eliminó desde APIs y servicios → Credenciales mediante el diálogo que indica inutilización inmediata
-y recuperación durante 30 días. Se verificó ausencia en la lista activa y presencia en Credenciales borradas con fecha
-4 dic 2026. No se llamó al proveedor ni se creó una clave nueva. A1 pasa a **VD: eliminada en Google**.
-
-La segunda huella, `c2eb08f327e1…`, no se encontró en las listas activas de los cinco proyectos accesibles de esa cuenta:
-`gen-lang-client-0570973342`, `gen-lang-client-0619659740`, `aqueous-cargo-468401-s2`, `model-fastness-413917` y
-`useful-atlas-395522`. Todos mostraron cero claves API activas al terminar. A2 queda **no localizada como clave activa**,
-no «segunda eliminación verificada». Su aparición en un paquete antiguo demuestra exposición del valor, no vigencia.
-No se afirma revocación directa de A2 ni se restauraron claves para identificarlas.
-
-Se conservaron cuentas de servicio, proyectos, acceso personal a Gemini y demás recursos de Google; no se modificaron
-Cloudflare, Supabase ni datos de la app. Detalle de evidencia redactada: `google-ia-retirement-codex-2026-12-04.md`.
-Las tablas posteriores conservan el diagnóstico anterior y deben interpretarse con esta actualización.
-
-Fecha: 4 de diciembre de 2026 (UTC), después de publicar PR #5 y PR #6. Roles: Seguridad, QA y Continuidad.
+Fecha: 4 de diciembre de 2026 (UTC), después de PR #5 y PR #6. Roles: QA y Continuidad (antes, Seguridad).
 **F5 no se ha iniciado.** El piloto completo no se declara aceptado. Continúa `post-cloudflare-closure-2026-12-04.md`.
 Evidencias redactadas: `docs/audits/pre-f5-pending-2026-12-04/`.
 
-Estados: **VD** = verificado directamente · **CD** = confirmado por Diego · **CR** = corregido en revisión · **PUB** = publicado ·
-**BLOQ** = bloqueado · **PEND** = pendiente.
+Estados:
+- **VD**: verificado directamente.
+- **CD**: confirmado por Diego.
+- **AR**: aceptado en revisión.
+- **PEND**: pendiente.
+- **NA**: no aplica.
+- **LAE**: limitación aceptada expresamente por Diego.
+
+Preparar instrucciones o herramientas no cuenta como prueba ejecutada.
+
+## 0. Resumen
+
+| Tema | Estado | Qué falta |
+|---|---|---|
+| A1 · clave del servidor IA | **VD eliminada en Google** (Codex, `cfb1328`) | Nada. No restaurarla |
+| A2 · valor del paquete antiguo de Netlify | **No localizada como clave activa** | Evidencia de la sección 3.2, o aceptación del riesgo residual |
+| Recorrido autenticado (9 puntos) | **PEND**: preparado, sin ejecutar | Que Diego lo haga, un paso cada vez |
+| Push en producción | **PEND**. La vía de prueba individual está **AR** en revisión; en producción no existe | Aprobación de la publicación PUSH-ST y prueba en su dispositivo, o LAE |
+| Veredicto | **NO LISTO PARA F5** | Sección 11 |
 
 ## 1. Estado de partida verificado
 
 | Referencia | Comprobado |
 |---|---|
-| `main` | `7d4a1c5` (merge de PR #6, solo documentación). CI de ese commit: `verify` y `Workers Builds: genesis-os` en success |
-| Producto evaluado | Merge de PR #5 `375f10a`; árbol `ac3acd9…`, idéntico al candidato probado `e21d9a7`. Entre `375f10a` y `7d4a1c5` solo cambia `docs/` |
-| Producción servida | `version.json`: commit `7d4a1c5`, `target production`, Supabase `kfcprkjhlcimdfcxputm`, banderas Trainer Pro V2 e invitaciones en `false`, `push_public_key: true` |
-| Revisión | Sirve `37b6d26` (mismo árbol de la app); Supabase `tmavvpogmyhecocmhrtz`, sin push |
-| Funciones en producción | `genesis-push-delivery` v3, `genesis-account-lifecycle` v9, `genesis-athlete-boundary` v7. No existe `generate-athlete-analysis` |
-| Secretos en producción (nombres) | `GENESIS_VAPID_*` y `SUPABASE_*`. Sin `GEMINI_API_KEY` ni otro secreto de Google. Revisión: solo `SUPABASE_*` |
-| Código | `main` solo cita Gemini en los escáneres y sus pruebas. Ninguna función vigente lee claves de Google |
-
-No se repitieron las suites: el producto no cambió desde la verificación posterior de PR #5 (paquete 16/16, SW 13/13).
+| `main` | `7d4a1c5` (merge de PR #6, solo documentación). Producto: merge de PR #5 `375f10a` |
+| Producción servida | `version.json`: `7d4a1c5`, `target production`, Supabase `kfcprkjhlcimdfcxputm`, banderas Trainer Pro V2 e invitaciones en `false`, `push_public_key: true` |
+| Producción, base de datos | Historial 89; la última es D13 `20261204031242`. Nada cambió en este bloque: solo lecturas |
+| Revisión | Sirve `37b6d26`; Supabase `tmavvpogmyhecocmhrtz`, sin VAPID ni despacho push. Historial 94 → **95** (PUSH-ST, sección 5.3) |
+| Ramas de este bloque | `docs/pre-f5-pending-20261204` (este informe) y `feat/push-self-test-20261204` (`49eb798`, `b734362`), publicadas sin PR |
 
 ## 2. Matriz de cierre
 
 | Pendiente | Estado real | Acción de este bloque | Evidencia | Intervención requerida |
 |---|---|---|---|---|
-| A1 · Clave del servidor (antigua función IA) | Función borrada (**VD**). Secreto retirado de Supabase (**VD**). Revocación en Google: **PEND** | Dependencias revisadas otra vez: sin consumidores. Instrucciones exactas en la sección 3 | `google-keys-exposure.txt`; nombres de secretos (sección 1) | Diego: borrarla en Google y confirmar |
-| A2 · Credencial incrustada en el paquete de Netlify | **Sigue expuesta** en `genesis-os-pro.netlify.app` (escaneo de esta tarde). Revocación en Google: **PEND** | Huella recalculada sin mostrarla: `AQ.`, 53 caracteres, sha256 `c2eb08f327e1` | `google-keys-exposure.txt` | Diego: borrarla en Google y confirmar |
-| B · Recorrido autenticado | **PEND** (no ejecutado) | Identidad verificada; observador pasivo, inspector de exportaciones y lista por acción preparados (sección 4) | `owner-session-observer-selftest.json`, `export-file-inspect-selftest.json` | Diego: iniciar sesión él mismo y recorrer |
-| C · Push (entrega y clic) | **PEND** | Contrato del evento verificado; observador de solo lectura listo; hallazgo P1 (sección 5) | `push-contract.txt`, `push-inventory-diego.txt` | Diego: confirmar dispositivo, paso previo y evento |
-| O2 · Alta sin confirmar el correo | Decisión **PEND**; comportamiento **VD** | Explicación y dependencias (sección 6). No se cambió | `o2-auth-settings.txt` | Diego decide |
-| P1 · Suscripciones push heredadas de Netlify | **VD**: las 2 activas son de la etapa Netlify; ninguna de Cloudflare | Documentado; sin cambios (afecta a otra cuenta) | `push-inventory-diego.txt` | Diego decide el remedio |
-| E1 · Contenido de exportaciones solo en español | **VD** por código; sin reproducir en producción | Documentado como observación previa; no es regresión | sección 4 | Diego decide si entra en alcance |
+| A1 · Clave del servidor | **VD**: eliminada en Google; función y secreto retirados de Supabase | Ninguna (no se repite) | `google-ia-retirement-codex-2026-12-04.md` | Ninguna |
+| A2 · Valor del paquete de Netlify | **No localizada como clave activa** en los 5 proyectos accesibles | Incertidumbre concreta y evidencia que la resuelve (sección 3.2) | ídem; `google-keys-exposure.txt` | Diego: aportar esa evidencia o aceptar el riesgo |
+| B · Recorrido autenticado | **PEND** | Observador con comprobación de identidad; matriz de 9 puntos (sección 4) | `owner-session-observer-selftest.json` | Diego: recorrerlo |
+| C · Push | **PEND** en producción; vía de prueba **AR** | Vía PUSH-ST creada, probada en Docker y revisión, y candidata para producción (sección 5) | `push-self-test-review.txt`, `push-contract.txt`, `push-inventory-diego.txt` | Diego: una confirmación (sección 10) |
+| P1 · Suscripciones heredadas de Netlify | **VD**, sin cambios: la única activa de Diego es `e2f00e93` | Lectura nueva; nada modificado | `push-inventory-diego.txt` | Diego: incluida en la confirmación de push |
+| O2 · Alta sin confirmar el correo | Comportamiento **VD**; decisión **PEND** | Sin cambios (sección 6) | `o2-auth-settings.txt` | Diego decide; no bloquea F5 |
+| E1 · Exportaciones solo en español | **VD** por código | Observación previa, no regresión | sección 4 | Diego decide si entra en alcance |
+| Numeración de F5 | **VD** documental | Reconciliación y alcance (sección 7) | sección 7 | Diego: decisiones de F5 |
 
-## 3. Google: las dos credenciales antiguas
+## 3. Google
 
-| Credencial | Función | Secreto en Supabase | Revocación en Google |
-|---|---|---|---|
-| A1 · Servidor (sha256 del valor `ea1a53962efa…`, resumen que mostraba Supabase) | Borrada el 4 dic 03:06 UTC; POST → 404 (**VD**) | Retirado el 4 dic 03:06 UTC (**VD**) | **PEND** |
-| A2 · Paquete antiguo de Netlify (`AQ.`, 53 caracteres, sha256 `c2eb08f327e1…`) | No aplica (era una variable de compilación) | No aplica | **PEND**. El paquete sigue publicado, así que solo la revocación la inutiliza |
+### 3.1 A1 · Clave del servidor IA: eliminada (VD)
 
-**Dependencias.** Sin consumidores en `main`, en las funciones de producción y revisión ni en sus secretos. Borrarlas no rompe
-nada vigente. No se generan claves nuevas: no hay ningún uso que las necesite.
+Por petición expresa de Diego, Codex la eliminó (`cfb1328`):
+- Clave «Gemini API Key», proyecto `gen-lang-client-0570973342` («Proyecto de Genesis»), identificada por SHA-256
+  `ea1a53962efa…`.
+- Se eliminó en APIs y servicios → Credenciales.
+- Ya no aparece en la lista activa y figura en «Credenciales borradas» con fecha 4 dic 2026.
+- Se puede restaurar durante 30 días. **No restaurarla.**
 
-**Tipo y ubicación.** Una clave de la API de Gemini es una clave de API de Google ligada a un proyecto de Google Cloud. Desde
-el 28 may 2026 Google AI Studio crea claves de autorización ligadas a una cuenta de servicio; el prefijo `AQ.` corresponde a
-ese tipo (la documentación oficial no describe el prefijo; consta en los foros de Google AI). Ambas se administran en Google AI
-Studio → *API keys* (agrupadas por proyecto) y en Google Cloud → *APIs y servicios* → *Credenciales* del proyecto.
+Además, la función `generate-athlete-analysis` está borrada y `GEMINI_API_KEY` está retirado de producción (VD, 4 dic
+03:06 UTC). No se llamó al proveedor ni se creó una clave nueva.
 
-**Procedimiento para Diego** (dos operaciones aparte; no tocar otras claves):
-1. Abrir https://aistudio.google.com/apikey y anotar el proyecto de cada clave candidata.
-2. Identificar sin mostrar el valor: copiar la clave candidata y ejecutar en PowerShell
-   `$b=[Text.Encoding]::UTF8.GetBytes((Get-Clipboard).Trim()); -join ([Security.Cryptography.SHA256]::Create().ComputeHash($b)[0..5] | % { $_.ToString('x2') })`.
-   Debe dar `ea1a53962efa` (A1) o `c2eb08f327e1` (A2). Si la consola no deja copiar la clave, A2 se reconoce por empezar con
-   `AQ.` y por sus cuatro últimos caracteres, comunicados a Diego fuera del repositorio.
-3. Borrarla (*Delete*) en AI Studio o en *Credenciales* del proyecto.
-4. Comprobar: deja de aparecer en la lista activa y figura en *Credenciales* → *Restore deleted credentials* (se puede
-   restaurar durante 30 días; después el borrado es definitivo).
+### 3.2 A2 · Valor publicado en el paquete antiguo de Netlify: no localizada como clave activa
 
-**Verificación.** No se llama a ningún modelo ni se usa la clave para probarla. Sin acceso a la consola de Google, el estado
-se registrará como «Revocación confirmada por Diego», con la evidencia que aporte: proyecto, nombre de la clave y vista de
-credenciales borradas, sin valores. Cada clave se registra por separado.
+**Hecho.** El valor (`AQ.`, 53 caracteres, sha256 `c2eb08f327e1…`) sigue publicado en el paquete antiguo de
+`genesis-os-pro.netlify.app`. Codex no lo encontró en la lista activa de ninguno de los cinco proyectos accesibles con esa
+cuenta: `gen-lang-client-0570973342`, `gen-lang-client-0619659740`, `aqueous-cargo-468401-s2`, `model-fastness-413917` y
+`useful-atlas-395522`. Los cinco quedaron con cero claves API activas.
+
+**Qué no se afirma.** Ni «sigue activa» ni «segunda revocación verificada». La presencia en el paquete prueba que el valor
+estuvo expuesto, no que siga siendo válido.
+
+**Incertidumbre concreta.** Si hoy existe una clave con ese valor, solo puede estar:
+1. en otra cuenta u organización de Google que Codex no vio;
+2. en un proyecto al que esa cuenta no tiene acceso de lista.
+
+Si se borró hace más de 30 días, ya no figura en «Credenciales borradas» y no hay nada que hacer. No se hacen llamadas de
+prueba al modelo: no se usa la clave para comprobarla.
+
+**Evidencia que la resuelve:**
+1. Diego abre https://aistudio.google.com/apikey con **cada** cuenta de Google que haya usado para Genesis. Comprueba que
+   ninguna clave termina en los cuatro caracteres de A2, que se le comunicaron fuera del repositorio.
+2. Si aparece, la borra y se registra como «CD: eliminada», con proyecto y nombre, sin valores.
+3. Si no aparece en ninguna cuenta, se registra como «CD: no existe en sus cuentas» y se cierra.
+
+**Riesgo residual mientras tanto.** Si la clave siguiera viva, alguien podría generar consumo en la cuenta de su dueño. No
+afecta a la app (ninguna función ni secreto vigente usa Google) y no bloquea F5, que no usa Google. Retirar el paquete de
+Netlify reduciría la exposición, pero no está autorizado en este bloque. Lo decide Diego.
 
 ## 4. Recorrido autenticado de Diego
 
-**Identidad.** La cuenta `59c004dc` coincide exactamente con el hash sha256 del correo de Diego, calculado en local; el correo
-no se envió a ningún servicio. Rol `SUPER_ADMIN`, con perfil de coach ÉLITE `31544e12`. Su roster tiene un solo atleta: su
-propio perfil. El recorrido solo toca datos de Diego. La otra cuenta con rol COACH (`cdf2b766`, 10 atletas) no coincide con
-su correo y no se usa.
+**Identidad.** La cuenta `59c004dc` es la de Diego: coincide con el sha256 de su correo, calculado en local.
+- Rol `SUPER_ADMIN`, con perfil de coach ÉLITE `31544e12`.
+- Su roster tiene un solo atleta, su propio perfil.
+- La otra cuenta con rol COACH (`cdf2b766`) no es suya y no se usa.
 
-**Mecanismo.** Opción recomendada: `tools/review/owner-session-observer.mjs`. Abre el Chrome instalado con un perfil temporal
-vacío y Diego inicia sesión él mismo. La herramienta no teclea ni hace clic, y no guarda credenciales, cookies, cabeceras ni
-cuerpos. Registra, redactado:
-- rutas;
-- errores de consola y de página;
-- respuestas HTTP ≥ 400 y peticiones fallidas;
-- escrituras hacia Supabase (tabla o RPC);
-- hosts ajenos.
+**Mecanismo.** `tools/review/owner-session-observer.mjs` abre el Chrome instalado con un perfil temporal vacío, y Diego
+inicia sesión él mismo. La herramienta no teclea ni hace clic. No guarda credenciales, cookies, cabeceras, tokens ni cuerpos.
+- **Identidad (nuevo):** `--expect-user 59c004dc` toma el identificador de la primera consulta del perfil propio
+  (`users_master?id=eq.…`). No lee ningún cuerpo y solo informa «coincide» o «no coincide». Si no coincide, se cierra la
+  ventana y no se continúa.
+- **Registro redactado:** rutas, errores de consola y de página, HTTP ≥ 400, peticiones fallidas, escrituras hacia Supabase
+  y hosts ajenos.
+- **Descargas:** se guardan fuera del repositorio, en `%USERPROFILE%\genesis-private-exports\<fecha>\`. Se inspeccionan solo
+  por estructura (firma, páginas u hojas, formatos de fecha y unidades) y nunca se imprime su contenido. No se borran sin
+  autorización.
+- **Autopruebas:** 0 errores, 0 hosts ajenos y la identidad queda «sin comprobar» sin sesión. Unitarias 6/6.
 
-Las descargas se guardan con nombre neutro fuera del repositorio (`%USERPROFILE%\genesis-private-exports\<fecha>\`) y se
-inspeccionan con `export-file-inspect.mjs`, que no imprime valores. Autoprueba sobre las páginas públicas de producción: 0
-errores, 0 hosts ajenos. Alternativa: recorrido manual en su Chrome, con respuesta por punto.
+| # | Acción | Ruta | Qué comprobar | Efecto de escritura | Resultado |
+|---|---|---|---|---|---|
+| 1 | Iniciar sesión | `/` → `/super-admin` | Entra sin errores; el observador dice «identidad: coincide» | Sesión (Auth) | NO PROBADO |
+| 2 | «Hoy» | `/coach` | Carga sin esperas largas; colas visibles | Ninguno | NO PROBADO |
+| 3 | Roster | `/coach` → roster | Aparece su único atleta | Ninguno | NO PROBADO |
+| 4 | Ficha (solo lectura) | `/coach/client/<id>` | General, Entreno, Nutrición, Disciplina e Historial; sin guardar, aprobar, activar ni reevaluar | Ninguno | NO PROBADO |
+| 5 | Perfil propio | `/coach/settings` | Datos visibles; sin guardar la marca | Ninguno | NO PROBADO |
+| 6 | ES ↔ EN | Ajustes | Cambia y persiste tras recargar | `preferred_locale` en **su** `user_preferences`; deja el idioma que prefiera | NO PROBADO |
+| 7 | kg ↔ lb | Ajustes → unidades | La ficha muestra lb. **No modificar medidas guardadas** | Preferencias de unidad en **su** fila; deja la que prefiera | NO PROBADO |
+| 8 | PDF | Ficha → Nutrición → calendario | Abre; fechas, idioma y unidades coherentes | Ninguno (descarga local) | NO PROBADO |
+| 9 | Excel | ídem | ídem | Ninguno | NO PROBADO |
 
-| # | Acción | Qué comprobar | Efecto de escritura | Resultado |
-|---|---|---|---|---|
-| 1 | Iniciar sesión en el dominio de Cloudflare | Entra en `/super-admin`, sin errores | Sesión (Auth) | NO PROBADO |
-| 2 | Abrir «Hoy» (`/coach`) | Carga sin esperas largas | Ninguno | NO PROBADO |
-| 3 | Abrir el roster | Aparece su único atleta | Ninguno | NO PROBADO |
-| 4 | Abrir la ficha | General, Entreno, Nutrición, Disciplina e Historial; sin guardar, aprobar, activar ni reevaluar | Ninguno | NO PROBADO |
-| 5 | Abrir su perfil de coach (`/coach/settings`) | Datos visibles; sin guardar la marca | Ninguno | NO PROBADO |
-| 6 | ES ↔ EN | La interfaz cambia y persiste tras recargar | Guarda `preferred_locale` en **su** `user_preferences`; dejar el idioma final que prefiera | NO PROBADO |
-| 7 | kg ↔ lb | Ajustes → unidades → guardar; la ficha muestra lb | Guarda `preferred_unit_system`, `coach_admin_unit_system` y `preferred_locale` en **su** fila; restaurar la preferencia final | NO PROBADO |
-| 8 | Descargar PDF | Calendario de nutrición: abre, fechas, idioma y unidades coherentes | Ninguno (descarga local) | NO PROBADO |
-| 9 | Descargar Excel | Ídem | Ninguno | NO PROBADO |
+**Por punto se registra:** PASA / FALLA / NO PROBADO / NO APLICA, con ruta, resultado y error si lo hubo. «Luce bien» cuenta
+solo como aceptación visual.
 
-Respuesta esperada por punto: **PASA / FALLA / NO PROBADO**, con pantalla, acción, resultado y error si lo hubo. «Luce
-bien» sigue siendo aceptación visual, no evidencia de estas acciones.
-
-**Limitaciones conocidas antes de empezar** (lecturas agregadas, sin valores):
-- El perfil de atleta de Diego no tiene historial (0 pesos, 0 registros diarios, 0 métricas, 0 programas). El PDF/Excel del
-  **Historial** quedará deshabilitado. Solo se puede probar la exportación del calendario heredado. El Historial con datos
-  ya pasó en revisión (`export-browser` 18/18), no en producción con su cuenta.
-- **E1.** El contenido de las exportaciones está fijo en español: encabezados, hojas y títulos. Las fechas de exportación
-  usan el idioma del navegador. Los botones sí se traducen. Es comportamiento previo, no una regresión de PR #5, y ningún
-  contrato de localización lo incluía. `exportAthleteDataToExcel` («Expediente») no está enlazado en ninguna pantalla.
+**Límites conocidos:**
+- **Historial sin datos.** El perfil de atleta de Diego no tiene historial (0 pesos, registros diarios, métricas y programas).
+  Su PDF/Excel del Historial estará deshabilitado y se anota **NA**; no se inventan datos. El Historial con datos está **AR**
+  (`export-browser` 18/18 en revisión), sin cobertura en producción. Si el calendario también está deshabilitado, 8 y 9 se
+  anotan NA.
+- **E1.** El contenido de las exportaciones está fijo en español (encabezados, hojas y títulos), aunque los botones sí se
+  traducen. Es comportamiento previo, no una regresión.
 
 ## 5. Push
 
-**Inventario (solo lectura, producción).**
-- `genesis-push-delivery` v3; cron `genesis-push-delivery-every-minute`, con 60/60 ejecuciones correctas en la última hora.
-- Secretos `GENESIS_VAPID_*` presentes por nombre; clave pública en el paquete.
-- El SW tiene `push` y `notificationclick`, con destino del mismo origen:
-  - aviso de chat → `/chat`;
-  - Super Admin sin recurso → `/super-admin`.
+### 5.1 Inventario (producción, solo lectura)
 
-**Contrato del evento** (definiciones vigentes en `push-contract.txt`):
-- Un trabajo de entrega por cada par (aviso, suscripción activa de `recipient_id`); nunca por rol.
-- El chat PRIVATE con destinatario distinto del emisor crea un único aviso `CHAT_MESSAGE` para ese destinatario.
-- `GLOBAL_WALL` y `COACHES_ROOM` anulan el destinatario: ni aviso ni push.
-- Los avisos solo nacen en funciones del servidor; no hay inserción desde el cliente. `notificationEngine.js` no tiene llamadas.
-- Quién puede escribir en privado:
-  - SUPER_ADMIN → solo COACH;
-  - COACH → SUPER_ADMIN o sus atletas;
-  - ATHLETE → solo su coach con rol COACH.
-- Consecuencias para la prueba:
-  - a Diego (SUPER_ADMIN) solo puede escribirle en privado una cuenta COACH, y la única es `cdf2b766`, que no es suya;
-  - su propio perfil de atleta tampoco puede escribirle.
+- `genesis-push-delivery` v3; cron `genesis-push-delivery-every-minute` activo; secretos `GENESIS_VAPID_*` por nombre; clave
+  pública en el paquete. TTL de entrega: 24 h.
+- El SW `genesis-sw.js` maneja `push` y `notificationclick`, siempre con destinos del mismo origen.
+- **Suscripciones de Diego (lectura de hoy, 14:2x UTC):** una sola activa, `e2f00e93`. Es de la etapa de Netlify (Chrome en
+  Windows, 26 sep), con 0 fallos. Ninguna se creó desde Cloudflare.
+- **Coach `cdf2b766`:** según la lectura anterior de hoy, tiene una heredada del 28 nov. Hoy no se volvió a leer porque no es
+  de Diego. No se toca.
 
-**Suscripciones.** Hay 2 activas, ambas de la etapa de Netlify, y ninguna creada desde Cloudflare:
-- la de Diego, `e2f00e93`: Chrome en Windows, creada el 26 sep; su última entrega fue un `NEW_ATHLETE` el 30 nov, HTTP 201;
-- la del coach `cdf2b766`: creada el 28 nov.
+### 5.2 Por qué hacía falta una vía nueva
 
-**P1 (hallazgo).** Las suscripciones heredadas siguen activas y Netlify sigue sirviendo la interfaz antigua y su
-`genesis-sw.js`. Un aviso entregado a ellas se muestra con el SW antiguo y su clic abre la interfaz antigua, cuyas llamadas
-reciben 503 `GENESIS_MOVED` (O4). Afecta a la cuenta de Diego y a la de ese coach. No se modificó: la del coach es de otra
-persona. Remedios posibles, a decidir por Diego:
-- desactivar la suya (reversible);
-- pedir al coach que active push en Cloudflare;
-- desactivar las heredadas con una comunicación previa.
+Contrato vigente (`push-contract.txt`):
+- se crea un trabajo de entrega por cada suscripción activa de `recipient_id`, nunca por rol;
+- los avisos solo nacen en el servidor.
 
-**Prueba propuesta** (cada envío exige la confirmación expresa de Diego):
+Ningún evento real sirve para una prueba individual:
+- a Diego solo le puede escribir en privado una cuenta COACH, y la única no es suya;
+- los demás eventos exigen acciones excluidas (programas, objetivos, encuestas, atletas reales) o avisan a un grupo.
 
-| Etapa | Cómo | Quién | Estado |
-|---|---|---|---|
-| 0 · Paso previo | Desactivar solo `e2f00e93` (`disabled_at`, reversible) para que la prueba no use Netlify | Yo, tras su «sí» | PEND |
-| A · Permiso y activación | Su Chrome normal → dominio de Cloudflare → campana → «Avisos en este dispositivo» → **Activar** → permitir | Diego | PEND |
-| B · Suscripción | El observador muestra una suscripción nueva de `59c004dc`, Chrome/Windows, `fcm.googleapis.com` | Yo (**VD**) | PEND |
-| C · Evento individual | `private.genesis_profile_notification(<su id>, 'SYSTEM_TEST', null, null, 'Prueba push Cloudflare', 'Mensaje sintético de prueba. Sin datos personales.')`: un aviso, solo para él. Precedente: `SYSTEM_TEST` del 26 sep | Yo, tras su «sí» | PEND |
-| D · Recepción | Pestaña de Genesis cerrada y Chrome en marcha. Con Chrome cerrado del todo, Windows no lo muestra hasta reabrirlo (TTL 24 h) | Diego (**CD**) | PEND |
-| E · Clic | Abre el dominio de Cloudflare en `/super-admin` | Diego (**CD**) | PEND |
-| F · Destino y permisos | Sesión y permiso conservados; el observador muestra `DELIVERED`, HTTP 201, solo para la suscripción nueva | Ambos | PEND |
-| G · Preferencia final | Mantener o **Desactivar** (el observador lo refleja) | Diego | PEND |
+El `SYSTEM_TEST` del 26 sep no es un tipo del contrato vigente. No se inventa ni se inserta con privilegios.
 
-Se distinguen las capas: aviso interno y Realtime (fila y campana), permiso, suscripción, entrega (HTTP 201 del servicio push),
-recepción, clic y navegación. Una suscripción guardada o un 201 no acreditan la recepción. El aviso sintético queda en su
-bandeja, y Diego puede borrarlo. No se borra ninguna conversación. Safari/iOS exige instalar la app en la pantalla de inicio
-(iOS 16.4+) y queda fuera salvo que Diego aporte el dispositivo.
+### 5.3 Vía PUSH-ST: prueba de push de la propia cuenta (AR)
+
+`public.genesis_request_push_self_test(p_locale)`, migración `20261204170000`:
+- El destinatario es siempre quien la pide (`auth.uid()`). No existe parámetro de destinatario.
+- Exige una cuenta activa y una suscripción propia activa.
+- Crea un aviso `PUSH_SELF_TEST` sin recurso, con texto fijo sin datos personales.
+- Límite: una prueba cada 5 minutos.
+
+Interfaz: el botón **«Enviar prueba»** aparece junto a «Desactivar» en «Avisos en este dispositivo» cuando el navegador está
+suscrito.
+
+| Nivel | Resultado |
+|---|---|
+| Docker | Suite 29/29 sin residuos; ciclo aplicar/reaplicar/revertir correcto |
+| Unitarias | 4/4, incluido el SW real (aviso y clic al inicio de cada rol); `verify` 154/154, lint y build |
+| Revisión, servidor | Instalada y registrada (historial 95), con catálogo idéntico al de Docker |
+| Revisión, prueba alojada | 17/17 sin residuos, con cuentas QA sintéticas: contrato R.1–R.11 y botón U.1–U.6 |
+| No acreditado en revisión | Entrega real, recepción y clic en una notificación del sistema. Revisión no tiene VAPID ni despacho (`GENESIS_PUSH_DISPATCH_NOT_CONFIGURED`); en la prueba del botón el servicio de push se simuló |
+
+**Garantía de no terceros**, verificada en código y en pruebas:
+- el aviso solo puede ser para quien lo pide;
+- el disparador encola solo sus suscripciones activas (R.5, R.8, R.11);
+- no hay despacho masivo ni limpieza.
+
+**Candidato de publicación** (no ejecutado; requiere aprobación expresa):
+1. Respaldo fresco de producción.
+2. Restauración y ensayo del lote sobre ese respaldo: `tools/release/restore-rehearse.mjs` y
+   `rehearse-batch.mjs --batch pst`.
+3. `apply-batch.mjs --batch pst`: ensayo → aplicación → huella → registro. Historial 89 → 90.
+4. PR de `feat/push-self-test-20261204` con la interfaz. Diego lo fusiona y Workers Builds publica.
+
+Mientras falte la función, la interfaz muestra «La prueba de avisos aún no está disponible», sin error. Para evitar un
+despliegue solo por documentación, este informe puede ir en el mismo PR.
+
+Reversión: `supabase/rollbacks/20261204170000_genesis_push_self_test.revert.sql`, que retira la función y conserva avisos y
+entregas.
+
+### 5.4 Matriz de la prueba de push en producción
+
+Capas que se distinguen:
+- aviso interno (fila) y Realtime (campana);
+- permiso del navegador;
+- suscripción;
+- entrega (HTTP 201 del servicio push);
+- recepción en el sistema;
+- clic y navegación.
+
+Una suscripción guardada o un 201 no acreditan la recepción.
+
+| Etapa | Cómo | Quién | Requisito | Estado |
+|---|---|---|---|---|
+| 0 · Paso previo | Desactivar solo `e2f00e93` (`disabled_at`, reversible) para que la prueba no use el SW de Netlify | Yo | Su «sí» | PEND |
+| A · Permiso y activación | Su Chrome normal → dominio de Cloudflare → campana → «Avisos en este dispositivo» → **Activar** → permitir | Diego | — | PEND |
+| B · Suscripción | El observador muestra una suscripción nueva de `59c004dc`, Chrome/Windows, en `fcm.googleapis.com` | Yo (VD) | A | PEND |
+| C · Aviso de prueba | **«Enviar prueba»**: un aviso `PUSH_SELF_TEST` solo para él | Diego | PUSH-ST publicada | PEND |
+| D · Recepción con la app cerrada | Condiciones de 5.5, por separado | Diego (CD) | C | PEND |
+| E · Clic | Abre el dominio de Cloudflare en `/super-admin` con su sesión | Diego (CD) | D | PEND |
+| F · Verificación | Entrega `DELIVERED`/201 solo hacia la suscripción nueva; aviso marcado al abrir; permiso conservado | Yo (VD) y Diego | E | PEND |
+| G · Preferencia final | Mantener o **Desactivar**; el observador lo refleja | Diego | — | PEND |
+
+A y B se pueden hacer hoy. C–F necesitan PUSH-ST publicada o, si no, que Diego acepte expresamente la limitación (LAE):
+«entrega y clic de push no acreditados en producción».
+
+### 5.5 «App cerrada»: condiciones reales y plataforma
+
+Se anota cada condición por separado; no se mezclan:
+
+| Condición | Comportamiento esperado |
+|---|---|
+| D1 · Pestaña de Genesis cerrada, Chrome abierto | Chrome muestra la notificación |
+| D2 · Todas las ventanas cerradas, Chrome en segundo plano | Se muestra si Chrome sigue en segundo plano («Seguir ejecutando aplicaciones en segundo plano» activado) |
+| D3 · Chrome cerrado del todo | Windows no la muestra. El servicio push la guarda hasta 24 h y aparece al reabrir Chrome dentro de ese plazo |
+
+Otros factores y plataformas:
+- **Windows.** El modo «No molestar» o «Asistente de concentración» puede ocultar el aviso emergente, pero el aviso queda en
+  el Centro de notificaciones.
+- **Android/Chrome.** Recibe los avisos con el navegador cerrado.
+- **iPhone/iPad.** Exige instalar la app en la pantalla de inicio (iOS 16.4+). Queda fuera salvo que Diego aporte el
+  dispositivo.
+
+### 5.6 P1 · Suscripciones heredadas
+
+Netlify sigue sirviendo la interfaz antigua y su SW. Un aviso entregado a una suscripción heredada abre la interfaz antigua,
+que recibe 503 `GENESIS_MOVED`. Afecta a `e2f00e93` (Diego) y a la del coach `cdf2b766`.
+
+Remedios:
+- Para Diego: la etapa 0 (reversible).
+- Para el coach: que active Push en Cloudflare, o desactivar las heredadas con una comunicación previa. Decide Diego.
+
+No se tocó nada.
 
 ## 6. O2: alta pública sin confirmar el correo
 
-**Comportamiento verificado** (configuración pública de Auth en producción):
-- `disable_signup=false`, `mailer_autoconfirm=true`; solo el proveedor `email`.
-- Atleta y coach reciben sesión al registrarse:
-  - el atleta pasa al alta;
-  - el coach queda como solicitud.
-- El código ya contempla el caso sin sesión («revisa tu correo»).
+**Comportamiento verificado (VD):**
+- `disable_signup=false` y `mailer_autoconfirm=true`; solo el proveedor `email`.
+- Atleta y coach reciben sesión al registrarse.
 
 **Si se exige confirmación:**
-- el alta espera al clic del correo, y una dirección mal escrita deja la cuenta sin activar;
-- el código de invitación (bandera apagada) se guarda en `sessionStorage` y se pierde si el enlace del correo se abre en otro
-  navegador o dispositivo;
-- todo pasa a depender de la entrega de correo.
+- el alta depende del correo;
+- una dirección mal escrita deja la cuenta sin activar;
+- el código de invitación (en `sessionStorage`) se pierde si el enlace se abre en otro navegador.
 
-**Dependencia de correo:**
-- La recuperación de contraseña (`resetPasswordForEmail`, regreso al origen de Cloudflare) **ya** depende hoy de la entrega.
-- El SMTP integrado de Supabase solo entrega a miembros del equipo de la organización, con 2 correos por hora, sin garantía.
-- Si producción no tiene SMTP propio:
-  - exigir confirmación rompería las altas públicas;
-  - la recuperación de los atletas ya no llegaría hoy.
-- La configuración SMTP **no se leyó**: requiere el panel o credenciales de gestión, que no se usaron. No hay eventos de
-  recuperación ni de confirmación en el historial de auditoría que permitan deducirla.
+**Correo hoy.** La recuperación de contraseña ya depende del correo. El SMTP integrado de Supabase solo entrega a miembros de
+la organización, con 2 correos por hora. La configuración SMTP no se leyó.
 
 **Recomendación:**
-1. Comprobar en el panel (*Authentication* → *Emails* → *SMTP*) si hay SMTP propio y probar la recuperación con una cuenta
-   propia.
-2. Decidir la confirmación antes de abrir el alta pública o las invitaciones a terceros.
+1. Comprobar en el panel si hay SMTP propio.
+2. Probar la recuperación con una cuenta propia.
+3. Decidir antes de abrir el alta pública.
 
-No bloquea F5: F5 (Arquitecto y nutrición) no depende del alta pública ni de las invitaciones. La decisión es de Diego.
+No bloquea F5.
 
-## 7. Herramientas añadidas (rama `docs/pre-f5-pending-20261204`)
+## 7. F5: reconciliación y alcance (sin implementar)
 
-- `tools/review/owner-session-observer.mjs` y `owner-session-redaction.mjs`: observador pasivo de la sesión propia.
-- `tools/review/export-file-inspect.mjs`: inspector estructural de PDF/XLSX:
-  - firma, páginas u hojas, filas;
-  - formatos de fecha, idioma y unidades.
-  Autoprueba con archivos sintéticos, comprimidos y sin comprimir: 0 fugas de valores.
-- `tools/review/push-acceptance-watch.mjs`: observador de solo lectura de un destinatario. Comprueba el proyecto enlazado y no
-  imprime endpoints, claves ni textos.
-- `tests/unit/owner-acceptance-tools.test.mjs`: redacción, fechas, unidades, encabezados y salida del observador de push.
+**Dos numeraciones.**
 
-## 8. Veredicto
+1. **Lote de actualización de diciembre** (encargo del 30 nov, F0–F6):
+
+   | Fase | Contenido | Estado |
+   |---|---|---|
+   | F0 | Arnés | Publicado |
+   | F1 | Objetivos, compresión e índices | Publicado |
+   | F2 | Motor de El Arquitecto | Publicado |
+   | F3 | Disciplina «Hoy» | Publicado |
+   | F4 | «Decisiones de hoy» del coach | Publicado |
+   | **F5** | **TrainerPro: sustituciones auditadas y alertas deterministas de fatiga/MRV en déficit** | Sin iniciar |
+   | F6 | Women's «Mi ruta», blindaje final de RLS y métricas del piloto | Sin iniciar |
+
+2. **Mapa histórico** (`GENESIS_MASTER_ROADMAP_2026_11.md`, F0–F11). Su F5 es «Arquitecto y nutrición»:
+   - el lote F2 cubrió su motor;
+   - la línea `integration/f5-2-a25` (P3-base) sigue pausada y es otra cosa.
+
+**Corrección.** El informe anterior llamaba a F5 «Arquitecto y nutrición». La F5 pendiente es la **del lote**. Cada cierre del
+lote ya advertía que su numeración no es la del mapa.
+
+**Correspondencia de la F5 del lote con el mapa:**
+- F4.2: equivalencias;
+- F4.3/F4.4: ejecución, sustitución y fidelidad del historial;
+- F8.3/F8.7: informe y progresión;
+- F6.5/F9.1: alertas al coach.
+
+Usa F5.4/F1 (objetivo y plan efectivo) como entrada para saber si hay déficit.
+
+**Ya implementado (VD):**
+- **D4 en el catálogo de producción y revisión.** La función de guardado acepta `schema_version: 2` con
+  `substitution.executed_name`. El índice sigue apuntando al ejercicio prescrito. La progresión del original no mezcla el
+  sustituto. En revisión está registrada como `20261129025055`; en producción la función ya la contiene, aunque esas
+  versiones no figuran en su historial.
+- **Interfaz v2** (omitir series, omitir las restantes, sustituir): existe, pero detrás de `VITE_TRAINER_PRO_V2_WRITE=false`
+  en producción y revisión.
+- **Lectura del coach:** el informe de ejecución.
+- **Canal para alertas:** las colas de «Hoy» del lote F4.
+- **Plan efectivo:** del lote F2.
+
+**Datos.** Producción tiene **0 sesiones** de entrenamiento y revisión tiene 2. No hay historial real para calibrar.
+
+**Falta:**
+- auditoría de la sustitución: quién, cuándo, motivo, visibilidad para el coach y política de corrección de una sesión
+  guardada;
+- volumen semanal por grupo muscular a partir de series ejecutadas;
+- tabla de referencia de MRV;
+- regla de déficit;
+- reglas de alerta deterministas y su lugar en «Hoy»;
+- progresión del sustituto;
+- pruebas.
+
+**Decisiones de Diego antes de empezar:**
+1. Si y cuándo se enciende la escritura v2 de Trainer Pro.
+2. Fuente y valores de MRV por grupo y nivel, con validación profesional, como la lista de señales clínicas.
+3. Definición y umbral de «déficit».
+4. Quién ve las alertas y dónde: ¿solo el coach, en «Hoy»?
+5. Campos de auditoría de la sustitución y si el atleta puede corregir.
+
+**Siguiente paso.** Encargo de F5 con esas decisiones. Después, como en F3: inventario y contrato en Docker y revisión antes
+de implementar.
+
+## 8. Herramientas de este bloque
+
+**Rama `docs/pre-f5-pending-20261204`:**
+- `owner-session-observer.mjs`, ahora con `--expect-user`.
+- `owner-session-redaction.mjs`, `export-file-inspect.mjs` y `push-acceptance-watch.mjs` (solo lectura de un destinatario).
+- Unitarias en `owner-acceptance-tools.test.mjs` (6/6).
+
+**Rama `feat/push-self-test-20261204`:**
+- Migración, reversión y suite `supabase/tests/push/10_push_self_test.sql`.
+- `src/utils/pushSelfTest.js`, el servicio y el botón.
+- `tests/unit/push-self-test.test.mjs`.
+- `scripts/lab/push-self-test-staging-install.mjs`.
+- `tools/review/push-self-test-hosted-e2e.mjs`.
+- `tools/release/batch-pst.mjs`.
+
+## 9. Recursos conservados y limpieza
+
+- **Producción:** sin cambios; solo lecturas acotadas (historial, catálogo, cron y suscripciones de Diego).
+- **Revisión:**
+  - se conserva la función PUSH-ST instalada y registrada; es la vía de prueba y mantiene la paridad para publicar;
+  - las cuentas QA `qa-pst-*` de las dos corridas se borraron, con 0 residuos (cuentas, perfiles, avisos, suscripciones,
+    entregas y auditoría);
+  - las cuentas QA anteriores no se tocaron.
+- **Local:**
+  - `.lab/` (ignorado por Git);
+  - consultas en el directorio temporal;
+  - el identificador de Diego en `%TEMP%\diego-uid.txt`, para el observador de push; se borra al cerrar la prueba.
+- **Sin cambios:** Google, Cloudflare, Netlify y respaldos.
+
+## 10. Lo que Diego tiene que hacer (un paso cada vez)
+
+1. **Recorrido:** ejecutar
+   `node tools/review/owner-session-observer.mjs --url https://genesis-os.diegoenrique1122.workers.dev/ --commit 7d4a1c5c1695cbbffc9e9191713b8c57ea56b2c9 --expect-user 59c004dc`.
+   Iniciar sesión y responder el punto 1. Los siguientes se piden de uno en uno.
+2. **Push:** una sola confirmación que cubra:
+   - el dispositivo;
+   - la cuenta receptora `59c004dc`;
+   - la etapa 0 sobre `e2f00e93`;
+   - un solo aviso de prueba por PUSH-ST;
+   - la publicación de PUSH-ST (o, en su lugar, la LAE);
+   - la preferencia final.
+3. **A2:** la comprobación de la sección 3.2, o aceptar el riesgo residual.
+4. **F5:** las decisiones de la sección 7.
+
+## 11. Veredicto
 
 **NO LISTO PARA F5.**
-- Las dos credenciales antiguas siguen sin revocar, y una sigue publicada en el paquete de Netlify.
-- Faltan el recorrido autenticado y la entrega y el clic de push.
 
-No hay defectos bloqueantes nuevos del producto. P1 y E1 son observaciones a decidir y O2 sigue siendo una decisión pendiente.
-Cuando Diego confirme las revocaciones y se completen B y C, este informe se actualiza con los resultados por acción y por
-etapa.
+El recorrido autenticado y la prueba de push en su dispositivo no se han ejecutado. Ninguna de las dos se da por hecha por
+estar preparada.
+
+Lo que sí cambió:
+- A1 está cerrada;
+- A2 queda como una incertidumbre acotada que no afecta a la app;
+- la vía para probar push sin terceros existe y está aceptada en revisión.
+
+Puede pasar a **LISTO CON LIMITACIONES** cuando:
+- el recorrido tenga resultados por punto;
+- y Diego acepte expresamente lo que quede sin acreditar (por ejemplo, push en producción o A2).
+
+Pasa a **LISTO** si, además, push queda acreditado de punta a punta en su dispositivo y A2 se cierra.

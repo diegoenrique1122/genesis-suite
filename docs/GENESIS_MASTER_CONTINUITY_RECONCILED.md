@@ -4,16 +4,23 @@
 
 Producto evaluado: `375f10a`, árbol idéntico a `e21d9a7`. El servido `7d4a1c5` solo añade documentación.
 
-**Google:** las dos credenciales antiguas sin revocar.
-- Servidor: sha256 `ea1a53962efa`.
-- Netlify: `AQ.`, sha256 `c2eb08f327e1`; sigue publicada en el paquete antiguo.
-- La función y el secreto ya estaban retirados.
+**Google:**
+- A1 (servidor, sha256 `ea1a53962efa`): eliminada en Google por Codex (`cfb1328`), verificada en «Credenciales borradas».
+- A2 (Netlify, `AQ.`, sha256 `c2eb08f327e1`): no localizada como clave activa en los 5 proyectos accesibles; el valor sigue
+  en el paquete antiguo. Sin efecto en la app; se cierra con la comprobación de cada cuenta de Google de Diego.
 
-**Recorrido y push:** sin ejecutar.
-- Identidad de Diego verificada por hash: cuenta `59c004dc`, roster con un solo atleta, que es él mismo.
-- Herramientas pasivas listas: observador de sesión, inspector de exportaciones y observador de push.
-- Contrato push verificado: el chat PRIVATE notifica solo al destinatario y los canales de grupo no notifican.
-- P1: las 2 suscripciones activas son de Netlify; su clic abre la interfaz antigua bloqueada.
+**Recorrido y push:** sin ejecutar en producción.
+- Identidad de Diego verificada por hash: cuenta `59c004dc`, roster con un solo atleta, que es él mismo. El observador
+  comprueba además la identidad de la sesión (`--expect-user`) sin leer cuerpos ni tokens.
+- Vía PUSH-ST (`feat/push-self-test-20261204`, `49eb798` y `b734362`): prueba individual de la propia cuenta, sin
+  parámetro de destinatario. Docker 29/29; revisión instalada y registrada (historial 95) y prueba alojada 17/17 sin
+  residuos. Revisión no tiene despacho push, así que entrega y clic no se acreditan allí. Producción: lote `pst`
+  preparado, no aplicado.
+- P1: la única suscripción activa de Diego es la heredada de Netlify (`e2f00e93`).
+
+**F5:** la pendiente es la del lote de diciembre (TrainerPro: sustituciones auditadas y alertas de fatiga/MRV en déficit). D4
+ya está en el catálogo de producción y revisión; la escritura v2 está apagada; producción tiene 0 sesiones de entrenamiento.
+Las decisiones previas están en la sección 7 del informe.
 
 **Otros:**
 - E1: el contenido de las exportaciones solo está en español.

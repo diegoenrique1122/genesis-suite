@@ -4,6 +4,7 @@ import test from 'node:test';
 import { dateFormats, safeHeader, unitCounts } from '../../tools/review/export-file-inspect.mjs';
 import { redact, redactUrl, supabaseWrite } from '../../tools/review/owner-session-redaction.mjs';
 import { buildQuery, describeChanges, parseArgs, userAgentFamily } from '../../tools/review/push-acceptance-watch.mjs';
+import { ownProfileMatch } from '../../tools/review/owner-session-observer.mjs';
 
 const ID = '59c004dc-0000-4000-8000-000000000001';
 
@@ -48,4 +49,13 @@ test('observador de push: argumentos validados y salida sin endpoint ni textos',
     'aviso bbbb2222 tipo=SYSTEM_TEST recurso=null rol=SUPER_ADMIN creado=t2',
     'entrega cccc3333 aviso=bbbb2222 suscripción=aaaa1111 estado=DELIVERED intentos=1 http=201 error=- entregada=t3',
   ]);
+});
+
+test('ownProfileMatch: compara solo la consulta del perfil propio y nunca devuelve el identificador', () => {
+  const base = 'https://kfcprkjhlcimdfcxputm.supabase.co/rest/v1/';
+  assert.equal(ownProfileMatch(`${base}users_master?select=id%2Crole&id=eq.${ID}`, '59c004dc'), 'coincide');
+  assert.equal(ownProfileMatch(`${base}users_master?select=role&id=eq.${ID}`, 'cdf2b766'), 'no coincide');
+  assert.equal(ownProfileMatch(`${base}athletes_profile?id=eq.${ID}`, '59c004dc'), null);
+  assert.equal(ownProfileMatch(`${base}users_master?select=id&role=eq.COACH`, '59c004dc'), null);
+  assert.equal(ownProfileMatch(`${base}users_master?id=in.(${ID})`, '59c004dc'), null);
 });

@@ -10,9 +10,11 @@
 //   - hosts contactados (para detectar orígenes ajenos);
 //   - descargas: se guardan con un nombre neutro FUERA del repositorio y se inspeccionan con export-file-inspect.
 // Termina cuando se cierra la ventana o al agotar --minutes. El informe redactado se escribe en --out.
+// Con --expect-user <prefijo> comprueba la identidad SIN leer cuerpos ni tokens: toma el identificador de la primera consulta
+// del perfil propio (users_master?id=eq.<uuid>) y solo informa «coincide» o «no coincide» con el prefijo esperado.
 //
 // Uso: node tools/review/owner-session-observer.mjs --url <https://…workers.dev/> [--out <dir>] [--downloads <dir>]
-//        [--minutes 45] [--commit <sha>] [--selftest]
+//        [--minutes 45] [--commit <sha>] [--expect-user <prefijo de 8 hex>] [--selftest]
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { extname, join, relative, resolve } from 'node:path';
@@ -22,6 +24,16 @@ import { redact, redactUrl, supabaseWrite } from './owner-session-redaction.mjs'
 
 const REPO = resolve(import.meta.dirname, '../..');
 const ALLOWED_APP_HOSTS = new Set(['genesis-os.diegoenrique1122.workers.dev', 'genesis-os-review.diegoenrique1122.workers.dev']);
+
+// Primera consulta del perfil propio tras iniciar sesión: GET /rest/v1/users_master?…&id=eq.<uuid>. Devuelve 'coincide',
+// 'no coincide' o null si la URL no es esa consulta. Nunca devuelve ni registra el identificador.
+export function ownProfileMatch(rawUrl, expectedPrefix) {
+  const url = new URL(rawUrl);
+  if (url.pathname !== '/rest/v1/users_master') return null;
+  const id = /^eq.([0-9a-f-]{36})$/i.exec(url.searchParams.get('id') ?? '')?.[1]?.toLowerCase();
+  if (!id) return null;
+  return id.startsWith(expectedPrefix) ? 'coincide' : 'no coincide';
+}
 
 function parseArgs(argv) {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -35,12 +47,14 @@ function parseArgs(argv) {
     else if (key === '--downloads') out.downloads = resolve(value);
     else if (key === '--minutes') out.minutes = Number(value);
     else if (key === '--commit') out.commit = value;
+    else if (key === '--expect-user') out.expectUser = String(value).toLowerCase();
     else throw new Error(`Argumento desconocido: ${key}`);
   }
   const app = new URL(out.url || 'about:blank');
   if (app.protocol !== 'https:' || !ALLOWED_APP_HOSTS.has(app.host)) throw new Error('--url debe ser el dominio de producción o de revisión en Cloudflare');
   if (!relative(REPO, out.downloads).startsWith('..')) throw new Error('--downloads debe quedar fuera del repositorio');
   if (!(out.minutes > 0 && out.minutes <= 120)) throw new Error('--minutes entre 1 y 120');
+  if (out.expectUser !== undefined && !/^[0-9a-f]{8}$/.test(out.expectUser)) throw new Error('--expect-user: 8 caracteres hexadecimales');
   return out;
 }
 
@@ -56,6 +70,7 @@ async function main() {
     herramienta: 'owner-session-observer', inicio: new Date().toISOString(), destino: origin, commit_servido: version.commit,
     target: version.target, supabase_ref: version.supabase_ref, banderas: version.flags,
     rutas: [], consola: [], errores_pagina: [], http_errores: [], peticiones_fallidas: [], escrituras: [], hosts: {}, descargas: [],
+    identidad: args.expectUser ? 'sin comprobar' : 'no solicitada',
   };
   const log = (line) => console.log(redact(line, 300));
   const executablePath = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
@@ -102,6 +117,13 @@ async function main() {
   context.on('request', (request) => {
     const { host } = redactUrl(request.url());
     report.hosts[host] = (report.hosts[host] || 0) + 1;
+    if (args.expectUser && report.identidad === 'sin comprobar' && host === supabaseHost) {
+      const verdict = ownProfileMatch(request.url(), args.expectUser);
+      if (verdict) {
+        report.identidad = verdict;
+        log(verdict === 'coincide' ? 'identidad: la sesión corresponde a la cuenta esperada' : 'identidad: NO corresponde a la cuenta esperada. Cierra la ventana y no continúes.');
+      }
+    }
     if (host === supabaseHost && !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {
       const entry = supabaseWrite(request.method(), request.url());
       report.escrituras.push({ t: new Date().toISOString(), peticion: entry });
@@ -148,6 +170,7 @@ async function main() {
     http_errores: report.http_errores.length, peticiones_fallidas: report.peticiones_fallidas.length,
     escrituras: [...new Set(report.escrituras.map((e) => e.peticion))], descargas: report.descargas.length,
     hosts_ajenos: Object.keys(report.hosts).filter((host) => host !== new URL(origin).host && host !== supabaseHost),
+    identidad: report.identidad,
   };
   writeFileSync(join(args.out, 'owner-session.json'), JSON.stringify(report, null, 2) + '\n');
   log(`FIN informe en ${relative(REPO, join(args.out, 'owner-session.json'))}; descargas fuera del repositorio: ${report.descargas.length}`);

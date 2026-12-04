@@ -2,12 +2,15 @@
 
 Estado operativo del 4 diciembre: correcciones posteriores a Cloudflare D1 y D3–D12 publicadas mediante PR #5
 (`375f10a`) y verificadas públicamente. D13 instalada; producción con historial 89. No se repite instalación.
-F5 sigue sin iniciar: faltan revocación de credenciales antiguas en Google y aceptación autenticada; push sin entrega/clic
-aceptados. Véase `docs/audits/post-cloudflare-closure-2026-12-04.md`, sección 8, para evidencia y límites de cobertura.
+F5 sigue sin iniciar. Véase `docs/audits/post-cloudflare-closure-2026-12-04.md`, sección 8, para evidencia y límites.
 Pendientes previos a F5, en `docs/audits/pre-f5-pending-2026-12-04.md`:
-- revocar las 2 claves de Google;
-- recorrido autenticado;
-- entrega y clic de push.
+- Google: A1 eliminada; A2 no localizada como clave activa (incertidumbre acotada, sección 3.2);
+- recorrido autenticado de Diego;
+- entrega y clic de push en su dispositivo. La vía de prueba PUSH-ST está aceptada en revisión y pendiente de publicar.
+
+**Numeración.** La «F5» pendiente es la del lote de actualización de diciembre (encargo del 30 nov, F0–F6): TrainerPro con
+sustituciones auditadas y alertas deterministas de fatiga/MRV en déficit. No es la F5 de este mapa («Arquitecto y
+nutrición»). Correspondencia y decisiones previas: sección 7 de ese informe.
 
 Veredicto actual: NO LISTO PARA F5.
 
