@@ -481,6 +481,11 @@ los proyectos revisados.
 - **Backlog, no bloqueante:** `text-amber-300` (32 usos en otras pantallas) no se oscurece en el tema claro. Fase propuesta: la
   próxima pasada de accesibilidad.
 - **Separados, sin cambios por EVAL:** push (PUSH-ST sin publicar; entrega y clic sin probar), Safari y dispositivos físicos, y O2.
+- **Aviso para publicar PUSH-ST:** su migración `20261204170000` es anterior a las dos de EVAL, que ya están registradas en
+  producción. Su lote (`batch-pst.mjs`) aún espera el historial 89 terminado en D13. Con el historial actual (91), `apply-batch`
+  se detiene en el preflight (versiones posteriores al lote) y la guarda de registro `RELEASE_REGISTER_LATER_VERSION_PRESENT`
+  lo impide. Antes de publicarlo hay que decidir cómo ordenar su versión y ajustar sus precondiciones a 91, sin editar
+  migraciones instaladas, con ensayo sobre un respaldo nuevo. Responsable: el bloque de push. No afecta a EVAL.
 - **F5 no se ha iniciado** (puerta en la sección 14). Este bloque no cambia el cierre de F4.
 
 ### Antecedente: estado tras publicar el servidor (antes del PR #7)
