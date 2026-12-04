@@ -3,7 +3,7 @@ import { useLocale } from '../contexts/LocaleContext.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronDown, ChevronRight, ClipboardList, Loader2 } from 'lucide-react';
 import { listTrainingHistory } from '../services/trainingHistoryService';
-import { buildSessionReport, formatLocalDate, summarizeTrainingHistory } from '../utils/trainingExecutionReport';
+import { buildSessionReport, formatCompletedAt, formatLocalDate, summarizeTrainingHistory } from '../utils/trainingExecutionReport';
 
 import AthleteHistoryAnalytics from './AthleteHistoryAnalytics';
 import { kilogramsToPounds } from '../core/measurementUnits';
@@ -178,13 +178,14 @@ export default function TrainingExecutionReport({ athleteId, userId, coachId, we
     : null;
   const unit = unitSystem === 'IMPERIAL' ? 'lb' : 'kg';
   const measurement = (kg) => unit === 'lb' ? kilogramsToPounds(kg) : kg;
-  const formatValue = (kg) => new Intl.NumberFormat('es', { maximumFractionDigits: 1 }).format(measurement(kg));
+  const formatValue = (kg) => new Intl.NumberFormat(locale === 'en' ? 'en' : 'es', { maximumFractionDigits: 1 }).format(measurement(kg));
   const completedSets = sessions.reduce((sum, session) => sum + session.completedSets, 0);
   const skippedSets = sessions.reduce((sum, session) => sum + session.skippedSets, 0);
   const volumeSets = sessions.reduce((sum, session) => sum + session.volumeSets, 0);
   const recentVolume = sessions.filter((session) => session.volumeSets > 0).slice(0, 8);
   const maxVolume = Math.max(1, ...recentVolume.map((session) => session.volumeKg));
-  const formatWeightDate = new Intl.DateTimeFormat('es', { dateStyle: 'medium' });
+  const formatWeightDate = new Intl.DateTimeFormat(locale === 'en' ? 'en' : 'es', { dateStyle: 'medium' });
+  const sessionTime = (report) => { const time = formatCompletedAt(report.completedAt, report.timeZone, locale); return time ? ` · ${time}` : ''; };
 
   return (
     <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl max-w-4xl mx-auto" data-testid="training-report">
@@ -269,7 +270,7 @@ export default function TrainingExecutionReport({ athleteId, userId, coachId, we
                 {recentVolume.map((session) => (
                   <li key={session.id}>
                     <div className="mb-1 flex justify-between gap-3 text-xs text-neutral-300">
-                      <span>{session.label}</span>
+                      <span>{formatLocalDate(session.localDate, locale)}</span>
                       <span>{formatValue(session.volumeKg)} {unit}{uiText("·rep", locale)}</span>
                     </div>
                     <div className="h-2 overflow-hidden rounded bg-neutral-800" aria-hidden="true">
@@ -298,7 +299,7 @@ export default function TrainingExecutionReport({ athleteId, userId, coachId, we
                 >
                   <span className="text-[11px] font-bold text-white">
                     {open ? <ChevronDown size={14} className="mr-1 inline" /> : <ChevronRight size={14} className="mr-1 inline" />}
-                    {formatLocalDate(report.localDate,locale)}{report.timeLabel ? ` · ${report.timeLabel}` : ''}{uiText(" · Día ", locale)}{report.routineDay ?? '—'}
+                    {formatLocalDate(report.localDate,locale)}{sessionTime(report)}{uiText(" · Día ", locale)}{report.routineDay ?? '—'}
                     {report.routineTitle ? ` · ${report.routineTitle}` : ''}
                   </span>
                   <span className={`text-[9px] font-mono ${report.status === 'NO_DETAIL' ? 'text-amber-300' : 'text-neutral-500'}`}>

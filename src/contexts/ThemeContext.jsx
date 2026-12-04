@@ -2,6 +2,7 @@ import GenesisLoading from '../components/GenesisLoading';
 import { useLocation } from 'react-router-dom';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
+import { shouldReloadOnAuthEvent } from '../utils/authReloadPolicy.js';
 
 const ThemeContext = createContext();
 
@@ -195,7 +196,8 @@ export default function ThemeProviderComponent({ children }) {
   useEffect(() => {
     const requests = request;
     void refreshTheme();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!shouldReloadOnAuthEvent(event, session?.user?.id, loadedIdentity.current)) return;
       queueMicrotask(() => { void loadTheme(session); });
     });
     const refreshVisible = () => { if (document.visibilityState === 'visible') void refreshTheme(); };

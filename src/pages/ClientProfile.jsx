@@ -1320,7 +1320,7 @@ function ClientProfileContent({ initialTab }) {
                   )}
 
                   {/* ANCHOR V4: BOTÓN DE GUARDADO Y APROBACIÓN GLOBAL DEL PROTOCOLO */}
-                  <button onClick={handleApproveRoutine} className="w-full mt-4 flex justify-center gap-2 bg-green-600 hover:bg-green-500 text-white font-black uppercase tracking-widest text-[10px] py-4 rounded-xl shadow-[0_0_15px_rgba(34,197,94,0.3)]">
+                  <button onClick={handleApproveRoutine} className="w-full mt-4 flex justify-center gap-2 bg-green-700 hover:bg-green-800 text-white font-black uppercase tracking-widest text-[10px] py-4 rounded-xl shadow-[0_0_15px_rgba(34,197,94,0.3)]">
                     <CheckCircle2 size={16}/>{uiText(" Guardar Override y Aprobar Protocolo General", locale)}</button>
                 </fieldset>
               ) : (<div className="py-12 text-center border-2 border-dashed border-neutral-800 rounded-2xl"><p className="text-xs font-mono text-neutral-500">{uiText("Atleta no ha generado su matriz base en Trainer Pro.", locale)}</p>{canEditTraining&&<button type="button" onClick={handleCreateDay} className="genesis-workflow-primary mt-4">{uiText('Preparar rutina desde biblioteca',locale)}</button>}</div>)}

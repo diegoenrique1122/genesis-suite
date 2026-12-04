@@ -3,6 +3,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import AdminChatDock from '../components/AdminChatDock';
 import AdminAnalytics from '../components/AdminAnalytics';
 import { normalizeAdminPlan } from '../services/adminAnalytics';
+import { accountStatusLabel, adminPlanLabel, coachRequestLabel } from '../utils/adminDisplayText.js';
 import GenesisLoading from '../components/GenesisLoading';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -739,7 +740,7 @@ export default function SuperAdminDashboard() {
                       >
                       <h3 className="font-bold text-base">{r.coach_data?.full_name || uiText("Desconocido", locale)}</h3>
                       <p className="text-[10px] opacity-60 font-mono mb-3">{uiText("ID: ", locale)}{r.coach_data?.coach_code || '---'}</p>
-                      <p className="text-xs font-mono mb-4">{copy("Solicita:", "Requests:")} <strong className="text-amber-500 uppercase bg-amber-500/10 px-2 py-1 rounded">{r.request_type === 'CUSTOM_PLAN_STUDY' ? copy('Estudio de plan a medida (Estudio)', 'Custom plan study') : <>{r.request_type} {r.requested_plan}</>}</strong></p>
+                      <p className="text-xs font-mono mb-4">{copy("Solicita:", "Requests:")} <strong className="text-amber-500 uppercase bg-amber-500/10 px-2 py-1 rounded">{r.request_type === 'CUSTOM_PLAN_STUDY' ? copy('Estudio de plan a medida (Estudio)', 'Custom plan study') : coachRequestLabel(r.request_type, r.requested_plan, locale)}</strong></p>
                       {r.request_type === 'CUSTOM_PLAN_STUDY' && r.note && <p className="text-[11px] opacity-70 mb-4">{r.note}</p>}
                       <div className="flex gap-2 w-full">
                         <button onClick={() => handleResolveRequest(r.id, r.coach_id, r.requested_plan, 'REJECTED')} className="flex-1 py-2 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-colors text-[10px] font-bold uppercase tracking-wider">{copy("Rechazar", "Reject")}</button>
@@ -824,9 +825,9 @@ export default function SuperAdminDashboard() {
                               </div>
                             )}
                           </td>
-                          <td className="py-4"><span className={`font-bold ${activeTheme.accent}`}>{c.b2b_plan}</span></td>
+                          <td className="py-4"><span className={`font-bold ${activeTheme.accent}`}>{adminPlanLabel(c.b2b_plan, locale)}</span></td>
                           <td className="py-4"><span className="font-bold">{copy('Total:', 'Total:')} {c.total_athletes}</span></td>
-                          <td className="py-4 text-center"><span className={`px-2 py-1 rounded-full ${c.account_status === 'ACTIVE' ? 'bg-green-500/20 text-green-500' : 'bg-red-500/20 text-red-500'}`}>{c.account_status}</span></td>
+                          <td className="py-4 text-center"><span className={`px-2 py-1 rounded-full ${c.account_status === 'ACTIVE' ? 'bg-green-500/20 text-green-500' : 'bg-red-500/20 text-red-500'}`}>{accountStatusLabel(c.account_status, locale)}</span></td>
                           <td className="py-4 text-right pr-2 space-x-2">
                             <button
                               onClick={() => setExpandedCoachId((current) => current === c.id ? null : c.id)}
@@ -869,27 +870,27 @@ export default function SuperAdminDashboard() {
                               <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
                                 <div>
                                   <p className="text-[9px] font-black uppercase tracking-widest opacity-50">{copy('Plan B2B', 'B2B plan')}</p>
-                                  <p className="mt-1 text-xs font-bold">{c.b2b_plan || '—'}</p>
+                                  <p className="mt-1 text-xs font-bold">{adminPlanLabel(c.b2b_plan, locale)}</p>
                                 </div>
                                 <div>
                                   <p className="text-[9px] font-black uppercase tracking-widest opacity-50">{copy('Total atletas', 'Total athletes')}</p>
                                   <p className="genesis-kpi-value mt-1 text-sm font-black">{c.total_athletes || 0}</p>
                                 </div>
                                 <div>
-                                  <p className="text-[9px] font-black uppercase tracking-widest text-neutral-400">{uiText("IGNICION", locale)}</p>
+                                  <p className="text-[9px] font-black uppercase tracking-widest text-neutral-400">{adminPlanLabel('IGNICION', locale)}</p>
                                   <p className="genesis-kpi-value mt-1 text-sm font-black">{c.stats_ignicion || 0}</p>
                                 </div>
                                 <div>
-                                  <p className="text-[9px] font-black uppercase tracking-widest text-blue-400">{uiText("EVOLUCION", locale)}</p>
+                                  <p className="text-[9px] font-black uppercase tracking-widest text-blue-400">{adminPlanLabel('EVOLUCION', locale)}</p>
                                   <p className="genesis-kpi-value mt-1 text-sm font-black text-blue-300">{c.stats_evolucion || 0}</p>
                                 </div>
                                 <div>
-                                  <p className="text-[9px] font-black uppercase tracking-widest text-amber-400">{uiText("ELITE", locale)}</p>
+                                  <p className="text-[9px] font-black uppercase tracking-widest text-amber-400">{adminPlanLabel('ELITE', locale)}</p>
                                   <p className="genesis-kpi-value mt-1 text-sm font-black text-amber-300">{c.stats_elite || 0}</p>
                                 </div>
                                 <div>
                                   <p className="text-[9px] font-black uppercase tracking-widest opacity-50">{copy('Estado', 'Status')}</p>
-                                  <p className="mt-1 text-xs font-bold">{c.account_status}</p>
+                                  <p className="mt-1 text-xs font-bold">{accountStatusLabel(c.account_status, locale)}</p>
                                 </div>
                               </div>
                               <p className="mt-4 border-t border-neutral-800/60 pt-3 text-[10px] font-mono opacity-60">{c.email}</p>
@@ -919,7 +920,7 @@ export default function SuperAdminDashboard() {
           </div>
           <p className="text-sm opacity-70">{directoryAthletes.length} / {athletes.length} {copy('atletas','athletes')}</p>
           <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b border-current/20"><th className="p-3">{copy('Atleta','Athlete')}</th><th className="p-3">{copy('Entrenador','Coach')}</th><th className="p-3">{copy('Plan del atleta','Athlete plan')}</th></tr></thead><tbody>
-            {directoryAthletes.map(athlete=><tr key={athlete.id} className="border-b border-current/10"><td className="p-3">{athlete.full_name || copy('Sin nombre','Unnamed')}</td><td className="p-3">{allCoaches.find(coach=>coach.id===athlete.coach_id)?.full_name || copy('Sin entrenador disponible','No available coach')}</td><td className="p-3">{normalizeAdminPlan(athlete.b2c_plan)}</td></tr>)}
+            {directoryAthletes.map(athlete=><tr key={athlete.id} className="border-b border-current/10"><td className="p-3">{athlete.full_name || copy('Sin nombre','Unnamed')}</td><td className="p-3">{allCoaches.find(coach=>coach.id===athlete.coach_id)?.full_name || copy('Sin entrenador disponible','No available coach')}</td><td className="p-3">{adminPlanLabel(normalizeAdminPlan(athlete.b2c_plan), locale)}</td></tr>)}
           </tbody></table></div>
           {!directoryAthletes.length && <p className="py-8 text-center text-sm opacity-70">{copy('No hay atletas que coincidan con este filtro.','No athletes match this filter.')}</p>}
         </section>}

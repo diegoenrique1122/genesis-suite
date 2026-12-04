@@ -1,6 +1,7 @@
 import { exerciseDisplayName } from '../data/coachExerciseCatalog';
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
+import { trainerExerciseLabel, trainerSetLabel } from '../utils/trainerProLabels.js';
 import GenesisLoading from '../components/GenesisLoading';
 import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
 import { useEffect, useState } from 'react';
@@ -528,7 +529,7 @@ export default function AppTrainerPro() {
                     {V2_WRITE && (substitutionData[substitutionKey(activeDay, index)] === undefined ? (
                       <button
                         type="button"
-                        aria-label={`${exe.name} hice otro ejercicio`}
+                        aria-label={trainerExerciseLabel(exe.name, 'substitute', locale)}
                         onClick={() =>
                           handleSubstitutionChange({
                             routineDay: activeDay,
@@ -545,7 +546,7 @@ export default function AppTrainerPro() {
                           <input
                             type="text"
                             maxLength={120}
-                            aria-label={`${exe.name} ejercicio ejecutado`}
+                            aria-label={trainerExerciseLabel(exe.name, 'performed', locale)}
                             value={substitutionData[substitutionKey(activeDay, index)]}
                             onChange={(event) =>
                               handleSubstitutionChange({
@@ -636,7 +637,7 @@ export default function AppTrainerPro() {
                               max="5000"
                               step="0.5"
                               inputMode="decimal"
-                              aria-label={`${exe.name} serie ${setNumber} peso`}
+                              aria-label={trainerSetLabel(exe.name, setNumber, 'weight', locale)}
                               disabled={setData.skipped === true}
                               value={setData.weight ?? ''}
                               onChange={(event) =>
@@ -658,7 +659,7 @@ export default function AppTrainerPro() {
                               max="1000"
                               step="1"
                               inputMode="numeric"
-                              aria-label={`${exe.name} serie ${setNumber} repeticiones`}
+                              aria-label={trainerSetLabel(exe.name, setNumber, 'reps', locale)}
                               disabled={setData.skipped === true}
                               value={setData.reps ?? ''}
                               onChange={(event) =>
@@ -680,7 +681,7 @@ export default function AppTrainerPro() {
                               max="10"
                               step="0.5"
                               inputMode="decimal"
-                              aria-label={`${exe.name} serie ${setNumber} RIR`}
+                              aria-label={trainerSetLabel(exe.name, setNumber, 'rir', locale)}
                               disabled={setData.skipped === true}
                               value={setData.rir ?? ''}
                               onChange={(event) =>
@@ -699,7 +700,7 @@ export default function AppTrainerPro() {
                             {V2_WRITE && (
                             <button
                               type="button"
-                              aria-label={`${exe.name} serie ${setNumber} ${setData.skipped === true ? 'deshacer omisión' : 'omitir'}`}
+                              aria-label={trainerSetLabel(exe.name, setNumber, setData.skipped === true ? 'unskip' : 'skip', locale)}
                               onClick={() =>
                                 handleToggleSkipSet({
                                   routineDay: activeDay,

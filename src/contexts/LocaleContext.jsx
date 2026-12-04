@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
+import { shouldReloadOnAuthEvent } from '../utils/authReloadPolicy.js';
 
 const STORAGE_KEY = 'genesis.preferred-locale';
 const SUPPORTED_LOCALES = new Set(['es', 'en']);
@@ -123,6 +124,7 @@ function getInitialLocale() {
 export function LocaleProvider({ children }) {
   const [locale, setLocaleState] = useState(getInitialLocale);
   const request = useRef(0);
+  const loadedUser = useRef(undefined);
 
   const saveLocale = useCallback(async (nextLocale) => {
     if (!SUPPORTED_LOCALES.has(nextLocale)) return;
@@ -151,7 +153,7 @@ export function LocaleProvider({ children }) {
 
     const loadStoredPreference = async (session) => {
       const ticket = ++request.current;
-      if (!session?.user?.id) return;
+      if (!session?.user?.id) { loadedUser.current = null; return; }
 
       const { data, error } = await supabase
         .from('user_preferences')
@@ -163,6 +165,8 @@ export function LocaleProvider({ children }) {
         console.error('Genesis locale preference:', error);
         return;
       }
+      // Solo una lectura correcta da la cuenta por cargada: si falla, la siguiente confirmación de sesión vuelve a leer.
+      if (ticket === request.current) loadedUser.current = session.user.id;
 
       if (mounted && ticket === request.current && SUPPORTED_LOCALES.has(data?.preferred_locale)) {
         setLocaleState(data.preferred_locale);
@@ -172,7 +176,8 @@ export function LocaleProvider({ children }) {
 
     supabase.auth.getSession().then(({ data }) => loadStoredPreference(data.session));
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!shouldReloadOnAuthEvent(event, session?.user?.id, loadedUser.current)) return;
       queueMicrotask(() => { void loadStoredPreference(session); });
     });
 
