@@ -1,0 +1,31 @@
+# Contrato push y avisos en producción kfcprkjhlcimdfcxputm, 4 dic 2026, solo lectura (catálogo y recuentos).
+## Triggers, escritores de avisos, políticas de inserción, cron, suscripciones y entregas
+trg_genesis_enqueue_push_deliveries -> genesis_enqueue_push_deliveries | trigger
+private.genesis_notify_active_super_admins | inserta_avisos
+private.genesis_notify_active_super_admins | inserta_avisos
+private.genesis_profile_notification | inserta_avisos
+public.complete_athlete_onboarding | inserta_avisos
+9854017afc55c0f34e0989d56c03fbd8 | enqueue_def_md5
+genesis_active_account_required roles=authenticated | policy_insert
+genesis-push-delivery-every-minute * * * * * active=true | cron
+succeeded=60 | cron_last_hour
+activas=2 total=2 ultima=2026-11-28 | subs
+DELIVERED=5 ultima=2026-11-30 12:23 | jobs
+## Triggers de chat_messages y huellas de funciones
+chat_trigger | trg_broadcast_genesis_chat_change enabled=O
+chat_trigger | trg_genesis_notify_private_chat enabled=O
+chat_trigger | trg_guard_chat_message_insert enabled=O
+chat_fn_md5 | 4041a69eca1eb9ebbc3abaa124dd2a8c
+profile_fn_md5 | df89d45a91ef1a4a3febe1b1c52fcc66
+subs_cols | id,user_id,endpoint,p256dh,auth_secret,expires_at,user_agent,disabled_at,failure_count,last_failure_at,last_seen_at,created_at,updated_at
+chat_cols | id,sender_id,sender_name,sender_role,channel_type,recipient_id,user_coach_id,message,created_at
+channel_types | COACHES_ROOM=16
+channel_types | PRIVATE=22
+channel_types | GLOBAL_WALL=19
+## Resumen leído de las definiciones vigentes (pg_get_functiondef)
+- genesis_enqueue_push_deliveries: un trabajo por (aviso, suscripción activa de recipient_id); nunca por rol.
+- genesis_notify_private_chat: solo PRIVATE con recipient_id distinto del emisor -> un aviso CHAT_MESSAGE para ese destinatario.
+- guard_chat_message_insert: en canales no PRIVATE pone recipient_id a null (GLOBAL_WALL, COACHES_ROOM: sin aviso ni push).
+- can_private_chat_with: SUPER_ADMIN -> solo COACH; COACH -> SUPER_ADMIN activo o sus atletas; ATHLETE -> solo su coach con rol COACH.
+- system_notifications: sin política INSERT permisiva para authenticated; los avisos nacen en funciones del servidor.
+- genesis_profile_notification(p_user, ...): un aviso para un destinatario ACTIVE; no actúa si p_user = auth.uid().

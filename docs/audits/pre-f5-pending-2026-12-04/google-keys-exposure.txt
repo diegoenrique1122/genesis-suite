@@ -1,0 +1,9 @@
+# Escaneo público solo GET del dominio antiguo de Netlify, 4 dic 2026 (tarde). Valores no impresos.
+FAIL https://genesis-os-pro.netlify.app: 51 archivos, 2712602 bytes; claves=2, referencias IA=2, errores=0
+  - ref:gemini en /assets/invitationFlags-ZxWsRehy.js
+  - key:VITE_GEMINI_API_KEY en /assets/invitationFlags-ZxWsRehy.js
+  - ref:gemini en /assets/trainerProFlags-EUEH4RpA.js
+  - key:VITE_GEMINI_API_KEY en /assets/trainerProFlags-EUEH4RpA.js
+# Huella de la credencial incrustada (calculada en local, sin mostrarla): prefijo AQ., 53 caracteres, sha256 c2eb08f327e1
+# Producción Cloudflare:
+PASS https://genesis-os.diegoenrique1122.workers.dev: 56 archivos, 2439982 bytes; claves=0, referencias IA=0, errores=0

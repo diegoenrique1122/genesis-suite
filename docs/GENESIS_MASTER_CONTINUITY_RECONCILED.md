@@ -1,5 +1,26 @@
 # Genesis OS — Memoria maestra reconciliada y registro de avance
 
+## Pendientes previos a F5 — 4 diciembre 2026 (tarde)
+
+Producto evaluado: `375f10a`, árbol idéntico a `e21d9a7`. El servido `7d4a1c5` solo añade documentación.
+
+**Google:** las dos credenciales antiguas sin revocar.
+- Servidor: sha256 `ea1a53962efa`.
+- Netlify: `AQ.`, sha256 `c2eb08f327e1`; sigue publicada en el paquete antiguo.
+- La función y el secreto ya estaban retirados.
+
+**Recorrido y push:** sin ejecutar.
+- Identidad de Diego verificada por hash: cuenta `59c004dc`, roster con un solo atleta, que es él mismo.
+- Herramientas pasivas listas: observador de sesión, inspector de exportaciones y observador de push.
+- Contrato push verificado: el chat PRIVATE notifica solo al destinatario y los canales de grupo no notifican.
+- P1: las 2 suscripciones activas son de Netlify; su clic abre la interfaz antigua bloqueada.
+
+**Otros:**
+- E1: el contenido de las exportaciones solo está en español.
+- O2: pendiente; SMTP no leído.
+
+Veredicto: **NO LISTO PARA F5**. Informe: `docs/audits/pre-f5-pending-2026-12-04.md`.
+
 ## Publicación de correcciones — 4 diciembre 2026
 
 PR #5 fusionado y publicado: `375f10a`, mismo árbol del candidato aceptado `e21d9a7`. D1 y D3–D12 ya en producción;

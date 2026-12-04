@@ -1,0 +1,3 @@
+# O2 · Configuración pública de Auth en producción (GET /auth/v1/settings con la clave pública del paquete), 4 dic 2026
+{"disable_signup":false,"mailer_autoconfirm":true,"phone_autoconfirm":false,"proveedores_activos":["email"]}
+# SMTP: no leído (requiere el panel o credenciales de gestión; no se usaron). auth.audit_log_entries sin eventos de recuperación/confirmación.

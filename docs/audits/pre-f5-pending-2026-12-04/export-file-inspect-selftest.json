@@ -1,0 +1,119 @@
+[
+  {
+    "archivo": "#1",
+    "extension": ".pdf",
+    "kb": 6.4,
+    "sha256": "192ed62713d3",
+    "firma_valida": true,
+    "paginas": 1,
+    "fin_pdf": true,
+    "fragmentos_de_texto": 17,
+    "titulos_conocidos": [
+      "HISTORIAL Y CUMPLIMIENTO"
+    ],
+    "idioma": {
+      "es": 7,
+      "en": 0
+    },
+    "unidades": {
+      "kg": 4,
+      "lb": 0
+    },
+    "fechas": {
+      "iso": 2,
+      "d/m/a": 1,
+      "m/d/a": 0,
+      "ambigua d/m o m/d": 0
+    }
+  },
+  {
+    "archivo": "#2",
+    "extension": ".pdf",
+    "kb": 3.4,
+    "sha256": "bbd3d5b24e58",
+    "firma_valida": true,
+    "paginas": 1,
+    "fin_pdf": true,
+    "fragmentos_de_texto": 9,
+    "titulos_conocidos": [],
+    "idioma": {
+      "es": 0,
+      "en": 7
+    },
+    "unidades": {
+      "kg": 0,
+      "lb": 2
+    },
+    "fechas": {
+      "iso": 1,
+      "d/m/a": 0,
+      "m/d/a": 1,
+      "ambigua d/m o m/d": 0
+    }
+  },
+  {
+    "archivo": "#3",
+    "extension": ".xlsx",
+    "kb": 17.9,
+    "sha256": "a744b265de32",
+    "firma_valida": true,
+    "abre": true,
+    "hojas": [
+      {
+        "hoja": "Perfil",
+        "filas_de_datos": 1,
+        "columnas": 4,
+        "encabezados": [
+          "Nombre",
+          "Telefono",
+          "Peso_Inicial",
+          "Inicio_Programa"
+        ]
+      },
+      {
+        "hoja": "Peso",
+        "filas_de_datos": 2,
+        "columnas": 2,
+        "encabezados": [
+          "Fecha del control",
+          "Peso (kg)"
+        ]
+      },
+      {
+        "hoja": "Rara",
+        "filas_de_datos": 1,
+        "columnas": 2,
+        "encabezados": [
+          "<omitido>",
+          "x"
+        ]
+      }
+    ],
+    "idioma_encabezados": {
+      "es": 5,
+      "en": 0
+    },
+    "unidades_en_encabezados": {
+      "kg": 1,
+      "lb": 0
+    },
+    "unidades_en_celdas": {
+      "kg": 1,
+      "lb": 0
+    },
+    "fechas_texto": {
+      "iso": 2,
+      "d/m/a": 0,
+      "m/d/a": 0,
+      "ambigua d/m o m/d": 1
+    },
+    "celdas_tipo_fecha": 0
+  },
+  {
+    "archivo": "#4",
+    "extension": ".xlsx",
+    "kb": 0,
+    "sha256": "def3cedecd38",
+    "firma_valida": false
+  }
+]

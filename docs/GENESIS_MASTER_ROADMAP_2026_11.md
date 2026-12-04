@@ -4,6 +4,12 @@ Estado operativo del 4 diciembre: correcciones posteriores a Cloudflare D1 y D3�
 (`375f10a`) y verificadas públicamente. D13 instalada; producción con historial 89. No se repite instalación.
 F5 sigue sin iniciar: faltan revocación de credenciales antiguas en Google y aceptación autenticada; push sin entrega/clic
 aceptados. Véase `docs/audits/post-cloudflare-closure-2026-12-04.md`, sección 8, para evidencia y límites de cobertura.
+Pendientes previos a F5, en `docs/audits/pre-f5-pending-2026-12-04.md`:
+- revocar las 2 claves de Google;
+- recorrido autenticado;
+- entrega y clic de push.
+
+Veredicto actual: NO LISTO PARA F5.
 
 ## Estado de publicación actualizado — 3 diciembre 2026
 

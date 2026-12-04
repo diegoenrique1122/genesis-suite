@@ -10,6 +10,15 @@
 8,79:1 en 36 textos y escaneo público con cero claves/referencias IA. D13 ya instalada: historial 89; catálogo idéntico
 al ensayo. Netlify bloqueado 8/8. Laboratorio `genesis-restore` retirado. Detalle actualizado en la sección 8 de
 `docs/audits/post-cloudflare-closure-2026-12-04.md`. Pendientes: revocación Google, recorrido autenticado y push.
+
+**Pendientes previos a F5, 4 dic (tarde):**
+- Google: las dos credenciales siguen sin revocar, y la de Netlify sigue publicada en el paquete antiguo.
+- Recorrido autenticado y push: sin ejecutar. Están preparados la identidad verificada, los observadores de solo lectura y la
+  prueba individual, a falta de la confirmación de Diego.
+- Hallazgo P1: las dos suscripciones push activas son de Netlify.
+- O2: decisión pendiente.
+
+Veredicto: **NO LISTO PARA F5**. Detalle: `docs/audits/pre-f5-pending-2026-12-04.md`.
 Las referencias a producción `92fa65d` e historial 88 que siguen describen la ventana inicial, no el último producto publicado.
 
 **PUBLICADA; ACEPTACIÓN AUTENTICADA DEL USUARIO PENDIENTE.** El 3 de diciembre de 2026 se ejecutó la ventana autorizada.
@@ -27,6 +36,7 @@ previa como antecedente; ya no son instrucciones para repetir la instalación.
 | 4 · Publicación y cierre | **Publicada y verificada públicamente (16/16).** Nueve migraciones registradas y datos conservados. Falta la aceptación autenticada del usuario; push y dispositivos físicos siguen sin aceptación |
 | 5 · Aceptación técnica posterior (QA) | **APTO CON LIMITACIONES (hosting y uso operativo).** Producción solo en lectura; batería completa, brechas y barrido en revisión. Informe: `docs/audits/cloudflare-acceptance-2026-12-03.md` |
 | 6 · Bloque de cierre posterior (4 dic) | **Servidor e interfaz publicados.** D2: función IA borrada y secreto retirado. D13: historial 89. Interfaz publicada mediante PR #5 (`375f10a`), paquete 16/16 y SW 13/13. Pendientes de Diego: revocar claves en Google, recorrido autenticado y push. Informe: `docs/audits/post-cloudflare-closure-2026-12-04.md` |
+| 7 · Pendientes previos a F5 (4 dic) | **NO LISTO PARA F5.** Revocación Google (2 claves), recorrido autenticado y push sin completar; preparados y documentados. Informe: `docs/audits/pre-f5-pending-2026-12-04.md` |
 
 Leyenda: *implementado* = en la rama; *probado en local*; *aceptado en revisión* = sobre el paquete servido por
 `genesis-os-review`; *instalado en producción* = migraciones registradas; *publicado* = Worker `genesis-os` sirviendo el commit

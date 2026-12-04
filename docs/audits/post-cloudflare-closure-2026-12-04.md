@@ -390,3 +390,7 @@ Push (entrega y clic) es la cuarta condición. Si Diego decide empezar F5 sin pr
 por él; no se da por probado.
 
 F5 no se ha iniciado y el piloto completo **no** se declara aceptado.
+
+**Actualización, 4 dic (tarde).** La condición 1 se cumplió: PR #5 publicado y verificado (sección 8). Las condiciones 2 a 4
+siguen pendientes de Diego. Estado por pendiente, contrato de push, hallazgo P1 (suscripciones heredadas de Netlify) y
+decisión O2: `docs/audits/pre-f5-pending-2026-12-04.md`. Veredicto vigente: **NO LISTO PARA F5**.

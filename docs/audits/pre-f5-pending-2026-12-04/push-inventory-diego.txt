@@ -1,0 +1,20 @@
+# Inventario push en producción (4 dic 2026, solo lectura). Identificadores cortos; sin endpoints, claves, correos ni textos.
+# Destinatario verificado: cuenta 59c004dc (coincidencia exacta del hash sha256 del correo de Diego, calculado en local).
+observando destinatario 59c004dc en kfcprkjhlcimdfcxputm desde 2026-09-01T00:00:00.000Z (solo lectura)
+suscripción e2f00e93 Chrome/Windows host=fcm.googleapis.com creada=2026-09-26T02:19:45.435383+00:00 desactivada=false fallos=0
+aviso 2117b66a tipo=ADMIN_REQUEST recurso=null rol=SUPER_ADMIN creado=2026-09-08T19:24:50.592628+00:00
+aviso 86160d26 tipo=ADMIN_REQUEST recurso=null rol=SUPER_ADMIN creado=2026-09-08T19:25:42.1572+00:00
+aviso 5280d7f4 tipo=ADMIN_REQUEST recurso=null rol=SUPER_ADMIN creado=2026-09-08T19:26:21.197578+00:00
+aviso e3b439a8 tipo=ADMIN_REQUEST recurso=null rol=SUPER_ADMIN creado=2026-09-08T19:38:09.166811+00:00
+aviso 34385f2b tipo=ADMIN_REQUEST recurso=null rol=SUPER_ADMIN creado=2026-09-08T19:42:07.443884+00:00
+aviso d48b48d6 tipo=ADMIN_REQUEST recurso=null rol=SUPER_ADMIN creado=2026-09-08T19:46:10.484041+00:00
+aviso cff9a0dd tipo=ADMIN_REQUEST recurso=ADMIN_REQUEST rol=SUPER_ADMIN creado=2026-09-09T01:24:38.905533+00:00
+aviso c3b142f0 tipo=SYSTEM_TEST recurso=null rol=SUPER_ADMIN creado=2026-09-26T02:41:21.536817+00:00
+aviso 7eb63cfd tipo=ADMIN_REQUEST recurso=ADMIN_REQUEST rol=SUPER_ADMIN creado=2026-10-16T01:35:09.292244+00:00
+aviso 0628a72d tipo=NEW_ATHLETE recurso=ATHLETE rol=SUPER_ADMIN creado=2026-11-28T04:58:33.234501+00:00
+aviso 7ddc40fe tipo=NEW_ATHLETE recurso=ATHLETE rol=SUPER_ADMIN creado=2026-11-30T12:22:55.685652+00:00
+entrega ce182fa8 aviso=c3b142f0 suscripción=e2f00e93 estado=DELIVERED intentos=1 http=201 error=- entregada=2026-09-26T02:41:44.768335+00:00
+entrega 928b9f81 aviso=7eb63cfd suscripción=e2f00e93 estado=DELIVERED intentos=1 http=201 error=- entregada=2026-11-28T04:59:50.502703+00:00
+entrega 0e0233f9 aviso=0628a72d suscripción=e2f00e93 estado=DELIVERED intentos=1 http=201 error=- entregada=2026-11-28T04:59:50.344037+00:00
+entrega 06e73bf8 aviso=7ddc40fe suscripción=e2f00e93 estado=DELIVERED intentos=1 http=201 error=- entregada=2026-11-30T12:23:01.293962+00:00
+FIN observación

@@ -1,0 +1,45 @@
+{
+  "herramienta": "owner-session-observer",
+  "inicio": "2026-12-04T12:51:09.240Z",
+  "destino": "https://genesis-os.diegoenrique1122.workers.dev",
+  "commit_servido": "7d4a1c5c1695cbbffc9e9191713b8c57ea56b2c9",
+  "target": "production",
+  "supabase_ref": "kfcprkjhlcimdfcxputm",
+  "banderas": {
+    "VITE_TRAINER_PRO_V2_WRITE": "false",
+    "VITE_COACH_ATHLETE_INVITATIONS": "false"
+  },
+  "rutas": [
+    {
+      "t": "2026-12-04T12:51:09.968Z",
+      "host": "genesis-os.diegoenrique1122.workers.dev",
+      "path": "/"
+    },
+    {
+      "t": "2026-12-04T12:51:10.755Z",
+      "host": "genesis-os.diegoenrique1122.workers.dev",
+      "path": "/register/athlete"
+    }
+  ],
+  "consola": [],
+  "errores_pagina": [],
+  "http_errores": [],
+  "peticiones_fallidas": [],
+  "escrituras": [],
+  "hosts": {
+    "genesis-os.diegoenrique1122.workers.dev": 28
+  },
+  "descargas": [],
+  "fin": "2026-12-04T12:51:11.541Z",
+  "resumen": {
+    "rutas": 2,
+    "errores_consola": 0,
+    "avisos_consola": 0,
+    "errores_pagina": 0,
+    "http_errores": 0,
+    "peticiones_fallidas": 0,
+    "escrituras": [],
+    "descargas": 0,
+    "hosts_ajenos": []
+  }
+}
