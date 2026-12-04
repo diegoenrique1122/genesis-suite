@@ -773,23 +773,29 @@ try {
     const a = await session(j13, 'movil');
     const sheet = await waitForState(ce, j13, ['REVIEW_REQUIRED', 'READY']);
     await a.page.goto(`${APP}/client/arquitecto`);
-    const missing = a.page.getByTestId('own-activity-missing');
+    // EVAL.5: el formulario universal de datos que faltan pide SOLO lo que la respuesta vigente no tiene (aquí, la actividad).
+    const missing = a.page.getByTestId('own-survey-missing');
     await missing.waitFor({ timeout: 45000 });
-    const form = missing.getByTestId('activity-form');
+    const form = missing.getByTestId('missing-form');
+    const askedFields = await form.getAttribute('data-fields');
+    const askedInputs = await form.locator('input, select, textarea').count();
     await form.getByLabel('Nivel de actividad habitual').selectOption('MODERATE');
     await form.getByLabel('Sesiones de entrenamiento por semana').fill('3');
-    const updated = expectResponse(a.page, isSurveyCall('UPDATE_ACTIVITY'));
+    const updated = expectResponse(a.page, isSurveyCall('COMPLETE_MISSING'));
     const fulfilled = expectResponse(a.page, isProposalCall('FULFILL'), 90000);
-    await form.getByRole('button', { name: 'Guardar mi actividad', exact: true }).click();
-    const updateStatus = (await updated).status();
+    await form.getByRole('button', { name: 'Guardar los datos que faltan', exact: true }).click();
+    const updatedResponse = await updated;
+    const updateStatus = updatedResponse.status();
+    const sentKeys = Object.keys(updatedResponse.request().postDataJSON()?.p_answers ?? {}).sort().join(',');
     const fBody = await (await fulfilled).json();
     await a.page.screenshot({ path: join(SHOTS, 'X15-atleta-aporta-actividad-movil-es.png'), fullPage: true });
     await a.close();
     const s1 = await surveyOf(j13);
     const p1 = (await readAs(ce, j13)).proposal;
-    ok('X.15b', 'al abrir la app la ficha pide solo la actividad; el atleta la aporta en su interfaz: nueva revisión con el resto intacto y propuesta lista con la zona de su dispositivo',
-      `REVIEW_REQUIRED/activityLevel/200/${s0.revision + 1}/MODERATE/3/true/READY/ATHLETE_DEVICE`,
-      `${sheet?.state}/${(sheet?.rationale?.missing ?? []).join(',')}/${updateStatus}/${s1.revision}/${s1.answers.activityLevel}/${s1.answers.trainingSessions}/${s1.answers.foods === s0.answers.foods && s1.answers.goal === s0.answers.goal}/${fBody.proposal?.state}/${p1.trace.filter((t) => t.kind === 'GENERATED').pop()?.timeZoneSource}`);
+    const restKept = ['goal', 'foods', 'allergies', 'avoid', 'schedule', 'meals'].every((key) => s1.answers[key] === s0.answers[key]);
+    ok('X.15b', 'al abrir la app la ficha pide solo la actividad; el atleta aporta solo esos datos en su interfaz: nueva revisión (origen «datos que faltaban», cuestionario vigente) con el resto intacto y propuesta lista con la zona de su dispositivo',
+      `REVIEW_REQUIRED/activityLevel/activityLevel,trainingSessions/2/activityLevel,trainingSessions/200/${s0.revision + 1}/MODERATE/3/MISSING_UPDATE:${s0.revision}/2/true/READY/ATHLETE_DEVICE`,
+      `${sheet?.state}/${(sheet?.rationale?.missing ?? []).join(',')}/${askedFields}/${askedInputs}/${sentKeys}/${updateStatus}/${s1.revision}/${s1.answers.activityLevel}/${s1.answers.trainingSessions}/${s1.answers.origin?.kind}:${s1.answers.origin?.fromRevision}/${s1.answers.questionnaireVersion}/${restKept}/${fBody.proposal?.state}/${p1.trace.filter((t) => t.kind === 'GENERATED').pop()?.timeZoneSource}`);
   }
 
   // ------------------------------------------------------------------ G. elegibilidad: 7 perfiles × 4 apps

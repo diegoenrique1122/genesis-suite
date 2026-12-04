@@ -96,8 +96,8 @@ export const NEXT_STEPS = Object.freeze({
   },
   COMPLETE_MISSING: {
     tone: 'warn', action: 'REQUEST',
-    coach: 'A la respuesta vigente le faltan datos que pide el cuestionario actual. Solicita «Completar datos que faltan»: el atleta verá sus respuestas anteriores precargadas.',
-    athlete: 'Faltan algunos datos en tu encuesta. Complétalos cuando tu entrenador te lo pida o, si falta tu actividad, indícala en El Arquitecto.',
+    coach: 'A la respuesta vigente le faltan datos que pide el cuestionario actual. El atleta ve en El Arquitecto un formulario con solo esos datos; sus demás respuestas y el plan vigente se conservan. Si además quieres revisar otras respuestas, solicita «Actualizar evaluación».',
+    athlete: 'Faltan algunos datos que tu encuesta necesita ahora. Complétalos en El Arquitecto: solo se piden los que faltan y tus demás respuestas y tu plan vigente se conservan.',
   },
   PREPARE_PROPOSAL: {
     tone: 'action', action: 'NUTRITION_TAB',
@@ -135,8 +135,31 @@ export const ATHLETE_INFO_STEPS = Object.freeze(['NO_COACH', 'SURVEY_PENDING', '
 
 export const ORIGIN_LABELS = Object.freeze({
   SURVEY: 'Encuesta', REASSESSMENT: 'Actualización de evaluación', GOAL_CHANGE: 'Cambio de objetivo', ACTIVITY_UPDATE: 'Actualización de actividad',
+  MISSING_UPDATE: 'Datos que faltaban',
 });
-export const originLabel = (origin) => ORIGIN_LABELS[origin?.kind] || 'Alta inicial';
+// Sin origen: respuesta anterior a EVAL (alta inicial). Con un origen que esta versión no conoce: no se presenta como alta.
+export const originLabel = (origin) => ORIGIN_LABELS[origin?.kind] || (origin?.kind ? 'Otra actualización' : 'Alta inicial');
+
+// EVAL.5 · Datos que faltan (universal). Cuando el cuestionario vigente necesita un dato que la última respuesta no tiene, el
+// atleta aporta SOLO esos datos (el servidor indica cuáles en survey.missing y los vuelve a validar con la misma regla).
+// Solo viajan los campos que faltan; nunca se reenvían ni se pisan las demás respuestas.
+export function missingAnswersPayload(values, missing = []) {
+  const out = {};
+  for (const field of missing) {
+    const value = values?.[field];
+    out[field] = typeof value === 'string' ? value : value === undefined || value === null ? '' : String(value);
+  }
+  return out;
+}
+// ¿Queda completa la respuesta con lo aportado? Campos conocidos: misma regla que el servidor. Un campo que esta versión de la
+// app no conoce (pregunta nueva publicada antes que la app): texto no vacío; el servidor decide.
+export function missingAnswersComplete(previous, values, missing = []) {
+  const payload = missingAnswersPayload(values, missing);
+  const stillMissing = missingNutritionFields({ ...(previous && typeof previous === 'object' ? previous : {}), ...payload });
+  return missing.length > 0 && missing.every((field) => (NUTRITION_FIELDS.includes(field)
+    ? !stillMissing.includes(field)
+    : payload[field].trim().length > 0));
+}
 
 // Precarga del formulario del atleta: respuestas anteriores (nunca se envían solas) y valores neutros donde falta el dato.
 // No inventa valores: lo que falta queda vacío y se resalta.
@@ -202,8 +225,10 @@ export const EVALUATION_ERRORS = Object.freeze({
   PROTOCOL_REASSESSMENT_COACH_REQUIRED: 'Solo el coach asignado puede hacer esto, y el atleta debe haber completado su alta.',
   PROTOCOL_REASSESSMENT_FORBIDDEN: 'No tienes acceso a la evaluación de este atleta.',
   NUTRITION_SURVEY_REASSESSMENT_OPEN: 'Hay una actualización de evaluación abierta: respóndela desde tu panel principal («Revisar mi evaluación»).',
-  NUTRITION_SURVEY_GOAL_CHANGE_OPEN: 'Hay un cambio de objetivo abierto: resuélvelo antes de reabrir la encuesta.',
+  NUTRITION_SURVEY_GOAL_CHANGE_OPEN: 'Hay un cambio de objetivo abierto: resuélvelo primero en «Cambio de objetivo».',
   NUTRITION_SURVEY_STALE: 'La encuesta cambió en otra sesión. Recarga para ver su estado actual.',
+  NUTRITION_SURVEY_NOTHING_MISSING: 'Tu encuesta ya tiene todos los datos que se necesitan: no falta nada por completar.',
+  NUTRITION_SURVEY_INVALID: 'Revisa los datos: completa cada campo obligatorio con un valor válido.',
   GOAL_CHANGE_REASSESSMENT_OPEN: 'Hay una actualización de evaluación nutricional abierta. Resuélvela antes de solicitar un cambio de objetivo.',
 });
 export const evaluationError = (error, fallback) => {

@@ -261,6 +261,13 @@ try {
   const al = await athlete(ce, 'al', { program: false, routine: 'NEW', extra: LEGACY });
   ok('S0', 'fixtures: J sin propuesta, X con cuestionario v1, C2 sin programa, N2 nuevo con datos heredados', 'PREPARE_PROPOSAL/COMPLETE_MISSING/SURVEY_WAITS_PROGRAM/NUTRITION_NOT_INCLUDED',
     [(await evaluationOf(ce, aj)).evaluation.nextStep, (await evaluationOf(ce, ax)).evaluation.nextStep, (await evaluationOf(ce, a2)).evaluation.nextStep, (await evaluationOf(ce, an)).evaluation.nextStep].join('/'));
+  // EVAL.5 · M: respuesta antigua a la que le faltan varios datos que el cuestionario vigente necesita (horario, comidas y actividad).
+  const M_ANSWERS = { goal: 'Ganar masa muscular', foods: 'huevo, arepa, pollo, arroz, avena', allergies: 'Ninguna', avoid: 'Pescado' };
+  const am = await athlete(ce, 'am');
+  legacyAnswer(am, M_ANSWERS);
+  const mSurvey = checked(await am.client.rpc('genesis_nutrition_survey', { p_athlete: null }), 'encuesta M');
+  ok('S0b', 'fixture M: el servidor indica exactamente los datos que faltan y el siguiente paso', 'schedule,meals,activityLevel,trainingSessions/COMPLETE_MISSING',
+    `${(mSurvey.missing ?? []).join(',')}/${(await evaluationOf(ce, am)).evaluation.nextStep}`);
 
   if (!SERVED) server = await preview(bundle.outDir);
   browser = await chromium.launch({ executablePath: ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync) });
@@ -343,8 +350,8 @@ try {
     const s = await session(ax);
     await s.page.goto(`${APP}/client/arquitecto`);
     await s.page.getByTestId('survey-reassessment-open').waitFor();
-    ok('V4.1', 'El Arquitecto remite a «Revisar mi evaluación» y no ofrece otro formulario', '0/0',
-      `${await s.page.getByRole('button', { name: 'Enviar respuestas al entrenador' }).count()}/${await s.page.getByTestId('activity-form').count()}`);
+    ok('V4.1', 'El Arquitecto remite a «Revisar mi evaluación» y no ofrece otro formulario (ni encuesta, ni actividad, ni datos que faltan)', '0/0/0',
+      `${await s.page.getByRole('button', { name: 'Enviar respuestas al entrenador' }).count()}/${await s.page.getByTestId('activity-form').count()}/${await s.page.getByTestId('missing-form').count()}`);
     await s.close();
   });
   const athleteTab = await session(ax, { vp: 'movil', stale: true });
@@ -507,6 +514,82 @@ try {
       coalesce((select string_agg(k, ',' order by k) from jsonb_object_keys(coalesce(answers, '{}'::jsonb)) k), '') as keys,
       coalesce(training_base->>'sessionsPerWeek', '') as sessions
     from private.protocol_reassessment_requests where athlete_id = ${q(a.profileId)} order by requested_at desc, id desc limit 1`)[0];
+  // EVAL.5 · Datos que faltan (universal). Va antes de V13 porque V13 abre una solicitud para J. Una respuesta completa (aunque
+  // no registre la versión del cuestionario: J) no pide nada; a una respuesta antigua con varios huecos (M) se le piden SOLO esos
+  // datos en El Arquitecto; se guarda una revisión nueva y se conservan las demás respuestas, la revisión anterior y el plan.
+  const profileOf = (a) => sql(`select concat_ws('|', goal, routine_status, md5(coalesce(training_plan::text, '')), md5(coalesce(custom_macros::text, '')),
+      md5(coalesce(food_preferences::text, ''))) as p from public.athletes_profile where id = ${q(a.profileId)}`)[0].p;
+  const revisionOf = (a, revision) => sql(`select answers->>'goal' as goal, answers->>'foods' as foods, answers->>'allergies' as allergies,
+      answers->>'avoid' as avoid, answers->>'schedule' as schedule, answers->>'meals' as meals, answers->>'activityLevel' as activity,
+      answers->>'trainingSessions' as sessions, answers->'origin'->>'fromRevision' as "from", answers->'origin'->>'fields' as fields
+    from private.nutrition_survey_answers where athlete_id = ${q(a.profileId)} and revision = ${Number(revision)}`)[0] ?? {};
+  const fillMissing = async (form) => {
+    await form.getByLabel('Horarios, presupuesto y tiempo disponible para cocinar').fill('Mañanas; cocino los domingos');
+    await form.getByLabel('Comidas al día').selectOption('3');
+    await form.getByLabel('Nivel de actividad habitual').selectOption('LIGHT');
+    await form.getByLabel('Sesiones de entrenamiento por semana').fill('2');
+  };
+  await step('V14', 'datos que faltan: solo se pide lo que falta y se conservan respuestas, revisión anterior y plan', async () => {
+    let s = await session(aj);
+    await s.page.goto(`${APP}/client/arquitecto`);
+    await s.page.getByText('Respondida · revisión', { exact: false }).waitFor();
+    ok('V14.1', 'J (respuesta completa sin versión registrada): El Arquitecto no pide ningún dato ni la encuesta', '0/0',
+      `${await s.page.getByTestId('own-survey-missing').count()}/${await s.page.getByRole('button', { name: 'Enviar respuestas al entrenador' }).count()}`);
+    await s.close();
+
+    const before = answersOf(am);
+    const planBefore = profileOf(am);
+    s = await session(am);
+    const stale = await session(am, { vp: 'movil', stale: true });
+    await s.page.goto(`${APP}/client/arquitecto`);
+    await stale.page.goto(`${APP}/client/arquitecto`);
+    await stale.page.getByTestId('missing-form').waitFor();
+    const box = s.page.getByTestId('own-survey-missing');
+    await box.waitFor();
+    const form = box.getByTestId('missing-form');
+    ok('V14.2', 'M: se piden solo los 4 datos que faltan (horario, comidas, actividad, sesiones); ni la encuesta completa ni lo ya respondido',
+      'schedule,meals,activityLevel,trainingSessions/4/0/0',
+      `${await form.getAttribute('data-fields')}/${await form.locator('input, select, textarea').count()}/${await form.getByLabel('Alimentos que disfrutas', { exact: false }).count()}/${await s.page.getByRole('button', { name: 'Enviar respuestas al entrenador' }).count()}`);
+    await shot(s.page, 'missing-form');
+    const submit = form.getByRole('button', { name: 'Guardar los datos que faltan', exact: true });
+    ok('V14.3', 'M: no se puede guardar hasta completar cada dato con un valor válido', true, await submit.isDisabled());
+    await fillMissing(form);
+    const sent = s.page.waitForResponse((r) => r.url().includes('/rpc/genesis_nutrition_survey') && r.request().postDataJSON()?.p_action === 'COMPLETE_MISSING');
+    await submit.click();
+    const response = await sent;
+    const keys = Object.keys(response.request().postDataJSON()?.p_answers ?? {}).sort().join(',');
+    await s.page.getByText('Datos guardados.', { exact: false }).waitFor({ timeout: 90000 });
+    await shot(s.page, 'missing-saved');
+    const after = answersOf(am);
+    const rev1 = revisionOf(am, 1);
+    const rev2 = revisionOf(am, 2);
+    ok('V14.4', 'M: viajan solo los datos que faltaban; nueva revisión 2 con origen «datos que faltaban» (desde la 1, con sus campos) y cuestionario v2',
+      '200/activityLevel,meals,schedule,trainingSessions/2/MISSING_UPDATE/2/1/["schedule", "meals", "activityLevel", "trainingSessions"]',
+      `${response.status()}/${keys}/${after.length}/${after[1]?.origin}/${after[1]?.qv}/${rev2.from}/${rev2.fields}`);
+    ok('V14.5', 'M: la revisión 1 queda intacta y la 2 conserva objetivo, alimentos, alergias y evitar, con los datos aportados',
+      `${before[0]?.h}/${M_ANSWERS.goal}|${M_ANSWERS.foods}|${M_ANSWERS.allergies}|${M_ANSWERS.avoid}|Mañanas; cocino los domingos|3|LIGHT|2`,
+      `${after[0]?.h}/${[rev2.goal, rev2.foods, rev2.allergies, rev2.avoid, rev2.schedule, rev2.meals, rev2.activity, rev2.sessions].join('|')}`);
+    ok('V14.5b', 'M: la revisión 1 sigue sin los datos que faltaban (no se reescribe el historial)', '///', `${rev1.schedule ?? ''}/${rev1.meals ?? ''}/${rev1.activity ?? ''}/${rev1.sessions ?? ''}`);
+    ok('V14.6', 'M: el plan vigente, el objetivo, las preferencias y el semáforo no cambian', planBefore, profileOf(am));
+    ok('V14.7', 'M: el siguiente paso deja de ser «completar datos» y El Arquitecto ya no pide nada', 'false/0',
+      `${(await evaluationOf(ce, am)).evaluation.nextStep === 'COMPLETE_MISSING'}/${await s.page.getByTestId('own-survey-missing').count()}`);
+    await s.close();
+    // Pestaña antigua (móvil): intenta guardar sobre la revisión anterior.
+    const old = stale.page.getByTestId('missing-form');
+    await fillMissing(old);
+    await old.getByRole('button', { name: 'Guardar los datos que faltan', exact: true }).click();
+    await stale.page.getByText('La encuesta cambió en otra sesión', { exact: false }).waitFor();
+    ok('V14.8', 'pestaña antigua (móvil): mensaje accionable, el formulario desaparece y no se crea otra revisión', '0/2',
+      `${await stale.page.getByTestId('missing-form').count()}/${answersOf(am).length}`);
+    await shot(stale.page, 'missing-stale');
+    await stale.close();
+    const c = await session(ce);
+    await c.page.goto(`${APP}/coach/client/${am.profileId}?tab=nutrition`);
+    await c.page.getByText('cuestionario v2 · Datos que faltaban', { exact: false }).waitFor();
+    ok('V14.9', 'coach: la revisión muestra su origen y el cuestionario v2, sin datos pendientes', 0, await c.page.getByTestId('survey-missing').count());
+    await c.close();
+  });
+
   await step('V13', 'envío desde la interfaz con un solo módulo (sin respuestas anteriores del otro)', async () => {
     checked(await ce.client.rpc('genesis_protocol_reevaluation', { p_athlete: aj.profileId, p_action: 'REQUEST', p_scopes: ['NUTRITION'], p_note: 'Actualiza solo nutrición.' }), 'REQUEST nutrición');
     let s = await session(aj);

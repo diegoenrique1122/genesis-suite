@@ -11,6 +11,11 @@
 //      (como mucho un canal de respuesta abierto para el atleta: la encuesta pendiente se rechaza mientras hay reevaluación).
 //   6. Intercalado determinista: el coach retiene la solicitud sin confirmar; la segunda pestaña espera el bloqueo del perfil
 //      y, al confirmar, recibe ALREADY_OPEN.
+//   7. EVAL.5 · Datos que faltan (respuesta del cuestionario v1 sin actividad), si la migración está aplicada:
+//      7.1 dos pestañas del atleta completan a la vez → una crea la revisión 2; la otra STALE; una sola revisión nueva;
+//      7.2 completar frente a la solicitud de reevaluación nutricional del coach → sin interbloqueo; o completa primero (y
+//          luego se abre la solicitud) o la solicitud gana y completar recibe REASSESSMENT_OPEN; nunca dos canales;
+//      7.3 completar frente a la solicitud de cambio de objetivo → igual, con GOAL_CHANGE_OPEN.
 // Los datos se confirman (las sesiones deben verlos) y se borran al final; el laboratorio vuelve a 0 filas de prueba.
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -311,6 +316,77 @@ try {
     await s2.end('');
     check('6.3', 'al confirmar A, B recibe ALREADY_OPEN y queda una sola solicitud', s2.outcome() === 'PROTOCOL_REASSESSMENT_ALREADY_OPEN' && open(a) === '1',
       `${s2.outcome()} · abiertas=${open(a)}`);
+  }
+  if (one("select (to_regprocedure('private.genesis_reassessment_answers(jsonb,jsonb,text)') is not null)::text") === 'true') {
+    console.log('\n▶ 7. EVAL.5 · Completar solo los datos que faltan, en concurrencia');
+    // Atleta con la respuesta del cuestionario v1 (sin actividad ni sesiones): el servidor pide solo esos dos datos.
+    const V1 = Object.fromEntries(Object.entries(ANSWERS).filter(([key]) => !['activityLevel', 'trainingSessions'].includes(key)));
+    const athleteV1 = (c) => {
+      const a = athlete(c);
+      queryLocal(`begin;
+        delete from private.nutrition_proposals where athlete_id = '${a.id}';
+        delete from private.nutrition_survey_answers where athlete_id = '${a.id}';
+        insert into private.nutrition_survey_answers (athlete_id, revision, answers) values ('${a.id}', 1, ${q(V1)});
+        commit;`);
+      return a;
+    };
+    const complete = (u, a, revision, answers = { activityLevel: 'LIGHT', trainingSessions: '2' }) => `begin;
+${asUser(u)}
+select 'RESULT|' || (public.genesis_nutrition_survey(null, 'COMPLETE_MISSING', ${revision}, ${q(answers)})->>'revision');`;
+    const revisions = (a) => one(`select count(*) from private.nutrition_survey_answers where athlete_id = '${a.id}'`);
+    const goals = (a) => one(`select count(*) from private.athlete_goal_changes where athlete_id = '${a.id}' and status in ('PENDING_ATHLETE','PENDING_COACH')`);
+    const clean = (x) => x !== 'DEADLOCK' && !x.startsWith('OTRO');
+    {
+      const c = coach();
+      let ok = 0;
+      const seen = [];
+      for (let round = 0; round < ROUNDS; round += 1) {
+        const a = athleteV1(c);
+        const before = one(`select md5(answers::text) from private.nutrition_survey_answers where athlete_id = '${a.id}' and revision = 1`);
+        const [ra, rb] = await race(complete(a, a, 1), complete({ ...a }, a, 1, { activityLevel: 'HIGH', trainingSessions: '5' }));
+        seen.push(pair(ra, rb));
+        const kept = one(`select md5(answers::text) from private.nutrition_survey_answers where athlete_id = '${a.id}' and revision = 1`) === before;
+        const origin = one(`select answers->'origin'->>'kind' from private.nutrition_survey_answers where athlete_id = '${a.id}' and revision = 2`);
+        if (pair(ra, rb) === '2/NUTRITION_SURVEY_STALE' && revisions(a) === '2' && kept && origin === 'MISSING_UPDATE') ok += 1;
+      }
+      check('7.1', 'dos pestañas completan a la vez: una crea la revisión 2 (MISSING_UPDATE), la otra STALE; la revisión 1 intacta', ok === ROUNDS,
+        `${ok}/${ROUNDS} · ${[...new Set(seen)].join(' ')}`);
+    }
+    {
+      const c = coach();
+      const c2 = { uid: c.uid, sid: c.sid };
+      let ok = 0;
+      let completeFirst = 0;
+      const seen = [];
+      for (let round = 0; round < ROUNDS; round += 1) {
+        const a = athleteV1(c);
+        const [ra, rb] = await race(complete(a, a, 1), reeval(c2, 'REQUEST', a, { scopes: SCOPE_N, note: 'Actualiza tu evaluación' }));
+        seen.push(`${ra}/${rb}`);
+        const first = ra === '2' && rb === 'PENDING_ATHLETE' && revisions(a) === '2';
+        const second = ra === 'NUTRITION_SURVEY_REASSESSMENT_OPEN' && rb === 'PENDING_ATHLETE' && revisions(a) === '1';
+        if (clean(ra) && clean(rb) && (first || second) && open(a) === '1') { ok += 1; if (first) completeFirst += 1; }
+      }
+      check('7.2', 'completar frente a la reevaluación nutricional: sin interbloqueo; uno primero y el otro coherente; un solo canal abierto',
+        ok === ROUNDS, `${ok}/${ROUNDS} (completar primero ${completeFirst}) · ${[...new Set(seen)].join(' ')}`);
+    }
+    {
+      const c = coach();
+      let ok = 0;
+      let completeFirst = 0;
+      const seen = [];
+      for (let round = 0; round < ROUNDS; round += 1) {
+        const a = athleteV1(c);
+        const [ra, rb] = await race(complete(a, a, 1), goalRequest({ uid: c.uid, sid: c.sid }, a));
+        seen.push(`${ra}/${rb}`);
+        const first = ra === '2' && rb === 'PENDING_ATHLETE' && revisions(a) === '2';
+        const second = ra === 'NUTRITION_SURVEY_GOAL_CHANGE_OPEN' && rb === 'PENDING_ATHLETE' && revisions(a) === '1';
+        if (clean(ra) && clean(rb) && (first || second) && goals(a) === '1') { ok += 1; if (first) completeFirst += 1; }
+      }
+      check('7.3', 'completar frente al cambio de objetivo: sin interbloqueo; uno primero y el otro coherente; un solo canal abierto',
+        ok === ROUNDS, `${ok}/${ROUNDS} (completar primero ${completeFirst}) · ${[...new Set(seen)].join(' ')}`);
+    }
+  } else {
+    console.log('\n(7. EVAL.5 no aplicada: se omiten las carreras de «datos que faltan»)');
   }
   code = results.every((r) => r.ok) ? 0 : 1;
 } catch (error) {

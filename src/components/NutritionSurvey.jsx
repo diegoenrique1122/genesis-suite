@@ -8,7 +8,7 @@ import { readNutritionCatalog } from '../services/nutritionCatalogService';
 import { goalLabel } from '../utils/goalContract.js';
 import { createNutritionProposalService, recoverPendingProposal } from '../services/nutritionProposalService';
 import { Link } from 'react-router-dom';
-import { evaluationError, originLabel } from '../utils/evaluationContract.js';
+import { evaluationError, missingAnswersComplete, missingAnswersPayload, missingNutritionFields, originLabel } from '../utils/evaluationContract.js';
 
 // F2 · Lo que ve el atleta sobre su propuesta (sin cifras ni rationale: eso lo revisa el coach).
 const ATHLETE_PROPOSAL_TEXT = {
@@ -49,8 +49,8 @@ const ACTIVITY_CODES = activityLevels.map(([id]) => id);
 const MISSING_LABELS = { goal:'Objetivo', foods:'Alimentos', allergies:'Alergias o intolerancias', avoid:'Alimentos a evitar', schedule:'Horarios y presupuesto', meals:'Comidas al día', activityLevel:'Nivel de actividad', trainingSessions:'Sesiones por semana' };
 const validSessions = (value) => /^(0|[1-9]|1[0-4])$/.test(String(value ?? ''));
 
-// Formulario corto: solo la actividad (sin repetir la encuesta). Lo usa el atleta para cambiar una actividad heredada o para
-// aportar la que falta.
+// Formulario corto: solo la actividad (sin repetir la encuesta). Lo usa el atleta para cambiar una actividad heredada (lo que
+// falta se aporta con el formulario universal de datos que faltan).
 function ActivityForm({ initial, busy, submitLabel, onSubmit, onCancel, locale }) {
   const [level, setLevel] = useState(ACTIVITY_CODES.includes(initial?.activityLevel) ? initial.activityLevel : '');
   const [sessions, setSessions] = useState(validSessions(initial?.trainingSessions) ? String(initial.trainingSessions) : '');
@@ -59,6 +59,29 @@ function ActivityForm({ initial, busy, submitLabel, onSubmit, onCancel, locale }
     <label className="block">{uiText("Sesiones de entrenamiento por semana", locale)}<input type="number" min="0" max="14" required value={sessions} onChange={e=>setSessions(e.target.value)} className="mt-1 block w-full rounded-lg border border-neutral-700 bg-black p-2" /></label>
     <div className="flex gap-2"><button type="submit" disabled={busy||!level||!validSessions(sessions)} className="rounded-lg bg-sky-200 px-3 py-2 text-xs font-black text-black disabled:opacity-50">{uiText(submitLabel, locale)}</button>
     {onCancel ? <button type="button" disabled={busy} onClick={onCancel} className="rounded-lg border border-neutral-600 px-3 py-2 text-xs">{uiText("Cancelar", locale)}</button> : null}</div>
+  </form>;
+}
+
+// EVAL.5 · Universal: formulario con SOLO los datos que el cuestionario vigente necesita y la última respuesta no tiene (los
+// indica el servidor en survey.missing). Las demás respuestas, la propuesta anterior y el plan vigente no cambian. Un campo que
+// esta versión de la app no conoce (pregunta publicada antes que la app) se pide como texto; el servidor lo valida.
+const FIELD_INPUTS = Object.fromEntries(fields.map(([key,label,max])=>[key,{label,max}]));
+function MissingForm({ missing, answers, profileGoal, busy, onSubmit, locale }) {
+  const [values,setValues]=useState(()=>Object.fromEntries(missing.map((field)=>[field, field==='goal' ? goalLabel(profileGoal,locale)||'' : ''])));
+  const set=(field)=>(event)=>setValues({...values,[field]:event.target.value});
+  const complete=missingAnswersComplete(answers, values, missing);
+  const input=(field)=>{
+    const id=`missing-${field}`;
+    const base='mt-1 block w-full rounded-lg border border-neutral-700 bg-black p-2';
+    if (field==='activityLevel') return <label key={field} className="block">{uiText("Nivel de actividad habitual", locale)}<select data-testid={id} required value={values[field]} onChange={set(field)} className={base}><option value="">{uiText("Selecciona una opción", locale)}</option>{activityLevels.map(([code,label])=><option key={code} value={code}>{uiText(label,locale)}</option>)}</select></label>;
+    if (field==='trainingSessions') return <label key={field} className="block">{uiText("Sesiones de entrenamiento por semana", locale)}<input data-testid={id} type="number" min="0" max="14" required value={values[field]} onChange={set(field)} className={base} /></label>;
+    if (field==='meals') return <label key={field} className="block">{uiText("Comidas al día", locale)}<select data-testid={id} required value={values[field]} onChange={set(field)} className={base}><option value="">{uiText("Selecciona una opción", locale)}</option>{[2,3,4,5,6].map(n=><option key={n} value={String(n)}>{n}</option>)}</select></label>;
+    if (FIELD_INPUTS[field]) return <label key={field} className="block">{uiText(FIELD_INPUTS[field].label, locale)}<textarea data-testid={id} required={['goal','foods','allergies'].includes(field)} maxLength={FIELD_INPUTS[field].max} value={values[field]} onChange={set(field)} className={base} /></label>;
+    return <label key={field} className="block">{uiText(MISSING_LABELS[field]||field, locale)}<input data-testid={id} type="text" required maxLength={1000} value={values[field]} onChange={set(field)} className={base} /></label>;
+  };
+  return <form data-testid="missing-form" data-fields={missing.join(',')} onSubmit={(event)=>{event.preventDefault(); if(complete) void onSubmit(missingAnswersPayload(values, missing));}} className="space-y-2 text-sm">
+    {missing.map(input)}
+    <button type="submit" disabled={busy||!complete} className="rounded-lg bg-sky-200 px-3 py-2 text-xs font-black text-black disabled:opacity-50">{uiText("Guardar los datos que faltan", locale)}</button>
   </form>;
 }
 
@@ -164,6 +187,23 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill, o
       : 'Actividad actualizada. La propuesta quedó pendiente; tu entrenador puede prepararla desde tu ficha.');
     setBusy(false);
   }
+  // EVAL.5 · Aporta solo los datos que faltan: nueva revisión con el resto de respuestas intacto y su propuesta.
+  async function saveMissing(provided) {
+    if(busy||!survey) return;
+    setBusy(true); setError('');
+    const result = await proposals.completeMissing(athleteId, survey.revision, provided, { previous: answers });
+    if (!result.ok) {
+      // Si cambió en otra sesión, se recarga el estado vigente y el motivo queda visible (la recarga limpia el error anterior).
+      if (/STALE|NOTHING_MISSING|REASSESSMENT_OPEN|GOAL_CHANGE_OPEN/.test(result.code || '')) await load();
+      setError(evaluationError(result.code, 'No se pudieron guardar los datos. Recarga la encuesta y revisa si cambió en otra sesión.'));
+      setBusy(false); return;
+    }
+    setSurvey(result.data);
+    const proposal = await generateOwnProposal(result.data);
+    setMessage(proposal && proposal.state!=='PENDING' ? ['Datos guardados. Tus demás respuestas y tu plan vigente se conservan.', athleteProposalText(proposal)]
+      : 'Datos guardados. La propuesta quedó pendiente; tu entrenador puede prepararla desde tu ficha.');
+    setBusy(false);
+  }
   function prepareProposal() {
     const proposal = surveyDraft(survey,catalog,ownProposal?.surveyRevision===survey?.latest?.revision ? ownProposal?.allergyClarifications ?? [] : []);
     if (!proposal) {
@@ -179,7 +219,10 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill, o
   const ownCurrent=Boolean(ownProposal && survey?.latest && ownProposal.surveyRevision===survey.latest.revision);
   // EVAL: con una «Actualización de evaluación» abierta, el atleta responde solo por ese canal (el servidor rechaza los demás).
   const reassessmentOpen=Boolean(survey?.reassessmentOpen);
-  const missingActivity=Boolean(!coach && !reassessmentOpen && survey && !survey.pending && answers && !ACTIVITY_CODES.includes(answers.activityLevel));
+  const goalChangeOpen=Boolean(survey?.goalChangeOpen);
+  // EVAL.5 · Lo que falta lo decide el servidor (misma regla que el resumen de evaluación); sin ese dato, la regla espejo.
+  const missingFields=answers ? (Array.isArray(survey?.missing) ? survey.missing : missingNutritionFields(answers)) : [];
+  const ownMissing=Boolean(!coach && !reassessmentOpen && survey && !survey.pending && answers && missingFields.length);
   const answeredVersion=answers ? (Number(answers.questionnaireVersion) || (ACTIVITY_CODES.includes(answers.activityLevel) && validSessions(answers.trainingSessions) ? 2 : 1)) : null;
   const formatDate=(value)=>value?new Date(value).toLocaleDateString(locale==='en'?'en-US':'es'):'';
   const previousFoods=legacyFoodPreferences(survey?.legacyPreferences);
@@ -195,7 +238,7 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill, o
     {error && <p role="alert">{uiText(error, locale)} <button type="button" onClick={load} className="underline">{uiText("Recargar", locale)}</button></p>}
     {!survey ? <p>{uiText("Cargando encuesta…", locale)}</p> : <>
       <p className="text-sm text-neutral-300">{survey.pending?uiText("Pendiente de respuesta · revisión ", locale)+survey.revision:uiText("Respondida · revisión ", locale)+survey.latest?.revision}{coach && answers ? ` · ${uiText('cuestionario', locale)} v${answeredVersion} · ${uiText(originLabel(answers.origin), locale)}` : ''}</p>
-      {coach && survey.missing?.length ? <p data-testid="survey-missing" className="text-xs text-amber-200">{uiText('Falta en la respuesta vigente:', locale)} {survey.missing.map((field)=>uiText(MISSING_LABELS[field]||field, locale)).join(' · ')}. {uiText('Pídelo con «Actualizar evaluación»: el atleta verá sus respuestas anteriores precargadas.', locale)}</p> : null}
+      {coach && survey.missing?.length ? <p data-testid="survey-missing" className="text-xs text-amber-200">{uiText('Falta en la respuesta vigente:', locale)} {survey.missing.map((field)=>uiText(MISSING_LABELS[field]||field, locale)).join(' · ')}. {uiText('El atleta lo ve en El Arquitecto y puede completar solo esos datos (sus demás respuestas y el plan se conservan). Para revisar otras respuestas, usa «Actualizar evaluación».', locale)}</p> : null}
       {!coach && reassessmentOpen ? <p data-testid="survey-reassessment-open" className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-3 text-sm text-cyan-100">{uiText('Tu entrenador solicita actualizar tu evaluación. Respóndela desde tu panel principal: tus respuestas anteriores estarán precargadas.', locale)} <Link to="/client" className="font-bold underline">{uiText('Revisar mi evaluación', locale)}</Link></p> : null}
       {!coach && ownProposal && !message ? <p data-testid="own-proposal" data-state={ownProposal.state} className="text-sm text-sky-200">{uiText(athleteProposalText(ownProposal), locale)}</p> : null}
       {!coach && ownCurrent && ownProposal.state==='PENDING' && !survey.pending ? <button type="button" data-testid="own-proposal-retry" disabled={busy} onClick={()=>void retryOwnProposal()} className="rounded-lg border border-sky-400/40 px-3 py-2 text-xs font-bold text-sky-100 disabled:opacity-50">{uiText("Preparar mi propuesta", locale)}</button> : null}
@@ -207,9 +250,10 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill, o
             <button type="button" disabled={busy} onClick={()=>void confirmOwnActivity()} className="rounded-lg bg-sky-200 px-3 py-1 text-xs font-black text-black disabled:opacity-50">{uiText("Sí, confirmar", locale)}</button>
             <button type="button" disabled={busy} onClick={()=>setChangingActivity(true)} className="rounded-lg border border-sky-400/40 px-3 py-1 text-xs font-bold disabled:opacity-50">{uiText("Cambiar", locale)}</button></div>}
       </div> : null}
-      {missingActivity ? <div data-testid="own-activity-missing" className="space-y-2 rounded-xl border border-amber-500/30 p-3 text-sm text-amber-100">
-        <p>{uiText("Falta tu nivel de actividad para calcular tu propuesta. Indícalo aquí: no hace falta repetir la encuesta.", locale)}</p>
-        <ActivityForm initial={answers} busy={busy} submitLabel="Guardar mi actividad" onSubmit={saveActivity} locale={locale} />
+      {ownMissing ? <div data-testid="own-survey-missing" className="space-y-2 rounded-xl border border-amber-500/30 p-3 text-sm text-amber-100">
+        <p>{uiText("Tu encuesta necesita ahora algunos datos que no tiene:", locale)} {missingFields.map((field)=>uiText(MISSING_LABELS[field]||field, locale)).join(' · ')}. {uiText("Complétalos aquí: no hace falta repetir la encuesta y tus demás respuestas y tu plan vigente se conservan.", locale)}</p>
+        {goalChangeOpen ? <p data-testid="own-missing-goal-change" className="text-xs">{uiText("Primero termina el cambio de objetivo en curso; después podrás completar estos datos.", locale)}</p>
+          : <MissingForm key={`${survey.revision}:${missingFields.join(',')}`} missing={missingFields} answers={answers} profileGoal={survey.profileGoal} busy={busy} onSubmit={saveMissing} locale={locale} />}
       </div> : null}
       {!answers && previousFoods.length>0 && <details className="text-sm"><summary className="cursor-pointer">{uiText("Preferencias de la encuesta anterior", locale)}</summary><dl className="mt-3 space-y-3">{previousFoods.map(group=><div key={group.key}><dt className="font-semibold">{uiText(group.label, locale)}</dt><dd className="mt-1 leading-relaxed">{group.foods.map(food=>uiText(food,locale)).join(' · ')}</dd></div>)}</dl></details>}
       {answers && <dl className="space-y-2 text-sm">{fields.map(([key,label])=><div key={key}><dt className="text-neutral-400">{uiText(label, locale)}</dt><dd className="whitespace-pre-wrap break-words">{(key==='goal'?goalLabel(answers[key],locale):answers[key])||uiText("Sin respuesta", locale)}</dd></div>)}<div><dt>{uiText("Nivel de actividad", locale)}</dt><dd>{activityLevels.find(([id])=>id===answers.activityLevel)?.[1]||uiText("Sin respuesta", locale)}</dd></div><div><dt>{uiText("Sesiones por semana", locale)}</dt><dd>{answers.trainingSessions||uiText("Sin respuesta", locale)}</dd></div><div><dt>{uiText("Comidas al día", locale)}</dt><dd>{answers.meals}</dd></div></dl>}

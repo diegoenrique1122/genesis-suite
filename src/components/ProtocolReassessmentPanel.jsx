@@ -191,7 +191,7 @@ export default function ProtocolReassessmentPanel({ athleteId, coach = false, at
       </div> : null}
       {athleteInfo ? <div data-testid="evaluation-next-step" className={`rounded-xl border p-3 ${tones[step.tone] || tones.muted}`}>
         <p>{uiText(step.athlete, locale)}</p>
-        {(evaluation.nextStep === 'SURVEY_PENDING' || evaluation.nextStep === 'COMPLETE_MISSING') && plan?.open ? <Link to="/client/arquitecto" className="mt-2 inline-block font-bold underline">{evaluation.nextStep === 'COMPLETE_MISSING' ? uiText('Completa tu actividad', locale) : uiText('Abrir El Arquitecto', locale)}</Link> : null}
+        {(evaluation.nextStep === 'SURVEY_PENDING' || evaluation.nextStep === 'COMPLETE_MISSING') && plan?.open ? <Link to="/client/arquitecto" className="mt-2 inline-block font-bold underline">{evaluation.nextStep === 'COMPLETE_MISSING' ? uiText('Completar los datos que faltan', locale) : uiText('Abrir El Arquitecto', locale)}</Link> : null}
         {evaluation.nextStep === 'GOAL_CHANGE_OPEN' ? <button type="button" className="mt-2 font-bold underline" onClick={openGoalChange}>{uiText('Ir a «Cambio de objetivo»', locale)}</button> : null}
       </div> : null}
 
@@ -302,9 +302,12 @@ function Field({ text, missing = false, locale, children }) {
   return <label className="block">{text}{children}{missing ? <span className="mt-1 block text-xs font-bold text-amber-200">{uiText('Falta en tu respuesta anterior: complétalo.', locale)}</span> : null}</label>;
 }
 
+// EV-15: solo se muestran los módulos solicitados. Una solicitud guardada antes de EVAL.5 pudo almacenar la precarga de un
+// módulo no pedido; no se presenta como respuesta del atleta.
 function AssessmentSummary({ request, locale }) {
-  const nutrition = request.answers?.nutrition;
-  const training = request.answers?.training;
+  const scopes = Array.isArray(request.scopes) ? request.scopes : [];
+  const nutrition = scopes.includes('NUTRITION') ? request.answers?.nutrition : null;
+  const training = scopes.includes('TRAINING') ? request.answers?.training : null;
   return <div className="grid gap-3 md:grid-cols-2">
     {nutrition ? <div className="rounded-xl border border-amber-500/20 p-3 text-xs"><strong className="text-amber-200">{uiText('Base nutricional declarada', locale)}</strong><p className="mt-2">{uiText('Objetivo:', locale)} {nutrition.goal}</p><p>{uiText('Alimentos:', locale)} {nutrition.foods}</p><p>{uiText('Alergias:', locale)} {nutrition.allergies}</p><p>{uiText('Actividad:', locale)} {uiText(activityLevels.find(([key]) => key === nutrition.activityLevel)?.[1] || nutrition.activityLevel, locale)} · {nutrition.trainingSessions} {uiText('sesiones por semana', locale)}</p><p>{uiText('Comidas al día:', locale)} {nutrition.meals}</p></div> : null}
     {training ? <div className="rounded-xl border border-cyan-500/20 p-3 text-xs"><strong className="text-cyan-200">{uiText('Base de entrenamiento declarada', locale)}</strong><p className="mt-2">{uiText('Experiencia:', locale)} {uiText(experienceLabels[training.experience] || training.experience, locale)}</p><p>{uiText('Disponibilidad:', locale)} {training.daysPerWeek} {uiText('días por semana', locale)} · {training.sessionMinutes} {uiText('min', locale)}</p><p>{uiText('Equipamiento:', locale)} {training.equipment}</p>{request.training_base ? <><hr className="my-2 border-neutral-700" /><p><strong>{uiText('Sugerencia para el coach:', locale)}</strong> {uiText(request.training_base.suggestedSplit, locale)}</p><p>{uiText(request.training_base.safetyNote, locale)}</p></> : null}</div> : null}

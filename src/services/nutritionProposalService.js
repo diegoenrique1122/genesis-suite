@@ -188,6 +188,31 @@ export function createNutritionProposalService(client) {
   const updateActivity = (athleteId, revision, { activityLevel, trainingSessions }) => rpc('genesis_nutrition_survey', {
     p_athlete: athleteId, p_action: 'UPDATE_ACTIVITY', p_revision: revision, p_answers: { activityLevel, trainingSessions: String(trainingSessions) },
   });
+  // EVAL.5 · El atleta aporta SOLO los datos que el cuestionario vigente necesita y su última respuesta no tiene: nueva revisión
+  // con las demás respuestas intactas (origen MISSING_UPDATE). Conserva el código del servidor (NUTRITION_SURVEY_*) para que la
+  // interfaz muestre un mensaje accionable. Compatibilidad: si el servidor aún no tiene la acción (reversión de EVAL.5) y solo
+  // falta la actividad, usa la acción anterior de F2 (UPDATE_ACTIVITY), que guarda lo mismo.
+  const surveyCall = async (params) => {
+    try {
+      const { data, error } = await client.rpc('genesis_nutrition_survey', params);
+      if (!error) return { ok: true, data };
+      const text = [error?.message, error?.details, error?.hint].filter(Boolean).join(' ');
+      return { ok: false, code: text.match(/NUTRITION_SURVEY_[A-Z_]+/)?.[0] ?? null };
+    } catch {
+      return { ok: false, code: null };
+    }
+  };
+  async function completeMissing(athleteId, revision, fields, { previous = null } = {}) {
+    const answers = { ...fields };
+    const result = await surveyCall({ p_athlete: athleteId, p_action: 'COMPLETE_MISSING', p_revision: revision, p_answers: answers });
+    const keys = Object.keys(answers);
+    if (!result.ok && result.code === 'NUTRITION_SURVEY_INVALID_ACTION' && keys.length > 0 && keys.every((key) => ['activityLevel', 'trainingSessions'].includes(key))) {
+      return surveyCall({ p_athlete: athleteId, p_action: 'UPDATE_ACTIVITY', p_revision: revision, p_answers: {
+        activityLevel: answers.activityLevel ?? previous?.activityLevel ?? '', trainingSessions: String(answers.trainingSessions ?? previous?.trainingSessions ?? ''),
+      } });
+    }
+    return result;
+  }
 
   const schedule = ({ programId, versionId, plan }) => rpc('genesis_schedule_nutrition_version', {
     p_program_id: programId, p_version_id: versionId, p_expected_selection_revision: plan.selection_revision,
@@ -201,5 +226,5 @@ export function createNutritionProposalService(client) {
     p_program_id: programId, p_version_id: version.id, p_expected_selection_revision: plan.selection_revision,
   });
 
-  return { read, prepare, fulfill, regenerate, lock, setPrecision, close, generate, schedule, unschedule, repeatWeek, clarifyAllergies, confirmActivity, updateActivity };
+  return { read, prepare, fulfill, regenerate, lock, setPrecision, close, generate, schedule, unschedule, repeatWeek, clarifyAllergies, confirmActivity, updateActivity, completeMissing };
 }

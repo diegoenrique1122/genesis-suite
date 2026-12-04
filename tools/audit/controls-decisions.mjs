@@ -44,7 +44,7 @@ export const DECISIONS = [
   { file: PR, text: /^No aprobar$/, decision: 'CONSERVAR', why: 'REJECT con nota; no crea revisión.', states: 'PENDING_COACH → REJECTED' },
   { file: PR, testId: 'reevaluation-replace', decision: 'CONSERVAR', why: 'Nuevo y justificado: no existía forma de corregir una solicitud abierta sin cancelar y volver a pedir (dos avisos). REPLACE cancela con nota y envía un solo aviso. E2E V6.', states: 'PENDING_ATHLETE → CANCELLED + PENDING_ATHLETE' },
   { file: PR, testId: 'reevaluation-cancel', decision: 'CONSERVAR', why: 'CANCEL de la solicitud abierta; conserva respuestas y planes.', states: 'PENDING_ATHLETE | PENDING_COACH → CANCELLED' },
-  { file: PR, text: /^(Completa tu actividad|Abrir El Arquitecto)/, decision: 'CONSERVAR', why: 'Paso pendiente del atleta con acción concreta; no bloquea la plataforma.' },
+  { file: PR, text: /^(Completar los datos que faltan|Abrir El Arquitecto)/, decision: 'CONSERVAR', why: 'Paso pendiente del atleta con acción concreta; no bloquea la plataforma.' },
 
   // ------------------------------------------------------------------ encuesta y propuesta
   { file: NS, testId: 'survey-request-evaluation', decision: 'CONSOLIDAR', why: 'Sustituye a «Solicitar actualización nutricional» (reabría la encuesta con RESET): lleva a «Actualizar evaluación» con el motivo nutricional preseleccionado. E2E V2 y nutrition-survey-browser.' },

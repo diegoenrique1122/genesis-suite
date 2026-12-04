@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   ATHLETE_INFO_STEPS, EVALUATION_ERRORS, FIELD_LABELS, NEXT_STEPS, NUTRITION_FIELDS, ORIGIN_LABELS, QUESTIONNAIRE_VERSION,
-  REASSESSMENT_REASONS, answersForScopes, coachNeedsAttention, composeRequestNote, dataToReview, evaluationError, missingNutritionFields, nextStepInfo, originLabel,
-  prefillAnswers, reasonById, routineStatusOptions,
+  REASSESSMENT_REASONS, answersForScopes, coachNeedsAttention, composeRequestNote, dataToReview, evaluationError, missingAnswersComplete,
+  missingAnswersPayload, missingNutritionFields, nextStepInfo, originLabel, prefillAnswers, reasonById, routineStatusOptions,
 } from '../../src/utils/evaluationContract.js';
 import { EN_INTERFACE } from '../../src/i18n/interfaceCatalog.js';
 
 const MIGRATION = readFileSync(new URL('../../supabase/migrations/20261204230000_genesis_evaluation_continuity.sql', import.meta.url), 'utf8');
+const MIGRATION_ANSWERS = readFileSync(new URL('../../supabase/migrations/20261204234500_genesis_evaluation_answers_contract.sql', import.meta.url), 'utf8');
 const V2 = { goal: 'Ganar masa', foods: 'pollo, arroz', allergies: 'Ninguna', avoid: '', schedule: 'Tardes', meals: '4', activityLevel: 'HIGH', trainingSessions: '5' };
 
 test('la versión del cuestionario coincide con la del servidor', () => {
@@ -133,8 +134,40 @@ test('errores del servidor → mensajes accionables, con alternativa', () => {
 
 test('origen de cada revisión', () => {
   assert.equal(originLabel({ kind: 'REASSESSMENT' }), ORIGIN_LABELS.REASSESSMENT);
+  assert.equal(originLabel({ kind: 'MISSING_UPDATE', fromRevision: 2, fields: ['activityLevel'] }), 'Datos que faltaban');
   assert.equal(originLabel(undefined), 'Alta inicial');
-  for (const kind of Object.keys(ORIGIN_LABELS)) assert.ok(MIGRATION.includes(`'kind', '${kind}'`) || MIGRATION.includes(`'kind','${kind}'`), `origen ${kind} sin registrar en la migración`);
+  // Un origen que esta versión de la app no conoce no se presenta como alta inicial.
+  assert.equal(originLabel({ kind: 'FUTURE_KIND' }), 'Otra actualización');
+  const registered = MIGRATION + MIGRATION_ANSWERS;
+  for (const kind of Object.keys(ORIGIN_LABELS)) assert.ok(registered.includes(`'kind', '${kind}'`) || registered.includes(`'kind','${kind}'`), `origen ${kind} sin registrar en la migración`);
+});
+
+test('datos que faltan (EVAL.5): solo viajan los campos que faltan y la respuesta debe quedar completa con la misma regla', () => {
+  const v1 = { goal: 'Ganar masa', foods: 'pollo, arroz', allergies: 'Ninguna', avoid: '', schedule: 'Tardes', meals: '4' };
+  const missing = missingNutritionFields(v1);
+  assert.deepEqual(missing, ['activityLevel', 'trainingSessions']);
+  // Lo ya respondido no se reenvía aunque el formulario lo tenga.
+  assert.deepEqual(missingAnswersPayload({ activityLevel: 'LIGHT', trainingSessions: 3, foods: 'otro' }, missing), { activityLevel: 'LIGHT', trainingSessions: '3' });
+  assert.deepEqual(missingAnswersPayload({}, missing), { activityLevel: '', trainingSessions: '' });
+  assert.equal(missingAnswersComplete(v1, { activityLevel: 'LIGHT', trainingSessions: '3' }, missing), true);
+  assert.equal(missingAnswersComplete(v1, { activityLevel: 'LIGHT', trainingSessions: '15' }, missing), false, 'sesiones fuera de rango');
+  assert.equal(missingAnswersComplete(v1, { activityLevel: 'EXTREME', trainingSessions: '3' }, missing), false, 'nivel desconocido');
+  assert.equal(missingAnswersComplete(v1, { activityLevel: 'LIGHT' }, missing), false, 'falta un dato');
+  assert.equal(missingAnswersComplete(v1, {}, []), false, 'sin datos que falten no hay nada que enviar');
+  // Respuesta antigua con varios huecos: comidas y objetivo en blanco.
+  const legacy = { goal: '  ', foods: 'avena', allergies: 'Ninguna', avoid: '', schedule: '', activityLevel: 'HIGH', trainingSessions: '5' };
+  const legacyMissing = missingNutritionFields(legacy);
+  assert.deepEqual(legacyMissing, ['goal', 'meals']);
+  assert.equal(missingAnswersComplete(legacy, { goal: 'Ganar masa', meals: '7' }, legacyMissing), false, 'comidas fuera de 2–6');
+  assert.equal(missingAnswersComplete(legacy, { goal: 'Ganar masa', meals: '3' }, legacyMissing), true);
+  // Pregunta nueva que esta versión de la app no conoce: texto no vacío; el servidor decide con su regla.
+  assert.equal(missingAnswersComplete(V2, { sleepHours: '   ' }, ['sleepHours']), false);
+  assert.equal(missingAnswersComplete(V2, { sleepHours: '7' }, ['sleepHours']), true);
+  // El servidor registra el origen y la versión de la revisión completada y rechaza completar cuando no falta nada.
+  assert.match(MIGRATION_ANSWERS, /'kind','MISSING_UPDATE','fromRevision',prev_revision,'fields',to_jsonb\(need\)/);
+  assert.match(MIGRATION_ANSWERS, /NUTRITION_SURVEY_NOTHING_MISSING/);
+  assert.ok(EVALUATION_ERRORS.NUTRITION_SURVEY_NOTHING_MISSING && EVALUATION_ERRORS.NUTRITION_SURVEY_INVALID);
+  assert.equal(evaluationError('NUTRITION_SURVEY_NOTHING_MISSING', 'x'), EVALUATION_ERRORS.NUTRITION_SURVEY_NOTHING_MISSING);
 });
 
 test('semáforo: «Nuevo» solo describe el estado inicial; no se puede volver a él', () => {
@@ -148,7 +181,7 @@ test('semáforo: «Nuevo» solo describe el estado inicial; no se puede volver a
 test('todo el texto del contrato tiene versión en inglés', () => {
   const texts = [
     ...Object.values(NEXT_STEPS).flatMap((step) => [step.coach, step.athlete]).filter(Boolean),
-    ...REASSESSMENT_REASONS.map((reason) => reason.label), ...Object.values(FIELD_LABELS), ...Object.values(ORIGIN_LABELS), 'Alta inicial',
+    ...REASSESSMENT_REASONS.map((reason) => reason.label), ...Object.values(FIELD_LABELS), ...Object.values(ORIGIN_LABELS), 'Alta inicial', 'Otra actualización',
     ...Object.values(EVALUATION_ERRORS), ...routineStatusOptions('NEW').map((option) => option.label),
     ...dataToReview(['TRAINING', 'WOMENS_PERFORMANCE']).flatMap((group) => group.fields.map((field) => field.label)),
   ];

@@ -221,6 +221,29 @@ test('aclarar alergias, confirmar actividad y cambiar solo la actividad: cuerpos
   assert.deepEqual(client.calls[2], { name: 'genesis_nutrition_survey', params: { p_athlete: 'ath', p_action: 'UPDATE_ACTIVITY', p_revision: 9, p_answers: { activityLevel: 'LIGHT', trainingSessions: '2' } } });
 });
 
+test('datos que faltan (EVAL.5): COMPLETE_MISSING envía solo esos campos, conserva el código del servidor y es compatible tras una reversión', async () => {
+  const saved = { revision: 4, pending: false, latest: { revision: 4 } };
+  const ok = fakeClient({ COMPLETE_MISSING: { data: saved, error: null } });
+  const result = await createNutritionProposalService(ok).completeMissing('ath', 3, { activityLevel: 'LIGHT', trainingSessions: '2' });
+  assert.deepEqual(result, { ok: true, data: saved });
+  assert.deepEqual(ok.calls, [{ name: 'genesis_nutrition_survey', params: { p_athlete: 'ath', p_action: 'COMPLETE_MISSING', p_revision: 3, p_answers: { activityLevel: 'LIGHT', trainingSessions: '2' } } }]);
+  // El código del servidor llega a la interfaz (mensaje accionable), nunca el texto crudo.
+  for (const code of ['NUTRITION_SURVEY_STALE', 'NUTRITION_SURVEY_NOTHING_MISSING', 'NUTRITION_SURVEY_INVALID', 'NUTRITION_SURVEY_GOAL_CHANGE_OPEN']) {
+    const failing = fakeClient({ COMPLETE_MISSING: { data: null, error: { message: code, details: 'detalle interno' } } });
+    assert.deepEqual(await createNutritionProposalService(failing).completeMissing('ath', 3, { meals: '4' }), { ok: false, code });
+    assert.equal(failing.calls.length, 1, `${code}: sin reintentos`);
+  }
+  assert.deepEqual(await createNutritionProposalService({ rpc: async () => { throw new Error('red'); } }).completeMissing('ath', 3, { meals: '4' }), { ok: false, code: null });
+  // Servidor sin la acción (EVAL.5 revertida) y solo falta la actividad: la acción anterior guarda lo mismo.
+  const reverted = fakeClient({ COMPLETE_MISSING: { data: null, error: { message: 'NUTRITION_SURVEY_INVALID_ACTION' } }, UPDATE_ACTIVITY: { data: saved, error: null } });
+  assert.deepEqual(await createNutritionProposalService(reverted).completeMissing('ath', 3, { activityLevel: 'HIGH' }, { previous: { trainingSessions: '5' } }), { ok: true, data: saved });
+  assert.deepEqual(reverted.calls[1].params, { p_athlete: 'ath', p_action: 'UPDATE_ACTIVITY', p_revision: 3, p_answers: { activityLevel: 'HIGH', trainingSessions: '5' } });
+  // …pero otros datos que faltan no tienen equivalente anterior: no se envían por otra vía.
+  const revertedFoods = fakeClient({ COMPLETE_MISSING: { data: null, error: { message: 'NUTRITION_SURVEY_INVALID_ACTION' } } });
+  assert.deepEqual(await createNutritionProposalService(revertedFoods).completeMissing('ath', 3, { foods: 'avena' }), { ok: false, code: 'NUTRITION_SURVEY_INVALID_ACTION' });
+  assert.equal(revertedFoods.calls.length, 1);
+});
+
 test('recuperación al volver a abrir la app: solo una propuesta PENDING de la revisión vigente; si no, solo lectura', async () => {
   const build = (proposal, latest = 4) => {
     const calls = [];
