@@ -1,0 +1,233 @@
+{
+  "run": "f1c19813",
+  "at": "2026-12-04T21:23:07.015Z",
+  "app": "vite preview local",
+  "target": "tmavvpogmyhecocmhrtz",
+  "fatal": null,
+  "results": [
+    {
+      "id": "G0",
+      "desc": "claves y URL corresponden solo a genesis-f5-review",
+      "expected": "tmavvpogmyhecocmhrtz",
+      "observed": "tmavvpogmyhecocmhrtz",
+      "pass": true
+    },
+    {
+      "id": "K0",
+      "desc": "paquete de F1: apunta a revisión, sin el ref de producción, sin compuertas en el entorno ni archivos .env",
+      "expected": "true/false/0/0",
+      "observed": "true/false/0/0",
+      "pass": true
+    },
+    {
+      "id": "S0",
+      "desc": "datos QA: Super Admin, 3 coaches (Ignición, Evolución, Élite) y 5 atletas",
+      "expected": "4/5",
+      "observed": "4/5",
+      "pass": true
+    },
+    {
+      "id": "A.1",
+      "desc": "selector de objetivo: los 4 códigos como valor, etiquetas en español y sin preselección",
+      "expected": "MAINTENANCE,MUSCLE_GAIN,RECOMPOSITION,FAT_LOSS|Equilibrio / mantenimiento|",
+      "observed": "MAINTENANCE,MUSCLE_GAIN,RECOMPOSITION,FAT_LOSS|Equilibrio / mantenimiento|",
+      "pass": true
+    },
+    {
+      "id": "A.2",
+      "desc": "alta sin fotos completada por la Edge real enviando el código MAINTENANCE",
+      "expected": "200/MAINTENANCE",
+      "observed": "200/MAINTENANCE",
+      "pass": true
+    },
+    {
+      "id": "A.3",
+      "desc": "perfil guardado con el código (sin traducir) y sin rutas de fotos",
+      "expected": "MAINTENANCE/true/0",
+      "observed": "MAINTENANCE/true/0",
+      "pass": true
+    },
+    {
+      "id": "B.1",
+      "desc": "selector en inglés con los mismos códigos",
+      "expected": "Fat loss while preserving muscle|FAT_LOSS",
+      "observed": "Fat loss while preserving muscle|FAT_LOSS",
+      "pass": true
+    },
+    {
+      "id": "B.2",
+      "desc": "Storage recibió la foto comprimida: tipo de contenido, extensión y bytes coherentes",
+      "expected": "true",
+      "observed": "200 · MIME en Storage image/webp · bytes image/webp · .webp",
+      "pass": true
+    },
+    {
+      "id": "B.3",
+      "desc": "objeto ≤ 1080 px de lado mayor, proporción conservada y mucho menor que el original (5,3 MB)",
+      "expected": "true",
+      "observed": "646×1080, 23 KB de 5255 KB",
+      "pass": true
+    },
+    {
+      "id": "B.4",
+      "desc": "alta completada con la foto declarada y el objetivo FAT_LOSS",
+      "expected": "200/FAT_LOSS/true",
+      "observed": "200/FAT_LOSS/true",
+      "pass": true
+    },
+    {
+      "id": "C.1",
+      "desc": "el coach ve el objetivo vigente legible y solicita la revisión",
+      "expected": "Equilibrio / mantenimiento/200",
+      "observed": "Equilibrio / mantenimiento/200",
+      "pass": true
+    },
+    {
+      "id": "C.2",
+      "desc": "el atleta no puede proponer su mismo objetivo y envía MUSCLE_GAIN como código",
+      "expected": "MAINTENANCE/MUSCLE_GAIN",
+      "observed": "MAINTENANCE/MUSCLE_GAIN",
+      "pass": true
+    },
+    {
+      "id": "C.3",
+      "desc": "mientras se revisa, el objetivo vigente se conserva",
+      "expected": "MAINTENANCE",
+      "observed": "MAINTENANCE",
+      "pass": true
+    },
+    {
+      "id": "C.4",
+      "desc": "aprobación del coach: objetivo MUSCLE_GAIN, historial con el anterior y etiqueta legible en la ficha",
+      "expected": "MUSCLE_GAIN/MAINTENANCE→MUSCLE_GAIN/Ganancia muscular",
+      "observed": "MUSCLE_GAIN/MAINTENANCE→MUSCLE_GAIN/Ganancia muscular",
+      "pass": true
+    },
+    {
+      "id": "C.5",
+      "desc": "el coach reabre la encuesta nutricional (sin tocar el objetivo)",
+      "expected": "200",
+      "observed": "200",
+      "pass": true
+    },
+    {
+      "id": "C.5b",
+      "desc": "recalibración heredada: objetivo legible de solo lectura y sin reescribirlo al guardar",
+      "expected": "Ganancia muscular/MUSCLE_GAIN→MUSCLE_GAIN",
+      "observed": "Ganancia muscular/MUSCLE_GAIN→MUSCLE_GAIN",
+      "pass": true
+    },
+    {
+      "id": "C.6",
+      "desc": "encuesta reabierta: el objetivo aparece legible (no MUSCLE_GAIN) y la respuesta se guarda",
+      "expected": "Ganancia muscular/200",
+      "observed": "Ganancia muscular/200",
+      "pass": true
+    },
+    {
+      "id": "C.7",
+      "desc": "responder la encuesta no cambia el objetivo vigente",
+      "expected": "MUSCLE_GAIN",
+      "observed": "MUSCLE_GAIN",
+      "pass": true
+    },
+    {
+      "id": "D.1",
+      "desc": "reevaluación desde la interfaz con el objetivo legible precargado",
+      "expected": "Ganancia muscular/PENDING_ATHLETE",
+      "observed": "Ganancia muscular/PENDING_ATHLETE",
+      "pass": true
+    },
+    {
+      "id": "D.2",
+      "desc": "tras aprobarla: nueva revisión de encuesta, historial de objetivos intacto y objetivo sin cambios",
+      "expected": "4/1/MUSCLE_GAIN",
+      "observed": "4/1/MUSCLE_GAIN",
+      "pass": true
+    },
+    {
+      "id": "E.1",
+      "desc": "la interfaz anterior (texto heredado) sigue pudiendo dar de alta: Edge 200 y el texto se guarda tal cual",
+      "expected": "200/Recomposición",
+      "observed": "200/Recomposición",
+      "pass": true
+    },
+    {
+      "id": "E.2",
+      "desc": "El Arquitecto muestra el plan aprobado (2050 kcal) sin recalcular ni pedir revisión",
+      "expected": "2050/0",
+      "observed": "2050/0",
+      "pass": true
+    },
+    {
+      "id": "E.3",
+      "desc": "el coach ve el valor heredado legible, la marca «por aclarar» y cómo aclararlo",
+      "expected": "true",
+      "observed": "Recomposición (Mantenimiento)POR ACLARAR · insignia 1 · nota true",
+      "pass": true
+    },
+    {
+      "id": "E.4",
+      "desc": "tras abrir app, ficha y nutrición: objetivo y plan aprobados intactos",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "F.1",
+      "desc": "foto de comida: comprimida (≤ 720 px), en Storage y visible de nuevo por URL firmada",
+      "expected": "true",
+      "observed": "200 image/webp 720×480 56 KB · mostrada 720",
+      "pass": true
+    },
+    {
+      "id": "F.2",
+      "desc": "informe de progreso: 3 fotos comprimidas (≤ 1080 px), tipo coherente y peso guardado",
+      "expected": "true",
+      "observed": "200,200,200 · webp 564×1080 28KB | webp 646×1080 23KB | webp 564×1080 28KB · 67.5",
+      "pass": true
+    },
+    {
+      "id": "F.3",
+      "desc": "el coach Élite recupera desde Storage privado la foto del alta y las 3 de progreso",
+      "expected": "true",
+      "observed": "4/4 esperadas cargadas (4 imágenes en total, 2 botones de semana)",
+      "pass": true
+    },
+    {
+      "id": "G.escritorio",
+      "desc": "7 perfiles × 4 apps (escritorio): acceso solo donde corresponde y bloqueo esperado en el resto",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "G.movil",
+      "desc": "7 perfiles × 4 apps (movil): acceso solo donde corresponde y bloqueo esperado en el resto",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N0",
+      "desc": "red: 0 peticiones al proyecto de producción",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N1",
+      "desc": "sin errores de página",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "Z",
+      "desc": "limpieza: 0 cuentas, perfiles, avisos, programas, fotos, diarios, audit_logs y objetos QA",
+      "expected": "0/0/0/0/0/0/0/0/0",
+      "observed": "0/0/0/0/0/0/0/0/0",
+      "pass": true
+    }
+  ]
+}

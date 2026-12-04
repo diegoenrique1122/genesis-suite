@@ -4,8 +4,9 @@ Fecha: 4 de diciembre de 2026. Roles: Arquitecto Principal, Auditor de Lógica d
 Rama `feat/reevaluation-continuity-20261204` desde `main` = `7d4a1c5`. **F5 (lote de diciembre) no se ha iniciado** y este
 trabajo no amplía su alcance. La IA integrada sigue retirada. Trainer Pro V2 e invitaciones conservan sus banderas.
 
-Producción (`kfcprkjhlcimdfcxputm`) solo se leyó para diagnosticar: no se reinició, solicitó, preparó, modificó ni borró
-nada y no se creó ninguna cuenta QA. Todo lo escrito se hizo en Docker (`genesis-f4`) y en revisión (`tmavvpogmyhecocmhrtz`)
+Producción (`kfcprkjhlcimdfcxputm`): durante el trabajo solo se leyó para diagnosticar. Con la aprobación de Diego se publicó
+después el servidor: las dos migraciones del lote `eval`, con respaldo y ensayo previos (sección 13). No se reinició,
+solicitó, preparó, modificó ni borró ningún dato de personas y no se creó ninguna cuenta QA. Todo lo escrito se hizo en Docker (`genesis-f4`) y en revisión (`tmavvpogmyhecocmhrtz`)
 con cuentas sintéticas, limpiadas con recuento. Los casos reales se citan solo como patrones: **N**, **J** y **C2**.
 
 Evidencias redactadas (sin correos, UUID, JWT ni claves): `docs/audits/evaluation-continuity-2026-12-04/`.
@@ -255,13 +256,14 @@ Rama `feat/reevaluation-continuity-20261204` (desde `main` = `7d4a1c5`), publica
 | EVAL.4 `4297ad5` | Aceptación sobre el paquete servido `70129d1` (solo documentación) |
 | EVAL.5 `e115cef` | EV-15 en el servidor y datos que faltan: migración `20261204234500` y su reversión, suite `20_answers_contract`, ciclo, carreras 7.1–7.3, formulario universal, textos ES/EN, unitarias, arneses, instalador de revisión y lote `eval` con dos migraciones |
 | EVAL.6 `d29a376` | Contraste del tema claro (EV-17), comprobación de contraste en V14, inventario regenerado |
-| EVAL.7 | Este informe, continuidad y mapa (solo documentación) |
+| EVAL.7 `56ee006` | Informe, continuidad y mapa (solo documentación); candidato publicado |
+| EVAL.8 | Publicación del servidor en producción, compatibilidad de la interfaz actual, puerta de F5 (solo documentación) |
 
-PR: este equipo no tiene integración con GitHub. Diego lo abre desde
-https://github.com/diegoenrique1122/genesis-suite/compare/main...feat/reevaluation-continuity-20261204.
-**No fusionarlo antes de aplicar el servidor** (sección 11): la interfaz nueva necesita EVAL y EVAL.5 instaladas.
+PR: esta sesión no tiene integración con GitHub. Diego lo abre desde
+https://github.com/diegoenrique1122/genesis-suite/compare/main...feat/reevaluation-continuity-20261204?expand=1 con el
+cuerpo de `publication/pr-body.md`. El servidor ya está publicado (sección 13), así que puede fusionarse en cuanto el CI esté en verde.
 
-## 11. Plan de publicación y recuperación (requiere aprobación de Diego)
+## 11. Plan de publicación y recuperación (aprobado el 4 dic; servidor ejecutado, sección 13)
 
 1. **Aprobación expresa** de este resultado.
 2. **Respaldo fresco** de producción (`tools/release/backup.mjs` y `storage-backup.mjs`) y ensayo de restauración
@@ -287,7 +289,171 @@ entrenamiento documentados para el lote F5, sin implementarlos: la programación
 extremo a extremo (el motor actual se conserva); «Enviar al Coach para Auditoría» de Trainer Pro no comprueba filas
 afectadas; los datos de entrenamiento de la reevaluación se guardan y se muestran al coach, pero no alimentan aún una rutina.
 
-## Estado final (4 de diciembre de 2026, tras EVAL.5 y EVAL.6)
+## 13. Publicación en producción (4 de diciembre de 2026)
+
+Aprobada por Diego el 4 dic (encargo de publicación y cierre). Regla aplicada: solo un bloqueante demostrado detiene el lote.
+**No apareció ningún bloqueante.** Evidencias: `docs/audits/evaluation-continuity-2026-12-04/publication/`.
+
+### 13.1 Candidato
+
+| Comprobación | Resultado |
+|---|---|
+| Rama y SHA | `feat/reevaluation-continuity-20261204` = `56ee006`, igual en local y en `origin`; árbol limpio |
+| Base | `main` = `7d4a1c5`; la rama parte de ahí (sin divergencia) |
+| Producto frente a `d29a376`, aceptado sobre el paquete servido | Idéntico: desde `d29a376` solo cambia `docs/` |
+| Secretos y datos personales en el diff frente a `main` | 0: sin claves, JWT, correos ni UUID |
+| Migraciones | 2 archivos nuevos y 2 reversiones; sha256 = lote `--batch eval`; sin cambios desde su instalación en revisión; revisión registra ambas con el mismo sha256 |
+| Configuración | `package*.json`, `vite.config.js`, `wrangler.jsonc`, `index.html`, `public/`, `scripts/hosting` y `.github` sin cambios frente a `main` |
+| Banderas | `VITE_TRAINER_PRO_V2_WRITE` y `VITE_COACH_ATHLETE_INVITATIONS` en `false` en producción y revisión (`version.json`) |
+| `npm run verify` en `56ee006` | lint, 20 verificadores, 166/166 unitarias y build (`publication/verify-tip-56ee006.txt`) |
+| Interfaz que sirve hoy producción (`7d4a1c5`) con el servidor EVAL + EVAL.5 de revisión (paquete compilado en local, sus propios arneses) | F1 **32/32** (incluye la reevaluación enviada por la interfaz antigua), F2 **41/41** (incluye `UPDATE_ACTIVITY`), encuesta PASS; limpieza 0 (`publication/compat-old-ui-7d4a1c5-*`) |
+
+La última fila cierra la única compatibilidad que antes solo estaba probada en SQL (A.2). Hasta que se fusione el PR,
+producción combina esa interfaz con el servidor nuevo.
+
+### 13.2 Respaldo y ensayo sobre la copia de producción
+
+- **Copia de trabajo.** `C:\Users\diego\genesis-closure-prod`, desacoplada en `56ee006` y con el CLI enlazado a `kfcprkjhlcimdfcxputm`.
+- **Estado previo leído.** Historial 89, la última D13. PUSH-ST no está en producción, así que el lote 89 → 91 no necesitó ajustes.
+- **Respaldo `C:\Users\diego\genesis-backups\prod-eval-20261204`.**
+  - Ubicación y acceso: fuera del repositorio; ACL solo de SYSTEM y la cuenta de Diego; sin herencia y sin indexar.
+  - Contenido: 6 archivos, 56 tablas y 943 filas, sin cambios durante el volcado.
+  - Manifiesto: sha256 `83110f62…` (`publication/prod-backup-manifest.json`).
+  - Storage no se copió: las migraciones no tocan Storage ni Auth, igual que en D13.
+- **Deriva frente a `prod-d13-20261204`.** Solo D13 (el catálogo actual es exactamente el estado final ensayado de D13) y el uso real en dos tablas (`publication/prod-drift-since-d13-backup.txt`).
+- **Restauración en el laboratorio desechable `genesis-restore`.** 56/56 tablas idénticas y catálogo idéntico.
+- **Ensayo `rehearse-batch --batch eval` sobre esa copia:**
+  - las dos migraciones no crean ni cambian ninguna tabla ni fila;
+  - suites **527/527**: F0 117, F1 24, F2 107, F3 62, F4 92, EVAL 69 y contrato 56; residuos 0;
+  - revertir cada paso devuelve el estado anterior, y al final la base con los datos del respaldo;
+  - la reaplicación da huellas idénticas.
+
+La huella esperada queda ligada a producción, al manifiesto y a `56ee006`
+(`publication/prod-rehearsal-expected-fingerprint-eval.json`). No se usaron huellas de revisión: revisión tiene PUSH-ST y
+cuenta una función más.
+
+### 13.3 Servidor en producción
+
+Se ejecutó `tools/release/apply-batch.mjs --batch eval` desde esa copia, paso a paso (`publication/prod-apply-log.txt`):
+
+| Paso | Resultado |
+|---|---|
+| Preflight | historial 89 · lote 0/2 · catálogo = estado ensayado |
+| EVAL `20261204230000` | ensayo en transacción revertida con huella **idéntica** al ensayo sobre el respaldo → aplicada, catálogo = estado ensayado → registro ensayado y realizado: 1 sentencia, sha256 `6cba73bb…`, historial **90** |
+| EVAL.5 `20261204234500` | ensayo idéntico → aplicada, catálogo = estado ensayado → registrada: 1 sentencia, sha256 `ec847939…`, historial **91** |
+| Estado final | lote 2/2 · catálogo = estado final ensayado (`publication/prod-status-after-server.txt`) |
+
+Verificación posterior:
+- Datos de personas: **56/56 tablas idénticas al respaldo** (`publication/prod-data-after-server.txt`).
+- Bloqueo de Netlify: **8/8** antes y después (`publication/prod-netlify-gate-after-server.txt`).
+- Registros de Postgres desde las 21:00 UTC: ningún error nuevo. Solo aparecen `GENESIS_MOVED` del bloqueo, el cron de push y las dos migraciones.
+- No se reaplicó ninguna versión ni se editó ninguna migración instalada.
+
+### 13.4 Interfaz: PR
+
+- **Sin vía disponible en esta sesión.** No hay integración de GitHub y `gh` no está instalado. No se leyeron credenciales de Git.
+- **CI.** Solo se ejecuta al abrir un PR o con un push a `main`. La API pública confirmó que la rama no tenía PR.
+- **Cuerpo del PR.** Preparado en `publication/pr-body.md`.
+- **Paso de Diego:**
+  1. Abrir https://github.com/diegoenrique1122/genesis-suite/compare/main...feat/reevaluation-continuity-20261204?expand=1.
+  2. Pegar el cuerpo preparado.
+  3. Esperar el CI en verde.
+  4. Fusionar con **merge commit**, sin squash ni rebase, y conservar la rama.
+- **Después del merge**, Workers Builds publica `main` en `genesis-os` y se verifica, sin cuentas:
+  - SHA servido en `version.json` = commit de merge;
+  - `npm run verify:cloudflare:served -- --target production --commit <merge>`;
+  - `served-sw-browser.mjs --production-public`;
+  - `public-secret-scan.mjs`;
+  - historial 91 y catálogo = estado final ensayado;
+  - datos frente al respaldo;
+  - bloqueo de Netlify.
+
+  Los resultados se documentan en un único commit posterior de documentación; no se despliega de nuevo solo para actualizar un SHA.
+
+### 13.5 Laboratorio y respaldos
+
+- **Laboratorio `genesis-restore`** (la copia de producción) retirado con `supabase stop --no-backup`: 0 contenedores, 0 volúmenes y 0 redes. No se usó `docker system prune` ni `docker volume prune`; las pilas `genesis-a25`, `genesis-f0`, `genesis-f3`, `genesis-f4` y `genesis-local-lab` siguen intactas.
+- **Respaldos.** `prod-eval-20261204` está íntegro (6/6 archivos = manifiesto) y se conserva, igual que los anteriores.
+- **Copia temporal `genesis-eval-compat`** (`7d4a1c5`, usada para la compatibilidad), retirada. No se tocaron otros worktrees ni stashes.
+
+### 13.6 Lista de cierre
+
+| Paso | Estado |
+|---|---|
+| Candidato, `verify`, compatibilidad de la interfaz actual | Hecho |
+| Respaldo, restauración y ensayo | Hecho |
+| Servidor 89 → 91 y verificación posterior | Hecho |
+| Laboratorio retirado y respaldos conservados | Hecho |
+| PR abierto, CI en verde y merge | **Diego**: sin integración de GitHub en esta sesión |
+| Despliegue de `genesis-os` y SHA servido | Tras el merge |
+| Recorrido autenticado de Diego sin guardar cambios | Opcional, Diego. Lista en el estado final |
+
+## 14. Puerta de entrada a F5 (lote de diciembre)
+
+F5 del lote = **Trainer Pro: sustituciones auditadas y alertas deterministas de fatiga/MRV en déficit**. No es la F5
+histórica del mapa («Arquitecto y nutrición»). **No se ha iniciado.** Inventario de solo lectura (código de `56ee006` y
+recuentos de producción y revisión):
+
+| Pieza | Estado actual | Para F5 |
+|---|---|---|
+| Contrato D4 de sustitución (`schema_version: 2`, `substitution.executed_name`) | En el catálogo de producción y revisión. El índice sigue al ejercicio prescrito y v1 rechaza `substitution` | Reutilizar |
+| Interfaz v2 (omitir series, omitir restantes, sustituir) | Existe detrás de `VITE_TRAINER_PRO_V2_WRITE=false` en producción y revisión. Sin v2 no se registra ninguna sustitución | Reutilizar; encenderla exige decisión |
+| Resumen de ejecución (`workoutPerformanceData.js`) e informe del coach | Distingue completadas, omitidas y sin registrar | Reutilizar |
+| Taxonomía del catálogo (`coachExerciseCatalog.js`) | Grupo muscular, región, equipo y patrón para los nombres del generador; los ejercicios personalizados no tienen grupo | Completar el mapeo de personalizados y sustitutos |
+| Equivalencias y sobrecarga progresiva (`TrainerProEngine.js`) | Para el ejercicio prescrito | Completar: progresión propia del sustituto (D4 la dejó fuera) |
+| Auditoría de la sustitución | D4 solo guarda `executed_name`. No guarda quién, cuándo ni el motivo, ni hay política de corrección | Falta |
+| Volumen semanal por grupo a partir de series ejecutadas | No existe | Falta |
+| Referencia de MRV por grupo y nivel | No existe | Falta: fuente y valores, de Diego |
+| Regla de «déficit» | No existe. Entradas disponibles: objetivo (F1) y plan efectivo (F2) | Falta: definición, de Diego |
+| Alertas deterministas y canal | Canal disponible: colas de «Hoy» del coach (F4) | Faltan las reglas y su lugar en «Hoy» |
+| Datos para calibrar | Producción: 0 sesiones de entrenamiento, 5 programas activos y 0 métricas diarias. Revisión: 2 sesiones | Sin historial real |
+| `src/services/syncWearableData.js` | Genera fatiga simulada al azar; nadie lo importa | No usarlo como fuente de alertas |
+
+La generación personalizada completa de entrenamiento **no** está especificada para esta F5 y no se da por incluida.
+
+**Decisiones mínimas de Diego:**
+1. Escritura v2: si se enciende, dónde y cuándo (primero revisión). Sin ella, las sustituciones no se registran.
+2. MRV: fuente y valores por grupo y nivel, con validación profesional.
+3. Definición y umbral de «déficit».
+4. Destinatarios y lugar de las alertas (por ejemplo, solo el coach, en «Hoy»).
+5. Trazabilidad de la sustitución: campos (quién, cuándo, motivo) y si el atleta puede corregir una sesión guardada.
+
+**Primer bloque propuesto, F5.1, sin encender v2 ni inventar umbrales.** Es el contrato del volumen ejecutado por grupo
+muscular y de la trazabilidad de la sustitución:
+- inventario y contrato en Docker y revisión;
+- cálculo determinista de series ejecutadas por grupo y semana, con sustitutos y ejercicios personalizados;
+- la sustitución con sus campos de auditoría, según la decisión 5;
+- pruebas SQL y unitarias.
+
+Las alertas de MRV en déficit van en un bloque posterior, cuando existan las decisiones 2 a 4.
+
+**Push.** No es dependencia técnica de F5: las alertas van a «Hoy» dentro de la app. Sigue como pendiente separado: PUSH-ST
+no publicado y entrega y clic sin probar. **No se declara probado.** **Google:** A1 eliminada; A2 no localizada activa en
+los proyectos revisados.
+
+## Estado final (4 de diciembre de 2026, tras la publicación del servidor)
+
+- **Servidor EVAL publicado y verificado en producción** (sección 13):
+  - historial 89 → **91**, con `20261204230000` y `20261204234500` registradas con el texto probado;
+  - catálogo = estado ensayado sobre el respaldo fresco;
+  - datos de personas idénticos (56/56) y bloqueo de Netlify 8/8.
+- **Interfaz:** candidato `56ee006`, con producto idéntico a `d29a376`, aceptado sobre el paquete servido en revisión. La
+  interfaz actual de producción (`7d4a1c5`) funciona con el servidor nuevo (F1 32/32, F2 41/41, encuesta PASS). Falta
+  **abrir y fusionar el PR**: en esta sesión no hay integración de GitHub, así que lo hace Diego (sección 13.4). Después, el
+  despliegue y la verificación del SHA servido.
+- **Laboratorio** con la copia de producción retirado; respaldos conservados e íntegros.
+- **Recorrido autenticado de Diego, opcional y sin guardar nada**, en https://genesis-os.diegoenrique1122.workers.dev/ y
+  tras el merge:
+  - como coach: ficha de un atleta → Nutrición → «Actualizar evaluación» (ver el formulario y cancelar);
+  - siguiente paso y origen y versión de las revisiones visibles.
+
+  No enviar solicitudes a atletas reales.
+- **Riesgo residual (backlog, no bloqueante):** `text-amber-300` (32 usos en otras pantallas) no se oscurece en el tema
+  claro. Fase propuesta: la próxima pasada de accesibilidad.
+- **Sin cambios por este trabajo:** Safari y dispositivos físicos sin probar; push (PUSH-ST sin publicar, entrega y clic
+  sin probar) sigue como pendiente separado. **F5 no se ha iniciado** (puerta en la sección 14).
+
+### Antecedente: estado antes de publicar (tras EVAL.5 y EVAL.6)
 
 - **Candidato listo para publicar: `d29a376`.** `release/cloudflare-migration-f4` avanzó por avance rápido
   `70129d1 → e115cef → d29a376` y el Worker `genesis-os-review` sirve `d29a376` (árbol limpio; Trainer Pro V2 e invitaciones

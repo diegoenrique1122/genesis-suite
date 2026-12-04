@@ -1,7 +1,8 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
-Estado del 4 diciembre (EVAL): corrección transversal de continuidad de evaluación y propuesta, y auditoría de 425 controles,
-validada en revisión en la rama `feat/reevaluation-continuity-20261204`; **no publicada** (requiere aprobación de Diego).
+Estado del 4 diciembre (EVAL): corrección transversal de continuidad de evaluación y propuesta, y auditoría de 429 controles,
+validada en revisión en la rama `feat/reevaluation-continuity-20261204`. **Servidor publicado en producción** (historial 91);
+interfaz pendiente del PR, que abre y fusiona Diego.
 No es F5 ni amplía su alcance. Véase `docs/audits/evaluation-continuity-2026-12-04.md`.
 
 Estado operativo del 4 diciembre: correcciones posteriores a Cloudflare D1 y D3–D12 publicadas mediante PR #5
@@ -376,6 +377,6 @@ Fuera de la numeración F0–F11 y del lote de diciembre: no inicia F5. Afecta a
 - Semáforo: revisión y acceso; nunca reinicia (vuelta a «Nuevo» rechazada en servidor). Activar programa no crea ni aprueba
   planes; aprobar, seleccionar y entrar en vigor se explican por separado.
 
-**Estado:** servidor (EVAL + EVAL.5) e interfaz validados en Docker y revisión (historial 97); el Worker de revisión sirve `d29a376` (EVAL.6) y pasa EVAL, encuesta, F1 y F2 (detalle y cifras en el informe). Producción solo leída (89).
+**Estado:** servidor (EVAL + EVAL.5) e interfaz validados en Docker y revisión (historial 97); el Worker de revisión sirve `d29a376` (EVAL.6) y pasa EVAL, encuesta, F1 y F2. **Servidor publicado en producción el 4 dic** (89 → 91, tras respaldo y ensayo; datos intactos). Interfaz: PR pendiente (Diego). Detalle en las secciones 13 y 14 del informe.
 **Pendiente:** aprobación de Diego → respaldo, ensayo `--batch eval`, servidor y PR. Safari y dispositivos físicos.
 Huecos de entrenamiento anotados para el lote F5 sin implementarlos.

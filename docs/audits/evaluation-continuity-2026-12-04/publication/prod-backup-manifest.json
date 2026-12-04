@@ -1,0 +1,39 @@
+{
+  "ref": "kfcprkjhlcimdfcxputm",
+  "started_at": "2026-12-04T21:14:20.613Z",
+  "finished_at": "2026-12-04T21:15:18.143Z",
+  "tooling_commit": "56ee006247618a2d125148cd883f7d69f44989c8",
+  "supabase_cli": "2.116.0",
+  "files": [
+    {
+      "name": "data.sql",
+      "bytes": 224362,
+      "sha256": "38ef65abc8ea27ca9664abea37189d1d3969af67faeca18a0fd94ed86bacc036"
+    },
+    {
+      "name": "history.json",
+      "bytes": 1079868,
+      "sha256": "8cfc290dd43221c60378a2dfbc2b949b634cc652216d250adb4aedd058a4ef49"
+    },
+    {
+      "name": "preimage.json",
+      "bytes": 566809,
+      "sha256": "85a44d5b9c122b3b5a1826203c5dad4316192477b8c11c154371a5449363dffe"
+    },
+    {
+      "name": "roles.sql",
+      "bytes": 530,
+      "sha256": "759ffa542c6459cebec8ee7fe925f88eba82154a3980427bff29ea6466a6e75a"
+    },
+    {
+      "name": "schema.sql",
+      "bytes": 652952,
+      "sha256": "8c7978362fd89498598d635aac10e04b6b40f99a4bc6c55caabf2200a1635665"
+    },
+    {
+      "name": "snapshot.json",
+      "bytes": 6096,
+      "sha256": "dc44a20ab0b1cdf414f5c249f44fc85e7e1f150de33d80ad861214514f1dc5fe"
+    }
+  ]
+}
