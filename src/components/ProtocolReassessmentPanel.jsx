@@ -8,7 +8,7 @@ import { goalLabel } from '../utils/goalContract.js';
 import { generateAfterRevision } from '../services/nutritionProposalService.js';
 import {
   ATHLETE_INFO_STEPS, FIELD_LABELS, OPEN_STATUSES, REASSESSMENT_REASONS, composeRequestNote, dataToReview, evaluationError,
-  nextStepInfo, originLabel, prefillAnswers, reasonById,
+  answersForScopes, coachNeedsAttention, nextStepInfo, originLabel, prefillAnswers, reasonById,
 } from '../utils/evaluationContract.js';
 
 // EVAL · «Actualizar evaluación»: el único flujo para pedir información nueva al atleta en la misma cuenta.
@@ -80,13 +80,15 @@ export default function ProtocolReassessmentPanel({ athleteId, coach = false, at
   const panelRef = useRef(null);
   const formRef = useRef(null);
 
-  const load = useCallback(async () => {
+  // keepError: tras una acción rechazada se vuelve a leer el estado sin borrar el mensaje que explica el rechazo.
+  const load = useCallback(async ({ keepError = false } = {}) => {
     if (mutating.current) return;
     const ticket = ++sequence.current;
     const result = await supabase.rpc('genesis_protocol_reevaluation', { p_athlete: athleteId ?? null });
     if (ticket !== sequence.current) return;
     if (result.error) { setError('No se pudo cargar la evaluación. Comprueba tu conexión y vuelve a intentarlo.'); return; }
-    setState(result.data); setError('');
+    setState(result.data);
+    if (!keepError) setError('');
   }, [athleteId]);
 
   // Pestaña antigua: se vuelve a leer al recuperar el foco y cada 30 s (sin tocar lo que el usuario está escribiendo).
@@ -133,32 +135,34 @@ export default function ProtocolReassessmentPanel({ athleteId, coach = false, at
       p_athlete: athleteId ?? null, p_action: action,
       p_request: action === 'REQUEST' ? null : request?.id ?? null, p_revision: action === 'REQUEST' ? null : request?.revision ?? null,
       p_scopes: compose ? sendableScopes : null,
-      p_answers: action === 'SUBMIT' ? values : null,
+      p_answers: action === 'SUBMIT' ? answersForScopes(values, activeScopes) : null,
       p_note: compose ? composedNote : reviewNote,
     };
-    let reload = false;
+    let reload = null;
     try {
       const result = await supabase.rpc('genesis_protocol_reevaluation', args);
       if (result.error) {
         setError(evaluationError(result.error, 'No se pudo guardar. Recarga e inténtalo nuevamente.'));
         // Otra pestaña ya abrió, respondió o reemplazó la solicitud: se muestra la vigente para continuar con ella.
-        if (RELOAD_CODES.test(result.error.message || '')) { setConfirming(false); setComposerMode('REQUEST'); reload = true; }
-        return;
+        // (Sin `return`: la relectura va después del `finally` y un `return` aquí la saltaría.)
+        if (RELOAD_CODES.test(result.error.message || '')) { setConfirming(false); setComposerMode('REQUEST'); reload = { keepError: true }; }
+      } else {
+        setState(result.data); setForm(null); setRequestNote(''); setReviewNote(''); setConfirming(false); setComposerMode('REQUEST'); setAnswering(false);
+        setMessage({
+          REQUEST: 'Solicitud enviada. El atleta recibirá un solo aviso y verá sus respuestas anteriores precargadas.',
+          REPLACE: 'Solicitud reemplazada. La anterior quedó cancelada con nota y el atleta recibió un solo aviso nuevo.',
+          SUBMIT: 'Evaluación enviada. Tu entrenador la revisará; tu plan vigente sigue igual mientras tanto.',
+          APPROVE: 'Evaluación aprobada. Se guardó como nueva revisión; las anteriores se conservan. Prepara la propuesta desde Nutrición.',
+        }[action] || 'Decisión guardada y notificada.');
+        // F2: aprobar con nutrición inserta una revisión de la encuesta; se prepara su propuesta en este mismo paso (no en un efecto).
+        // Después se vuelve a leer para que el siguiente paso refleje la propuesta ya preparada.
+        if (action === 'APPROVE' && coach && athleteId && (request?.scopes || []).includes('NUTRITION')) { await generateAfterRevision(supabase, athleteId); reload = {}; }
       }
-      setState(result.data); setForm(null); setRequestNote(''); setReviewNote(''); setConfirming(false); setComposerMode('REQUEST'); setAnswering(false);
-      setMessage({
-        REQUEST: 'Solicitud enviada. El atleta recibirá un solo aviso y verá sus respuestas anteriores precargadas.',
-        REPLACE: 'Solicitud reemplazada. La anterior quedó cancelada con nota y el atleta recibió un solo aviso nuevo.',
-        SUBMIT: 'Evaluación enviada. Tu entrenador la revisará; tu plan vigente sigue igual mientras tanto.',
-        APPROVE: 'Evaluación aprobada. Se guardó como nueva revisión; las anteriores se conservan. Prepara la propuesta desde Nutrición.',
-      }[action] || 'Decisión guardada y notificada.');
-      // F2: aprobar con nutrición inserta una revisión de la encuesta; se prepara su propuesta en este mismo paso (no en un efecto).
-      if (action === 'APPROVE' && coach && athleteId && (request?.scopes || []).includes('NUTRITION')) await generateAfterRevision(supabase, athleteId);
     } finally {
       mutating.current = false;
       setBusy(false);
     }
-    if (reload) await load();
+    if (reload) await load(reload);
   }
 
   if (!state) return error ? <p role="alert" className="genesis-workflow-panel">{uiText(error, locale)} <button type="button" className="underline" onClick={() => void load()}>{uiText('Reintentar', locale)}</button></p> : null;
@@ -174,7 +178,7 @@ export default function ProtocolReassessmentPanel({ athleteId, coach = false, at
   ];
   const survey = evaluation?.survey;
 
-  return <details ref={panelRef} className="genesis-workflow-panel" data-testid="protocol-reevaluation-panel" data-next-step={evaluation?.nextStep || ''} open={open || !!message || !!initialScope || athleteInfo}>
+  return <details ref={panelRef} className="genesis-workflow-panel" data-testid="protocol-reevaluation-panel" data-next-step={evaluation?.nextStep || ''} open={open || !!message || !!initialScope || athleteInfo || (coach && coachNeedsAttention(evaluation?.nextStep))}>
     <summary className="flex cursor-pointer items-center gap-2 font-bold"><ClipboardCheck size={17} aria-hidden="true" />{uiText('Actualizar evaluación', locale)}{request ? ` · ${uiText(statuses[request.status], locale)}` : ''}</summary>
     <div className="mt-4 space-y-4 text-sm">
       {message ? <p role="status" className="text-emerald-200">{uiText(message, locale)}</p> : null}

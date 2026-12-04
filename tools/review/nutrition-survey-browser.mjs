@@ -83,14 +83,30 @@ try{
  await coachPage.goto(app+'/coach/client/'+ap.id);
  await coachPage.getByRole('button',{name:'Nutrición y UI',exact:true}).click();
  await coachPage.getByText('Objetivo corregido QA',{exact:true}).waitFor();
- await coachPage.getByRole('button',{name:'Preparar propuesta semanal'}).click();
+ // EVAL: «Preparar propuesta semanal» se aclaró como «Crear borrador manual desde la encuesta» (misma precarga, no aprueba nada).
+ assert.equal(await coachPage.getByRole('button',{name:'Preparar propuesta semanal'}).count(),0);
+ await coachPage.getByRole('button',{name:'Crear borrador manual desde la encuesta',exact:true}).click();
  assert.ok(await coachPage.locator('input').evaluateAll(items=>items.some(input=>/pollo/i.test(input.value))));
  await coachPage.getByRole('button',{name:'Cancelar',exact:true}).click();
- coachPage.once('dialog',d=>d.accept());
- // Desde 2eb55d3 el botón se llama «Solicitar actualización nutricional» (misma acción RESET y mismo mensaje).
- await coachPage.getByRole('button',{name:'Solicitar actualización nutricional',exact:true}).click();
- await coachPage.getByText('Se solicitó una nueva encuesta.',{exact:true}).waitFor();
- console.log('PASS interfaz del atleta, plan efectivo, prellenado y solicitud de nueva encuesta');
+ // EVAL: «Solicitar actualización nutricional» (reabría la encuesta con RESET) se consolidó en «Actualizar evaluación» de General:
+ // confirmación previa, una sola solicitud abierta, la encuesta no se reinicia y el plan vigente se conserva.
+ assert.equal(await coachPage.getByRole('button',{name:'Solicitar actualización nutricional'}).count(),0);
+ const surveyBefore=check(await survey(coach));
+ await coachPage.getByTestId('survey-request-evaluation').click();
+ await coachPage.getByTestId('reevaluation-compose').waitFor();
+ await coachPage.getByTestId('reevaluation-review-request').click();
+ await coachPage.getByTestId('reevaluation-confirm').waitFor();
+ assert.equal(check(await coach.c.rpc('genesis_protocol_reevaluation',{p_athlete:ap.id})).request?.status??null,null,'no se envía antes de confirmar');
+ await coachPage.getByTestId('reevaluation-send').click();
+ await coachPage.getByText('Solicitud enviada.',{exact:false}).waitFor();
+ const evaluation=check(await coach.c.rpc('genesis_protocol_reevaluation',{p_athlete:ap.id}));
+ assert.equal(evaluation.request.status,'PENDING_ATHLETE');
+ assert.deepEqual(evaluation.request.scopes,['NUTRITION']);
+ const surveyAfter=check(await survey(coach));
+ assert.equal(surveyAfter.revision,surveyBefore.revision);assert.equal(surveyAfter.pending,false);
+ assert.equal(surveyAfter.latest.answers.goal,'Objetivo corregido QA');
+ assert.equal(check(await ath.c.rpc('genesis_get_effective_nutrition_plan',{p_program_id:program.id,p_day_type:'EVERY_DAY'})).state,'EFFECTIVE');
+ console.log('PASS interfaz del atleta, plan efectivo, prellenado y «Actualizar evaluación» sin reiniciar la encuesta ni el plan');
 }finally{
  await browser?.close();dev?.kill();
  for(const user of [other,ath,coach]) check(await admin.auth.admin.deleteUser(user.id));

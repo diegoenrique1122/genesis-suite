@@ -1041,7 +1041,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
                   {editAlerts.length === 0 && <p className="text-xs text-neutral-600 font-mono text-center py-4">{uiText("No hay banners activos.", locale)}</p>}
                   {editAlerts.map(alert => (
                     <div key={alert.id} className="bg-black border border-neutral-800 rounded-2xl p-3 flex flex-col gap-2 relative">
-                      <button onClick={() => handleRemoveAlert(alert.id)} className="absolute top-3 right-3 text-neutral-600 hover:text-red-500"><X size={14}/></button>
+                      <button type="button" aria-label={uiText("Eliminar alerta", locale)} onClick={() => handleRemoveAlert(alert.id)} className="absolute top-3 right-3 text-neutral-600 hover:text-red-500"><X size={14}/></button>
                       <select value={alert.color} onChange={(e) => handleAlertChange(alert.id, 'color', e.target.value)} className="bg-neutral-900 border border-neutral-700 rounded p-1.5 text-[10px] font-bold outline-none text-white w-2/3">
                         <option value="red">{uiText("🔴 Rojo (Máxima/Innegociable)", locale)}</option><option value="amber">{uiText("🟠 Ámbar (Aviso/Nota)", locale)}</option><option value="blue">{uiText("🔵 Azul (Info/Teoría)", locale)}</option><option value="green">{uiText("🟢 Verde (Éxito/Motivación)", locale)}</option><option value="purple">{uiText("🟣 Púrpura (Especial)", locale)}</option>
                       </select>
@@ -1069,7 +1069,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 max-h-[400px] overflow-y-auto pr-2">
                 {editTools.map(tool => (
                   <div key={tool.id} className="bg-black border border-neutral-800 rounded-2xl p-4 relative group">
-                    <button onClick={() => handleRemoveTool(tool.id)} className="absolute top-2 right-2 text-neutral-600 hover:text-red-500"><X size={16}/></button>
+                    <button type="button" aria-label={uiText("Eliminar herramienta", locale)} onClick={() => handleRemoveTool(tool.id)} className="absolute top-2 right-2 text-neutral-600 hover:text-red-500"><X size={16}/></button>
 
                     <div className="flex gap-2 mb-3">
                       <div className="w-1/3">
@@ -1146,7 +1146,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         {editChart.datasets?.map(ds => (
                           <div key={ds.id} className="bg-neutral-950 border border-neutral-800 rounded-xl p-3 flex flex-col gap-3 relative group">
-                            <button onClick={() => handleRemoveDataset(ds.id)} className="absolute top-3 right-3 text-neutral-600 hover:text-red-500"><X size={14}/></button>
+                            <button type="button" aria-label={uiText("Eliminar serie", locale)} onClick={() => handleRemoveDataset(ds.id)} className="absolute top-3 right-3 text-neutral-600 hover:text-red-500"><X size={14}/></button>
                             <div className="flex gap-2 w-[90%]">
                               <input type="text" value={ds.label} onChange={(e) => handleDatasetChange(ds.id, 'label', e.target.value)} placeholder={uiText("Nombre de la Leyenda", locale)} className="flex-1 bg-black border border-neutral-800 rounded p-1.5 text-xs font-bold text-white outline-none focus:border-neutral-500"/>
                               <select value={ds.color} onChange={(e) => handleDatasetChange(ds.id, 'color', e.target.value)} className={`bg-black border border-neutral-800 rounded p-1.5 text-[10px] font-bold outline-none cursor-pointer w-24 ${ds.color === 'blue' ? 'text-blue-500' : ds.color === 'red' ? 'text-red-500' : ds.color === 'green' ? 'text-green-500' : ds.color === 'amber' ? 'text-amber-500' : ds.color === 'orange' ? 'text-orange-500' : 'text-slate-400'}`}>
@@ -1391,21 +1391,21 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="bg-black border border-neutral-800 rounded-2xl p-3 relative group">
                       <div className="aspect-[3/4] rounded-xl overflow-hidden bg-neutral-900 mb-2">
-                        {signedGalleryUrls.front ? (<img src={signedGalleryUrls.front || undefined} alt={uiText("Frente", locale)} className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" onClick={() => signedGalleryUrls.front && window.open(signedGalleryUrls.front, '_blank', 'noopener,noreferrer')} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? uiText("Cargando foto…", locale) : currentPhotoSet.front_path || currentPhotoSet.front_url ? uiText("Foto no disponible", locale) : uiText("Sin foto de frente", locale)}</div>}
+                        {signedGalleryUrls.front ? (<img src={signedGalleryUrls.front || undefined} alt={uiText("Frente", locale)} className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" role="button" tabIndex={0} onClick={() => signedGalleryUrls.front && window.open(signedGalleryUrls.front, '_blank', 'noopener,noreferrer')} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.click(); } }} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? uiText("Cargando foto…", locale) : currentPhotoSet.front_path || currentPhotoSet.front_url ? uiText("Foto no disponible", locale) : uiText("Sin foto de frente", locale)}</div>}
                       </div>
                       <span className="text-[10px] font-black uppercase text-neutral-400 tracking-widest block text-center">{uiText("1. Frente", locale)}</span>
                     </div>
 
                     <div className="bg-black border border-neutral-800 rounded-2xl p-3 relative group">
                       <div className="aspect-[3/4] rounded-xl overflow-hidden bg-neutral-900 mb-2">
-                        {signedGalleryUrls.side ? (<img src={signedGalleryUrls.side || undefined} alt={uiText("Perfil", locale)} className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" onClick={() => signedGalleryUrls.side && window.open(signedGalleryUrls.side, '_blank', 'noopener,noreferrer')} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? uiText("Cargando foto…", locale) : currentPhotoSet.side_path || currentPhotoSet.side_url ? uiText("Foto no disponible", locale) : uiText("Sin foto de perfil", locale)}</div>}
+                        {signedGalleryUrls.side ? (<img src={signedGalleryUrls.side || undefined} alt={uiText("Perfil", locale)} className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" role="button" tabIndex={0} onClick={() => signedGalleryUrls.side && window.open(signedGalleryUrls.side, '_blank', 'noopener,noreferrer')} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.click(); } }} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? uiText("Cargando foto…", locale) : currentPhotoSet.side_path || currentPhotoSet.side_url ? uiText("Foto no disponible", locale) : uiText("Sin foto de perfil", locale)}</div>}
                       </div>
                       <span className="text-[10px] font-black uppercase text-neutral-400 tracking-widest block text-center">{uiText("2. Perfil / Lado", locale)}</span>
                     </div>
 
                     <div className="bg-black border border-neutral-800 rounded-2xl p-3 relative group">
                       <div className="aspect-[3/4] rounded-xl overflow-hidden bg-neutral-900 mb-2">
-                        {signedGalleryUrls.back ? (<img src={signedGalleryUrls.back || undefined} alt={uiText("Espalda", locale)} className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" onClick={() => signedGalleryUrls.back && window.open(signedGalleryUrls.back, '_blank', 'noopener,noreferrer')} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? uiText("Cargando foto…", locale) : currentPhotoSet.back_path || currentPhotoSet.back_url ? uiText("Foto no disponible", locale) : uiText("Sin foto de espalda", locale)}</div>}
+                        {signedGalleryUrls.back ? (<img src={signedGalleryUrls.back || undefined} alt={uiText("Espalda", locale)} className="w-full h-full object-cover group-hover:scale-105 transition-transform cursor-pointer" role="button" tabIndex={0} onClick={() => signedGalleryUrls.back && window.open(signedGalleryUrls.back, '_blank', 'noopener,noreferrer')} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.click(); } }} />) : <div className="h-full flex items-center justify-center p-4 text-center text-xs text-neutral-500">{gallerySigning ? uiText("Cargando foto…", locale) : currentPhotoSet.back_path || currentPhotoSet.back_url ? uiText("Foto no disponible", locale) : uiText("Sin foto de espalda", locale)}</div>}
                       </div>
                       <span className="text-[10px] font-black uppercase text-neutral-400 tracking-widest block text-center">{uiText("3. Espalda", locale)}</span>
                     </div>

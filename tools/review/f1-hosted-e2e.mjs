@@ -398,12 +398,16 @@ try {
     ok('C.4', 'aprobación del coach: objetivo MUSCLE_GAIN, historial con el anterior y etiqueta legible en la ficha',
       'MUSCLE_GAIN/MAINTENANCE→MUSCLE_GAIN/Ganancia muscular', `${(await profile(a1.profileId)).goal}/${approvedBody.history?.[0]?.previous_goal}→${approvedBody.history?.[0]?.proposed_goal}/${shown}`);
     // Encuesta reabierta por el coach: el atleta ve el objetivo legible (no el código) y su respuesta no cambia el objetivo.
+    // EVAL: «Solicitar actualización nutricional» (RESET desde la interfaz) se consolidó en «Actualizar evaluación» de General
+    // (tools/review/evaluation-continuity-e2e.mjs). RESET sigue en el servidor para pestañas antiguas; aquí se usa por la RPC del
+    // coach para conservar lo que prueba este paso: el atleta ve el objetivo legible y su respuesta no cambia el objetivo.
     await c.page.goto(`${APP}/coach/client/${a1.profileId}?tab=nutrition`);
-    const reopen = c.page.getByRole('button', { name: /Solicitar actualización nutricional/ });
-    await reopen.waitFor();
-    const reset = expectResponse(c.page, (r) => r.url().includes('/rpc/genesis_nutrition_survey') && r.request().postDataJSON()?.p_action === 'RESET');
-    await reopen.click();
-    ok('C.5', 'el coach reabre la encuesta nutricional (sin tocar el objetivo)', '200', String((await reset).status()));
+    await c.page.getByTestId('survey-request-evaluation').waitFor();
+    const legacyButtons = await c.page.getByRole('button', { name: /Solicitar actualización nutricional/ }).count();
+    const surveyBefore = checked(await ce.client.rpc('genesis_nutrition_survey', { p_athlete: a1.profileId }), 'encuesta antes del RESET');
+    const reset = await ce.client.rpc('genesis_nutrition_survey', { p_athlete: a1.profileId, p_action: 'RESET', p_revision: surveyBefore.revision });
+    ok('C.5', 'el coach reabre la encuesta (RPC; en la interfaz el único canal es «Actualizar evaluación») sin tocar el objetivo', '0/true',
+      `${legacyButtons}/${!reset.error && reset.data?.pending === true}`);
     await c.close();
 
     a = await session(a1, 'movil');
@@ -445,6 +449,8 @@ try {
     const a = await session(a1, 'escritorio');
     const panel = a.page.getByTestId('protocol-reevaluation-panel');
     await panel.waitFor();
+    // EVAL: el atleta abre el formulario con «Revisar mi evaluación» (acción recomendada del aviso).
+    await panel.getByTestId('reevaluation-review-own').click();
     const goalInput = panel.getByLabel('Objetivo que quieres trabajar');
     const prefilled = await goalInput.inputValue();
     const inputs = panel.locator('textarea[required], input[required]:not([type=checkbox]):not([type=radio])');
@@ -453,7 +459,12 @@ try {
     for (let i = 0; i < await required.count(); i += 1) { const el = required.nth(i); if (!(await el.inputValue())) await el.selectOption({ index: 1 }); }
     const sent = expectResponse(a.page, (r) => r.url().includes('/rpc/genesis_protocol_reevaluation') && r.request().postDataJSON()?.p_action === 'SUBMIT');
     await panel.getByRole('button', { name: 'Enviar evaluación al coach', exact: true }).click();
-    const sentBody = await (await sent).json();
+    const sentResponse = await sent;
+    const sentBody = await sentResponse.json();
+    if (!sentBody?.request?.id) {
+      const shown = await panel.getByRole('alert').allInnerTexts().catch(() => []);
+      throw new Error(`SUBMIT de la reevaluación sin solicitud (HTTP ${sentResponse.status()}): ${redact(JSON.stringify(sentBody)).slice(0, 400)} · interfaz: ${shown.join(' | ').slice(0, 200)}`);
+    }
     await a.close();
     checked(await ceClient.rpc('genesis_protocol_reevaluation', { p_athlete: a1.profileId, p_action: 'APPROVE', p_request: sentBody.request.id, p_revision: sentBody.request.revision, p_note: 'Aprobada.' }), 'reevaluación APPROVE');
     const after = checked(await a1.client.rpc('genesis_nutrition_survey', { p_athlete: a1.profileId }), 'encuesta después');

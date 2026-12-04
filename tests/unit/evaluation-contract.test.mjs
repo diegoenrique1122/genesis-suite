@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   ATHLETE_INFO_STEPS, EVALUATION_ERRORS, FIELD_LABELS, NEXT_STEPS, NUTRITION_FIELDS, ORIGIN_LABELS, QUESTIONNAIRE_VERSION,
-  REASSESSMENT_REASONS, composeRequestNote, dataToReview, evaluationError, missingNutritionFields, nextStepInfo, originLabel,
+  REASSESSMENT_REASONS, answersForScopes, coachNeedsAttention, composeRequestNote, dataToReview, evaluationError, missingNutritionFields, nextStepInfo, originLabel,
   prefillAnswers, reasonById, routineStatusOptions,
 } from '../../src/utils/evaluationContract.js';
 import { EN_INTERFACE } from '../../src/i18n/interfaceCatalog.js';
@@ -47,6 +47,13 @@ test('cada siguiente paso que devuelve el servidor tiene explicación para coach
   assert.equal(nextStepInfo('DESCONOCIDO'), null);
 });
 
+test('el panel del coach se abre solo cuando el coach tiene algo que hacer (el siguiente paso no queda plegado)', () => {
+  const attention = Object.keys(NEXT_STEPS).filter(coachNeedsAttention).sort();
+  assert.deepEqual(attention, ['COMPLETE_MISSING', 'NO_COACH', 'PREPARE_PROPOSAL', 'PROPOSAL_BLOCKED', 'PROPOSAL_READY', 'SURVEY_PENDING']);
+  assert.equal(coachNeedsAttention('UP_TO_DATE'), false);
+  assert.equal(coachNeedsAttention(undefined), false);
+});
+
 test('el mensaje recomendado al atleta es el mismo en la interfaz y en el aviso del servidor', () => {
   const server = MIGRATION.match(/request_message constant text := '([^']+)'/)[1];
   assert.equal(NEXT_STEPS.REASSESSMENT_PENDING_ATHLETE.athlete, server);
@@ -86,6 +93,22 @@ test('precarga: reutiliza respuestas anteriores y deja vacío (resaltado) lo que
   assert.equal(empty.nutrition.meals, '');
   assert.equal(empty.training.experience, '');
   assert.equal(prefillAnswers({ nutrition: { answers: { meals: '9', trainingSessions: '20', activityLevel: 'X' } } }).nutrition.meals, '');
+});
+
+test('envío: solo viajan las respuestas de los módulos solicitados (los vacíos de otros módulos harían fallar el servidor)', () => {
+  const values = prefillAnswers(null, { goalText: 'Pérdida de grasa' });
+  // Precarga sin datos: entrenamiento y sesiones vacíos; el servidor los convierte a entero solo si el módulo viaja.
+  assert.equal(values.training.daysPerWeek, '');
+  assert.equal(values.nutrition.trainingSessions, '');
+  assert.deepEqual(Object.keys(answersForScopes(values, ['NUTRITION'])), ['nutrition']);
+  assert.deepEqual(Object.keys(answersForScopes(values, ['TRAINING'])), ['training']);
+  assert.deepEqual(Object.keys(answersForScopes(values, ['NUTRITION', 'TRAINING', 'WOMENS_PERFORMANCE'])), ['nutrition', 'training', 'womensPerformance']);
+  assert.deepEqual(answersForScopes(values, ['OTRO']), {});
+  assert.deepEqual(answersForScopes(null, ['NUTRITION']), {});
+  assert.equal(answersForScopes(values, ['NUTRITION']).nutrition, values.nutrition);
+  // Los casts a entero que motivan la regla siguen en el servidor (migración base de la reevaluación).
+  const base = readFileSync(new URL('../../supabase/migrations/20261130025015_protocol_reevaluation.sql', import.meta.url), 'utf8');
+  assert.match(base, /\(p_answers->'training'->>'daysPerWeek'\)::integer/);
 });
 
 test('datos a revisar según el alcance, con lo que falta marcado', () => {

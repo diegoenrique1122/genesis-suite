@@ -453,7 +453,7 @@ export default function ElArquitecto() {
       {selectedAlertModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className={`bg-[#111] border rounded-3xl max-w-md w-full p-6 shadow-2xl relative animate-in zoom-in-95 duration-200 ${getAlertClasses(selectedAlertModal.color).border}`}>
-            <button onClick={() => setSelectedAlertModal(null)} className="absolute top-4 right-4 text-neutral-500 hover:text-white"><X size={20}/></button>
+            <button type="button" aria-label={uiText("Cerrar", locale)} onClick={() => setSelectedAlertModal(null)} className="absolute top-4 right-4 text-neutral-500 hover:text-white"><X size={20}/></button>
             <div className={`w-12 h-12 rounded-xl mb-4 flex items-center justify-center border ${getAlertClasses(selectedAlertModal.color).bg} ${getAlertClasses(selectedAlertModal.color).border} ${getAlertClasses(selectedAlertModal.color).text}`}><Bell size={20}/></div>
             <h2 className={`text-lg font-black uppercase mb-2 ${getAlertClasses(selectedAlertModal.color).text}`}>{selectedAlertModal.title}</h2>
             <p className="text-sm font-mono text-neutral-300 leading-relaxed whitespace-pre-wrap">{selectedAlertModal.desc}</p>
@@ -465,7 +465,7 @@ export default function ElArquitecto() {
       {selectedToolModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className={`bg-[#111] border border-blue-900/50 rounded-3xl w-full p-6 sm:p-8 shadow-[0_0_50px_rgba(37,99,235,0.1)] relative max-h-[90vh] overflow-y-auto ${selectedToolModal.showChart && coachChart?.enabled ? 'max-w-4xl' : 'max-w-2xl'}`}>
-            <button onClick={() => setSelectedToolModal(null)} className="absolute top-4 right-4 text-neutral-500 hover:text-white"><X size={20}/></button>
+            <button type="button" aria-label={uiText("Cerrar", locale)} onClick={() => setSelectedToolModal(null)} className="absolute top-4 right-4 text-neutral-500 hover:text-white"><X size={20}/></button>
             <h2 className="text-xl font-black uppercase text-blue-400 mb-6 flex items-center gap-3">
               <DynamicIcon name={selectedToolModal.icon} size={24}/> {selectedToolModal.title}
             </h2>
@@ -555,7 +555,7 @@ export default function ElArquitecto() {
 
         {/* CALENDARIO VIP */}
         <div className={`border rounded-3xl transition-all duration-500 shadow-xl overflow-hidden ${athlete?.b2c_plan === 'ELITE' ? 'bg-[#111] border-amber-500/30' : 'bg-black/50 border-neutral-800 opacity-60'}`}>
-          <div onClick={() => athlete?.b2c_plan === 'ELITE' ? setVipExpanded(!vipExpanded) : alert(uiText("Función exclusiva VIP.", locale))} className="p-6 flex items-center justify-between cursor-pointer hover:bg-white/5 transition-colors">
+          <div role="button" tabIndex={0} aria-expanded={athlete?.b2c_plan === 'ELITE' ? vipExpanded : undefined} onClick={() => athlete?.b2c_plan === 'ELITE' ? setVipExpanded(!vipExpanded) : alert(uiText("Función exclusiva VIP.", locale))} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.click(); } }} className="p-6 flex items-center justify-between cursor-pointer hover:bg-white/5 transition-colors">
             <div className="flex items-center gap-4">
               <div className={`w-12 h-12 rounded-full flex items-center justify-center border shrink-0 ${athlete?.b2c_plan === 'ELITE' ? 'bg-amber-500/10 border-amber-500/30 text-amber-500' : 'bg-neutral-900 border-neutral-700 text-neutral-500'}`}><Calendar size={24}/></div>
               <div>

@@ -127,6 +127,9 @@ export const NEXT_STEPS = Object.freeze({
 });
 export const nextStepInfo = (code) => NEXT_STEPS[code] || null;
 
+// Pasos en los que el coach tiene algo que hacer: el panel se abre solo para que el siguiente paso no quede oculto.
+export const coachNeedsAttention = (code) => ['action', 'warn'].includes(NEXT_STEPS[code]?.tone);
+
 // Pasos que el atleta ve en su panel aunque no haya una solicitud abierta (informan pasos pendientes sin bloquear la plataforma).
 export const ATHLETE_INFO_STEPS = Object.freeze(['NO_COACH', 'SURVEY_PENDING', 'SURVEY_WAITS_PROGRAM', 'COMPLETE_MISSING', 'GOAL_CHANGE_OPEN']);
 
@@ -157,6 +160,19 @@ export function prefillAnswers(previous, { goalText = '' } = {}) {
     },
     womensPerformance: { openApp: false },
   };
+}
+
+// Respuestas que se envían: solo las de los módulos solicitados. La precarga deja vacíos ('') los módulos no pedidos y el
+// servidor (private.genesis_protocol_training_base, IMMUTABLE) convierte días, minutos y sesiones a entero: un '' de un módulo
+// no solicitado haría fallar el envío (22P02) y además se guardaría como respuesta. Lo no solicitado no viaja ni se guarda.
+export const SCOPE_ANSWER_KEYS = Object.freeze({ NUTRITION: 'nutrition', TRAINING: 'training', WOMENS_PERFORMANCE: 'womensPerformance' });
+export function answersForScopes(values, scopes = []) {
+  const out = {};
+  for (const scope of scopes) {
+    const key = SCOPE_ANSWER_KEYS[scope];
+    if (key && values?.[key]) out[key] = values[key];
+  }
+  return out;
 }
 
 // Qué datos se revisan según el alcance (lo ve el coach antes de enviar y el atleta en su formulario).

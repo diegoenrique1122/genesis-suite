@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-04T15:49:29.026Z",
+  "base": "207|82|40|52|c985af3e2ae97ecd7098a539557acc4b|e0995e2c01eea2db2a1e02e48b615382|9d2b3a151a92125f424ce628bd308637|7f9fb3ee301cab6d042932913af64371|2ed1c1f7f849208592aa30b76a0adf4d|833bb7f994791b5b3cd1da074d423d47",
+  "eval": "212|82|41|52|fe319e11626e3b2be2b501f3c5c75d03|e0995e2c01eea2db2a1e02e48b615382|39cd68ad32ea29354d6834393e189c40|7f9fb3ee301cab6d042932913af64371|2ed1c1f7f849208592aa30b76a0adf4d|833bb7f994791b5b3cd1da074d423d47",
+  "results": [
+    {
+      "id": "C.1",
+      "description": "Base: EVAL ausente; se toma la huella del catálogo y de los datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2",
+      "description": "Aplicar sobre la base: correcto (huella de las tres funciones comprobada en el preflight)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2b",
+      "description": "Aplicar no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.3",
+      "description": "Aplicar otra vez: rechazado (GENESIS_EVAL_ALREADY_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.4",
+      "description": "Revertir: huella EXACTA de la base (definiciones restauradas, disparador y funciones nuevas retirados)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.4b",
+      "description": "Revertir no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.5",
+      "description": "Revertir otra vez: rechazado (GENESIS_EVAL_NOT_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6",
+      "description": "Catálogo divergente (otra definición instalada): la migración se niega (GENESIS_EVAL_BASELINE_MISMATCH)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7",
+      "description": "Reaplicar: misma huella EVAL que la primera aplicación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7b",
+      "description": "Reaplicar no cambia datos",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

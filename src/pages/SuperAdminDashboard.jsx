@@ -967,7 +967,7 @@ export default function SuperAdminDashboard() {
                   <div className="flex items-center gap-6">
                     <div className={`w-32 h-32 border-2 border-dashed ${activeTheme.border} rounded-2xl flex items-center justify-center bg-black/30 overflow-hidden relative group hover:border-white transition-colors`}>
                       {globalSettings.watermark_url ? <img src={globalSettings.watermark_url} alt={copy('Marca de Agua', 'Watermark')} className="w-full h-full object-contain p-2 opacity-50"/> : <Upload size={24} className="opacity-50"/>}
-                      <input type="file" accept="image/*" onChange={(e) => setWatermarkFile(e.target.files[0])} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"/>
+                      <input type="file" accept="image/*" aria-label={copy("Subir marca de agua", "Upload watermark")} onChange={(e) => setWatermarkFile(e.target.files[0])} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"/>
                     </div>
                     <p className="text-xs font-mono opacity-50 max-w-xs">{copy("Haz clic en el recuadro para subir una imagen PNG transparente de alta resolución.", "Click the box to upload a high-resolution transparent PNG image.")}</p>
                   </div>
@@ -976,11 +976,11 @@ export default function SuperAdminDashboard() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                   <div className="bg-black/30 border border-neutral-800/50 rounded-2xl p-5">
                     <label className="text-[10px] font-black uppercase opacity-60 flex justify-between mb-3"><span>{copy("Opacidad Visual", "Visual Opacity")}</span> <span className={activeTheme.accent}>{globalSettings.watermark_opacity}%</span></label>
-                    <input type="range" min="1" max="100" value={globalSettings.watermark_opacity} onChange={(e) => setGlobalSettings({...globalSettings, watermark_opacity: e.target.value})} className="w-full accent-white"/>
+                    <input type="range" min="1" max="100" aria-label={copy("Opacidad Visual", "Visual Opacity")} value={globalSettings.watermark_opacity} onChange={(e) => setGlobalSettings({...globalSettings, watermark_opacity: e.target.value})} className="w-full accent-white"/>
                   </div>
                   <div className="bg-black/30 border border-neutral-800/50 rounded-2xl p-5">
                     <label className="text-[10px] font-black uppercase opacity-60 flex justify-between mb-3"><span>{copy("Tamaño en Pantalla", "On-screen Size")}</span> <span className={activeTheme.accent}>{globalSettings.watermark_size}%</span></label>
-                    <input type="range" min="10" max="150" value={globalSettings.watermark_size} onChange={(e) => setGlobalSettings({...globalSettings, watermark_size: e.target.value})} className="w-full accent-white"/>
+                    <input type="range" min="10" max="150" aria-label={copy("Tamaño en Pantalla", "On-screen Size")} value={globalSettings.watermark_size} onChange={(e) => setGlobalSettings({...globalSettings, watermark_size: e.target.value})} className="w-full accent-white"/>
                   </div>
                 </div>
 

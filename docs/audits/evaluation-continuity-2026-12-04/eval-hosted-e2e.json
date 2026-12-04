@@ -1,0 +1,379 @@
+{
+  "run": "ev8c079c",
+  "served": "local",
+  "at": "2026-12-04T17:18:01.869Z",
+  "results": [
+    {
+      "id": "K0",
+      "desc": "paquete de esta rama: apunta a revisión y no contiene el ref de producción",
+      "expected": "true/false",
+      "observed": "true/false",
+      "pass": true
+    },
+    {
+      "id": "K1",
+      "desc": "EVAL instalada en revisión (servidor)",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "S0",
+      "desc": "fixtures: J sin propuesta, X con cuestionario v1, C2 sin programa, N2 nuevo con datos heredados",
+      "expected": "PREPARE_PROPOSAL/COMPLETE_MISSING/SURVEY_WAITS_PROGRAM/NUTRITION_NOT_INCLUDED",
+      "observed": "PREPARE_PROPOSAL/COMPLETE_MISSING/SURVEY_WAITS_PROGRAM/NUTRITION_NOT_INCLUDED",
+      "pass": true
+    },
+    {
+      "id": "V1.1",
+      "desc": "J: General explica el siguiente paso único (preparar la propuesta)",
+      "expected": "PREPARE_PROPOSAL",
+      "observed": "PREPARE_PROPOSAL",
+      "pass": true
+    },
+    {
+      "id": "V1.2",
+      "desc": "J: el texto dice que no hace falta volver a preguntar",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V1.3",
+      "desc": "J: «Abrir Nutrición» lleva a la pestaña con «Preparar propuesta»",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V1.3b",
+      "desc": "J: sin zona horaria confirmada no se puede preparar (no se inventa)",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V1.4",
+      "desc": "J: la propuesta queda como borrador (READY), no aprobada",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V1.5",
+      "desc": "J: la encuesta sigue teniendo una sola revisión (no se re-preguntó)",
+      "expected": "1",
+      "observed": "1",
+      "pass": true
+    },
+    {
+      "id": "V2.1",
+      "desc": "X: la encuesta muestra versión del cuestionario y lo que falta",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V2.2",
+      "desc": "X: ya no hay botón para reabrir la encuesta por un segundo canal",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "V2.3",
+      "desc": "X: «Preparar propuesta semanal» se aclaró como borrador manual",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "V2.4",
+      "desc": "X: lleva a General con el formulario y el motivo nutricional preseleccionado",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V3.1",
+      "desc": "confirmación previa: atleta, alcance, motivo, datos a revisar (con lo que falta), qué se conserva y estado del plan",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V3.2",
+      "desc": "el envío no ocurre hasta confirmar",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "V3.3",
+      "desc": "una sola solicitud abierta; siguiente paso: esperar al atleta",
+      "expected": "1/REASSESSMENT_PENDING_ATHLETE",
+      "observed": "1/REASSESSMENT_PENDING_ATHLETE",
+      "pass": true
+    },
+    {
+      "id": "V3.4",
+      "desc": "un solo aviso al atleta con el título acordado y destino /client",
+      "expected": "1/Actualiza tu evaluación//client",
+      "observed": "1/Actualiza tu evaluación//client",
+      "pass": true
+    },
+    {
+      "id": "V3.5",
+      "desc": "pestaña antigua: mensaje accionable y muestra la solicitud vigente para continuarla",
+      "expected": "1/1",
+      "observed": "1/1",
+      "pass": true
+    },
+    {
+      "id": "V4.1",
+      "desc": "El Arquitecto remite a «Revisar mi evaluación» y no ofrece otro formulario",
+      "expected": "0/0",
+      "observed": "0/0",
+      "pass": true
+    },
+    {
+      "id": "V5.1",
+      "desc": "mensaje recomendado al atleta",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V5.2",
+      "desc": "contraste del aviso (tema oscuro) ≥ 4,5:1",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V5.3",
+      "desc": "foco en el primer campo del formulario",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V5.4",
+      "desc": "respuestas anteriores precargadas; lo que falta, vacío y resaltado",
+      "expected": "avena, yogur, pollo, arroz//2",
+      "observed": "avena, yogur, pollo, arroz//2",
+      "pass": true
+    },
+    {
+      "id": "V5.5",
+      "desc": "sin desbordamiento horizontal en móvil",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V6.1",
+      "desc": "confirmación de reemplazo",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V6.2",
+      "desc": "la anterior queda cancelada y hay una sola abierta; un aviso nuevo (2 en total)",
+      "expected": "CANCELLED,PENDING_ATHLETE/1/2",
+      "observed": "CANCELLED,PENDING_ATHLETE/1/2",
+      "pass": true
+    },
+    {
+      "id": "V7.1",
+      "desc": "el envío sobre la solicitud reemplazada se rechaza con un mensaje accionable",
+      "expected": "PENDING_ATHLETE",
+      "observed": "PENDING_ATHLETE",
+      "pass": true
+    },
+    {
+      "id": "V7.2",
+      "desc": "la pestaña se actualiza a la solicitud vigente sin perder lo escrito",
+      "expected": "HIGH/5",
+      "observed": "HIGH/5",
+      "pass": true
+    },
+    {
+      "id": "V7.3",
+      "desc": "enviada: el coach revisa; un solo aviso al coach",
+      "expected": "PENDING_COACH/1",
+      "observed": "PENDING_COACH/1",
+      "pass": true
+    },
+    {
+      "id": "V8.1",
+      "desc": "nueva revisión 2 con origen REASSESSMENT y cuestionario v2; la revisión 1 intacta",
+      "expected": "2/REASSESSMENT/2/81e21680c19d9739f741d2b1be0f0da5",
+      "observed": "2/REASSESSMENT/2/81e21680c19d9739f741d2b1be0f0da5",
+      "pass": true
+    },
+    {
+      "id": "V8.2",
+      "desc": "objetivo, estado global, alta y datos del perfil sin cambios",
+      "expected": "{\"goal\":\"MUSCLE_GAIN\",\"routine_status\":\"APPROVED\",\"is_onboarded\":true,\"food_preferences\":null,\"weight\":78}",
+      "observed": "{\"goal\":\"MUSCLE_GAIN\",\"routine_status\":\"APPROVED\",\"is_onboarded\":true,\"food_preferences\":null,\"weight\":78}",
+      "pass": true
+    },
+    {
+      "id": "V8.3",
+      "desc": "sin zona del plan no se inventa: siguiente paso «preparar la propuesta» de la revisión nueva",
+      "expected": "PREPARE_PROPOSAL",
+      "observed": "PREPARE_PROPOSAL",
+      "pass": true
+    },
+    {
+      "id": "V8.4",
+      "desc": "un aviso individual al atleta con destino /client; ninguno al propio coach",
+      "expected": "1//client/0",
+      "observed": "1//client/0",
+      "pass": true
+    },
+    {
+      "id": "V8.5",
+      "desc": "propuesta de la revisión 2 como borrador (no aprobada); siguiente paso: revisarla",
+      "expected": "true/2/PROPOSAL_READY",
+      "observed": "true/2/PROPOSAL_READY",
+      "pass": true
+    },
+    {
+      "id": "V9.1",
+      "desc": "sin opción «Nuevo» cuando el protocolo ya avanzó",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "V9.2",
+      "desc": "Aprobado → En auditoría sigue disponible",
+      "expected": "PENDING_AUDIT",
+      "observed": "PENDING_AUDIT",
+      "pass": true
+    },
+    {
+      "id": "V9.3",
+      "desc": "volver a «Nuevo» por la API se rechaza en el servidor",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V9.4",
+      "desc": "atleta nuevo: «Nuevo» se muestra como estado inicial, deshabilitado",
+      "expected": "true/true",
+      "observed": "true/true",
+      "pass": true
+    },
+    {
+      "id": "V9.5",
+      "desc": "programa solo de entrenamiento: el siguiente paso lo dice",
+      "expected": "NUTRITION_NOT_INCLUDED",
+      "observed": "NUTRITION_NOT_INCLUDED",
+      "pass": true
+    },
+    {
+      "id": "V10.1",
+      "desc": "el paso tiene salida al portal (no bloquea la plataforma)",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V10.2",
+      "desc": "solo cambia el peso: preferencias y dieta conservadas",
+      "expected": "{\"fats\":[\"aguacate\",\"oliva\"],\"carbs\":[\"arroz\",\"avena\"],\"proteins\":[\"pollo\",\"huevo\"]}|{\"meals\":[],\"totals\":{\"fats\":60,\"carbs\":250,\"protein\":150},\"weekly_calendar\":[]}|80",
+      "observed": "{\"fats\":[\"aguacate\",\"oliva\"],\"carbs\":[\"arroz\",\"avena\"],\"proteins\":[\"pollo\",\"huevo\"]}|{\"meals\":[],\"totals\":{\"fats\":60,\"carbs\":250,\"protein\":150},\"weekly_calendar\":[]}|80",
+      "pass": true
+    },
+    {
+      "id": "V10.3",
+      "desc": "con preferencias previas no se abre el laboratorio: pasa a revisión del coach",
+      "expected": "PENDING_AUDIT/0",
+      "observed": "PENDING_AUDIT/0",
+      "pass": true
+    },
+    {
+      "id": "V11.1",
+      "desc": "EN: título y texto del paso pendiente traducidos",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "V11.2",
+      "desc": "tema claro de la marca del coach y contraste ≥ 4,5:1",
+      "expected": "light/true",
+      "observed": "light/true",
+      "pass": true
+    },
+    {
+      "id": "V11.3",
+      "desc": "la encuesta no se pidió sin programa (no aparece como pendiente de responder)",
+      "expected": "SURVEY_WAITS_PROGRAM",
+      "observed": "SURVEY_WAITS_PROGRAM",
+      "pass": true
+    },
+    {
+      "id": "V12.1",
+      "desc": "un coach ajeno no lee ni solicita (42501)",
+      "expected": "42501/42501",
+      "observed": "42501/42501",
+      "pass": true
+    },
+    {
+      "id": "V13.1",
+      "desc": "solo nutrición: el formulario no muestra campos de entrenamiento",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "V13.2",
+      "desc": "solo nutrición (precargada de la encuesta) enviada: PENDING_COACH, se guarda solo «nutrition» y sin base de entrenamiento",
+      "expected": "PENDING_COACH/nutrition/",
+      "observed": "PENDING_COACH/nutrition/",
+      "pass": true
+    },
+    {
+      "id": "V13.3",
+      "desc": "solo entrenamiento: el formulario no muestra campos de nutrición",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "V13.4",
+      "desc": "solo entrenamiento enviada: PENDING_COACH, se guarda solo «training» y la base usa sus 3 días",
+      "expected": "PENDING_COACH/training/3",
+      "observed": "PENDING_COACH/training/3",
+      "pass": true
+    },
+    {
+      "id": "N0",
+      "desc": "red: 0 peticiones al proyecto de producción",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N1",
+      "desc": "sin errores de página",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "Z",
+      "desc": "limpieza: 0 cuentas, perfiles, avisos, programas, filas private y cuentas qa-eval de esta corrida",
+      "expected": "0/0/0/0/0/0/0",
+      "observed": "0/0/0/0/0/0/0",
+      "pass": true
+    }
+  ],
+  "fatal": null
+}

@@ -485,7 +485,7 @@ try {
     const form = c.page.getByTestId('allergy-clarification');
     await form.waitFor({ timeout: 45000 });
     // Ninguna vía prepara menú mientras falta la aclaración: ni la tarea (Preparar/Reintentar) ni la precarga manual.
-    const prepareWhilePending = await c.page.getByRole('button', { name: /^(Preparar propuesta|Reintentar|Preparar propuesta semanal)$/ }).count();
+    const prepareWhilePending = await c.page.getByRole('button', { name: /^(Preparar propuesta|Reintentar|Crear borrador manual desde la encuesta)$/ }).count();
     await c.page.getByTestId('survey-allergy-pending').waitFor({ timeout: 30000 });
     const legacyNote = await c.page.getByTestId('survey-allergy-pending').count();
     await c.page.screenshot({ path: join(SHOTS, 'X2-coach-aclaracion-es.png'), fullPage: true });
@@ -506,8 +506,9 @@ try {
     const fBody = await (await fulfilled).json();
     await c.page.locator('[data-testid="proposal-state"][data-state="READY"]').waitFor({ timeout: 30000 });
     // Con la aclaración registrada, la precarga manual vuelve a estar disponible (aplica la aclaración).
-    await c.page.getByRole('button', { name: 'Preparar propuesta semanal', exact: true }).waitFor({ timeout: 30000 });
-    const legacyAfter = await c.page.getByRole('button', { name: 'Preparar propuesta semanal', exact: true }).count();
+    // EVAL: la precarga manual se llama ahora «Crear borrador manual desde la encuesta» (antes «Preparar propuesta semanal»).
+    await c.page.getByRole('button', { name: 'Crear borrador manual desde la encuesta', exact: true }).waitFor({ timeout: 30000 });
+    const legacyAfter = await c.page.getByRole('button', { name: 'Crear borrador manual desde la encuesta', exact: true }).count();
     await c.page.screenshot({ path: join(SHOTS, 'X2-coach-zona-confirmada-es.png'), fullPage: true });
     await c.close();
     const after = (await readAs(ce, j3)).proposal;
@@ -628,7 +629,8 @@ try {
     if (!(await panel.evaluate((el) => el.open))) await panel.locator('summary').first().click();
     await panel.getByLabel('Indicaciones de la revisión').fill('Aprobada: nueva base nutricional.');
     const fulfilled = expectResponse(c.page, (r) => r.url().includes('/rpc/genesis_nutrition_proposal') && r.request().postDataJSON()?.p_action === 'FULFILL', 90000);
-    await panel.getByRole('button', { name: 'Aprobar reevaluación', exact: true }).click();
+    // EVAL: el botón se llama «Aprobar evaluación» (misma acción APPROVE).
+    await panel.getByRole('button', { name: 'Aprobar evaluación', exact: true }).click();
     const body = await (await fulfilled).json();
     await c.close();
     const after = (await readAs(ce, j3)).proposal;
