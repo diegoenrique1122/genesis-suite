@@ -1,0 +1,199 @@
+{
+  "target": "local",
+  "at": "2026-12-04T23:33:03.534Z",
+  "suites": [
+    {
+      "file": "10_execution_contract.sql",
+      "ms": 1035,
+      "passed": 13,
+      "total": 33,
+      "results": [
+        {
+          "id": "E.00",
+          "ok": true,
+          "description": "Fixture: coach Élite, atleta Élite con programa activo y rutina aprobada de 12 días; migración F5.1 AUSENTE"
+        },
+        {
+          "id": "E.01",
+          "ok": true,
+          "description": "v1 sin revisión: se guarda EXACTAMENTE como en D4 (sin contract_revision ni claves nuevas)"
+        },
+        {
+          "id": "E.02",
+          "ok": true,
+          "description": "v2 sin revisión: sustitución sin motivo y omisión sin motivo aceptadas y guardadas como en D4"
+        },
+        {
+          "id": "E.03",
+          "ok": true,
+          "description": "v2 sin revisión con «omission»: rechazado como en D4 (EXERCISE_INVALID)"
+        },
+        {
+          "id": "E.04",
+          "ok": true,
+          "description": "v2 sin revisión con motivo en la sustitución: rechazado como en D4 (SUBSTITUTION_INVALID)"
+        },
+        {
+          "id": "E.05",
+          "ok": false,
+          "description": "Revisión F5 con schema_version 1: CONTRACT_UNSUPPORTED",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.06",
+          "ok": false,
+          "description": "Revisión desconocida (f5-execution-2): CONTRACT_UNSUPPORTED",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.07",
+          "ok": false,
+          "description": "F5: sustitución sin motivo → SUBSTITUTION_INVALID",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.08",
+          "ok": false,
+          "description": "F5: motivo fuera de la lista → SUBSTITUTION_INVALID",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.09",
+          "ok": false,
+          "description": "F5: autor u hora enviados por el cliente → SUBSTITUTION_INVALID (no se pueden falsificar)",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.10",
+          "ok": false,
+          "description": "F5: ejercicio de catálogo inexistente → SUBSTITUTION_INVALID",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.11",
+          "ok": false,
+          "description": "F5: el nombre no corresponde a la entrada del catálogo → SUBSTITUTION_INVALID",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.12",
+          "ok": false,
+          "description": "F5: la misma entrada de catálogo que el prescrito no es una sustitución → SUBSTITUTION_INVALID",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.13",
+          "ok": false,
+          "description": "F5: nota de 201 caracteres → SUBSTITUTION_INVALID",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.14",
+          "ok": false,
+          "description": "F5: serie omitida sin «omission» → OMISSION_INVALID",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.15",
+          "ok": false,
+          "description": "F5: «omission» sin ninguna serie omitida → OMISSION_INVALID",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.16",
+          "ok": false,
+          "description": "F5: omisión con autor enviado por el cliente → OMISSION_INVALID",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.17",
+          "ok": false,
+          "description": "F5: nota de omisión con carácter de control → OMISSION_INVALID",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.18",
+          "ok": false,
+          "description": "F5 válida: raíz con schema_version 2 y contract_revision f5-execution-1",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.19",
+          "ok": false,
+          "description": "Omisión guardada con motivo, nota normalizada, autor ATHLETE y hora del servidor (= completed_at)",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.20",
+          "ok": false,
+          "description": "Sustitución con catálogo: nombre normalizado, entrada, versión, grupo y equipo del servidor; prescrito intacto",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.21",
+          "ok": false,
+          "description": "Nombre en inglés de la entrada del catálogo aceptado; ejercicio personalizado sustituido sin series",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.22",
+          "ok": true,
+          "description": "La sustitución no modifica la rutina aprobada (training_plan idéntico)"
+        },
+        {
+          "id": "E.23",
+          "ok": false,
+          "description": "Mismo día y fecha: already_completed y se conserva la ejecución original (sin sobrescribir)",
+          "detail": "ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_INVALID"
+        },
+        {
+          "id": "E.24",
+          "ok": true,
+          "description": "El atleta no puede modificar una sesión guardada (UPDATE denegado)"
+        },
+        {
+          "id": "E.25",
+          "ok": true,
+          "description": "El atleta no puede borrar una sesión guardada (DELETE denegado)"
+        },
+        {
+          "id": "E.26",
+          "ok": true,
+          "description": "El coach asignado tampoco puede modificarla"
+        },
+        {
+          "id": "E.27",
+          "ok": true,
+          "description": "El coach asignado lee la auditoría F5 por RLS"
+        },
+        {
+          "id": "E.28",
+          "ok": true,
+          "description": "Otro coach no ve las sesiones del atleta"
+        },
+        {
+          "id": "E.29",
+          "ok": false,
+          "description": "El catálogo versionado no es legible por clientes autenticados",
+          "detail": "ERR:42P01:relation \"private.training_exercise_catalog\" does not exist"
+        },
+        {
+          "id": "E.30",
+          "ok": false,
+          "description": "Los parámetros de F5 no son ejecutables por clientes autenticados",
+          "detail": "ERR:42883:function private.genesis_f5_execution_params() does not exist"
+        },
+        {
+          "id": "E.31",
+          "ok": true,
+          "description": "Un coach no puede registrar sesiones (solo el atleta, desde su token)"
+        },
+        {
+          "id": "E.32",
+          "ok": true,
+          "description": "Solo se guardaron las sesiones válidas (días 1, 2 y 4)"
+        }
+      ]
+    }
+  ]
+}
