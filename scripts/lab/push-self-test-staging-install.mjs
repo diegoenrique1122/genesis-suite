@@ -73,7 +73,12 @@ if (action === 'apply') {
     process.exit(fp === STATES[M.after] ? 0 : 1);
   }
   const r = runFile(text, 'apply');
-  if (r.status !== 0) fail(`aplicación de ${path} fallida (la transacción no aplicó nada): ${redact(`${r.stdout}\n${r.stderr}`).split('\n').filter((l) => /ERROR|GENESIS_/.test(l)).join(' ').slice(0, 600)}`);
+  if (r.status !== 0) {
+    // Si no hay líneas de error reconocibles (fallo de conexión o de la CLI), muestra el final de la salida redactada.
+    const lines = redact(`${r.stdout}\n${r.stderr}`).split('\n').map((l) => l.trim()).filter(Boolean);
+    const errors = lines.filter((l) => /ERROR|GENESIS_|PST_/.test(l));
+    fail(`aplicación de ${path} fallida (estado ${r.status}; la transacción no aplicó nada): ${(errors.length ? errors : lines.slice(-6)).join(' ').slice(0, 800)}`);
+  }
   const after = fingerprint();
   if (after !== STATES[M.after]) fail(`aplicada, pero el catálogo NO es el estado probado (${M.after}):\n  esperado ${STATES[M.after]}\n  actual   ${after}`);
   console.log(`PUSH-ST · ${M.version} aplicada en staging. Catálogo idéntico al estado probado en Docker (${M.after}).\n  huella ${after}`);
