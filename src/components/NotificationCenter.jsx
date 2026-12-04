@@ -6,10 +6,12 @@ import { notificationTarget } from '../services/notificationTarget';
 import { Bell, BellRing, CheckCheck, Circle, Inbox, Radio, Trash2, X, RefreshCw } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { useLocale } from '../contexts/LocaleContext';
+import { pushSelfTestMessage } from '../utils/pushSelfTest.js';
 import {
   disableGenesisPush,
   enableGenesisPush,
   getGenesisPushStatus,
+  requestGenesisPushSelfTest,
 } from '../services/pushNotifications';
 
 const formatNotificationDate = (value, locale) => {
@@ -43,6 +45,7 @@ const notificationTypeLabel = (type, copy) => {
     ROUTINE_REVIEW: copy('Auditor\u00eda requerida', 'Review required'),
     ADMIN_REQUEST: copy('Solicitud administrativa', 'Administrative request'),
     ACCOUNT_SECURITY: copy('Seguridad de cuenta', 'Account security'),
+    PUSH_SELF_TEST: copy('Prueba de avisos', 'Push test'),
   };
 
   return labels[type] || copy('Actividad del sistema', 'System activity');
@@ -60,6 +63,7 @@ const notificationMessage = (type, copy, fallback) => {
     NUTRITION_REVIEW: copy('Hay un plan nutricional listo para revisión.', 'A nutrition plan is ready for review.'),
     NUTRITION_UPDATED: copy('Tu plan nutricional seleccionado cambió.', 'Your selected nutrition plan changed.'),
     CHAT_MESSAGE: copy('Tienes un mensaje privado nuevo.', 'You have a new private message.'),
+    PUSH_SELF_TEST: copy('Aviso de prueba solicitado desde tu cuenta.', 'Test alert requested from your account.'),
     NEW_ATHLETE: copy(
       'Se registr\u00f3 un atleta nuevo. Revisa el roster para consultar la informaci\u00f3n autorizada.',
       'A new athlete registered. Review the roster for authorized information.'
@@ -110,6 +114,7 @@ export default function NotificationCenter({
   const [placement, setPlacement] = useState({ top:70, left:16, width:352, maxHeight:600 });
   const [pushStatus, setPushStatus] = useState({ supported:false, permission:'default', subscribed:false, vapidConfigured:false });
   const [pushBusy, setPushBusy] = useState(false);
+  const [pushTestBusy, setPushTestBusy] = useState(false);
   const [pushMessage, setPushMessage] = useState(null);
   const unreadCount = useMemo(() => inbox.filter(item => !item.read).length, [inbox]);
   const readCount = useMemo(() => inbox.filter(item => item.read).length, [inbox]);
@@ -291,6 +296,13 @@ export default function NotificationCenter({
     } catch (error) { console.error('Genesis push toggle:',error); setPushMessage(copy('No se pudo actualizar Push. Intenta de nuevo.','Could not update Push. Please retry.')); }
     finally { if (alive.current) setPushBusy(false); }
   };
+  const handlePushSelfTest = async () => {
+    if (pushTestBusy || pushBusy || !currentUserId) return;
+    setPushTestBusy(true); setPushMessage(null);
+    try { const result = await requestGenesisPushSelfTest(locale); if (alive.current) setPushMessage(pushSelfTestMessage(result?.code, copy)); }
+    catch (error) { console.error('Genesis push self-test:',error); if (alive.current) setPushMessage(pushSelfTestMessage(null, copy)); }
+    finally { if (alive.current) setPushTestBusy(false); }
+  };
   const pushText = !pushStatus.supported ? copy('Este navegador no admite avisos del dispositivo. Las alertas de la app siguen disponibles.','Device notifications are unavailable here. In-app alerts remain available.') : !pushStatus.vapidConfigured ? copy('Avisos del dispositivo pendientes de configuración.','Device notifications await configuration.') : pushStatus.permission === 'denied' ? copy('Permiso bloqueado. Habilita las notificaciones en los ajustes de este sitio.','Permission blocked. Enable notifications in this site’s settings.') : pushStatus.subscribed ? copy('Este navegador tiene una suscripción Push.','This browser has a Push subscription.') : copy('Activa Push y acepta el permiso para recibir avisos fuera de la app.','Enable Push and allow notifications to receive alerts outside the app.');
   const pushDisabled = pushBusy || !currentUserId || !pushStatus.supported || !pushStatus.vapidConfigured || (pushStatus.permission==='denied'&&!pushStatus.subscribed);
   const visible = activeView==='SYSTEM'?systemActivity:inbox;
@@ -309,6 +321,7 @@ export default function NotificationCenter({
       </header>
       <div className="genesis-notification-push"><div><strong>{copy('Avisos en este dispositivo','Device alerts')}</strong><p>{pushText}</p></div>
         <button type="button" disabled={pushDisabled} onClick={handlePushToggle}>{pushBusy?copy('Procesando…','Working…'):pushStatus.subscribed?copy('Desactivar','Disable'):copy('Activar','Enable')}</button>
+        {pushStatus.subscribed && <button type="button" disabled={pushBusy||pushTestBusy} onClick={handlePushSelfTest}>{pushTestBusy?copy('Enviando…','Sending…'):copy('Enviar prueba','Send test')}</button>}
         {pushMessage && <p role="status" className="genesis-notification-feedback">{pushMessage}</p>}
       </div>
       {showSystemActivity && <nav className="genesis-notification-tabs" aria-label={copy('Tipo de bandeja','Inbox type')}>

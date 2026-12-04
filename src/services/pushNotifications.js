@@ -1,4 +1,5 @@
 import { supabase } from '../supabaseClient';
+import { pushSelfTestOutcome } from '../utils/pushSelfTest.js';
 
 const SERVICE_WORKER_URL =
   '/genesis-sw.js';
@@ -432,4 +433,13 @@ export const disableGenesisPush =
           ? 'OK'
           : 'BROWSER_UNSUBSCRIBE_FAILED',
     };
+  };
+
+// PUSH-ST · Prueba de push para la propia cuenta: el servidor crea un único aviso para quien la pide, solo si tiene una
+// suscripción activa, y lo encola para SUS suscripciones. No admite destinatario.
+export const requestGenesisPushSelfTest =
+  async (locale) => {
+    const result = await supabase.rpc('genesis_request_push_self_test', { p_locale: locale === 'en' ? 'en' : 'es' });
+    if (result.error) console.error('Genesis push self-test error:', result.error);
+    return pushSelfTestOutcome(result);
   };
