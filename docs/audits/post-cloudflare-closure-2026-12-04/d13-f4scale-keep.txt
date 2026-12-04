@@ -1,0 +1,20 @@
+F4 · escala en Docker genesis-f4 (15 lecturas por medida)
+  · 105 atletas sembrados en 4.0 s
+  ✓ S.105a 105 atletas activos según el conteo canónico de F0 (tope 149 intacto) · 105
+    SQL mediana 434.2 ms · p95 485.9 ms · HTTP mediana 460.5 ms · p95 577.1 ms
+    1.ª página 25 tarjetas · 17388 B · abiertas 183 en 8 peticiones · no evaluables 5
+    EXPLAIN ANALYZE 521.478 ms · Buffers: shared hit=30091 dirtied=1
+  ✓ S.105b Primera página ≤ 25 tarjetas y ≤ 32 KiB de JSON · 17388 B
+  ✓ S.105c Respuesta < 2 s (p95 HTTP) y recorrido completo sin duplicados (una petición por página, sin N+1) · 183/183 en 8
+  · 149 atletas sembrados en 1.0 s · volumen: 12816 eventos F3, 3204 contextos, 1398 sesiones, 5960 mensajes
+  ✓ S.149a 149 atletas activos según el conteo canónico de F0 (tope 149 intacto) · 149
+    SQL mediana 456.2 ms · p95 571.8 ms · HTTP mediana 467.6 ms · p95 558.4 ms
+    1.ª página 25 tarjetas · 17460 B · abiertas 266 en 11 peticiones · no evaluables 49
+    EXPLAIN ANALYZE 458.792 ms · Buffers: shared hit=33645
+  ✓ S.149b Primera página ≤ 25 tarjetas y ≤ 32 KiB de JSON · 17460 B
+  ✓ S.149c Respuesta < 2 s (p95 HTTP) y recorrido completo sin duplicados (una petición por página, sin N+1) · 266/266 en 11
+  ✓ S.150 Atleta 150: rechazado por el tope de F0 (GENESIS_COACH_ATHLETE_LIMIT_REACHED); siguen 149 · ERROR:  GENESIS_COACH_ATHLETE_LIMIT_REACHED
+    sin índices de F4: EXPLAIN ANALYZE 537.912 ms · Buffers: shared hit=36011
+  ✓ S.idx Índices de F4 justificados: sin ellos el cálculo lee más bloques (y tarda más) · con Buffers: shared hit=33645 · sin Buffers: shared hit=36011
+  · F4_SCALE_KEEP=1: datos de escala conservados para perfilar (borrar con F4_SCALE_CLEAN=1).
+exit=0

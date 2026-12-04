@@ -1,0 +1,29 @@
+== antes 2026-12-04T03:06:20Z
+generate-athlete-analysis POST sin credenciales -> 401 {"code":"UNAUTHORIZED_NO_AUTH_HEADER","message":"Missing authorization header"}
+genesis-push-delivery POST sin credenciales -> 401 {"message":"Invalid credentials","code":"INVALID_CREDENTIALS"}
+genesis-account-lifecycle POST sin credenciales -> 401 {"code":"UNAUTHORIZED_NO_AUTH_HEADER","message":"Missing authorization header"}
+genesis-athlete-boundary POST sin credenciales -> 401 {"code":"UNAUTHORIZED_NO_AUTH_HEADER","message":"Missing authorization header"}
+== borrado 2026-12-04T03:06:28Z
+{"function_slug":"generate-athlete-analysis","project_ref":"kfcprkjhlcimdfcxputm","message":"Deleted Edge Function."}
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+== secreto 2026-12-04T03:06:37Z
+{"project_ref":"kfcprkjhlcimdfcxputm","count":1,"message":"Finished supabase secrets unset."}
+== después 2026-12-04T03:06:41Z
+generate-athlete-analysis POST sin credenciales -> 404 {"code":"NOT_FOUND","message":"Requested function was not found"}
+-- nombres de secretos (sin valores ni resúmenes):
+<anonymous_script>:5
+  },
+   ^
+
+SyntaxError: Unexpected non-whitespace character after JSON at position 172 (line 5 column 4)
+    at JSON.parse (<anonymous>)
+    at Socket.<anonymous> ([eval]:1:70)
+    at Socket.emit (node:events:521:24)
+    at endReadableNT (node:internal/streams/readable:1729:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+Node.js v24.18.0
+-- nombres de secretos (sin valores ni resúmenes):
+GENESIS_VAPID_PRIVATE_KEY GENESIS_VAPID_PUBLIC_KEY GENESIS_VAPID_SUBJECT SUPABASE_ANON_KEY SUPABASE_DB_URL SUPABASE_JWKS SUPABASE_PUBLISHABLE_KEYS SUPABASE_SECRET_KEYS SUPABASE_SERVICE_ROLE_KEY SUPABASE_URL 
+GEMINI_API_KEY presente: 0
+-- funciones restantes (MCP list_edge_functions 03:07Z): genesis-account-lifecycle v9, genesis-athlete-boundary v7, genesis-push-delivery v3; mismos ezbr_sha256 que antes; cron push 15/15 succeeded 02:53–03:07Z

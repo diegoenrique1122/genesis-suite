@@ -1,0 +1,2 @@
+  /register/coach en 390px: 5 textos secundarios (lang=en; p. ej. «Professional SaaS for B2B coaches.»)
+FAIL D10 registro: 36 textos medidos, mínimo 3.98:1, bajo 4,5:1: 36

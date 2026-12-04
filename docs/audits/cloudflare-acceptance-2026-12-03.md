@@ -4,6 +4,11 @@ Fecha: 3 de diciembre de 2026. Rol: Responsable Principal de QA y Auditor Técni
 este trabajo. Esto es una **aceptación técnica del hosting y del uso operativo**: no es una aceptación clínica,
 comercial ni del producto completo, y no declara aceptado el piloto.
 
+> **Actualización del 4 dic 2026.** El bloque de cierre posterior se documenta en
+> `docs/audits/post-cloudflare-closure-2026-12-04.md`. En producción, D2 está retirado y D13 corregido. D9–D12 quedan
+> corregidos y aceptados en revisión. La tabla de defectos de abajo refleja esos estados; el resto del informe se conserva
+> como registro del 3 dic.
+
 Evidencias redactadas (sin correos, JWT, claves ni UUID): `docs/audits/cloudflare-acceptance-2026-12-03/`.
 Resumen de los barridos de interfaz: `ui-sweep-a.md` y `regression-b/ui-sweep-b.md` en esa carpeta.
 
@@ -229,19 +234,20 @@ Ningún fallo se atribuye a las correcciones: f4 no toca los archivos cambiados 
 
 | ID | Severidad | Defecto | Estado |
 |---|---|---|---|
-| D1 | Media | El diálogo de activación y renovación mostraba «¿Activar IGNICION durante 4 WEEK?» y «se cerrará como EXPIRED», también en español para coaches en inglés | RESUELTO en `ab0de4c`; B: CAP.2b y EN.1 PASA |
-| D2 | Media | `generate-athlete-analysis` (retirada del código en `2eb55d3`) sigue ACTIVE v11 en producción con `verify_jwt=true`, y el proyecto conserva el secreto `GEMINI_API_KEY`. Como el alta pública está abierta con autoconfirmación (O2), cualquier cuenta autenticada puede invocarla. No se invocó; no se sabe si la clave es válida | PENDIENTE (acción de Diego en producción, fuera de este encargo) |
+| D1 | Media | El diálogo de activación y renovación mostraba «¿Activar IGNICION durante 4 WEEK?» y «se cerrará como EXPIRED», también en español para coaches en inglés | RESUELTO en `ab0de4c`; B: CAP.2b y EN.1 PASA. Publicación en `main`: PR del cierre (4 dic) |
+| D2 | Media | `generate-athlete-analysis` (retirada del código en `2eb55d3`) seguía ACTIVE v11 en producción con `verify_jwt=true`, y el proyecto conservaba el secreto `GEMINI_API_KEY`. **Corrección (4 dic):** no era «cualquier cuenta autenticada»; la función solo llegaba al proveedor para `SUPER_ADMIN` o para un coach ÉLITE con atleta asignado. No se invocó | **RESUELTO en producción (4 dic):** función borrada (404) y secreto retirado. Pendiente: Diego revoca la clave en Google (cierre, sección 10) |
+| D2b | Media | El paquete antiguo servido por `genesis-os-pro.netlify.app` incrusta `VITE_GEMINI_API_KEY`, una credencial distinta de la de Supabase. Netlify no puede recompilar (créditos agotados) y su bloqueo se mantiene | PENDIENTE (Diego revoca esa credencial en Google) |
 | D3 | Media | Pestaña Nutrición activa con texto ámbar sobre blanco: contraste 1,14:1 | RESUELTO en `ab0de4c` (se conserva el borde ámbar) |
 | D4 | Baja | Ficha del coach: cabecera, resumen del programa y «Plan Actual» con IGNICION/BOTH/WEEK | RESUELTO en `ab0de4c` |
 | D5 | Media | Botones de volver solo con icono, sin nombre accesible (alertas del coach y Trainer Pro) | RESUELTO en `ab0de4c` |
 | D6 | Media | 12 campos (series, repeticiones, RIR, descanso) del editor de rutina sin nombre accesible | RESUELTO en `ab0de4c` |
 | D7 | Baja | Insignias de plan del atleta en el panel del coach y del atleta con el código | RESUELTO en `ab0de4c` |
 | D8 | Baja | Plan B2B del coach con el código en el panel, en Ajustes y en coaches referidos | RESUELTO en `691c892` (barrido B2: 0 códigos en pantallas de coach; f4 R.1 en Ajustes PASA) |
-| D9 | Baja | Super Admin: IGNICION/EVOLUCION/ELITE/ACTIVE visibles (solo personal interno) | PENDIENTE |
-| D10 | Baja | Contraste 3,98:1 en textos de 10–12 px de las páginas de registro y 3,3:1 en «Guardar Override y Aprobar Protocolo» | PENDIENTE (cambio de estética: requiere decisión) |
-| D11 | Baja | Lecturas repetidas a Supabase en cada carga (p. ej. Super Admin: 23 lecturas con 7 repetidas) | PENDIENTE (rendimiento/coste) |
-| D12 | Baja | Trainer Pro: 6 `aria-label` solo en español; el historial formatea números con `'es'` también en inglés | PENDIENTE (los arneses usan esas etiquetas como selectores: corregir junto con ellos) |
-| D13 | Media | `genesis_coach_triage` (REQUEST_INFO) se canceló una vez por `statement_timeout` (57014) en revisión. La RPC tiene media 403 ms y máximo 4 921 ms en 209 llamadas completadas, una cola cercana al límite. El chat avisa que la tarjeta no se marcó; los datos quedan íntegros. Con 149 atletas (Élite) el riesgo aumenta | PENDIENTE: perfilar la RPC (EXPLAIN de lectura y decisión) antes del piloto ampliado. Si hace falta esquema, migración nueva aparte. Causa raíz no demostrada |
+| D9 | Baja | Super Admin: IGNICION/EVOLUCION/ELITE/ACTIVE visibles (solo personal interno) | RESUELTO en `37b6d26` y aceptado en revisión (barrido C: 0 códigos de interfaz). Publicación: PR del cierre |
+| D10 | Baja | Contraste 3,98:1 en textos de 10–12 px de las páginas de registro y 3,3:1 en «Guardar Override y Aprobar Protocolo» | RESUELTO en `37b6d26` sin rediseño: 8,8:1 y 5,0:1; barrido C con 0 textos bajo 4,5:1. Publicación: PR del cierre |
+| D11 | Baja | Lecturas repetidas a Supabase en cada carga (p. ej. Super Admin: 23 lecturas con 7 repetidas) | RESUELTO en `37b6d26`: barrido 785 → 596 lecturas, repetidas ≥244 → ≥70, sin quitar recargas necesarias. Publicación: PR del cierre |
+| D12 | Baja | Trainer Pro: 6 `aria-label` solo en español; el historial formatea números con `'es'` también en inglés | RESUELTO en `37b6d26`; el español no cambia (contrato de los arneses). Publicación: PR del cierre |
+| D13 | Media | `genesis_coach_triage` (REQUEST_INFO) se canceló una vez por `statement_timeout` (57014) en revisión. La RPC tiene media 403 ms y máximo 4 921 ms en 209 llamadas completadas, una cola cercana al límite. El chat avisa que la tarjeta no se marcó; los datos quedan íntegros. Con 149 atletas (Élite) el riesgo aumenta | **RESUELTO y publicado (4 dic).** La causa es `pg_timezone_names`, que recorre tzdata en cada enumeración. Migración `20261204031242`, instalada en producción (historial 89); REQUEST_INFO con 149 atletas: 50,8 → 15,3 ms. Ver el informe de cierre, sección 4 |
 
 Observaciones (no son defectos demostrados):
 - **O1**: `/assets/*.js` con hash se sirve con `max-age=0, must-revalidate`, lo que fuerza una revalidación por archivo. Se podría usar caché inmutable para `/assets/*`.

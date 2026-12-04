@@ -1,0 +1,10 @@
+paquete servido genesis-os-review.diegoenrique1122.workers.dev · commit 37b6d2674928da444c95d23c2e4f83ae38aedd89
+PASS muscle inference, chest subdivisions/equipment, editable prefill and duplicate prevention; no write before save
+PASS replacement preserves coach dosing, approved routine persists full metadata and prior session snapshot is unchanged
+PASS coach reload and athlete view show saved exercise and instructions
+PASS custom edit clears catalog identity; unsaved edits do not overwrite approved routine
+PASS empty results, custom exercise, removal, mobile width and Escape closure
+PASS coach-first routine creation works and empty-day approval is blocked
+PASS ES/EN catalog and athlete names localize without changing stored exercise names
+PASS plan editing gate (Ignición locked, F0 rule), foreign coach isolation and no JavaScript errors
+PASS isolated test accounts removed

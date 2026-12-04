@@ -1,0 +1,33 @@
+D13 · latencia en Docker genesis-f4 (40 repeticiones por medida)
+  ✓ D.0    Coach Élite con 149 atletas activos (tope de F0) y volumen de escala · 149
+  · before: pg_timezone_names 30.21 ms
+    coach_read               mediana 419.3 ms · p95 492.2 · máx 528.7
+    coach_revalidate         mediana 43.7 ms · p95 51.6 · máx 53.1
+    coach_request_info       mediana 43.2 ms · p95 50.5 · máx 53.2 · APPLIED
+    athlete_reminders        mediana 31.9 ms · p95 37.8 · máx 42.7
+    athlete_discipline_read  mediana 33.4 ms · p95 40.7 · máx 48.2 · TRAINING_SCHEDULE
+    zones_149                mediana 35 ms · p95 49.6 · máx 51.7
+    http coach_read          mediana 444.6 ms · p95 502.3 · máx 512.4
+  ✓ D.1    La migración se aplica (comprobaciones internas: copia = pg_timezone_names; validación = regla de F3 en todos los nombres y casos límite)
+  · after: pg_timezone_names 31.067 ms
+    coach_read               mediana 382.7 ms · p95 425.2 · máx 453.7
+    coach_revalidate         mediana 11.5 ms · p95 14.3 · máx 15
+    coach_request_info       mediana 11.5 ms · p95 15.3 · máx 17.2 · APPLIED
+    athlete_reminders        mediana 1.2 ms · p95 2.3 · máx 2.5
+    athlete_discipline_read  mediana 1.8 ms · p95 5.1 · máx 22 · TRAINING_SCHEDULE
+    zones_149                mediana 4.2 ms · p95 5.9 · máx 8.8
+    http coach_read          mediana 402.1 ms · p95 442.5 · máx 467.7
+  ✓ D.2    Mismas tarjetas, zonas F4/F3 y recordatorios de los 149 atletas con el mismo «ahora» (huellas idénticas) · 23f1471ffb44e9cf3d97505f2eb80534;315;19ecffab431bc9a1d8e15c844ace6b94;a7f021e254650733be468a87fa75904b;d490101d443d398c7e40f35cc391576e → 23f1471ffb44e9cf3d97505f2eb80534;315;19ecffab431bc9a1d8e15c844ace6b94;a7f021e254650733be468a87fa75904b;d490101d443d398c7e40f35cc391576e
+  ✓ D.3    Todas las operaciones correctas antes y después (lectura, revalidación, REQUEST_INFO = APPLIED, recordatorios, Disciplina)
+  ✓ D.4    Lectura completa de la bandeja (149 atletas): la mediana no empeora y baja al menos el coste de pg_timezone_names medido · 419.3 → 382.7 ms (−36.6; pg_timezone_names 30.21 ms)
+  ✓ D.4b   Resolución de zonas de los 149 atletas (el coste fijo eliminado): mediana < 5 ms después · 35 → 4.2 ms
+  ✓ D.5    Revalidación + REQUEST_INFO y Disciplina del atleta: medianas que no empeoran · revalidación 43.7 → 11.5; REQUEST_INFO 43.2 → 11.5; Disciplina 33.4 → 1.8 ms
+  ✓ D.6    40 lecturas concurrentes (8 × 5) sin errores · mediana 981.8 ms · p95 1062.7 · máx 1099
+  ✓ D.7    Dos decisiones simultáneas sobre la misma tarjeta: una APPLIED y otra CONFLICT, sin errores de servidor · 200:APPLIED 200:CONFLICT
+  ✓ D.8    Reabrir la tarjeta con la revisión vigente · {"ok":true,"key":"inactivity:<uuid>:1795878000000","state":"OPEN","action":"REOPEN","reason":null,"status":"APPLIED","replayed":false,"revision":2,"athlete_id":"01f6e572-
+  ✓ D.9    Aislamiento: el coach ajeno lee 0 tarjetas, no ve al atleta y su decisión devuelve SOURCE_RESOLVED · 0 / 0 / SOURCE_RESOLVED
+  ✗ D.10   Permisos: la copia y las funciones nuevas no son accesibles para authenticated, anon ni service_role (refresco) · f
+  ✓ D.11   El refresco de mantenimiento no cambia nada si la copia ya es exacta · {"added": 0, "total": 1196, "removed": 0}
+  ✓ D.R    Laboratorio devuelto al estado anterior (reversión de D13)
+D13 · Docker: 13/14 correctas
+exit=1

@@ -1,0 +1,10 @@
+PASS https://genesis-os.diegoenrique1122.workers.dev: 55 archivos, 2436342 bytes; claves=0, referencias IA=0, errores=0
+PASS https://genesis-os-review.diegoenrique1122.workers.dev: 56 archivos, 2437971 bytes; claves=0, referencias IA=0, errores=0
+FAIL https://genesis-os-pro.netlify.app: 51 archivos, 2712602 bytes; claves=2, referencias IA=2, errores=0
+  - ref:gemini en /assets/invitationFlags-ZxWsRehy.js
+  - key:VITE_GEMINI_API_KEY en /assets/invitationFlags-ZxWsRehy.js
+  - ref:gemini en /assets/trainerProFlags-EUEH4RpA.js
+  - key:VITE_GEMINI_API_KEY en /assets/trainerProFlags-EUEH4RpA.js
+PASS https://beta--genesis-os-pro.netlify.app: 8 archivos, 1851485 bytes; claves=0, referencias IA=2, errores=0
+  - ref:generate-athlete-analysis en /assets/index-DtWEiAmE.js
+  - ref:gemini en /assets/index-DtWEiAmE.js

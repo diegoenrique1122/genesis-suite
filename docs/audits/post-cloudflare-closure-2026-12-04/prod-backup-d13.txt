@@ -1,0 +1,7 @@
+  ✓ roles.sql
+  ✓ schema.sql
+  ✓ data.sql
+  ✓ history.json
+  ✓ preimage.json
+  ✓ snapshot.json · sin cambios durante el respaldo
+RESPALDO kfcprkjhlcimdfcxputm: 6 archivos, 55 tablas, 344 filas. Manifiesto: C:\Users\<usuario>\genesis-backups\prod-d13-20261204\manifest.json

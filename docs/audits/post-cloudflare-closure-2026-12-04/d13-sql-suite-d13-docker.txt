@@ -1,0 +1,19 @@
+F0 SQL/RLS · destino: Docker local genesis-f4 (puerto 54512)
+F0 SQL/RLS · ensayo transaccional con supabase/migrations/20261204031242_genesis_time_zone_catalog_d13.sql (se revierte con cada suite; no se persiste)
+
+▶ 10_time_zone_catalog.sql (2.1 s)
+  ✓ T.1    La copia private.genesis_time_zone_names es exactamente pg_timezone_names (mismos nombres, sin extras)
+  ✓ T.2    genesis_time_zone_valid y genesis_discipline_zone_valid = regla de F3 en todos los nombres y en casos límite
+  ✓ T.3    F3 · zona: calendario > dispositivo; sin fuentes → dispositivo válido; zona inválida (registro o dispositivo) → ignorada
+  ✓ T.4    F4 · zonas: calendario → America/Bogota; sin fuentes → UTC; registro con zona inválida → UTC; una fila por atleta
+  ✓ T.5a   Bandeja del coach (READ) por el RPC con la sesión del coach
+  ✓ T.5b   Disciplina del atleta (READ) devuelve la zona del calendario
+  ✓ T.5c   Recordatorios del atleta (READ) por el RPC
+  ✓ T.6    Zona presente en pg_timezone_names pero ausente de la copia: válida igualmente; el refresco la añade (added = 1)
+  ✓ T.7    Nombre retirado de tzdata y aún en la copia: válido mientras está en la copia; el refresco lo retira (removed = 1) y deja de serlo
+  ✓ T.8    Permisos: copia y funciones nuevas inaccesibles para anon y authenticated; refresco tampoco para service_role; RLS activa
+  ✓ T.8b   Un atleta no puede leer la copia directamente
+  ✓ T.9    Cuerpos: genesis_triage_zones y genesis_discipline_zone_valid ya no citan pg_timezone_names (solo la validación de respaldo)
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · local: 12/12 comprobaciones correctas, 0 fallos.

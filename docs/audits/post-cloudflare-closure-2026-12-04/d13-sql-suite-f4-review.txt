@@ -1,0 +1,101 @@
+F0 SQL/RLS · destino: genesis-f5-review (tmavvpogmyhecocmhrtz)
+
+▶ 10_triage_rules.sql (4.4 s)
+  ✓ R.01   Inactividad: 71:59:59 no alerta; 72 h menos 1 µs no alerta; 72:00:00 exactas sí
+  ✓ R.02   Día del programa (zona explícita): Día 1 = fecha de inicio; 14 a las 23:59, 15 a las 00:00; antes del inicio ≤ 0
+  ✓ R.03   Día del programa con cambio de hora (Europe/Madrid, 25 oct 2026): cuenta fechas locales, no bloques de 24 h
+  ✓ R.04   Renovación: 12 semanas → fin − 14 días; 10 semanas exactas → fin − 14 días (≥ 10 semanas)
+  ✓ R.05   Renovación de programas cortos: 80 % exacto de la duración efectiva (69 d → 55 d 4 h 48 min; 28 d → 22 d 9 h 36 min)
+  ✓ R.06   Hitos (programa de 12 semanas): 27 días completos no; 28 sí; ventana de 14 días; 55 no; 56 sí; solo el último
+  ✓ R.07   Hitos solo si la duración lo permite (28 d: ninguno; 30 d: 28; 56 d: 28 pero no 56) y nunca antes del inicio
+  ✓ R.08   Caída de cobertura: ≥ 20 puntos con ≥ 5 previstos en ambas semanas (aritmética exacta)
+  ✓ R.09   Parámetros versionados (f4-triage-1): 72 h, 14 días de arranque, 14 días de vencido, hitos 28/56, 20 pp y ≥ 5
+  ✓ I.01   Sin registros previos: el ancla es el inicio del programa (71:59:59 activo; 72 h inactivo)
+  ✓ I.02   Sesión de Trainer Pro: ancla = instante del servidor (completed_at); 72 h después, inactivo
+  ✓ I.03   No elegibles: hábitos, comida extra, tipo de día, «sin registrar», contexto capturado y foto/pesaje no mueven el ancla
+  ✓ I.04   NO_REALIZADO declarado cuenta como contacto/registro (no como éxito): ancla F3, activo
+  ✓ I.05   Élite: cada dominio por separado (última sesión y última declaración, sin que una pruebe la otra)
+  ✓ I.06   Descanso explícito: tras el entreno del lunes, martes y miércoles de descanso no alertan (jueves 19:00, 73 h)
+  ✓ I.07   Con un día de entreno previsto y cerrado en el hueco (lunes siguiente), sí alerta
+  ✓ I.08   Calendario desconocido y sin plan nutricional: seguimiento no evaluable (sin alerta de sesión perdida)
+  ✓ I.09   Programa futuro (aún no iniciado): sin alerta ordinaria
+  ✓ I.10   Pausa: sin alertas (y no se cuenta como inactividad)
+  ✓ I.11   Evolución e Ignición (incluida solo nutrición sin diario): seguimiento no evaluable, nunca inactividad
+  ✓ I.12   Programa cancelado o vencido: sin alerta ordinaria
+  ✓ I.13   Día 14: episodio de arranque en la cola de contacto (prioridad administrativa 20, no «riesgo»)
+  ✓ I.14   Día 15: misma clave de episodio, ahora en Registros con prioridad 40 (no es una tarjeta nueva)
+  ✓ I.15   Nueva actividad resuelve el episodio (sin tarjeta de inactividad)
+  ✓ I.16   Una inactividad posterior es un episodio nuevo (otra clave)
+  ✓ P.01   Renovación (12 semanas): no antes de fin − 14 días
+  ✓ P.02   Renovación exacta: desde fin − 14 días, con días restantes (14), fecha de fin y zona; sin cobro ni renovación automática
+  ✓ P.03   Programa corto (4 semanas): ventana desde el 80 % (22 d 9 h 36 min)
+  ✓ P.04   En pausa: la fecha de fin no se amplía (misma ventana y mismo fin) y no hay hito
+  ✓ P.05   Vencido reciente: ventana configurable de 14 días (día 13 sí, día 14 no)
+  ✓ P.06   Renovación confirmada (programa posterior): resuelve el vencido
+  ✓ P.07   Programa cancelado: sin recordatorio de renovación ni de vencido
+  ✓ P.08   Hito 27/28: sin datos de registro celebra solo el tiempo (0 sesiones, 0 días con registro); con 28 días completos sí
+  ✓ P.09   Hito 55/56 con datos: el último pertinente (56) con sesiones y días registrados; ninguno a 55
+  ✓ M.01   Tendencia: caída de comidas 7/7 → 5/7 (≥ 20 pp, ≥ 5 previstos) con denominadores visibles; entrenos 7/7 → 6/7 no alerta
+  ✓ M.05   Tarjeta de tendencia (Élite, coach Élite, programa ACTIVO): Registros, prioridad 60, clave por ámbito y semana
+  ✓ M.02   NO_REALIZADO cuenta como registro en la cobertura (no como realizado)
+  ✓ M.03   Contexto desconocido (3 días sin previsto capturado): no aporta denominador; con 4 previstos no hay alerta
+  ✓ M.04   Registro LEGACY: se identifica y no cuenta; el futuro y el día abierto no se evalúan (solo semanas cerradas)
+  ✓ W.01   Peso: sin expectativa medible definida por el coach no hay tarjeta (ni con un pesaje ni con seis semanas comparables)
+  ✓ D.01   Claves estables y únicas por actor: ninguna tarjeta repetida en la lectura del coach Élite
+  ✓ D.02   Un programa da como máximo un hito vigente
+  ✓ D.03   Zona en bloque idéntica a la de F3 (genesis_discipline_zone sin fecha ni dispositivo; sin zona válida, UTC)
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 20_triage_rpc.sql (5.4 s)
+  ✓ T.01   Coach Élite: lectura calculada en apertura (sin cron) con contadores por cola y estado y ≤ 25 tarjetas
+  ✓ T.02   Conversación pendiente (2 mensajes del atleta tras la respuesta del coach): enlace al chat, sin texto de mensajes
+  ✓ T.03   Mensajes de comunidad no son peticiones personales (sin tarjeta para el muro)
+  ✓ T.04   Women's compartido (coach Élite asignado, consentimiento activo): resumen mínimo (foco y fecha), nada del diario
+  ✓ T.05   Episodio sin registro en arranque (día 6): cola de contacto, motivo y fecha concretos, enlace a Seguimiento
+  ✓ T.06   Sin UUID como texto principal: la tarjeta lleva nombre del atleta; Élite activo (A2) sin inactividad
+  ✓ T.07   Coach Evolución: propuesta F2 «borrador sin menú» (nunca «lista para aprobar») y cambio de objetivo; sin Women's ni Disciplina
+  ✓ T.08   Coach Ignición: rutina por auditar (básica); sin propuestas ni fin de versión nutricional; seguimiento no evaluable
+  ✓ T.09   Coach ajeno: nada de los atletas de otro coach (0 tarjetas, 0 no evaluables)
+  ✓ T.10   Super Admin: sin bandeja (conserva su contrato; sin acceso privado nuevo)
+  ✓ T.11   Atleta: sin bandeja del coach
+  ✓ T.12   Sin identidad: rechazado
+  ✓ T.13   Permisos mínimos: anon sin EXECUTE; authenticated sin acceso a funciones privadas ni tablas de F4
+  ✓ T.14   Parámetros manipulados: coach_id del navegador ignorado; filtros, límite y cursor inválidos rechazados
+  ✓ T.15   Búsqueda filtrada en servidor (tarjetas, contadores y totales) y comodines escapados
+  ✓ T.16   Revalidación por atleta: solo tarjetas de ese atleta; un atleta de otro coach devuelve una lectura vacía; id inválido rechazado
+  ✓ T.17   Sin acceso (cuenta del atleta suspendida): 0 tarjetas y 0 no evaluables para el coach, recordatorios rechazados; al reactivar vuelven sin escrituras
+  ✓ L.01   Aplazar 3 días: estado SNOOZED, revisión 1, vence por tiempo del servidor (now + 72 h)
+  ✓ L.02   Misma petición repetida: mismo resultado (idempotente, replayed) y sin duplicar eventos
+  ✓ L.03   Mismo request_id con otro contenido: rechazado
+  ✓ L.04   Acción con revisión antigua (otra sesión ya decidió): CONFLICT sin cambios
+  ✓ L.05   Aplazada: fuera de abiertas, en el filtro SNOOZED con su vencimiento; contadores coherentes
+  ✓ L.06   Aplazamiento vencido: vuelve a abierta (misma revisión 1, sin escribir en la lectura)
+  ✓ L.07   Descartar: no borra la fuente (programa y calendario intactos) y no envía nada
+  ✓ L.08   Reabrir: estado OPEN con revisión 3
+  ✓ L.09   Chat: descartar es un acuse administrativo (ACKNOWLEDGED), no una respuesta ni un mensaje
+  ✓ L.10   Un mensaje nuevo del atleta reabre la conversación (mismo episodio, sello nuevo, 3 mensajes)
+  ✓ L.11   Acción con sello antiguo (llegó otro mensaje): STALE, sin decisión nueva
+  ✓ L.12   La respuesta del coach resuelve la conversación; una acción sobre ella devuelve SOURCE_RESOLVED
+  ✓ L.13   Women's revocado: sin tarjeta en la siguiente lectura y la acción pendiente devuelve SOURCE_RESOLVED
+  ✓ L.14   Cambio de coach: el nuevo ve el episodio ABIERTO (revisión 0), no el descarte del anterior; Women's no se transfiere
+  ✓ L.15   Descartar la tarjeta de una propuesta F2 no aprueba ni rechaza: la propuesta sigue READY (misma revisión)
+  ✓ L.16   Propuesta sustituida (SUPERSEDED): sin tarjeta; acción pendiente → SOURCE_RESOLVED, sin decisión nueva
+  ✓ L.17   Un hecho nuevo (otra revisión de la propuesta) no hereda el descarte: abierta como «pendiente sin cálculo»
+  ✓ L.18   Pedir información no está disponible para propuestas (sin aprobaciones ni rechazos desde la bandeja)
+  ✓ L.19   Atleta de otro coach en el payload: SOURCE_RESOLVED (nunca toca decisiones ajenas)
+  ✓ L.20   Paginación estable: 25 + resto, cursor con desempate por clave, sin duplicados; contador = total
+  ✓ L.21   Primera página por debajo de 32 KiB de JSON
+  ✓ L.22   Lote administrativo (aplazar 3 renovaciones): aplicado por tarjeta; el chat no entra en lotes; sin aprobaciones
+  ✓ L.23   Lote de más de 25 elementos o con acción no administrativa: rechazado
+  ✓ L.24   Ni lecturas ni decisiones envían mensajes ni avisos (solo los 27 avisos de alta de programa del fixture); capacidad de F0 = conteo real
+  ✓ A.01   Atleta: sus recordatorios (renovación con días restantes e hito de 28 días), sin puntuaciones ni promesas
+  ✓ A.02   Descartar el hito: idempotente (repetir la petición y descartar otra vez no cambia nada)
+  ✓ A.03   Independiente del coach: la tarjeta del hito del coach sigue abierta
+  ✓ A.04   Atleta: no descarta recordatorios ajenos; coach no usa el RPC del atleta; sin identidad, rechazado
+  ✓ A.05   Élite sin registros: recordatorio amable de retorno (descartable), sin culpas ni puntuación
+  ✓ C.01   Coaches referidos: conteo canónico de F0 y tope del plan (no la columna heredada)
+  ✓ C.02   Columnas heredadas marcadas LEGACY, sin nuevo contador editable ni disparador
+  ✓ C.03   Lector canónico solo para coaches
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · staging: 92/92 comprobaciones correctas, 0 fallos.

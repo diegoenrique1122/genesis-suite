@@ -11,6 +11,11 @@ Este cambio de hosting no sustituye las fases históricas ni declara terminado e
 Aceptación técnica posterior (QA, 3 dic 2026): APTO CON LIMITACIONES para hosting y uso operativo
 (`docs/audits/cloudflare-acceptance-2026-12-03.md`). Correcciones de interfaz pendientes de publicación aprobada;
 retirar `generate-athlete-analysis` de producción. Sigue pendiente la aceptación autenticada de Diego; F5 sin iniciar.
+Bloque de cierre posterior (4 dic 2026): en producción, `generate-athlete-analysis` borrada y `GEMINI_API_KEY` retirado (D2), y
+migración D13 `20261204031242` instalada (historial 89; la bandeja deja de recorrer tzdata). Interfaz D1, D3–D12 aceptada en
+revisión; su publicación espera el PR de `fix/post-cloudflare-closure-20261203`, que fusiona Diego. Pendientes de Diego: revocar
+las claves en Google, recorrido autenticado y push en su dispositivo. F5 sin iniciar
+(`docs/audits/post-cloudflare-closure-2026-12-04.md`).
 
 Rama: rebuild/core-architecture. Baseline: 439c036165174a9dc299b604715f50696326830e.
 Este documento fija el orden operativo y prevalece sobre instrucciones anteriores que entren en conflicto. Complementa GENESIS_MASTER_CONTINUITY_RECONCILED.md, GENESIS_BETA_EMERGENCY_RELEASE.md, GENESIS_BETA_VISUAL_ANALYTICS_PLAN.md, GENESIS_BETA_EXPANDED_A1_INVENTORY.md y GENESIS_C3B14_3C_PRODUCT_REDUCTION_CONTRACT.md. Los cierres históricos se conservan. La primera tabla literal y las 22 jornadas completas no se recuperaron: no inventarlas.

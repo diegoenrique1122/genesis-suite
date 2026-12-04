@@ -1,0 +1,21 @@
+acceptance-gaps-e2e exit=0 180s | PASS Z | limpieza: 0 cuentas, perfiles, mensajes, avisos, programas, invitaciones y audit_logs QA | esperado: sin restos | observado: sin restos
+ui-sweep-browser exit=0 174s | 
+f4-hosted-e2e exit=0 114s | RESUMEN F4 E2E REVIEW f44258a4: 24 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f4-review-f44258a4.json
+localization-browser exit=0 55s | PASS isolated fixtures removed
+theme-brand-browser exit=0 40s | PASS limpieza: cuentas, perfiles, avisos y logo de prueba de la corrida a296370c {"auth":0,"users_master":0,"coaches":0,"athletes":0,"avisos":0,"objetos":0}
+statistics-notifications-browser exit=0 129s | PASS isolated synthetic accounts and their chat messages removed
+access-brand-browser exit=1 6s | 
+auth-redirect-check exit=0 5s | 
+exercise-library-browser exit=0 34s | PASS isolated test accounts removed
+export-browser exit=0 29s | RESUMEN EXPORTACIÓN b6059af6: 18 PASS, 0 FAIL. Evidencia: C:\Users\<usuario>\genesis-cloudflare\.lab\review-evidence\export-b6059af6.json
+f1-hosted-e2e exit=0 270s | RESUMEN F1 E2E ALOJADA f1ef82a2: 33 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f1-hosted-f1ef82a2.json
+f2-hosted-e2e exit=0 492s | RESUMEN F2 E2E ALOJADA f22125c5: 42 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f2-hosted-f22125c5.json
+f3-hosted-e2e exit=0 343s | RESUMEN F3 E2E REVIEW f371d62f: 25 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f3-review-f371d62f.json
+f3-legacy-paths exit=0 42s | RESUMEN F3 CAMINO ANTIGUO REVIEW f3l3c9422: 9 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f3-legacy-review-f3l3c9422.json
+nutrition-survey-browser exit=0 42s | PASS cuentas sintéticas eliminadas
+onboarding-hosted-e2e exit=0 99s | RESUMEN ALTA E2E ALOJADA alt938724: 28 PASS, 0 FAIL. Evidencia: .lab/review-evidence/onboarding-hosted-alt938724.json
+protocol-reevaluation exit=0 20s | PASS cuentas sintéticas de reevaluación eliminadas
+served-sw-browser exit=0 30s | PASS W.8 | sin errores de página | 0
+womens-performance-browser exit=0 39s | PASS cuentas sintéticas Women’s Performance eliminadas
+admin-brand-browser exit=1 18s | 
+FIN

@@ -1,6 +1,6 @@
 # Migración integral a Cloudflare · Checkpoint
 
-Última actualización: 3 de diciembre de 2026. Documento vivo: se reescribe en cada avance; el detalle final irá en
+Última actualización: 4 de diciembre de 2026 (bloque de cierre posterior a Cloudflare). Documento vivo: se reescribe en cada avance; el detalle final irá en
 `docs/CLOSING_REPORT_CLOUDFLARE_MIGRATION.md`. Plan de la ventana: `docs/CLOUDFLARE_MIGRATION_RELEASE_PLAN.md`.
 
 ## Estado
@@ -18,7 +18,8 @@ previa como antecedente; ya no son instrucciones para repetir la instalación.
 | 2 · Cloudflare de revisión + aceptación (puerta A) | **Aceptado en revisión.** Worker `genesis-os-review` conectado a Git; batería completa sobre el paquete servido `a083d5c` en verde (`docs/audits/cloudflare-gate-a-review-2026-12-03.md`) |
 | 3 · Preparación de producción (puerta B) | **Superada.** PR #4 y CI correctos; paneles preparados; respaldo `prod-E` comprobado al abrir la ventana, sin deriva y con Storage 74/74 íntegro |
 | 4 · Publicación y cierre | **Publicada y verificada públicamente (16/16).** Nueve migraciones registradas y datos conservados. Falta la aceptación autenticada del usuario; push y dispositivos físicos siguen sin aceptación |
-| 5 · Aceptación técnica posterior (QA) | **APTO CON LIMITACIONES (hosting y uso operativo).** Producción solo en lectura; batería completa, brechas y barrido en revisión. Correcciones de interfaz en `qa/cloudflare-acceptance-20261203`, validadas en revisión y **no publicadas**. Informe: `docs/audits/cloudflare-acceptance-2026-12-03.md` |
+| 5 · Aceptación técnica posterior (QA) | **APTO CON LIMITACIONES (hosting y uso operativo).** Producción solo en lectura; batería completa, brechas y barrido en revisión. Informe: `docs/audits/cloudflare-acceptance-2026-12-03.md` |
+| 6 · Bloque de cierre posterior (4 dic) | **Servidor publicado y verificado.** D2: función IA borrada y `GEMINI_API_KEY` retirado en producción. D13: migración `20261204031242` instalada (historial 89). Interfaz D1, D3–D12 aceptada en revisión sobre `37b6d26`, rama `fix/post-cloudflare-closure-20261203`; **la publicación espera a que Diego abra y fusione el PR** (no hay `gh`). Pendientes de Diego: revocar las claves en Google (D2, D2b), recorrido autenticado y push en su dispositivo. Informe: `docs/audits/post-cloudflare-closure-2026-12-04.md` |
 
 Leyenda: *implementado* = en la rama; *probado en local*; *aceptado en revisión* = sobre el paquete servido por
 `genesis-os-review`; *instalado en producción* = migraciones registradas; *publicado* = Worker `genesis-os` sirviendo el commit

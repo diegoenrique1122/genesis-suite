@@ -1,0 +1,6 @@
+ENSAYO D13 · respaldo kfcprkjhlcimdfcxputm (2026-12-04T03:55:26.470Z) · commit 854498f7ff2b · laboratorio = respaldo (55 tablas)
+  ✓ 20261204031242 genesis_time_zone_catalog_d13 · 1243 ms · tablas nuevas 1 (1196 filas) · tablas con datos cambiados 0
+  ✓ suites: 295/295 · residuos 0 · datos tras suites idénticos
+  ✓ reversión completa: huella = base true · datos = respaldo true
+  ✓ reaplicación: huellas por paso idénticas true · datos idénticos
+ENSAYO D13 SUPERADO · huellas esperadas: C:\Users\<usuario>\genesis-backups\prod-d13-20261204\expected-fingerprint-d13.json

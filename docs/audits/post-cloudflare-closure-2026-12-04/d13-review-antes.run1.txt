@@ -1,0 +1,19 @@
+D13 · latencia alojada en revisión (tmavvpogmyhecocmhrtz) · antes · corrida d1320f712
+PASS S.0 | Cuentas sintéticas de la corrida: 2 coaches Élite y 3 atletas Élite; plan nutricional aprobado y seleccionado | 5 cuentas
+PASS S.1 | La bandeja del coach muestra la tarjeta de inactividad de arranque del atleta | STARTUP/CONTACT
+  L.1 lectura completa       n=100 mediana 141.1 ms · p95 206.8 · p99 247.4 · máx 266.6
+  L.2 revalidación           n=30 mediana 120.2 ms · p95 189.2 · p99 256 · máx 256
+  L.2 REQUEST_INFO           n=30 mediana 118.1 ms · p95 163.5 · p99 225.6 · máx 225.6
+  L.2 REOPEN                 n=30 mediana 117.4 ms · p95 131 · p99 145.3 · máx 145.3
+  L.3 lecturas en paralelo   n=80 mediana 608.8 ms · p95 1498.7 · p99 1700.3 · máx 1700.3
+  L.4 recordatorios          n=50 mediana 110.7 ms · p95 244 · p99 254.8 · máx 254.8
+  L.4 Disciplina (READ)      n=50 mediana 110.8 ms · p95 166.1 · p99 389 · máx 389
+PASS L.0 | paquete de revisión servido (691c892) y proyecto tmavvpogmyhecocmhrtz | tmavvpogmyhecocmhrtz
+PASS L.1 | 100 lecturas completas en serie sin errores | 0 errores
+PASS L.2 | 30 ciclos revalidar → REQUEST_INFO → REOPEN: 60 decisiones APPLIED, sin errores | 60/60
+PASS L.3 | 80 lecturas en paralelo (10 × 8) sin errores | 0 errores
+PASS L.4 | 50 recordatorios y 50 lecturas de Disciplina sin errores | 0 errores
+PASS L.5 | Aislamiento: el coach ajeno lee 0 tarjetas, no ve al atleta y su decisión devuelve SOURCE_RESOLVED | 0/0/SOURCE_RESOLVED
+PASS L.6 | Ninguna cancelación por statement_timeout (57014) en las 412 llamadas | 0
+PASS Z | Limpieza: 0 cuentas, perfiles, programas, mensajes, avisos y diarios de la corrida | {"authUsers":0,"usersMaster":0,"profiles":0,"programs":0,"messages":0,"notifications":0,"dailyLogs":0,"triageDecisions":0,"triageEvents":0,"disciplineContexts":0,"nutritionPlans":0}
+D13 · revisión antes: 10/10 PASS

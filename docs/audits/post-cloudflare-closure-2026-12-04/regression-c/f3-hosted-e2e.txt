@@ -1,0 +1,26 @@
+PASS G0 | destino: genesis-f5-review (nunca producción) | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+PASS K0 | paquete de F3: apunta al destino, sin el ref de producción, sin compuertas en el entorno ni archivos .env | esperado: true/false/0/0 | observado: true/false/0/0
+PASS K0.S | paquete servido por genesis-os-review.diegoenrique1122.workers.dev: version.json de revisión, commit esperado y árbol limpio | esperado: 37b6d2674928da444c95d23c2e4f83ae38aedd89 | observado: 37b6d2674928da444c95d23c2e4f83ae38aedd89
+PASS S0 | datos QA: Super Admin, 4 coaches y 6 atletas; planes semanales F2 aprobados y seleccionados con las RPC del coach | esperado: 5/6 | observado: 5/6
+PASS P.1 | el coach Élite define el calendario en la interfaz (EN): hoy entreno, mañana descanso, desde hoy y en la zona del plan | esperado: 200/true/America/Bogota | observado: 200/true/America/Bogota
+PASS P.2 | atleta (móvil, ES): hoy entreno por el calendario del coach, variante de entreno con 3 comidas y ninguna respuesta preseleccionada | esperado: true/true/3/0/0 de 3 con registro | observado: true/true/3/0/0 de 3 con registro
+PASS P.3 | comida declarada sin foto: REALIZADO con su versión e identidad; ninguna foto exigida ni subida | esperado: 200/Realizado/REALIZADO/<uuid>/false/0 | observado: 200/Realizado/REALIZADO/<uuid>/false/0
+PASS P.4 | día de descanso explícito (EN, escritorio): variante de descanso con 2 comidas; entrenamiento no programado | esperado: true/2/true | observado: true/2/true
+PASS P.5 | Disciplina muestra la sesión registrada (1 de 3 series, el resto sin dato) sin volver a preguntar por el entrenamiento | esperado: true/true/0/1 registrada sin detalle; 1 de 1 con registro | observado: true/true/0/1 registrada sin detalle; 1 de 1 con registro
+PASS P.5b | sesión sin detalle en día de descanso: «registrada; ejecución detallada no disponible», actividad adicional sin penalización | esperado: true/true/Not applicable | observado: true/true/Not applicable
+PASS P.6 | edición obsoleta desde otra sesión: conflicto visible, no sobrescribe; al recargar se ve el cambio del móvil | esperado: false/Parcial/PARCIAL/2 | observado: false/Parcial/PARCIAL/2
+PASS P.7 | foto opcional: comprimida y guardada en Storage privado; el estado sigue «Sin registrar» y las métricas no cambian | esperado: 200/Sin registrar/1 realizada y 1 parcial; 2 de 3 con registro/1/true | observado: 200/Sin registrar/1 realizada y 1 parcial; 2 de 3 con registro/1/true
+PASS P.8 | corte de red tras aplicar: «Reintentar» reenvía la misma petición; el servidor la reconoce (replayed) y la revisión sube una sola vez | esperado: 4/true/4 | observado: 4/true/4
+PASS P.9 | subida fallida (conflicto): la foto temporal propia se borra; la evidencia ya referenciada sigue intacta | esperado: 200/false/200/1/true | observado: 200/false/200/1/true
+PASS P.10 | comida fuera del plan (no cuenta) y hábitos: 2,5 L; sueño y pasos vacíos quedan null | esperado: 1/Fruta a media tarde/2.5/null/null/2 realizadas y 1 parcial; 3 de 3 con registro | observado: 1/Fruta a media tarde/2.5/null/null/2 realizadas y 1 parcial; 3 de 3 con registro
+PASS P.11 | cambio de plan el mismo día: lo previsto pasa a la versión 2 (2 comidas); las 3 declaraciones de la versión 1 se conservan aparte, sin inflar el denominador | esperado: 2/3/0 de 2 con registro/3/<uuid> | observado: 2/3/0 de 2 con registro/3/<uuid>
+PASS P.12 | coach Élite (EN): previsto con versión 2 y aviso de cambio en el día; Trainer Pro sin clasificar por detalle insuficiente; declaraciones de la versión 1 como superadas; detalle técnico; hábitos sin dato visibles | esperado: true/true/true/true/true/true | observado: true/true/true/true/true/true
+PASS P.13 | día sin interacción: nada preseleccionado, 0 de 3 con registro, sin calendario = planificación desconocida (sin descanso ni incumplimiento inventados); sin registro diario creado | esperado: 0/0 de 3 con registro/true/null/OPEN | observado: 0/0 de 3 con registro/true/null/OPEN
+PASS P.14 | servidor: Evolución, Ignición, Élite ajeno y otro atleta rechazados; atleta Evolución no elegible; Super Admin solo lectura; UI de Evolución sin Disciplina | esperado: DENIED/DENIED/DENIED/DENIED/NOT_ELIGIBLE/OK/FORBIDDEN/1 | observado: DENIED/DENIED/DENIED/DENIED/NOT_ELIGIBLE/OK/FORBIDDEN/1
+PASS P.15 | Women's: la respuesta de Disciplina no contiene datos hormonales ni del diario, y las funciones de F3 no leen sus tablas | esperado: false/false | observado: false/false
+PASS G.escritorio | 7 perfiles × 4 apps (escritorio): acceso solo donde corresponde y bloqueo esperado en el resto | esperado: 0 | observado: 0
+PASS G.movil | 7 perfiles × 4 apps (movil): acceso solo donde corresponde y bloqueo esperado en el resto | esperado: 0 | observado: 0
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, avisos, programas, planes, diarios, sesiones, fotos y filas privadas de F3 de la corrida | esperado: 0/0/0/0/0/0/0/0/0/0 | observado: 0/0/0/0/0/0/0/0/0/0
+RESUMEN F3 E2E REVIEW f371d62f: 25 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f3-review-f371d62f.json

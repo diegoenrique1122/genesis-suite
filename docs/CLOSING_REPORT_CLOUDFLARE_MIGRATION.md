@@ -97,3 +97,23 @@ Informe completo, matriz de cobertura y defectos: `docs/audits/cloudflare-accept
   - push en el dominio nuevo, Safari y dispositivos físicos;
   - aprobar la publicación de las correcciones.
 - **Veredicto:** APTO CON LIMITACIONES para el hosting y el uso operativo. No es una aceptación clínica ni comercial, ni del piloto completo. F5 sigue sin iniciar.
+
+## Bloque de cierre posterior (3–4 de diciembre de 2026)
+
+Informe completo y matriz de cierre: `docs/audits/post-cloudflare-closure-2026-12-04.md`.
+
+- **D2 (producción, hecho):**
+  - función `generate-athlete-analysis` borrada (404 sin invocar al proveedor);
+  - secreto `GEMINI_API_KEY` retirado y su ausencia comprobada por nombre;
+  - las otras tres funciones y el cron de push, intactos.
+  - Pendiente de Diego: revocar las claves en Google, la del servidor y la que sigue incrustada en el paquete antiguo de Netlify (D2b).
+- **D13 (producción, hecho):**
+  - la causa es `pg_timezone_names`, que recorre tzdata en cada enumeración;
+  - migración `20261204031242_genesis_time_zone_catalog_d13` ensayada en Docker, revisión y la copia de un respaldo fresco de producción;
+  - instalada y registrada (historial 89) con los datos de personas idénticos;
+  - REQUEST_INFO con 149 atletas: 50,8 → 15,3 ms.
+- **Interfaz D1, D3–D12:**
+  - aceptada en revisión sobre `37b6d26`;
+  - publicación mediante PR de `fix/post-cloudflare-closure-20261203`, que Diego abre y fusiona (no hay `gh`).
+- **Push:** inventariado; entrega y clic en el dominio de Cloudflare siguen sin probar (prueba manual de Diego).
+- F5 sigue sin iniciar. El piloto no se declara aceptado.

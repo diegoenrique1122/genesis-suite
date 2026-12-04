@@ -1,0 +1,15 @@
+D13 · escala en revisión (149 atletas, 12 medidas por operación, una transacción que se revierte)
+  · transacción de 37.7 s · 149 atletas activos; 12816 eventos F3, 3204 contextos, 1398 sesiones, 5960 mensajes
+  coach_read               antes 725 ms (p95 898.2) → después 678.6 ms (p95 688.9)
+  coach_revalidate         antes 50.8 ms (p95 51.3) → después 15.3 ms (p95 15.7)
+  coach_request_info       antes 50.8 ms (p95 51.3) → después 15.3 ms (p95 20.9)
+  athlete_reminders        antes 37.4 ms (p95 37.5) → después 1.9 ms (p95 3.5)
+  athlete_discipline_read  antes 37.7 ms (p95 38.1) → después 3.3 ms (p95 10.5)
+  ✓ E.1    Volumen: 149 atletas activos con historial (tope de F0 intacto) · 149 atletas activos; 12816 eventos F3, 3204 contextos, 1398 sesiones, 5960 mensajes
+  ✓ E.2    Todas las operaciones correctas en ambas fases (lectura, revalidación, REQUEST_INFO = APPLIED, recordatorios, zona del calendario) · abiertas 266  APPLIED  TRAINING_SCHEDULE abiertas 266  APPLIED  TRAINING_SCHEDULE
+  ✓ E.3    Criterio 3 · lectura completa con 149 atletas: p95 < 2 s después de D13 · 688.9 ms
+  ✓ E.4    Criterio 3 · revalidación + REQUEST_INFO: p95 < 1 s después de D13 · 15.7 + 20.9 ms
+  ✓ E.5    Ninguna operación empeora con D13 (mediana después ≤ antes)
+  ✓ E.Z    Sin residuos (0 cuentas f0-d13scale-*) y catálogo de revisión aún en el estado D13 (la reversión de prueba no persistió) · 0 · D13
+D13 · escala en revisión: 6/6 correctas
+exit=0
