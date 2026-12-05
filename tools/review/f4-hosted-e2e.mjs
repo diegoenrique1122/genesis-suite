@@ -273,7 +273,7 @@ async function cleanup() {
 let server; let fatal = null;
 try {
   await assertKeysBelongToTarget();
-  ok('G0', `destino: ${TARGET === 'local' ? 'laboratorio Docker genesis-f4' : 'genesis-f5-review'} (nunca producción)`, TARGET === 'local' ? '127.0.0.1:54511' : REF,
+  ok('G0', `destino: ${TARGET === 'local' ? `laboratorio Docker ${lab.F0_LAB.id}` : 'genesis-f5-review'} (nunca producción)`, TARGET === 'local' ? `127.0.0.1:${lab.F0_LAB.api}` : REF,
     TARGET === 'local' ? API_HOST.host : API_HOST.hostname.split('.')[0]);
   const installed = sqlRows("select (to_regprocedure('public.genesis_coach_triage(text,jsonb)') is not null)::text as v")[0][0];
   if (installed !== 'true') throw new Error('F4 no está instalada en el destino.');
@@ -579,7 +579,7 @@ try {
   const fail = results.length - pass;
   mkdirSync(resolve(REPO, '.lab/review-evidence'), { recursive: true });
   const evidence = resolve(REPO, '.lab/review-evidence', `f4-${TARGET}-${RUN}.json`);
-  writeFileSync(evidence, JSON.stringify({ run: RUN, at: new Date().toISOString(), app: SERVED ? APP : 'vite preview local', target: TARGET === 'local' ? 'genesis-f4 (Docker)' : REF, fatal: fatal ? redact(fatal.message) : null, results }, null, 2));
+  writeFileSync(evidence, JSON.stringify({ run: RUN, at: new Date().toISOString(), app: SERVED ? APP : 'vite preview local', target: TARGET === 'local' ? `${lab.F0_LAB.id} (Docker)` : REF, fatal: fatal ? redact(fatal.message) : null, results }, null, 2));
   log(`RESUMEN F4 E2E ${TARGET.toUpperCase()} ${RUN}: ${pass} PASS, ${fail} FAIL${fatal ? ' (con error fatal)' : ''}. Evidencia: ${evidence.replace(REPO, '.')}`);
   process.exit(fail === 0 && !fatal ? 0 : 1);
 }

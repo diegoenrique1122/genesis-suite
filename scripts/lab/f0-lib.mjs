@@ -16,6 +16,9 @@ const LABS = Object.freeze({
   'genesis-f3': { id: 'genesis-f3', api: 54501, db: 54502, container: 'supabase_db_genesis-f3', workdir: '.lab/f3lab', config: 'tools/local-lab/f3/config.toml' },
   'genesis-f4': { id: 'genesis-f4', api: 54511, db: 54512, container: 'supabase_db_genesis-f4', workdir: '.lab/f4lab', config: 'tools/local-lab/f4/config.toml' },
   'genesis-f5': { id: 'genesis-f5', api: 54521, db: 54522, container: 'supabase_db_genesis-f5', workdir: '.lab/f5lab', config: 'tools/local-lab/f5/config.toml' },
+  // Copia restaurada de un respaldo de producción (tools/release/restore-rehearse.mjs, puertos 5447x). Desechable; sin correo,
+  // Realtime ni funciones; los arneses solo crean y borran sus propias cuentas sintéticas.
+  'genesis-restore': { id: 'genesis-restore', api: 54471, db: 54472, container: 'supabase_db_genesis-restore', workdir: '.lab/restore', config: 'tools/local-lab/f0/config.toml' },
 });
 const selectedLab = process.env.GENESIS_LAB || 'genesis-f0';
 if (!LABS[selectedLab]) throw new Error(`GENESIS_LAB="${selectedLab}" no es un laboratorio admitido (${Object.keys(LABS).join(', ')}).`);

@@ -37,7 +37,7 @@ mkdirSync(SHOTS, { recursive: true });
 const lab = await import('../../scripts/lab/f0-lib.mjs');
 let API; let publicKey; let adminKey;
 if (TARGET === 'local') {
-  if (lab.F0_LAB.id !== 'genesis-f5') throw new Error('Con --target local usa GENESIS_LAB=genesis-f5');
+  if (!['genesis-f5', 'genesis-restore'].includes(lab.F0_LAB.id)) throw new Error('Con --target local usa GENESIS_LAB=genesis-f5 o genesis-restore');
   const k = lab.localKeys();
   API = k.apiUrl; publicKey = k.anonKey; adminKey = k.serviceKey;
 } else {
@@ -295,7 +295,7 @@ let fatal = null;
 let FACTS = false;
 try {
   await assertKeysBelongToTarget();
-  ok('G0', `destino: ${TARGET === 'local' ? 'laboratorio Docker genesis-f5' : 'genesis-f5-review'} (nunca producción)`, TARGET === 'local' ? '127.0.0.1:54521' : REF,
+  ok('G0', `destino: ${TARGET === 'local' ? `laboratorio Docker ${lab.F0_LAB.id}` : 'genesis-f5-review'} (nunca producción)`, TARGET === 'local' ? `127.0.0.1:${lab.F0_LAB.api}` : REF,
     TARGET === 'local' ? API_HOST.host : API_HOST.hostname.split('.')[0]);
   const installed = sqlRows(`select (to_regprocedure('public.genesis_training_insights(text,jsonb)') is not null)::text || '/'
     || (to_regprocedure('private.genesis_f5_execution_params()') is not null)::text as v`)[0][0];
@@ -657,7 +657,7 @@ try {
   mkdirSync(resolve(REPO, '.lab/review-evidence'), { recursive: true });
   const evidence = resolve(REPO, '.lab/review-evidence', `f5-${TARGET}-${RUN}.json`);
   writeFileSync(evidence, JSON.stringify({ run: RUN, at: new Date().toISOString(), app: 'vite preview local (V2 encendida y sin compuerta)',
-    target: TARGET === 'local' ? 'genesis-f5 (Docker)' : REF, fatal: fatal ? redact(fatal.message) : null, results }, null, 2));
+    target: TARGET === 'local' ? `${lab.F0_LAB.id} (Docker)` : REF, fatal: fatal ? redact(fatal.message) : null, results }, null, 2));
   log(`RESUMEN F5 E2E ${TARGET.toUpperCase()} ${RUN}: ${pass} PASS, ${fail} FAIL${fatal ? ' (con error fatal)' : ''}. Evidencia: ${evidence.replace(REPO, '.')}`);
   process.exit(fail === 0 && !fatal ? 0 : 1);
 }
