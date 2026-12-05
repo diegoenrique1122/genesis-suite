@@ -5,18 +5,19 @@
 > corresponde sobre todo a **F4.3–F4.4** (ejecución, historial y fidelidad), **F8.3/F8.7** (informe y progresión) y **F6.5**
 > (el coach ve alertas reales). No incluye la generación personalizada completa de la rutina inicial (ver «Fuera de alcance»).
 
-Última actualización: 4 de diciembre de 2026 (UTC).
+Última actualización: 5 de diciembre de 2026 (UTC).
 
 ## Estado
 
-**F5.1 terminado en Docker; F5.2 en curso.** Nada instalado todavía en revisión (se instala en F5.5, tras el ensayo).
+**F5.1 y F5.2 (servidor) terminados en Docker; F5.3 (interfaz) en curso.** Nada instalado todavía en revisión (se instala en
+F5.5, tras el ensayo).
 
 | Bloque | Qué | Estado |
 |---|---|---|
 | F5.0 | Base, inventario, contrato y laboratorio | Hecho |
 | F5.1 | Servidor: contrato de ejecución auditado (migración 1) | Hecho en Docker (suite 33/33, ciclo A/B 23/23); revisión en F5.5 |
-| F5.2 | Servidor: volumen, tendencias, referencias, contexto energético y tarjetas en «Hoy» (migración 2) | Pendiente |
-| F5.3 | Interfaz: Trainer Pro, Entreno, Historial y «Hoy» | Pendiente |
+| F5.2 | Servidor: volumen, tendencias, referencias, contexto energético y tarjetas en «Hoy» (migración 2) | Hecho en Docker (suites 91/91, ciclo A/B 24/24, escala 13/13, regresiones iguales); revisión en F5.5 |
+| F5.3 | Interfaz: Trainer Pro, Entreno, Historial y «Hoy» | En curso |
 | F5.4 | Pruebas (unitarias, SQL, ciclo A/B, concurrencia, escala, E2E local) | Pendiente |
 | F5.5 | Revisión: ensayo, instalación, registro, E2E alojada y regresiones | Pendiente |
 | F5.6 | Cierre: informe, checkpoint, mapa y continuidad | Pendiente |
@@ -141,10 +142,18 @@ referencia del coach por ejercicio o valoración del atleta). Con las banderas a
 - Nada se modifica automáticamente: volumen, frecuencia, cargas, rutinas y nutrición quedan en manos del coach.
 
 ### 6. Alertas en la cola de F4 (F5.2)
-- Categorías nuevas en `genesis_triage_cards`: `PERFORMANCE_TREND` (Registros), `VOLUME_REFERENCE` (Registros, solo con
-  referencia MRV configurada y objetivo `FAT_LOSS` o déficit planificado > 0) y `PAIN_SIGNAL` (Contacto: motivo
-  «dolor o molestia» en una sustitución u omisión; revisión y adaptación por el coach, sin diagnóstico).
-- Solo el coach asignado y activo, atleta activo con programa de entrenamiento ACTIVO, sesiones del propio coach.
+- Categorías nuevas en `genesis_triage_cards`: `PERFORMANCE_TREND` (Registros, prioridad 55), `VOLUME_REFERENCE`
+  (Registros, 58: series RIR 0–4 de la semana actual o la anterior **por encima del MRV configurado**) y `PAIN_SIGNAL`
+  (Contacto, 15: motivo «dolor o molestia» en una sustitución u omisión de los últimos 14 días; revisión y adaptación por el
+  coach, sin diagnóstico ni nota del atleta en la tarjeta).
+- **Corrección de diseño (F5.2).** `VOLUME_REFERENCE` no se limita a `FAT_LOSS` o déficit: superar el MRV que el propio coach
+  configuró es relevante con cualquier objetivo. La salvaguarda energética (objetivo `FAT_LOSS` o déficit planificado) se
+  indica en el tipo de la tarjeta (`ABOVE_MRV_ENERGY_SAFEGUARD` / `DECLINING_ENERGY_SAFEGUARD`) y en su evidencia, nunca como
+  déficit comprobado. Corregible si se prefiere la regla anterior.
+- Tendencia y volumen: solo para coaches Evolución y Élite (como las referencias); dolor: todos los planes.
+- Solo el coach asignado y activo, atleta activo con programa de entrenamiento ACTIVO y dentro de sus fechas. **Corrección:**
+  se leen todas las sesiones del atleta en la ventana (no solo las registradas con el coach actual), igual que Historial y la
+  RLS de `athlete_training_sessions` (`is_assigned_coach`); las decisiones sí son del actor (el coach nuevo empieza en limpio).
 - Sello = evidencia: la misma evidencia no duplica tarjetas; un dato nuevo cambia el sello y la reabre (regla F4). Aplazar,
   descartar, pedir información y reabrir como en F4; reasignación: decisiones del actor, el coach nuevo empieza en limpio;
   desactivación o programa no activo: sin tarjetas. Sin push, correo ni mensajes automáticos.
@@ -187,8 +196,58 @@ rechaza de forma explícita y v2 de D4 se acepta; reinstalar F5.1 no toca lo gua
 Huellas del catálogo (Docker = espejo de revisión): base `213|82|41|52|220959a0…|…|833bb7f9…`; con F5.1
 `214|82|41|53|bdb74dde…|…|114cc5ae…`. `npm test` 166/166 y lint sin errores.
 
+## F5.2 · Resultados (Docker `genesis-f5`)
+
+Migración `supabase/migrations/20261205020000_genesis_f5_training_insights.sql` y su reversión, generadas por
+`scripts/lab/f5-build-insights-migration.mjs` a partir del texto exacto de F4 (`--check`). **Tablas que toca:** crea
+`private.training_volume_references` (solo inserción, sin acceso de clientes); amplía la restricción de categorías de
+`private.triage_decisions` (ninguna fila cambia); lee sesiones, perfiles, programas, planes y versiones nutricionales,
+propuestas F2 y el catálogo F5.1 sin escribirlos. Funciones: `private.genesis_training_insights_params()`,
+`private.genesis_training_insight_rows(...)` (única fuente para Entreno, Historial y la cola), `public.genesis_training_insights`
+(READ / SET_REFERENCE / CLEAR_REFERENCE) y las cuatro funciones de la cola de F4 ampliadas con las mismas firmas y permisos.
+
+| Prueba | Resultado | Evidencia (`docs/audits/f5-trainerpro/lab/`) |
+|---|---|---|
+| Suites `supabase/tests/f5` (10 + 20) con F5.2 | 91/91 | `f5.2-suites-with-migration.json` |
+| Las mismas sin F5.2 | 41/91: F5.1 33/33 y 8 de F5.2 que no dependen de ella; las 50 restantes fallan por la garantía ausente (RPC, tabla o función inexistentes, categorías F5 desconocidas, cola sin tarjetas F5) | `f5.2-suites-without-migration.json` |
+| Ciclo `scripts/lab/f5-insights-migration-cycle.mjs` | 24/24 | `f5.2-migration-cycle.json` |
+| Regresiones F0 / F1 / F2 / F3 / F4 / EVAL / D13 con F5.2 | 117 / 30 / 107 / 74 / 92 / 125 / 12, iguales que sin F5.2 | `f5.2-regressions.json` |
+| Escala `scripts/lab/f5-scale.mjs` | 13/13 | `f5.2-scale.json` |
+| Equivalencia de la optimización | Resultado idéntico byte a byte (READ 13 573 filas, CARDS 538) | `f5.2-optimization-equivalence.json` |
+
+Ciclo: **A** (sin datos F5) aplicar → reaplicar rechazado → revertir con huella exacta (F4 restaurada) → revertir otra vez
+rechazado → derivas de F4, de la restricción, ausencia de F5.1 y archivo pendiente rechazados → reaplicar con la misma huella.
+**B** (con una referencia y una tarjeta descartada, en una transacción que se revierte): revertir las guarda en
+`private.f5_insights_archive` (inaccesible para clientes), deja F4 exacta y conserva sesiones y registro de la cola; reinstalar
+devuelve la referencia (misma revisión) y la decisión (la tarjeta sigue descartada) y retira el archivo vacío.
+
+**Escala** (Intel Core 7 150U, 12 hilos, 15,7 GiB, Windows 11, Docker 29.8.2, PostgreSQL 17.6; coach Élite con todos los
+atletas en Trainer Pro detallado: 9 semanas, 4 sesiones por semana, 6 ejercicios × 4 series; con el historial de F4 de 60 días
+de F3, chat y propuestas; 13 referencias generales + 20 de atleta; 20 lecturas tras 3 de calentamiento; frío = reinicio del
+contenedor de la base):
+
+| Atletas | Datos | Cola «Hoy» HTTP secuencial | Frío | 4 clientes × 10 | Lectura F5 de un atleta | Tarjetas F5 abiertas |
+|---|---|---|---|---|---|---|
+| 105 | 3 780 sesiones, 90 720 series | p50 782 · p95 958 · máx 1 058 · media 795 ms | 1 080 ms | p50 1 436 · p95 1 804 · máx 1 863 ms | p50 31 · máx 56 ms | 35 tendencia, 210 volumen, 30 dolor |
+| 149 | 5 364 sesiones, 128 736 series | p50 891 · p95 976 · máx 1 104 · media 914 ms | 1 072 ms | p50 1 594 · p95 1 835 · máx 1 971 ms | p50 28 · máx 36 ms | 49 tendencia, 298 volumen, 42 dolor |
+
+Sin errores ni tiempos agotados; recorrido completo de la cola sin duplicados; 1.ª página 17 KiB; limpieza con recuentos
+iguales a los iniciales. **Margen escaso:** la media a 149 atletas (914 ms) queda cerca del objetivo de 1 s; la concurrencia se
+informa, no se garantiza. La aceptación alojada acotada de F5.5 lo contrastará en la revisión.
+
+**Optimización (primera medida fallida).** La primera versión no cumplía (media 1 306 ms a 105 y 1 417 ms a 149; el cálculo F5
+de tarjetas ≈ 0,9 s) y se corrigió la consulta antes de instalarla en ningún sitio: en modo tarjetas solo se agregan las series
+que usa alguna alerta (las dos semanas de referencias, las tres últimas apariciones de cada identidad y el dolor reciente), la
+serie representativa se elige con `max()` sobre un arreglo (mismo orden «e1RM desc, serie asc» sin ordenar todas las series) y
+no se vuelve a unir la sesión completa. `scripts/lab/f5-insights-equivalence.mjs` compara la versión anterior
+(`f5.2-insight-rows-before-optimization.sql`) con la versionada sobre los mismos datos y la misma hora: idénticas.
+
+**Decisiones de implementación (corregibles):** ventana de 8 semanas lunes–domingo por `local_date`; referencias enteras 0–100
+con revisión esperada e idempotencia por `request_id` (`REQUEST_REUSED` si se reutiliza para otra cosa); el super admin lee
+pero no configura; e1RM con dominio 2–10 repeticiones y RIR entero 0–2, redondeo a 0,1 kg; LB → kg con 0,45359237.
+
 ## Próximo paso exacto
 
-F5.2: migración `20261205020000_genesis_f5_training_insights.sql` (parámetros, referencias del coach, lectura de volumen,
-e1RM y tendencias, contexto energético y tarjetas en la cola de F4) con su reversión (estrategia B: archivo privado) y suites.
-El laboratorio `genesis-f5` queda con F5.1 aplicada.
+F5.3 (interfaz): Trainer Pro con la compuerta encendida (motivo obligatorio al sustituir u omitir, ejercicio del catálogo
+opcional, aviso de dolor y `contract_revision`), Entreno (resumen y editor de referencias), Historial (misma RPC, vocabulario
+de RIR único, exportaciones) y «Hoy» (tres categorías nuevas, ES/EN). El laboratorio `genesis-f5` queda con F5.1 y F5.2.

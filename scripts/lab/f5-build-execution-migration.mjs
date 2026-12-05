@@ -28,7 +28,7 @@ let fn = d4Function;
 const replaceOnce = (from, to, label) => {
   const count = fn.split(from).length - 1;
   if (count !== 1) throw new Error(`sustitución «${label}»: ${count} coincidencias (se esperaba 1)`);
-  fn = fn.replace(from, to);
+  fn = fn.replace(from, () => to);
 };
 
 // 1. Variables nuevas.

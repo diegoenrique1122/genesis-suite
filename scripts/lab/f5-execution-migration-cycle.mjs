@@ -119,6 +119,9 @@ let base = null;
 let state = null;
 try {
   console.log(`F5.1 · ciclo de migración en Docker ${F0_LAB.id}`);
+  if (queryLocal("select to_regprocedure('private.genesis_training_insights_params()') is not null")[0][0] === 't') {
+    fail('F5.2 está aplicada en el laboratorio: revierte F5.2 antes de ciclar F5.1 (orden inverso obligatorio).');
+  }
   if (applied()) {
     const r = run(REVERT);
     if (r.status !== 0) fail(`no se pudo partir de la base (reversión): ${r.stderr.slice(0, 300)}`);

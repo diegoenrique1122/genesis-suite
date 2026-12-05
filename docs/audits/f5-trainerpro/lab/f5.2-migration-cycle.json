@@ -1,0 +1,151 @@
+{
+  "at": "2026-12-05T00:23:54.935Z",
+  "base": "214|82|41|53|bdb74dde7c9631e0ee12cb79fce583f1|e0995e2c01eea2db2a1e02e48b615382|9cec3cd98e39bd367feb000e5a21ef0b|7f9fb3ee301cab6d042932913af64371|9db64f4012b547f101f01ec0dfd918e3|114cc5ae35f2151ee1a92ed4415b5018",
+  "f52": "218|82|42|54|0f2299f6905a2673a79157f458962358|e0995e2c01eea2db2a1e02e48b615382|7ee882dd1d8b7fd7211c4782fda69dda|7f9fb3ee301cab6d042932913af64371|12c4640679048aaaa6052758887de88c|031c5707dec59e87da6fcbfbb5fa9716",
+  "results": [
+    {
+      "id": "C.1",
+      "description": "Base: F5.1 aplicada, F5.2 ausente y sin archivo; se toma la huella del catálogo y de los datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2",
+      "description": "Aplicar sobre la base: correcto (preflight de F4 y aserciones internas de datos y permisos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2b",
+      "description": "Aplicar no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.3",
+      "description": "Aplicar otra vez: rechazado (GENESIS_F5_INSIGHTS_ALREADY_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.4",
+      "description": "A · Revertir sin datos F5: huella EXACTA de la base (F4 restaurada) y sin archivo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.4b",
+      "description": "Revertir no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.5",
+      "description": "Revertir otra vez: rechazado (GENESIS_F5_INSIGHTS_NOT_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6",
+      "description": "Tarjetas de F4 distintas: la migración se niega (GENESIS_F5_INSIGHTS_BASELINE_MISMATCH cards)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6b",
+      "description": "Restricción de categorías distinta: la migración se niega (BASELINE_MISMATCH category_check)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6c",
+      "description": "Sin F5.1: la migración se niega (GENESIS_F5_INSIGHTS_REQUIRES_F51)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6d",
+      "description": "Archivo pendiente de una reversión anterior: la reversión se niega (GENESIS_F5_INSIGHTS_ARCHIVE_PENDING)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7",
+      "description": "Reaplicar: misma huella que la primera aplicación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7b",
+      "description": "Reaplicar no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.8",
+      "description": "Vuelta a la base para el escenario B (huella exacta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.1",
+      "description": "Con F5.2: el coach configura una referencia (Pecho, MRV 10)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.2",
+      "description": "Y descarta la tarjeta de tendencia (decisión F5 en la cola de F4)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.3",
+      "description": "Tras revertir: la referencia y la decisión F5 están en el archivo privado; ninguna decisión F5 queda en la cola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.4",
+      "description": "El archivo no es accesible para clientes autenticados",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.5",
+      "description": "Sesiones intactas byte a byte y registro de la cola (triage_events) intacto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.6",
+      "description": "La cola de F4 funciona como antes de F5.2 (sin tarjetas F5) y la lectura F5 ya no existe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.7",
+      "description": "Reinstalar: la referencia vuelve con su revisión y el archivo vacío se retira",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.8",
+      "description": "Reinstalar: la tarjeta sigue descartada (misma clave y sello: la decisión volvió)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.9",
+      "description": "Escenario B: la transacción se revirtió (huella y datos de la base, sin archivo ni cuentas f0-*)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.9",
+      "description": "Fin: F5.2 aplicada de nuevo con la huella esperada",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

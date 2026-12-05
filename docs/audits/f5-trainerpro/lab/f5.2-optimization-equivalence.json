@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-05T00:30:23.756Z",
+  "dataset": "Escala F5 en Docker: 149 atletas, 9 semanas, 5364 sesiones, 128736 series, 33 referencias; misma hora fija para ambas",
+  "previous": "docs/audits/f5-trainerpro/lab/f5.2-insight-rows-before-optimization.sql",
+  "current": "supabase/migrations/20261205020000_genesis_f5_training_insights.sql",
+  "READ": {
+    "previous_rows": 13573,
+    "previous_md5": "aa4d4714c65aeaf05f3c9307764f17fd",
+    "current_rows": 13573,
+    "current_md5": "aa4d4714c65aeaf05f3c9307764f17fd",
+    "identical": true
+  },
+  "CARDS": {
+    "previous_rows": 538,
+    "previous_md5": "333ac0e8941995dce9990a2549aa4fe2",
+    "current_rows": 538,
+    "current_md5": "333ac0e8941995dce9990a2549aa4fe2",
+    "identical": true
+  },
+  "read_rows_by_kind": {
+    "ENERGY": 149,
+    "NOT_COMPARABLE": 149,
+    "PAIN": 199,
+    "PATTERN": 280,
+    "REFERENCE": 1937,
+    "REFERENCE_STATUS": 3874,
+    "TREND": 876,
+    "VOLUME": 5960,
+    "WINDOW": 149
+  }
+}
