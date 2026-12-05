@@ -1,0 +1,477 @@
+{
+  "target": "staging",
+  "at": "2026-12-05T01:15:07.552Z",
+  "suites": [
+    {
+      "file": "10_execution_contract.sql",
+      "ms": 4945,
+      "passed": 33,
+      "total": 33,
+      "results": [
+        {
+          "id": "E.00",
+          "ok": true,
+          "description": "Fixture: coach Élite, atleta Élite con programa activo y rutina aprobada de 12 días; migración F5.1 instalada"
+        },
+        {
+          "id": "E.01",
+          "ok": true,
+          "description": "v1 sin revisión: se guarda EXACTAMENTE como en D4 (sin contract_revision ni claves nuevas)"
+        },
+        {
+          "id": "E.02",
+          "ok": true,
+          "description": "v2 sin revisión: sustitución sin motivo y omisión sin motivo aceptadas y guardadas como en D4"
+        },
+        {
+          "id": "E.03",
+          "ok": true,
+          "description": "v2 sin revisión con «omission»: rechazado como en D4 (EXERCISE_INVALID)"
+        },
+        {
+          "id": "E.04",
+          "ok": true,
+          "description": "v2 sin revisión con motivo en la sustitución: rechazado como en D4 (SUBSTITUTION_INVALID)"
+        },
+        {
+          "id": "E.05",
+          "ok": true,
+          "description": "Revisión F5 con schema_version 1: CONTRACT_UNSUPPORTED"
+        },
+        {
+          "id": "E.06",
+          "ok": true,
+          "description": "Revisión desconocida (f5-execution-2): CONTRACT_UNSUPPORTED"
+        },
+        {
+          "id": "E.07",
+          "ok": true,
+          "description": "F5: sustitución sin motivo → SUBSTITUTION_INVALID"
+        },
+        {
+          "id": "E.08",
+          "ok": true,
+          "description": "F5: motivo fuera de la lista → SUBSTITUTION_INVALID"
+        },
+        {
+          "id": "E.09",
+          "ok": true,
+          "description": "F5: autor u hora enviados por el cliente → SUBSTITUTION_INVALID (no se pueden falsificar)"
+        },
+        {
+          "id": "E.10",
+          "ok": true,
+          "description": "F5: ejercicio de catálogo inexistente → SUBSTITUTION_INVALID"
+        },
+        {
+          "id": "E.11",
+          "ok": true,
+          "description": "F5: el nombre no corresponde a la entrada del catálogo → SUBSTITUTION_INVALID"
+        },
+        {
+          "id": "E.12",
+          "ok": true,
+          "description": "F5: la misma entrada de catálogo que el prescrito no es una sustitución → SUBSTITUTION_INVALID"
+        },
+        {
+          "id": "E.13",
+          "ok": true,
+          "description": "F5: nota de 201 caracteres → SUBSTITUTION_INVALID"
+        },
+        {
+          "id": "E.14",
+          "ok": true,
+          "description": "F5: serie omitida sin «omission» → OMISSION_INVALID"
+        },
+        {
+          "id": "E.15",
+          "ok": true,
+          "description": "F5: «omission» sin ninguna serie omitida → OMISSION_INVALID"
+        },
+        {
+          "id": "E.16",
+          "ok": true,
+          "description": "F5: omisión con autor enviado por el cliente → OMISSION_INVALID"
+        },
+        {
+          "id": "E.17",
+          "ok": true,
+          "description": "F5: nota de omisión con carácter de control → OMISSION_INVALID"
+        },
+        {
+          "id": "E.18",
+          "ok": true,
+          "description": "F5 válida: raíz con schema_version 2 y contract_revision f5-execution-1"
+        },
+        {
+          "id": "E.19",
+          "ok": true,
+          "description": "Omisión guardada con motivo, nota normalizada, autor ATHLETE y hora del servidor (= completed_at)"
+        },
+        {
+          "id": "E.20",
+          "ok": true,
+          "description": "Sustitución con catálogo: nombre normalizado, entrada, versión, grupo y equipo del servidor; prescrito intacto"
+        },
+        {
+          "id": "E.21",
+          "ok": true,
+          "description": "Nombre en inglés de la entrada del catálogo aceptado; ejercicio personalizado sustituido sin series"
+        },
+        {
+          "id": "E.22",
+          "ok": true,
+          "description": "La sustitución no modifica la rutina aprobada (training_plan idéntico)"
+        },
+        {
+          "id": "E.23",
+          "ok": true,
+          "description": "Mismo día y fecha: already_completed y se conserva la ejecución original (sin sobrescribir)"
+        },
+        {
+          "id": "E.24",
+          "ok": true,
+          "description": "El atleta no puede modificar una sesión guardada (UPDATE denegado)"
+        },
+        {
+          "id": "E.25",
+          "ok": true,
+          "description": "El atleta no puede borrar una sesión guardada (DELETE denegado)"
+        },
+        {
+          "id": "E.26",
+          "ok": true,
+          "description": "El coach asignado tampoco puede modificarla"
+        },
+        {
+          "id": "E.27",
+          "ok": true,
+          "description": "El coach asignado lee la auditoría F5 por RLS"
+        },
+        {
+          "id": "E.28",
+          "ok": true,
+          "description": "Otro coach no ve las sesiones del atleta"
+        },
+        {
+          "id": "E.29",
+          "ok": true,
+          "description": "El catálogo versionado no es legible por clientes autenticados"
+        },
+        {
+          "id": "E.30",
+          "ok": true,
+          "description": "Los parámetros de F5 no son ejecutables por clientes autenticados"
+        },
+        {
+          "id": "E.31",
+          "ok": true,
+          "description": "Un coach no puede registrar sesiones (solo el atleta, desde su token)"
+        },
+        {
+          "id": "E.32",
+          "ok": true,
+          "description": "Solo se guardaron las sesiones válidas (días 1, 2 y 4)"
+        }
+      ]
+    },
+    {
+      "file": "20_training_insights.sql",
+      "ms": 4976,
+      "passed": 58,
+      "total": 58,
+      "results": [
+        {
+          "id": "I.00",
+          "ok": true,
+          "description": "Fixture: 6 atletas sintéticos con sesiones de 3 semanas; migración F5.2 instalada"
+        },
+        {
+          "id": "I.01",
+          "ok": true,
+          "description": "Coach Élite: «tendencia de rendimiento a la baja» de Press de Banca en la cola real (RECORDS), con salvaguarda por pérdida de grasa"
+        },
+        {
+          "id": "I.02",
+          "ok": true,
+          "description": "Señal de dolor (omisión) en Contacto, sin la nota libre del atleta en la tarjeta"
+        },
+        {
+          "id": "I.03",
+          "ok": true,
+          "description": "Sin referencia configurada: no hay tarjeta de volumen (sin valores predeterminados)"
+        },
+        {
+          "id": "I.04",
+          "ok": true,
+          "description": "A2: sustitución que interrumpe y cambio de equipo no generan tendencia; el dolor de una sustitución antigua (> 14 días) no genera tarjeta"
+        },
+        {
+          "id": "I.05",
+          "ok": true,
+          "description": "Coach Evolución: tendencia (en libras convertidas) y señal de dolor de su atleta"
+        },
+        {
+          "id": "I.06",
+          "ok": true,
+          "description": "Coach Ignición: ve la señal de dolor pero no la tendencia (no puede editar la rutina)"
+        },
+        {
+          "id": "I.07",
+          "ok": true,
+          "description": "Programa en pausa: sin tarjetas F5"
+        },
+        {
+          "id": "I.08",
+          "ok": true,
+          "description": "Cuenta del atleta suspendida: sin tarjetas F5"
+        },
+        {
+          "id": "I.09",
+          "ok": true,
+          "description": "Otro coach no ve tarjetas de un atleta que no es suyo"
+        },
+        {
+          "id": "I.10",
+          "ok": true,
+          "description": "Super Admin no tiene cola (regla de F4)"
+        },
+        {
+          "id": "I.11",
+          "ok": true,
+          "description": "Descartar la tendencia: APPLIED y deja de estar abierta; aparece en Descartadas"
+        },
+        {
+          "id": "I.12",
+          "ok": true,
+          "description": "Pedir información no está disponible para estas categorías (solo revisar, aplazar o descartar)"
+        },
+        {
+          "id": "I.13",
+          "ok": true,
+          "description": "Una señal de dolor no se descarta en lote (se atiende una a una)"
+        },
+        {
+          "id": "I.14",
+          "ok": true,
+          "description": "Evidencia nueva relevante: la misma tarjeta (misma clave) se reabre con otro sello y sin duplicarse"
+        },
+        {
+          "id": "I.15",
+          "ok": true,
+          "description": "Aplazar 3 días: queda en Aplazadas hasta su fecha"
+        },
+        {
+          "id": "I.20",
+          "ok": true,
+          "description": "READ del coach asignado: reglas versionadas, ventana de 8 semanas y puede editar referencias (Élite)"
+        },
+        {
+          "id": "I.21",
+          "ok": true,
+          "description": "Volumen de la semana (Pecho): solo series completadas con repeticiones; RIR 0–4 = 4, RIR 5 = 2, > 5 = 1, sin RIR = 1 (no cuentan 0 reps ni omitidas)"
+        },
+        {
+          "id": "I.22",
+          "ok": true,
+          "description": "La sustitución con catálogo cuenta en el grupo del ejercicio ejecutado (Hombros) y el personalizado queda sin clasificar"
+        },
+        {
+          "id": "I.23",
+          "ok": true,
+          "description": "Semana anterior: la sustitución D4 sin catálogo queda sin clasificar (no se asigna en silencio)"
+        },
+        {
+          "id": "I.24",
+          "ok": true,
+          "description": "Tendencia: tres observaciones comparables A > B > C con la serie de mayor e1RM de cada sesión (sin elegir a posteriori)"
+        },
+        {
+          "id": "I.25",
+          "ok": true,
+          "description": "Identificado por nombre exacto (marcado) y la sustitución interrumpe su serie"
+        },
+        {
+          "id": "I.26",
+          "ok": true,
+          "description": "El sustituto con catálogo tiene su propia serie (1 aparición: insuficiente)"
+        },
+        {
+          "id": "I.27",
+          "ok": true,
+          "description": "Personalizado y sustitución sin catálogo: «no comparables», nunca asignados a una entrada del catálogo"
+        },
+        {
+          "id": "I.28",
+          "ok": true,
+          "description": "Señales de dolor en la lectura del coach: con la nota del atleta y fecha"
+        },
+        {
+          "id": "I.29",
+          "ok": true,
+          "description": "Contexto energético sin plan: objetivo FAT_LOSS (salvaguarda), kcal desconocidas, consumo desconocido"
+        },
+        {
+          "id": "I.30",
+          "ok": true,
+          "description": "Sin referencias: «Sin referencia configurada» en todos los grupos (ninguna cifra inventada)"
+        },
+        {
+          "id": "I.31",
+          "ok": true,
+          "description": "Contexto energético con plan efectivo hoy (2100) y mantenimiento estimado F2 (2500): déficit planificado de 400 kcal; consumo desconocido"
+        },
+        {
+          "id": "I.32",
+          "ok": true,
+          "description": "Sustitución que interrumpe la comparación del prescrito y cambio de equipo que la impide"
+        },
+        {
+          "id": "I.33",
+          "ok": true,
+          "description": "Libras convertidas a kg (0,45359237) y empate de e1RM resuelto por la serie de menor número"
+        },
+        {
+          "id": "I.34",
+          "ok": true,
+          "description": "Coach Evolución puede editar referencias; Ignición no"
+        },
+        {
+          "id": "I.35",
+          "ok": true,
+          "description": "Super Admin: lectura sí, edición de referencias no"
+        },
+        {
+          "id": "I.36",
+          "ok": true,
+          "description": "Otro coach no lee al atleta"
+        },
+        {
+          "id": "I.37",
+          "ok": true,
+          "description": "El propio atleta no usa esta lectura del coach"
+        },
+        {
+          "id": "I.38",
+          "ok": true,
+          "description": "Sin sesión: AUTH_REQUIRED"
+        },
+        {
+          "id": "I.39",
+          "ok": true,
+          "description": "Claves desconocidas: PAYLOAD_INVALID"
+        },
+        {
+          "id": "I.40",
+          "ok": true,
+          "description": "Coach Élite fija una referencia del atleta (Pecho 1/2/2): revisión 1 con autor COACH y fecha del servidor"
+        },
+        {
+          "id": "I.41",
+          "ok": true,
+          "description": "Misma petición repetida: mismo resultado (replayed), sin revisión nueva"
+        },
+        {
+          "id": "I.42",
+          "ok": true,
+          "description": "Reutilizar el id de petición para otra cosa: REQUEST_REUSED"
+        },
+        {
+          "id": "I.43",
+          "ok": true,
+          "description": "Revisión esperada obsoleta: CONFLICT con la revisión vigente (no se sobrescribe)"
+        },
+        {
+          "id": "I.44",
+          "ok": true,
+          "description": "Incoherente (MV > MEV): REFERENCE_INCOHERENT"
+        },
+        {
+          "id": "I.45",
+          "ok": true,
+          "description": "Fuera de rango (101) o decimal: REFERENCE_INVALID"
+        },
+        {
+          "id": "I.46",
+          "ok": true,
+          "description": "Decimal: REFERENCE_INVALID"
+        },
+        {
+          "id": "I.47",
+          "ok": true,
+          "description": "Grupo inexistente o vacío: REFERENCE_INVALID"
+        },
+        {
+          "id": "I.48",
+          "ok": true,
+          "description": "Coach Ignición no configura referencias: PLAN_REQUIRED"
+        },
+        {
+          "id": "I.49",
+          "ok": true,
+          "description": "Otro coach no configura referencias de un atleta ajeno"
+        },
+        {
+          "id": "I.50",
+          "ok": true,
+          "description": "Super Admin no configura referencias"
+        },
+        {
+          "id": "I.51",
+          "ok": true,
+          "description": "Con MRV configurado y 4 series RIR 0–4 > 2: tarjeta de volumen en Registros, enlazada a Entreno, con salvaguarda"
+        },
+        {
+          "id": "I.52",
+          "ok": true,
+          "description": "Referencia general del coach aplicada al atleta (Hombros) y estado por debajo de MEV en la semana"
+        },
+        {
+          "id": "I.53",
+          "ok": true,
+          "description": "Borrar = revisión nueva vacía (se conserva la anterior); la tarjeta de volumen desaparece"
+        },
+        {
+          "id": "I.54",
+          "ok": true,
+          "description": "Borrar algo ya vacío: UNCHANGED (sin revisión nueva)"
+        },
+        {
+          "id": "I.55",
+          "ok": true,
+          "description": "service_role no puede modificar referencias (sin permisos sobre la tabla)"
+        },
+        {
+          "id": "I.56",
+          "ok": true,
+          "description": "UPDATE directo como propietario bloqueado por el disparador"
+        },
+        {
+          "id": "I.57",
+          "ok": true,
+          "description": "La tabla de referencias no es legible por clientes autenticados"
+        },
+        {
+          "id": "I.58",
+          "ok": true,
+          "description": "Las filas de hechos no son ejecutables por clientes autenticados"
+        },
+        {
+          "id": "I.60",
+          "ok": true,
+          "description": "Reasignación: el coach nuevo empieza en limpio (tarjetas abiertas, sin decisiones ni referencias del anterior)"
+        },
+        {
+          "id": "I.61",
+          "ok": true,
+          "description": "El coach anterior ya no lee al atleta"
+        },
+        {
+          "id": "I.62",
+          "ok": true,
+          "description": "Leer, decidir y configurar no cambia sesiones, rutinas ni nutrición (solo la sesión añadida por la prueba)"
+        }
+      ]
+    }
+  ]
+}

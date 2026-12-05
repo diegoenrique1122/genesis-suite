@@ -21,6 +21,11 @@ begin
   if to_regclass('private.f5_insights_archive') is not null then
     raise exception 'GENESIS_F5_INSIGHTS_ARCHIVE_PENDING';
   end if;
+  -- F5.2b (20261205030000) depende de esta migración: se revierte antes (su disparador escribe en la vía de sesiones).
+  if to_regclass('private.training_exercise_facts') is not null
+     or to_regclass('private.training_exercise_occurrences') is not null then
+    raise exception 'GENESIS_F5_INSIGHTS_FACTS_INSTALLED';
+  end if;
 end
 $preflight$;
 

@@ -1,0 +1,66 @@
+{
+  "target": "local",
+  "at": "2026-12-05T03:41:10.307Z",
+  "runs": 10,
+  "seconds": 108.9,
+  "phases": [
+    "facts",
+    "f5",
+    "f4"
+  ],
+  "factsInstalled": false,
+  "with_facts": {
+    "queue": {
+      "n": 10,
+      "p50": 1611.5,
+      "p95": 2340.4,
+      "max": 2340.4,
+      "mean": 1811.4
+    },
+    "queueNote": [
+      "ok=true abiertas=719"
+    ],
+    "cards": {
+      "n": 10,
+      "p50": 339.1,
+      "p95": 464.8,
+      "max": 464.8,
+      "mean": 340.8
+    },
+    "cardsNote": "filas=538 atletas=149"
+  },
+  "with_f5": {
+    "queue": {
+      "n": 10,
+      "p50": 2710.5,
+      "p95": 3161.4,
+      "max": 3161.4,
+      "mean": 2747.4
+    },
+    "queueNote": [
+      "ok=true abiertas=719"
+    ],
+    "cards": {
+      "n": 10,
+      "p50": 1225.2,
+      "p95": 1451.6,
+      "max": 1451.6,
+      "mean": 1281.8
+    },
+    "cardsNote": "filas=538 atletas=149"
+  },
+  "f4_only": {
+    "queue": {
+      "n": 10,
+      "p50": 1115.4,
+      "p95": 1903.7,
+      "max": 1903.7,
+      "mean": 1283.2
+    },
+    "queueNote": [
+      "ok=true abiertas=330"
+    ]
+  },
+  "catalogUnchanged": true,
+  "residue": 0
+}

@@ -10,7 +10,8 @@
 // se guarda nada); Disciplina muestra la sesión como parcial sin volver a preguntar; el coach Élite configura referencias
 // (conflicto entre dos sesiones, ámbito general, quitar), lee Entreno e Historial (misma fuente, exportaciones) y gestiona las
 // tres tarjetas F5 en «Hoy»; ES/EN, escritorio y móvil. Cuentas qa-f5-*-<corrida>@example.com; limpieza en `finally` con
-// comprobación de residuos (cuentas, perfiles, programas, sesiones, referencias y decisiones de la cola).
+// comprobación de residuos (cuentas, perfiles, programas, sesiones, referencias y decisiones de la cola; con F5.2b, también
+// hechos y apariciones derivados, y T.6b comprueba que la sesión guardada desde el navegador queda derivada por el disparador).
 import { randomBytes, randomUUID } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -283,12 +284,15 @@ async function cleanup() {
   const cids = created.coachProfiles.map((id) => `'${id}'`).join(',') || "'00000000-0000-0000-0000-000000000000'";
   report.privateRows = Number(sqlRows(`select (select count(*) from private.training_volume_references where author_user_id in (${uids}) or coach_id in (${cids}) or athlete_id in (${aids}))
     + (select count(*) from private.triage_decisions where actor_id in (${uids}) or athlete_id in (${aids}))
-    + (select count(*) from private.triage_events where actor_id in (${uids}) or athlete_id in (${aids})) as n`)[0][0]);
+    + (select count(*) from private.triage_events where actor_id in (${uids}) or athlete_id in (${aids}))
+    ${FACTS ? `+ (select count(*) from private.training_exercise_facts where athlete_id in (${aids}))
+    + (select count(*) from private.training_exercise_occurrences where athlete_id in (${aids}))` : ''} as n`)[0][0]);
   return report;
 }
 
 const servers = [];
 let fatal = null;
+let FACTS = false;
 try {
   await assertKeysBelongToTarget();
   ok('G0', `destino: ${TARGET === 'local' ? 'laboratorio Docker genesis-f5' : 'genesis-f5-review'} (nunca producción)`, TARGET === 'local' ? '127.0.0.1:54521' : REF,
@@ -296,6 +300,8 @@ try {
   const installed = sqlRows(`select (to_regprocedure('public.genesis_training_insights(text,jsonb)') is not null)::text || '/'
     || (to_regprocedure('private.genesis_f5_execution_params()') is not null)::text as v`)[0][0];
   if (installed !== 'true/true') throw new Error(`F5.1 y F5.2 no están instaladas en el destino (${installed}).`);
+  FACTS = sqlRows("select (to_regclass('private.training_exercise_facts') is not null)::text as v")[0][0] === 'true';
+  log(`  F5.2b (hechos derivados): ${FACTS ? 'instalada' : 'no instalada'}`);
   const bundleOn = build('on');
   const bundleOff = build('off');
   ok('K0', 'paquetes: ambos apuntan al destino, sin el ref de producción ni archivos .env; candidata identificada por commit sin cambios locales en src',
@@ -376,6 +382,16 @@ try {
       `${e0.omission?.reason}/${e0.omission?.note}/${e0.omission?.recorded_by_role}/${Boolean(e0.omission?.recorded_at)}/${(e0.sets ?? []).map((s) => s.status).join(',')}`);
     const plan = checked(await admin.from('athletes_profile').select('training_plan').eq('id', al.profileId).single(), 'rutina').training_plan;
     ok('T.6', 'la rutina aprobada no cambia por la sustitución (comparación profunda; jsonb no conserva el orden de las claves)', 'true', String(isDeepStrictEqual(plan, ROUTINE)));
+    if (FACTS) {
+      const derived = sqlRows(`select ((select md5(string_agg(to_jsonb(f)::text, ',' order by f.session_id, f.ord)) from private.training_exercise_facts f
+          where f.athlete_id = '${al.profileId}')
+        = (select md5(string_agg(to_jsonb(d)::text, ',' order by d.session_id, d.ord)) from private.genesis_training_exercise_facts(
+          array(select s.id from public.athlete_training_sessions s where s.athlete_id = '${al.profileId}')) d))::text
+        || '/' || (select count(*) from private.training_exercise_occurrences o where o.athlete_id = '${al.profileId}'
+          and o.role = 'SUBSTITUTE' and o.identity = 'exercise-jalon-al-pecho')::text as v`)[0][0];
+      ok('T.6b', 'F5.2b: la sesión guardada desde el navegador queda derivada por el disparador (igual que la derivación), con la aparición del sustituto',
+        'true/1', derived);
+    }
     // Disciplina (F3): la sesión fija el día como parcial y no vuelve a preguntar «¿entrenaste?».
     const loaded = expectResponse(A.page, isRpc('genesis_discipline', 'READ'));
     await A.page.goto(`${A.app}/client/disciplina`);

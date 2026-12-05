@@ -9,8 +9,10 @@
 
 ## Estado
 
-**F5.1–F5.4 terminados en local (Docker `genesis-f5`); F5.5 (revisión) es el siguiente bloque.** Nada instalado todavía en
-revisión (se instala en F5.5, tras el ensayo).
+**F5.1–F5.4 terminados en local; F5.1 y F5.2 instaladas y registradas en revisión (F5.5, historial 99).** La aceptación
+alojada acotada de rendimiento **no cumplió** el objetivo (cola de «Hoy» a 149 atletas: media 2,2 s en revisión). Se añadió
+**F5.2b** (migración 3: hechos derivados al registrar la sesión), probada en Docker; su instalación en revisión y la nueva
+medida alojada son el siguiente paso. Parte del exceso es de F4 sola (≈ 1,0 s en revisión), fuera del alcance de F5.
 
 | Bloque | Qué | Estado |
 |---|---|---|
@@ -19,7 +21,8 @@ revisión (se instala en F5.5, tras el ensayo).
 | F5.2 | Servidor: volumen, tendencias, referencias, contexto energético y tarjetas en «Hoy» (migración 2) | Hecho en Docker (suites 91/91, ciclo A/B 24/24, escala 13/13, regresiones iguales); revisión en F5.5 |
 | F5.3 | Interfaz: Trainer Pro, Entreno, Historial y «Hoy» | Hecho (`0cd4a21`, `81b7f9c`): npm test, localización, lint y build |
 | F5.4 | Pruebas (unitarias, SQL, ciclo A/B, concurrencia, escala, E2E local) | Hecho en Docker: unitarias 9/9 nuevas (175 en total), concurrencia 22/22, E2E local 39/39 |
-| F5.5 | Revisión: ensayo, instalación, registro, E2E alojada y regresiones | Pendiente |
+| F5.2b | Rendimiento: hechos derivados al registrar la sesión (migración 3) | Hecho en Docker (suites 111/111 y sin ella 96/111 por la garantía ausente, ciclo A/B 22/22, equivalencia 656/656, regresiones iguales, concurrencia 23/23); revisión pendiente |
+| F5.5 | Revisión: ensayo, instalación, registro, E2E alojada y regresiones | En curso: F5.1 y F5.2 instaladas y registradas (97 → 99), suites 91/91, regresiones iguales, E2E alojada 39/39; rendimiento alojado no cumplido → F5.2b |
 | F5.6 | Cierre: informe, checkpoint, mapa y continuidad | Pendiente |
 
 ## Base y entornos
@@ -300,9 +303,93 @@ página, limpieza sin residuos.
 primeras corridas eran del propio arnés (orden de validación, comparación de jsonb por orden de claves, bloqueo de Vite con dos
 `preview`, lectura del xlsx en ESM, filas de `set_config` en psql) y se corrigieron sin cambiar ninguna expectativa del producto.
 
+## F5.5 · Revisión `genesis-f5-review` (primera parte: F5.1 y F5.2)
+
+Procedimiento `scripts/lab/f5-staging-install.mjs` (texto = blob de Git del commit, sha256 comprobado; catálogo exactamente en
+el estado previo probado antes de aplicar y exactamente en el estado medido en Docker después; registro con guardas en la misma
+transacción). Ninguna migración inesperada: historial 97 con última versión EVAL.5 (`20261204234500`).
+
+| Paso | Resultado | Evidencia |
+|---|---|---|
+| Ensayo combinado F5.1 + F5.2 (transacción revertida) | Huella tras F5.1 = `f51`; tras F5.2 = `f52` (idénticas a Docker); 55 tablas previas sin cambios de filas ni contenido | salida del instalador |
+| Instalar y registrar F5.1 (`20261205010000`) y F5.2 (`20261205020000`) | Catálogo `f52`; historial 97 → 99; 1 sentencia por versión con el sha256 del blob | `status` del instalador |
+| Datos antes / después (instantánea por tabla) | 55/57 tablas idénticas; las 2 distintas son las nuevas (`training_exercise_catalog`, `training_volume_references`) | `.lab/f5/snap-before-install.json` (local, no versionado) |
+| Suites F5 (10 + 20) en revisión | 91/91 | `docs/audits/f5-trainerpro/review/f5.5-suites-installed.json` |
+| Regresiones F0 / F1 / F2 / F3 / F4 / EVAL / D13 en revisión | 117 / 30 / 107 / 74 / 92 / 125 / 12 (iguales que en Docker) | `…/review/f5.5-regressions.json` |
+| E2E alojada F5 (candidata V2 identificada y paquete sin compuerta) | 39/39: puente real con Disciplina, sustituciones y omisiones reales, tarjetas reales en «Hoy», limpieza sin residuos | `…/review/f5.5-e2e-review.json` |
+
+**Rendimiento alojado (no cumplido).** Siembra propia `f0-f5stscale-*`/`f0-f5prof-*` dentro de transacciones que se revierten
+(sin residuos). Mismo conjunto que la escala de Docker (149 atletas Élite en Trainer Pro detallado, 5 364 sesiones):
+
+| Medida (servidor, sin red) | Docker | Revisión |
+|---|---|---|
+| Cola «Hoy» del coach, 105 atletas (10 tras 2 de calentamiento) | media 795 ms | media 1 557 · máx 1 588 ms; primera 2 230 ms |
+| Cola «Hoy» del coach, 149 atletas | media 914 ms | media 2 214 · máx 2 448 ms; primera 2 150 ms |
+| Perfil a 149: cola con F5 / cálculo F5 de tarjetas / cola de F4 sola (5 tras 1) | 1 068 / 526 / 515 ms | 2 195 / 1 110 / 1 045 ms |
+| Lectura F5 de un atleta | 28–31 ms | 21–22 ms |
+
+El servidor de revisión es ≈ 2× más lento que el laboratorio para esta consulta. **F4 sola ya supera la media de 1 s en
+revisión** (cobertura de Disciplina por atleta Élite, `private.genesis_triage_coverage_trend`): es alcance de F4/F3 y no se toca
+en F5 (se informa como bloqueo con estas cifras). La parte de F5 (≈ 1,1 s) se reduce con F5.2b. La primera corrida alojada
+superó el límite de ≈ 100 s de la API de gestión (524); la transacción terminó en el servidor con su excepción intencionada
+(revertida) y los resultados se recuperaron de los registros de Postgres del proyecto de revisión (solo lectura). Las medidas
+alojadas siguientes se parten en llamadas más cortas.
+
+## F5.2b · Rendimiento: hechos derivados al registrar la sesión (Docker `genesis-f5`)
+
+Migración `supabase/migrations/20261205030000_genesis_f5_training_insights_facts.sql` y su reversión, generadas por
+`scripts/lab/f5-build-facts-migration.mjs` (`--check`) a partir del texto exacto de F5.2: la nueva lectura es la de F5.2 con la
+fuente cambiada (`scripts/lab/f5-facts-transform.mjs`) y la derivación (`scripts/lab/f5-facts-derivation.sql`) es la misma que la
+lectura hacía en cada consulta. **Tablas que toca:** crea `private.training_exercise_facts` y
+`private.training_exercise_occurrences` (derivadas, RLS, sin acceso de clientes ni de `service_role`, borrado en cascada desde
+la sesión) y las rellena con las sesiones existentes; añade a `public.athlete_training_sessions` dos disparadores por sentencia
+(INSERT deriva; UPDATE rehace, solo posible por SQL de administrador); lee sin escribir sesiones, catálogo F5.1 y parámetros
+F5.2. Redefine `private.genesis_training_insight_rows` con la misma firma y permisos. La vía de escritura (RPC de Trainer Pro) y
+su validación no cambian. La migración comprueba en su transacción que la salida de la lectura es **idéntica** antes y después
+para todos los atletas con sesiones (READ) y todos los coaches (CARDS), que los datos no cambian y que el relleno es completo.
+La reversión reinstala el texto exacto de F5.2 (md5 `a2e31664…`) y retira lo derivado; la de F5.2 se niega mientras F5.2b
+exista (`GENESIS_F5_INSIGHTS_FACTS_INSTALLED`), así que el orden inverso es obligatorio.
+
+| Prueba | Resultado | Evidencia (`docs/audits/f5-trainerpro/lab/`) |
+|---|---|---|
+| Suites `supabase/tests/f5` (10 + 20 + 30) con F5.2b | 111/111 | `f5.2b-suites-with-migration.json` |
+| Las mismas sin F5.2b (su reversión en la transacción) | 96/111: 10 y 20 enteras (91/91, la lectura de F5.2 no cambia); de la 30 fallan 15 por la garantía ausente y pasan 5 de regresión | `f5.2b-suites-without-migration.json` |
+| Ciclo `scripts/lab/f5-facts-migration-cycle.mjs` | 22/22 | `f5.2b-migration-cycle.json` |
+| Equivalencia `scripts/lab/f5-facts-equivalence.mjs` (F5.2 frente a F5.2b, 4 instantes) | 656/656 salidas idénticas (157 atletas READ y 7 coaches CARDS; 57 752 filas): escala de 149 + datos de las suites 10 y 20 + casos límite | `f5.2b-equivalence.json` |
+| Regresiones F0 / F1 / F2 / F3 / F4 / EVAL / D13 con F5.2b | 117 / 30 / 107 / 74 / 92 / 125 / 12, iguales | `f5.2b-regressions.json` |
+| Concurrencia (con 7.4: doble envío simultáneo → hechos una sola vez, iguales a la derivación) | 23/23 | `f5.2b-concurrency.json` |
+| Perfil de la cola a 149 atletas, 3 fases en la misma transacción | ver tabla | `f5.2b-profile-queue-local.json` |
+
+Ciclo: **A** aplicar → reaplicar rechazado → revertir F5.2 con F5.2b presente rechazado → revertir con huella **exacta** de
+`f52` y la lectura con el texto exacto de F5.2 → revertir otra vez rechazado → lectura de F5.2 distinta o F5.2 ausente
+rechazados → reaplicar con la misma huella (`f53` = `221|82|44|56|a9c97a00…|…|b979a1f0…`); ningún paso cambia datos. **B** (en una
+transacción que se revierte): sesiones por la RPC real con F5.2b; revertir conserva sesiones byte a byte y la salida de la
+lectura F5 y de la cola del coach; sin F5.2b la RPC sigue registrando; reinstalar deriva también esa sesión y la salida vuelve a
+ser la misma.
+
+**Fallo encontrado y corregido antes de instalar nada:** la primera versión declaraba `has_detail` NOT NULL. En F5.2 vale NULL
+cuando la sesión no tiene la clave `exercises` (p. ej. `'{}'`, que la RPC acepta), así que el disparador habría hecho fallar
+**el guardado del atleta** y el relleno habría abortado la instalación en revisión (que tiene una sesión sin detalle). La suite
+30 (H.06) lo detectó; la columna admite NULL con la misma semántica de tres valores y la equivalencia incluye esos casos.
+Además, sin `analyze` tras el relleno el planificador elegía planes peores (tarjetas 693 ms frente a 286 ms): la migración lo
+ejecuta.
+
+**Perfil de la cola a 149 atletas** (Docker; misma transacción y mismos datos; 10 tras 1 de calentamiento; otros cinco
+laboratorios de Docker en marcha en la misma máquina virtual de 7,6 GiB, así que los valores absolutos varían entre corridas y
+se comparan las fases de una misma corrida):
+
+| Fase | Cola «Hoy» (media · máx) | Cálculo F5 de tarjetas (media) |
+|---|---|---|
+| F5.2b (hechos) | 1 811 · 2 340 ms | 341 ms |
+| F5.2 (sin hechos) | 2 747 · 3 161 ms | 1 282 ms |
+| F4 sola | 1 283 · 1 904 ms | — |
+
+En una corrida anterior con la máquina menos cargada: F5.2b 1 229 ms, F5.2 1 808 ms, F4 sola 934 ms. F5.2b reduce la parte de
+F5 de ≈ 0,9–1,3 s a ≈ 0,3 s; el resto de la cola es F4.
+
 ## Próximo paso exacto
 
-F5.5 (revisión `genesis-f5-review`): comprobar proyecto, historial (97) y ausencia de migraciones inesperadas; ensayo de
-F5.1 + F5.2 sobre una copia (texto y hash de cada migración, línea base, preservación de datos); instalar y registrar ambas;
-regresiones F0–F4/D13/EVAL; E2E alojada de F5 (candidata V2 solo en este paquete identificado) y regresiones E2E de F3 y F4, una
-a una; aceptación de rendimiento acotada. El laboratorio `genesis-f5` queda con F5.1 y F5.2.
+F5.5 (continuación): commit local de F5.2b; en revisión, comprobar historial (99) y estado `f52`, ensayo de F5.2b con
+preservación de datos, instalar y registrar `20261205030000`; suites F5 (10 + 20 + 30) y regresiones; E2E alojada F5 (con
+T.6b); medida alojada acotada partida en llamadas < 100 s (antes/después y F4 sola); regresiones E2E alojadas una a una (F3,
+F4, EVAL, F1, F2, onboarding). Después F5.6 (cierre). El laboratorio `genesis-f5` queda con F5.1, F5.2 y F5.2b.

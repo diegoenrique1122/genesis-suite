@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "at": "2026-12-05T03:39:07.064Z",
+  "lab": "genesis-f5",
+  "scaleCoach": true,
+  "instants": [
+    "now",
+    "-4d",
+    "+9d",
+    "-21d"
+  ],
+  "comparisons": 656,
+  "afterComparisons": 656,
+  "equal": 656,
+  "different": 0,
+  "outputRows": 57752,
+  "readKeys": 628,
+  "cardKeys": 28,
+  "sessions": 5395,
+  "facts": 32256,
+  "occurrences": 27189,
+  "diffs": 0,
+  "cardsMs": {
+    "f52": [
+      2005,
+      1655,
+      1723,
+      1931,
+      1546,
+      2227
+    ],
+    "f52b": [
+      362,
+      538,
+      422,
+      386,
+      521,
+      476
+    ],
+    "f52WarmMean": 1816.4,
+    "f52bWarmMean": 468.6
+  },
+  "elapsedMs": 116989
+}

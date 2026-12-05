@@ -281,6 +281,14 @@ try {
     check('7.2', 'la sesión guarda la omisión con motivo, autor fijado por el servidor y la revisión del contrato', stored === 'PAIN_OR_DISCOMFORT/ATHLETE/f5-execution-1', stored);
     const cards = painCards(c, a);
     check('7.3', 'la tarjeta de dolor aparece una sola vez (sello = sesión)', cards.length === 1, JSON.stringify(cards));
+    if (one("select to_regclass('private.training_exercise_facts') is not null") === 't') {
+      const facts = one(`select (select count(distinct f.session_id) from private.training_exercise_facts f where f.athlete_id = '${a.id}')
+        || '/' || ((select md5(string_agg(to_jsonb(f)::text, ',' order by f.session_id, f.ord)) from private.training_exercise_facts f
+          where f.athlete_id = '${a.id}')
+        = (select md5(string_agg(to_jsonb(d)::text, ',' order by d.session_id, d.ord)) from private.genesis_training_exercise_facts(
+          array(select s.id from public.athlete_training_sessions s where s.athlete_id = '${a.id}')) d))::text`);
+      check('7.4', 'F5.2b: los hechos de esa sesión se derivan una sola vez y son exactamente la derivación', facts === '1/true', facts);
+    }
     painFixture = { c, a, card: cards[0] };
   }
 

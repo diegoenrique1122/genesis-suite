@@ -132,6 +132,9 @@ let state = null;
 try {
   console.log(`F5.2 · ciclo de migración en Docker ${F0_LAB.id}`);
   if (!f51()) fail('F5.1 no está aplicada en el laboratorio: F5.2 la requiere.');
+  if (queryLocal("select to_regclass('private.training_exercise_facts') is not null")[0][0] === 't') {
+    fail('F5.2b está aplicada en el laboratorio: revierte F5.2b antes de ciclar F5.2 (orden inverso obligatorio).');
+  }
   if (applied()) {
     const r = run(REVERT);
     if (r.status !== 0) fail(`no se pudo partir de la base (reversión): ${r.stderr.slice(0, 300)}`);
