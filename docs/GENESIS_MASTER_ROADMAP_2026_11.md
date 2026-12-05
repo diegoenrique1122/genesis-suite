@@ -399,21 +399,20 @@ Se ejecutó según la «ADENDA OBLIGATORIA · CORRECCIONES Y CONTRATO DE CIERRE 
 - **Tarjetas.** Tres categorías nuevas en la cola de F4: `PERFORMANCE_TREND`, `VOLUME_REFERENCE` y `PAIN_SIGNAL`, una por evidencia. Sin push, correo ni mensajes automáticos.
 - **Pantallas.** Disciplina (F3) toma la sesión sin volver a preguntar. Historial es la fuente común (ES/EN, Excel y PDF de las mismas filas). Entreno resume y enlaza a Historial.
 - **F5.2b.** Hechos derivados al registrar la sesión, por disparador, para el rendimiento de la cola. La salida es idéntica a la de F5.2.
+- **F5.7.** Rendimiento de «Hoy»: la cobertura de Disciplina de F4 pasa a PL/pgSQL con la misma consulta, para que su plan se guarde en la sesión en lugar de rehacerse en cada una de las 100 llamadas por lectura. Ninguna tabla cambia y la salida es idéntica.
 
 **Estado:**
-- **Migraciones.** `20261205010000`, `20261205020000` y `20261205030000`, instaladas y registradas en revisión (historial 97 → 100), con el catálogo idéntico al probado en Docker.
+- **Migraciones.** `20261205010000`, `20261205020000`, `20261205030000` y `20261205040000` (F5.7), instaladas y registradas en revisión (historial 97 → 101), con el catálogo `f54` idéntico al probado en Docker.
 - **Docker.** Suites 111/111. Sin cada migración fallan por la garantía ausente. Ciclos A/B 23/23, 24/24 y 22/22; equivalencia 656/656; concurrencia 23/23; escala 13/13; E2E 40/40; `npm test` 175/175.
-- **Revisión.** Suites 111/111, regresiones SQL iguales (F0 117, F1 30, F2 107, F3 74, F4 92, EVAL 125, D13 12), E2E F5 40/40 y regresiones E2E 213/213.
+- **Revisión.** Suites F5 119/119, regresiones SQL iguales (F0 117, F1 30, F2 107, F3 74, F4 92, EVAL 125, D13 12), E2E F5 40/40 y regresiones E2E 213/213 (con `f53`); con `f54`, E2E F5 40/40 y F4 23/23.
+- **F5.7 (5 dic).** Equivalencia 3 775/3 775 más Women's 68/68. Docker por HTTP real: 149 atletas, 576–595 → 388 ms. Revisión: 149 atletas, 805 ms (cota 890,3); 105 atletas, 740,2 ms; peor muestra 1 392,2 ms; 0 errores.
 - **Rama.** `feat/fase-5-trainerpro-fatigue`, sin publicar. Detalle en `docs/CLOSING_REPORT_F5.md` y `docs/F5_CHECKPOINT.md`.
 
-**No cerrada: bloqueo de rendimiento alojado.** En revisión, la cola «Hoy» a 149 atletas tarda 973 ms de servidor y 1 092 ms con red; a 105 atletas, 1 000,3 ms con red. F4 sola son 776 ms. En Docker cumple (625 ms). Diego decide entre:
-- aceptar el límite;
-- optimizar la cola de F4 en un lote propio;
-- medir otro tamaño de servidor.
+**CERRADA EN REVISIÓN · NO PUBLICADA (F5.7).** El bloqueo de F5.6 (149 atletas: 973 ms de servidor y 1 092 ms con red) se resolvió sin ampliar el servidor ni cambiar reglas. La muestra de 8,5 s queda con la causa no determinada y documentada.
 
 **Pendiente:**
 - revisión final de Diego;
-- integración en `develop` y publicación, con las migraciones antes que el paquete;
+- integración en `develop` y publicación, con las migraciones F5.1 → F5.2 → F5.2b → F5.7 antes que el paquete y medida sobre una copia restaurada de producción;
 - activar `VITE_TRAINER_PRO_V2_WRITE` en producción, como paso explícito;
 - Safari y dispositivos físicos.
 

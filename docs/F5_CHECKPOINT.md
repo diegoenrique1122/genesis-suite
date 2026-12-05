@@ -5,24 +5,25 @@
 > corresponde sobre todo a **F4.3–F4.4** (ejecución, historial y fidelidad), **F8.3/F8.7** (informe y progresión) y **F6.5**
 > (el coach ve alertas reales). No incluye la generación personalizada completa de la rutina inicial (ver «Fuera de alcance»).
 
-Última actualización: 5 de diciembre de 2026 (UTC), cierre F5.6.
+Última actualización: 5 de diciembre de 2026 (UTC), cierre F5.7.
 
 ## Estado
 
-**F5 NO CERRADA · funcionalidad completa y aceptada en revisión; bloqueo exacto: rendimiento alojado de «Hoy» al límite.**
+**F5 CERRADA EN REVISIÓN · NO PUBLICADA.**
 
-**Aceptado en revisión** (historial 100, catálogo `f53`), con F5.1, F5.2 y F5.2b instaladas y registradas:
-- suites 111/111;
-- regresiones SQL iguales;
+**Aceptado en revisión** (historial **101**, catálogo `f54`), con F5.1, F5.2, F5.2b y F5.7 instaladas y registradas:
+- suites F5 119/119;
+- regresiones SQL iguales (F0 117, F1 30, F2 107, F3 74, F4 92, EVAL 125, D13 12);
 - E2E alojada F5 40/40;
-- regresiones E2E alojadas 213/213.
+- E2E alojada F4 23/23 con `f54` (la cola usa la función cambiada); regresiones E2E alojadas 213/213 con `f53` (F5.7 no cambia la interfaz).
 
-**Rendimiento** (detalle en «F5.5 · Revisión (segunda parte)» y en `docs/CLOSING_REPORT_F5.md`, sección F):
-- **Docker:** cumple, con media de 625 ms a 149 atletas.
-- **Revisión, con estadísticas realistas:** la cola a 149 atletas tarda 973 ms de servidor y 1 092 ms con red; a 105 atletas, 879 ms y 1 000,3 ms. Ninguna muestra supera 2 s.
-- **F4 sola en revisión:** 776 ms, fuera del alcance de F5.
+**Rendimiento de «Hoy», resuelto en F5.7** (detalle en «F5.7 · Cierre de rendimiento de «Hoy»» y en `docs/CLOSING_REPORT_F5.md`, sección F5.7):
+- **Causa.** La cobertura de Disciplina (`coverage_days`, función SQL no integrable) se reanalizaba y replanificaba en cada una de las 100 llamadas por lectura.
+- **Cambio.** La misma consulta en PL/pgSQL, que guarda el plan en la sesión; salida idéntica.
+- **Docker, HTTP real:** 149 atletas, 576–595 → 388 ms; 105 atletas, 554–577 → 341–377 ms; peor máximo 529,1 ms.
+- **Revisión:** 149 atletas, 805 ms (cota 890,3); 105 atletas, 740,2 ms (cota 825,5); peor muestra 1 392,2 ms; 0 errores.
 
-Pendiente: revisión final de Diego y su decisión sobre el bloqueo. Sin integrar, sin publicar y sin F6.
+Pendiente: revisión final de Diego. Sin integrar, sin publicar y sin F6.
 
 | Bloque | Qué | Estado |
 |---|---|---|
@@ -33,7 +34,8 @@ Pendiente: revisión final de Diego y su decisión sobre el bloqueo. Sin integra
 | F5.4 | Pruebas (unitarias, SQL, ciclo A/B, concurrencia, escala, E2E local) | Hecho en Docker: unitarias 9/9 nuevas (175 en total), concurrencia 22/22, E2E local 39/39 |
 | F5.2b | Rendimiento: hechos derivados al registrar la sesión (migración 3) | Hecho en Docker (suites 111/111 y sin ella 96/111 por la garantía ausente, ciclo A/B 22/22, equivalencia 656/656, regresiones iguales, concurrencia 23/23) e instalada en revisión (99 → 100) |
 | F5.5 | Revisión: ensayo, instalación, registro, E2E alojada y regresiones | Hecho: F5.1 + F5.2 (97 → 99) y F5.2b (99 → 100) instaladas y registradas; suites 111/111, regresiones iguales, E2E alojada 40/40, regresiones E2E 213/213; rendimiento alojado al límite (no cumplido de forma estricta) |
-| F5.6 | Cierre: informe, checkpoint, mapa y continuidad | Hecho (commit local de cierre); pendiente la revisión final de Diego |
+| F5.6 | Cierre: informe, checkpoint, mapa y continuidad | Hecho (`32325bc`); dejó el rendimiento alojado como bloqueo exacto |
+| F5.7 | Cierre de rendimiento de «Hoy» (migración 4, ninguna tabla) | Hecho: `2a7616a` (Docker) e instalada y registrada en revisión (100 → 101); criterio cumplido en Docker y en revisión; commit local de cierre |
 
 ## Base y entornos
 
@@ -432,13 +434,31 @@ Las medidas sin `ANALYZE` se conservan como cota pesimista.
 - Un `ANALYZE` del jsonb de las sesiones superó el límite de unos 100 s de la API de gestión (error 524). No dejó residuos, y el autovacuum restauró `reltuples`.
 - Una suma fija de CPU tarda 615–774 ms en revisión, frente a 292–433 ms en Docker.
 
-Bloqueo exacto y opciones: `docs/CLOSING_REPORT_F5.md`, sección F.3.
+Bloqueo exacto y opciones: `docs/CLOSING_REPORT_F5.md`, sección F.3. **Resuelto en F5.7** (sección siguiente). Corrección: los registros no muestran ningún autovacuum en la ventana de la muestra de 8 521 ms; su causa queda **no determinada**.
+
+## F5.7 · Cierre de rendimiento de «Hoy»
+
+Base `32325bc`, que se conserva. Commits: `2a7616a` (Docker) y el de cierre. Informe completo: `docs/CLOSING_REPORT_F5.md`, sección «F5.7», apartados A–I. Evidencia: `docs/audits/f5-trainerpro/lab/f5.7-*.json` y `review/f5.7-*.json`.
+
+| | |
+|---|---|
+| Recorrido de una apertura | 1 petición (`genesis_coach_triage` READ), 17 461 B, pintado 11,5–12,4 ms: el tiempo está en el servidor |
+| Causa (demostrada) | Por lectura READ, a 149 atletas, 100 llamadas a `private.genesis_triage_coverage_days` (función SQL con `search_path`, no integrable) desde `coverage_trend`: texto reanalizado y replanificado en cada llamada. EXPLAIN: plan personalizado 1,76–3,16 ms de planificación por llamada frente a 0,03–0,04 ms del genérico, con los mismos búferes. Tiempo propio por lectura 367,5–368,7 → 163,2–176,8 ms |
+| Cambio | Migración `20261205040000_genesis_f5_triage_coverage_plan`: la misma función en PL/pgSQL con la consulta de F4 byte a byte; ninguna tabla, ningún permiso, ninguna regla. Reversión: reinstala F4 exacta |
+| Equivalencia | Docker 3 775/3 775 (F4 → F5.7 y F4 → reversión) + Women's concedido y revocado 68/68; revisión A/B 4/4 con md5 idéntico; autocomprobación de la migración al instalarse |
+| Docker (HTTP real, 30 secuenciales, 2 corridas por versión, frío, 4 × 10) | 105: 577,2/554,2 → **340,8/376,7** ms; 149: 575,8/594,6 → **387,6/388,2** ms; peor máximo F5.7 529,1 ms; 0 errores ni tiempos agotados |
+| Revisión (servidor, transacción revertida, ANALYZE) | 105: 640,6 ms (máx. 652,3; primera 1 280,1); 149: 705,4 ms (máx. 717,2; primera 1 032,3); recorrido de 30 páginas 696,6 ms (máx. 1 195) |
+| Revisión (HTTP compuesto) | 105: 740,2 ms (cota 825,5); 149: 805 ms (cota 890,3); peor muestra 1 392,2 ms |
+| Pruebas | Suite nueva 40 (8/8; sin la migración fallan C.01/C.02); F5 119/119; regresiones iguales en Docker y en revisión; concurrencia 23/23; ciclo de migración 18/18; E2E alojada F5 40/40 y F4 23/23; 0 residuos |
+| Muestra de 8,5 s | Causa no determinada. Coincide con lentitud de toda la instancia (pg_cron 3,1–3,6 s) y con la decodificación lógica de Realtime de nuestras siembras; ninguna de las dos está demostrada |
 
 ## Próximo paso exacto
 
-1. Revisión final de Diego del informe `docs/CLOSING_REPORT_F5.md`.
-2. Decisión de Diego sobre el bloqueo de rendimiento: aceptar el límite, optimizar F4 en un lote propio o medir otro tamaño de servidor.
+1. Revisión final de Diego del informe `docs/CLOSING_REPORT_F5.md` (sección F5.7 y estado).
+2. Con su aprobación: avance rápido de `develop` a esta rama y etiqueta `f5-closed`.
+3. Plan de publicación propio:
+   - migraciones F5.1 → F5.2 → F5.2b → F5.7 antes del paquete;
+   - ensayo y medida (cola y autocomprobaciones de F5.2b y F5.7) sobre una copia restaurada de producción;
+   - la activación de V2 como paso aparte.
 
-Con su aprobación: avance rápido de `develop`, etiqueta `f5-closed` y plan de publicación propio (migraciones antes que el paquete).
-
-No integrar, no publicar y no empezar F6 sin esa revisión. El laboratorio `genesis-f5` y la revisión quedan con F5.1, F5.2 y F5.2b.
+No integrar, no publicar y no empezar F6 sin esa revisión. El laboratorio `genesis-f5` y la revisión quedan con F5.1, F5.2, F5.2b y F5.7 (`f54`).

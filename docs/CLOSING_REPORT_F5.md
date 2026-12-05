@@ -9,17 +9,19 @@ Fecha: 5 de diciembre de 2026 (UTC) · Rama `feat/fase-5-trainerpro-fatigue` (lo
 > coach ve alertas reales). Se ejecutó según la «ADENDA OBLIGATORIA · CORRECCIONES Y CONTRATO DE CIERRE F5»; el prompt F5
 > original no llegó a la sesión, así que las interpretaciones se marcan como corregibles.
 
-## Estado: F5 NO CERRADA · funcionalidad completa y aceptada en revisión; bloqueo exacto: rendimiento alojado de «Hoy» al límite del criterio
+## Estado: F5 CERRADA EN REVISIÓN · NO PUBLICADA
+
+El bloqueo de rendimiento de «Hoy» que dejó F5.6 se resolvió en F5.7 (sección «F5.7 · Cierre de rendimiento de «Hoy»», justo después de esta tabla de estado), sin cambiar funciones ni reglas. Las secciones A–I posteriores a la de F5.7 son el informe de F5.1–F5.6 y se conservan como estaban, salvo las notas marcadas «F5.7».
 
 Separación pedida por la adenda:
 
 | | Qué |
 |---|---|
 | **Implementado** | Contrato de ejecución auditado (F5.1), volumen/e1RM/tendencias/referencias/contexto energético y tres categorías en la cola de F4 (F5.2), hechos derivados para el rendimiento (F5.2b), interfaz de Trainer Pro, Entreno, Historial y «Hoy» (F5.3), pruebas (F5.4) |
-| **Aceptado en revisión** (`genesis-f5-review`) | SQL F5 111/111; regresiones F0 117, F1 30, F2 107, F3 74, F4 92, EVAL 125, D13 12; E2E alojada F5 40/40 (siete perfiles, puente real con Disciplina, sustituciones y omisiones reales, tarjetas reales); regresiones E2E alojadas 213/213 (F3 24, F4 23, EVAL 66, F1 32, F2 41, alta 27) |
-| **Instalado en staging** (revisión) | `20261205010000`, `20261205020000` y `20261205030000`, instaladas tras ensayo y registradas con guardas; historial 97 → 100; catálogo `f53` idéntico al probado en Docker |
+| **Aceptado en revisión** (`genesis-f5-review`) | Con F5.7 (`f54`): SQL F5 119/119; regresiones F0 117, F1 30, F2 107, F3 74, F4 92, EVAL 125, D13 12; E2E alojada F5 40/40 (siete perfiles, puente real con Disciplina, sustituciones y omisiones reales, tarjetas reales); rendimiento de «Hoy» dentro del criterio a 105 y 149 atletas. Con `f53` (F5.6): regresiones E2E alojadas 213/213 (F3 24, F4 23, EVAL 66, F1 32, F2 41, alta 27) |
+| **Instalado en staging** (revisión) | `20261205010000`, `20261205020000`, `20261205030000` y `20261205040000` (F5.7), instaladas tras ensayo y registradas con guardas; historial 97 → 101; catálogo `f54` idéntico al probado en Docker |
 | **No publicado** | Nada en producción (`kfcprkjhlcimdfcxputm` no consultada ni modificada); sin push, PR, merge ni integración en `develop`; banderas de producción intactas (V2 e invitaciones apagadas) |
-| **Limitaciones** | Rendimiento de la cola a 149 atletas en revisión (sección F, bloqueo exacto); resto en la sección G |
+| **Limitaciones** | HTTP en revisión compuesto (servidor a escala + sobrecoste HTTP real) y no medido de extremo a extremo a escala; muestra de 8,5 s con causa no determinada (F5.7, secciones E e I); resto en la sección G |
 
 | Criterio de la adenda | Estado | Evidencia |
 |---|---|---|
@@ -33,12 +35,12 @@ Separación pedida por la adenda:
 | Disciplina, calendario y alertas reutilizan F3 y la cola de F4; sin push, correo ni mensajes automáticos | **Cumplido** | B.6; E2E D.1–D.2 y Q.1–Q.3 en revisión |
 | Simetría de pantallas (Historial fuente común; Entreno resumen + enlace) | **Cumplido** | B.7; E2E E.8, H.1–H.5 |
 | Pruebas sin aceptar regresiones; suite sin migración falla por la garantía ausente | **Cumplido** | D.2 |
-| Rendimiento: media < 1 s y ninguna muestra > 2 s (105–149) | **Cumplido en Docker; no cumplido en revisión** (al límite: 149 atletas, 973 ms de servidor y 1 092 ms con la red; ninguna muestra > 2 s) | Sección F |
-| Migraciones aditivas, reversión A/B, F0–F4, D13 y EVAL preservadas | **Cumplido** | C, D.3, E |
+| Rendimiento: media < 1 s y ninguna muestra > 2 s (105–149) | **Cumplido** con F5.7. Docker HTTP real: peor media 388,2 ms y peor máximo 529,1 ms. Revisión: 105 atletas 740,2 ms (cota 825,5); 149 atletas 805 ms (cota 890,3); peor muestra 1 392,2 ms; 0 errores. En F5.6 no se cumplía en revisión: 1 000,3 y 1 092 ms | F5.7 D; antes, sección F |
+| Migraciones aditivas, reversión A/B, F0–F4, D13 y EVAL preservadas | **Cumplido** | C, D.3, E; F5.7 G |
 | Siete perfiles | **Cumplido** | D.6 |
 | Informe, checkpoint, mapa, continuidad, evidencia y commit local | **Cumplido** | Este documento, `docs/F5_CHECKPOINT.md`, `docs/audits/f5-trainerpro/`, mapa y continuidad (I) |
 
-**Por qué no se declara cerrada.** Lo funcional funciona de verdad en revisión, no en simulación:
+**Histórico (F5.6, superado por F5.7).** Así quedó F5.6. Se conserva tal cual. Lo funcional funciona de verdad en revisión, no en simulación:
 - las sustituciones y omisiones auditadas se registraron desde el navegador por la RPC real;
 - el puente con Disciplina muestra la sesión como parcial sin volver a preguntar, y el servidor rechaza la declaración manual;
 - las tarjetas de «Hoy» se calcularon sobre sesiones reales y sus decisiones persisten.
@@ -53,6 +55,265 @@ El criterio de rendimiento se cumple en Docker de extremo a extremo, por HTTP. E
 A 149 atletas, F4 sola ya consume 776 ms de ese servidor y F5 añade unos 200 ms (cálculo de tarjetas, 214 ms). El bloqueo exacto, con todas las cifras y las opciones, está en la sección F.
 
 Esto no se oculta bajo un porcentaje global. **Decisión de Diego:** aceptar el límite con estas cifras, o pedir antes de publicar una optimización de la cola de F4 (fuera del alcance de F5) o un tamaño de servidor medido.
+
+> **F5.7.** Diego pidió la optimización sin ampliar el servidor y con presupuesto $0. Resultado en la sección siguiente. La atribución anterior («F4 sola ya consume 776 ms») era correcta en el total, pero el tiempo no era de cálculo: casi todo era la reconstrucción del plan de la cobertura de Disciplina en cada llamada.
+
+## F5.7 · Cierre de rendimiento de «Hoy»
+
+Ejecutado según «GÉNESIS OS · F5 · CIERRE DE RENDIMIENTO DE «HOY»». Alcance: solo el rendimiento de «Decisiones de hoy» a 105 y 149 atletas. Sin funciones nuevas, sin F6 y sin generación automática de rutinas. Presupuesto $0.
+
+Evidencia saneada en `docs/audits/f5-trainerpro/lab/f5.7-*.json` (Docker) y `docs/audits/f5-trainerpro/review/f5.7-*.json` (revisión).
+
+### A. Base Git
+
+| | |
+|---|---|
+| Rama y base | `feat/fase-5-trainerpro-fatigue`, desde `32325bc` (F5.6), que se conserva con su evidencia. Árbol limpio y sin pruebas en marcha al empezar; otras copias de trabajo, ramas y stashes sin tocar |
+| Commits F5.7 | `2a7616a` (candidato validado en Docker) y el commit de cierre de esta sección |
+| Revisión (`tmavvpogmyhecocmhrtz`) | Antes: historial **100**, catálogo `f53`. Después: historial **101**, catálogo `f54` |
+| Producción (`kfcprkjhlcimdfcxputm`) | No consultada ni modificada; banderas intactas; nada publicado en Cloudflare |
+| Cifras de partida | Verificadas en `review/f5.5-f53-performance.json`: 105 atletas 879 ms de servidor y 1 000,3 ms con red; 149 atletas 973 y 1 092 ms; F4 sola 776 ms; Docker 625 ms. También la muestra de 8 521 ms y las de 1,7–2,2 s con estadísticas obsoletas, que son escenarios distintos y se conservan aparte |
+
+### B. Cuello de botella
+
+**Recorrido de una apertura de «Hoy»** (Docker, 149 atletas, paquete de la rama sin compuerta V2; `lab/f5.7-today-ui-timing.json`):
+1. **Navegador.** El clic en «Hoy» lanza **una sola petición** a la API: `POST /rest/v1/rpc/genesis_coach_triage` (`READ`).
+2. **Respuesta.** 17 461 B y 25 tarjetas en la primera página.
+3. **Pintado.** Desde el fin de la respuesta hasta las tarjetas pintadas: media 11,5 ms (máx. 18,7) con F4 y 12,4 ms (máx. 18,3) con F5.7.
+
+El tiempo está en el servidor, no en la interfaz, en el número de peticiones ni en el tamaño de la respuesta.
+
+**Dentro de la RPC.** `genesis_coach_triage READ` llama a `private.genesis_triage_cards`. Para cada atleta Élite, esta llama a `private.genesis_triage_coverage_trend` (dos semanas ISO cerradas), que a su vez llama a `private.genesis_triage_coverage_days`. A 149 atletas son **100 llamadas por lectura**.
+
+**Causa demostrada.** `genesis_triage_coverage_days` es una función SQL con `set search_path`, así que PostgreSQL no la integra en la consulta que la llama. Cuando la llama otra función SQL (`coverage_trend`), su estado de ejecución se reconstruye en cada llamada: el texto se vuelve a analizar y a planificar en cada una de las 100 llamadas. Llamada desde una consulta de nivel superior, el plan sí se reutiliza.
+
+| Prueba (Docker, 149 atletas) | F4 | F5.7 |
+|---|---|---|
+| Cobertura de los 100 Élite, llamada directa (plan reutilizado) | 144,2 ms | 143,6 ms |
+| La misma, a través de la tendencia, como hace la cola | 394,3 ms | 186,3 ms |
+| **Cociente tendencia / directa** (`lab/f5.7-coverage-profile.json`) | **2,73** | **1,30** |
+| Por lectura READ: llamadas a `coverage_days` | 100 | 100 |
+| Por lectura READ: tiempo propio de `coverage_days` | 367,5–368,7 ms | 163,2–176,8 ms |
+| Por lectura READ: tarjetas F5 (`insight_rows`) | 130,7–132,3 ms | 130,8–141,6 ms |
+| Por lectura READ: total | 600,6–608,4 ms | 392,7–430,2 ms |
+
+**`EXPLAIN (ANALYZE, BUFFERS)`** en Docker (`lab/f5.7-explain.json`): consulta de `coverage_days` (texto exacto de F4) para 3 atletas Élite, y lectura READ completa con el rol del coach.
+
+| | Planificación | Ejecución | Búferes (todos en caché) |
+|---|---|---|---|
+| `coverage_days`, plan personalizado (lo que F4 rehace en cada llamada) | 1,76–3,16 ms | 2,55–2,75 ms | 318–319 |
+| `coverage_days`, plan genérico (lo que F5.7 reutiliza en la sesión) | 0,03–0,04 ms | 2,46–2,98 ms | 318–319 |
+| Lectura READ con F4 | — | 606,0 ms | 54 074–54 080 |
+| Lectura READ con F5.7 | — | 413,9–446,5 ms | 53 974 |
+
+Los búferes son los mismos. La diferencia de unos 100 en la lectura corresponde a los accesos al catálogo al planificar, uno por llamada. **No hay un plan malo ni más lectura de datos: se repite la planificación.**
+
+Los planes personalizado y genérico solo difieren en el acceso a `athlete_training_sessions`: *bitmap* frente a *index only scan*, sobre el mismo índice `athlete_training_sessions_completion_uidx`. La salida es la misma con los dos (sección C).
+
+**Descartado:** la red, la interfaz, el número de peticiones y la parte F5 de las tarjetas, que cuesta lo mismo antes y después.
+
+### C. Cambio y equivalencia
+
+**El cambio más pequeño posible.** La migración nueva `20261205040000_genesis_f5_triage_coverage_plan` redefine `private.genesis_triage_coverage_days` en PL/pgSQL:
+- `return query` con la **consulta de F4 byte a byte** (md5 del cuerpo `9edf4dd6…`, comprobado por la suite C.02);
+- `#variable_conflict use_column`, que resuelve los nombres igual que la función SQL;
+- misma firma, mismo dueño, `stable`, `security definer`, `search_path` vacío y mismos permisos (`revoke` a `public`, `anon` y `authenticated`; suite C.03).
+
+PL/pgSQL guarda el plan en la sesión, así que deja de reanalizarse en cada llamada.
+
+**Lo que no cambia:** reglas, límites, comprobaciones de permisos, RLS, orden, filtros, página, deduplicación, aplazar y descartar, sustituciones, omisiones, auditoría, puente con Disciplina, privacidad de Women's, ni ninguna tabla. No hay caché nueva, segunda cola, tarjetas ocultas, desconocidos convertidos en cero ni coste movido a las escrituras.
+
+**Equivalencia antes/después** (`lab/f5.7-equivalence.json`). Docker, en una transacción que se revierte, con la versión F4, después F5.7 y después la reversión:
+
+| Comparación | Resultado |
+|---|---|
+| F4 → F5.7 | **3 775/3 775** salidas idénticas |
+| F4 → reversión | **3 775/3 775** |
+| Women's concedido y revocado (F4 → F5.7 y F4 → reversión) | **68/68** y **68/68**; 1 tarjeta Women's con el acceso concedido y 0 revocado; estado original restaurado |
+| A/B en revisión (4 corridas, misma transacción) | Salida de la cola idéntica por md5 en las 4 |
+
+**Qué se compara:**
+- cobertura por día de 210 atletas en 3 ventanas e instantes (2 100 claves);
+- tendencia de cobertura en 6 instantes (1 260);
+- todas las tarjetas de 22 coaches en 6 instantes (102);
+- la RPC `READ` real de cada coach con el rol `authenticated`: sin filtro, 4 estados, 4 colas, búsqueda, atleta concreto y recorrido completo de páginas de 7 (313 claves y 126 páginas, para comprobar el orden y los empates).
+
+**Datos:** escala de 149 atletas más los datos de las suites F3 10, F4 10 y 20, y F5 10, 20 y 40, cargadas en la misma transacción (253/253 correctas). Cubren:
+- coaches Élite, Evolución e Ignición (restricciones de plan) y coach ajeno;
+- atletas sin acceso o sin programa elegible, y reasignación;
+- tarjetas F4 y F5 combinadas;
+- dolor, sustituciones y caídas comparables;
+- aplazar, descartar y pedir información con evidencia nueva;
+- cobertura con todos los estados de nutrición y entrenamiento.
+
+La migración repite la comprobación dentro de su propia transacción al instalarse. Compara la cobertura de cada atleta en tres ventanas y las tarjetas de cada coach, además de datos y permisos; si algo difiere, aborta con `GENESIS_F5_COVERAGE_PLAN_OUTPUT_CHANGED`.
+
+### D. Antes y después
+
+**Docker** (`lab/f5.7-scale-ab.json`). Escenario congelado antes de medir:
+- coach Élite con 105 y con 149 atletas activos (siembra de F5);
+- por tamaño: 1 lectura en frío tras reiniciar la base, 3 de calentamiento, **30 secuenciales por HTTP real** (PostgREST, JWT del coach) y 4 clientes × 10 concurrentes, con tiempo agotado a 10 s;
+- corridas independientes y alternadas F4 → F5.7 → F4 → F5.7. Cada corrida siembra, mide y limpia.
+
+Todas las corridas se informan.
+
+| HTTP, ms | 105 · F4 (corridas 1 / 3) | 105 · F5.7 (2 / 4) | 149 · F4 (1 / 3) | 149 · F5.7 (2 / 4) |
+|---|---|---|---|---|
+| n | 30 / 30 | 30 / 30 | 30 / 30 | 30 / 30 |
+| Media | 577,2 / 554,2 | **340,8 / 376,7** | 575,8 / 594,6 | **387,6 / 388,2** |
+| p50 | 569,3 / 545,8 | 323,5 / 364,3 | 562,8 / 585,5 | 372,5 / 379,5 |
+| p95 | 719,4 / 636,2 | 433,0 / 430,7 | 690,5 / 698,3 | 499,0 / 452,9 |
+| Máx. | 763,3 / 658,0 | 514,1 / 529,1 | 692,3 / 742,4 | 522,2 / 470,2 |
+| Frío (aparte) | 665,8 / 660,1 | 429,8 / 458,0 | 702,0 / 612,0 | 762,0 / 497,5 |
+| 4 × 10 concurrentes: media · p95 · máx. | 1 081,5 · 1 232,9 · 1 261,9 / 994,6 · 1 133,3 · 1 141,6 | 631,1 · 779,1 · 808,1 / 672,7 · 761,8 · 799,0 | 1 041,1 · 1 174,1 · 1 212,5 / 1 088,9 · 1 291,6 · 1 339,2 | 751,3 · 848,4 · 872,6 / 750,2 · 911,9 · 1 033,2 |
+| Servidor (SQL, misma corrida): media | 515,7 / 563,4 | 322,2 / 364,4 | 664,9 / 569,0 | 410,2 / 390,9 |
+| Errores / tiempos agotados | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Peticiones · primera página | 1 · 17 390–17 391 B | 1 · 17 391 B | 1 · 17 399–17 405 B | 1 · 17 429 B |
+
+En las 8 corridas, la paginación recorre todas las tarjetas abiertas sin duplicados: 514 en 21 páginas a 105 atletas, y 729 en 30 páginas a 149.
+
+**Interfaz** (Docker, 149 atletas, 12 aperturas tras la primera): de clic a tarjetas, media 655,5 → **461,6 ms** (p95 778 → 666,3); lectura READ en el navegador 603,2 → 408,4 ms; pintado 11,5 → 12,4 ms; 1 petición de 17 461 B y 25 tarjetas.
+
+**Revisión** (`review/f5.7-performance.json`). Siempre en una transacción que se revierte; estadísticas realistas (`ANALYZE` de lo sembrado); sin E2E ni Realtime en los 30 minutos previos; en secuencia.
+
+| Servidor, ms | 105 atletas | 149 atletas |
+|---|---|---|
+| A/B antes de instalar, F4 (orden F4 primero / F5.7 primero; n = 10 cada una) | media 930,6 / 1 009,8; máx. 978,6 / 1 253,1; primera 1 127,3 / 2 977,8 | media 1 018 / 1 006,4; máx. 1 074,9 / 1 026,2; primera 1 312,8 / 1 027,7 |
+| A/B antes de instalar, F5.7 (mismo orden) | media **588 / 652,7**; máx. 592,3 / 810,8; primera 587,1 / 686,3 | media **686,9 / 711**; máx. 692,3 / 740,5; primera 683,9 / 758,2 |
+| Con F5.7 instalada: media · p50 · p95 · máx. (n = 10) | **640,6** · 638,6 · 652,3 · 652,3 | **705,4** · 703,4 · 717,2 · 717,2 |
+| Con F5.7 instalada: primera lectura de la transacción | 1 280,1 | 1 032,3 |
+| Recorrido completo de la cola (30 páginas, n = 30) | — | media 696,6 · p50 673,5 · p95 722,5 · máx. 1 195 |
+| Lectura F5 de un atleta (n = 10) | media 11,6 | media 12 |
+| Errores | 0 | 0 |
+
+La primera lectura con F4 en la A/B de 105 atletas con F5.7 primero tardó 2 977,8 ms. Se conserva y no se usa en el criterio de F5.7.
+
+**HTTP en revisión.** A escala no se pueden confirmar datos en revisión sin efectos: el chat dispara avisos y las sesiones son inmutables. Por eso el tiempo HTTP se compone de dos medidas reales:
+- el servidor medido arriba;
+- el **sobrecoste HTTP de una lectura autenticada real** (coach QA propio, `tools/review/f5-triage-http-probe.mjs`), descontado su tiempo de servidor: media 77,4, p95 99,6 y máx. 112,1 ms (n = 30, todas 200).
+
+La cota conservadora suma además un viaje de ida y vuelta (p95 de la petición mínima, 85,3 ms), por la transferencia de la primera página (17 461 B frente a 715 B de la sonda).
+
+| HTTP compuesto, ms | 105 atletas | 149 atletas | 149, recorrido de páginas |
+|---|---|---|---|
+| Antes (F5.6, servidor + p95 de la petición mínima) | 1 000,3 ✗ | 1 092 ✗ | — |
+| Después, mismo método que F5.6 | 755,1 ✓ | 796,7 ✓ | 789,1 ✓ |
+| Media: servidor + p95 del sobrecoste | **740,2** ✓ | **805** ✓ | 796,2 ✓ |
+| Media: cota conservadora (+ un viaje de ida y vuelta) | 825,5 ✓ | 890,3 ✓ | 881,5 ✓ |
+| Peor muestra: servidor máx. (incluida la primera) + máx. del sobrecoste | 1 392,2 ✓ | 1 144,4 ✓ | 1 307,1 ✓ |
+| Errores / tiempos agotados | 0 / 0 | 0 / 0 | 0 / 0 |
+
+**Testigo de la instancia** durante las medidas (registros de Postgres, 19:35–20:20 UTC):
+- la tarea pg_cron trivial tardó 0,017–0,165 s en reposo y 0,074–0,558 s durante las medidas; en la muestra de 8,5 s llegó a 3,08 y 3,58 s;
+- falta el registro de la ejecución de las 20:12, sin error, coincidiendo con el ensayo de la instalación;
+- ninguna consulta lenta registrada, ningún *timeout* y ningún «job startup timeout»;
+- de 19:30 a 20:16, ningún registro de Realtime ni de Auth (salvo el coach QA de la sonda, a las 20:15) y ninguna petición a la API antes de empezar las medidas (20:06).
+
+### E. La muestra de 8,5 s
+
+**Veredicto: causa no determinada con certeza.** La muestra se conserva en `review/f5.5-f53-performance.json` y no se usa para fijar ni para descartar nada. La investigación, con sus fuentes, está en `review/f5.7-anomaly-investigation.json`: registros de Postgres, Realtime, pg_cron y del borde del proyecto de revisión, ventana 03:30–05:10 UTC, solo lectura.
+
+**Qué pasó.** Corrida del perfil a 149 atletas, estadísticas sin `ANALYZE`, de 04:11:08 a 04:12:27 UTC. Las muestras en orden de ejecución se recuperaron del propio mensaje de resultados en el registro:
+
+| | Muestras en orden (ms) |
+|---|---|
+| Cola «Hoy» | 7 629,9 · 7 710,4 · **19 064,6** · 5 885,8 · 2 313,8 |
+| Tarjetas F5, justo después, en la misma transacción | 767,8 · 755,6 · 768,1 · 762,8 · 761,1 (igual que a las 04:43: 771,9) |
+| Corrida siguiente (04:13:26–04:15:46) | calentamiento **14 177,7**; cola 3 066,9 · 1 643,1 · 1 659,9 · 1 640,1 · 1 632,6 |
+
+La lentitud empieza alta, decae y desaparece. No es un plan malo estable.
+
+**Descartado, con evidencia:**
+- **Plan.** `auto_explain` registró la consulta principal de la lectura con 18 805 ms (04:12:14) y 14 178 ms (04:15:35). El plan de nivel superior es el genérico de siempre, sin cambio visible.
+- **Bloqueos.** La medida corre con `lock_timeout` de 5 s y no falló. `log_lock_waits` solo muestra a Realtime esperando a nuestras transacciones al crear su ranura lógica, nunca al revés.
+- **Autovacuum.** No hay ningún mensaje en la ventana. La hipótesis anterior de este informe («la más probable es el autovacuum») no tiene respaldo y se retira.
+- **Arranque en frío.** La instancia no se reinició; fue la cuarta corrida seguida en 6 minutos.
+
+**Qué coincide (correlación, no prueba):**
+- **Lentitud de toda la instancia.** La tarea pg_cron trivial del proyecto tarda 0,02–0,5 s en reposo y durante las corridas normales. Tardó 3,08 s a las 04:12 y 3,58 s, con «job startup timeout», a las 04:15: justo las dos ventanas lentas. La lentitud alcanzó a una consulta ajena.
+- **Realtime.** Las E2E alojadas previas abrieron sesiones de navegador con Realtime (04:03–04:05). Su decodificación lógica de `postgres_changes` siguió activa sobre el WAL de nuestras siembras grandes hasta las 04:15:41. Su consulta de sondeo tardó 10,4 s a las 04:06; a las 04:15:15 llevaba 19–26 s en curso. Se canceló a las 04:15:38 y 04:15:41, y justo entonces la cola volvió a su nivel.
+- **Checkpoint** de 04:10:26 a 04:14:56 (246 MB de distancia de WAL, generada por nuestras siembras). Hubo checkpoints parecidos en corridas normales, así que no distingue por sí solo.
+
+**Por qué no se atribuye la causa.** Realtime también estuvo activo de 04:39 a 04:52, y las corridas de 04:42–04:51 fueron normales. La hipótesis más coherente es contención transitoria en una instancia pequeña, por la decodificación lógica de Realtime de nuestras siembras más el checkpoint, pero no está demostrada.
+
+**Consecuencia aplicada en F5.7:** las medidas de aceptación se hicieron sin E2E ni Realtime en los 30 minutos previos, con el testigo de pg_cron comprobado (sección D).
+
+### F. Pruebas, concurrencia y residuos
+
+| # | Prueba | Docker (`genesis-f5`) | Revisión (`f54`) |
+|---|---|---|---|
+| 1 | Pruebas nuevas que detectan el defecto | Suite `f5/40_triage_coverage_plan.sql` 8/8. Sin la migración fallan las garantías C.01 (lenguaje y md5) y C.02 (consulta de F4 byte a byte). Perfil detector: cociente F4 2,73 > 1,5 y F5.7 1,30 ≤ 1,5 | Suite 40 **8/8** (`review/f5.7-suites-installed.json`) |
+| 2 | Equivalencia antes/después | 3 775/3 775 + Women's 68/68 (ambas comparaciones) | A/B 4/4 con md5 idéntico; la migración se comprobó a sí misma al instalarse |
+| 3 | Suites F5 (10 + 20 + 30 + 40) | 119/119; sin F5.7, 117/119 | **119/119** |
+| 4 | F4, D13 y permisos | F4 92, D13 12; ACL de la función (C.03) | F4 **92/92**, D13 **12/12**; ACL de la función (C.03) en la suite 40 |
+| 5 | Regresiones acumuladas | F0 117, F1 30, F2 107, F3 74, EVAL 125 | F0 **117/117**, F1 **30/30**, F2 **107/107**, F3 **74/74**, EVAL **125/125** (`review/f5.7-regressions.json`); E2E alojada F4 **23/23** (cola «Hoy» con tarjetas F4, siete perfiles, revocación de Women's; `review/f5.7-e2e-f4-regression.json`) |
+| 6 | Concurrencia | 23/23 (psql independientes con identidad JWT), más 4 × 10 HTTP sin errores en las 8 corridas | Sin concurrencia en revisión, por la regla de no estresar |
+| 7 | E2E alojada | — | F5 **40/40** con 7 perfiles (`review/f5.7-e2e-review.json`, corrida `f5ead27f`): sustitución y omisión por dolor auditadas (T.1–T.6b), Disciplina parcial sin volver a preguntar (D.1–D.2), tarjetas en «Hoy» (Q.1), detalle correcto al revisar (Q.2), aplazar y descartar persistentes (Q.3), EN y móvil (L.1), 0 peticiones a producción (N0). Claro/oscuro: no aplica, F5.7 no cambia la interfaz |
+| 8 | `npm run verify` | Correcto: lint, scripts de laboratorio y 175/175 unitarias | — |
+| 9 | `git diff --check` | Correcto | — |
+| 10 | Datos y residuos QA | 0 cuentas `f0-*` y `qa-f5http-*`; escala limpiada (recuentos iguales a los iniciales) | 0 cuentas `f0-f5stscale-*`, `f0-*`, `qa-f5http-*` y de las corridas E2E F5 y F4; 0 tablas temporales y 0 transacciones preparadas (`review/f5.7-residue.json`). Catálogo `f54` y historial 101 tras todas las pruebas |
+
+Toda la evidencia corresponde al árbol de `2a7616a`; el commit de cierre solo añade documentos y evidencia. Las cuentas QA de las sondas y E2E se borraron en `finally`, y sus residuos se comprobaron.
+
+### G. Migración y reversión
+
+| | |
+|---|---|
+| Migración | `supabase/migrations/20261205040000_genesis_f5_triage_coverage_plan.sql`, generada por `scripts/lab/f5-build-coverage-migration.mjs` (`--check` correcto) |
+| Reversión | `supabase/rollbacks/20261205040000_genesis_f5_triage_coverage_plan.revert.sql`: reinstala el texto exacto de F4 (md5 `048bc665…`) |
+| Tablas que toca | **Ninguna.** Solo redefine una función. Lee `athlete_programs`, `discipline_training_schedules`, `discipline_day_contexts`, `athlete_training_sessions`, `athletes_profile` y `daily_logs` |
+| Preflight | Exige F5.2b. Se niega si ya está aplicada o si la cobertura no es exactamente la de F4 |
+| Migraciones anteriores | F5, F5.1 y F5.2b sin editar |
+
+**Ciclo en Docker** (`lab/f5.7-migration-cycle.json`, 18/18):
+- **Escenario A, sin datos:**
+  - aplicar, y comprobar que reaplicar se rechaza;
+  - revertir con la huella **exacta** `f53`, y comprobar que revertir otra vez se rechaza;
+  - comprobar que se rechazan la deriva de la cobertura y la falta de F5.2b;
+  - reaplicar con la misma huella `f54`.
+
+  Ningún paso cambia datos.
+- **Escenario B, con datos:** sesión real por la RPC de Trainer Pro, con omisión por dolor.
+  - Al revertir, sesiones, eventos de Disciplina y decisiones y eventos de la cola quedan intactos byte a byte, y la cola es la misma.
+  - Con la reversión, las RPC de Trainer Pro y de Disciplina siguen escribiendo.
+  - Al reinstalar, la cola es la misma.
+
+**Instalación en revisión** (`scripts/lab/f5-staging-install.mjs`; nunca `apply_migration` del MCP):
+
+| Paso | Resultado |
+|---|---|
+| Destino y línea base | Enlace a `tmavvpogmyhecocmhrtz`; `status` = `f53`, historial 100, última `20261205030000` |
+| Texto | Blob de Git de `2a7616a`; sha256 `1b957441…` (igual en la copia de trabajo) |
+| Ensayo (`apply f54`, revertido) | Huella idéntica a `f54` de Docker; 59 tablas previas comparadas, ninguna con filas ni contenido distintos |
+| Aplicar (`--execute`) | Catálogo `f54` |
+| Registrar (ensayo y `--execute`) | Historial 100 → **101**; 1 sentencia con el sha256 del blob |
+
+**Reversión.** Orden obligatorio: **F5.7 primero**, después F5.2b, F5.2 y F5.1, como en la sección H. Las reversiones de F5.2b y F5.2 no tocan `coverage_days`. Si se revirtieran antes, la cobertura de F5.7 quedaría en su sitio, con la misma salida pero con una huella distinta de la esperada.
+
+### H. Coste e impacto en escrituras
+
+- **Coste: $0.** Sin servicios nuevos ni cambio de tamaño de servidor.
+- **Escrituras: sin impacto.** No hay disparadores, tablas, índices ni columnas nuevas. Guardar una sesión, declarar en Disciplina o decidir una tarjeta ejecuta exactamente lo mismo que antes.
+- **Memoria.** Cada conexión guarda el plan de una consulta, del orden de kB. PostgreSQL usa planes personalizados en las 5 primeras llamadas de la sesión y después uno genérico si no es más caro. La salida es la misma con ambos: suite C.08, 30 llamadas en una sesión, y la equivalencia.
+
+### I. Limitaciones y publicación
+
+**Limitaciones:**
+1. **HTTP en revisión compuesto, no medido de extremo a extremo a escala.** Sería necesario confirmar 128 736 series y 5 960 mensajes, que disparan avisos y no se pueden borrar. Las dos partes son medidas reales: servidor a escala y sobrecoste HTTP autenticado. La cota conservadora (890,3 ms a 149 atletas) añade un viaje de ida y vuelta por la transferencia. El HTTP real de extremo a extremo a escala se midió en Docker.
+2. **Plan genérico.** Tras 5 llamadas por conexión, PostgreSQL puede pasar al plan genérico, que en estos datos solo cambia el acceso a las sesiones (mismos búferes y misma salida). Con la distribución real de producción conviene medir sobre la copia restaurada (paso de publicación).
+3. **Primera lectura de cada conexión**: 1 032,3–1 280,1 ms de servidor en revisión, dentro del criterio de muestra (< 2 s).
+4. **Docker comparte la máquina virtual** con otros laboratorios; los valores absolutos varían entre corridas, por eso se alternan las versiones.
+5. **Muestra de 8,5 s**: causa no determinada (sección E). En una instancia pequeña, cargas ajenas como la decodificación de Realtime pueden ralentizarlo todo de forma transitoria.
+6. **Recuentos de tarjetas según la fecha.** La siembra es relativa al día de la medida: 729 abiertas hoy frente a 719 en F5.6. Las comparaciones entre versiones se hacen siempre en la misma transacción.
+7. **Interfaz:** en el primer intento de la medida con F5.7, el inicio de sesión del navegador no llegó a `/coach` en 60 s, aunque el inicio de sesión por la API funcionaba. Se repitió sin cambios y fue correcto. F5.7 no cambia la interfaz, así que claro/oscuro «en lo modificado» no aplica.
+
+**Publicación (preparada, no ejecutada):**
+1. **Integración, con la aprobación de Diego:** avance rápido de `develop` a esta rama y etiqueta `f5-closed`. No se ha hecho push, PR ni merge.
+2. **Producción**, con un plan propio:
+   - migraciones F5.1 → F5.2 → F5.2b → **F5.7**, antes del paquete de interfaz;
+   - preflight, respaldo, ensayo sobre una copia restaurada, huellas, registro verificado y comprobación de datos;
+   - medir sobre la copia restaurada la duración de la autocomprobación de F5.7 (recorre todos los atletas y coaches) y la cola con el tamaño real del servidor.
+3. **Cloudflare:** el paquete después de las migraciones. La activación de `VITE_TRAINER_PRO_V2_WRITE` es un paso aparte.
 
 ## A. Base real
 
@@ -127,6 +388,7 @@ error; sin respaldo en el navegador (sin F5.2 en el servidor: «no disponible en
 | `20261205010000_genesis_f5_training_execution_audit` (F5.1) | Contrato de ejecución auditado | Crea `private.training_exercise_catalog` (referencia, sin acceso de clientes); redefine la implementación privada de la RPC; lee sesiones sin modificarlas |
 | `20261205020000_genesis_f5_training_insights` (F5.2) | Lectura F5, referencias y tarjetas | Crea `private.training_volume_references` (solo inserción, sin acceso de clientes); amplía la restricción de categorías de `private.triage_decisions` (ninguna fila cambia); amplía las cuatro funciones de la cola de F4 con las mismas firmas |
 | `20261205030000_genesis_f5_training_insights_facts` (F5.2b) | Rendimiento: hechos derivados al registrar la sesión | Crea `private.training_exercise_facts` y `private.training_exercise_occurrences` (derivadas, RLS, sin acceso de clientes ni de `service_role`, cascada desde la sesión) y las rellena; añade dos disparadores por sentencia a `public.athlete_training_sessions` (INSERT deriva; UPDATE administrativo rehace); redefine `private.genesis_training_insight_rows` con misma firma, permisos y salida |
+| `20261205040000_genesis_f5_triage_coverage_plan` (F5.7) | Rendimiento de «Hoy»: plan de la cobertura de Disciplina guardado en la sesión | **Ninguna.** Redefine `private.genesis_triage_coverage_days` en PL/pgSQL con la consulta de F4 byte a byte, misma firma, dueño, volatilidad, `security definer`, `search_path` y permisos; se comprueba a sí misma (salida idéntica) al instalarse |
 
 Todas son aditivas, generadas por un constructor con `--check` a partir del texto exacto anterior, con preflight de la línea
 base, aserciones internas (datos, permisos, salida idéntica en F5.2b) y reversión probada. **Nunca se editó una migración
@@ -321,12 +583,14 @@ En Docker se cumple con margen. La diferencia es de servidor: la CPU de revisió
 F5.2b redujo la parte de F5 de unos 1,1 s a unos 0,2 s sin cambiar ninguna salida (equivalencia 656/656). Con el presupuesto que deja F4 en ese servidor, F5 no tiene margen suficiente por sí sola.
 
 **Opciones (decide Diego):**
+> **F5.7:** resuelto sin aceptar el límite ni ampliar el servidor. Se optimizó la cobertura de Disciplina sin cambiar su salida (sección «F5.7 · Cierre de rendimiento de «Hoy»»). Las opciones siguientes se conservan como estaban.
+
 1. **Aceptar el límite** con estas cifras. Antes de publicar, medir sobre una copia restaurada de producción en su tamaño real de servidor.
 2. **Optimizar la cola de F4** (cobertura de Disciplina) en un lote propio. Está fuera de F5 y no se tocó.
 3. **Medir otro tamaño de servidor** para revisión y producción.
 
 **Hechos anotados durante la medida:**
-- Una corrida del perfil a las 04:12 UTC, justo después de tres medidas pesadas seguidas, dio una cola media de 8 521 ms (máx. 19 065). No se reprodujo: en las mismas condiciones, a las 04:43, dio 1 881 ms. La causa no es verificable a posteriori; la más probable es contención, por el autovacuum de las filas revertidas en una instancia pequeña. Se conserva en la evidencia.
+- Una corrida del perfil a las 04:12 UTC, justo después de tres medidas pesadas seguidas, dio una cola media de 8 521 ms (máx. 19 065). No se reprodujo: en las mismas condiciones, a las 04:43, dio 1 881 ms. La causa no es verificable a posteriori; la más probable es contención, por el autovacuum de las filas revertidas en una instancia pequeña. Se conserva en la evidencia. **Corrección F5.7:** los registros no muestran ningún mensaje de autovacuum en esa ventana, así que esa hipótesis se retira. La causa queda **no determinada** (F5.7, sección E, y `review/f5.7-anomaly-investigation.json`).
 - Un intento con `ANALYZE` del jsonb de las sesiones superó el límite de la API (error 524 a los 129,9 s). La transacción se revirtió en el servidor: 0 residuos y catálogo `f53`. El autovacuum restauró a las 04:16 UTC el `reltuples` que `ANALYZE` escribe en el sitio.
 
 Evidencia: `docs/audits/f5-trainerpro/review/f5.5-f53-performance.json` (entorno, método, las tres corridas de aceptación con y sin estadísticas, los perfiles, la anomalía y el intento fallido) y `docs/audits/f5-trainerpro/lab/f5.2b-scale.json`.
@@ -334,7 +598,8 @@ Evidencia: `docs/audits/f5-trainerpro/review/f5.5-f53-performance.json` (entorno
 ## G. Limitaciones
 
 1. **Rendimiento de la cola en revisión** (sección F): media 973 ms de servidor y 1 092 ms con red a 149 atletas, de los que
-   F4 sola son 776 ms. Es el bloqueo exacto; no se oculta bajo un porcentaje global.
+   F4 sola son 776 ms. Era el bloqueo exacto. **Resuelto en F5.7:** 705,4 ms de servidor y 805 ms con HTTP (cota 890,3);
+   limitaciones propias de F5.7 en su sección I.
 2. **Generación personalizada de la rutina inicial:** fuera de F5 (estado: `generateWeeklyRoutine` genera una plantilla por
    entorno y plan que el coach edita). Registrada aparte en el mapa.
 3. **SFR:** no existe dato de relación estímulo/fatiga en el código ni en la base; F5 no inventa valoraciones. Decisión
@@ -358,6 +623,7 @@ Evidencia: `docs/audits/f5-trainerpro/review/f5.5-f53-performance.json` (entorno
 | Paso | Acción |
 |---|---|
 | Interfaz | No integrar la rama, o `git revert` del merge |
+| F5.7 (primero entre las migraciones) | `supabase/rollbacks/20261205040000_genesis_f5_triage_coverage_plan.revert.sql` (reinstala la cobertura de F4 exacta; ninguna tabla) y su fila del historial |
 | F5.2b | `supabase/rollbacks/20261205030000_genesis_f5_training_insights_facts.revert.sql` y borrar su fila del historial |
 | F5.2 | `supabase/rollbacks/20261205020000_genesis_f5_training_insights.revert.sql` (se niega mientras F5.2b exista) y su fila |
 | F5.1 | `supabase/rollbacks/20261205010000_genesis_f5_training_execution_audit.revert.sql` (se niega mientras F5.2 exista) y su fila |
@@ -371,15 +637,15 @@ Evidencia: `docs/audits/f5-trainerpro/review/f5.5-f53-performance.json` (entorno
   degrada en silencio).
 
 **Publicación en producción** (no autorizada; requiere la revisión final de Diego y un plan propio):
-1. **Orden:** migraciones F5.1 → F5.2 → F5.2b **antes** del paquete de interfaz (Entreno e Historial no tienen respaldo en el
+1. **Orden:** migraciones F5.1 → F5.2 → F5.2b → F5.7 **antes** del paquete de interfaz (Entreno e Historial no tienen respaldo en el
    navegador y mostrarían «no disponible en este servidor»).
 2. Plan como en fases anteriores: preflight, respaldo, ensayo sobre copia restaurada, huellas, registro verificado y
    comprobación de datos. F5.2b rellena los hechos de todas las sesiones existentes y compara la salida de la lectura para
    todos los atletas y coaches dentro de su transacción: medir antes su duración sobre la copia restaurada de producción.
 3. La activación de `VITE_TRAINER_PRO_V2_WRITE` en producción es un paso explícito del plan, separado de la publicación;
    hasta entonces Trainer Pro sigue en formato 1 y las sustituciones y omisiones auditadas no se pueden registrar.
-4. Resolver antes el bloqueo de rendimiento (sección F.3: optimizar la cola de F4, medir otro tamaño de servidor o aceptar
-   explícitamente el límite) y medir la cola sobre la copia restaurada de producción con su tamaño real.
+4. ~~Resolver antes el bloqueo de rendimiento~~ Resuelto en F5.7. Sigue pendiente medir la cola y la autocomprobación de F5.7
+   sobre la copia restaurada de producción con su tamaño real.
 
 ## I. Commits y próximo paso local
 
@@ -393,7 +659,9 @@ Rama `feat/fase-5-trainerpro-fatigue` (local, sin upstream ni push), desde `3e7a
 | `0cd4a21`, `81b7f9c` | F5.3 · interfaz |
 | `29ca925` | F5.4 · pruebas |
 | `5468a92` | F5.5 (primera parte) y F5.2b (migración 3, en Docker) |
-| commit de cierre F5.6 | F5.2b en revisión, aceptación alojada, regresiones E2E, rendimiento, este informe, checkpoint, mapa y continuidad |
+| `32325bc` | F5.6 · F5.2b en revisión, aceptación alojada, regresiones E2E, rendimiento, este informe, checkpoint, mapa y continuidad |
+| `2a7616a` | F5.7 · causa del rendimiento de «Hoy» y migración 4 (cobertura en PL/pgSQL), validada en Docker |
+| commit de cierre F5.7 | F5.7 en revisión (instalada y registrada, historial 101), aceptación, evidencia, este informe, checkpoint, mapa y continuidad |
 
 **Actualizados:**
 - `docs/F5_CHECKPOINT.md`;
@@ -405,8 +673,8 @@ Rama `feat/fase-5-trainerpro-fatigue` (local, sin upstream ni push), desde `3e7a
 - tocar producción o sus banderas;
 - empezar F6.
 
-**Próximo paso:** revisión final de Diego y decisión sobre el bloqueo de rendimiento (F.3). Con su aprobación:
+**Próximo paso (actualizado en F5.7):** F5 está cerrada en revisión y NO publicada. Falta la revisión final de Diego. Con su aprobación:
 1. Avance rápido de `develop` y etiqueta `f5-closed`.
 2. Plan de publicación propio: migraciones antes que el paquete y medida sobre la copia restaurada de producción.
 
-El laboratorio `genesis-f5` y la revisión quedan con F5.1, F5.2 y F5.2b. Para revertirlas, en orden inverso, ver la sección H.
+El laboratorio `genesis-f5` y la revisión quedan con F5.1, F5.2, F5.2b y F5.7 (`f54`). Para revertirlas, en orden inverso (F5.7 primero), ver la sección H.

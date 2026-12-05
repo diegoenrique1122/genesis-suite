@@ -8,15 +8,20 @@ corregibles. Contenido:
 - **F5.1:** contrato de ejecución auditado: motivo para sustituir y para omitir, catálogo versionado de 101 entradas en 13 grupos, autor y hora del servidor; v1/D4 intactos.
 - **F5.2:** lectura única con volumen por categorías RIR, MV/MEV/MRV del coach sin valores por defecto, e1RM y «tendencia de rendimiento a la baja» A > B > C, contexto energético sin inferir consumo, y tres categorías nuevas en la cola de F4.
 - **F5.2b:** hechos derivados al registrar la sesión, para el rendimiento, con salida idéntica a F5.2.
+- **F5.7:** rendimiento de «Hoy»: la cobertura de Disciplina de F4 pasa a PL/pgSQL con la misma consulta. Su plan ya no se rehace en cada una de las 100 llamadas por lectura. Ninguna tabla cambia y la salida es idéntica.
 - **F5.3:** interfaz de Trainer Pro, Entreno, Historial y «Hoy», en ES/EN.
 
-Las migraciones `20261205010000`, `20261205020000` y `20261205030000` están instaladas y registradas en `genesis-f5-review` (historial 97 → 100, catálogo `f53`). Pruebas en revisión:
-- suites F5 111/111;
+Las migraciones `20261205010000`, `20261205020000`, `20261205030000` y `20261205040000` están instaladas y registradas en `genesis-f5-review` (historial 97 → 101, catálogo `f54`). Pruebas en revisión:
+- suites F5 119/119 (111/111 antes de F5.7);
 - regresiones SQL iguales;
 - E2E F5 40/40, con el puente real con Disciplina, sustituciones y omisiones reales y tarjetas reales;
-- regresiones E2E 213/213, sin residuos.
+- regresiones E2E 213/213, sin residuos (con `f53`); con `f54`, E2E F5 40/40 y F4 23/23.
 
-**Estado: NO CERRADA.** El bloqueo exacto es el rendimiento alojado de la cola «Hoy»: a 149 atletas, 973 ms de servidor y 1 092 ms con red; F4 sola son 776 ms. En Docker cumple (625 ms). Producción no se consultó ni se modificó. No se integró en `develop` y no se empezó F6. Informe: `docs/CLOSING_REPORT_F5.md`.
+**Estado: F5 CERRADA EN REVISIÓN · NO PUBLICADA** (F5.7, 5 dic 2026). El bloqueo de F5.6 era el rendimiento alojado de «Hoy»: a 149 atletas, 973 ms de servidor y 1 092 ms con red. Con F5.7:
+- **Revisión:** 149 atletas, 705,4 ms de servidor y 805 ms con HTTP (cota 890,3); 105 atletas, 740,2 ms; peor muestra 1 392,2 ms.
+- **Docker:** 388 ms con HTTP real.
+
+La muestra de 8,5 s queda con la causa no determinada. Producción no se consultó ni se modificó. No se integró en `develop` y no se empezó F6. Informe: `docs/CLOSING_REPORT_F5.md`, sección F5.7.
 
 ## Continuidad de evaluación y auditoría de controles (EVAL) — 4 diciembre 2026
 

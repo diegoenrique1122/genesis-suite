@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-05T20:18:59.618Z",
+  "catalog": "f54",
+  "history": 101,
+  "suites": [
+    {
+      "source": "staging-reg-f0-f54.json",
+      "target": "staging",
+      "at": "2026-12-05T20:17:19.633Z",
+      "passed": 117,
+      "total": 117
+    },
+    {
+      "source": "staging-reg-f1-f54.json",
+      "target": "staging",
+      "at": "2026-12-05T20:17:35.087Z",
+      "passed": 30,
+      "total": 30
+    },
+    {
+      "source": "staging-reg-f2-f54.json",
+      "target": "staging",
+      "at": "2026-12-05T20:17:59.906Z",
+      "passed": 107,
+      "total": 107
+    },
+    {
+      "source": "staging-reg-f3-f54.json",
+      "target": "staging",
+      "at": "2026-12-05T20:18:15.604Z",
+      "passed": 74,
+      "total": 74
+    },
+    {
+      "source": "staging-reg-f4-f54.json",
+      "target": "staging",
+      "at": "2026-12-05T20:18:32.606Z",
+      "passed": 92,
+      "total": 92
+    },
+    {
+      "source": "staging-reg-evaluation-f54.json",
+      "target": "staging",
+      "at": "2026-12-05T20:18:48.484Z",
+      "passed": 125,
+      "total": 125
+    },
+    {
+      "source": "staging-reg-d13-f54.json",
+      "target": "staging",
+      "at": "2026-12-05T20:18:59.618Z",
+      "passed": 12,
+      "total": 12
+    }
+  ]
+}
