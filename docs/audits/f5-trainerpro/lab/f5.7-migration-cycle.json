@@ -1,0 +1,115 @@
+{
+  "at": "2026-12-05T19:25:33.154Z",
+  "base": "221|82|44|56|a9c97a008f38f3948bcfacb28dead094|e0995e2c01eea2db2a1e02e48b615382|9529dbab208814e3e9ce94515dc55f65|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2",
+  "f54": "221|82|44|56|3ef67ee0aaeda80fcdc506d28592e88a|e0995e2c01eea2db2a1e02e48b615382|9529dbab208814e3e9ce94515dc55f65|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2",
+  "results": [
+    {
+      "id": "C.1",
+      "description": "Base: F5.2b aplicada y cobertura con el texto exacto de F4 (md5 048bc665…); huella f53",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2",
+      "description": "Aplicar: correcto (preflight, salida idéntica de cobertura y tarjetas, datos y permisos sin cambios)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2b",
+      "description": "Aplicar no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.3",
+      "description": "Aplicar otra vez: rechazado (GENESIS_F5_COVERAGE_PLAN_ALREADY_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.4",
+      "description": "A · Revertir: huella EXACTA de la base (f53) y cobertura con el texto exacto de F4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.4b",
+      "description": "Revertir no cambia datos (sesiones, Disciplina, decisiones y eventos de la cola, hechos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.5",
+      "description": "Revertir otra vez: rechazado (GENESIS_F5_COVERAGE_PLAN_NOT_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6",
+      "description": "Cobertura de F4 distinta: la migración se niega (GENESIS_F5_COVERAGE_PLAN_SOURCE_CHANGED)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6b",
+      "description": "Sin F5.2b: la migración se niega (GENESIS_F5_COVERAGE_PLAN_REQUIRES_F52B)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7",
+      "description": "Reaplicar: misma huella que la primera aplicación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7b",
+      "description": "Reaplicar no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.8",
+      "description": "Vuelta a la base para el escenario B (huella exacta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.1",
+      "description": "Con F5.7: sesión por la RPC real (omisión por dolor auditada) registrada; la cola del coach tiene la tarjeta de cobertura y la de dolor",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.2",
+      "description": "Tras revertir: sesiones, eventos de Disciplina y decisiones/eventos de la cola intactos byte a byte; la cola del coach es la misma; cobertura con el texto EXACTO de F4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.3",
+      "description": "Con la reversión, la RPC de Trainer Pro y la de Disciplina siguen escribiendo (vías únicas sin cambios)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.4",
+      "description": "Reinstalar: la cola del coach es la misma que con la reversión y los datos (incluidas las escrituras nuevas) no cambian",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.5",
+      "description": "Escenario B: la transacción se revirtió (huella y datos de la base, sin cuentas f0-* nuevas)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.9",
+      "description": "Fin: F5.7 aplicada de nuevo con la huella esperada",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

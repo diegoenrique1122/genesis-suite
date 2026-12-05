@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-05T20:04:49.960Z",
+  "target": "Docker genesis-f5",
+  "run": "f5hdc2654",
+  "runs": 30,
+  "warmup": 3,
+  "authenticatedRead": {
+    "n": 30,
+    "p50": 16.3,
+    "p95": 32.3,
+    "max": 33.7,
+    "mean": 17.2,
+    "statuses": [
+      200
+    ],
+    "bytes": 715,
+    "errors": 0
+  },
+  "unauthenticated401": {
+    "n": 30,
+    "p50": 15.8,
+    "p95": 20,
+    "max": 30.9,
+    "mean": 15.3,
+    "statuses": [
+      401
+    ]
+  },
+  "serverSameRead": {
+    "n": 30,
+    "p50": 4.7,
+    "p95": 6.6,
+    "max": 7.6,
+    "mean": 5,
+    "ok": true
+  },
+  "httpOverhead": {
+    "note": "lectura HTTP autenticada (cola vacía) menos el tiempo de servidor de la misma lectura",
+    "mean": 12.2,
+    "p95": 27.6,
+    "max": 29.4
+  },
+  "residue": {
+    "authUsers": 0,
+    "usersMaster": 0,
+    "coachProfiles": 0,
+    "notifications": 0,
+    "triageEvents": 0
+  }
+}

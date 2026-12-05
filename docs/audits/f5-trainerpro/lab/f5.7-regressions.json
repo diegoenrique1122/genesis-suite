@@ -1,0 +1,62 @@
+{
+  "at": "2026-12-05T19:39:00.691Z",
+  "state": "f54 (F5.7 aplicada) en Docker genesis-f5",
+  "suites": [
+    {
+      "source": "reg-d13-f57.json",
+      "target": "local",
+      "at": "2026-12-05T19:26:30.048Z",
+      "passed": 12,
+      "total": 12
+    },
+    {
+      "source": "reg-evaluation-f57.json",
+      "target": "local",
+      "at": "2026-12-05T19:26:26.858Z",
+      "passed": 125,
+      "total": 125
+    },
+    {
+      "source": "reg-f0-f57.json",
+      "target": "local",
+      "at": "2026-12-05T19:26:09.391Z",
+      "passed": 117,
+      "total": 117
+    },
+    {
+      "source": "reg-f1-f57.json",
+      "target": "local",
+      "at": "2026-12-05T19:26:11.819Z",
+      "passed": 30,
+      "total": 30
+    },
+    {
+      "source": "reg-f2-f57.json",
+      "target": "local",
+      "at": "2026-12-05T19:26:16.754Z",
+      "passed": 107,
+      "total": 107
+    },
+    {
+      "source": "reg-f3-f57.json",
+      "target": "local",
+      "at": "2026-12-05T19:26:20.212Z",
+      "passed": 74,
+      "total": 74
+    },
+    {
+      "source": "reg-f4-f57.json",
+      "target": "local",
+      "at": "2026-12-05T19:26:23.792Z",
+      "passed": 92,
+      "total": 92
+    },
+    {
+      "source": "reg-f5-f57.json",
+      "target": "local",
+      "at": "2026-12-05T19:26:35.860Z",
+      "passed": 119,
+      "total": 119
+    }
+  ]
+}

@@ -1,12 +1,13 @@
 // F5 · Instalación persistente y registro verificable en el proyecto de REVISIÓN (tmavvpogmyhecocmhrtz). Nunca producción.
 //   node scripts/lab/f5-staging-install.mjs status
 //   node scripts/lab/f5-staging-install.mjs rehearse                 -> ensayo F5.1 + F5.2 en una transacción que se revierte
-//   node scripts/lab/f5-staging-install.mjs apply f51|f52|f53            -> ensayo de una sola migración (se revierte siempre;
+//   node scripts/lab/f5-staging-install.mjs apply f51|f52|f53|f54        -> ensayo de una sola migración (se revierte siempre;
 //                                                                            compara también filas y contenido de las tablas previas)
-//   node scripts/lab/f5-staging-install.mjs apply f51|f52|f53 --execute  -> aplica y exige la huella probada en Docker genesis-f5
-//   node scripts/lab/f5-staging-install.mjs register f51|f52|f53 [--execute]
+//   node scripts/lab/f5-staging-install.mjs apply f51|f52|f53|f54 --execute  -> aplica y exige la huella probada en Docker genesis-f5
+//   node scripts/lab/f5-staging-install.mjs register f51|f52|f53|f54 [--execute]
 // Migraciones: 20261205010000_genesis_f5_training_execution_audit (F5.1), 20261205020000_genesis_f5_training_insights (F5.2) y
-// 20261205030000_genesis_f5_training_insights_facts (F5.2b, rendimiento: hechos derivados al registrar la sesión).
+// 20261205030000_genesis_f5_training_insights_facts (F5.2b, rendimiento: hechos derivados al registrar la sesión) y
+// 20261205040000_genesis_f5_triage_coverage_plan (F5.7, rendimiento de «Hoy»: plan de la cobertura guardado en la sesión).
 // Mismo procedimiento que EVAL/EVAL.5, con la huella de scripts/lab/f3-fingerprint.sql:
 // - el texto es el blob de Git del commit actual (sha256 comprobado), nunca la copia de trabajo;
 // - antes de aplicar, el catálogo de staging debe ser EXACTAMENTE el estado previo probado (eval5 = revisión de hoy = base del
@@ -26,16 +27,19 @@ const FP_SQL = `select ${readFileSync(resolve(REPO, 'scripts/lab/f3-fingerprint.
 // Huellas medidas en Docker genesis-f5 (docs/audits/f5-trainerpro/lab/f5.1-migration-cycle.json y f5.2-migration-cycle.json):
 // eval5 = base (revisión hoy, EVAL.5); f51 = con F5.1; f52 = con F5.1 + F5.2 (misma al aplicar y al reaplicar);
 // f53 = con F5.2b (docs/audits/f5-trainerpro/lab/f5.2b-migration-cycle.json; su reversión devuelve exactamente f52).
+// f54 = con F5.7 (docs/audits/f5-trainerpro/lab/f5.7-migration-cycle.json; su reversión devuelve exactamente f53).
 const STATES = {
   eval5: '213|82|41|52|220959a0908e64cfd64e1e4377d68c37|e0995e2c01eea2db2a1e02e48b615382|a7969120f2c546826a8c250cedb51afc|7f9fb3ee301cab6d042932913af64371|2ed1c1f7f849208592aa30b76a0adf4d|833bb7f994791b5b3cd1da074d423d47',
   f51: '214|82|41|53|bdb74dde7c9631e0ee12cb79fce583f1|e0995e2c01eea2db2a1e02e48b615382|9cec3cd98e39bd367feb000e5a21ef0b|7f9fb3ee301cab6d042932913af64371|9db64f4012b547f101f01ec0dfd918e3|114cc5ae35f2151ee1a92ed4415b5018',
   f52: '218|82|42|54|0f2299f6905a2673a79157f458962358|e0995e2c01eea2db2a1e02e48b615382|7ee882dd1d8b7fd7211c4782fda69dda|7f9fb3ee301cab6d042932913af64371|12c4640679048aaaa6052758887de88c|031c5707dec59e87da6fcbfbb5fa9716',
   f53: '221|82|44|56|a9c97a008f38f3948bcfacb28dead094|e0995e2c01eea2db2a1e02e48b615382|9529dbab208814e3e9ce94515dc55f65|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2',
+  f54: '221|82|44|56|3ef67ee0aaeda80fcdc506d28592e88a|e0995e2c01eea2db2a1e02e48b615382|9529dbab208814e3e9ce94515dc55f65|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2',
 };
 const MIGRATIONS = {
   f51: { version: '20261205010000', name: 'genesis_f5_training_execution_audit', before: 'eval5', after: 'f51', previous: '20261204234500' },
   f52: { version: '20261205020000', name: 'genesis_f5_training_insights', before: 'f51', after: 'f52', previous: '20261205010000' },
   f53: { version: '20261205030000', name: 'genesis_f5_training_insights_facts', before: 'f52', after: 'f53', previous: '20261205020000' },
+  f54: { version: '20261205040000', name: 'genesis_f5_triage_coverage_plan', before: 'f53', after: 'f54', previous: '20261205030000' },
 };
 const TAG = '$f5_migration_text$';
 // Filas y contenido de cada tabla previa (misma consulta que scripts/lab/f0-data-snapshot.mjs).
@@ -73,7 +77,7 @@ assertStagingLink();
 if (action === 'status') {
   const fp = fingerprint();
   const rows = rowsStaging(`select
-      (select string_agg(version, ',' order by version) from supabase_migrations.schema_migrations where version in ('20261204234500','20261205010000','20261205020000','20261205030000')) as f5,
+      (select string_agg(version, ',' order by version) from supabase_migrations.schema_migrations where version in ('20261204234500','20261205010000','20261205020000','20261205030000','20261205040000')) as f5,
       (select string_agg(version, ',' order by version) from supabase_migrations.schema_migrations where version > '20261204234500') as later,
       (select max(version) from supabase_migrations.schema_migrations) as last,
       (select count(*) from supabase_migrations.schema_migrations) as total`)[0];
@@ -116,7 +120,7 @@ end $f52$;
   process.exit(good ? 0 : 1);
 }
 
-if (!['apply', 'register'].includes(action) || !MIGRATIONS[which]) fail('uso: f5-staging-install.mjs status | rehearse | apply f51|f52|f53 [--execute] | register f51|f52|f53 [--execute]');
+if (!['apply', 'register'].includes(action) || !MIGRATIONS[which]) fail('uso: f5-staging-install.mjs status | rehearse | apply f51|f52|f53|f54 [--execute] | register f51|f52|f53|f54 [--execute]');
 const M = MIGRATIONS[which];
 const { path, text, sha256 } = migrationText(M);
 
