@@ -36,6 +36,13 @@ const MODE = process.env.F5_STAGING_MODE ?? 'measure';
 if (![105, 149].includes(SIZE) || !['measure', 'pages'].includes(MODE)) {
   fail('uso: F5_STAGING_SIZE=105|149 [F5_STAGING_MODE=measure|pages] node scripts/lab/f5-staging-scale.mjs');
 }
+// F5_STAGING_ANALYZE=all (solo con F5.2b, estado f53): ANALYZE tras la siembra de todas las tablas que llena (mismo criterio que
+// F5_PROFILE_ANALYZE=all en f5-profile-queue.mjs). Sin él, el planificador usa las estadísticas del proyecto (2 sesiones, 8 hechos).
+const ANALYZE = process.env.F5_STAGING_ANALYZE === 'all';
+const ANALYZE_TABLES = ['private.training_exercise_facts', 'private.training_exercise_occurrences',
+  'public.athlete_training_sessions (id, program_id, athlete_id, coach_id, routine_day, local_date, time_zone, completed_at, created_at)',
+  'public.users_master', 'public.athletes_profile', 'public.coaches_profile', 'public.athlete_programs', 'public.daily_logs', 'public.chat_messages',
+  'private.discipline_day_contexts', 'private.discipline_day_events', 'private.discipline_training_schedules', 'private.nutrition_proposals'];
 const RESIDUE = "select count(*)::int as n from auth.users where email like 'f0-f5stscale-%@example.test'";
 const COACH = randomUUID(); const COACH_SID = randomUUID();
 const claims = JSON.stringify({ sub: COACH, role: 'authenticated', aal: 'aal1', session_id: COACH_SID });
@@ -115,6 +122,10 @@ from public.coaches_profile cp, unnest(array['CHEST','BACK','SHOULDERS','BICEPS'
 where cp.user_id = '${COACH}';
 ${seed(1, SIZE)}
 insert into f5st_t select ${SIZE}, 'seeded', extract(epoch from clock_timestamp()) * 1000, true, null;
+${ANALYZE ? `-- F5_STAGING_ANALYZE=all: estadísticas del planificador para los datos sembrados en esta transacción (como las tendría el
+-- autoanalyze con datos reales). De las sesiones, solo columnas no jsonb (analizar el jsonb tarda ≈ 80 s aquí).
+analyze ${ANALYZE_TABLES.join(', ')};
+insert into f5st_t select ${SIZE}, 'analyzed', extract(epoch from clock_timestamp()) * 1000, true, null;` : ''}
 ${measure(SIZE)}
 do $emit$
 declare v_payload text;
@@ -153,6 +164,8 @@ try {
   fpBefore = rowsStaging(`${FP_SQL} as fp`)[0].fp;
   report.state = stateOf(fpBefore);
   if (!report.state) fail('el catálogo de revisión no está en un estado probado (f52 = F5.1 + F5.2, o f53 = además F5.2b).');
+  report.analyzeAfterSeed = ANALYZE;
+  if (ANALYZE && report.state !== 'f53') fail('F5_STAGING_ANALYZE=all exige F5.2b (estado f53).');
   console.log(`  · catálogo en el estado ${report.state}`);
   if (rowsStaging(RESIDUE)[0].n !== 0) fail('hay cuentas f0-f5stscale-* de una corrida anterior.');
   report.network = await networkProbe();
@@ -191,6 +204,7 @@ try {
     const pick = (k) => rows.filter((r) => r.size === size && r.k === k);
     const s = {
       seededAfterSeconds: +((pick('seeded')[0].ms - start) / 1000).toFixed(1),
+      ...(ANALYZE ? { analyzeSeconds: +((pick('analyzed')[0].ms - pick('seeded')[0].ms) / 1000).toFixed(1) } : {}),
       volume: pick('volume')[0]?.note,
       triageFirst: { ms: +pick('triage_first')[0].ms.toFixed(1), ok: pick('triage_first')[0].ok, bytes: Number(pick('triage_first')[0].note) },
       triage: stats(pick('triage').map((r) => r.ms)), triageErrors: pick('triage').filter((r) => !r.ok).length,
@@ -220,7 +234,7 @@ try {
     `${left} · ${stateOf(fp) ?? fp}`);
   report.results = results;
   mkdirSync(resolve(REPO, '.lab/f5'), { recursive: true });
-  writeFileSync(resolve(REPO, `.lab/f5/staging-scale-${report.state ?? 'x'}-${SIZE}-${MODE}.json`), JSON.stringify(report, null, 2));
+  writeFileSync(resolve(REPO, `.lab/f5/staging-scale-${report.state ?? 'x'}-${SIZE}-${MODE}${ANALYZE ? '-analyze' : ''}.json`), JSON.stringify(report, null, 2));
   const ok = results.filter((r) => r.ok).length;
   console.log(`F5 · aceptación acotada en revisión: ${ok}/${results.length} correctas`);
   process.exit(exit === 0 && ok === results.length ? 0 : 1);

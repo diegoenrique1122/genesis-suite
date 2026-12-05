@@ -380,3 +380,45 @@ Fuera de la numeración F0–F11 y del lote de diciembre: no inicia F5. Afecta a
 **Estado:** servidor (EVAL + EVAL.5) e interfaz validados en Docker y revisión (historial 97); el Worker de revisión sirve `d29a376` (EVAL.6) y pasa EVAL, encuesta, F1 y F2. **Servidor publicado en producción el 4 dic** (89 → 91, tras respaldo y ensayo; datos intactos). Interfaz publicada con el PR #7 (`bbcd99e`) y verificada sin cuentas; aceptación manual de Diego pendiente. Detalle en las secciones 13 y 14 del informe.
 **Pendiente:** aprobación de Diego → respaldo, ensayo `--batch eval`, servidor y PR. Safari y dispositivos físicos.
 Huecos de entrenamiento anotados para el lote F5 sin implementarlos.
+
+## Lote de actualización F5 · Trainer Pro auditado, volumen y tendencias, alertas en «Hoy» (4–5 dic 2026)
+
+Numeración propia del lote; no es la F5 histórica de este mapa («Arquitecto y nutrición»). Corresponde sobre todo a:
+- **F4.3–F4.4:** ejecución, historial y fidelidad;
+- **F8.3 / F8.7:** informe y progresión;
+- **F6.5:** el coach ve alertas reales.
+
+Se ejecutó según la «ADENDA OBLIGATORIA · CORRECCIONES Y CONTRATO DE CIERRE F5». Las decisiones anteriores se conservan.
+
+**Contrato:**
+- **Escritura.** Una sola vía, la RPC de Trainer Pro. Se amplía el formato 2 con la revisión `f5-execution-1`, que exige motivo al sustituir y al omitir. El servidor añade catálogo, grupo, equipo, autor y hora. v1 y D4 no cambian. Las sesiones siguen siendo inmutables.
+- **Volumen.** Solo cuentan las series ejecutadas, con categorías RIR 0–4 / 5 / > 5 / no registrado. Sin doble conteo y con clasificación versionada.
+- **Referencias.** MV/MEV/MRV las configura el coach Evolución o Élite, sin valores por defecto, con revisión, conflicto e idempotencia.
+- **Rendimiento.** e1RM Epley documentado. La «tendencia de rendimiento a la baja» exige A > B > C comparables, y una sustitución la interrumpe. Lo no comparable se muestra como tal y nunca se cuenta como cero.
+- **Contexto energético.** Se usa el déficit planificado de F2. El consumo real queda como desconocido; `FAT_LOSS` es solo una salvaguarda. El coach decide.
+- **Tarjetas.** Tres categorías nuevas en la cola de F4: `PERFORMANCE_TREND`, `VOLUME_REFERENCE` y `PAIN_SIGNAL`, una por evidencia. Sin push, correo ni mensajes automáticos.
+- **Pantallas.** Disciplina (F3) toma la sesión sin volver a preguntar. Historial es la fuente común (ES/EN, Excel y PDF de las mismas filas). Entreno resume y enlaza a Historial.
+- **F5.2b.** Hechos derivados al registrar la sesión, por disparador, para el rendimiento de la cola. La salida es idéntica a la de F5.2.
+
+**Estado:**
+- **Migraciones.** `20261205010000`, `20261205020000` y `20261205030000`, instaladas y registradas en revisión (historial 97 → 100), con el catálogo idéntico al probado en Docker.
+- **Docker.** Suites 111/111. Sin cada migración fallan por la garantía ausente. Ciclos A/B 23/23, 24/24 y 22/22; equivalencia 656/656; concurrencia 23/23; escala 13/13; E2E 40/40; `npm test` 175/175.
+- **Revisión.** Suites 111/111, regresiones SQL iguales (F0 117, F1 30, F2 107, F3 74, F4 92, EVAL 125, D13 12), E2E F5 40/40 y regresiones E2E 213/213.
+- **Rama.** `feat/fase-5-trainerpro-fatigue`, sin publicar. Detalle en `docs/CLOSING_REPORT_F5.md` y `docs/F5_CHECKPOINT.md`.
+
+**No cerrada: bloqueo de rendimiento alojado.** En revisión, la cola «Hoy» a 149 atletas tarda 973 ms de servidor y 1 092 ms con red; a 105 atletas, 1 000,3 ms con red. F4 sola son 776 ms. En Docker cumple (625 ms). Diego decide entre:
+- aceptar el límite;
+- optimizar la cola de F4 en un lote propio;
+- medir otro tamaño de servidor.
+
+**Pendiente:**
+- revisión final de Diego;
+- integración en `develop` y publicación, con las migraciones antes que el paquete;
+- activar `VITE_TRAINER_PRO_V2_WRITE` en producción, como paso explícito;
+- Safari y dispositivos físicos.
+
+**Registrado aparte (fuera de F5):**
+- **Generación personalizada de la rutina inicial.** Hoy `generateWeeklyRoutine` da una plantilla por entorno y plan, que el coach edita.
+- **SFR (relación estímulo/fatiga).** No hay fuente de datos; decidir si será una referencia del coach o una valoración del atleta.
+- **Músculos secundarios en el catálogo.**
+- **Corrección y edición de sesiones.**

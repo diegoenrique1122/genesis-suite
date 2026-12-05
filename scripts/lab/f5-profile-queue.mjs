@@ -27,6 +27,15 @@ const FACTS = bodyOf('supabase/migrations/20261205030000_genesis_f5_training_ins
 const FACTS_REVERT = bodyOf('supabase/rollbacks/20261205030000_genesis_f5_training_insights_facts.revert.sql');
 const PHASES = (process.env.F5_PROFILE_PHASES ?? 'facts,f5,f4').split(',').map((x) => x.trim());
 if (!PHASES.length || PHASES.some((x) => !['facts', 'f5', 'f4'].includes(x))) fail('F5_PROFILE_PHASES admite facts, f5 y f4.');
+const ANALYZE = ['1', 'all'].includes(process.env.F5_PROFILE_ANALYZE) ? process.env.F5_PROFILE_ANALYZE : false;
+// Solo las tablas de hechos de F5.2b (las que lee la parte F5 de la cola). Analizar las 5 364 sesiones sembradas (jsonb grande)
+// tarda ≈ 80 s en revisión y supera el límite de ≈ 100 s de la API de gestión (corrida del 5-dic 04:13 UTC: 524, sin residuos).
+// F5_PROFILE_ANALYZE=all añade el resto de tablas que llena la siembra (para medir F4 sola en igualdad de condiciones); de las
+// sesiones, solo las columnas que no son jsonb (las que filtran y unen las consultas).
+const ANALYZE_TABLES = ['private.training_exercise_facts', 'private.training_exercise_occurrences',
+  ...(process.env.F5_PROFILE_ANALYZE === 'all' ? ['public.athlete_training_sessions (id, program_id, athlete_id, coach_id, routine_day, local_date, time_zone, completed_at, created_at)',
+    'public.users_master', 'public.athletes_profile', 'public.coaches_profile', 'public.athlete_programs', 'public.daily_logs', 'public.chat_messages',
+    'private.discipline_day_contexts', 'private.discipline_day_events', 'private.discipline_training_schedules', 'private.nutrition_proposals'] : [])];
 const PREFIX = 'f0-f5prof';
 const RESIDUE = `select count(*)::int as n from auth.users where email like '${PREFIX}-%@example.test'`;
 const COACH = randomUUID(); const COACH_SID = randomUUID();
@@ -34,6 +43,12 @@ const COACH = randomUUID(); const COACH_SID = randomUUID();
 const pct = (xs, p) => { const s = [...xs].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.max(0, Math.ceil((p / 100) * s.length) - 1))]; };
 const stats = (xs) => ({ n: xs.length, p50: +pct(xs, 50).toFixed(1), p95: +pct(xs, 95).toFixed(1), max: +Math.max(...xs).toFixed(1),
   mean: +(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(1) });
+
+if (target === 'staging') assertStagingLink();
+const factsInstalled = target === 'staging'
+  ? rowsStaging("select to_regclass('private.training_exercise_facts') is not null as v")[0].v === true
+  : queryLocal("select to_regclass('private.training_exercise_facts') is not null")[0][0] === 't';
+if (ANALYZE && (target !== 'staging' || !factsInstalled)) fail('F5_PROFILE_ANALYZE=1 solo en revisión y con F5.2b instalada (analiza sus tablas de hechos).');
 
 const stagingSetup = `insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', '${COACH}', 'authenticated', 'authenticated', '${PREFIX}-coach@example.test', now(),
@@ -46,6 +61,10 @@ select cp.id, 'COACH_DEFAULT', 'f5-muscle-groups-1', g, 8, 16, 1, gen_random_uui
 from public.coaches_profile cp, unnest(array['CHEST','BACK','SHOULDERS','BICEPS','TRICEPS','FOREARMS','QUADRICEPS','HAMSTRINGS','GLUTES','ADDUCTORS','ABDUCTORS','CALVES','CORE']) g
 where cp.user_id = '${COACH}';
 ${seed(1, 149, COACH, PREFIX)}
+${ANALYZE ? `-- F5_PROFILE_ANALYZE=1: estadísticas del planificador con los datos sembrados en ESTA transacción (sin ellas, el planificador
+-- usa las del proyecto, de unas pocas filas). Nota: ANALYZE actualiza reltuples/relpages de pg_class en el sitio y eso no se
+-- revierte con la transacción; el autovacuum lo corrige al procesar las filas revertidas. Se informa en la evidencia.
+analyze ${ANALYZE_TABLES.join(', ')};` : ''}
 select set_config('genesis.prof_coach_user', '${COACH}', true), set_config('genesis.prof_sid', '${COACH_SID}', true);`;
 
 const localSetup = `select set_config('genesis.prof_coach_user', (select id::text from auth.users where email = 'f0-f5scale-coach@example.test'), true);
@@ -72,10 +91,6 @@ const cards = (phase) => `do $c$ declare t0 timestamptz; n int; cp uuid; a uuid[
   for i in 1..${RUNS} loop t0 := clock_timestamp(); select count(*) into n from private.genesis_training_insight_rows(a, cp, now(), 'CARDS');
     insert into pq values ('${phase}', 'f5_cards_rows', extract(epoch from clock_timestamp() - t0) * 1000, format('filas=%s atletas=%s', n, cardinality(a))); end loop;
 end $c$;`;
-if (target === 'staging') assertStagingLink();
-const factsInstalled = target === 'staging'
-  ? rowsStaging("select to_regclass('private.training_exercise_facts') is not null as v")[0].v === true
-  : queryLocal("select to_regclass('private.training_exercise_facts') is not null")[0][0] === 't';
 const phasesSql = [];
 if (factsInstalled) {
   if (PHASES.includes('facts')) phasesSql.push(queue('with_facts'), cards('with_facts'));
@@ -133,7 +148,7 @@ if (!rows) fail(`sin resultados (${seconds} s): ${redact(raw).split('\n').filter
 const pick = (phase, k) => rows.filter((r) => r.phase === phase && r.k === k);
 const report = {
   target, at: new Date().toISOString(), runs: RUNS, seconds,
-  phases: PHASES, factsInstalled,
+  phases: PHASES, factsInstalled, analyzeAfterSeed: ANALYZE,
   ...Object.fromEntries(['with_facts', 'with_f5', 'f4_only'].filter((phase) => pick(phase, 'queue').length).map((phase) => [phase, {
     queue: stats(pick(phase, 'queue').map((r) => r.ms)), queueNote: [...new Set(pick(phase, 'queue').map((r) => r.note))],
     ...(pick(phase, 'f5_cards_rows').length ? { cards: stats(pick(phase, 'f5_cards_rows').map((r) => r.ms)),
