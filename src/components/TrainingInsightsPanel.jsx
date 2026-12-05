@@ -81,6 +81,7 @@ const COPY = {
     emptyHint: 'Deja vacío el valor que no quieras fijar. Debe cumplirse MV ≤ MEV ≤ MRV (enteros de 0 a 100).',
     save: 'Guardar referencia', clear: 'Quitar referencia', saving: 'Guardando…',
     applied: (rev) => `Referencia guardada (revisión ${rev}).`,
+    cleared: (rev) => `Referencia quitada (revisión ${rev}).`,
     replayed: 'La referencia ya estaba guardada: se confirmó el envío anterior.',
     unchanged: 'Sin cambios: la referencia ya tenía esos valores.',
     conflict: (rev) => `Otra sesión cambió esta referencia (revisión ${rev}). Los datos se recargaron: revisa y vuelve a guardar.`,
@@ -152,6 +153,7 @@ const COPY = {
     emptyHint: 'Leave empty any value you do not want to set. MV ≤ MEV ≤ MRV must hold (whole numbers from 0 to 100).',
     save: 'Save reference', clear: 'Remove reference', saving: 'Saving…',
     applied: (rev) => `Reference saved (revision ${rev}).`,
+    cleared: (rev) => `Reference removed (revision ${rev}).`,
     replayed: 'The reference was already saved: the previous submission was confirmed.',
     unchanged: 'No changes: the reference already had those values.',
     conflict: (rev) => `Another session changed this reference (revision ${rev}). The data was reloaded: review it and save again.`,
@@ -385,7 +387,8 @@ function ReferenceEditor({ athleteId, data, service, onSaved, refreshing, locale
       pending.current = null;
       if (result.status === 'CONFLICT') setNotice({ kind: 'error', text: t.conflict(result.current_revision) });
       else if (result.status === 'UNCHANGED') setNotice({ kind: 'info', text: t.unchanged });
-      else setNotice({ kind: 'ok', text: result.replayed ? t.replayed : t.applied(result.reference?.revision) });
+      else setNotice({ kind: 'ok', text: result.replayed ? t.replayed
+        : action === 'CLEAR_REFERENCE' ? t.cleared(result.reference?.revision) : t.applied(result.reference?.revision) });
       if (result.status !== 'UNCHANGED') onSaved();
     } catch (error) {
       const mapped = toTrainingInsightsError(error);
