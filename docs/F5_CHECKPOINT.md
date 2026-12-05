@@ -9,16 +9,16 @@
 
 ## Estado
 
-**F5.1 y F5.2 (servidor) terminados en Docker; F5.3 (interfaz) en curso.** Nada instalado todavía en revisión (se instala en
-F5.5, tras el ensayo).
+**F5.1–F5.4 terminados en local (Docker `genesis-f5`); F5.5 (revisión) es el siguiente bloque.** Nada instalado todavía en
+revisión (se instala en F5.5, tras el ensayo).
 
 | Bloque | Qué | Estado |
 |---|---|---|
 | F5.0 | Base, inventario, contrato y laboratorio | Hecho |
 | F5.1 | Servidor: contrato de ejecución auditado (migración 1) | Hecho en Docker (suite 33/33, ciclo A/B 23/23); revisión en F5.5 |
 | F5.2 | Servidor: volumen, tendencias, referencias, contexto energético y tarjetas en «Hoy» (migración 2) | Hecho en Docker (suites 91/91, ciclo A/B 24/24, escala 13/13, regresiones iguales); revisión en F5.5 |
-| F5.3 | Interfaz: Trainer Pro, Entreno, Historial y «Hoy» | En curso |
-| F5.4 | Pruebas (unitarias, SQL, ciclo A/B, concurrencia, escala, E2E local) | Pendiente |
+| F5.3 | Interfaz: Trainer Pro, Entreno, Historial y «Hoy» | Hecho (`0cd4a21`, `81b7f9c`): npm test, localización, lint y build |
+| F5.4 | Pruebas (unitarias, SQL, ciclo A/B, concurrencia, escala, E2E local) | Hecho en Docker: unitarias 9/9 nuevas (175 en total), concurrencia 22/22, E2E local 39/39 |
 | F5.5 | Revisión: ensayo, instalación, registro, E2E alojada y regresiones | Pendiente |
 | F5.6 | Cierre: informe, checkpoint, mapa y continuidad | Pendiente |
 
@@ -246,8 +246,63 @@ no se vuelve a unir la sesión completa. `scripts/lab/f5-insights-equivalence.mj
 con revisión esperada e idempotencia por `request_id` (`REQUEST_REUSED` si se reutiliza para otra cosa); el super admin lee
 pero no configura; e1RM con dominio 2–10 repeticiones y RIR entero 0–2, redondeo a 0,1 kg; LB → kg con 0,45359237.
 
+## F5.3 · Interfaz (commits `0cd4a21` y `81b7f9c`)
+
+- **Trainer Pro** (solo con `VITE_TRAINER_PRO_V2_WRITE`): al sustituir, selector del catálogo por grupo (sin el propio
+  prescrito; si no se elige, aviso de que no se comparará), motivo obligatorio y nota ≤ 200; al omitir series, motivo
+  obligatorio y nota; con «dolor o molestia», aviso de no continuar y avisar al coach (sin diagnóstico). Envía
+  `contract_revision: f5-execution-1`. El cliente valida lo mismo que el servidor antes de enviar (si falta un motivo, aviso
+  claro y no se guarda nada). Con la compuerta apagada el formato no cambia (formato 1).
+- **Informe de sesión** (Historial): revisión del contrato, motivo, nota, «Registrado por el atleta» y hora de cada sustitución
+  y omisión; D4 sin motivo se muestra como ausente, nunca inventado.
+- **Historial** (`TrainingInsightsHistory`): la lectura del servidor sustituye a la distribución por grupo/patrón y a la fuerza
+  estimada que se calculaban en el navegador (vocabulario único de RIR 0–4 / 5 / > 5 / no registrado). Muestra contexto
+  energético, semana actual y anterior frente a MV/MEV/MRV, tendencias con A → B → C y sus apariciones, dolor con la nota del
+  atleta, no comparables, volumen, patrones y el método (fórmula y dominio del e1RM). Excel y PDF exportan esas mismas filas y
+  esperan a la lectura. Nutrición y recuperación no cambian. `analyzeTraining` conserva su cálculo (lo usa recuperación y su
+  verificación) pero sus grupos, patrones y estimaciones ya no se muestran.
+- **Entreno** (`TrainingInsightsSummary`): resumen de la semana actual, tendencias a la baja, dolor de los últimos 14 días,
+  contexto energético, editor de referencias (Evolución/Élite asignado; atleta o general; guardar y quitar; `request_id`
+  estable en reintentos; CONFLICT y UNCHANGED con aviso; bloqueado mientras se recarga) y «Ver detalle en Historial». Super
+  Admin, Ignición y coaches no asignados: solo lectura o sin acceso, según el servidor.
+- **«Hoy»**: títulos y evidencia ES/EN de las tres categorías F5 (semana actual o pasada; salvaguarda como información, no como
+  déficit); «Revisar» lleva a Historial (tendencia, dolor) o a Entreno (volumen).
+- **Sin respaldo en el navegador**: si el servidor no tiene F5.2, Historial y Entreno muestran «no disponible en este
+  servidor» (`UNAVAILABLE`). Por eso **la publicación debe instalar las migraciones antes del paquete** (se fija en el plan).
+
+## F5.4 · Pruebas (Docker `genesis-f5`)
+
+| Prueba | Resultado | Evidencia (`docs/audits/f5-trainerpro/lab/`) |
+|---|---|---|
+| Unitarias F5 (`tests/unit/training-insights.test.mjs`) y `verify-training-execution-audit` | 9/9 y OK; `npm test` completo 175/175 | — |
+| Concurrencia real (`scripts/lab/f5-concurrency.mjs`, psql independientes con identidad JWT) | 22/22 | `f5.4-concurrency.json` |
+| E2E local en navegador (`tools/review/f5-hosted-e2e.mjs --target local`) | 39/39 | `f5.4-e2e-local.json` |
+
+**Concurrencia:** misma referencia y revisión desde dos sesiones (la segunda espera el bloqueo y recibe CONFLICT; una fila);
+doble clic con el mismo `request_id` (una aplicada, otra repetición); grupos y ámbitos distintos a la vez (sin interbloqueo; la
+del atleta prevalece); reintento retrasado (repetición, no pisa); `request_id` reutilizado (REQUEST_REUSED); la lectura no
+espera ni escribe; doble envío simultáneo de la misma sesión auditada (una sesión, `already_completed`, una tarjeta de dolor);
+aplazar frente a descartar la tarjeta de dolor y guardar frente a quitar (10 rondas): exactamente una gana.
+
+**E2E local** (candidata identificada «V2 encendida», commit `81b7f9c`, y paquete sin compuerta; 7 perfiles; ES/EN, escritorio y
+móvil): la atleta Élite no puede guardar sin motivo de omisión ni de sustitución; con ellos se guarda una sesión con revisión,
+catálogo, grupo, equipo, autor y hora del servidor; la rutina aprobada no cambia; **Disciplina** la muestra como parcial (7 de 8,
+1 omitida) sin volver a preguntar y el servidor rechaza la declaración manual (`TRAINING_SESSION_RECORDED`); Ignición guarda un
+sustituto escrito a mano (no comparable); el paquete sin compuerta guarda formato 1. El coach Élite lee Entreno sin escribir,
+configura referencias (incoherencia avisada, UNCHANGED, **conflicto real entre dos sesiones**, ámbito general y quitar), abre
+Historial (tendencia 123,5 → 120,3 → 76 kg, dolor con nota, no comparables, informe auditado, Excel con las mismas cifras y PDF)
+y gestiona en «Hoy» una tarjeta por evidencia (tendencia y dos de volumen con salvaguarda; dolor): «Revisar», descartar y
+aplazar persisten. Evolución (paquete sin compuerta) y Ignición (solo lectura, sin tarjetas de tendencia ni volumen) y permisos
+del servidor (Super Admin lee sin configurar; atletas y coach no asignado sin acceso). 0 peticiones a producción, 0 errores de
+página, limpieza sin residuos.
+
+**Correcciones durante F5.4:** aviso «Referencia quitada» al quitar (antes decía «guardada»). El resto de fallos de las
+primeras corridas eran del propio arnés (orden de validación, comparación de jsonb por orden de claves, bloqueo de Vite con dos
+`preview`, lectura del xlsx en ESM, filas de `set_config` en psql) y se corrigieron sin cambiar ninguna expectativa del producto.
+
 ## Próximo paso exacto
 
-F5.3 (interfaz): Trainer Pro con la compuerta encendida (motivo obligatorio al sustituir u omitir, ejercicio del catálogo
-opcional, aviso de dolor y `contract_revision`), Entreno (resumen y editor de referencias), Historial (misma RPC, vocabulario
-de RIR único, exportaciones) y «Hoy» (tres categorías nuevas, ES/EN). El laboratorio `genesis-f5` queda con F5.1 y F5.2.
+F5.5 (revisión `genesis-f5-review`): comprobar proyecto, historial (97) y ausencia de migraciones inesperadas; ensayo de
+F5.1 + F5.2 sobre una copia (texto y hash de cada migración, línea base, preservación de datos); instalar y registrar ambas;
+regresiones F0–F4/D13/EVAL; E2E alojada de F5 (candidata V2 solo en este paquete identificado) y regresiones E2E de F3 y F4, una
+a una; aceptación de rendimiento acotada. El laboratorio `genesis-f5` queda con F5.1 y F5.2.
