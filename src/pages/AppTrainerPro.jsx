@@ -1,4 +1,4 @@
-import { exerciseDisplayName } from '../data/coachExerciseCatalog';
+import { COACH_EXERCISE_CATALOG, MUSCLE_GROUPS, exerciseDisplayName, groupLabel } from '../data/coachExerciseCatalog';
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import { trainerExerciseLabel, trainerSetLabel } from '../utils/trainerProLabels.js';
@@ -26,6 +26,7 @@ import {
   executionKey
 } from '../utils/workoutPerformanceData';
 import { isTrainerProV2WriteEnabled } from '../utils/trainerProFlags';
+import { EXECUTION_NOTE_MAX, EXECUTION_REASONS, F5_CONTRACT_REVISION } from '../utils/trainingExecutionReasons';
 import {
   ArrowLeft,
   Dumbbell,
@@ -45,6 +46,25 @@ const V2_WRITE = isTrainerProV2WriteEnabled();
 const SET_GRID = V2_WRITE
   ? 'grid-cols-[36px_1fr_1fr_1fr_64px]'
   : 'grid-cols-[36px_1fr_1fr_1fr]';
+// F5 (con la compuerta encendida): el ejercicio ejecutado puede elegirse del catálogo versionado (comparable en tendencias)
+// o escribirse a mano (se guarda, pero no se compara). Motivo obligatorio al sustituir u omitir.
+const CATALOG_BY_GROUP = MUSCLE_GROUPS.map((group) => ({
+  id: group.id,
+  entries: COACH_EXERCISE_CATALOG
+    .filter((entry) => entry.muscle === group.id)
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+}));
+const EMPTY_SUBSTITUTION = Object.freeze({ name: '', catalogId: '', reason: '', note: '' });
+const catalogEntryName = (entry, locale) => (locale === 'en' && entry.nameEn ? entry.nameEn : entry.name);
+const REASON_SELECT = 'w-full h-10 min-w-0 rounded-xl bg-black border border-neutral-800 px-3 text-[11px] font-bold text-white outline-none focus:border-neutral-600';
+
+function PainNotice({ locale }) {
+  return (
+    <p role="note" className="rounded-lg border border-red-500/30 bg-red-500/10 p-2 text-[9px] font-mono text-red-200">
+      {uiText("Si sientes dolor, no continúes con ese ejercicio y avisa a tu coach. Genesis no diagnostica: tu coach revisará lo que registraste.", locale)}
+    </p>
+  );
+}
 
 export default function AppTrainerPro() {
   const { locale } = useLocale();
@@ -63,6 +83,8 @@ export default function AppTrainerPro() {
   const [executionData, setExecutionData] = useState({});
   // «Hice otro ejercicio»: nombre ejecutado por ejercicio prescrito (clave día:índice). Indefinido = sin sustitución.
   const [substitutionData, setSubstitutionData] = useState({});
+  // F5: motivo y nota de las series omitidas por ejercicio (clave día:índice). Solo viaja si hay series omitidas.
+  const [omissionData, setOmissionData] = useState({});
   const [trainingHistory, setTrainingHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState(false);
@@ -259,6 +281,25 @@ export default function AppTrainerPro() {
     });
   };
 
+  // F5: cambia un campo de la sustitución (nombre, ejercicio del catálogo, motivo o nota) sin perder los demás.
+  const handleSubstitutionPatch = ({ routineDay, exerciseIndex, patch }) => {
+    const key = substitutionKey(routineDay, exerciseIndex);
+
+    setSubstitutionData((current) => ({
+      ...current,
+      [key]: { ...EMPTY_SUBSTITUTION, ...(current[key] || {}), ...patch }
+    }));
+  };
+
+  const handleOmissionPatch = ({ routineDay, exerciseIndex, patch }) => {
+    const key = substitutionKey(routineDay, exerciseIndex);
+
+    setOmissionData((current) => ({
+      ...current,
+      [key]: { reason: '', note: '', ...(current[key] || {}), ...patch }
+    }));
+  };
+
   const handleSendToCoach = async () => {
     try {
       setSaving(true);
@@ -299,7 +340,10 @@ export default function AppTrainerPro() {
           executionData,
           weightUnit,
           schemaVersion: V2_WRITE ? 2 : 1,
-          substitutions: V2_WRITE ? substitutionData : {}
+          substitutions: V2_WRITE ? substitutionData : {},
+          contractRevision: V2_WRITE ? F5_CONTRACT_REVISION : null,
+          omissions: V2_WRITE ? omissionData : {},
+          locale
         });
 
       // Formato 2: sin ninguna serie registrada u omitida (una sustitución sin series tampoco cuenta) se pide confirmación.
@@ -340,7 +384,7 @@ export default function AppTrainerPro() {
       );
 
       alert(
-        `❌ ${error?.message || 'No fue posible registrar el entrenamiento.'}`
+        `❌ ${uiText(error?.message || 'No fue posible registrar el entrenamiento.', locale)}`
       );
     } finally {
       setCompletingTraining(false);
@@ -534,7 +578,7 @@ export default function AppTrainerPro() {
                           handleSubstitutionChange({
                             routineDay: activeDay,
                             exerciseIndex: index,
-                            value: ''
+                            value: { ...EMPTY_SUBSTITUTION }
                           })
                         }
                         className="w-full rounded-xl border border-neutral-800 py-2 text-[8px] font-black uppercase tracking-widest text-neutral-500 hover:text-white"
@@ -542,21 +586,94 @@ export default function AppTrainerPro() {
                     ) : (
                       <div data-testid={`substitution-${index}`} className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-3 space-y-2">
                         <p className="text-[9px] font-mono text-cyan-200/80">{uiText("Prescrito: ", locale)}{exe.name}{uiText(" · Ejecutado:", locale)}</p>
+                        {(() => {
+                          const substitution = substitutionData[substitutionKey(activeDay, index)] || EMPTY_SUBSTITUTION;
+
+                          return (
+                            <>
+                              <select
+                                aria-label={trainerExerciseLabel(exe.name, 'catalog', locale)}
+                                value={substitution.catalogId}
+                                onChange={(event) => {
+                                  const entry = COACH_EXERCISE_CATALOG.find((item) => item.id === event.target.value);
+
+                                  handleSubstitutionPatch({
+                                    routineDay: activeDay,
+                                    exerciseIndex: index,
+                                    patch: entry
+                                      ? { catalogId: entry.id, name: catalogEntryName(entry, locale) }
+                                      : { catalogId: '', name: '' }
+                                  });
+                                }}
+                                className={REASON_SELECT}
+                              >
+                                <option value="">{uiText("Escribir el nombre (sin catálogo)", locale)}</option>
+                                {CATALOG_BY_GROUP.map((group) => (
+                                  <optgroup key={group.id} label={groupLabel(group.id, locale)}>
+                                    {group.entries
+                                      .filter((entry) => entry.id !== exe.catalog_id)
+                                      .map((entry) => (
+                                        <option key={entry.id} value={entry.id}>{catalogEntryName(entry, locale)}</option>
+                                      ))}
+                                  </optgroup>
+                                ))}
+                              </select>
+                              {substitution.catalogId === '' && (
+                                <p className="text-[8px] font-mono text-amber-200/70">{uiText("Sin ejercicio del catálogo se guarda igual, pero no se compara en las tendencias.", locale)}</p>
+                              )}
+                              <select
+                                aria-label={trainerExerciseLabel(exe.name, 'reason', locale)}
+                                aria-required="true"
+                                value={substitution.reason}
+                                onChange={(event) =>
+                                  handleSubstitutionPatch({
+                                    routineDay: activeDay,
+                                    exerciseIndex: index,
+                                    patch: { reason: event.target.value }
+                                  })
+                                }
+                                className={REASON_SELECT}
+                              >
+                                <option value="">{uiText("Motivo (obligatorio)", locale)}</option>
+                                {EXECUTION_REASONS.map((reason) => (
+                                  <option key={reason.code} value={reason.code}>{locale === 'en' ? reason.en : reason.es}</option>
+                                ))}
+                              </select>
+                              <input
+                                type="text"
+                                maxLength={EXECUTION_NOTE_MAX}
+                                aria-label={trainerExerciseLabel(exe.name, 'note', locale)}
+                                value={substitution.note}
+                                onChange={(event) =>
+                                  handleSubstitutionPatch({
+                                    routineDay: activeDay,
+                                    exerciseIndex: index,
+                                    patch: { note: event.target.value }
+                                  })
+                                }
+                                placeholder={uiText("Nota opcional para tu coach", locale)}
+                                className={REASON_SELECT}
+                              />
+                              {substitution.reason === 'PAIN_OR_DISCOMFORT' && <PainNotice locale={locale} />}
+                            </>
+                          );
+                        })()}
                         <div className="flex gap-2">
                           <input
                             type="text"
                             maxLength={120}
                             aria-label={trainerExerciseLabel(exe.name, 'performed', locale)}
-                            value={substitutionData[substitutionKey(activeDay, index)]}
+                            value={(substitutionData[substitutionKey(activeDay, index)] || EMPTY_SUBSTITUTION).name}
+                            readOnly={(substitutionData[substitutionKey(activeDay, index)] || EMPTY_SUBSTITUTION).catalogId !== ''}
                             onChange={(event) =>
-                              handleSubstitutionChange({
+                              handleSubstitutionPatch({
                                 routineDay: activeDay,
                                 exerciseIndex: index,
-                                value: event.target.value
+                                patch: { name: event.target.value }
                               })
                             }
                             placeholder={uiText("¿Qué ejercicio hiciste?", locale)}
-                            className="w-full h-10 min-w-0 rounded-xl bg-black border border-neutral-800 px-3 text-[11px] font-bold text-white outline-none focus:border-neutral-600"
+                            className="w-full h-10 min-w-0 rounded-xl bg-black border border-neutral-800 px-3 text-[11px] font-bold text-white outline-none focus:border-neutral-600 read-only:opacity-60"
                           />
                           <button
                             type="button"
@@ -721,6 +838,52 @@ export default function AppTrainerPro() {
                         );
                       }
                     )}
+
+                    {V2_WRITE && Array.from({ length: Number.parseInt(exe.sets, 10) || 0 }, (_, setIndex) =>
+                      executionData[executionKey(activeDay, index, setIndex + 1)]?.skipped === true
+                    ).some(Boolean) && (() => {
+                      const omission = omissionData[substitutionKey(activeDay, index)] || { reason: '', note: '' };
+
+                      return (
+                        <div data-testid={`omission-${index}`} className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
+                          <p className="text-[9px] font-mono text-amber-200/80">{uiText("Series omitidas: indica el motivo.", locale)}</p>
+                          <select
+                            aria-label={trainerExerciseLabel(exe.name, 'omissionReason', locale)}
+                            aria-required="true"
+                            value={omission.reason}
+                            onChange={(event) =>
+                              handleOmissionPatch({
+                                routineDay: activeDay,
+                                exerciseIndex: index,
+                                patch: { reason: event.target.value }
+                              })
+                            }
+                            className={REASON_SELECT}
+                          >
+                            <option value="">{uiText("Motivo (obligatorio)", locale)}</option>
+                            {EXECUTION_REASONS.map((reason) => (
+                              <option key={reason.code} value={reason.code}>{locale === 'en' ? reason.en : reason.es}</option>
+                            ))}
+                          </select>
+                          <input
+                            type="text"
+                            maxLength={EXECUTION_NOTE_MAX}
+                            aria-label={trainerExerciseLabel(exe.name, 'omissionNote', locale)}
+                            value={omission.note}
+                            onChange={(event) =>
+                              handleOmissionPatch({
+                                routineDay: activeDay,
+                                exerciseIndex: index,
+                                patch: { note: event.target.value }
+                              })
+                            }
+                            placeholder={uiText("Nota opcional para tu coach", locale)}
+                            className={REASON_SELECT}
+                          />
+                          {omission.reason === 'PAIN_OR_DISCOMFORT' && <PainNotice locale={locale} />}
+                        </div>
+                      );
+                    })()}
 
                     {V2_WRITE && (
                     <button

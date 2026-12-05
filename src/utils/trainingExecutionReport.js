@@ -116,6 +116,25 @@ export const buildSessionReport = (session) => {
     // de la entrada son del ejecutado. Nunca se atribuyen al prescrito ni se comparan con él.
     const substitution = usable.map((entry) => entry.substitution).find(isObject);
     const executedName = normalizeName(substitution?.executed_name) || null;
+    // F5 (contract_revision f5-execution-1): auditoría guardada por el servidor. Solo se muestra lo guardado; nada se infiere.
+    const omission = usable.map((entry) => entry.omission).find(isObject);
+    const auditOf = (value) => (isObject(value)
+      ? {
+          reason: typeof value.reason === 'string' ? value.reason : null,
+          note: normalizeName(value.note) || null,
+          recordedByRole: typeof value.recorded_by_role === 'string' ? value.recorded_by_role : null,
+          recordedAt: typeof value.recorded_at === 'string' ? value.recorded_at : null
+        }
+      : null);
+    const substitutionAudit = substitution
+      ? {
+          ...auditOf(substitution),
+          catalogId: normalizeName(substitution.executed_catalog_id) || null,
+          catalogVersion: normalizeName(substitution.catalog_version) || null,
+          muscleGroup: normalizeName(substitution.executed_muscle_group) || null,
+          equipment: normalizeName(substitution.executed_equipment) || null
+        }
+      : null;
 
     const sets = [];
     const unassociated = [];
@@ -165,6 +184,9 @@ export const buildSessionReport = (session) => {
       name,
       executedName,
       substituted: Boolean(substitution),
+      substitutionAudit,
+      omission: auditOf(omission),
+      catalogId: normalizeName(exercise?.catalog_id) || null,
       namedInSnapshot: Boolean(normalizeName(exercise?.name)),
       muscle: normalizeName(exercise?.muscle),
       pattern: normalizeName(exercise?.movement_pattern ?? exercise?.pattern),
@@ -210,6 +232,8 @@ export const buildSessionReport = (session) => {
     routineTitle: normalizeName(snapshot?.title),
     weightUnit,
     format,
+    // Revisión del contrato: la guardada (F5) o, si no hay, la que se deduce del formato (V1 / V2 de D4).
+    contractRevision: typeof performance.contract_revision === 'string' ? performance.contract_revision : format,
     status: hasDetail ? 'DETAIL' : 'NO_DETAIL',
     snapshotValid: snapshotExercises !== null,
     exercises,

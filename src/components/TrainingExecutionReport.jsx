@@ -7,6 +7,7 @@ import { buildSessionReport, formatCompletedAt, formatLocalDate, summarizeTraini
 
 import AthleteHistoryAnalytics from './AthleteHistoryAnalytics';
 import { kilogramsToPounds } from '../core/measurementUnits';
+import { executionReasonLabel } from '../utils/trainingExecutionReasons';
 
 const HISTORY_LIMIT = 50;
 const NO_RECORD = 'Sin registro';
@@ -29,6 +30,26 @@ const Cell = ({ cell, unit, testId, setState }) => {
   return <span data-testid={testId} data-state="absent" className="text-neutral-600 italic">{uiText(NO_RECORD, locale)}</span>;
 };
 
+// F5: motivo, nota y autoría guardados por el servidor en una sustitución u omisión. Sin diagnóstico.
+function ExecutionAudit({ audit, timeZone, testId, children }) {
+  const { locale } = useLocale();
+  if (!audit?.reason) return null;
+  const recordedAt = audit.recordedAt ? formatCompletedAt(audit.recordedAt, timeZone, locale) : '';
+
+  return (
+    <div data-testid={testId} className="mt-1 space-y-1">
+      <p className="text-[10px] font-mono text-neutral-300">{children}{uiText("Motivo: ", locale)}<strong>{executionReasonLabel(audit.reason, locale)}</strong>
+        {audit.note ? <>{uiText(" · Nota del atleta: ", locale)}«{audit.note}»</> : null}
+        {audit.recordedByRole === 'ATHLETE' ? uiText(" · Registrado por el atleta", locale) : null}
+        {recordedAt ? ` · ${recordedAt}` : ''}
+      </p>
+      {audit.reason === 'PAIN_OR_DISCOMFORT' && (
+        <p data-testid={`${testId}-pain`} className="rounded-lg border border-red-500/30 bg-red-500/10 px-2 py-1 text-[10px] font-mono text-red-200">{uiText("Dolor o molestia informados: revísalo con el atleta y adapta lo que haga falta. Genesis no diagnostica.", locale)}</p>
+      )}
+    </div>
+  );
+}
+
 function SessionDetail({ report }) {
   const { locale } = useLocale();
   const unit = report.weightUnit;
@@ -37,6 +58,10 @@ function SessionDetail({ report }) {
     <div className="mt-4 space-y-4" data-testid="session-detail">
       <p className="text-[9px] font-mono text-neutral-500">{uiText("Rutina guardada en esta sesión: no cambia si después se edita el plan vigente.", locale)}{unit ? ` Unidad de peso registrada: ${unit}.` : uiText(" Esta sesión no registra unidad de peso.", locale)}
       </p>
+
+      {report.contractRevision === 'f5-execution-1' && (
+        <p data-testid="contract-revision" className="text-[9px] font-mono text-neutral-500">{uiText("Registro auditado (contrato f5-execution-1): motivo, autor y hora de sustituciones y omisiones fijados por el servidor.", locale)}</p>
+      )}
 
       {report.format === 'V1' && report.status === 'DETAIL' && (
         <p data-testid="legacy-format" className="rounded-xl border border-neutral-700 bg-neutral-900 px-3 py-2 text-[10px] font-mono text-neutral-400">{uiText("Formato anterior: no distingue series omitidas. Las series sin dato se muestran como «", locale)}{uiText(NO_RECORD, locale)}{uiText("» y no se sabe si se omitieron.", locale)}</p>
@@ -70,6 +95,20 @@ function SessionDetail({ report }) {
           {exercise.executedName && (
             <p data-testid={`executed-${exercise.index}`} className="mt-2 text-[10px] font-mono text-cyan-300">{uiText("Ejecutado: ", locale)}<strong>{exercise.executedName}</strong>{uiText(" (sustitución del ejercicio prescrito).", locale)}{' '}{uiText("Las series de abajo son del ejercicio ejecutado y no se comparan con lo prescrito del original.", locale)}{exercise.sets.every((set) => set.state === 'UNRECORDED') ? uiText(" Sustituido, sin series registradas.", locale) : ''}
             </p>
+          )}
+
+          {exercise.substitutionAudit && (
+            <ExecutionAudit audit={exercise.substitutionAudit} timeZone={report.timeZone} testId={`substitution-audit-${exercise.index}`}>
+              {exercise.substitutionAudit.catalogId
+                ? uiText("Ejercicio del catálogo (comparable en tendencias). ", locale)
+                : uiText("Sin ejercicio del catálogo: no se compara en tendencias. ", locale)}
+            </ExecutionAudit>
+          )}
+
+          {exercise.omission && (
+            <ExecutionAudit audit={exercise.omission} timeZone={report.timeZone} testId={`omission-audit-${exercise.index}`}>
+              {uiText("Series omitidas. ", locale)}
+            </ExecutionAudit>
           )}
 
           {exercise.sets.length > 0 && (
@@ -136,7 +175,7 @@ function SessionDetail({ report }) {
  * historial existente y los permisos actuales (RLS); no escribe nada. El estado se asocia al atleta cargado
  * para que, al cambiar de atleta, nunca se muestre el historial del anterior.
  */
-export default function TrainingExecutionReport({ athleteId, userId, coachId, weighIns, unitSystem }) {
+export default function TrainingExecutionReport({ athleteId, userId, coachId, weighIns, unitSystem, onOpenTraining = null }) {
   const { locale } = useLocale();
   const [state, setState] = useState({ key: null, status: 'loading', sessions: [] });
   const [expanded, setExpanded] = useState(null);
@@ -245,6 +284,7 @@ export default function TrainingExecutionReport({ athleteId, userId, coachId, we
         unit={unit}
         measurement={measurement}
         trainingStatus={current.status}
+        onOpenTraining={onOpenTraining}
       />
 
       {reports.length > 0 && (

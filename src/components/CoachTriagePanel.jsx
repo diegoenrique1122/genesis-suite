@@ -80,7 +80,7 @@ function linkTarget(card) {
   if (link.path === '/chat') return { path: '/chat' };
   const match = /^\/coach\/client\/([0-9a-f-]{36})$/i.exec(String(link.path || ''));
   if (!match || !UUID_RE.test(match[1])) return null;
-  const tab = ['nutrition', 'training', 'discipline', 'overview'].includes(link.tab) ? link.tab : 'overview';
+  const tab = ['nutrition', 'training', 'discipline', 'overview', 'history'].includes(link.tab) ? link.tab : 'overview';
   return { path: `${link.path}?tab=${tab}` };
 }
 

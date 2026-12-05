@@ -55,7 +55,13 @@ const CODE_MESSAGES = {
     'Un ejercicio aparece repetido en los datos del entrenamiento.',
 
   GENESIS_TRAINING_SESSION_PERFORMANCE_SUBSTITUTION_INVALID:
-    'El nombre del ejercicio que hiciste en lugar del prescrito no es válido.',
+    'Los datos del ejercicio que hiciste en lugar del prescrito no son válidos (nombre, motivo, nota o ejercicio del catálogo).',
+
+  GENESIS_TRAINING_SESSION_PERFORMANCE_OMISSION_INVALID:
+    'Falta el motivo de las series omitidas o la nota no es válida.',
+
+  GENESIS_TRAINING_SESSION_PERFORMANCE_CONTRACT_UNSUPPORTED:
+    'El servidor todavía no admite el registro auditado de sustituciones y omisiones. No se guardó nada; avisa a tu coach.',
 
   GENESIS_TRAINING_SESSION_PERFORMANCE_SET_INVALID:
     'Una de las series registradas contiene datos inválidos.',

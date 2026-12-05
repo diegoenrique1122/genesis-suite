@@ -25,6 +25,8 @@ const page = read('src/pages/AppTrainerPro.jsx');
 assert.ok(page.includes("isTrainerProV2WriteEnabled"), 'AppTrainerPro lee la compuerta');
 assert.ok(page.includes('schemaVersion: V2_WRITE ? 2 : 1'), 'el formato depende de la compuerta');
 assert.ok(page.includes('substitutions: V2_WRITE ? substitutionData : {}'), 'sin compuerta no se envían sustituciones');
+assert.ok(page.includes('contractRevision: V2_WRITE ? F5_CONTRACT_REVISION : null'), 'la revisión auditada F5 solo con la compuerta encendida');
+assert.ok(page.includes('omissions: V2_WRITE ? omissionData : {}'), 'sin compuerta no se envían motivos de omisión');
 const calls = (page.match(/await\s*\n?\s*completeTrainingSession\s*\(/g) || []).length;
 assert.equal(calls, 1, 'una sola llamada de guardado en la pantalla (sin reintento en otro formato)');
 const service = read('src/services/trainingExecutionService.js');

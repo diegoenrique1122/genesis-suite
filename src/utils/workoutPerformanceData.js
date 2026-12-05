@@ -1,3 +1,11 @@
+import {
+  EXECUTION_NOTE_MAX,
+  F5_CONTRACT_REVISION,
+  isExecutionReason,
+  isValidExecutionNote,
+  normalizeExecutionNote
+} from './trainingExecutionReasons.js';
+
 export const executionKey = (
   routineDay,
   exerciseIndex,
@@ -31,13 +39,29 @@ export const buildWorkoutPerformanceData = ({
   executionData,
   weightUnit,
   schemaVersion = 2,
-  substitutions = {}
+  substitutions = {},
+  // F5 (f5-execution-1, solo con el formato 2): motivo obligatorio al sustituir u omitir y ejercicio del catálogo opcional.
+  contractRevision = null,
+  omissions = {},
+  locale = 'es'
 }) => {
   if (schemaVersion !== 1 && schemaVersion !== 2) {
     throw new Error(
       'La versión del formato de ejecución no es válida.'
     );
   }
+
+  if (
+    contractRevision !== null &&
+    (contractRevision !== F5_CONTRACT_REVISION || schemaVersion !== 2)
+  ) {
+    throw new Error(
+      'La revisión del contrato de ejecución no es válida.'
+    );
+  }
+
+  const f5 = contractRevision === F5_CONTRACT_REVISION;
+  const say = (es, en) => (locale === 'en' ? en : es);
 
   if (
     !routine ||
@@ -72,6 +96,7 @@ export const buildWorkoutPerformanceData = ({
   routine.exercises.forEach(
     (exercise, exerciseIndex) => {
       const completedSets = [];
+      let hasSkipped = false;
 
       const prescribedSets =
         Number.parseInt(
@@ -124,6 +149,7 @@ export const buildWorkoutPerformanceData = ({
           schemaVersion === 2 &&
           setData.skipped === true
         ) {
+          hasSkipped = true;
           completedSets.push({
             set_number:
               setNumber,
@@ -228,11 +254,30 @@ export const buildWorkoutPerformanceData = ({
       }
 
       // Formato 2: «Hice otro ejercicio». La entrada conserva el índice del prescrito y registra aparte el ejecutado.
+      // F5: el valor es un objeto { name, catalogId, reason, note }; D4: el nombre como texto.
       let executedName = null;
-      const rawExecuted =
+      let substitutionAudit = null;
+      const exerciseLabel = exercise?.name || `ejercicio ${exerciseIndex + 1}`;
+      const rawSubstitution =
         schemaVersion === 2
           ? substitutions?.[substitutionKey(routineDay, exerciseIndex)]
           : undefined;
+      const substitutionIsObject =
+        rawSubstitution !== null && typeof rawSubstitution === 'object';
+
+      if (f5 && rawSubstitution !== undefined && !substitutionIsObject) {
+        throw new Error(
+          say(
+            `Indica el motivo por el que hiciste otro ejercicio en lugar de ${exerciseLabel}.`,
+            `Choose why you did another exercise instead of ${exerciseLabel}.`
+          )
+        );
+      }
+
+      const rawExecuted =
+        f5 && substitutionIsObject
+          ? String(rawSubstitution.name ?? '')
+          : rawSubstitution;
 
       if (typeof rawExecuted === 'string') {
         executedName = collapseName(rawExecuted);
@@ -263,6 +308,79 @@ export const buildWorkoutPerformanceData = ({
         }
       }
 
+      if (f5 && executedName !== null) {
+        const note = normalizeExecutionNote(rawSubstitution.note);
+        const catalogId =
+          typeof rawSubstitution.catalogId === 'string' && rawSubstitution.catalogId.trim() !== ''
+            ? rawSubstitution.catalogId.trim()
+            : null;
+
+        if (!isExecutionReason(rawSubstitution.reason)) {
+          throw new Error(
+            say(
+              `Indica el motivo por el que hiciste otro ejercicio en lugar de ${exerciseLabel}.`,
+              `Choose why you did another exercise instead of ${exerciseLabel}.`
+            )
+          );
+        }
+
+        if (!isValidExecutionNote(note)) {
+          throw new Error(
+            say(
+              `La nota de la sustitución de ${exerciseLabel} no es válida (máximo ${EXECUTION_NOTE_MAX} caracteres).`,
+              `The substitution note for ${exerciseLabel} is not valid (maximum ${EXECUTION_NOTE_MAX} characters).`
+            )
+          );
+        }
+
+        if (catalogId !== null && catalogId === exercise?.catalog_id) {
+          throw new Error(
+            say(
+              `El ejercicio ejecutado debe ser distinto del prescrito (${exercise?.name}).`,
+              `The exercise you did must differ from the prescribed one (${exercise?.name}).`
+            )
+          );
+        }
+
+        substitutionAudit = {
+          executed_name: executedName,
+          ...(catalogId !== null ? { executed_catalog_id: catalogId } : {}),
+          reason: rawSubstitution.reason,
+          ...(note !== null ? { note } : {})
+        };
+      }
+
+      // F5: si alguna serie se omitió, el motivo es obligatorio; sin series omitidas no viaja ninguna omisión.
+      let omissionAudit = null;
+
+      if (f5 && hasSkipped) {
+        const rawOmission = omissions?.[substitutionKey(routineDay, exerciseIndex)] || {};
+        const note = normalizeExecutionNote(rawOmission.note);
+
+        if (!isExecutionReason(rawOmission.reason)) {
+          throw new Error(
+            say(
+              `Indica el motivo por el que omitiste series de ${exerciseLabel}.`,
+              `Choose why you skipped sets of ${exerciseLabel}.`
+            )
+          );
+        }
+
+        if (!isValidExecutionNote(note)) {
+          throw new Error(
+            say(
+              `La nota de la omisión de ${exerciseLabel} no es válida (máximo ${EXECUTION_NOTE_MAX} caracteres).`,
+              `The skipped-sets note for ${exerciseLabel} is not valid (maximum ${EXECUTION_NOTE_MAX} characters).`
+            )
+          );
+        }
+
+        omissionAudit = {
+          reason: rawOmission.reason,
+          ...(note !== null ? { note } : {})
+        };
+      }
+
       if (completedSets.length > 0 || executedName !== null) {
         exercises.push({
           exercise_index:
@@ -270,7 +388,13 @@ export const buildWorkoutPerformanceData = ({
 
           ...(
             executedName !== null
-              ? { substitution: { executed_name: executedName } }
+              ? { substitution: substitutionAudit || { executed_name: executedName } }
+              : {}
+          ),
+
+          ...(
+            omissionAudit !== null
+              ? { omission: omissionAudit }
               : {}
           ),
 
@@ -298,6 +422,7 @@ export const buildWorkoutPerformanceData = ({
   return {
     schema_version: 2,
     weight_unit: weightUnit,
+    ...(f5 ? { contract_revision: F5_CONTRACT_REVISION } : {}),
     exercises
   };
 };

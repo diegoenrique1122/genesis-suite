@@ -1784,5 +1784,22 @@ export const EN_INTERFACE = {
   "Datos que faltaban": "Missing information",
   "Otra actualización": "Other update",
   "Tu encuesta ya tiene todos los datos que se necesitan: no falta nada por completar.": "Your survey already has all the information needed: nothing is missing.",
-  "Revisa los datos: completa cada campo obligatorio con un valor válido.": "Check the information: fill in each required field with a valid value."
+  "Revisa los datos: completa cada campo obligatorio con un valor válido.": "Check the information: fill in each required field with a valid value.",
+  "Si sientes dolor, no continúes con ese ejercicio y avisa a tu coach. Genesis no diagnostica: tu coach revisará lo que registraste.": "If you feel pain, do not continue with that exercise and tell your coach. Genesis does not diagnose: your coach will review what you recorded.",
+  "Escribir el nombre (sin catálogo)": "Type the name (not from the catalog)",
+  "Sin ejercicio del catálogo se guarda igual, pero no se compara en las tendencias.": "Without a catalog exercise it is still saved, but it is not compared in trends.",
+  "Motivo (obligatorio)": "Reason (required)",
+  "Nota opcional para tu coach": "Optional note for your coach",
+  "Series omitidas: indica el motivo.": "Skipped sets: choose the reason.",
+  "Los datos del ejercicio que hiciste en lugar del prescrito no son válidos (nombre, motivo, nota o ejercicio del catálogo).": "The details of the exercise you did instead of the prescribed one are not valid (name, reason, note or catalog exercise).",
+  "Falta el motivo de las series omitidas o la nota no es válida.": "The reason for the skipped sets is missing or the note is not valid.",
+  "El servidor todavía no admite el registro auditado de sustituciones y omisiones. No se guardó nada; avisa a tu coach.": "The server does not yet support audited substitutions and skipped sets. Nothing was saved; tell your coach.",
+  "Dolor o molestia informados: revísalo con el atleta y adapta lo que haga falta. Genesis no diagnostica.": "Pain or discomfort reported: review it with the athlete and adapt as needed. Genesis does not diagnose.",
+  "Ejercicio del catálogo (comparable en tendencias).": "Catalog exercise (comparable in trends).",
+  "Motivo:": "Reason:",
+  "Registro auditado (contrato f5-execution-1): motivo, autor y hora de sustituciones y omisiones fijados por el servidor.": "Audited record (contract f5-execution-1): reason, author and time of substitutions and skipped sets set by the server.",
+  "Series omitidas.": "Skipped sets.",
+  "Sin ejercicio del catálogo: no se compara en tendencias.": "Not a catalog exercise: not compared in trends.",
+  "· Nota del atleta:": "· Athlete note:",
+  "· Registrado por el atleta": "· Recorded by the athlete"
 };

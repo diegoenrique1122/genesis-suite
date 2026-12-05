@@ -4,6 +4,10 @@
 //   - Nunca se muestra un UUID como texto principal ni contenido de mensajes, diarios o Women's Performance.
 //   - Ninguna tarjeta diagnostica, estima abandono ni prescribe: describe un hecho, su fecha y su evidencia.
 //   - Los borradores de chat son editables, no llevan datos íntimos y NO se envían solos.
+//   - F5 (tendencia a la baja, volumen sobre MRV, dolor informado): mismo vocabulario que Historial y Entreno; ninguna es un
+//     diagnóstico y la salvaguarda energética nunca se presenta como un déficit demostrado.
+import { e1rmIn, muscleGroupName, referenceScopeLabel } from './trainingInsights.js';
+import { executionReasonLabel } from './trainingExecutionReasons.js';
 
 export const TRIAGE_QUEUES = Object.freeze(['CONTACT', 'REVIEWS', 'CONTINUITY', 'RECORDS']);
 export const TRIAGE_STATES = Object.freeze(['OPEN', 'SNOOZED', 'INFO_REQUESTED', 'DISMISSED']);
@@ -227,10 +231,59 @@ export function describeTriageCard(card, locale = 'es') {
       unknowns.push(es ? 'Registro de cobertura, no medida de adherencia.' : 'Record coverage, not an adherence measure.');
       break;
     }
+    case 'PERFORMANCE_TREND': {
+      const name = (es ? e.name : e.name_en || e.name) || (es ? 'Ejercicio del catálogo' : 'Catalog exercise');
+      const values = Array.isArray(e.values_kg) ? e.values_kg.map((value) => {
+        const kg = e1rmIn(value, 'kg');
+        return kg === null ? '—' : new Intl.NumberFormat(TAG[l], { maximumFractionDigits: 1 }).format(kg);
+      }) : [];
+      const dates = (Array.isArray(e.observations) ? e.observations : []).map((obs) => day(obs.local_date)).filter(Boolean);
+      title = es ? `Tendencia de rendimiento a la baja: ${name}` : `Downward performance trend: ${name}`;
+      if (values.length === 3) lines.push(`${es ? 'e1RM estimado' : 'Estimated e1RM'}: ${values.join(' → ')} kg${dates.length === 3 ? ` (${dates.join(' · ')})` : ''}`);
+      lines.push(es ? 'Tres apariciones comparables seguidas con A > B > C.' : 'Three consecutive comparable occurrences with A > B > C.');
+      energyLines(card.kind === 'DECLINING_ENERGY_SAFEGUARD', e.energy, es, lines);
+      unknowns.push(es ? 'Describe registros, no es un diagnóstico: técnica, descanso y sueño no se verifican.' : 'It describes records, not a diagnosis: technique, rest and sleep are not verified.');
+      break;
+    }
+    case 'VOLUME_REFERENCE': {
+      const group = muscleGroupName(e.group, l);
+      const scope = referenceScopeLabel(e.reference_scope, l);
+      const when = e.is_current === false ? (es ? 'la semana pasada' : 'last week') : (es ? 'esta semana' : 'this week');
+      title = es ? `${group}: por encima del MRV ${when}` : `${group}: above MRV ${when}`;
+      lines.push(es ? `${e.rir_0_4} series RIR 0–4 frente a MRV ${e.mrv}${scope ? ` (${scope.toLowerCase()})` : ''}` : `${e.rir_0_4} RIR 0–4 sets against MRV ${e.mrv}${scope ? ` (${scope.toLowerCase()})` : ''}`);
+      if (e.week_start) lines.push(`${es ? 'Semana del' : 'Week of'} ${day(e.week_start)}`);
+      energyLines(card.kind === 'ABOVE_MRV_ENERGY_SAFEGUARD', e.energy, es, lines);
+      if (Number(e.unrecorded) > 0) unknowns.push(es ? `${e.unrecorded} series sin RIR no cuentan: la comparación está incompleta.` : `${e.unrecorded} sets without RIR do not count: the comparison is incomplete.`);
+      unknowns.push(es ? 'Referencia configurada por ti; no cambia la rutina automáticamente.' : 'A reference you configured; it does not change the routine automatically.');
+      break;
+    }
+    case 'PAIN_SIGNAL': {
+      const items = Array.isArray(e.items) ? e.items : [];
+      title = es ? 'Dolor o molestia informados en una sesión' : 'Pain or discomfort reported in a session';
+      if (e.local_date) lines.push(`${es ? 'Sesión del' : 'Session of'} ${day(e.local_date)}`);
+      for (const item of items.slice(0, 3)) {
+        const what = item.substitution
+          ? (es ? `sustituido por ${item.substitution.executed_name || '—'}` : `substituted by ${item.substitution.executed_name || '—'}`)
+          : (es ? `${item.omission?.skipped_sets ?? 0} series omitidas` : `${item.omission?.skipped_sets ?? 0} skipped sets`);
+        lines.push(`${item.exercise || '—'}: ${executionReasonLabel('PAIN_OR_DISCOMFORT', l).toLowerCase()} · ${what}`);
+      }
+      if (items.length > 3) lines.push(es ? `y ${items.length - 3} ejercicios más` : `and ${items.length - 3} more exercises`);
+      unknowns.push(es ? 'Revísalo con el atleta y adapta lo que haga falta. Genesis no diagnostica; la nota del atleta está en Historial.' : 'Review it with the athlete and adapt as needed. Genesis does not diagnose; the athlete’s note is in History.');
+      break;
+    }
     default:
       title = es ? 'Aviso de la bandeja' : 'Inbox notice';
   }
   return { title, lines: lines.filter(Boolean), unknowns };
+}
+
+/** Contexto energético de una tarjeta F5: la salvaguarda informa, no demuestra un déficit real (el consumo es desconocido). */
+function energyLines(safeguard, energy, es, lines) {
+  if (!safeguard) return;
+  const why = energy?.safeguard_reason === 'FAT_LOSS_GOAL'
+    ? (es ? 'objetivo de pérdida de grasa' : 'fat-loss goal')
+    : (es ? 'plan por debajo del mantenimiento estimado' : 'plan below estimated maintenance');
+  lines.push(es ? `Salvaguarda conservadora: ${why}. No demuestra un déficit real; tú decides.` : `Conservative safeguard: ${why}. It does not prove an actual deficit; you decide.`);
 }
 
 /** Estado de una tarjeta no abierta (aplazada hasta…, descartada el…). */
