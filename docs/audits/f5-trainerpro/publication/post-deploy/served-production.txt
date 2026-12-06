@@ -1,0 +1,18 @@
+PASS S.1 | index.html servido | 200 text/html
+PASS S.2 | version.json del destino | production · genesis-os · kfcprkjhlcimdfcxputm · workers-builds
+PASS S.3 | commit servido = commit esperado | 1063cd024167db07225bbfad957829cdc87c91e9
+PASS S.4 | <meta genesis-build> coherente con version.json | production 1063cd024167
+PASS S.5 | módulos alcanzables descargados sin faltantes | 55 archivos, 0 faltantes
+PASS S.6 | paquete: destino, compuertas efectivas y sin secretos | Supabase kfcprkjhlcimdfcxputm; VITE_TRAINER_PRO_V2_WRITE=false, VITE_COACH_ATHLETE_INVITATIONS=false; VAPID true
+PASS S.7 | sin política de no indexación (igual que Netlify) | sin cabecera
+PASS S.9 | service worker JavaScript sin caché | 200 text/javascript · no-cache
+PASS S.10 | cabeceras de seguridad | nosniff=nosniff frame=DENY
+PASS S.11.1 | recarga directa de /coach/notifications | 200 text/html
+PASS S.11.2 | recarga directa de /client/disciplina | 200 text/html
+PASS S.11.3 | recarga directa de /coach/client/00000000-0000-4000-8000-000000000000 | 200 text/html
+PASS S.11.4 | recarga directa de /chat | 200 text/html
+PASS S.11.5 | recarga directa de /register/athlete | 200 text/html
+PASS S.12 | _redirects no publicado como archivo | 200 text/html
+PASS S.13 | asset inexistente: alternativa SPA documentada (HTML, nunca JS de otra versión) | 200 text/html
+VERIFICACIÓN SERVIDA production (https://genesis-os.diegoenrique1122.workers.dev): 16/16
+EXIT 0

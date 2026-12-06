@@ -1,0 +1,10 @@
+49 módulos JS descargados
+FAIL contiene «Ver detalle en Historial»
+FAIL contiene «genesis_training_insights»
+FAIL contiene «f5-execution-1»
+FAIL contiene «PERFORMANCE_TREND»
+FAIL contiene «VOLUME_REFERENCE»
+FAIL contiene «PAIN_SIGNAL»
+FAIL contiene «Tendencia de rendimiento a la baja»
+destino: producción true · revisión false
+TEXTOS F5 0/7

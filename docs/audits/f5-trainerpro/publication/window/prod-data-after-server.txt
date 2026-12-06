@@ -1,0 +1,7 @@
+2026-12-06T01:24:56Z
+DATOS kfcprkjhlcimdfcxputm frente al respaldo 2026-12-06T00:35:52.023Z: 56/60 tablas idénticas
+  · private.training_exercise_catalog: ausente → 101 filas
+  · private.training_exercise_facts: ausente → 0 filas
+  · private.training_exercise_occurrences: ausente → 0 filas
+  · private.training_volume_references: ausente → 0 filas
+catálogo actual: functions 220 · policies 82 · triggers 44 · tables 56 · fn_hash 20df93cc1439

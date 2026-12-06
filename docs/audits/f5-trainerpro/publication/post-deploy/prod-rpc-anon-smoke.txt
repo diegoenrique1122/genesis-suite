@@ -1,0 +1,5 @@
+PASS genesis_training_insights → esperado 401 42501 (existe; anon sin EXECUTE) · observado 401 42501
+PASS genesis_coach_triage → esperado 401 42501 (existe; anon sin EXECUTE) · observado 401 42501
+PASS genesis_training_insights_nope → esperado 404 PGRST202 (control: no existe) · observado 404 PGRST202
+RPC F5 ANÓNIMAS 3/3
+EXIT 0
