@@ -1,5 +1,7 @@
 // F6 · Instalación persistente, registro y reversión verificables en el proyecto de REVISIÓN (tmavvpogmyhecocmhrtz). Nunca producción.
 //   GENESIS_LAB=genesis-f6 node scripts/lab/f6-staging-install.mjs status
+//   GENESIS_LAB=genesis-f6 node scripts/lab/f6-staging-install.mjs snapshot save|compare
+//        -> tablas previas (recuentos y md5 con sus columnas anteriores), push y cron antes y después de instalar
 //   GENESIS_LAB=genesis-f6 node scripts/lab/f6-staging-install.mjs rehearse [--local]
 //        -> F6.1 + F6.2 + F6.3 y su reversión completa en UNA transacción que se revierte siempre (revisión, o Docker con --local)
 //   GENESIS_LAB=genesis-f6 node scripts/lab/f6-staging-install.mjs apply f61|f62|f63 [--execute]
@@ -155,6 +157,42 @@ if (action === 'function-status') {
   process.exit(0);
 }
 
+// snapshot save|compare: filas y contenido de las tablas previas FUERA de transacción (antes de instalar y después), con las
+// columnas que tenían antes; más las huellas de push y de cron. Solo recuentos y md5, en .lab/f6 (fuera de Git).
+if (action === 'snapshot') {
+  if (!['save', 'compare'].includes(which)) fail('uso: snapshot save|compare');
+  const file = resolve(REPO, '.lab/f6/review-tables-before-install.json');
+  const lit = (text) => `'${String(text).replace(/'/g, "''")}'`;
+  const measure = (source) => rowsStaging(`select v.t, v.cols,
+      (xpath('/row/n/text()', query_to_xml(format('select count(*) as n from %s', v.t), false, true, '')))[1]::text as n,
+      (xpath('/row/h/text()', query_to_xml(format('select md5(coalesce(string_agg(x::text, %L order by x::text), %L)) as h from (select %s from %s) x', ',', '', v.cols, v.t), false, true, '')))[1]::text as h
+    from (${source}) v order by v.t`);
+  const digests = () => rowsStaging(`select ${PUSH_SQL} as push, ${CRON_SQL} as cron, ${CRON_F6_SQL} as cron_f6`)[0];
+  if (which === 'save') {
+    const tables = measure(`select c.oid::regclass::text as t,
+        coalesce((select string_agg(quote_ident(a.attname), ',' order by a.attnum) from pg_attribute a
+          where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped), '1') as cols
+      from pg_class c join pg_namespace s on s.oid = c.relnamespace
+      where (s.nspname in ('public', 'private') and c.relkind = 'r')
+         or c.oid in ('auth.users'::regclass, 'auth.identities'::regclass, 'storage.objects'::regclass, 'storage.buckets'::regclass)`);
+    mkdirSync(resolve(REPO, '.lab/f6'), { recursive: true });
+    writeFileSync(file, `${JSON.stringify({ at: new Date().toISOString(), fingerprint: fingerprint(), ...digests(), tables }, null, 2)}\n`);
+    console.log(`F6 · instantánea guardada: ${tables.length} tablas previas (recuentos y md5) · push ${digests().push} · ${file}`);
+    process.exit(0);
+  }
+  const saved = JSON.parse(readFileSync(file, 'utf8'));
+  const now = measure(saved.tables.map((r) => `select ${lit(r.t)}::text as t, ${lit(r.cols)}::text as cols`).join(' union all '));
+  const byName = new Map(now.map((r) => [r.t, r]));
+  const changed = saved.tables.filter((r) => byName.get(r.t)?.n !== r.n || byName.get(r.t)?.h !== r.h);
+  const d = digests();
+  const good = changed.length === 0 && d.push === saved.push && d.cron === saved.cron && String(d.cron_f6) === '0';
+  console.log(`F6 · comparación con la instantánea de ${saved.at}: ${saved.tables.length - changed.length}/${saved.tables.length} tablas previas idénticas (con sus columnas anteriores)
+  ${changed.length ? `distintas: ${changed.map((r) => `${r.t} (${r.n} → ${byName.get(r.t)?.n ?? 'ausente'} filas)`).join(', ')}` : 'ninguna distinta'}
+  push ${d.push === saved.push ? 'igual' : 'DISTINTO'} · cron ${d.cron === saved.cron ? 'igual' : 'DISTINTO'} · trabajos de retención ${d.cron_f6}
+  ${good ? 'RESULTADO: correcto' : 'RESULTADO: NO superado'}`);
+  process.exit(good ? 0 : 1);
+}
+
 if (action === 'status') {
   const fp = fingerprint();
   const rows = rowsStaging(`select
@@ -226,7 +264,7 @@ $end$;
 }
 
 if (!['apply', 'register', 'revert'].includes(action) || !MIGRATIONS[which]) {
-  fail('uso: f6-staging-install.mjs status | rehearse [--local] | apply|register|revert f61|f62|f63 [--execute] | function-hashes | function-status');
+  fail('uso: f6-staging-install.mjs status | snapshot save|compare | rehearse [--local] | apply|register|revert f61|f62|f63 [--execute] | function-hashes | function-status');
 }
 const M = MIGRATIONS[which];
 
