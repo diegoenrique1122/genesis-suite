@@ -43,5 +43,7 @@ export function useWomensPerformance({ enabled = true, athleteId = null } = {}) 
   }, [enabled, athleteId, revision]);
 
   const current = enabled && result?.athleteId === athleteId && result.revision === revision ? result : null;
-  return { data: current?.data ?? null, failed: Boolean(current?.failed), loading: enabled && !current, refresh };
+  // F6: mientras se recarga se conservan los últimos datos de la MISMA atleta (sin desmontar «Mi ruta» ni perder su mensaje).
+  const shown = current ?? (enabled && result?.athleteId === athleteId && !result.failed ? result : null);
+  return { data: shown?.data ?? null, failed: Boolean(current?.failed), loading: enabled && !current, refresh };
 }

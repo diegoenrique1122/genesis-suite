@@ -81,7 +81,7 @@ export default function PilotMetricsPanel() {
           <h3 className="text-sm font-bold text-white">{uiText(group, locale)}</h3>
           <dl className="mt-2 grid gap-2 sm:grid-cols-2">
             {rows.filter((row) => row.group === group).map((row) => (
-              <div key={row.id} className="rounded-lg bg-black/40 p-3" data-metric={row.id}>
+              <div key={row.id} className="rounded-lg genesis-bg p-3" data-metric={row.id}>
                 <dt className="text-xs text-neutral-400">{group === 'Errores de permiso' && row.value !== null ? row.label : uiText(row.label, locale)}</dt>
                 <dd className="mt-1 text-lg font-black text-white">{format(row)}</dd>
                 {row.n !== null && row.n !== undefined && <dd className="text-[11px] text-neutral-500">{uiText('n = ', locale)}{row.n}</dd>}
