@@ -1,0 +1,33 @@
+{
+  "generatedAt": "2026-12-05T19:36:00Z",
+  "target": "tmavvpogmyhecocmhrtz (genesis-f5-review); catálogo f53; solo lecturas de registros (Supabase logs, ventana 03:30–05:10 UTC)",
+  "subject": "Muestra anómala del perfil de la cola «Hoy» (149 atletas, estadísticas del proyecto sin ANALYZE): media 8 520,9 ms, máx. 19 064,6 ms, 2026-12-05 04:11:08–04:12:27 UTC. Se conserva en docs/audits/f5-trainerpro/review/f5.5-f53-performance.json (profile149.transientAnomaly).",
+  "verdict": "CAUSA NO DETERMINADA con certeza. La evidencia apunta a contención transitoria de TODA la instancia (no al plan ni a bloqueos de la consulta); la hipótesis anterior (autovacuum) no tiene respaldo en los registros y se retira.",
+  "samples": {
+    "source": "mensaje F0_RESULTS de la propia corrida en postgres_logs (04:12:27), en orden de ejecución",
+    "anomalousRun_04_11": { "queueMsInOrder": [7629.86, 7710.42, 19064.582, 5885.835, 2313.805], "cardsMsInOrder": [767.842, 755.609, 768.132, 762.803, 761.126],
+      "note": "la cola decae 19,1 → 5,9 → 2,3 s y las tarjetas F5, medidas justo después en la misma transacción, salen normales (≈ 770 ms, igual que a las 04:43 con las mismas estadísticas)" },
+    "nextRun_04_13_failedAnalyzeAttempt": { "warmupMs": 14177.652, "queueMsInOrder": [3066.941, 1643.074, 1659.883, 1640.141, 1632.592], "cardsMsInOrder": [216.585, 213.902, 213.665, 215.674, 216.354],
+      "note": "corrida con ANALYZE también del jsonb de las sesiones (cliente cortado por 524; terminó en el servidor y se revirtió). El calentamiento tardó 14,2 s (registrado por auto_explain a las 04:15:35) y la primera medida 3,1 s; desde 04:15:38 la cola se estabiliza (≈ 1 640 ms)" },
+    "referenceSameConditions_04_43": { "queueMeanMs": 1880.6, "cardsMeanMs": 771.9 }
+  },
+  "evidence": [
+    { "what": "plan", "finding": "auto_explain registró la consulta principal de la lectura READ con 18 805,361 ms (04:12:14) y 14 177,652 ms (04:15:35). El plan de nivel superior es el mismo plan genérico de siempre (Function Scan sobre genesis_triage_cards, CTE eff con Hash Left Join a triage_decisions, InitPlans de contadores y página). Las funciones internas no se detallan (sin log_nested_statements). Las medidas de 5,9–7,7 s no se registraron (umbral de auto_explain entre 7,7 y 14,1 s)." ,
+      "conclusion": "sin cambio de plan observable en el nivel superior" },
+    { "what": "bloqueos", "finding": "lock_timeout = 5 s en la transacción de medida y ningún error; log_lock_waits solo muestra a Realtime esperando a NUESTRAS transacciones (04:08:24–04:08:34, ShareLock 10,07 s, al crear su ranura lógica; 04:15:24 y 04:15:39), nunca a nuestra sesión esperando.",
+      "conclusion": "la medida no esperó bloqueos" },
+    { "what": "carga de la instancia (testigo independiente)", "finding": "la tarea pg_cron 1 (genesis_dispatch_push_queue, trivial) tarda 0,02–0,5 s en reposo y durante las corridas normales (04:42–04:55); tardó 3,08 s a las 04:12:00 y 3,58 s con «job startup timeout» a las 04:15:07–04:15:10, justo en las dos ventanas lentas. Otros picos: 04:25 (2,32 s) y 04:31 (4,28 s, limpieza de realtime.messages), sin medidas nuestras en curso.",
+      "conclusion": "la lentitud afectó a otra consulta ajena: fue de la instancia, no de la cola" },
+    { "what": "concurrencia: Realtime", "finding": "las E2E alojadas abrieron sesiones de navegador con Realtime (04:03–04:05 y 04:19–04:41). El inquilino de Realtime se inició a las 04:04:40 y mantuvo la decodificación lógica de postgres_changes hasta 04:15:41. Su consulta de sondeo de WAL tardó 10 354,586 ms a las 04:06:25 (auto_explain, durante la siembra de la corrida de 04:05); la conexión se reabrió a las 04:08:24 (proceso 1757860); a las 04:15:15 ese proceso llevaba 19–26 s en la misma consulta; se canceló a las 04:15:38 y 04:15:41 («Stopping Postgres Changes streaming … no active subscriptions»), y justo entonces la cola volvió a su nivel (1 643 ms).",
+      "conclusion": "coincidencia temporal fuerte, pero NO suficiente: Realtime también estuvo activo de 04:39 a 04:52 y las corridas de 04:42–04:51 fueron normales" },
+    { "what": "checkpoint", "finding": "checkpoint por tiempo de 04:10:26 a 04:14:56: 8 351 búferes (29,1 %), distancia 246 579 kB de WAL (generada por nuestras siembras revertidas). Hubo checkpoints de tamaño parecido durante corridas normales (04:45–04:49: 7 587 búferes; 04:55–04:59: 5 332).",
+      "conclusion": "no distingue por sí solo las ventanas lentas" },
+    { "what": "autovacuum", "finding": "ningún mensaje de autovacuum ni de archivos temporales en la ventana.",
+      "conclusion": "la hipótesis anterior (autovacuum de las filas revertidas) no tiene respaldo; se retira" },
+    { "what": "frío/caliente", "finding": "la corrida anómala fue la cuarta seguida en 6 minutos (04:05:56, 04:07:39, 04:09:16, 04:11:08), todas con siembras de ≈ 130 000 filas revertidas; la base no se reinició (instancia alojada siempre caliente).",
+      "conclusion": "no es un arranque en frío" }
+  ],
+  "mostConsistentHypothesis": "Contención transitoria de CPU/E/S en una instancia pequeña por la decodificación lógica de Realtime (sesiones de navegador de las E2E previas) del WAL que generaron nuestras propias siembras grandes, sumada al checkpoint en curso. No demostrada: no explica por qué Realtime activo de 04:39 a 04:52 no produjo lentitud.",
+  "impactOnAcceptance": "La muestra se conserva y se informa; no se usa para fijar el criterio ni se descarta. Las medidas de aceptación de F5.7 se hacen sin E2E alojadas en los 15 minutos previos y con el testigo de cron y Realtime consultado para cada ventana; todas las muestras se informan.",
+  "privacy": "sin correos, claves ni direcciones; identificadores de proceso y transacción solo como referencia temporal"
+}

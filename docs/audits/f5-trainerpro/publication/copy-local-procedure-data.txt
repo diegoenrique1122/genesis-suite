@@ -1,0 +1,1 @@
+tablas del respaldo 56 · idénticas 56 · cambiadas 0 · retiradas 0 · nuevas private.training_exercise_catalog:101, private.training_exercise_facts:0, private.training_exercise_occurrences:0, private.training_volume_references:0

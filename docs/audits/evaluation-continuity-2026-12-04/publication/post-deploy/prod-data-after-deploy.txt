@@ -1,0 +1,2 @@
+DATOS kfcprkjhlcimdfcxputm frente al respaldo 2026-12-04T21:15:12.450Z: 56/56 tablas idénticas
+catálogo actual: functions 212 · policies 82 · triggers 41 · tables 52 · fn_hash cd5fb77c09d5

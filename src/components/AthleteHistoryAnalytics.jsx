@@ -5,14 +5,17 @@ import { Download, FileDown } from 'lucide-react';
 import { readAthleteMonitoring } from '../services/athleteMonitoringService';
 import { analyzeTraining, summarizeNutrition } from '../utils/athleteHistoryAnalytics';
 import { formatLocalDate } from '../utils/trainingExecutionReport';
+import { insightsExportSheets } from '../utils/trainingInsights';
+import { TrainingInsightsHistory } from './TrainingInsightsPanel';
+import { useTrainingInsights } from '../hooks/useTrainingInsights.js';
 
 const DATA_LIMIT = 90;
 const DISPLAY_LIMIT = 12;
 
+// F5: la distribución por grupo y patrón y la fuerza estimada ya no se calculan aquí; vienen del servidor
+// (public.genesis_training_insights) con el mismo vocabulario de RIR que Entreno y la bandeja.
 const columns = {
   nutrition: ['Fecha del registro', 'Cumplidas', 'Parciales', 'No cumplidas', 'Pendientes', 'Referencias de evidencia', 'Comidas registradas'],
-  groups: ['Grupo registrado', 'Series completadas', 'Con RIR', 'RIR ≤ 2', 'Volumen externo', 'Series con volumen'],
-  estimates: ['Fecha', 'Ejercicio', 'Equipo registrado', 'Serie', 'Carga original', 'Unidad original', 'Repeticiones', 'RIR', 'e1RM'],
   recovery: ['Fecha de la sesión', 'Sueño declarado (h)', 'Sueño en telemetría (h)', 'VFC (ms)', 'FC en reposo (lpm)', 'Volumen de la sesión'],
 };
 
@@ -55,7 +58,7 @@ async function downloadHistory(sheets, athleteId) {
   writeFile(book, `historial-atleta-${athleteId}.xlsx`);
 }
 
-async function downloadHistoryPdf({ athleteId, unit, sessions, nutritionRows, groupRows, strengthRows, recoveryRows }) {
+async function downloadHistoryPdf({ athleteId, unit, sessions, nutritionRows, insightSheets, recoveryRows }) {
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
     import('jspdf'),
     import('jspdf-autotable'),
@@ -78,16 +81,16 @@ async function downloadHistoryPdf({ athleteId, unit, sessions, nutritionRows, gr
   };
   table('Resumen de sesiones', ['Sesiones', 'Series completadas', 'Series omitidas', `Volumen (${unit}·rep)`], [{ cells: [sessions.length, sessions.reduce((sum, row) => sum + row.completedSets, 0), sessions.reduce((sum, row) => sum + row.skippedSets, 0), sessions.reduce((sum, row) => sum + (row.volumeKg || 0), 0)] }]);
   table('Cumplimiento nutricional registrado', columns.nutrition, nutritionRows);
-  table('Distribución del estímulo', columns.groups, groupRows);
-  table('Fuerza estimada', columns.estimates, strengthRows.slice(0, 30));
+  for (const [title, headings, rows] of insightSheets) if (rows.length) table(title, headings, rows);
   table('Recuperación', columns.recovery, recoveryRows);
   doc.save(`historial-atleta-${athleteId}.pdf`);
 }
 
 export default function AthleteHistoryAnalytics({
-  athleteId, userId, reports, sessions, weights, weightsFailed, unit, measurement, trainingStatus,
+  athleteId, userId, reports, sessions, weights, weightsFailed, unit, measurement, trainingStatus, onOpenTraining = null,
 }) {
   const { locale } = useLocale();
+  const insights = useTrainingInsights(athleteId);
   const [monitoring, setMonitoring] = useState(null);
   const [revision, setRevision] = useState(0);
   const [exportFailed, setExportFailed] = useState(false);
@@ -107,18 +110,9 @@ export default function AthleteHistoryAnalytics({
   }, [athleteId, userId, revision]);
 
   const nutrition = summarizeNutrition(monitoring?.manual ?? []);
-  const { groups, patterns, estimates, recovered } = analyzeTraining(reports, sessions, monitoring?.manual ?? [], monitoring?.wearable ?? []);
+  const { recovered } = analyzeTraining(reports, sessions, monitoring?.manual ?? [], monitoring?.wearable ?? []);
   const nutritionRows = nutrition.map((row) => ({
     id: row.date, cells: [row.date, row.yes, row.partial, row.no, row.pending, row.evidence, row.slots],
-  }));
-  const distributionRows = (items) => items.map((row) => ({
-    id: row.group, cells: [row.group, row.completed, row.withRir, row.lowRir, row.volumeSets ? measurement(row.volumeKg) : null, row.volumeSets],
-  }));
-  const groupRows = distributionRows(groups);
-  const patternRows = distributionRows(patterns);
-  const strengthRows = estimates.map((row) => ({
-    id: row.sessionId + ':' + row.exerciseIndex,
-    cells: [row.date, row.exercise, row.equipment || null, row.setNumber, row.weight, row.weightUnit, row.reps, row.rir, measurement(row.e1rmKg)],
   }));
   const recoveryRows = recovered.map((row) => ({
     id: row.sessionId,
@@ -126,12 +120,13 @@ export default function AthleteHistoryAnalytics({
   }));
 
   const monitoringFailed = monitoring?.manual === null || monitoring?.wearable === null;
-  const exportReady = Boolean(monitoring && !monitoringFailed && !weightsFailed && trainingStatus === 'ready'
+  // Las exportaciones esperan a la lectura del servidor: lo exportado es lo que se ve (misma fuente, mismas reglas).
+  const insightsReady = insights.status === 'ready' && !insights.refreshing;
+  const insightSheets = insightsReady ? insightsExportSheets(insights.data, locale, { unit }) : [];
+  const exportReady = Boolean(monitoring && !monitoringFailed && !weightsFailed && trainingStatus === 'ready' && insightsReady
     && (reports.length || nutritionRows.length || weights.length));
   const headings = {
     ...columns,
-    groups: columns.groups.map((label) => label === 'Volumen externo' ? `Volumen externo (${unit}·rep)` : label),
-    estimates: columns.estimates.map((label) => label === 'e1RM' ? `e1RM (${unit})` : label),
     recovery: columns.recovery.map((label) => label === 'Volumen de la sesión' ? `Volumen de la sesión (${unit}·rep)` : label),
   };
 
@@ -143,7 +138,7 @@ export default function AthleteHistoryAnalytics({
           { cells: ['Entrenamiento', 'Sesiones recientes del entrenador asignado, con sus programas anteriores.'] },
           { cells: ['Nutrición', 'Auto-reporte manual por fecha. La referencia de foto no acredita disponibilidad, ingesta ni hora de la comida.'] },
           { cells: ['Recuperación', 'Coincidencia por fecha. Fuentes separadas y sin inferencia causal.'] },
-          { cells: ['Fuerza', 'Epley por sesión. Series de 2 a 10 repeticiones, RIR 0–2 y carga positiva.'] },
+          { cells: ['Análisis de entrenamiento', `Calculado por el servidor (reglas ${insights.data.rules_version}, clasificación ${insights.data.classification_version}, catálogo ${insights.data.catalog_version}). Volumen: solo series ejecutadas, por categoría de RIR (0–4, 5, > 5, no registrado). e1RM de Epley con carga > 0, 2–10 repeticiones y RIR entero 0–2. Tendencia a la baja solo con A > B > C comparables; no es un diagnóstico.`] },
         ]],
         ['Sesiones', ['Fecha', 'Rutina', 'Series completadas', 'Omisiones registradas', `Volumen (${unit}·rep)`, 'Series con volumen'], sessions.map((row, index) => ({
           cells: [reports[index].localDate, reports[index].routineTitle, row.completedSets, row.skippedSets, row.volumeSets ? measurement(row.volumeKg) : null, row.volumeSets],
@@ -155,9 +150,7 @@ export default function AthleteHistoryAnalytics({
               set.ambiguous ? 'AMBIGUA' : set.state, set.weight.value, report.weightUnit, set.reps.value, set.rir.value] }))))],
         ['Peso', ['Fecha del control', `Peso (${unit})`], weights.map((row) => ({ cells: [row.created_at, measurement(Number(row.weight_recorded))] }))],
         ['Nutricion', headings.nutrition, nutritionRows],
-        ['Estimulos', headings.groups, groupRows],
-        ['Patrones', ['Patrón registrado', ...headings.groups.slice(1)], patternRows],
-        ['Fuerza estimada', headings.estimates, strengthRows],
+        ...insightSheets,
         ['Recuperacion', headings.recovery, recoveryRows],
       ], athleteId);
     } catch {
@@ -168,16 +161,13 @@ export default function AthleteHistoryAnalytics({
   async function exportPdf() {
     setExportFailed(false);
     try {
-      await downloadHistoryPdf({ athleteId, unit, sessions, nutritionRows, groupRows, strengthRows, recoveryRows });
+      await downloadHistoryPdf({ athleteId, unit, sessions, nutritionRows, insightSheets, recoveryRows });
     } catch {
       setExportFailed(true);
     }
   }
 
   const sections = [
-    ['groups', 'Distribución del estímulo', 'Grupos de la rutina guardada. Las sustituciones y los ejercicios sin grupo quedan sin clasificar. RIR ≤ 2 cuenta solo los registros con RIR disponible.', groupRows],
-    ['patterns', 'Distribución por patrón', 'Conserva el patrón registrado en la rutina guardada. Esta vista agrupa las mismas series por otra dimensión.', patternRows],
-    ['estimates', 'Fuerza estimada por sesión', 'Epley con 2 a 10 repeticiones y RIR de 0 a 2. Se excluyen sustituciones. Si falta el equipo, compara únicamente cuando confirmes que la variante y el equipo coinciden.', strengthRows],
     ['nutrition', 'Nutrición y evidencia registrada', 'Compara estas fechas con los pesajes de arriba. La evidencia cuenta referencias guardadas, no fotografías verificadas. El registro actual no distingue la hora de captura, recepción o consumo de cada comida.', nutritionRows],
     ['recovery', 'Entrenamiento y recuperación', 'Empareja por fecha el volumen con el sueño declarado y la telemetría de sueño, VFC y FC en reposo. La coincidencia de fechas no indica causa. El historial actual no incluye una medida de estrés.', recoveryRows],
   ];
@@ -203,12 +193,13 @@ export default function AthleteHistoryAnalytics({
           <button type="button" className="underline" onClick={() => { setMonitoring(null); setRevision((current) => current + 1); }}>{uiText("Reintentar", locale)}</button>
         </p>
       )}
+      <TrainingInsightsHistory insights={insights} unit={unit} onOpenTraining={onOpenTraining} />
       {sections.map(([key, title, description, rows]) => (
         <details key={key} className="rounded-xl border border-neutral-800 p-4">
           <summary className="cursor-pointer text-sm font-bold text-white">{uiText(title, locale)}</summary>
           <p className="mt-2 text-xs text-neutral-400">{uiText(description, locale)}</p>
-          <HistoryTable headings={key === 'patterns' ? ['Patrón registrado', ...headings.groups.slice(1)] : headings[key]} rows={rows.slice(0, DISPLAY_LIMIT).map((row) => ({
-            ...row, cells: ['estimates', 'nutrition', 'recovery'].includes(key) ? [dated(row.cells[0]), ...row.cells.slice(1)] : row.cells,
+          <HistoryTable headings={headings[key]} rows={rows.slice(0, DISPLAY_LIMIT).map((row) => ({
+            ...row, cells: [dated(row.cells[0]), ...row.cells.slice(1)],
           }))} />
           {rows.length > DISPLAY_LIMIT && <p className="mt-2 text-xs text-neutral-400">{uiText("Se muestran ", locale)}{DISPLAY_LIMIT}{uiText(" de ", locale)}{rows.length}{uiText(" filas. El Excel incluye todas las filas cargadas.", locale)}</p>}
         </details>

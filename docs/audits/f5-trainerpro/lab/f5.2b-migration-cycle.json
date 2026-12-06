@@ -1,0 +1,139 @@
+{
+  "at": "2026-12-05T03:44:00.331Z",
+  "base": "218|82|42|54|0f2299f6905a2673a79157f458962358|e0995e2c01eea2db2a1e02e48b615382|7ee882dd1d8b7fd7211c4782fda69dda|7f9fb3ee301cab6d042932913af64371|12c4640679048aaaa6052758887de88c|031c5707dec59e87da6fcbfbb5fa9716",
+  "f52b": "221|82|44|56|a9c97a008f38f3948bcfacb28dead094|e0995e2c01eea2db2a1e02e48b615382|9529dbab208814e3e9ce94515dc55f65|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2",
+  "results": [
+    {
+      "id": "C.1",
+      "description": "Base: F5.2 aplicada (lectura con el texto exacto de F5.2) y F5.2b ausente; huella del catálogo y de los datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2",
+      "description": "Aplicar: correcto (preflight, relleno, salida idéntica para todos los atletas y coaches, datos y permisos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2b",
+      "description": "Aplicar no cambia datos y el relleno cubre todas las sesiones",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.3",
+      "description": "Aplicar otra vez: rechazado (GENESIS_F5_FACTS_ALREADY_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.4",
+      "description": "Revertir F5.2 con F5.2b presente: rechazado (GENESIS_F5_INSIGHTS_FACTS_INSTALLED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.5",
+      "description": "A · Revertir: huella EXACTA de la base y lectura con el texto exacto de F5.2 (md5 a2e31664…)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.5b",
+      "description": "Revertir no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6",
+      "description": "Revertir otra vez: rechazado (GENESIS_F5_FACTS_NOT_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7",
+      "description": "Lectura de F5.2 distinta: la migración se niega (GENESIS_F5_FACTS_BASELINE_MISMATCH)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7b",
+      "description": "Sin F5.2: la migración se niega (GENESIS_F5_FACTS_REQUIRES_F52)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.8",
+      "description": "Reaplicar: misma huella que la primera aplicación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.8b",
+      "description": "Reaplicar no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.9",
+      "description": "Vuelta a la base para el escenario B (huella exacta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.1",
+      "description": "Con F5.2b: la sesión de hoy por la RPC real queda registrada y derivada (hechos de 3 sesiones)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.2",
+      "description": "La lectura del coach muestra la tendencia a la baja de Press de Banca (100 → 97,5 → 95) en la cola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.3",
+      "description": "Tras revertir F5.2b: sesiones intactas byte a byte y la lectura F5 y la cola del coach son las mismas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.4",
+      "description": "Sin tablas derivadas ni disparadores; la lectura es el texto EXACTO de F5.2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.5",
+      "description": "Con F5.2b revertida la RPC sigue registrando sesiones (vía única de escritura sin cambios)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.6",
+      "description": "Reinstalar: el relleno deriva también la sesión registrada sin F5.2b (4 sesiones, igual que la derivación)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.7",
+      "description": "Reinstalar: la lectura F5 y la cola del coach son las mismas que con F5.2 sola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.8",
+      "description": "Escenario B: la transacción se revirtió (huella y datos de la base, sin cuentas f0-*)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.10",
+      "description": "Fin: F5.2b aplicada de nuevo con la huella esperada",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

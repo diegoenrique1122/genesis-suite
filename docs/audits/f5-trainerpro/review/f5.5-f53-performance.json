@@ -1,0 +1,667 @@
+{
+  "generatedAt": "2026-12-05T04:57:39.812Z",
+  "target": "tmavvpogmyhecocmhrtz (genesis-f5-review); catálogo f53 (F5.1+F5.2+F5.2b), historial 100",
+  "criterion": "Cola «Hoy» del coach con 105–149 atletas: media < 1 s y ninguna muestra > 2 s (servidor + p95 del viaje de red de referencia)",
+  "environment": {
+    "review": {
+      "postgres": "17.12",
+      "jit": "off",
+      "shared_buffers": "224MB",
+      "effective_cache_size": "384MB",
+      "max_connections": 60,
+      "work_mem": "2184kB",
+      "max_parallel_workers": 2,
+      "cpuProbe_ms": {
+        "query": "select sum(x) from generate_series(1,3000000) x",
+        "samples": [
+          774,
+          665,
+          637,
+          678,
+          668,
+          615
+        ]
+      },
+      "note": "tamaño de cómputo no consultable por SQL; parámetros compatibles con una instancia pequeña"
+    },
+    "docker": {
+      "postgres": "17.6",
+      "jit": "on",
+      "shared_buffers": "128MB",
+      "host": "Intel Core 7 150U, 12 hilos, VM de Docker 7,6 GiB compartida con otros 5 laboratorios",
+      "cpuProbe_ms": [
+        433,
+        316,
+        292
+      ]
+    },
+    "method": "Una transacción que siempre se revierte por llamada a la API de gestión (límite ≈ 100 s); siembra f0-f5stscale-*/f0-f5prof-* idéntica a la escala de Docker; tiempo de servidor con la sesión authenticated real del coach; red medida aparte con una petición mínima (401); sin frío ni concurrencia (una transacción = una conexión). Residuo 0 y catálogo sin cambios comprobados en cada corrida."
+  },
+  "statisticsNote": "Los datos sembrados dentro de la transacción no tienen estadísticas del planificador (el proyecto tiene 2 sesiones y 8 hechos). Con F5_STAGING_ANALYZE=all / F5_PROFILE_ANALYZE=all se ejecuta ANALYZE de las tablas sembradas tras la siembra (de las sesiones, solo columnas no jsonb: analizar el jsonb tarda ≈ 80 s aquí). Es la condición realista (autoanalyze con datos reales; la migración F5.2b analiza tras el relleno). Las medidas sin ANALYZE se conservan como cota pesimista.",
+  "acceptance_realisticStats": {
+    "size105": {
+      "at": "2026-12-05T04:53:27.981Z",
+      "runs": 10,
+      "warmup": 2,
+      "size": 105,
+      "mode": "measure",
+      "state": "f53",
+      "analyzeAfterSeed": true,
+      "network": {
+        "n": 10,
+        "p50": 103.4,
+        "p95": 120.9,
+        "max": 120.9,
+        "mean": 102.9,
+        "statuses": [
+          401
+        ]
+      },
+      "seconds": 37.3,
+      "sizes": {
+        "105": {
+          "seededAfterSeconds": 19,
+          "analyzeSeconds": 1.6,
+          "volume": "105 atletas activos; 3780 sesiones (3780 con auditoría F5), 90720 series, 23776 eventos F3, 4200 mensajes, 33 referencias",
+          "triageFirst": {
+            "ms": 1062.3,
+            "ok": true,
+            "bytes": 17314
+          },
+          "triage": {
+            "n": 10,
+            "p50": 879.4,
+            "p95": 888.3,
+            "max": 888.3,
+            "mean": 879.3
+          },
+          "triageErrors": 0,
+          "insightsFirst": {
+            "ms": 18.3,
+            "ok": true,
+            "bytes": 31100
+          },
+          "insights": {
+            "n": 10,
+            "p50": 11.7,
+            "p95": 12.1,
+            "max": 12.1,
+            "mean": 11.7
+          },
+          "insightsErrors": 0
+        }
+      },
+      "results": [
+        {
+          "id": "R.105a",
+          "ok": true
+        },
+        {
+          "id": "R.105b",
+          "ok": false
+        },
+        {
+          "id": "R.105c",
+          "ok": true
+        },
+        {
+          "id": "R.Z",
+          "ok": true
+        }
+      ]
+    },
+    "size149": {
+      "at": "2026-12-05T04:54:35.233Z",
+      "runs": 10,
+      "warmup": 2,
+      "size": 149,
+      "mode": "measure",
+      "state": "f53",
+      "analyzeAfterSeed": true,
+      "network": {
+        "n": 10,
+        "p50": 110,
+        "p95": 119,
+        "max": 119,
+        "mean": 109.5,
+        "statuses": [
+          401
+        ]
+      },
+      "seconds": 40.8,
+      "sizes": {
+        "149": {
+          "seededAfterSeconds": 21.3,
+          "analyzeSeconds": 2.1,
+          "volume": "149 atletas activos; 5364 sesiones (5364 con auditoría F5), 128736 series, 23776 eventos F3, 5960 mensajes, 33 referencias",
+          "triageFirst": {
+            "ms": 1230.9,
+            "ok": true,
+            "bytes": 17461
+          },
+          "triage": {
+            "n": 10,
+            "p50": 973.5,
+            "p95": 981.8,
+            "max": 981.8,
+            "mean": 972.9
+          },
+          "triageErrors": 0,
+          "insightsFirst": {
+            "ms": 19.2,
+            "ok": true,
+            "bytes": 31154
+          },
+          "insights": {
+            "n": 10,
+            "p50": 11.3,
+            "p95": 11.8,
+            "max": 11.8,
+            "mean": 11.4
+          },
+          "insightsErrors": 0
+        }
+      },
+      "results": [
+        {
+          "id": "R.149a",
+          "ok": true
+        },
+        {
+          "id": "R.149b",
+          "ok": false
+        },
+        {
+          "id": "R.149c",
+          "ok": true
+        },
+        {
+          "id": "R.Z",
+          "ok": true
+        }
+      ]
+    },
+    "pages149": {
+      "at": "2026-12-05T04:55:47.501Z",
+      "runs": 10,
+      "warmup": 2,
+      "size": 149,
+      "mode": "pages",
+      "state": "f53",
+      "analyzeAfterSeed": true,
+      "network": {
+        "n": 10,
+        "p50": 77.8,
+        "p95": 173,
+        "max": 173,
+        "mean": 97.5,
+        "statuses": [
+          401
+        ]
+      },
+      "seconds": 59.1,
+      "sizes": {
+        "149": {
+          "seededAfterSeconds": 24.3,
+          "volume": "149 atletas activos; 5364 sesiones (5364 con auditoría F5), 128736 series, 23776 eventos F3, 5960 mensajes, 33 referencias",
+          "pages": {
+            "n": 29,
+            "p50": 978.2,
+            "p95": 1047,
+            "max": 1105.4,
+            "mean": 985
+          },
+          "pageErrors": 0,
+          "firstPageBytes": 17461,
+          "cards": "abiertas 719; F5: tendencia 49, volumen 298, dolor 42; 29 páginas"
+        }
+      },
+      "results": [
+        {
+          "id": "R.149p",
+          "ok": true
+        },
+        {
+          "id": "R.Z",
+          "ok": true
+        }
+      ]
+    }
+  },
+  "acceptance_staleStats": {
+    "size105": {
+      "at": "2026-12-05T04:05:42.074Z",
+      "runs": 10,
+      "warmup": 2,
+      "size": 105,
+      "mode": "measure",
+      "state": "f53",
+      "network": {
+        "n": 10,
+        "p50": 77.6,
+        "p95": 430.7,
+        "max": 430.7,
+        "mean": 114.5,
+        "statuses": [
+          401
+        ]
+      },
+      "seconds": 42.6,
+      "sizes": {
+        "105": {
+          "seededAfterSeconds": 18.4,
+          "volume": "105 atletas activos; 3780 sesiones (3780 con auditoría F5), 90720 series, 23776 eventos F3, 4200 mensajes, 33 referencias",
+          "triageFirst": {
+            "ms": 3475.9,
+            "ok": true,
+            "bytes": 17391
+          },
+          "triage": {
+            "n": 10,
+            "p50": 1256,
+            "p95": 1275.7,
+            "max": 1275.7,
+            "mean": 1262.1
+          },
+          "triageErrors": 0,
+          "insightsFirst": {
+            "ms": 24.9,
+            "ok": true,
+            "bytes": 31154
+          },
+          "insights": {
+            "n": 10,
+            "p50": 12,
+            "p95": 12.8,
+            "max": 12.8,
+            "mean": 12.1
+          },
+          "insightsErrors": 0
+        }
+      },
+      "results": [
+        {
+          "id": "R.105a",
+          "ok": true
+        },
+        {
+          "id": "R.105b",
+          "ok": false
+        },
+        {
+          "id": "R.105c",
+          "ok": true
+        },
+        {
+          "id": "R.Z",
+          "ok": true
+        }
+      ]
+    },
+    "size149": {
+      "at": "2026-12-05T04:07:24.047Z",
+      "runs": 10,
+      "warmup": 2,
+      "size": 149,
+      "mode": "measure",
+      "state": "f53",
+      "network": {
+        "n": 10,
+        "p50": 79.9,
+        "p95": 140,
+        "max": 140,
+        "mean": 85.6,
+        "statuses": [
+          401
+        ]
+      },
+      "seconds": 59.2,
+      "sizes": {
+        "149": {
+          "seededAfterSeconds": 27.5,
+          "volume": "149 atletas activos; 5364 sesiones (5364 con auditoría F5), 128736 series, 23776 eventos F3, 5960 mensajes, 33 referencias",
+          "triageFirst": {
+            "ms": 4298.9,
+            "ok": true,
+            "bytes": 17461
+          },
+          "triage": {
+            "n": 10,
+            "p50": 1701.8,
+            "p95": 1808.5,
+            "max": 1808.5,
+            "mean": 1736.9
+          },
+          "triageErrors": 0,
+          "insightsFirst": {
+            "ms": 26.6,
+            "ok": true,
+            "bytes": 31154
+          },
+          "insights": {
+            "n": 10,
+            "p50": 12,
+            "p95": 12.5,
+            "max": 12.5,
+            "mean": 12.1
+          },
+          "insightsErrors": 0
+        }
+      },
+      "results": [
+        {
+          "id": "R.149a",
+          "ok": true
+        },
+        {
+          "id": "R.149b",
+          "ok": false
+        },
+        {
+          "id": "R.149c",
+          "ok": true
+        },
+        {
+          "id": "R.Z",
+          "ok": true
+        }
+      ]
+    },
+    "pages149": {
+      "at": "2026-12-05T04:09:04.929Z",
+      "runs": 10,
+      "warmup": 2,
+      "size": 149,
+      "mode": "pages",
+      "state": "f53",
+      "network": {
+        "n": 10,
+        "p50": 85.3,
+        "p95": 158.6,
+        "max": 158.6,
+        "mean": 94.7,
+        "statuses": [
+          401
+        ]
+      },
+      "seconds": 92.5,
+      "sizes": {
+        "149": {
+          "seededAfterSeconds": 25,
+          "volume": "149 atletas activos; 5364 sesiones (5364 con auditoría F5), 128736 series, 23776 eventos F3, 5960 mensajes, 33 referencias",
+          "pages": {
+            "n": 29,
+            "p50": 1785,
+            "p95": 5396.7,
+            "max": 5621.1,
+            "mean": 2128.8
+          },
+          "pageErrors": 0,
+          "firstPageBytes": 17384,
+          "cards": "abiertas 719; F5: tendencia 49, volumen 298, dolor 42; 29 páginas"
+        }
+      },
+      "results": [
+        {
+          "id": "R.149p",
+          "ok": true
+        },
+        {
+          "id": "R.Z",
+          "ok": true
+        }
+      ]
+    }
+  },
+  "profile149": {
+    "description": "Misma transacción: cola completa (READ) por fase, cálculo F5 de tarjetas aislado (CARDS) y cola de F4 sola tras revertir F5.2b y F5.2 dentro de la transacción. 5 medidas tras 1 de calentamiento.",
+    "realisticStats_facts_and_f4only": {
+      "target": "staging",
+      "at": "2026-12-05T04:52:45.642Z",
+      "runs": 5,
+      "seconds": 48.7,
+      "phases": [
+        "facts",
+        "f4"
+      ],
+      "factsInstalled": true,
+      "analyzeAfterSeed": "all",
+      "with_facts": {
+        "queue": {
+          "n": 5,
+          "p50": 998.5,
+          "p95": 1019.6,
+          "max": 1019.6,
+          "mean": 1003
+        },
+        "queueNote": [
+          "ok=true abiertas=719"
+        ],
+        "cards": {
+          "n": 5,
+          "p50": 212.9,
+          "p95": 216.5,
+          "max": 216.5,
+          "mean": 213.5
+        },
+        "cardsNote": "filas=538 atletas=149"
+      },
+      "f4_only": {
+        "queue": {
+          "n": 5,
+          "p50": 777.3,
+          "p95": 781.1,
+          "max": 781.1,
+          "mean": 775.8
+        },
+        "queueNote": [
+          "ok=true abiertas=330"
+        ]
+      },
+      "catalogUnchanged": true,
+      "residue": 0
+    },
+    "factsTablesAnalyzedOnly": {
+      "target": "staging",
+      "at": "2026-12-05T04:51:06.437Z",
+      "runs": 5,
+      "seconds": 43.4,
+      "phases": [
+        "facts"
+      ],
+      "factsInstalled": true,
+      "analyzeAfterSeed": true,
+      "with_facts": {
+        "queue": {
+          "n": 5,
+          "p50": 1240.8,
+          "p95": 1359.8,
+          "max": 1359.8,
+          "mean": 1266.2
+        },
+        "queueNote": [
+          "ok=true abiertas=719"
+        ],
+        "cards": {
+          "n": 5,
+          "p50": 226,
+          "p95": 235.4,
+          "max": 235.4,
+          "mean": 226.9
+        },
+        "cardsNote": "filas=538 atletas=149"
+      },
+      "catalogUnchanged": true,
+      "residue": 0
+    },
+    "staleStats_facts": {
+      "target": "staging",
+      "at": "2026-12-05T04:43:49.868Z",
+      "runs": 5,
+      "seconds": 54,
+      "phases": [
+        "facts"
+      ],
+      "factsInstalled": true,
+      "analyzeAfterSeed": false,
+      "with_facts": {
+        "queue": {
+          "n": 5,
+          "p50": 1895.1,
+          "p95": 1932.2,
+          "max": 1932.2,
+          "mean": 1880.6
+        },
+        "queueNote": [
+          "ok=true abiertas=719"
+        ],
+        "cards": {
+          "n": 5,
+          "p50": 773.2,
+          "p95": 779.6,
+          "max": 779.6,
+          "mean": 771.9
+        },
+        "cardsNote": "filas=538 atletas=149"
+      },
+      "catalogUnchanged": true,
+      "residue": 0
+    },
+    "staleStats_f52_and_f4only": {
+      "target": "staging",
+      "at": "2026-12-05T04:45:51.139Z",
+      "runs": 5,
+      "seconds": 84.6,
+      "phases": [
+        "f5",
+        "f4"
+      ],
+      "factsInstalled": true,
+      "analyzeAfterSeed": false,
+      "with_f5": {
+        "queue": {
+          "n": 5,
+          "p50": 2263.2,
+          "p95": 2510.2,
+          "max": 2510.2,
+          "mean": 2267.8
+        },
+        "queueNote": [
+          "ok=true abiertas=719"
+        ],
+        "cards": {
+          "n": 5,
+          "p50": 1455.3,
+          "p95": 1515.3,
+          "max": 1515.3,
+          "mean": 1458.8
+        },
+        "cardsNote": "filas=538 atletas=149"
+      },
+      "f4_only": {
+        "queue": {
+          "n": 5,
+          "p50": 890.4,
+          "p95": 893,
+          "max": 893,
+          "mean": 890.1
+        },
+        "queueNote": [
+          "ok=true abiertas=330"
+        ]
+      },
+      "catalogUnchanged": true,
+      "residue": 0
+    },
+    "transientAnomaly": {
+      "run": {
+        "target": "staging",
+        "at": "2026-12-05T04:12:35.250Z",
+        "runs": 5,
+        "seconds": 81.3,
+        "phases": [
+          "facts"
+        ],
+        "factsInstalled": true,
+        "with_facts": {
+          "queue": {
+            "n": 5,
+            "p50": 7629.9,
+            "p95": 19064.6,
+            "max": 19064.6,
+            "mean": 8520.9
+          },
+          "queueNote": [
+            "ok=true abiertas=719"
+          ],
+          "cards": {
+            "n": 5,
+            "p50": 762.8,
+            "p95": 768.1,
+            "max": 768.1,
+            "mean": 763.1
+          },
+          "cardsNote": "filas=538 atletas=149"
+        },
+        "catalogUnchanged": true,
+        "residue": 0
+      },
+      "note": "Cola media 8 521 ms (máx 19 065) a las 04:12 UTC, justo después de tres medidas pesadas seguidas; no se reprodujo (04:43: 1 881 ms con las mismas condiciones). Causa no verificable a posteriori; probable contención (autovacuum de las filas revertidas de las medidas previas en una instancia pequeña)."
+    },
+    "failedAttempt": {
+      "at": "2026-12-05T04:13Z",
+      "note": "ANALYZE incluyendo el jsonb de las sesiones: 524 a los 129,9 s (el ANALYZE de las sesiones tardó ≈ 80 s). La transacción terminó en el servidor y se revirtió: 0 residuos, catálogo f53; el reltuples que ANALYZE escribe en el sitio lo restauró el autovacuum a las 04:16 UTC."
+    }
+  },
+  "beforeF52b": {
+    "note": "Revisión con F5.1+F5.2 (catálogo f52), sin ANALYZE. La primera medida superó el límite de la API (524) y sus cifras se recuperaron de los registros de Postgres del proyecto de revisión; ver docs/F5_CHECKPOINT.md.",
+    "scale_ms": {
+      "size105": {
+        "mean": 1557,
+        "max": 1588,
+        "first": 2230
+      },
+      "size149": {
+        "mean": 2214,
+        "max": 2448,
+        "first": 2150
+      }
+    },
+    "profile149": {
+      "target": "staging",
+      "at": "2026-12-05T01:31:17.314Z",
+      "runs": 5,
+      "seconds": 53.9,
+      "queueWithF5": {
+        "n": 5,
+        "p50": 2192.3,
+        "p95": 2261.6,
+        "max": 2261.6,
+        "mean": 2195.5
+      },
+      "queueNote": [
+        "ok=true abiertas=719"
+      ],
+      "f5CardsRows": {
+        "n": 5,
+        "p50": 1071.5,
+        "p95": 1188.5,
+        "max": 1188.5,
+        "mean": 1110
+      },
+      "f5Note": "filas=538 atletas=149",
+      "queueF4Only": {
+        "n": 5,
+        "p50": 1042.2,
+        "p95": 1069.5,
+        "max": 1069.5,
+        "mean": 1045
+      },
+      "f4Note": [
+        "ok=true abiertas=330"
+      ],
+      "catalogUnchanged": true,
+      "residue": 0
+    }
+  }
+}

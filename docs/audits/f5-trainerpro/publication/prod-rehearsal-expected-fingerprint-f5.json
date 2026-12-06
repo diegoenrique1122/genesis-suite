@@ -1,0 +1,341 @@
+{
+  "batch": "f5",
+  "ref": "kfcprkjhlcimdfcxputm",
+  "backup_manifest_sha256": "36b24f1db2a839fc0c32ec403b65bfe681bc3f40da9da4e3188fb4947bb2e89d",
+  "backup_finished_at": "2026-12-05T23:47:18.676Z",
+  "release_commit": "20870184f4384b954f2021a340e1c494376bd88b",
+  "started_at": "2026-12-05T23:56:35.577Z",
+  "finished_at": "2026-12-05T23:57:02.503Z",
+  "pass": true,
+  "previous": {
+    "version": "20261204234500",
+    "history": 91
+  },
+  "base": {
+    "phase": "212|82|41|52|cd5fb77c09d50c95f8ec851a2969923a|e0995e2c01eea2db2a1e02e48b615382|067dd139c97a86c649179d621d87c08d|7f9fb3ee301cab6d042932913af64371|2ed1c1f7f849208592aa30b76a0adf4d|833bb7f994791b5b3cd1da074d423d47",
+    "catalog": {
+      "functions": 212,
+      "policies": 82,
+      "triggers": 41,
+      "tables": 52,
+      "fn_hash": "cd5fb77c09d50c95f8ec851a2969923a",
+      "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+      "acl_hash": "067dd139c97a86c649179d621d87c08d",
+      "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+      "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+      "requires_three_photos": false
+    }
+  },
+  "after_all": {
+    "phase": "220|82|44|56|20df93cc14397e8827075727bb10df68|e0995e2c01eea2db2a1e02e48b615382|4b304fa0cdada6b81e7505dd05d24ade|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2",
+    "catalog": {
+      "functions": 220,
+      "policies": 82,
+      "triggers": 44,
+      "tables": 56,
+      "fn_hash": "20df93cc14397e8827075727bb10df68",
+      "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+      "acl_hash": "4b304fa0cdada6b81e7505dd05d24ade",
+      "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+      "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+      "requires_three_photos": false
+    }
+  },
+  "steps": [
+    {
+      "key": "f5-execution-audit",
+      "version": "20261205010000",
+      "name": "genesis_f5_training_execution_audit",
+      "sha256": "1ecf86c596aaad999347fd168ae6379859ad0e728b2e1eb087f60ffd18dd6a42",
+      "before": {
+        "phase": "212|82|41|52|cd5fb77c09d50c95f8ec851a2969923a|e0995e2c01eea2db2a1e02e48b615382|067dd139c97a86c649179d621d87c08d|7f9fb3ee301cab6d042932913af64371|2ed1c1f7f849208592aa30b76a0adf4d|833bb7f994791b5b3cd1da074d423d47",
+        "catalog": {
+          "functions": 212,
+          "policies": 82,
+          "triggers": 41,
+          "tables": 52,
+          "fn_hash": "cd5fb77c09d50c95f8ec851a2969923a",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "067dd139c97a86c649179d621d87c08d",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "213|82|41|53|daa4a31f9558ec2c738cfc9ed9cf3082|e0995e2c01eea2db2a1e02e48b615382|38c1808145621c717573453a7796f3c7|7f9fb3ee301cab6d042932913af64371|9db64f4012b547f101f01ec0dfd918e3|114cc5ae35f2151ee1a92ed4415b5018",
+        "catalog": {
+          "functions": 213,
+          "policies": 82,
+          "triggers": 41,
+          "tables": 53,
+          "fn_hash": "daa4a31f9558ec2c738cfc9ed9cf3082",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "38c1808145621c717573453a7796f3c7",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 1098,
+      "data": {
+        "changed": [],
+        "created": [
+          {
+            "table": "private.training_exercise_catalog",
+            "rows": 101
+          }
+        ],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f5-training-insights",
+      "version": "20261205020000",
+      "name": "genesis_f5_training_insights",
+      "sha256": "10f14f79ca8bb9054af8cf9620f66388838268df07f8f618db148e493631aa98",
+      "before": {
+        "phase": "213|82|41|53|daa4a31f9558ec2c738cfc9ed9cf3082|e0995e2c01eea2db2a1e02e48b615382|38c1808145621c717573453a7796f3c7|7f9fb3ee301cab6d042932913af64371|9db64f4012b547f101f01ec0dfd918e3|114cc5ae35f2151ee1a92ed4415b5018",
+        "catalog": {
+          "functions": 213,
+          "policies": 82,
+          "triggers": 41,
+          "tables": 53,
+          "fn_hash": "daa4a31f9558ec2c738cfc9ed9cf3082",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "38c1808145621c717573453a7796f3c7",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "217|82|42|54|26189dfb4a9943c8d591164de8fb196e|e0995e2c01eea2db2a1e02e48b615382|497f9d59d00f85f48acfc3c43fa94ec8|7f9fb3ee301cab6d042932913af64371|12c4640679048aaaa6052758887de88c|031c5707dec59e87da6fcbfbb5fa9716",
+        "catalog": {
+          "functions": 217,
+          "policies": 82,
+          "triggers": 42,
+          "tables": 54,
+          "fn_hash": "26189dfb4a9943c8d591164de8fb196e",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "497f9d59d00f85f48acfc3c43fa94ec8",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 920,
+      "data": {
+        "changed": [],
+        "created": [
+          {
+            "table": "private.training_volume_references",
+            "rows": 0
+          }
+        ],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f5-insights-facts",
+      "version": "20261205030000",
+      "name": "genesis_f5_training_insights_facts",
+      "sha256": "9dbe3439ae25f815b3c9e8fa2a7694d7a024fa8a87d0c42a00d7c9186f9a5999",
+      "before": {
+        "phase": "217|82|42|54|26189dfb4a9943c8d591164de8fb196e|e0995e2c01eea2db2a1e02e48b615382|497f9d59d00f85f48acfc3c43fa94ec8|7f9fb3ee301cab6d042932913af64371|12c4640679048aaaa6052758887de88c|031c5707dec59e87da6fcbfbb5fa9716",
+        "catalog": {
+          "functions": 217,
+          "policies": 82,
+          "triggers": 42,
+          "tables": 54,
+          "fn_hash": "26189dfb4a9943c8d591164de8fb196e",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "497f9d59d00f85f48acfc3c43fa94ec8",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "220|82|44|56|6d7809202d42d5cb547170150aa48af2|e0995e2c01eea2db2a1e02e48b615382|4b304fa0cdada6b81e7505dd05d24ade|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2",
+        "catalog": {
+          "functions": 220,
+          "policies": 82,
+          "triggers": 44,
+          "tables": 56,
+          "fn_hash": "6d7809202d42d5cb547170150aa48af2",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "4b304fa0cdada6b81e7505dd05d24ade",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 1031,
+      "data": {
+        "changed": [],
+        "created": [
+          {
+            "table": "private.training_exercise_facts",
+            "rows": 0
+          },
+          {
+            "table": "private.training_exercise_occurrences",
+            "rows": 0
+          }
+        ],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f5-coverage-plan",
+      "version": "20261205040000",
+      "name": "genesis_f5_triage_coverage_plan",
+      "sha256": "1b957441635c40a99a98782b29add76776d4d708bcfcd2df1a8b41f4fa965144",
+      "before": {
+        "phase": "220|82|44|56|6d7809202d42d5cb547170150aa48af2|e0995e2c01eea2db2a1e02e48b615382|4b304fa0cdada6b81e7505dd05d24ade|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2",
+        "catalog": {
+          "functions": 220,
+          "policies": 82,
+          "triggers": 44,
+          "tables": 56,
+          "fn_hash": "6d7809202d42d5cb547170150aa48af2",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "4b304fa0cdada6b81e7505dd05d24ade",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "220|82|44|56|20df93cc14397e8827075727bb10df68|e0995e2c01eea2db2a1e02e48b615382|4b304fa0cdada6b81e7505dd05d24ade|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2",
+        "catalog": {
+          "functions": 220,
+          "policies": 82,
+          "triggers": 44,
+          "tables": 56,
+          "fn_hash": "20df93cc14397e8827075727bb10df68",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "4b304fa0cdada6b81e7505dd05d24ade",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 1113,
+      "data": {
+        "changed": [],
+        "created": [],
+        "dropped": []
+      }
+    }
+  ],
+  "suites": {
+    "f0/10_characterization.sql": {
+      "total": 40,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f0/20_plan_caps_permissions.sql": {
+      "total": 77,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "onboarding/optional_photos_restore.sql": {
+      "total": 13,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f1/10_goal_contract.sql": {
+      "total": 24,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f1/20_notification_index.sql": {
+      "total": 6,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f2/10_nutrition_proposals.sql": {
+      "total": 46,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f2/20_nutrition_schedule.sql": {
+      "total": 32,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f2/30_review_adjustments.sql": {
+      "total": 29,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f3/10_discipline_today.sql": {
+      "total": 62,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f3/20_legacy_paths.sql": {
+      "total": 12,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f4/10_triage_rules.sql": {
+      "total": 43,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f4/20_triage_rpc.sql": {
+      "total": 49,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "evaluation/10_evaluation_continuity.sql": {
+      "total": 69,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "evaluation/20_answers_contract.sql": {
+      "total": 56,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "d13/10_time_zone_catalog.sql": {
+      "total": 12,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f5/10_execution_contract.sql": {
+      "total": 33,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f5/20_training_insights.sql": {
+      "total": 58,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f5/30_training_facts.sql": {
+      "total": 20,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f5/40_triage_coverage_plan.sql": {
+      "total": 8,
+      "failed": 0,
+      "failed_ids": []
+    }
+  },
+  "tests_total": 689,
+  "tests_failed": 0,
+  "residue": 0,
+  "cycle": {
+    "revert_each_step_equals_previous": true,
+    "revert_all_equals_base": true,
+    "data_after_revert_equals_backup": true,
+    "reapply_each_step_equals_first_apply": true,
+    "data_after_reapply_equals_first_apply": true,
+    "suites_left_no_data": true
+  }
+}

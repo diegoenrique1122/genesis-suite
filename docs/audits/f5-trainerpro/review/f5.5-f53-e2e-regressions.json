@@ -1,0 +1,1555 @@
+{
+  "at": "2026-12-05T04:41:51.732Z",
+  "target": "tmavvpogmyhecocmhrtz (genesis-f5-review), catálogo f53 (F5.1+F5.2+F5.2b), historial 100",
+  "app": "paquete de esta rama con vite preview local; compuertas V2 e invitaciones ausentes",
+  "suites": {
+    "F3": {
+      "run": "f34a8095",
+      "at": "2026-12-05T04:23:25.563Z",
+      "fatal": null,
+      "pass": 24,
+      "total": 24,
+      "results": [
+        {
+          "id": "G0",
+          "pass": true,
+          "desc": "destino: genesis-f5-review (nunca producción)",
+          "expected": "tmavvpogmyhecocmhrtz",
+          "observed": "tmavvpogmyhecocmhrtz"
+        },
+        {
+          "id": "K0",
+          "pass": true,
+          "desc": "paquete de F3: apunta al destino, sin el ref de producción, sin compuertas en el entorno ni archivos .env",
+          "expected": "true/false/0/0",
+          "observed": "true/false/0/0"
+        },
+        {
+          "id": "S0",
+          "pass": true,
+          "desc": "datos QA: Super Admin, 4 coaches y 6 atletas; planes semanales F2 aprobados y seleccionados con las RPC del coach",
+          "expected": "5/6",
+          "observed": "5/6"
+        },
+        {
+          "id": "P.1",
+          "pass": true,
+          "desc": "el coach Élite define el calendario en la interfaz (EN): hoy entreno, mañana descanso, desde hoy y en la zona del plan",
+          "expected": "200/true/America/Bogota",
+          "observed": "200/true/America/Bogota"
+        },
+        {
+          "id": "P.2",
+          "pass": true,
+          "desc": "atleta (móvil, ES): hoy entreno por el calendario del coach, variante de entreno con 3 comidas y ninguna respuesta preseleccionada",
+          "expected": "true/true/3/0/0 de 3 con registro",
+          "observed": "true/true/3/0/0 de 3 con registro"
+        },
+        {
+          "id": "P.3",
+          "pass": true,
+          "desc": "comida declarada sin foto: REALIZADO con su versión e identidad; ninguna foto exigida ni subida",
+          "expected": "200/Realizado/REALIZADO/<uuid>/false/0",
+          "observed": "200/Realizado/REALIZADO/<uuid>/false/0"
+        },
+        {
+          "id": "P.4",
+          "pass": true,
+          "desc": "día de descanso explícito (EN, escritorio): variante de descanso con 2 comidas; entrenamiento no programado",
+          "expected": "true/2/true",
+          "observed": "true/2/true"
+        },
+        {
+          "id": "P.5",
+          "pass": true,
+          "desc": "Disciplina muestra la sesión registrada (1 de 3 series, el resto sin dato) sin volver a preguntar por el entrenamiento",
+          "expected": "true/true/0/1 registrada sin detalle; 1 de 1 con registro",
+          "observed": "true/true/0/1 registrada sin detalle; 1 de 1 con registro"
+        },
+        {
+          "id": "P.5b",
+          "pass": true,
+          "desc": "sesión sin detalle en día de descanso: «registrada; ejecución detallada no disponible», actividad adicional sin penalización",
+          "expected": "true/true/Not applicable",
+          "observed": "true/true/Not applicable"
+        },
+        {
+          "id": "P.6",
+          "pass": true,
+          "desc": "edición obsoleta desde otra sesión: conflicto visible, no sobrescribe; al recargar se ve el cambio del móvil",
+          "expected": "false/Parcial/PARCIAL/2",
+          "observed": "false/Parcial/PARCIAL/2"
+        },
+        {
+          "id": "P.7",
+          "pass": true,
+          "desc": "foto opcional: comprimida y guardada en Storage privado; el estado sigue «Sin registrar» y las métricas no cambian",
+          "expected": "200/Sin registrar/1 realizada y 1 parcial; 2 de 3 con registro/1/true",
+          "observed": "200/Sin registrar/1 realizada y 1 parcial; 2 de 3 con registro/1/true"
+        },
+        {
+          "id": "P.8",
+          "pass": true,
+          "desc": "corte de red tras aplicar: «Reintentar» reenvía la misma petición; el servidor la reconoce (replayed) y la revisión sube una sola vez",
+          "expected": "4/true/4",
+          "observed": "4/true/4"
+        },
+        {
+          "id": "P.9",
+          "pass": true,
+          "desc": "subida fallida (conflicto): la foto temporal propia se borra; la evidencia ya referenciada sigue intacta",
+          "expected": "200/false/200/1/true",
+          "observed": "200/false/200/1/true"
+        },
+        {
+          "id": "P.10",
+          "pass": true,
+          "desc": "comida fuera del plan (no cuenta) y hábitos: 2,5 L; sueño y pasos vacíos quedan null",
+          "expected": "1/Fruta a media tarde/2.5/null/null/2 realizadas y 1 parcial; 3 de 3 con registro",
+          "observed": "1/Fruta a media tarde/2.5/null/null/2 realizadas y 1 parcial; 3 de 3 con registro"
+        },
+        {
+          "id": "P.11",
+          "pass": true,
+          "desc": "cambio de plan el mismo día: lo previsto pasa a la versión 2 (2 comidas); las 3 declaraciones de la versión 1 se conservan aparte, sin inflar el denominador",
+          "expected": "2/3/0 de 2 con registro/3/<uuid>",
+          "observed": "2/3/0 de 2 con registro/3/<uuid>"
+        },
+        {
+          "id": "P.12",
+          "pass": true,
+          "desc": "coach Élite (EN): previsto con versión 2 y aviso de cambio en el día; Trainer Pro sin clasificar por detalle insuficiente; declaraciones de la versión 1 como superadas; detalle técnico; hábitos sin dato visibles",
+          "expected": "true/true/true/true/true/true",
+          "observed": "true/true/true/true/true/true"
+        },
+        {
+          "id": "P.13",
+          "pass": true,
+          "desc": "día sin interacción: nada preseleccionado, 0 de 3 con registro, sin calendario = planificación desconocida (sin descanso ni incumplimiento inventados); sin registro diario creado",
+          "expected": "0/0 de 3 con registro/true/null/OPEN",
+          "observed": "0/0 de 3 con registro/true/null/OPEN"
+        },
+        {
+          "id": "P.14",
+          "pass": true,
+          "desc": "servidor: Evolución, Ignición, Élite ajeno y otro atleta rechazados; atleta Evolución no elegible; Super Admin solo lectura; UI de Evolución sin Disciplina",
+          "expected": "DENIED/DENIED/DENIED/DENIED/NOT_ELIGIBLE/OK/FORBIDDEN/1",
+          "observed": "DENIED/DENIED/DENIED/DENIED/NOT_ELIGIBLE/OK/FORBIDDEN/1"
+        },
+        {
+          "id": "P.15",
+          "pass": true,
+          "desc": "Women's: la respuesta de Disciplina no contiene datos hormonales ni del diario, y las funciones de F3 no leen sus tablas",
+          "expected": "false/false",
+          "observed": "false/false"
+        },
+        {
+          "id": "G.escritorio",
+          "pass": true,
+          "desc": "7 perfiles × 4 apps (escritorio): acceso solo donde corresponde y bloqueo esperado en el resto",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "G.movil",
+          "pass": true,
+          "desc": "7 perfiles × 4 apps (movil): acceso solo donde corresponde y bloqueo esperado en el resto",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "N0",
+          "pass": true,
+          "desc": "red: 0 peticiones al proyecto de producción",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "N1",
+          "pass": true,
+          "desc": "sin errores de página",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "Z",
+          "pass": true,
+          "desc": "limpieza: 0 cuentas, perfiles, avisos, programas, planes, diarios, sesiones, fotos y filas privadas de F3 de la corrida",
+          "expected": "0/0/0/0/0/0/0/0/0/0",
+          "observed": "0/0/0/0/0/0/0/0/0/0"
+        }
+      ]
+    },
+    "F4": {
+      "run": "f43eee32",
+      "at": "2026-12-05T04:25:51.453Z",
+      "fatal": null,
+      "pass": 23,
+      "total": 23,
+      "results": [
+        {
+          "id": "G0",
+          "pass": true,
+          "desc": "destino: genesis-f5-review (nunca producción)",
+          "expected": "tmavvpogmyhecocmhrtz",
+          "observed": "tmavvpogmyhecocmhrtz"
+        },
+        {
+          "id": "K0",
+          "pass": true,
+          "desc": "paquete de F4: apunta al destino, sin el ref de producción, sin compuertas en el entorno ni archivos .env",
+          "expected": "true/false/0/0",
+          "observed": "true/false/0/0"
+        },
+        {
+          "id": "S0",
+          "pass": true,
+          "desc": "datos QA: Super Admin (con su perfil base), 4 coaches y 5 atletas; plan F2 aprobado y seleccionado por el coach; mensaje y Women's compartido por la atleta",
+          "expected": "5/5",
+          "observed": "5/5"
+        },
+        {
+          "id": "H.1",
+          "pass": true,
+          "desc": "coach Élite (EN): chat pendiente, Women's, arranque sin registros, renovación, hito y objetivo ambiguo; sin UUID ni texto del mensaje; resumen de no evaluables; ≤ 32 KiB",
+          "expected": "CHAT,GOAL_AMBIGUOUS,INACTIVITY,MILESTONE,RENEWAL,WOMENS/Today/false/false/1/true",
+          "observed": "CHAT,GOAL_AMBIGUOUS,INACTIVITY,MILESTONE,RENEWAL,WOMENS/Today/false/false/1/true"
+        },
+        {
+          "id": "H.1b",
+          "pass": true,
+          "desc": "arranque: motivo, día de programa, horas ≥ 72, ancla «program start» y zona explícita",
+          "expected": "true/true/true",
+          "observed": "true/true/true"
+        },
+        {
+          "id": "H.2",
+          "pass": true,
+          "desc": "coach Evolución (móvil, ES): objetivo ambiguo, hito y renovación; ni Women's ni inactividad; «sin cadencia autorizada»; sin desbordamiento horizontal",
+          "expected": "GOAL_AMBIGUOUS,MILESTONE,RENEWAL/Hoy/true/0",
+          "observed": "GOAL_AMBIGUOUS,MILESTONE,RENEWAL/Hoy/true/0"
+        },
+        {
+          "id": "H.3",
+          "pass": true,
+          "desc": "coach Ignición: solo la rutina por auditar (sin propuestas ni nutrición versionada); «Revisar» abre la ficha en Entreno",
+          "expected": "ROUTINE/<uuid>/training",
+          "observed": "ROUTINE/<uuid>/training"
+        },
+        {
+          "id": "H.4",
+          "pass": true,
+          "desc": "Super Admin, atleta Ignición, Evolución y Élite: la bandeja del coach se rechaza en el servidor; Super Admin entra a su panel",
+          "expected": "DENIED/DENIED/DENIED/DENIED//super-admin",
+          "observed": "DENIED/DENIED/DENIED/DENIED//super-admin"
+        },
+        {
+          "id": "D.1",
+          "pass": true,
+          "desc": "las lecturas no envían mensajes, ni crean avisos, ni cambian programas o planes, ni registran eventos",
+          "expected": "1/12/5/1/0",
+          "observed": "1/12/5/1/0"
+        },
+        {
+          "id": "L.1",
+          "pass": true,
+          "desc": "«Responder»: chat directo con la atleta seleccionada, sin borrador; «Revisar» de inactividad: ficha en Seguimiento (Disciplina)",
+          "expected": "true//0/1",
+          "observed": "true//0/1"
+        },
+        {
+          "id": "C.1",
+          "pass": true,
+          "desc": "borrador preparado para el atleta correcto, sin datos íntimos y SIN envío automático",
+          "expected": "true/true/0",
+          "observed": "true/true/0"
+        },
+        {
+          "id": "C.2",
+          "pass": true,
+          "desc": "confirmación con el texto editado y revalidación VALID; envío al confirmar; tarjeta marcada «información pedida» (misma clave, revisión 1)",
+          "expected": "true/0/1/true/APPLIED/INFO_REQUESTED/inactivity:<uuid>:1796012631615/1/true",
+          "observed": "true/0/1/true/APPLIED/INFO_REQUESTED/inactivity:<uuid>:1796012631615/1/true"
+        },
+        {
+          "id": "C.3",
+          "pass": true,
+          "desc": "recargar el chat no vuelve a preparar el borrador",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "C.4",
+          "pass": true,
+          "desc": "felicitar → borrador con el hito; «Descartar borrador» lo vacía, no envía y la tarjeta sigue abierta",
+          "expected": "true//0/OPEN/0",
+          "observed": "true//0/OPEN/0"
+        },
+        {
+          "id": "W.1",
+          "pass": true,
+          "desc": "Women's revocado con la página abierta: aplazar devuelve SOURCE_RESOLVED, aviso «ya no aplica» y la tarjeta desaparece al releer",
+          "expected": "1/SOURCE_RESOLVED/true/0/null",
+          "observed": "1/SOURCE_RESOLVED/true/0/null"
+        },
+        {
+          "id": "K.1",
+          "pass": true,
+          "desc": "A descarta; B (móvil, página antigua) aplaza la misma tarjeta → CONFLICT visible, B relee y la tarjeta ya no está pendiente; queda DISMISSED revisión 1; sin desbordes",
+          "expected": "APPLIED/CONFLICT/true/0/DISMISSED/1/0",
+          "observed": "APPLIED/CONFLICT/true/0/DISMISSED/1/0"
+        },
+        {
+          "id": "K.2",
+          "pass": true,
+          "desc": "«Descartadas» → Reabrir: la tarjeta vuelve a pendientes (revisión 2); descartar no borró el origen",
+          "expected": "APPLIED/OPEN/2",
+          "observed": "APPLIED/OPEN/2"
+        },
+        {
+          "id": "A.1",
+          "pass": true,
+          "desc": "atleta Élite (EN, móvil): renovación e hito sin cobros ni puntuaciones; descartar el hito lo retira y persiste tras recargar; sin desbordes",
+          "expected": "MILESTONE,RENEWAL/true/APPLIED/0/RENEWAL/0",
+          "observed": "MILESTONE,RENEWAL/true/APPLIED/0/RENEWAL/0"
+        },
+        {
+          "id": "A.2",
+          "pass": true,
+          "desc": "descartar otra vez: ALREADY_DISMISSED; atleta Evolución ve renovación e hito; atleta Ignición (programa reciente) sin recordatorios",
+          "expected": "ALREADY_DISMISSED/MILESTONE,RENEWAL/0",
+          "observed": "ALREADY_DISMISSED/MILESTONE,RENEWAL/0"
+        },
+        {
+          "id": "R.1",
+          "pass": true,
+          "desc": "coaches referidos: lector canónico (0 atletas activos / tope 149) en el servidor y en Ajustes",
+          "expected": "1/0/149/true",
+          "observed": "1/0/149/true"
+        },
+        {
+          "id": "N0",
+          "pass": true,
+          "desc": "red: 0 peticiones al proyecto de producción",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "N1",
+          "pass": true,
+          "desc": "sin errores de página",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "Z",
+          "pass": true,
+          "desc": "limpieza: 0 cuentas, perfiles, mensajes, avisos, programas, planes y filas privadas (F4 y Women's) de la corrida",
+          "expected": "0/0/0/0/0/0/0/0",
+          "observed": "0/0/0/0/0/0/0/0"
+        }
+      ]
+    },
+    "EVAL": {
+      "run": "ev3e0050",
+      "at": "2026-12-05T04:29:45.363Z",
+      "fatal": null,
+      "pass": 66,
+      "total": 66,
+      "results": [
+        {
+          "id": "K0",
+          "pass": true,
+          "desc": "paquete de esta rama: apunta a revisión y no contiene el ref de producción",
+          "expected": "true/false",
+          "observed": "true/false"
+        },
+        {
+          "id": "K1",
+          "pass": true,
+          "desc": "EVAL instalada en revisión (servidor)",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "S0",
+          "pass": true,
+          "desc": "fixtures: J sin propuesta, X con cuestionario v1, C2 sin programa, N2 nuevo con datos heredados",
+          "expected": "PREPARE_PROPOSAL/COMPLETE_MISSING/SURVEY_WAITS_PROGRAM/NUTRITION_NOT_INCLUDED",
+          "observed": "PREPARE_PROPOSAL/COMPLETE_MISSING/SURVEY_WAITS_PROGRAM/NUTRITION_NOT_INCLUDED"
+        },
+        {
+          "id": "S0b",
+          "pass": true,
+          "desc": "fixture M: el servidor indica exactamente los datos que faltan y el siguiente paso",
+          "expected": "schedule,meals,activityLevel,trainingSessions/COMPLETE_MISSING",
+          "observed": "schedule,meals,activityLevel,trainingSessions/COMPLETE_MISSING"
+        },
+        {
+          "id": "V1.1",
+          "pass": true,
+          "desc": "J: General explica el siguiente paso único (preparar la propuesta)",
+          "expected": "PREPARE_PROPOSAL",
+          "observed": "PREPARE_PROPOSAL"
+        },
+        {
+          "id": "V1.2",
+          "pass": true,
+          "desc": "J: el texto dice que no hace falta volver a preguntar",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V1.3",
+          "pass": true,
+          "desc": "J: «Abrir Nutrición» lleva a la pestaña con «Preparar propuesta»",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V1.3b",
+          "pass": true,
+          "desc": "J: sin zona horaria confirmada no se puede preparar (no se inventa)",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V1.4",
+          "pass": true,
+          "desc": "J: la propuesta queda como borrador (READY), no aprobada",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V1.5",
+          "pass": true,
+          "desc": "J: la encuesta sigue teniendo una sola revisión (no se re-preguntó)",
+          "expected": "1",
+          "observed": "1"
+        },
+        {
+          "id": "V2.1",
+          "pass": true,
+          "desc": "X: la encuesta muestra versión del cuestionario y lo que falta",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V2.2",
+          "pass": true,
+          "desc": "X: ya no hay botón para reabrir la encuesta por un segundo canal",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "V2.3",
+          "pass": true,
+          "desc": "X: «Preparar propuesta semanal» se aclaró como borrador manual",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "V2.4",
+          "pass": true,
+          "desc": "X: lleva a General con el formulario y el motivo nutricional preseleccionado",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V3.1",
+          "pass": true,
+          "desc": "confirmación previa: atleta, alcance, motivo, datos a revisar (con lo que falta), qué se conserva y estado del plan",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V3.2",
+          "pass": true,
+          "desc": "el envío no ocurre hasta confirmar",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "V3.3",
+          "pass": true,
+          "desc": "una sola solicitud abierta; siguiente paso: esperar al atleta",
+          "expected": "1/REASSESSMENT_PENDING_ATHLETE",
+          "observed": "1/REASSESSMENT_PENDING_ATHLETE"
+        },
+        {
+          "id": "V3.4",
+          "pass": true,
+          "desc": "un solo aviso al atleta con el título acordado y destino /client",
+          "expected": "1/Actualiza tu evaluación//client",
+          "observed": "1/Actualiza tu evaluación//client"
+        },
+        {
+          "id": "V3.5",
+          "pass": true,
+          "desc": "pestaña antigua: mensaje accionable y muestra la solicitud vigente para continuarla",
+          "expected": "1/1",
+          "observed": "1/1"
+        },
+        {
+          "id": "V4.1",
+          "pass": true,
+          "desc": "El Arquitecto remite a «Revisar mi evaluación» y no ofrece otro formulario (ni encuesta, ni actividad, ni datos que faltan)",
+          "expected": "0/0/0",
+          "observed": "0/0/0"
+        },
+        {
+          "id": "V5.1",
+          "pass": true,
+          "desc": "mensaje recomendado al atleta",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V5.2",
+          "pass": true,
+          "desc": "contraste del aviso (tema oscuro) ≥ 4,5:1",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V5.3",
+          "pass": true,
+          "desc": "foco en el primer campo del formulario",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V5.4",
+          "pass": true,
+          "desc": "respuestas anteriores precargadas; lo que falta, vacío y resaltado",
+          "expected": "avena, yogur, pollo, arroz//2",
+          "observed": "avena, yogur, pollo, arroz//2"
+        },
+        {
+          "id": "V5.5",
+          "pass": true,
+          "desc": "sin desbordamiento horizontal en móvil",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V6.1",
+          "pass": true,
+          "desc": "confirmación de reemplazo",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V6.2",
+          "pass": true,
+          "desc": "la anterior queda cancelada y hay una sola abierta; un aviso nuevo (2 en total)",
+          "expected": "CANCELLED,PENDING_ATHLETE/1/2",
+          "observed": "CANCELLED,PENDING_ATHLETE/1/2"
+        },
+        {
+          "id": "V7.1",
+          "pass": true,
+          "desc": "el envío sobre la solicitud reemplazada se rechaza con un mensaje accionable",
+          "expected": "PENDING_ATHLETE",
+          "observed": "PENDING_ATHLETE"
+        },
+        {
+          "id": "V7.2",
+          "pass": true,
+          "desc": "la pestaña se actualiza a la solicitud vigente sin perder lo escrito",
+          "expected": "HIGH/5",
+          "observed": "HIGH/5"
+        },
+        {
+          "id": "V7.3",
+          "pass": true,
+          "desc": "enviada: el coach revisa; un solo aviso al coach",
+          "expected": "PENDING_COACH/1",
+          "observed": "PENDING_COACH/1"
+        },
+        {
+          "id": "V8.1",
+          "pass": true,
+          "desc": "nueva revisión 2 con origen REASSESSMENT y cuestionario v2; la revisión 1 intacta",
+          "expected": "2/REASSESSMENT/2/81e21680c19d9739f741d2b1be0f0da5",
+          "observed": "2/REASSESSMENT/2/81e21680c19d9739f741d2b1be0f0da5"
+        },
+        {
+          "id": "V8.2",
+          "pass": true,
+          "desc": "objetivo, estado global, alta y datos del perfil sin cambios",
+          "expected": "{\"goal\":\"MUSCLE_GAIN\",\"routine_status\":\"APPROVED\",\"is_onboarded\":true,\"food_preferences\":null,\"weight\":78}",
+          "observed": "{\"goal\":\"MUSCLE_GAIN\",\"routine_status\":\"APPROVED\",\"is_onboarded\":true,\"food_preferences\":null,\"weight\":78}"
+        },
+        {
+          "id": "V8.3",
+          "pass": true,
+          "desc": "sin zona del plan no se inventa: siguiente paso «preparar la propuesta» de la revisión nueva",
+          "expected": "PREPARE_PROPOSAL",
+          "observed": "PREPARE_PROPOSAL"
+        },
+        {
+          "id": "V8.4",
+          "pass": true,
+          "desc": "un aviso individual al atleta con destino /client; ninguno al propio coach",
+          "expected": "1//client/0",
+          "observed": "1//client/0"
+        },
+        {
+          "id": "V8.5",
+          "pass": true,
+          "desc": "propuesta de la revisión 2 como borrador (no aprobada); siguiente paso: revisarla",
+          "expected": "true/2/PROPOSAL_READY",
+          "observed": "true/2/PROPOSAL_READY"
+        },
+        {
+          "id": "V9.1",
+          "pass": true,
+          "desc": "sin opción «Nuevo» cuando el protocolo ya avanzó",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "V9.2",
+          "pass": true,
+          "desc": "Aprobado → En auditoría sigue disponible",
+          "expected": "PENDING_AUDIT",
+          "observed": "PENDING_AUDIT"
+        },
+        {
+          "id": "V9.3",
+          "pass": true,
+          "desc": "volver a «Nuevo» por la API se rechaza en el servidor",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V9.4",
+          "pass": true,
+          "desc": "atleta nuevo: «Nuevo» se muestra como estado inicial, deshabilitado",
+          "expected": "true/true",
+          "observed": "true/true"
+        },
+        {
+          "id": "V9.5",
+          "pass": true,
+          "desc": "programa solo de entrenamiento: el siguiente paso lo dice",
+          "expected": "NUTRITION_NOT_INCLUDED",
+          "observed": "NUTRITION_NOT_INCLUDED"
+        },
+        {
+          "id": "V10.1",
+          "pass": true,
+          "desc": "el paso tiene salida al portal (no bloquea la plataforma)",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V10.2",
+          "pass": true,
+          "desc": "solo cambia el peso: preferencias y dieta conservadas",
+          "expected": "{\"fats\":[\"aguacate\",\"oliva\"],\"carbs\":[\"arroz\",\"avena\"],\"proteins\":[\"pollo\",\"huevo\"]}|{\"meals\":[],\"totals\":{\"fats\":60,\"carbs\":250,\"protein\":150},\"weekly_calendar\":[]}|80",
+          "observed": "{\"fats\":[\"aguacate\",\"oliva\"],\"carbs\":[\"arroz\",\"avena\"],\"proteins\":[\"pollo\",\"huevo\"]}|{\"meals\":[],\"totals\":{\"fats\":60,\"carbs\":250,\"protein\":150},\"weekly_calendar\":[]}|80"
+        },
+        {
+          "id": "V10.3",
+          "pass": true,
+          "desc": "con preferencias previas no se abre el laboratorio: pasa a revisión del coach",
+          "expected": "PENDING_AUDIT/0",
+          "observed": "PENDING_AUDIT/0"
+        },
+        {
+          "id": "V11.1",
+          "pass": true,
+          "desc": "EN: título y texto del paso pendiente traducidos",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V11.2",
+          "pass": true,
+          "desc": "tema claro de la marca del coach y contraste ≥ 4,5:1",
+          "expected": "light/true",
+          "observed": "light/true"
+        },
+        {
+          "id": "V11.3",
+          "pass": true,
+          "desc": "la encuesta no se pidió sin programa (no aparece como pendiente de responder)",
+          "expected": "SURVEY_WAITS_PROGRAM",
+          "observed": "SURVEY_WAITS_PROGRAM"
+        },
+        {
+          "id": "V12.1",
+          "pass": true,
+          "desc": "un coach ajeno no lee ni solicita (42501)",
+          "expected": "42501/42501",
+          "observed": "42501/42501"
+        },
+        {
+          "id": "V14.1",
+          "pass": true,
+          "desc": "J (respuesta completa sin versión registrada): El Arquitecto no pide ningún dato ni la encuesta",
+          "expected": "0/0",
+          "observed": "0/0"
+        },
+        {
+          "id": "V14.2",
+          "pass": true,
+          "desc": "M: se piden solo los 4 datos que faltan (horario, comidas, actividad, sesiones); ni la encuesta completa ni lo ya respondido",
+          "expected": "schedule,meals,activityLevel,trainingSessions/4/0/0",
+          "observed": "schedule,meals,activityLevel,trainingSessions/4/0/0"
+        },
+        {
+          "id": "V14.2b",
+          "pass": true,
+          "desc": "M: contraste del aviso y de las etiquetas del formulario (tema light) ≥ 4,5:1",
+          "expected": "≥ 4.5",
+          "observed": "6.5 / 6.5"
+        },
+        {
+          "id": "V14.3",
+          "pass": true,
+          "desc": "M: no se puede guardar hasta completar cada dato con un valor válido",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "V14.4",
+          "pass": true,
+          "desc": "M: viajan solo los datos que faltaban; nueva revisión 2 con origen «datos que faltaban» (desde la 1, con sus campos) y cuestionario v2",
+          "expected": "200/activityLevel,meals,schedule,trainingSessions/2/MISSING_UPDATE/2/1/[\"schedule\", \"meals\", \"activityLevel\", \"trainingSessions\"]",
+          "observed": "200/activityLevel,meals,schedule,trainingSessions/2/MISSING_UPDATE/2/1/[\"schedule\", \"meals\", \"activityLevel\", \"trainingSessions\"]"
+        },
+        {
+          "id": "V14.5",
+          "pass": true,
+          "desc": "M: la revisión 1 queda intacta y la 2 conserva objetivo, alimentos, alergias y evitar, con los datos aportados",
+          "expected": "46b887dd45bf18115dd70c2424054e21/Ganar masa muscular|huevo, arepa, pollo, arroz, avena|Ninguna|Pescado|Mañanas; cocino los domingos|3|LIGHT|2",
+          "observed": "46b887dd45bf18115dd70c2424054e21/Ganar masa muscular|huevo, arepa, pollo, arroz, avena|Ninguna|Pescado|Mañanas; cocino los domingos|3|LIGHT|2"
+        },
+        {
+          "id": "V14.5b",
+          "pass": true,
+          "desc": "M: la revisión 1 sigue sin los datos que faltaban (no se reescribe el historial)",
+          "expected": "///",
+          "observed": "///"
+        },
+        {
+          "id": "V14.6",
+          "pass": true,
+          "desc": "M: el plan vigente, el objetivo, las preferencias y el semáforo no cambian",
+          "expected": "MUSCLE_GAIN|APPROVED|07d83f1581f5f1f8d712f27f876ffc9a|d41d8cd98f00b204e9800998ecf8427e|d41d8cd98f00b204e9800998ecf8427e",
+          "observed": "MUSCLE_GAIN|APPROVED|07d83f1581f5f1f8d712f27f876ffc9a|d41d8cd98f00b204e9800998ecf8427e|d41d8cd98f00b204e9800998ecf8427e"
+        },
+        {
+          "id": "V14.7",
+          "pass": true,
+          "desc": "M: el siguiente paso deja de ser «completar datos» y El Arquitecto ya no pide nada",
+          "expected": "false/0",
+          "observed": "false/0"
+        },
+        {
+          "id": "V14.8",
+          "pass": true,
+          "desc": "pestaña antigua (móvil): mensaje accionable, el formulario desaparece y no se crea otra revisión",
+          "expected": "0/2",
+          "observed": "0/2"
+        },
+        {
+          "id": "V14.8b",
+          "pass": true,
+          "desc": "pestaña antigua (móvil): el estado de la propuesta se lee (≥ 4,5:1)",
+          "expected": "≥ 4.5",
+          "observed": "5.44"
+        },
+        {
+          "id": "V14.9",
+          "pass": true,
+          "desc": "coach: la revisión muestra su origen y el cuestionario v2, sin datos pendientes",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "V13.1",
+          "pass": true,
+          "desc": "solo nutrición: el formulario no muestra campos de entrenamiento",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "V13.2",
+          "pass": true,
+          "desc": "solo nutrición (precargada de la encuesta) enviada: PENDING_COACH, se guarda solo «nutrition» y sin base de entrenamiento",
+          "expected": "PENDING_COACH/nutrition/",
+          "observed": "PENDING_COACH/nutrition/"
+        },
+        {
+          "id": "V13.3",
+          "pass": true,
+          "desc": "solo entrenamiento: el formulario no muestra campos de nutrición",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "V13.4",
+          "pass": true,
+          "desc": "solo entrenamiento enviada: PENDING_COACH, se guarda solo «training» y la base usa sus 3 días",
+          "expected": "PENDING_COACH/training/3",
+          "observed": "PENDING_COACH/training/3"
+        },
+        {
+          "id": "N0",
+          "pass": true,
+          "desc": "red: 0 peticiones al proyecto de producción",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "N1",
+          "pass": true,
+          "desc": "sin errores de página",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "Z",
+          "pass": true,
+          "desc": "limpieza: 0 cuentas, perfiles, avisos, programas, filas private y cuentas qa-eval de esta corrida",
+          "expected": "0/0/0/0/0/0/0",
+          "observed": "0/0/0/0/0/0/0"
+        }
+      ]
+    },
+    "F1": {
+      "run": "f16121c9",
+      "at": "2026-12-05T04:34:57.682Z",
+      "fatal": null,
+      "pass": 32,
+      "total": 32,
+      "results": [
+        {
+          "id": "G0",
+          "pass": true,
+          "desc": "claves y URL corresponden solo a genesis-f5-review",
+          "expected": "tmavvpogmyhecocmhrtz",
+          "observed": "tmavvpogmyhecocmhrtz"
+        },
+        {
+          "id": "K0",
+          "pass": true,
+          "desc": "paquete de F1: apunta a revisión, sin el ref de producción, sin compuertas en el entorno ni archivos .env",
+          "expected": "true/false/0/0",
+          "observed": "true/false/0/0"
+        },
+        {
+          "id": "S0",
+          "pass": true,
+          "desc": "datos QA: Super Admin, 3 coaches (Ignición, Evolución, Élite) y 5 atletas",
+          "expected": "4/5",
+          "observed": "4/5"
+        },
+        {
+          "id": "A.1",
+          "pass": true,
+          "desc": "selector de objetivo: los 4 códigos como valor, etiquetas en español y sin preselección",
+          "expected": "MAINTENANCE,MUSCLE_GAIN,RECOMPOSITION,FAT_LOSS|Equilibrio / mantenimiento|",
+          "observed": "MAINTENANCE,MUSCLE_GAIN,RECOMPOSITION,FAT_LOSS|Equilibrio / mantenimiento|"
+        },
+        {
+          "id": "A.2",
+          "pass": true,
+          "desc": "alta sin fotos completada por la Edge real enviando el código MAINTENANCE",
+          "expected": "200/MAINTENANCE",
+          "observed": "200/MAINTENANCE"
+        },
+        {
+          "id": "A.3",
+          "pass": true,
+          "desc": "perfil guardado con el código (sin traducir) y sin rutas de fotos",
+          "expected": "MAINTENANCE/true/0",
+          "observed": "MAINTENANCE/true/0"
+        },
+        {
+          "id": "B.1",
+          "pass": true,
+          "desc": "selector en inglés con los mismos códigos",
+          "expected": "Fat loss while preserving muscle|FAT_LOSS",
+          "observed": "Fat loss while preserving muscle|FAT_LOSS"
+        },
+        {
+          "id": "B.2",
+          "pass": true,
+          "desc": "Storage recibió la foto comprimida: tipo de contenido, extensión y bytes coherentes",
+          "expected": "true",
+          "observed": "200 · MIME en Storage image/webp · bytes image/webp · .webp"
+        },
+        {
+          "id": "B.3",
+          "pass": true,
+          "desc": "objeto ≤ 1080 px de lado mayor, proporción conservada y mucho menor que el original (5,3 MB)",
+          "expected": "true",
+          "observed": "646×1080, 23 KB de 5255 KB"
+        },
+        {
+          "id": "B.4",
+          "pass": true,
+          "desc": "alta completada con la foto declarada y el objetivo FAT_LOSS",
+          "expected": "200/FAT_LOSS/true",
+          "observed": "200/FAT_LOSS/true"
+        },
+        {
+          "id": "C.1",
+          "pass": true,
+          "desc": "el coach ve el objetivo vigente legible y solicita la revisión",
+          "expected": "Equilibrio / mantenimiento/200",
+          "observed": "Equilibrio / mantenimiento/200"
+        },
+        {
+          "id": "C.2",
+          "pass": true,
+          "desc": "el atleta no puede proponer su mismo objetivo y envía MUSCLE_GAIN como código",
+          "expected": "MAINTENANCE/MUSCLE_GAIN",
+          "observed": "MAINTENANCE/MUSCLE_GAIN"
+        },
+        {
+          "id": "C.3",
+          "pass": true,
+          "desc": "mientras se revisa, el objetivo vigente se conserva",
+          "expected": "MAINTENANCE",
+          "observed": "MAINTENANCE"
+        },
+        {
+          "id": "C.4",
+          "pass": true,
+          "desc": "aprobación del coach: objetivo MUSCLE_GAIN, historial con el anterior y etiqueta legible en la ficha",
+          "expected": "MUSCLE_GAIN/MAINTENANCE→MUSCLE_GAIN/Ganancia muscular",
+          "observed": "MUSCLE_GAIN/MAINTENANCE→MUSCLE_GAIN/Ganancia muscular"
+        },
+        {
+          "id": "C.5",
+          "pass": true,
+          "desc": "el coach reabre la encuesta (RPC; en la interfaz el único canal es «Actualizar evaluación») sin tocar el objetivo",
+          "expected": "0/true",
+          "observed": "0/true"
+        },
+        {
+          "id": "C.5b",
+          "pass": true,
+          "desc": "recalibración heredada: objetivo legible de solo lectura y sin reescribirlo al guardar",
+          "expected": "Ganancia muscular/MUSCLE_GAIN→MUSCLE_GAIN",
+          "observed": "Ganancia muscular/MUSCLE_GAIN→MUSCLE_GAIN"
+        },
+        {
+          "id": "C.6",
+          "pass": true,
+          "desc": "encuesta reabierta: el objetivo aparece legible (no MUSCLE_GAIN) y la respuesta se guarda",
+          "expected": "Ganancia muscular/200",
+          "observed": "Ganancia muscular/200"
+        },
+        {
+          "id": "C.7",
+          "pass": true,
+          "desc": "responder la encuesta no cambia el objetivo vigente",
+          "expected": "MUSCLE_GAIN",
+          "observed": "MUSCLE_GAIN"
+        },
+        {
+          "id": "D.1",
+          "pass": true,
+          "desc": "reevaluación desde la interfaz con el objetivo legible precargado",
+          "expected": "Ganancia muscular/PENDING_ATHLETE",
+          "observed": "Ganancia muscular/PENDING_ATHLETE"
+        },
+        {
+          "id": "D.2",
+          "pass": true,
+          "desc": "tras aprobarla: nueva revisión de encuesta, historial de objetivos intacto y objetivo sin cambios",
+          "expected": "4/1/MUSCLE_GAIN",
+          "observed": "4/1/MUSCLE_GAIN"
+        },
+        {
+          "id": "E.1",
+          "pass": true,
+          "desc": "la interfaz anterior (texto heredado) sigue pudiendo dar de alta: Edge 200 y el texto se guarda tal cual",
+          "expected": "200/Recomposición",
+          "observed": "200/Recomposición"
+        },
+        {
+          "id": "E.2",
+          "pass": true,
+          "desc": "El Arquitecto muestra el plan aprobado (2050 kcal) sin recalcular ni pedir revisión",
+          "expected": "2050/0",
+          "observed": "2050/0"
+        },
+        {
+          "id": "E.3",
+          "pass": true,
+          "desc": "el coach ve el valor heredado legible, la marca «por aclarar» y cómo aclararlo",
+          "expected": "true",
+          "observed": "Recomposición (Mantenimiento)POR ACLARAR · insignia 1 · nota true"
+        },
+        {
+          "id": "E.4",
+          "pass": true,
+          "desc": "tras abrir app, ficha y nutrición: objetivo y plan aprobados intactos",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "F.1",
+          "pass": true,
+          "desc": "foto de comida: comprimida (≤ 720 px), en Storage y visible de nuevo por URL firmada",
+          "expected": "true",
+          "observed": "200 image/webp 720×480 56 KB · mostrada 720"
+        },
+        {
+          "id": "F.2",
+          "pass": true,
+          "desc": "informe de progreso: 3 fotos comprimidas (≤ 1080 px), tipo coherente y peso guardado",
+          "expected": "true",
+          "observed": "200,200,200 · webp 564×1080 28KB | webp 646×1080 23KB | webp 564×1080 28KB · 67.5"
+        },
+        {
+          "id": "F.3",
+          "pass": true,
+          "desc": "el coach Élite recupera desde Storage privado la foto del alta y las 3 de progreso",
+          "expected": "true",
+          "observed": "4/4 esperadas cargadas (4 imágenes en total, 2 botones de semana)"
+        },
+        {
+          "id": "G.escritorio",
+          "pass": true,
+          "desc": "7 perfiles × 4 apps (escritorio): acceso solo donde corresponde y bloqueo esperado en el resto",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "G.movil",
+          "pass": true,
+          "desc": "7 perfiles × 4 apps (movil): acceso solo donde corresponde y bloqueo esperado en el resto",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "N0",
+          "pass": true,
+          "desc": "red: 0 peticiones al proyecto de producción",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "N1",
+          "pass": true,
+          "desc": "sin errores de página",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "Z",
+          "pass": true,
+          "desc": "limpieza: 0 cuentas, perfiles, avisos, programas, fotos, diarios, audit_logs y objetos QA",
+          "expected": "0/0/0/0/0/0/0/0/0",
+          "observed": "0/0/0/0/0/0/0/0/0"
+        }
+      ]
+    },
+    "F2": {
+      "run": "f29a83d0",
+      "at": "2026-12-05T04:40:22.578Z",
+      "fatal": null,
+      "pass": 41,
+      "total": 41,
+      "results": [
+        {
+          "id": "G0",
+          "pass": true,
+          "desc": "claves y URL corresponden solo a genesis-f5-review",
+          "expected": "tmavvpogmyhecocmhrtz",
+          "observed": "tmavvpogmyhecocmhrtz"
+        },
+        {
+          "id": "K0",
+          "pass": true,
+          "desc": "paquete de F2: apunta a revisión, sin el ref de producción, sin compuertas en el entorno ni archivos .env",
+          "expected": "true/false/0/0",
+          "observed": "true/false/0/0"
+        },
+        {
+          "id": "S0",
+          "pass": true,
+          "desc": "datos QA: Super Admin, 3 coaches (Ignición, Evolución, Élite) y 15 atletas",
+          "expected": "4/15",
+          "observed": "4/15"
+        },
+        {
+          "id": "J.1",
+          "pass": true,
+          "desc": "el atleta responde (móvil, ES) y su navegador completa la propuesta: el servidor la guarda sin el coach conectado",
+          "expected": "200/200/true/READY",
+          "observed": "200/200/true/READY"
+        },
+        {
+          "id": "J.1b",
+          "pass": true,
+          "desc": "borrador de la propuesta: DRAFT, ATHLETE_PROPOSAL, autor = atleta, 7 × 4 comidas, empieza mañana (Bogotá)",
+          "expected": "DRAFT/ATHLETE_PROPOSAL/true/28/2026-12-05",
+          "observed": "DRAFT/ATHLETE_PROPOSAL/true/28/2026-12-05"
+        },
+        {
+          "id": "J.1c",
+          "pass": true,
+          "desc": "el coach recibe un único aviso NUTRITION_PROPOSAL sin datos de la encuesta",
+          "expected": "1/false",
+          "observed": "1/false"
+        },
+        {
+          "id": "J.2",
+          "pass": true,
+          "desc": "la tarea del coach muestra la propuesta lista para revisar",
+          "expected": "READY",
+          "observed": "READY"
+        },
+        {
+          "id": "J.2b",
+          "pass": true,
+          "desc": "el coach abre «Cómo se calculó»: método, factor de actividad con ejercicio incluido, datos con unidad y sin suplementos",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "J.2c",
+          "pass": true,
+          "desc": "comparar vigente y borrador: 7 días y, como el plan actual tiene nutrientes desconocidos, la diferencia no se inventa",
+          "expected": "7/true",
+          "observed": "7/true"
+        },
+        {
+          "id": "J.3",
+          "pass": true,
+          "desc": "el coach fija la comida 1 del lunes por su clave estable; queda guardada y la interfaz la bloquea",
+          "expected": "200/1:EVERY_DAY:1/true",
+          "observed": "200/1:EVERY_DAY:1/true"
+        },
+        {
+          "id": "J.4",
+          "pass": true,
+          "desc": "sustituir un alimento recalcula con el catálogo y se guarda; la comida fijada no cambia",
+          "expected": "200/USDA_FDC:171477/true",
+          "observed": "200/USDA_FDC:171477/true"
+        },
+        {
+          "id": "J.5",
+          "pass": true,
+          "desc": "regenerar: la comida fijada queda idéntica, la libre se recalcula y queda traza (ajuste manual y regeneración)",
+          "expected": "200/true/true/true",
+          "observed": "200/true/true/true"
+        },
+        {
+          "id": "J.6",
+          "pass": true,
+          "desc": "guardar y recargar: el ajuste persiste y la comida sigue fijada tras recargar",
+          "expected": "200/true/Martes · Comida 3 (ajustada por el coach)",
+          "observed": "200/true/Martes · Comida 3 (ajustada por el coach)"
+        },
+        {
+          "id": "J.7",
+          "pass": true,
+          "desc": "aprobar ≠ vigente: seleccionarla para mañana la programa y la tarea se cierra",
+          "expected": "<uuid>/CLOSED",
+          "observed": "<uuid>/CLOSED"
+        },
+        {
+          "id": "J.8",
+          "pass": true,
+          "desc": "hoy el atleta sigue con su plan actual y ve el cambio programado",
+          "expected": "EFFECTIVE/<uuid>/<uuid>/2026-12-05",
+          "observed": "EFFECTIVE/<uuid>/<uuid>/2026-12-05"
+        },
+        {
+          "id": "J.9",
+          "pass": true,
+          "desc": "repetir semana: versión NUEVA aprobada (REPEAT:origen) en cola tras la programada; la aprobada no cambia y hoy sigue el plan actual",
+          "expected": "APPROVED/REPEAT:<uuid>/2026-12-12/2/2026-12-05/<uuid>",
+          "observed": "APPROVED/REPEAT:<uuid>/2026-12-12/2/2026-12-05/<uuid>"
+        },
+        {
+          "id": "X.1",
+          "pass": true,
+          "desc": "alergia reconocida (EN, escritorio): leche y yogur excluidos, ningún alimento con leche en el borrador",
+          "expected": "READY/0/leche,yogur",
+          "observed": "READY/0/leche,yogur"
+        },
+        {
+          "id": "X.2",
+          "pass": true,
+          "desc": "guarda del servidor: un menú con una aclaración inventada en el cliente se rechaza y no crea nada",
+          "expected": "READY/true/0",
+          "observed": "READY/true/0"
+        },
+        {
+          "id": "X.2b",
+          "pass": true,
+          "desc": "alergia no reconocida: ficha REVIEW_REQUIRED sin menú (no equivale a «ninguna»), término pendiente y aviso",
+          "expected": "REVIEW_REQUIRED/0/kiwi/1/true/true",
+          "observed": "REVIEW_REQUIRED/0/kiwi/1/true/true"
+        },
+        {
+          "id": "X.2c",
+          "pass": true,
+          "desc": "el coach registra la aclaración en la interfaz (ninguna vía de preparar menú mientras falta, tampoco la precarga manual) y, sin zona del plan, confirma la zona: menú READY con la restricción, zona confirmada y aclaración trazada antes de generar",
+          "expected": "0/1/1/PENDING/true/READY/America/Lima/CONFIRMED/kiwi/true/<uuid>/1/true",
+          "observed": "0/1/1/PENDING/true/READY/America/Lima/CONFIRMED/kiwi/true/<uuid>/1/true"
+        },
+        {
+          "id": "X.3",
+          "pass": true,
+          "desc": "rechazo de suplementos: preferencia registrada, cero sugerencias y no se confunde con alergia a la leche",
+          "expected": "DECLINED/0/",
+          "observed": "DECLINED/0/"
+        },
+        {
+          "id": "X.4",
+          "pass": true,
+          "desc": "objetivo heredado ambiguo: ficha REVIEW_REQUIRED sin cifras ni borrador",
+          "expected": "REVIEW_REQUIRED/0",
+          "observed": "REVIEW_REQUIRED/0"
+        },
+        {
+          "id": "X.5",
+          "pass": true,
+          "desc": "sin coach: propuesta BLOCKED (NO_COACH) visible para el atleta, sin aviso de propuesta para nadie",
+          "expected": "BLOCKED/NO_COACH/0",
+          "observed": "BLOCKED/NO_COACH/0"
+        },
+        {
+          "id": "X.6",
+          "pass": true,
+          "desc": "coach Ignición: propuesta BLOCKED (COACH_READ_ONLY), ninguna acción en su interfaz y el servidor rechaza preparar",
+          "expected": "BLOCKED/COACH_READ_ONLY/0/true",
+          "observed": "BLOCKED/COACH_READ_ONLY/0/true"
+        },
+        {
+          "id": "X.7",
+          "pass": true,
+          "desc": "coach ajeno: no puede leer ni actuar sobre la propuesta de otro atleta",
+          "expected": "true",
+          "observed": "true"
+        },
+        {
+          "id": "X.8",
+          "pass": true,
+          "desc": "dos FULFILL simultáneos (atleta y coach) y un reintento: una sola versión creada, el resto recibe la existente",
+          "expected": "1/false/1",
+          "observed": "1/false/1"
+        },
+        {
+          "id": "X.9",
+          "pass": true,
+          "desc": "coach Élite (EN, móvil): tarea y «How it was calculated» en inglés",
+          "expected": "READY/true",
+          "observed": "READY/true"
+        },
+        {
+          "id": "X.10",
+          "pass": true,
+          "desc": "Disciplina (F3; camino antiguo retirado) registra hoy un plan semanal de 7 días (3 comidas del día resuelto)",
+          "expected": "EFFECTIVE/2026-12-04/3/3/null/<uuid>",
+          "observed": "EFFECTIVE/2026-12-04/3/3/null/<uuid>"
+        },
+        {
+          "id": "X.11",
+          "pass": true,
+          "desc": "reevaluación aprobada en la interfaz: nueva revisión, su propuesta queda lista sin pasos extra y la anterior se reemplaza",
+          "expected": "2/READY/true",
+          "observed": "2/READY/true"
+        },
+        {
+          "id": "X.12",
+          "pass": true,
+          "desc": "interrupción tras guardar: la respuesta queda guardada (200), la propuesta de esa revisión PENDING y sin borrador",
+          "expected": "200/pollo, pavo, arroz, avena, aceite de oliva, banano, brócoli/1/PENDING/0",
+          "observed": "200/pollo, pavo, arroz, avena, aceite de oliva, banano, brócoli/1/PENDING/0"
+        },
+        {
+          "id": "X.12b",
+          "pass": true,
+          "desc": "al volver a abrir la app se recupera sola: un único FULFILL creado, READY, una versión y la respuesta intacta; abrirla otra vez no repite nada",
+          "expected": "READY/1/true/READY/1/1/true",
+          "observed": "READY/1/true/READY/1/1/true"
+        },
+        {
+          "id": "X.13",
+          "pass": true,
+          "desc": "cambio de objetivo aprobado en la interfaz: nueva revisión con la última actividad declarada (HIGH, 5), su revisión y fecha de origen; propuesta lista y el coach la ve pendiente de confirmar",
+          "expected": "2/HIGH/5/1/true/READY/SURVEY_INHERITED/1/true",
+          "observed": "2/HIGH/5/1/true/READY/SURVEY_INHERITED/1/true"
+        },
+        {
+          "id": "X.13b",
+          "pass": true,
+          "desc": "el atleta confirma la actividad heredada en su interfaz: queda registrada (rol, fecha y revisión de origen) sin nueva revisión",
+          "expected": "200/OWNER/1/true/2",
+          "observed": "200/OWNER/1/true/2"
+        },
+        {
+          "id": "X.14",
+          "pass": true,
+          "desc": "el atleta cambia solo su actividad: nueva revisión (LIGHT, 2) sin procedencia heredada, resto de respuestas intacto, propuesta nueva lista y la anterior reemplazada",
+          "expected": "READY/200/3/LIGHT/2/false/true/READY/SUPERSEDED",
+          "observed": "READY/200/3/LIGHT/2/false/true/READY/SUPERSEDED"
+        },
+        {
+          "id": "X.15",
+          "pass": true,
+          "desc": "sin actividad previa no se inventa; sin zona del plan el coach no prepara en silencio: su ficha exige confirmar la zona",
+          "expected": "null/PENDING/false/false/true",
+          "observed": "null/PENDING/false/false/true"
+        },
+        {
+          "id": "X.15b",
+          "pass": true,
+          "desc": "al abrir la app la ficha pide solo la actividad; el atleta aporta solo esos datos en su interfaz: nueva revisión (origen «datos que faltaban», cuestionario vigente) con el resto intacto y propuesta lista con la zona de su dispositivo",
+          "expected": "REVIEW_REQUIRED/activityLevel/activityLevel,trainingSessions/2/activityLevel,trainingSessions/200/3/MODERATE/3/MISSING_UPDATE:2/2/true/READY/ATHLETE_DEVICE",
+          "observed": "REVIEW_REQUIRED/activityLevel/activityLevel,trainingSessions/2/activityLevel,trainingSessions/200/3/MODERATE/3/MISSING_UPDATE:2/2/true/READY/ATHLETE_DEVICE"
+        },
+        {
+          "id": "G.escritorio",
+          "pass": true,
+          "desc": "7 perfiles × 4 apps (escritorio): acceso solo donde corresponde y bloqueo esperado en el resto",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "G.movil",
+          "pass": true,
+          "desc": "7 perfiles × 4 apps (movil): acceso solo donde corresponde y bloqueo esperado en el resto",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "N0",
+          "pass": true,
+          "desc": "red: 0 peticiones al proyecto de producción",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "N1",
+          "pass": true,
+          "desc": "sin errores de página",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "Z",
+          "pass": true,
+          "desc": "limpieza: 0 cuentas, perfiles, avisos, programas, planes, diarios y audit_logs QA",
+          "expected": "0/0/0/0/0/0/0/0",
+          "observed": "0/0/0/0/0/0/0/0"
+        }
+      ]
+    },
+    "ALTA": {
+      "run": "altc1982c",
+      "fatal": null,
+      "pass": 27,
+      "total": 27,
+      "results": [
+        {
+          "id": "G0",
+          "pass": true,
+          "desc": "claves y URL corresponden solo a genesis-f5-review",
+          "expected": "tmavvpogmyhecocmhrtz",
+          "observed": "tmavvpogmyhecocmhrtz"
+        },
+        {
+          "id": "K0",
+          "pass": true,
+          "desc": "paquete candidato: apunta a revisión, sin el ref de producción, sin compuertas en el entorno de compilación ni archivos .env",
+          "expected": "true/false/0/0",
+          "observed": "true/false/0/0"
+        },
+        {
+          "id": "S0",
+          "pass": true,
+          "desc": "datos QA: 2 coaches Evolución (uno con código propio) y 5 atletas sin alta",
+          "expected": "2/5",
+          "observed": "2/5"
+        },
+        {
+          "id": "A0.1",
+          "pass": true,
+          "desc": "navegador: alta omitiendo fotos (aviso «0/3», photosDeferred, 3 rutas nulas, 200 OK, plan Evolución)",
+          "expected": "true/true/null,null,null/200/true/EVOLUCION",
+          "observed": "true/true/null,null,null/200/true/EVOLUCION"
+        },
+        {
+          "id": "A0.2",
+          "pass": true,
+          "desc": "perfil confirmado (también por la sesión del atleta), asignado al coach con plan Evolución, en Sala de Espera (sin programa hasta que el coach lo active) y semana 0 con peso y sin rutas",
+          "expected": "true/true/true/EVOLUCION/0/1:80:null,null,null",
+          "observed": "true/true/true/EVOLUCION/0/1:80:null,null,null"
+        },
+        {
+          "id": "A1.1",
+          "pass": true,
+          "desc": "navegador: foto subida a la carpeta propia (Storage 200) y alta con esa foto (aviso «1/3», 200 OK)",
+          "expected": "true/true/true/null,null/200/true",
+          "observed": "true/true/true/null,null/200/true"
+        },
+        {
+          "id": "A1.2",
+          "pass": true,
+          "desc": "semana 0 con la ruta de la foto propia y el objeto presente en el bucket privado; perfil asignado",
+          "expected": "true/null,null/1/true",
+          "observed": "true/null,null/1/true"
+        },
+        {
+          "id": "F.1",
+          "pass": true,
+          "desc": "Storage: otro atleta no puede subir a la carpeta ajena, ni firmar ni descargar la foto ajena",
+          "expected": "true/true/true",
+          "observed": "true/true/true"
+        },
+        {
+          "id": "F.2",
+          "pass": true,
+          "desc": "Edge real: alta declarando la foto de otro atleta rechazada (400 FRONT_PHOTO_PATH_OWNERSHIP_INVALID), sin alta ni programa",
+          "expected": "400/FRONT_PHOTO_PATH_OWNERSHIP_INVALID/false/0",
+          "observed": "400/FRONT_PHOTO_PATH_OWNERSHIP_INVALID/false/0"
+        },
+        {
+          "id": "F.3",
+          "pass": true,
+          "desc": "coach ajeno: 0 perfiles, sin acceso a la foto y sin avisos",
+          "expected": "0/true/0",
+          "observed": "0/true/0"
+        },
+        {
+          "id": "I.1",
+          "pass": true,
+          "desc": "el coach crea una invitación nominal por su RPC (sin la compuerta de interfaz): PENDING, Evolución",
+          "expected": "PENDING/EVOLUCION/true",
+          "observed": "PENDING/EVOLUCION/true"
+        },
+        {
+          "id": "I.2",
+          "pass": true,
+          "desc": "Edge real: el invitado resuelve y completa el alta sin fotos; invitación ACCEPTED; asignado al coach",
+          "expected": "200/200/EVOLUCION/ACCEPTED/true",
+          "observed": "200/200/EVOLUCION/ACCEPTED/true"
+        },
+        {
+          "id": "I.3",
+          "pass": true,
+          "desc": "navegador: otra cuenta con el código nominal ya usado recibe el rechazo y no avanza del paso 1",
+          "expected": "true/true/true",
+          "observed": "true/true/true"
+        },
+        {
+          "id": "I.4",
+          "pass": true,
+          "desc": "Edge real: completar el alta con la invitación ya consumida se rechaza (404 INVALID_OR_UNAUTHORIZED_INVITE_CODE), sin alta",
+          "expected": "404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false",
+          "observed": "404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false"
+        },
+        {
+          "id": "C.0",
+          "pass": true,
+          "desc": "panel del coach sin «Invitar atleta» (compuerta de invitaciones apagada en el paquete)",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "C.1",
+          "pass": true,
+          "desc": "navegador: el coach recibe 3 avisos legibles con el número real de fotos (0/3, 1/3, 0/3) y sin texto mal codificado",
+          "expected": "3/true/true/true/false",
+          "observed": "3/true/true/true/false"
+        },
+        {
+          "id": "C.2",
+          "pass": true,
+          "desc": "avisos en la base vistos por el coach: 3 NEW_ATHLETE con título «¡Nuevo Atleta…» bien codificado",
+          "expected": "3/3/0",
+          "observed": "3/3/0"
+        },
+        {
+          "id": "C.3",
+          "pass": true,
+          "desc": "navegador: roster del coach con los 3 atletas dados de alta y sin los rechazados",
+          "expected": "true/true/true/false/false",
+          "observed": "true/true/true/false/false"
+        },
+        {
+          "id": "C.4",
+          "pass": true,
+          "desc": "ficha del atleta con 1 foto: «1/3», la foto de frente se carga (64 px) y perfil y espalda sin foto",
+          "expected": "1/3/64/true/true",
+          "observed": "1/3/64/true/true"
+        },
+        {
+          "id": "C.5a",
+          "pass": true,
+          "desc": "navegador: el coach activa el programa desde la ficha (capacidad «0 / 15», solo planes vendibles sin Élite, RPC 200, «Vigente», programa Evolución activo)",
+          "expected": "true/true/true/0/200/active/1:EVOLUCION:ACTIVE",
+          "observed": "true/true/true/0/200/active/1:EVOLUCION:ACTIVE"
+        },
+        {
+          "id": "C.5",
+          "pass": true,
+          "desc": "ficha del atleta sin fotos: «0/3» y las tres vistas sin foto",
+          "expected": "0/3/true/true/true",
+          "observed": "0/3/true/true/true"
+        },
+        {
+          "id": "C.6",
+          "pass": true,
+          "desc": "límite por plan tras activar: Evolución 1 de 15 activos (14 libres); las altas en Sala de Espera no consumen plaza",
+          "expected": "EVOLUCION/15/1/14",
+          "observed": "EVOLUCION/15/1/14"
+        },
+        {
+          "id": "C.7",
+          "pass": true,
+          "desc": "servidor: un coach Evolución no puede activar un programa Élite (rechazo y sin programa)",
+          "expected": "true/0",
+          "observed": "true/0"
+        },
+        {
+          "id": "T.1",
+          "pass": true,
+          "desc": "Trainer Pro (atleta Evolución) en el paquete candidato: modo v1, sin omitir, omitir restantes ni sustituciones",
+          "expected": "true/0/0/0",
+          "observed": "true/0/0/0"
+        },
+        {
+          "id": "N0",
+          "pass": true,
+          "desc": "red: 0 peticiones al proyecto de producción",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "N1",
+          "pass": true,
+          "desc": "sin errores de página",
+          "expected": "0",
+          "observed": "0"
+        },
+        {
+          "id": "Z",
+          "pass": true,
+          "desc": "limpieza: 0 cuentas, usuarios, perfiles, preferencias, avisos, programas, fotos, invitaciones, borradores, audit_logs y objetos QA; total de cuentas igual al inicial",
+          "expected": "0/0/0/0/0/0/0/0/0/0/0/23",
+          "observed": "0/0/0/0/0/0/0/0/0/0/0/23"
+        }
+      ]
+    }
+  },
+  "summary": {
+    "pass": 213,
+    "total": 213
+  }
+}

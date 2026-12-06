@@ -29,6 +29,7 @@ import {
 import CoachMonitoringPanel from '../components/CoachMonitoringPanel';
 import { WomensPerformanceCoach } from '../components/WomensPerformanceContext';
 import TrainingExecutionReport from '../components/TrainingExecutionReport';
+import { TrainingInsightsSummary } from '../components/TrainingInsightsPanel';
 import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
 
 // 🔥 IMPORTACIONES CLAVE CORREGIDAS PARA EL PDF Y EXCEL
@@ -1331,6 +1332,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
                 </fieldset>
               ) : (<div className="py-12 text-center border-2 border-dashed border-neutral-800 rounded-2xl"><p className="text-xs font-mono text-neutral-500">{uiText("Atleta no ha generado su matriz base en Trainer Pro.", locale)}</p>{canEditTraining&&<button type="button" onClick={handleCreateDay} className="genesis-workflow-primary mt-4">{uiText('Preparar rutina desde biblioteca',locale)}</button>}</div>)}
             </div>
+            <TrainingInsightsSummary key={athlete.id} athleteId={athlete.id} unit={coachUnitSystem === 'IMPERIAL' ? 'lb' : 'kg'} onOpenHistory={() => setActiveTab('HISTORY')} />
           </div>
         )}
 
@@ -1432,6 +1434,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
                 coachId={athlete.coach_id}
                 weighIns={photoLoadFailed ? null : allPhotos}
                 unitSystem={coachUnitSystem}
+                onOpenTraining={() => setActiveTab('TRAINING')}
               />
             </AthleteStatisticsCard>
           </div>

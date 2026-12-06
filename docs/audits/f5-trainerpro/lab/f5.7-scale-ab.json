@@ -1,0 +1,706 @@
+{
+  "at": "2026-12-05T19:41:43.041Z",
+  "lab": "genesis-f5",
+  "order": [
+    "F4",
+    "F57",
+    "F4",
+    "F57"
+  ],
+  "rounds": 2,
+  "sequentialRuns": 30,
+  "criterion": "F5.7, cada corrida y tamaño: media HTTP < 1 000 ms, ninguna muestra > 2 000 ms, 0 errores y 0 tiempos agotados",
+  "accepted": true,
+  "summary": {
+    "F4": {
+      "105": {
+        "runs": 2,
+        "means": [
+          577.2,
+          554.2
+        ],
+        "p95s": [
+          719.4,
+          636.2
+        ],
+        "maxes": [
+          763.3,
+          658
+        ],
+        "worstMean": 577.2,
+        "worstMax": 763.3,
+        "cold": [
+          665.8,
+          660.1
+        ],
+        "concurrentMeans": [
+          1081.5,
+          994.6
+        ],
+        "errors": 0,
+        "timeouts": 0,
+        "sqlMeans": [
+          515.7,
+          563.4
+        ]
+      },
+      "149": {
+        "runs": 2,
+        "means": [
+          575.8,
+          594.6
+        ],
+        "p95s": [
+          690.5,
+          698.3
+        ],
+        "maxes": [
+          692.3,
+          742.4
+        ],
+        "worstMean": 594.6,
+        "worstMax": 742.4,
+        "cold": [
+          702,
+          612
+        ],
+        "concurrentMeans": [
+          1041.1,
+          1088.9
+        ],
+        "errors": 0,
+        "timeouts": 0,
+        "sqlMeans": [
+          664.9,
+          569
+        ]
+      }
+    },
+    "F57": {
+      "105": {
+        "runs": 2,
+        "means": [
+          340.8,
+          376.7
+        ],
+        "p95s": [
+          433,
+          430.7
+        ],
+        "maxes": [
+          514.1,
+          529.1
+        ],
+        "worstMean": 376.7,
+        "worstMax": 529.1,
+        "cold": [
+          429.8,
+          458
+        ],
+        "concurrentMeans": [
+          631.1,
+          672.7
+        ],
+        "errors": 0,
+        "timeouts": 0,
+        "sqlMeans": [
+          322.2,
+          364.4
+        ]
+      },
+      "149": {
+        "runs": 2,
+        "means": [
+          387.6,
+          388.2
+        ],
+        "p95s": [
+          499,
+          452.9
+        ],
+        "maxes": [
+          522.2,
+          470.2
+        ],
+        "worstMean": 388.2,
+        "worstMax": 522.2,
+        "cold": [
+          762,
+          497.5
+        ],
+        "concurrentMeans": [
+          751.3,
+          750.2
+        ],
+        "errors": 0,
+        "timeouts": 0,
+        "sqlMeans": [
+          410.2,
+          390.9
+        ]
+      }
+    }
+  },
+  "runs": [
+    {
+      "index": 1,
+      "version": "F4",
+      "exit": 0,
+      "checks": {
+        "ok": 13,
+        "total": 13
+      },
+      "seconds": 157,
+      "dockerLoadBefore": [
+        {
+          "name": "supabase_analytics_genesis-local-lab",
+          "cpu": 8.9
+        },
+        {
+          "name": "supabase_kong_genesis-f3",
+          "cpu": 6.9
+        },
+        {
+          "name": "supabase_realtime_genesis-local-lab",
+          "cpu": 2.79
+        }
+      ],
+      "hardware": {
+        "cpu": "Intel(R) Core(TM) 7 150U",
+        "cores": 12,
+        "memoryGiB": 15.7,
+        "os": "win32 10.0.26340",
+        "docker": "29.8.2",
+        "postgres": "PostgreSQL 17.6 on x86_64-pc-linux-gnu"
+      },
+      "sizes": {
+        "105": {
+          "dataset": "3780 sesiones (3780 con auditoría F5), 90720 series, 23776 eventos F3, 4200 mensajes, 33 referencias",
+          "cold": {
+            "triageMs": 665.8480000000018,
+            "triageOk": true,
+            "insightsMs": 19.73240000000078,
+            "insightsOk": true
+          },
+          "triage": {
+            "n": 30,
+            "p50": 569.2506999999969,
+            "p95": 719.3508999999976,
+            "max": 763.2609999999986,
+            "mean": 577.246933333334
+          },
+          "triageErrors": 0,
+          "triageTimeouts": 0,
+          "insights": {
+            "n": 30,
+            "p50": 16.72400000000198,
+            "p95": 32.58090000000084,
+            "max": 32.65389999999752,
+            "mean": 20.811443333333106
+          },
+          "insightsErrors": 0,
+          "insightsBytes": 31461,
+          "concurrent": {
+            "n": 40,
+            "p50": 1081.9634000000005,
+            "p95": 1232.890099999997,
+            "max": 1261.8709000000017,
+            "mean": 1081.48976
+          },
+          "concurrentErrors": 0,
+          "concurrentTimeouts": 0,
+          "sqlTriage": {
+            "n": 30,
+            "p50": 499.585,
+            "p95": 700.235,
+            "max": 700.933,
+            "mean": 515.7198
+          },
+          "insightRowsCardsExplainMs": 131.626,
+          "firstPageBytes": 17391,
+          "totalsOpen": 514,
+          "f5OpenCards": {
+            "PERFORMANCE_TREND": 35,
+            "VOLUME_REFERENCE": 210,
+            "PAIN_SIGNAL": 34
+          },
+          "pagesRequests": 21,
+          "uniqueCards": 514
+        },
+        "149": {
+          "dataset": "5364 sesiones (5364 con auditoría F5), 128736 series, 23776 eventos F3, 5960 mensajes, 33 referencias",
+          "cold": {
+            "triageMs": 702.0096999999951,
+            "triageOk": true,
+            "insightsMs": 21.300699999992503,
+            "insightsOk": true
+          },
+          "triage": {
+            "n": 30,
+            "p50": 562.8144000000029,
+            "p95": 690.5126000000018,
+            "max": 692.2817000000068,
+            "mean": 575.8155533333348
+          },
+          "triageErrors": 0,
+          "triageTimeouts": 0,
+          "insights": {
+            "n": 30,
+            "p50": 16.666299999997136,
+            "p95": 29.293700000009267,
+            "max": 30.19210000000021,
+            "mean": 19.86717000000111
+          },
+          "insightsErrors": 0,
+          "insightsBytes": 31461,
+          "concurrent": {
+            "n": 40,
+            "p50": 1035.2331000000122,
+            "p95": 1174.0966999999946,
+            "max": 1212.4667999999947,
+            "mean": 1041.132677500001
+          },
+          "concurrentErrors": 0,
+          "concurrentTimeouts": 0,
+          "sqlTriage": {
+            "n": 30,
+            "p50": 624.782,
+            "p95": 911.703,
+            "max": 977.339,
+            "mean": 664.8571333333333
+          },
+          "insightRowsCardsExplainMs": 158.845,
+          "firstPageBytes": 17399,
+          "totalsOpen": 729,
+          "f5OpenCards": {
+            "PERFORMANCE_TREND": 49,
+            "VOLUME_REFERENCE": 298,
+            "PAIN_SIGNAL": 49
+          },
+          "pagesRequests": 30,
+          "uniqueCards": 729
+        }
+      }
+    },
+    {
+      "index": 2,
+      "version": "F57",
+      "exit": 0,
+      "checks": {
+        "ok": 13,
+        "total": 13
+      },
+      "seconds": 107,
+      "dockerLoadBefore": [
+        {
+          "name": "supabase_kong_genesis-a25",
+          "cpu": 5.48
+        },
+        {
+          "name": "supabase_realtime_genesis-local-lab",
+          "cpu": 2.75
+        },
+        {
+          "name": "supabase_analytics_genesis-local-lab",
+          "cpu": 1.92
+        }
+      ],
+      "hardware": {
+        "cpu": "Intel(R) Core(TM) 7 150U",
+        "cores": 12,
+        "memoryGiB": 15.7,
+        "os": "win32 10.0.26340",
+        "docker": "29.8.2",
+        "postgres": "PostgreSQL 17.6 on x86_64-pc-linux-gnu"
+      },
+      "sizes": {
+        "105": {
+          "dataset": "3780 sesiones (3780 con auditoría F5), 90720 series, 23776 eventos F3, 4200 mensajes, 33 referencias",
+          "cold": {
+            "triageMs": 429.8123999999989,
+            "triageOk": true,
+            "insightsMs": 29.738600000000588,
+            "insightsOk": true
+          },
+          "triage": {
+            "n": 30,
+            "p50": 323.4988999999987,
+            "p95": 432.9608999999982,
+            "max": 514.1478999999999,
+            "mean": 340.7606233333337
+          },
+          "triageErrors": 0,
+          "triageTimeouts": 0,
+          "insights": {
+            "n": 30,
+            "p50": 17.141499999997905,
+            "p95": 30.452000000001135,
+            "max": 47.46690000000308,
+            "mean": 20.182476666666236
+          },
+          "insightsErrors": 0,
+          "insightsBytes": 31461,
+          "concurrent": {
+            "n": 40,
+            "p50": 605.9713999999985,
+            "p95": 779.0822000000007,
+            "max": 808.0916000000034,
+            "mean": 631.0729074999996
+          },
+          "concurrentErrors": 0,
+          "concurrentTimeouts": 0,
+          "sqlTriage": {
+            "n": 30,
+            "p50": 309.805,
+            "p95": 392.682,
+            "max": 401.375,
+            "mean": 322.1893666666666
+          },
+          "insightRowsCardsExplainMs": 101.766,
+          "firstPageBytes": 17391,
+          "totalsOpen": 514,
+          "f5OpenCards": {
+            "PERFORMANCE_TREND": 35,
+            "VOLUME_REFERENCE": 210,
+            "PAIN_SIGNAL": 34
+          },
+          "pagesRequests": 21,
+          "uniqueCards": 514
+        },
+        "149": {
+          "dataset": "5364 sesiones (5364 con auditoría F5), 128736 series, 23776 eventos F3, 5960 mensajes, 33 referencias",
+          "cold": {
+            "triageMs": 762.0153999999966,
+            "triageOk": true,
+            "insightsMs": 37.80030000000261,
+            "insightsOk": true
+          },
+          "triage": {
+            "n": 30,
+            "p50": 372.53229999999166,
+            "p95": 498.9736000000121,
+            "max": 522.1825000000026,
+            "mean": 387.6067300000017
+          },
+          "triageErrors": 0,
+          "triageTimeouts": 0,
+          "insights": {
+            "n": 30,
+            "p50": 15.852900000012596,
+            "p95": 28.04069999999774,
+            "max": 32.692599999994854,
+            "mean": 17.446633333333498
+          },
+          "insightsErrors": 0,
+          "insightsBytes": 31461,
+          "concurrent": {
+            "n": 40,
+            "p50": 753.0614999999962,
+            "p95": 848.3776000000071,
+            "max": 872.5650000000023,
+            "mean": 751.2855549999986
+          },
+          "concurrentErrors": 0,
+          "concurrentTimeouts": 0,
+          "sqlTriage": {
+            "n": 30,
+            "p50": 383.812,
+            "p95": 556.899,
+            "max": 762.213,
+            "mean": 410.1867333333333
+          },
+          "insightRowsCardsExplainMs": 139.595,
+          "firstPageBytes": 17429,
+          "totalsOpen": 729,
+          "f5OpenCards": {
+            "PERFORMANCE_TREND": 49,
+            "VOLUME_REFERENCE": 298,
+            "PAIN_SIGNAL": 49
+          },
+          "pagesRequests": 30,
+          "uniqueCards": 729
+        }
+      }
+    },
+    {
+      "index": 3,
+      "version": "F4",
+      "exit": 0,
+      "checks": {
+        "ok": 13,
+        "total": 13
+      },
+      "seconds": 151,
+      "dockerLoadBefore": [
+        {
+          "name": "supabase_kong_genesis-f0",
+          "cpu": 5.94
+        },
+        {
+          "name": "supabase_realtime_genesis-local-lab",
+          "cpu": 3.97
+        },
+        {
+          "name": "supabase_analytics_genesis-local-lab",
+          "cpu": 1.56
+        }
+      ],
+      "hardware": {
+        "cpu": "Intel(R) Core(TM) 7 150U",
+        "cores": 12,
+        "memoryGiB": 15.7,
+        "os": "win32 10.0.26340",
+        "docker": "29.8.2",
+        "postgres": "PostgreSQL 17.6 on x86_64-pc-linux-gnu"
+      },
+      "sizes": {
+        "105": {
+          "dataset": "3780 sesiones (3780 con auditoría F5), 90720 series, 23776 eventos F3, 4200 mensajes, 33 referencias",
+          "cold": {
+            "triageMs": 660.1344000000026,
+            "triageOk": true,
+            "insightsMs": 38.887299999998504,
+            "insightsOk": true
+          },
+          "triage": {
+            "n": 30,
+            "p50": 545.7919999999976,
+            "p95": 636.2284999999974,
+            "max": 657.9547999999995,
+            "mean": 554.1836533333335
+          },
+          "triageErrors": 0,
+          "triageTimeouts": 0,
+          "insights": {
+            "n": 30,
+            "p50": 16.151300000004994,
+            "p95": 27.487600000000384,
+            "max": 30.562299999997776,
+            "mean": 18.309246666667118
+          },
+          "insightsErrors": 0,
+          "insightsBytes": 31461,
+          "concurrent": {
+            "n": 40,
+            "p50": 984.3122000000003,
+            "p95": 1133.2517999999982,
+            "max": 1141.5835000000006,
+            "mean": 994.612135
+          },
+          "concurrentErrors": 0,
+          "concurrentTimeouts": 0,
+          "sqlTriage": {
+            "n": 30,
+            "p50": 561.678,
+            "p95": 692.564,
+            "max": 727.592,
+            "mean": 563.3937000000001
+          },
+          "insightRowsCardsExplainMs": 104.833,
+          "firstPageBytes": 17390,
+          "totalsOpen": 514,
+          "f5OpenCards": {
+            "PERFORMANCE_TREND": 35,
+            "VOLUME_REFERENCE": 210,
+            "PAIN_SIGNAL": 34
+          },
+          "pagesRequests": 21,
+          "uniqueCards": 514
+        },
+        "149": {
+          "dataset": "5364 sesiones (5364 con auditoría F5), 128736 series, 23776 eventos F3, 5960 mensajes, 33 referencias",
+          "cold": {
+            "triageMs": 612.0261000000028,
+            "triageOk": true,
+            "insightsMs": 20.57249999999476,
+            "insightsOk": true
+          },
+          "triage": {
+            "n": 30,
+            "p50": 585.4969999999885,
+            "p95": 698.3157999999967,
+            "max": 742.3928000000014,
+            "mean": 594.6026299999993
+          },
+          "triageErrors": 0,
+          "triageTimeouts": 0,
+          "insights": {
+            "n": 30,
+            "p50": 16.345799999995506,
+            "p95": 28.226899999994203,
+            "max": 28.969800000006217,
+            "mean": 18.611589999999946
+          },
+          "insightsErrors": 0,
+          "insightsBytes": 31461,
+          "concurrent": {
+            "n": 40,
+            "p50": 1081.4374000000098,
+            "p95": 1291.600999999995,
+            "max": 1339.1544999999896,
+            "mean": 1088.9326249999983
+          },
+          "concurrentErrors": 0,
+          "concurrentTimeouts": 0,
+          "sqlTriage": {
+            "n": 30,
+            "p50": 560.659,
+            "p95": 669.236,
+            "max": 676.574,
+            "mean": 569.0034
+          },
+          "insightRowsCardsExplainMs": 143.131,
+          "firstPageBytes": 17405,
+          "totalsOpen": 729,
+          "f5OpenCards": {
+            "PERFORMANCE_TREND": 49,
+            "VOLUME_REFERENCE": 298,
+            "PAIN_SIGNAL": 49
+          },
+          "pagesRequests": 30,
+          "uniqueCards": 729
+        }
+      }
+    },
+    {
+      "index": 4,
+      "version": "F57",
+      "exit": 0,
+      "checks": {
+        "ok": 13,
+        "total": 13
+      },
+      "seconds": 108,
+      "dockerLoadBefore": [
+        {
+          "name": "supabase_db_genesis-f3",
+          "cpu": 2.9
+        },
+        {
+          "name": "supabase_db_genesis-f4",
+          "cpu": 2.39
+        },
+        {
+          "name": "supabase_db_genesis-f0",
+          "cpu": 2.35
+        }
+      ],
+      "hardware": {
+        "cpu": "Intel(R) Core(TM) 7 150U",
+        "cores": 12,
+        "memoryGiB": 15.7,
+        "os": "win32 10.0.26340",
+        "docker": "29.8.2",
+        "postgres": "PostgreSQL 17.6 on x86_64-pc-linux-gnu"
+      },
+      "sizes": {
+        "105": {
+          "dataset": "3780 sesiones (3780 con auditoría F5), 90720 series, 23776 eventos F3, 4200 mensajes, 33 referencias",
+          "cold": {
+            "triageMs": 457.98369999999886,
+            "triageOk": true,
+            "insightsMs": 18.389899999998306,
+            "insightsOk": true
+          },
+          "triage": {
+            "n": 30,
+            "p50": 364.2697999999982,
+            "p95": 430.70830000000205,
+            "max": 529.1114000000016,
+            "mean": 376.69405666666665
+          },
+          "triageErrors": 0,
+          "triageTimeouts": 0,
+          "insights": {
+            "n": 30,
+            "p50": 15.956099999999424,
+            "p95": 25.651300000001356,
+            "max": 26.22950000000128,
+            "mean": 17.027813333333444
+          },
+          "insightsErrors": 0,
+          "insightsBytes": 31461,
+          "concurrent": {
+            "n": 40,
+            "p50": 662.0121999999974,
+            "p95": 761.7648000000045,
+            "max": 799.0332999999955,
+            "mean": 672.6932249999995
+          },
+          "concurrentErrors": 0,
+          "concurrentTimeouts": 0,
+          "sqlTriage": {
+            "n": 30,
+            "p50": 350.137,
+            "p95": 439.497,
+            "max": 505.435,
+            "mean": 364.4186
+          },
+          "insightRowsCardsExplainMs": 119.116,
+          "firstPageBytes": 17391,
+          "totalsOpen": 514,
+          "f5OpenCards": {
+            "PERFORMANCE_TREND": 35,
+            "VOLUME_REFERENCE": 210,
+            "PAIN_SIGNAL": 34
+          },
+          "pagesRequests": 21,
+          "uniqueCards": 514
+        },
+        "149": {
+          "dataset": "5364 sesiones (5364 con auditoría F5), 128736 series, 23776 eventos F3, 5960 mensajes, 33 referencias",
+          "cold": {
+            "triageMs": 497.5318000000043,
+            "triageOk": true,
+            "insightsMs": 42.567699999999604,
+            "insightsOk": true
+          },
+          "triage": {
+            "n": 30,
+            "p50": 379.4659000000029,
+            "p95": 452.9003999999986,
+            "max": 470.1797000000006,
+            "mean": 388.23964
+          },
+          "triageErrors": 0,
+          "triageTimeouts": 0,
+          "insights": {
+            "n": 30,
+            "p50": 20.938399999999092,
+            "p95": 32.97619999999006,
+            "max": 34.28429999999935,
+            "mean": 22.376596666666348
+          },
+          "insightsErrors": 0,
+          "insightsBytes": 31461,
+          "concurrent": {
+            "n": 40,
+            "p50": 731.0380999999907,
+            "p95": 911.8853999999992,
+            "max": 1033.1523000000016,
+            "mean": 750.1789600000008
+          },
+          "concurrentErrors": 0,
+          "concurrentTimeouts": 0,
+          "sqlTriage": {
+            "n": 30,
+            "p50": 384.538,
+            "p95": 492.556,
+            "max": 564.853,
+            "mean": 390.8813
+          },
+          "insightRowsCardsExplainMs": 138.472,
+          "firstPageBytes": 17429,
+          "totalsOpen": 729,
+          "f5OpenCards": {
+            "PERFORMANCE_TREND": 49,
+            "VOLUME_REFERENCE": 298,
+            "PAIN_SIGNAL": 49
+          },
+          "pagesRequests": 30,
+          "uniqueCards": 729
+        }
+      }
+    }
+  ]
+}

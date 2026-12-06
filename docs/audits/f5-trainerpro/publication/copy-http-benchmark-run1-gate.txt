@@ -1,0 +1,7 @@
+F5 · medición HTTP directa en genesis-restore (commit 2087018): 2 × 30 secuenciales por población
+  · sembrados 105 atletas en 8.8 s · ANALYZE de toda la base
+  ✓ P105.0    105 atletas activos según el conteo canónico de F0 · 105
+  · 105 atletas · 3780 sesiones (3780 F5), 22680 hechos, 23776 eventos F3, 4257 mensajes, 33 referencias, 11 propuestas
+  ✗ X         ejecución de la medición · página con error: {"code":"3F000","details":null,"hint":null,"message":"schema \"genesis_transition\" does not exist"}
+  ✓ CLEAN     limpieza: datos idénticos a los de antes de sembrar (todas las tablas, filas y hash) · sin diferencias
+F5 · medición HTTP directa: 2/3 correctas · C:\Users\diego\genesis-f5\.lab\f5\release-http-benchmark.json

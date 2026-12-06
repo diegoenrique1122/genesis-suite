@@ -2,12 +2,14 @@
 import { BATCH_F1_F4, BATCH_PREVIOUS, BATCH_SUITES } from './batch-f1-f4.mjs';
 import { BATCH_D13, BATCH_D13_PREVIOUS, BATCH_D13_SUITES } from './batch-d13.mjs';
 import { BATCH_EVAL, BATCH_EVAL_PREVIOUS, BATCH_EVAL_SUITES } from './batch-eval.mjs';
+import { BATCH_F5, BATCH_F5_PREVIOUS, BATCH_F5_SUITES } from './batch-f5.mjs';
 import { arg, fail } from './release-common.mjs';
 
 const BATCHES = Object.freeze({
   'f1-f4': Object.freeze({ name: 'f1-f4', label: 'F1–F4', migrations: BATCH_F1_F4, previous: BATCH_PREVIOUS, suites: BATCH_SUITES }),
   d13: Object.freeze({ name: 'd13', label: 'D13', migrations: BATCH_D13, previous: BATCH_D13_PREVIOUS, suites: BATCH_D13_SUITES }),
   eval: Object.freeze({ name: 'eval', label: 'EVAL', migrations: BATCH_EVAL, previous: BATCH_EVAL_PREVIOUS, suites: BATCH_EVAL_SUITES }),
+  f5: Object.freeze({ name: 'f5', label: 'F5', migrations: BATCH_F5, previous: BATCH_F5_PREVIOUS, suites: BATCH_F5_SUITES }),
 });
 
 export function selectedBatch() {

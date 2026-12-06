@@ -1,0 +1,330 @@
+{
+  "at": "2026-12-05T19:44:19.344Z",
+  "lab": "genesis-f5",
+  "installedAtStart": "F57",
+  "reps": 3,
+  "coverageQuery": {
+    "source": "texto exacto de F4 (20261202203000) con $1..$3",
+    "md5": "ce679225bb9d4753e127023024c44c79",
+    "substitutions": {
+      "p_athlete": 5,
+      "p_from": 3,
+      "p_to": 4
+    },
+    "window": "dos semanas ISO cerradas (lunes −14 a lunes −1), como coverage_trend",
+    "custom": [
+      {
+        "athlete": 1,
+        "planningMs": 2.21,
+        "executionMs": 2.75,
+        "sharedHit": [
+          319
+        ],
+        "sharedRead": [
+          0
+        ],
+        "rows": [
+          14
+        ],
+        "planShapes": [
+          "28da2a265613181dd1f6529036a11548"
+        ],
+        "planNodes": 69
+      },
+      {
+        "athlete": 2,
+        "planningMs": 1.76,
+        "executionMs": 2.55,
+        "sharedHit": [
+          319
+        ],
+        "sharedRead": [
+          0
+        ],
+        "rows": [
+          14
+        ],
+        "planShapes": [
+          "28da2a265613181dd1f6529036a11548"
+        ],
+        "planNodes": 69
+      },
+      {
+        "athlete": 3,
+        "planningMs": 3.16,
+        "executionMs": 2.62,
+        "sharedHit": [
+          318
+        ],
+        "sharedRead": [
+          0
+        ],
+        "rows": [
+          14
+        ],
+        "planShapes": [
+          "28da2a265613181dd1f6529036a11548"
+        ],
+        "planNodes": 69
+      }
+    ],
+    "generic": [
+      {
+        "athlete": 1,
+        "planningMs": 0.03,
+        "executionMs": 2.46,
+        "sharedHit": [
+          319
+        ],
+        "sharedRead": [
+          0
+        ],
+        "rows": [
+          14
+        ],
+        "planShapes": [
+          "d45f00b51d22fb32d730bc34e28701d0"
+        ],
+        "planNodes": 68
+      },
+      {
+        "athlete": 2,
+        "planningMs": 0.04,
+        "executionMs": 2.98,
+        "sharedHit": [
+          319
+        ],
+        "sharedRead": [
+          0
+        ],
+        "rows": [
+          14
+        ],
+        "planShapes": [
+          "d45f00b51d22fb32d730bc34e28701d0"
+        ],
+        "planNodes": 68
+      },
+      {
+        "athlete": 3,
+        "planningMs": 0.04,
+        "executionMs": 2.78,
+        "sharedHit": [
+          318
+        ],
+        "sharedRead": [
+          0
+        ],
+        "rows": [
+          14
+        ],
+        "planShapes": [
+          "d45f00b51d22fb32d730bc34e28701d0"
+        ],
+        "planNodes": 68
+      }
+    ],
+    "sameShapeCustomVsGeneric": false,
+    "shapeCustom": [
+      "Merge Join",
+      "Seq Scan:athlete_programs",
+      "Seq Scan:discipline_training_schedules",
+      "Unique",
+      "Incremental Sort",
+      "Index Scan:discipline_day_contexts/discipline_day_contexts_day_idx",
+      "Unique",
+      "Sort",
+      "Bitmap Heap Scan:athlete_training_sessions",
+      "Bitmap Index Scan/athlete_training_sessions_completion_uidx",
+      "Sort",
+      "Hash Join",
+      "Nested Loop",
+      "Function Scan",
+      "Materialize",
+      "Seq Scan:athletes_profile",
+      "Hash",
+      "Seq Scan:daily_logs",
+      "Materialize",
+      "CTE Scan",
+      "CTE Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "CTE Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "CTE Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "Limit",
+      "Sort",
+      "Function Scan",
+      "CTE Scan",
+      "Limit",
+      "Sort",
+      "CTE Scan",
+      "Limit",
+      "Sort",
+      "CTE Scan",
+      "CTE Scan",
+      "Limit",
+      "Sort",
+      "CTE Scan",
+      "Limit",
+      "Sort",
+      "CTE Scan",
+      "CTE Scan",
+      "CTE Scan",
+      "Limit",
+      "Sort",
+      "CTE Scan",
+      "Limit",
+      "Sort",
+      "CTE Scan",
+      "CTE Scan"
+    ],
+    "shapeGeneric": [
+      "Merge Join",
+      "Seq Scan:athlete_programs",
+      "Seq Scan:discipline_training_schedules",
+      "Unique",
+      "Incremental Sort",
+      "Index Scan:discipline_day_contexts/discipline_day_contexts_day_idx",
+      "Unique",
+      "Sort",
+      "Index Only Scan:athlete_training_sessions/athlete_training_sessions_completion_uidx",
+      "Sort",
+      "Hash Join",
+      "Nested Loop",
+      "Function Scan",
+      "Materialize",
+      "Seq Scan:athletes_profile",
+      "Hash",
+      "Seq Scan:daily_logs",
+      "Materialize",
+      "CTE Scan",
+      "CTE Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "CTE Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "CTE Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "Aggregate",
+      "Function Scan",
+      "Limit",
+      "Sort",
+      "Function Scan",
+      "CTE Scan",
+      "Limit",
+      "Sort",
+      "CTE Scan",
+      "Limit",
+      "Sort",
+      "CTE Scan",
+      "CTE Scan",
+      "Limit",
+      "Sort",
+      "CTE Scan",
+      "Limit",
+      "Sort",
+      "CTE Scan",
+      "CTE Scan",
+      "CTE Scan",
+      "Limit",
+      "Sort",
+      "CTE Scan",
+      "Limit",
+      "Sort",
+      "CTE Scan",
+      "CTE Scan"
+    ],
+    "note": "la salida es la misma con cualquiera de los dos planes (equivalencia y suite C.08, 30 llamadas en una sesión: 5 personalizadas y el resto genéricas)"
+  },
+  "read": {
+    "note": "EXPLAIN (ANALYZE, BUFFERS) de la lectura READ completa; los búferes incluyen las funciones anidadas",
+    "phases": {
+      "F57#1": {
+        "executionMs": 446.53,
+        "samples": [
+          446.5,
+          390.2,
+          502.8
+        ],
+        "sharedHit": [
+          53974
+        ],
+        "sharedRead": [
+          0
+        ],
+        "tempWritten": [
+          0
+        ]
+      },
+      "F4#2": {
+        "executionMs": 605.99,
+        "samples": [
+          591.7,
+          586.1,
+          640.2
+        ],
+        "sharedHit": [
+          54080,
+          54074
+        ],
+        "sharedRead": [
+          0
+        ],
+        "tempWritten": [
+          0
+        ]
+      },
+      "F57#3": {
+        "executionMs": 413.89,
+        "samples": [
+          422.1,
+          403.6,
+          416
+        ],
+        "sharedHit": [
+          53974
+        ],
+        "sharedRead": [
+          0
+        ],
+        "tempWritten": [
+          0
+        ]
+      }
+    },
+    "f4MeanMs": 605.99,
+    "f57MeanMs": 430.21
+  }
+}

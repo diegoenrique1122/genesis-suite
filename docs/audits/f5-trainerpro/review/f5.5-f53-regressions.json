@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-05T04:03:07.499Z",
+  "suites": [
+    {
+      "source": "staging-reg-f0-f53.json",
+      "target": "staging",
+      "passed": 117,
+      "total": 117
+    },
+    {
+      "source": "staging-reg-f1-f53.json",
+      "target": "staging",
+      "passed": 30,
+      "total": 30
+    },
+    {
+      "source": "staging-reg-f2-f53.json",
+      "target": "staging",
+      "passed": 107,
+      "total": 107
+    },
+    {
+      "source": "staging-reg-f3-f53.json",
+      "target": "staging",
+      "passed": 74,
+      "total": 74
+    },
+    {
+      "source": "staging-reg-f4-f53.json",
+      "target": "staging",
+      "passed": 92,
+      "total": 92
+    },
+    {
+      "source": "staging-reg-evaluation-f53.json",
+      "target": "staging",
+      "passed": 125,
+      "total": 125
+    },
+    {
+      "source": "staging-reg-d13-f53.json",
+      "target": "staging",
+      "passed": 12,
+      "total": 12
+    }
+  ]
+}

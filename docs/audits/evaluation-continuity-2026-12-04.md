@@ -257,11 +257,14 @@ Rama `feat/reevaluation-continuity-20261204` (desde `main` = `7d4a1c5`), publica
 | EVAL.5 `e115cef` | EV-15 en el servidor y datos que faltan: migración `20261204234500` y su reversión, suite `20_answers_contract`, ciclo, carreras 7.1–7.3, formulario universal, textos ES/EN, unitarias, arneses, instalador de revisión y lote `eval` con dos migraciones |
 | EVAL.6 `d29a376` | Contraste del tema claro (EV-17), comprobación de contraste en V14, inventario regenerado |
 | EVAL.7 `56ee006` | Informe, continuidad y mapa (solo documentación); candidato publicado |
-| EVAL.8 | Publicación del servidor en producción, compatibilidad de la interfaz actual, puerta de F5 (solo documentación) |
+| EVAL.8 `2e196f0` | Publicación del servidor en producción, compatibilidad de la interfaz actual, puerta de F5 (solo documentación) |
+| Merge `bbcd99e` | PR #7 en `main` (merge commit, árbol = `2e196f0`) |
+| EVAL.9 | Publicación de la interfaz y verificación de producción (solo documentación, rama `docs/eval-publication-20261204`) |
 
 PR: esta sesión no tiene integración con GitHub. Diego lo abre desde
 https://github.com/diegoenrique1122/genesis-suite/compare/main...feat/reevaluation-continuity-20261204?expand=1 con el
 cuerpo de `publication/pr-body.md`. El servidor ya está publicado (sección 13), así que puede fusionarse en cuanto el CI esté en verde.
+**Publicado:** PR #7, merge commit `bbcd99e` (sección 13.7).
 
 ## 11. Plan de publicación y recuperación (aprobado el 4 dic; servidor ejecutado, sección 13)
 
@@ -384,9 +387,41 @@ Verificación posterior:
 | Respaldo, restauración y ensayo | Hecho |
 | Servidor 89 → 91 y verificación posterior | Hecho |
 | Laboratorio retirado y respaldos conservados | Hecho |
-| PR abierto, CI en verde y merge | **Diego**: sin integración de GitHub en esta sesión |
-| Despliegue de `genesis-os` y SHA servido | Tras el merge |
+| PR abierto, CI en verde y merge | Hecho por Diego: PR #7, CI en verde, merge commit `bbcd99e` |
+| Despliegue de `genesis-os` y SHA servido | Hecho: sirve `bbcd99e`; verificación posterior correcta (sección 13.7) |
 | Recorrido autenticado de Diego sin guardar cambios | Opcional, Diego. Lista en el estado final |
+
+### 13.7 Interfaz publicada: PR #7 y verificación de producción
+
+- **PR #7.** «Unifica evaluación y propuesta nutricional para atletas nuevos y existentes», abierto y fusionado por Diego a las
+  21:48 UTC.
+  - Merge commit `bbcd99eac4396779e318b36f39dc80c8df705ec3`, con padres `7d4a1c5` y `2e196f0`. La rama se conserva en `origin`.
+  - El árbol del merge es idéntico al de la punta del PR `2e196f0` (`fda258b1…`); el producto es `d29a376`, el aceptado en revisión.
+- **CI.** El del PR (`47431819321`) y el del push del merge (`47432223956`) terminaron en *success*.
+- **Despliegue.** Workers Builds compiló `main` a las 21:49:45 UTC. `version.json` del dominio oficial sirve `bbcd99e`, con
+  `dirty: false` y las banderas en `false`.
+
+Verificación posterior, sin cuentas ni escrituras (`publication/post-deploy/`):
+
+| Comprobación | Resultado |
+|---|---|
+| Paquete servido (`verify:cloudflare:served --target production --commit bbcd99e…`) | **16/16**: commit y meta, 54 módulos sin faltantes, destino producción, banderas apagadas, sin secretos, rutas profundas y service worker sin caché |
+| Service worker y rutas profundas en navegador (`served-sw-browser --production-public`) | **13/13**, sin errores de página |
+| Escaneo público de secretos | 56 archivos: 0 claves y 0 referencias IA |
+| Interfaz EVAL en el paquete servido | **5/5** textos: «Actualizar evaluación», «Guardar los datos que faltan», «Datos que faltaban», `COMPLETE_MISSING` y `NUTRITION_SURVEY_NOTHING_MISSING`. Solo aparece el ref de producción |
+| Servidor | historial 91, lote 2/2 y catálogo = estado final ensayado; filas con el sha256 exacto |
+| Datos de personas | **56/56** tablas idénticas al respaldo `prod-eval-20261204` |
+| Bloqueo de Netlify | **8/8** |
+| Registros de Postgres desde las 21:40 UTC | sin errores; solo `GENESIS_MOVED` y el cron de push |
+
+**Aceptación.** La aceptación autenticada se hizo en revisión, con cuentas sintéticas y sobre el mismo producto: EVAL 66/66,
+F1 33/33, F2 42/42, F4 24/24, encuesta y tema. Cubre nutrición sola, entrenamiento solo, ambos, datos que faltan,
+interrupción (pestaña antigua), concurrencia, permisos y conservación de respuestas y plan. **No hubo aceptación autenticada
+en producción:** no se usaron cuentas de atletas ni se escribió nada.
+
+**Recuperación (no usada).**
+- Interfaz: volver al despliegue anterior del Worker (`7d4a1c5`) o revertir el merge.
+- Servidor: las reversiones en orden inverso (sección 11).
 
 ## 14. Puerta de entrada a F5 (lote de diciembre)
 
@@ -431,7 +466,29 @@ Las alertas de MRV en déficit van en un bloque posterior, cuando existan las de
 no publicado y entrega y clic sin probar. **No se declara probado.** **Google:** A1 eliminada; A2 no localizada activa en
 los proyectos revisados.
 
-## Estado final (4 de diciembre de 2026, tras la publicación del servidor)
+## Estado final (4 de diciembre de 2026): PUBLICADO CON ACEPTACIÓN MANUAL PENDIENTE
+
+- **Cerrado técnicamente:**
+  - servidor publicado (89 → 91) e interfaz publicada (PR #7, `bbcd99e`), ambos verificados en producción;
+  - datos de personas intactos;
+  - laboratorio con la copia de producción retirado y respaldos conservados.
+- **Aceptación manual pendiente.** La hace Diego, es opcional y no guarda nada. En https://genesis-os.diegoenrique1122.workers.dev/:
+  1. Como coach, abrir la ficha de un atleta → Nutrición. Ver el siguiente paso y, en las revisiones, el origen y la versión.
+  2. Pulsar «Actualizar evaluación», revisar el alcance y la confirmación, y **cancelar**: no enviar nada a atletas reales.
+  3. Comprobar esa pantalla en ES ↔ EN y con el tema claro.
+
+  Anotar qué pantalla se abrió y qué se vio.
+- **Backlog, no bloqueante:** `text-amber-300` (32 usos en otras pantallas) no se oscurece en el tema claro. Fase propuesta: la
+  próxima pasada de accesibilidad.
+- **Separados, sin cambios por EVAL:** push (PUSH-ST sin publicar; entrega y clic sin probar), Safari y dispositivos físicos, y O2.
+- **Aviso para publicar PUSH-ST:** su migración `20261204170000` es anterior a las dos de EVAL, que ya están registradas en
+  producción. Su lote (`batch-pst.mjs`) aún espera el historial 89 terminado en D13. Con el historial actual (91), `apply-batch`
+  se detiene en el preflight (versiones posteriores al lote) y la guarda de registro `RELEASE_REGISTER_LATER_VERSION_PRESENT`
+  lo impide. Antes de publicarlo hay que decidir cómo ordenar su versión y ajustar sus precondiciones a 91, sin editar
+  migraciones instaladas, con ensayo sobre un respaldo nuevo. Responsable: el bloque de push. No afecta a EVAL.
+- **F5 no se ha iniciado** (puerta en la sección 14). Este bloque no cambia el cierre de F4.
+
+### Antecedente: estado tras publicar el servidor (antes del PR #7)
 
 - **Servidor EVAL publicado y verificado en producción** (sección 13):
   - historial 89 → **91**, con `20261204230000` y `20261204234500` registradas con el texto probado;

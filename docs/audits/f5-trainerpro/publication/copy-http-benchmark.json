@@ -1,0 +1,1777 @@
+{
+  "at": "2026-12-06T00:08:28.940Z",
+  "lab": "genesis-restore",
+  "purpose": "medición HTTP directa de «Decisiones de hoy» sobre la copia restaurada de producción con el lote F5",
+  "plan": {
+    "frozenAt": "2026-12-06T00:08:31.019Z",
+    "commit": "2be86a82e435c956c2c16b7c1b1f68268edf481c",
+    "toolingDirty": false,
+    "endpoint": "POST /rest/v1/rpc/genesis_coach_triage {p_action: READ, p_payload: {}} (primera página)",
+    "scenarios": [
+      "coach Élite sintético con 105 atletas activos (siembra de scripts/lab/f5-scale.mjs; ANALYZE tras sembrar)",
+      "coach Élite sintético con 149 atletas activos (siembra de scripts/lab/f5-scale.mjs; ANALYZE tras sembrar)"
+    ],
+    "client": "Node.js v24.18.0 fetch (undici), un cliente, secuencial; tiempo = envío → cuerpo completo",
+    "topology": "127.0.0.1:54471 → Kong → PostgREST → Postgres (Docker Desktop), sin TLS ni Internet",
+    "resources": {
+      "host": {
+        "cpu": "Intel(R) Core(TM) 7 150U",
+        "cores": 12,
+        "memoryGiB": 15.7,
+        "os": "win32 10.0.26340"
+      },
+      "dockerVm": {
+        "cpus": 12,
+        "memoryGiB": 7.6,
+        "server": "29.8.2",
+        "os": "Docker Desktop"
+      },
+      "otherLabsRunning": [
+        "genesis-a25",
+        "genesis-f0",
+        "genesis-f3",
+        "genesis-f4",
+        "genesis-f5",
+        "genesis-local-lab"
+      ],
+      "postgres": "PostgreSQL 17.6 on x86_64-pc-linux-gnu"
+    },
+    "warmup": "3 peticiones por corrida, aparte",
+    "firstLoad": "reinicio del contenedor de la base antes de cada corrida; 1.ª carga en frío, aparte",
+    "runs": "2 corridas × 30 peticiones secuenciales por población",
+    "concurrency": "aceptación secuencial (1); informativa 4 × 10 fuera del criterio",
+    "timeoutMs": 10000,
+    "criterion": "por corrida: media < 1 000 ms; ninguna muestra > 2 000 ms; 0 errores y 0 tiempos agotados; misma respuesta, orden, permisos y paginación"
+  },
+  "populations": [
+    {
+      "size": 105,
+      "active": 105,
+      "runs": [
+        {
+          "round": 1,
+          "dockerLoadBefore": [
+            {
+              "name": "supabase_kong_genesis-f3",
+              "cpu": 8.19
+            },
+            {
+              "name": "supabase_kong_genesis-a25",
+              "cpu": 3.6
+            },
+            {
+              "name": "supabase_db_genesis-f0",
+              "cpu": 3.07
+            },
+            {
+              "name": "supabase_db_genesis-f3",
+              "cpu": 2.88
+            },
+            {
+              "name": "supabase_auth_genesis-f5",
+              "cpu": 1.91
+            },
+            {
+              "name": "supabase_analytics_genesis-local-lab",
+              "cpu": 1.76
+            }
+          ],
+          "firstLoadCold": {
+            "ms": 528.4,
+            "ok": true,
+            "status": 200,
+            "bytes": 17391,
+            "timeout": false,
+            "md5": "60dd1c9c6d03de05c5a33c38dc542416"
+          },
+          "warmup": [
+            {
+              "ms": 429,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "64461e89bdb43567fb5228446d63cd4c"
+            },
+            {
+              "ms": 440.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "f7cfb3c36c0e6d89df7211b97a040149"
+            },
+            {
+              "ms": 510.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "6b69958fca1454f923c6ecc86f8850df"
+            }
+          ],
+          "http": {
+            "n": 30,
+            "mean": 406.8,
+            "p50": 399.6,
+            "p95": 555.6,
+            "max": 577.4,
+            "min": 318.2
+          },
+          "errors": 0,
+          "timeouts": 0,
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            17391,
+            17390
+          ],
+          "requestsPerOpening": 1,
+          "allSamplesMaxMs": 577.4,
+          "allSamplesErrors": 0,
+          "server": {
+            "n": 30,
+            "mean": 379.1,
+            "p50": 375,
+            "p95": 488.9,
+            "max": 528.2,
+            "min": 296.5
+          },
+          "serverSamples": [
+            437.5,
+            528.2,
+            413.1,
+            311.7,
+            310.5,
+            402.6,
+            380.7,
+            318.2,
+            384.6,
+            484,
+            345.1,
+            317.6,
+            309.8,
+            342.5,
+            315.1,
+            346.6,
+            400.5,
+            443.2,
+            488.9,
+            449.2,
+            400.2,
+            350.8,
+            355.7,
+            406.1,
+            414,
+            359.6,
+            306.3,
+            296.5,
+            378.4,
+            375
+          ],
+          "firstPage": {
+            "cards": 25,
+            "categories": {
+              "CHAT": 25
+            },
+            "totalsOpen": 513
+          },
+          "pagination": {
+            "requests": 21,
+            "cards": 513,
+            "unique": 513,
+            "totalOpen": 513,
+            "pageMs": {
+              "n": 21,
+              "mean": 383.3,
+              "p50": 374.7,
+              "p95": 455,
+              "max": 463.5,
+              "min": 329.1
+            }
+          },
+          "samples": [
+            {
+              "ms": 416.3,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "4be14272ca9062e2796e0997f088094a"
+            },
+            {
+              "ms": 458.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "35e820460a75314683b8953fccd43cb9"
+            },
+            {
+              "ms": 423.5,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "575e13bc2bff7b955c011dcc3a37e979"
+            },
+            {
+              "ms": 509.4,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "0a3d0a78f4dd2ba0428c3bf7ee7ddde1"
+            },
+            {
+              "ms": 445.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "6bfd5812ed4d6aa2df491a8b00f0075a"
+            },
+            {
+              "ms": 349.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "1c0722e2da1c6de28aed0fbfbff2ce64"
+            },
+            {
+              "ms": 344.9,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "ca830249b471553103218d8e40d0d657"
+            },
+            {
+              "ms": 358.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "fcfe6f1a00161dbdc8a1c7aad2e66250"
+            },
+            {
+              "ms": 414,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "1711c09b3e097f291069903304f3ffa1"
+            },
+            {
+              "ms": 334,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "0f9444032b432556c3047ef2aa2e4141"
+            },
+            {
+              "ms": 369.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "85f1d804ccac130a396281cb17054d4a"
+            },
+            {
+              "ms": 528.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "7ff0fd21c6adafdf1458f9b7dbf81fb5"
+            },
+            {
+              "ms": 555.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17390,
+              "timeout": false,
+              "md5": "9f80a0f0eba0da88976f389d48beed96"
+            },
+            {
+              "ms": 399.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "e793455db5dda963c5aa2ca463d1b6eb"
+            },
+            {
+              "ms": 352.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "d2b96beec2c1c8448e58ca3cd2023420"
+            },
+            {
+              "ms": 434,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "80f667ef26b26c7d472a2e96b1dc8df3"
+            },
+            {
+              "ms": 373.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "25054d6c287a25839f43f74fbddb5876"
+            },
+            {
+              "ms": 325.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "25f7f2ae8b22568fe27e3ebabfe60973"
+            },
+            {
+              "ms": 318.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "3d56504cdfcb692724efb6376738df40"
+            },
+            {
+              "ms": 327.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "1401d67df728a1ceedf57af0a028dead"
+            },
+            {
+              "ms": 349,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "28f1259f0414cc70a323df22cba145db"
+            },
+            {
+              "ms": 366.4,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "e76168f84b7731c91761066b675185ce"
+            },
+            {
+              "ms": 336.5,
+              "ok": true,
+              "status": 200,
+              "bytes": 17390,
+              "timeout": false,
+              "md5": "31e1c1c2925fdf200e1f99ce6a41aa63"
+            },
+            {
+              "ms": 353.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "dae45066c27ff35d6b41443ef0a296df"
+            },
+            {
+              "ms": 420.3,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "4cb276c0f88ef083b4c6175e739f4e55"
+            },
+            {
+              "ms": 420.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "405d3c106594c5f2d9146a1c3223ec17"
+            },
+            {
+              "ms": 408.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "e9ca374f33e0a6cfb1dd33d63666b5ad"
+            },
+            {
+              "ms": 437.9,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "5eb6c42a34a4fb16b18204dde3a490e6"
+            },
+            {
+              "ms": 494.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "9505adc0e53ac03c303b462c35d9e171"
+            },
+            {
+              "ms": 577.4,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "20b9f469a19d9d10116cd9c190bf8ebc"
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "dockerLoadBefore": [
+            {
+              "name": "supabase_kong_genesis-a25",
+              "cpu": 7.29
+            },
+            {
+              "name": "supabase_kong_genesis-restore",
+              "cpu": 7.28
+            },
+            {
+              "name": "supabase_db_genesis-f3",
+              "cpu": 2.34
+            },
+            {
+              "name": "supabase_auth_genesis-f5",
+              "cpu": 1.96
+            },
+            {
+              "name": "supabase_analytics_genesis-local-lab",
+              "cpu": 1.35
+            }
+          ],
+          "firstLoadCold": {
+            "ms": 449.7,
+            "ok": true,
+            "status": 200,
+            "bytes": 17391,
+            "timeout": false,
+            "md5": "ed41ddf10a432c3533f7f407d55667f4"
+          },
+          "warmup": [
+            {
+              "ms": 395.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "6aad6ace15951f572ae281eca09aee71"
+            },
+            {
+              "ms": 404.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "96285bf9c40c7089b24bb579cec345e7"
+            },
+            {
+              "ms": 533.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "ab6a026191152820be70c372d5cb59c0"
+            }
+          ],
+          "http": {
+            "n": 30,
+            "mean": 355.4,
+            "p50": 352.5,
+            "p95": 460.3,
+            "max": 484.4,
+            "min": 288.1
+          },
+          "errors": 0,
+          "timeouts": 0,
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            17391,
+            17390
+          ],
+          "requestsPerOpening": 1,
+          "allSamplesMaxMs": 533.1,
+          "allSamplesErrors": 0,
+          "server": {
+            "n": 30,
+            "mean": 338,
+            "p50": 332.8,
+            "p95": 413.9,
+            "max": 419.7,
+            "min": 279.2
+          },
+          "serverSamples": [
+            371.1,
+            336.6,
+            394.7,
+            335.5,
+            332.8,
+            343.5,
+            368.8,
+            326.9,
+            311.7,
+            302.1,
+            326.5,
+            369,
+            298.8,
+            295.7,
+            285.1,
+            310.1,
+            351,
+            351.1,
+            329.5,
+            360,
+            400.2,
+            413.9,
+            419.7,
+            364.7,
+            339.7,
+            300.2,
+            312.7,
+            297.3,
+            279.2,
+            311.7
+          ],
+          "firstPage": {
+            "cards": 25,
+            "categories": {
+              "CHAT": 25
+            },
+            "totalsOpen": 513
+          },
+          "pagination": {
+            "requests": 21,
+            "cards": 513,
+            "unique": 513,
+            "totalOpen": 513,
+            "pageMs": {
+              "n": 21,
+              "mean": 346.5,
+              "p50": 337.3,
+              "p95": 425.6,
+              "max": 440.6,
+              "min": 289.8
+            }
+          },
+          "samples": [
+            {
+              "ms": 330.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "d348dad52b9e806aff29999486d1d707"
+            },
+            {
+              "ms": 352.5,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "d4755fa3d305043d648de95ce0a54c23"
+            },
+            {
+              "ms": 310.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "790679cf86c36bd90becc3da60fa8712"
+            },
+            {
+              "ms": 409.9,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "059801b13a8be406cb7849aa62342d6f"
+            },
+            {
+              "ms": 390.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "ee1539a88bdd96168bbfc7246b274969"
+            },
+            {
+              "ms": 381.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "0a2be6bacf183dcc34f42575f07fe47d"
+            },
+            {
+              "ms": 364.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "42e600f5f708c569a54f9acc06cac03b"
+            },
+            {
+              "ms": 436.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "4b754bbe04468cf167eb65989ffc4b45"
+            },
+            {
+              "ms": 484.4,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "b17537a4166d7ec88c620cdad46e503f"
+            },
+            {
+              "ms": 445,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "c340d52abd7db7065dab9ae66e1c59b1"
+            },
+            {
+              "ms": 353.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "b2e3a9dec07b14cee1314b35a3fceed8"
+            },
+            {
+              "ms": 300,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "5937681c98aef78319ca83dbb5b74d89"
+            },
+            {
+              "ms": 385.9,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "3d3dc2678852b8d3945ffd22a435b9cd"
+            },
+            {
+              "ms": 332.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "4b0ef01d26fb74910387ea4fb8501724"
+            },
+            {
+              "ms": 292.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "ad9f730073e7dcb58dbc2ddf77c6c793"
+            },
+            {
+              "ms": 301.5,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "dfd546478112e6ae32d9c8aadc929f59"
+            },
+            {
+              "ms": 353.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "200ab02b01cbd7342ba9d088903d3b75"
+            },
+            {
+              "ms": 412.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "716237cc7581590bec7161f89e41361f"
+            },
+            {
+              "ms": 460.3,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "0c8bbb8a90b015f64dbfc7727fac1b3e"
+            },
+            {
+              "ms": 361.5,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "603e2b0726398aa2097c10113749bb68"
+            },
+            {
+              "ms": 371,
+              "ok": true,
+              "status": 200,
+              "bytes": 17390,
+              "timeout": false,
+              "md5": "36f712cb2240d69369ee3f6b53b2ad6a"
+            },
+            {
+              "ms": 387.9,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "23f7689cb6fedc0dc6d13fdeb580f8a3"
+            },
+            {
+              "ms": 324,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "830ff7251014c6fdeb85b9fe5d0791de"
+            },
+            {
+              "ms": 312,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "eaab0a162ac22355bcaad5ac0a391b29"
+            },
+            {
+              "ms": 288.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "71d0e32d11a0657d144eab52fa86e3d7"
+            },
+            {
+              "ms": 298.3,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "38c79f9791538598f83b4e7ca39649cf"
+            },
+            {
+              "ms": 314.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "64ed283dfe305a2dd72d99c8e14d9da2"
+            },
+            {
+              "ms": 323.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "956b64603bc4701d64ea47d09cde4dbc"
+            },
+            {
+              "ms": 293.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "ce7cdcfbb754b70c82ced5a0db8dbc76"
+            },
+            {
+              "ms": 289.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17391,
+              "timeout": false,
+              "md5": "60e841a12b39ce4abe78efa16c57d4f2"
+            }
+          ]
+        }
+      ],
+      "dataset": "3780 sesiones (3780 F5), 22680 hechos, 23776 eventos F3, 4257 mensajes, 33 referencias, 11 propuestas",
+      "responses": {
+        "functional_md5": [
+          "54b3c0c969c9dcf4533907011dae2826"
+        ],
+        "functional_distinct": 1,
+        "raw_distinct": 68
+      },
+      "queueMix": {
+        "VOLUME_REFERENCE": 210,
+        "MILESTONE": 34,
+        "PERFORMANCE_TREND": 35,
+        "INACTIVITY": 5,
+        "RENEWAL": 70,
+        "PAIN_SIGNAL": 34,
+        "CHAT": 84,
+        "ROUTINE": 9,
+        "PROPOSAL": 11,
+        "GOAL_AMBIGUOUS": 26
+      },
+      "permissions": {
+        "otherCoachStatus": 200,
+        "otherCoachCardsOfThisCoach": 0,
+        "athleteStatus": 403,
+        "athleteCards": 0
+      },
+      "concurrentInformative": {
+        "clients": 4,
+        "perClient": 10,
+        "http": {
+          "n": 40,
+          "mean": 630.5,
+          "p50": 641.5,
+          "p95": 742.9,
+          "max": 782.4,
+          "min": 506.2
+        },
+        "errors": 0,
+        "timeouts": 0
+      }
+    },
+    {
+      "size": 149,
+      "active": 149,
+      "runs": [
+        {
+          "round": 1,
+          "dockerLoadBefore": [
+            {
+              "name": "supabase_pg_meta_genesis-local-lab",
+              "cpu": 18.1
+            },
+            {
+              "name": "supabase_studio_genesis-local-lab",
+              "cpu": 11.01
+            },
+            {
+              "name": "supabase_storage_genesis-f4",
+              "cpu": 4.32
+            },
+            {
+              "name": "supabase_storage_genesis-f0",
+              "cpu": 3.06
+            },
+            {
+              "name": "supabase_analytics_genesis-local-lab",
+              "cpu": 2.69
+            },
+            {
+              "name": "supabase_storage_genesis-restore",
+              "cpu": 1.91
+            }
+          ],
+          "firstLoadCold": {
+            "ms": 1340.6,
+            "ok": true,
+            "status": 200,
+            "bytes": 17393,
+            "timeout": false,
+            "md5": "7e59db46fa72175eba522d034fc766d0"
+          },
+          "warmup": [
+            {
+              "ms": 763.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "aea05ba405a12397840f43dd125c660d"
+            },
+            {
+              "ms": 1091,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "11c224a5b103545dffe19854745b03d6"
+            },
+            {
+              "ms": 740.4,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "81ac7c8cc6753872c64d44204d22c068"
+            }
+          ],
+          "http": {
+            "n": 30,
+            "mean": 476.1,
+            "p50": 420.5,
+            "p95": 764.1,
+            "max": 781.4,
+            "min": 334
+          },
+          "errors": 0,
+          "timeouts": 0,
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            17393,
+            17392
+          ],
+          "requestsPerOpening": 1,
+          "allSamplesMaxMs": 1340.6,
+          "allSamplesErrors": 0,
+          "server": {
+            "n": 30,
+            "mean": 384.9,
+            "p50": 388.6,
+            "p95": 441.3,
+            "max": 467.5,
+            "min": 321.2
+          },
+          "serverSamples": [
+            368.7,
+            357.8,
+            416.3,
+            388.6,
+            390.8,
+            379.7,
+            402.7,
+            427.5,
+            359.1,
+            325.9,
+            321.2,
+            338.4,
+            381.6,
+            367.3,
+            389.8,
+            407,
+            393.3,
+            441.3,
+            403.4,
+            389.3,
+            341.4,
+            396,
+            372.7,
+            382.7,
+            369.8,
+            359.1,
+            467.5,
+            390.8,
+            427.9,
+            390.6
+          ],
+          "firstPage": {
+            "cards": 25,
+            "categories": {
+              "CHAT": 25
+            },
+            "totalsOpen": 726
+          },
+          "pagination": {
+            "requests": 30,
+            "cards": 726,
+            "unique": 726,
+            "totalOpen": 726,
+            "pageMs": {
+              "n": 30,
+              "mean": 397.6,
+              "p50": 378,
+              "p95": 461.4,
+              "max": 524.9,
+              "min": 335.8
+            }
+          },
+          "samples": [
+            {
+              "ms": 781.4,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "479dbfd7c03893ffe6844b742da0bf6b"
+            },
+            {
+              "ms": 764.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "a3fea3c92ee212949b83f558225c141a"
+            },
+            {
+              "ms": 684.9,
+              "ok": true,
+              "status": 200,
+              "bytes": 17392,
+              "timeout": false,
+              "md5": "7f9a9b5f1ae6a2623ff2e8ef7db094ea"
+            },
+            {
+              "ms": 564,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "3af7e8dfd80d3c1b3ee5e3440f59a2b9"
+            },
+            {
+              "ms": 500.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "146f457f3a097988f641c3c182f89f7c"
+            },
+            {
+              "ms": 518.3,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "b56b4c47fe517f6c9ec7290b9effba38"
+            },
+            {
+              "ms": 405.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "869845a5357723d88a9a10e59f3f8fc5"
+            },
+            {
+              "ms": 415.9,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "8efcc44250a16da541cec95b14c0a783"
+            },
+            {
+              "ms": 398.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "1070648316595e618f278787b21093cf"
+            },
+            {
+              "ms": 650,
+              "ok": true,
+              "status": 200,
+              "bytes": 17392,
+              "timeout": false,
+              "md5": "4f9ba336c88e91914f72a9c67532297c"
+            },
+            {
+              "ms": 734.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "2b5c9a4a1685df4731aedc9330dd15d0"
+            },
+            {
+              "ms": 488,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "81cb3abbba82ca514333cf4a60a10c2b"
+            },
+            {
+              "ms": 492.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "3e231e6fae2593082cfc4782260cd742"
+            },
+            {
+              "ms": 534.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "ab252ce0794a155be800c15b50e49d77"
+            },
+            {
+              "ms": 430.3,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "395b2528e16851c32fff81927ca9de49"
+            },
+            {
+              "ms": 368.3,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "f851f21bd8c2d92e12cd5703ff6a66ab"
+            },
+            {
+              "ms": 409.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "30e0550302642a8e721d69e302de21a0"
+            },
+            {
+              "ms": 443.5,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "5e2df24dbd182ee8d59c24ff452ce5a8"
+            },
+            {
+              "ms": 426.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "40cf5df276c3301bb69db0a2ef768428"
+            },
+            {
+              "ms": 499.5,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "2fde68d901baad45252f414ab4d81338"
+            },
+            {
+              "ms": 416.9,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "597b68888bdc6e07bb4536dc70a7a285"
+            },
+            {
+              "ms": 420.5,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "4105b92a0914ab448670541d97e44d1c"
+            },
+            {
+              "ms": 344.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "14d25301825a3e125befa95507e48605"
+            },
+            {
+              "ms": 368.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "c5bcc4cc354a93e3b965389b986cd748"
+            },
+            {
+              "ms": 370.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "bf67d8d6eefe297517c14d9da17fc157"
+            },
+            {
+              "ms": 396.5,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "eff1c1549d01b42a6f6c88c43c701e37"
+            },
+            {
+              "ms": 334,
+              "ok": true,
+              "status": 200,
+              "bytes": 17392,
+              "timeout": false,
+              "md5": "691fe2b064deaf562d4e8cbfe780839c"
+            },
+            {
+              "ms": 363.3,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "4de2fcc04c08bb2c2512ca59c0268159"
+            },
+            {
+              "ms": 384.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17392,
+              "timeout": false,
+              "md5": "6e8fbf44a350299a98ef50484c89c712"
+            },
+            {
+              "ms": 375.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "c13a1908086a9b6b3b9993f19ee46f1d"
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "dockerLoadBefore": [
+            {
+              "name": "supabase_analytics_genesis-local-lab",
+              "cpu": 3.5
+            },
+            {
+              "name": "supabase_db_genesis-a25",
+              "cpu": 2.62
+            },
+            {
+              "name": "supabase_db_genesis-local-lab",
+              "cpu": 2.51
+            }
+          ],
+          "firstLoadCold": {
+            "ms": 418.6,
+            "ok": true,
+            "status": 200,
+            "bytes": 17393,
+            "timeout": false,
+            "md5": "8f96aaca59c3f5719a066f56f2be05fa"
+          },
+          "warmup": [
+            {
+              "ms": 387.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17392,
+              "timeout": false,
+              "md5": "2088b9e0d26da76751f6fe5cfc74a4bd"
+            },
+            {
+              "ms": 375.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "6d57468bc1bc6f8c4a21e10d11a777e4"
+            },
+            {
+              "ms": 415.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "437eddfb8e2744898d4e365f00d599da"
+            }
+          ],
+          "http": {
+            "n": 30,
+            "mean": 380.5,
+            "p50": 375.1,
+            "p95": 439.1,
+            "max": 468.8,
+            "min": 336.6
+          },
+          "errors": 0,
+          "timeouts": 0,
+          "statuses": [
+            200
+          ],
+          "bytes": [
+            17393,
+            17392
+          ],
+          "requestsPerOpening": 1,
+          "allSamplesMaxMs": 468.8,
+          "allSamplesErrors": 0,
+          "server": {
+            "n": 30,
+            "mean": 386.1,
+            "p50": 379.3,
+            "p95": 458.3,
+            "max": 506.8,
+            "min": 328.5
+          },
+          "serverSamples": [
+            506.8,
+            407,
+            360.5,
+            330.7,
+            331.5,
+            348.8,
+            380,
+            347.3,
+            328.5,
+            336.7,
+            339.1,
+            416.2,
+            421.4,
+            379.3,
+            375,
+            450.7,
+            445.9,
+            331.1,
+            332.8,
+            391.5,
+            371.9,
+            415.2,
+            383.7,
+            371.8,
+            430.7,
+            427.8,
+            406.4,
+            388.6,
+            458.3,
+            368.6
+          ],
+          "firstPage": {
+            "cards": 25,
+            "categories": {
+              "CHAT": 25
+            },
+            "totalsOpen": 726
+          },
+          "pagination": {
+            "requests": 30,
+            "cards": 726,
+            "unique": 726,
+            "totalOpen": 726,
+            "pageMs": {
+              "n": 30,
+              "mean": 379.6,
+              "p50": 372.5,
+              "p95": 457.5,
+              "max": 491.8,
+              "min": 331.3
+            }
+          },
+          "samples": [
+            {
+              "ms": 390.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "445a0a72ad9b275ee9f216d4f0b0056b"
+            },
+            {
+              "ms": 351.3,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "fa96d9e4daea98afd1a1374eaa1b1e60"
+            },
+            {
+              "ms": 362,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "bd6a5a1e916ad6edb29c5458d03aeafb"
+            },
+            {
+              "ms": 345.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "42ab6b64de79647f2f92214b3b1a8fe5"
+            },
+            {
+              "ms": 439.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "4c57e80de793c00c89dccaa3049573d8"
+            },
+            {
+              "ms": 385.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "1e03ddec866f271d565e1db66de97a64"
+            },
+            {
+              "ms": 351.2,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "ed1eb3b47ef75ebfceecff6803865835"
+            },
+            {
+              "ms": 354.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "93ff2ee4e73b99041e30792a81c8640d"
+            },
+            {
+              "ms": 356.5,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "210fba9e10cc0ee180572b04568f598d"
+            },
+            {
+              "ms": 381.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "7a4c891af4bb7c23384167705542e741"
+            },
+            {
+              "ms": 361.5,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "f637d20072ec20ecf9d764f9d0d286ec"
+            },
+            {
+              "ms": 344.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "ad94a76438fa7d47fdc733cc58866f7d"
+            },
+            {
+              "ms": 336.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "f08fa124a7c417d7734e2c9aa74e545d"
+            },
+            {
+              "ms": 344.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "af185ed7d1f03da36dca73892198d5d1"
+            },
+            {
+              "ms": 411,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "62b35fb9e2b0d7ce436f8aaa802af192"
+            },
+            {
+              "ms": 366.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17392,
+              "timeout": false,
+              "md5": "ad2b7032ab5828e12dc309f940b4f79f"
+            },
+            {
+              "ms": 388.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "a4349e36a56b13b593d98d37a10b165d"
+            },
+            {
+              "ms": 376,
+              "ok": true,
+              "status": 200,
+              "bytes": 17392,
+              "timeout": false,
+              "md5": "2d9d296c6cacc08ac1906909eed27ca3"
+            },
+            {
+              "ms": 419.7,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "b0132d9e9ea0e2fa3266b6a3e5b675d5"
+            },
+            {
+              "ms": 468.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "2222eeaf7241419db0187f7fe9cc563a"
+            },
+            {
+              "ms": 378.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "3dd8f8772455988f5b437f12197cee59"
+            },
+            {
+              "ms": 407.9,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "6c249c45e3e9309485744fc437abb3a9"
+            },
+            {
+              "ms": 372.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "9d57ca55ea637fc435effa50a250c64e"
+            },
+            {
+              "ms": 428.5,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "ce5292e03e54cef74284a50d982f24c7"
+            },
+            {
+              "ms": 375.6,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "d8382049c447e7ef1e3bc0abfee8defa"
+            },
+            {
+              "ms": 362.8,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "02cbbea9e25340b5c7199452b9855464"
+            },
+            {
+              "ms": 375.1,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "a4ec6cf0b4cb77df96a0bc82c4068cb9"
+            },
+            {
+              "ms": 412.3,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "e8cbbd51a077c33c4827078f3a213caa"
+            },
+            {
+              "ms": 391.3,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "12358ab0af708633f365fa6fdbbca765"
+            },
+            {
+              "ms": 374.4,
+              "ok": true,
+              "status": 200,
+              "bytes": 17393,
+              "timeout": false,
+              "md5": "b32b01ac382de8b900b5ec20ac0bf2d0"
+            }
+          ]
+        }
+      ],
+      "dataset": "5364 sesiones (5364 F5), 32184 hechos, 23776 eventos F3, 6017 mensajes, 33 referencias, 14 propuestas",
+      "responses": {
+        "functional_md5": [
+          "db3dd4d2471adf6f93626d7af33f2e9b"
+        ],
+        "functional_distinct": 1,
+        "raw_distinct": 68
+      },
+      "queueMix": {
+        "VOLUME_REFERENCE": 298,
+        "MILESTONE": 44,
+        "PERFORMANCE_TREND": 49,
+        "INACTIVITY": 49,
+        "RENEWAL": 102,
+        "PAIN_SIGNAL": 49,
+        "CHAT": 120,
+        "ROUTINE": 13,
+        "PROPOSAL": 14,
+        "GOAL_AMBIGUOUS": 37
+      },
+      "permissions": {
+        "otherCoachStatus": 200,
+        "otherCoachCardsOfThisCoach": 0,
+        "athleteStatus": 403,
+        "athleteCards": 0
+      },
+      "concurrentInformative": {
+        "clients": 4,
+        "perClient": 10,
+        "http": {
+          "n": 40,
+          "mean": 771.2,
+          "p50": 794.4,
+          "p95": 850.6,
+          "max": 885.4,
+          "min": 597.6
+        },
+        "errors": 0,
+        "timeouts": 0
+      }
+    }
+  ],
+  "cleanup": {
+    "ok": true,
+    "changedTables": []
+  },
+  "checks": [
+    {
+      "id": "P105.0",
+      "description": "105 atletas activos según el conteo canónico de F0",
+      "ok": true,
+      "detail": "105"
+    },
+    {
+      "id": "P105.R1",
+      "description": "media HTTP < 1 000 ms, ninguna muestra > 2 000 ms (incluidas 1.ª carga y calentamiento), 0 errores y 0 tiempos agotados",
+      "ok": true,
+      "detail": "media 406.8 · p50 399.6 · p95 555.6 · máx 577.4 ms (n=30) · máx. de todas 577.4"
+    },
+    {
+      "id": "P105.G1",
+      "description": "paginación: recorrido completo sin duplicados = total abierto",
+      "ok": true,
+      "detail": "513/513"
+    },
+    {
+      "id": "P105.R2",
+      "description": "media HTTP < 1 000 ms, ninguna muestra > 2 000 ms (incluidas 1.ª carga y calentamiento), 0 errores y 0 tiempos agotados",
+      "ok": true,
+      "detail": "media 355.4 · p50 352.5 · p95 460.3 · máx 484.4 ms (n=30) · máx. de todas 533.1"
+    },
+    {
+      "id": "P105.G2",
+      "description": "paginación: recorrido completo sin duplicados = total abierto",
+      "ok": true,
+      "detail": "513/513"
+    },
+    {
+      "id": "P105.M",
+      "description": "misma respuesta funcional en todas las muestras de la población (1.ª página sin `server_time`)",
+      "ok": true,
+      "detail": "1 distinta(s) sin server_time · 68 en bruto"
+    },
+    {
+      "id": "P105.X",
+      "description": "mezcla representativa: tarjetas F4 y F5 en la cola (1.ª página y total)",
+      "ok": true,
+      "detail": "1.ª página F4 CHAT / F5 — · cola {\"VOLUME_REFERENCE\":210,\"MILESTONE\":34,\"PERFORMANCE_TREND\":35,\"INACTIVITY\":5,\"RENEWAL\":70,\"PAIN_SIGNAL\":34,\"CHAT\":84,\"ROUTINE\":9,\"PROPOSAL\":11,\"GOAL_AMBIGUOUS\":26}"
+    },
+    {
+      "id": "P105.A",
+      "description": "permisos: otro coach no ve tarjetas de estos atletas y un atleta no obtiene la cola",
+      "ok": true,
+      "detail": "otro coach 200 (0 ajenas) · atleta 403 (0 tarjetas)"
+    },
+    {
+      "id": "P149.0",
+      "description": "149 atletas activos según el conteo canónico de F0",
+      "ok": true,
+      "detail": "149"
+    },
+    {
+      "id": "P149.R1",
+      "description": "media HTTP < 1 000 ms, ninguna muestra > 2 000 ms (incluidas 1.ª carga y calentamiento), 0 errores y 0 tiempos agotados",
+      "ok": true,
+      "detail": "media 476.1 · p50 420.5 · p95 764.1 · máx 781.4 ms (n=30) · máx. de todas 1340.6"
+    },
+    {
+      "id": "P149.G1",
+      "description": "paginación: recorrido completo sin duplicados = total abierto",
+      "ok": true,
+      "detail": "726/726"
+    },
+    {
+      "id": "P149.R2",
+      "description": "media HTTP < 1 000 ms, ninguna muestra > 2 000 ms (incluidas 1.ª carga y calentamiento), 0 errores y 0 tiempos agotados",
+      "ok": true,
+      "detail": "media 380.5 · p50 375.1 · p95 439.1 · máx 468.8 ms (n=30) · máx. de todas 468.8"
+    },
+    {
+      "id": "P149.G2",
+      "description": "paginación: recorrido completo sin duplicados = total abierto",
+      "ok": true,
+      "detail": "726/726"
+    },
+    {
+      "id": "P149.M",
+      "description": "misma respuesta funcional en todas las muestras de la población (1.ª página sin `server_time`)",
+      "ok": true,
+      "detail": "1 distinta(s) sin server_time · 68 en bruto"
+    },
+    {
+      "id": "P149.X",
+      "description": "mezcla representativa: tarjetas F4 y F5 en la cola (1.ª página y total)",
+      "ok": true,
+      "detail": "1.ª página F4 CHAT / F5 — · cola {\"VOLUME_REFERENCE\":298,\"MILESTONE\":44,\"PERFORMANCE_TREND\":49,\"INACTIVITY\":49,\"RENEWAL\":102,\"PAIN_SIGNAL\":49,\"CHAT\":120,\"ROUTINE\":13,\"PROPOSAL\":14,\"GOAL_AMBIGUOUS\":37}"
+    },
+    {
+      "id": "P149.A",
+      "description": "permisos: otro coach no ve tarjetas de estos atletas y un atleta no obtiene la cola",
+      "ok": true,
+      "detail": "otro coach 200 (0 ajenas) · atleta 403 (0 tarjetas)"
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: datos idénticos a los de antes de sembrar (todas las tablas, filas y hash)",
+      "ok": true,
+      "detail": "sin diferencias"
+    }
+  ],
+  "pass": true
+}

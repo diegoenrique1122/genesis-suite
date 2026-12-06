@@ -1,0 +1,99 @@
+{
+  "ok": true,
+  "at": "2026-12-05T20:01:35.158Z",
+  "lab": "genesis-f5",
+  "scaleCoach": true,
+  "installedAtStart": "F5.7",
+  "phases": {
+    "start": "048bc665e36f30d4e6f5068b91b37e64",
+    "applied": "957beb27a9f7aa393259c61705f00dc9",
+    "reverted": "048bc665e36f30d4e6f5068b91b37e64"
+  },
+  "comparisons": {
+    "f4_vs_f57": {
+      "a": 3775,
+      "b": 3775,
+      "equal": 3775,
+      "different": 0
+    },
+    "f4_vs_revert": {
+      "a": 3775,
+      "b": 3775,
+      "equal": 3775,
+      "different": 0
+    },
+    "womens_f4_vs_f57": {
+      "a": 68,
+      "b": 68,
+      "equal": 68,
+      "different": 0
+    },
+    "womens_f4_vs_revert": {
+      "a": 68,
+      "b": 68,
+      "equal": 68,
+      "different": 0
+    }
+  },
+  "kinds": {
+    "CARDS": {
+      "keys": 102,
+      "rows": 4232
+    },
+    "DAYS": {
+      "keys": 2100,
+      "rows": 49140
+    },
+    "READ": {
+      "keys": 313,
+      "rows": 1331704
+    },
+    "TREND": {
+      "keys": 1260,
+      "rows": 2
+    }
+  },
+  "womens": {
+    "womensCardsGranted": 1,
+    "womensCardsRevoked": 0,
+    "shares": 1,
+    "restoredExactly": true
+  },
+  "suites": {
+    "ok": 253,
+    "total": 253,
+    "failing": []
+  },
+  "data": {
+    "athletes": 210,
+    "coaches": 22,
+    "sessions": 5398,
+    "contexts": 6061,
+    "dailyLogs": 6016,
+    "decisions": 8,
+    "womensShares": 1,
+    "readPages": 126
+  },
+  "diffs": [],
+  "readMs": {
+    "f4": [
+      549,
+      546,
+      652,
+      585,
+      567,
+      625
+    ],
+    "f57": [
+      342,
+      370,
+      378,
+      506,
+      386,
+      364
+    ],
+    "f4WarmMean": 595,
+    "f57WarmMean": 400.8
+  },
+  "elapsedMs": 277418
+}

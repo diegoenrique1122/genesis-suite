@@ -1,5 +1,34 @@
 # Genesis OS — Memoria maestra reconciliada y registro de avance
 
+## F5 del lote de actualización: Trainer Pro auditado, volumen y tendencias, alertas en «Hoy» — 4–5 diciembre 2026
+
+Rama local `feat/fase-5-trainerpro-fatigue` desde `3e7af76` (`main` = `bbcd99e` + 2 commits de documentación de EVAL), sin
+push. Se ejecutó según la adenda obligatoria de cierre de F5; el prompt original no llegó y las interpretaciones se marcan
+corregibles. Contenido:
+- **F5.1:** contrato de ejecución auditado: motivo para sustituir y para omitir, catálogo versionado de 101 entradas en 13 grupos, autor y hora del servidor; v1/D4 intactos.
+- **F5.2:** lectura única con volumen por categorías RIR, MV/MEV/MRV del coach sin valores por defecto, e1RM y «tendencia de rendimiento a la baja» A > B > C, contexto energético sin inferir consumo, y tres categorías nuevas en la cola de F4.
+- **F5.2b:** hechos derivados al registrar la sesión, para el rendimiento, con salida idéntica a F5.2.
+- **F5.7:** rendimiento de «Hoy»: la cobertura de Disciplina de F4 pasa a PL/pgSQL con la misma consulta. Su plan ya no se rehace en cada una de las 100 llamadas por lectura. Ninguna tabla cambia y la salida es idéntica.
+- **F5.3:** interfaz de Trainer Pro, Entreno, Historial y «Hoy», en ES/EN.
+
+Las migraciones `20261205010000`, `20261205020000`, `20261205030000` y `20261205040000` están instaladas y registradas en `genesis-f5-review` (historial 97 → 101, catálogo `f54`). Pruebas en revisión:
+- suites F5 119/119 (111/111 antes de F5.7);
+- regresiones SQL iguales;
+- E2E F5 40/40, con el puente real con Disciplina, sustituciones y omisiones reales y tarjetas reales;
+- regresiones E2E 213/213, sin residuos (con `f53`); con `f54`, E2E F5 40/40 y F4 23/23.
+
+**Estado: F5 CERRADA EN REVISIÓN · NO PUBLICADA** (F5.7, 5 dic 2026). El bloqueo de F5.6 era el rendimiento alojado de «Hoy»: a 149 atletas, 973 ms de servidor y 1 092 ms con red. Con F5.7:
+- **Revisión:** 149 atletas, 705,4 ms de servidor y 805 ms con HTTP (cota 890,3); 105 atletas, 740,2 ms; peor muestra 1 392,2 ms.
+- **Docker:** 388 ms con HTTP real.
+
+La muestra de 8,5 s queda con la causa no determinada. Producción no se consultó ni se modificó. No se integró en `develop` y no se empezó F6. Informe: `docs/CLOSING_REPORT_F5.md`, sección F5.7.
+
+**F5.8 · Publicación (5–6 dic 2026).** Diego revisó el cierre: `develop` = `f5-closed` (`5502d15`). Rama de publicación
+`release/f5-trainerpro-20261205`. Validada sobre una copia restaurada de producción: ensayo 689/689, procedimiento 91 → 95,
+reversión con datos posteriores a F5 30/30, «Hoy» por HTTP 17/17 (peor media 476,1 ms) y E2E de la candidata y de la
+interfaz publicada en verde. Producción: **migraciones y despliegue pendientes**. Banderas V2 e invitaciones apagadas.
+Informe: `docs/CLOSING_REPORT_F5.md`, sección F5.8; checkpoint para retomar en `docs/F5_CHECKPOINT.md`.
+
 ## Continuidad de evaluación y auditoría de controles (EVAL) — 4 diciembre 2026
 
 Rama `feat/reevaluation-continuity-20261204` (desde `main` = `7d4a1c5`). Corrección universal de continuidad entre
@@ -15,7 +44,9 @@ respuestas y plan intactos). EVAL.6 corrige el contraste del tema claro en esos 
 producción** el 4 dic (lote `--batch eval`, historial 89 → 91). Antes: respaldo fresco `prod-eval-20261204` y ensayo sobre su
 restauración (527/527, sin cambios de datos, reversión y reaplicación exactas). Después: datos 56/56 idénticos y Netlify
 bloqueado 8/8. La interfaz actual de producción (`7d4a1c5`) funciona con el servidor nuevo (F1 32/32, F2 41/41, encuesta).
-Interfaz nueva: PR pendiente de que Diego lo abra y fusione (sin integración de GitHub en esta sesión). Casos reales solo como patrones N, J y C2. F5 no iniciada. Informe:
+Interfaz publicada con el PR #7: merge commit `bbcd99e`, servido por `genesis-os`. Verificación sin cuentas: paquete 16/16,
+service worker 13/13, secretos 0, textos EVAL 5/5, historial 91, datos 56/56 y Netlify 8/8. Estado: **PUBLICADO CON
+ACEPTACIÓN MANUAL PENDIENTE** (recorrido de Diego sin guardar cambios). Casos reales solo como patrones N, J y C2. F5 no iniciada. Informe:
 `docs/audits/evaluation-continuity-2026-12-04.md`.
 
 ## Publicación de correcciones — 4 diciembre 2026
@@ -1598,4 +1629,5 @@ remoto; propuesta sin aplicar; sin `db push`. Detalle: `docs/GENESIS_F5_REMOTE_A
 - Migración a Cloudflare, puerta B superada en lo técnico (3 dic 2026). Producción solo se leyó: historial 79 y lote 0/9. Respaldo prod-E fuera del repositorio (47 tablas, 342 filas; Storage 74/74 objetos verificados) sin deriva frente a prod-D. Restauración en Docker idéntica y ensayo F1–F4 433/433 con huellas iguales a las de prod-D. Se ensayó el orden exacto de la ventana en el laboratorio (bloqueo de Netlify → instalador 9/9 con el historial real → bloqueo) y se corrigió la sonda del bloqueo, que usaba una función de F4 y habría hecho fallar el paso 3 de la ventana (CFM5.2, con regresión). La compilación de producción y wrangler --dry-run del Worker genesis-os son correctos. El paquete aceptado en la puerta A es byte a byte el servido. Informe: docs/audits/cloudflare-gate-b-production-2026-12-03.md. Estado MIGRACIÓN PENDIENTE; falta: PR con CI, URL de Auth de producción, Worker genesis-os conectado a main y confirmación de la ventana (acciones del usuario). F5 no se inicia.
 - Aceptación integral posterior a Cloudflare (3 dic 2026, QA). A sobre el árbol publicado (revisión b753260 = 92fa65d), en tres bloques: producción solo en lectura (16/16, SW 13/13, bloqueo Netlify 8/8, lote 9/9, historial 88), revisión 262/262 en 17 arneses y arnés nuevo de brechas 36/38. Ese arnés cubre el tope Ignición en la app servida, 4 activaciones simultáneas por 2 cupos (2/2, nunca 6), invitaciones vencida/revocada/ajena, rutas, peticiones manipuladas, lb e historial, y chat en tiempo real. Barrido de 45 pantallas. Defectos corregidos en `qa/cloudflare-acceptance-20261203` (ab0de4c, 691c892): diálogo de activación con códigos y en español para coaches EN, contraste 1,14:1, 14 controles sin nombre accesible y códigos de plan visibles; B en revisión con esos commits servidos: 262/262 y brechas 38/38. Pendientes: D13 (REQUEST_INFO de la bandeja cancelado una vez por statement_timeout 57014; la RPC tiene un máximo de 4,9 s), D2 (`generate-athlete-analysis` ACTIVE con `GEMINI_API_KEY` en producción), Super Admin con códigos, contraste del registro, lecturas repetidas y etiquetas de Trainer Pro en EN. Push bloqueado (revisión sin función ni VAPID; producción sin cuentas QA). No se publicó nada en producción ni se inició F5; el piloto no queda aceptado.
 - Bloque de cierre posterior a Cloudflare (3–4 dic 2026). D2: en producción, función `generate-athlete-analysis` borrada (404, sin invocar al proveedor) y secreto `GEMINI_API_KEY` retirado. Ningún consumidor restante; cron de push intacto. Corrección: la función solo llegaba al proveedor para SUPER_ADMIN o para un coach ÉLITE con atleta asignado. D2b: el paquete antiguo de Netlify incrusta `VITE_GEMINI_API_KEY` (otra credencial); hay que revocarla en Google. D13: la causa es `pg_timezone_names`. Migración `20261204031242_genesis_time_zone_catalog_d13` (copia privada de los nombres, misma regla, refresco) probada en Docker, revisión (historial 94) y en la copia de un respaldo fresco de producción (`prod-d13-20261204`, suites 295/295), e instalada en producción (historial 89) con los datos de personas idénticos. Interfaz D9–D12 (+ D1, D3–D8) aceptada en revisión sobre `37b6d26`, verify 150/150. Publicación por PR que fusiona Diego (no hay `gh`). Push sin prueba de entrega en el dominio nuevo. F5 sin iniciar. Informe: `docs/audits/post-cloudflare-closure-2026-12-04.md`.
-- Continuidad de evaluación (EVAL, 4 dic 2026). Rama `feat/reevaluation-continuity-20261204`: servidor (EVAL.1 `9101a69`), interfaz (EVAL.2 `e2c0029`), EV-15, E2E, inventario de controles, accesibilidad y lote de publicación (EVAL.3 `70129d1`), aceptación servida (EVAL.4 `4297ad5`), EV-15 en el servidor y datos que faltan (EVAL.5 `e115cef`), contraste del tema claro (EVAL.6 `d29a376`) e informe (EVAL.7 `56ee006`); servidor publicado en producción (historial 91, EVAL.8; sección 13 del informe); interfaz pendiente del PR, que abre y fusiona Diego. Revisión con EVAL y EVAL.5 registradas (historial 97) y Worker de revisión sirviendo `d29a376`. Puerta de F5 en la sección 14 del informe: F5 sin iniciar. Informe: `docs/audits/evaluation-continuity-2026-12-04.md`.
+- Continuidad de evaluación (EVAL, 4 dic 2026). Rama `feat/reevaluation-continuity-20261204`: servidor (EVAL.1 `9101a69`), interfaz (EVAL.2 `e2c0029`), EV-15, E2E, inventario de controles, accesibilidad y lote de publicación (EVAL.3 `70129d1`), aceptación servida (EVAL.4 `4297ad5`), EV-15 en el servidor y datos que faltan (EVAL.5 `e115cef`), contraste del tema claro (EVAL.6 `d29a376`) e informe (EVAL.7 `56ee006`); servidor publicado en producción (historial 91, EVAL.8; sección 13 del informe); interfaz publicada con el PR #7 (`bbcd99e`) y verificada sin cuentas; aceptación manual de Diego pendiente (EVAL.9). Revisión con EVAL y EVAL.5 registradas (historial 97) y Worker de revisión sirviendo `d29a376`. Puerta de F5 en la sección 14 del informe: F5 sin iniciar. Informe: `docs/audits/evaluation-continuity-2026-12-04.md`.
+- F5 del lote de actualización (4–5 dic 2026): rama local `feat/fase-5-trainerpro-fatigue` (desde `3e7af76`). Commits: F5.0 `eb0cbc6`, F5.1 `5c7e281`, F5.2 `eaa4263`, F5.3 `0cd4a21` y `81b7f9c`, F5.4 `29ca925`, F5.5 con F5.2b `5468a92`, y el commit de cierre F5.6. Migraciones `20261205010000`, `20261205020000` y `20261205030000` en `genesis-f5-review` (historial 100, catálogo `f53`). En revisión: suites 111/111, regresiones iguales, E2E F5 40/40 y E2E de regresión 213/213. **No cerrada por rendimiento alojado al límite** (149 atletas: 973 ms de servidor y 1 092 ms con red; F4 sola 776 ms). Decisión de Diego pendiente. Sin push, PR, `develop` ni producción. Detalle en `docs/CLOSING_REPORT_F5.md`.

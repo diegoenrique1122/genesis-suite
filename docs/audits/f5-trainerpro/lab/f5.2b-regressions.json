@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-05T03:47:16.221Z",
+  "suites": [
+    {
+      "source": "reg-f0-f52b.json",
+      "target": "local",
+      "passed": 117,
+      "total": 117
+    },
+    {
+      "source": "reg-f1-f52b.json",
+      "target": "local",
+      "passed": 30,
+      "total": 30
+    },
+    {
+      "source": "reg-f2-f52b.json",
+      "target": "local",
+      "passed": 107,
+      "total": 107
+    },
+    {
+      "source": "reg-f3-f52b.json",
+      "target": "local",
+      "passed": 74,
+      "total": 74
+    },
+    {
+      "source": "reg-f4-f52b.json",
+      "target": "local",
+      "passed": 92,
+      "total": 92
+    },
+    {
+      "source": "reg-evaluation-f52b.json",
+      "target": "local",
+      "passed": 125,
+      "total": 125
+    },
+    {
+      "source": "reg-d13-f52b.json",
+      "target": "local",
+      "passed": 12,
+      "total": 12
+    }
+  ]
+}

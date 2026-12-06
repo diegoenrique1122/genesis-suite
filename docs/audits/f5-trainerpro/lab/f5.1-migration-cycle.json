@@ -1,0 +1,145 @@
+{
+  "at": "2026-12-04T23:35:49.239Z",
+  "base": "213|82|41|52|220959a0908e64cfd64e1e4377d68c37|e0995e2c01eea2db2a1e02e48b615382|a7969120f2c546826a8c250cedb51afc|7f9fb3ee301cab6d042932913af64371|2ed1c1f7f849208592aa30b76a0adf4d|833bb7f994791b5b3cd1da074d423d47",
+  "f51": "214|82|41|53|bdb74dde7c9631e0ee12cb79fce583f1|e0995e2c01eea2db2a1e02e48b615382|9cec3cd98e39bd367feb000e5a21ef0b|7f9fb3ee301cab6d042932913af64371|9db64f4012b547f101f01ec0dfd918e3|114cc5ae35f2151ee1a92ed4415b5018",
+  "results": [
+    {
+      "id": "C.1",
+      "description": "Base: D4 instalada sin cambios y F5.1 ausente; se toma la huella del catálogo y de los datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2",
+      "description": "Aplicar sobre la base: correcto (preflight con la huella de D4 y aserciones internas)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2b",
+      "description": "Aplicar no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.3",
+      "description": "Aplicar otra vez: rechazado (GENESIS_F5_EXECUTION_ALREADY_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.4",
+      "description": "A · Revertir sin datos F5: huella EXACTA de la base y la implementación vuelve a ser D4",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.4b",
+      "description": "Revertir no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.5",
+      "description": "Revertir otra vez: rechazado (GENESIS_F5_EXECUTION_NOT_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6",
+      "description": "Implementación distinta de D4 instalada: la migración se niega (GENESIS_F5_EXECUTION_BASELINE_MISMATCH)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6b",
+      "description": "Sin la RPC de D4: la migración se niega (GENESIS_F5_EXECUTION_REQUIRES_D4)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6c",
+      "description": "Con F5.2 presente, la reversión de F5.1 se niega (GENESIS_F5_EXECUTION_REVERT_INSIGHTS_FIRST): orden inverso obligatorio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7",
+      "description": "Reaplicar: misma huella que la primera aplicación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7b",
+      "description": "Reaplicar no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.8",
+      "description": "Vuelta a la base para el escenario B (huella exacta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.1",
+      "description": "Con F5.1 instalada se guarda una sesión con sustitución y omisión auditadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.2",
+      "description": "Y una sesión v1 sin revisión (formato anterior)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.3",
+      "description": "Tras revertir: las 2 sesiones siguen ahí, byte a byte (no se borra ni se reescribe la auditoría)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.4",
+      "description": "Tras revertir: la implementación es exactamente D4 y el catálogo y los parámetros ya no existen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.5",
+      "description": "Tras revertir: el coach asignado sigue leyendo la auditoría guardada (RLS intacta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.6",
+      "description": "Tras revertir: una sesión nueva con revisión F5 se rechaza de forma explícita (no se guarda a medias)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.7",
+      "description": "Tras revertir: v2 de D4 (sustitución y omisión sin motivo) se sigue aceptando",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.8",
+      "description": "Reinstalar F5.1 con esas sesiones presentes: correcto y las 3 sesiones quedan intactas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.10",
+      "description": "Escenario B: la transacción se revirtió (huella de la base, datos de la base y sin cuentas f0-*)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.9",
+      "description": "Fin: F5.1 aplicada de nuevo con la huella esperada (laboratorio listo para F5.2)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,8 +1,12 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+Estado del 5–6 diciembre (F5 del lote de diciembre): F5 EN PUBLICACIÓN. Validada sobre una copia restaurada de producción
+(rama `release/f5-trainerpro-20261205`); producción: migraciones y despliegue pendientes. Véase la sección «Lote de actualización F5»
+y `docs/CLOSING_REPORT_F5.md`, sección F5.8.
+
 Estado del 4 diciembre (EVAL): corrección transversal de continuidad de evaluación y propuesta, y auditoría de 429 controles,
-validada en revisión en la rama `feat/reevaluation-continuity-20261204`. **Servidor publicado en producción** (historial 91);
-interfaz pendiente del PR, que abre y fusiona Diego.
+validada en revisión en la rama `feat/reevaluation-continuity-20261204`. **Publicada en producción**: servidor (historial 91) e
+interfaz (PR #7, `bbcd99e`); aceptación manual de Diego pendiente.
 No es F5 ni amplía su alcance. Véase `docs/audits/evaluation-continuity-2026-12-04.md`.
 
 Estado operativo del 4 diciembre: correcciones posteriores a Cloudflare D1 y D3–D12 publicadas mediante PR #5
@@ -377,6 +381,55 @@ Fuera de la numeración F0–F11 y del lote de diciembre: no inicia F5. Afecta a
 - Semáforo: revisión y acceso; nunca reinicia (vuelta a «Nuevo» rechazada en servidor). Activar programa no crea ni aprueba
   planes; aprobar, seleccionar y entrar en vigor se explican por separado.
 
-**Estado:** servidor (EVAL + EVAL.5) e interfaz validados en Docker y revisión (historial 97); el Worker de revisión sirve `d29a376` (EVAL.6) y pasa EVAL, encuesta, F1 y F2. **Servidor publicado en producción el 4 dic** (89 → 91, tras respaldo y ensayo; datos intactos). Interfaz: PR pendiente (Diego). Detalle en las secciones 13 y 14 del informe.
+**Estado:** servidor (EVAL + EVAL.5) e interfaz validados en Docker y revisión (historial 97); el Worker de revisión sirve `d29a376` (EVAL.6) y pasa EVAL, encuesta, F1 y F2. **Servidor publicado en producción el 4 dic** (89 → 91, tras respaldo y ensayo; datos intactos). Interfaz publicada con el PR #7 (`bbcd99e`) y verificada sin cuentas; aceptación manual de Diego pendiente. Detalle en las secciones 13 y 14 del informe.
 **Pendiente:** aprobación de Diego → respaldo, ensayo `--batch eval`, servidor y PR. Safari y dispositivos físicos.
 Huecos de entrenamiento anotados para el lote F5 sin implementarlos.
+
+## Lote de actualización F5 · Trainer Pro auditado, volumen y tendencias, alertas en «Hoy» (4–5 dic 2026)
+
+Numeración propia del lote; no es la F5 histórica de este mapa («Arquitecto y nutrición»). Corresponde sobre todo a:
+- **F4.3–F4.4:** ejecución, historial y fidelidad;
+- **F8.3 / F8.7:** informe y progresión;
+- **F6.5:** el coach ve alertas reales.
+
+Se ejecutó según la «ADENDA OBLIGATORIA · CORRECCIONES Y CONTRATO DE CIERRE F5». Las decisiones anteriores se conservan.
+
+**Contrato:**
+- **Escritura.** Una sola vía, la RPC de Trainer Pro. Se amplía el formato 2 con la revisión `f5-execution-1`, que exige motivo al sustituir y al omitir. El servidor añade catálogo, grupo, equipo, autor y hora. v1 y D4 no cambian. Las sesiones siguen siendo inmutables.
+- **Volumen.** Solo cuentan las series ejecutadas, con categorías RIR 0–4 / 5 / > 5 / no registrado. Sin doble conteo y con clasificación versionada.
+- **Referencias.** MV/MEV/MRV las configura el coach Evolución o Élite, sin valores por defecto, con revisión, conflicto e idempotencia.
+- **Rendimiento.** e1RM Epley documentado. La «tendencia de rendimiento a la baja» exige A > B > C comparables, y una sustitución la interrumpe. Lo no comparable se muestra como tal y nunca se cuenta como cero.
+- **Contexto energético.** Se usa el déficit planificado de F2. El consumo real queda como desconocido; `FAT_LOSS` es solo una salvaguarda. El coach decide.
+- **Tarjetas.** Tres categorías nuevas en la cola de F4: `PERFORMANCE_TREND`, `VOLUME_REFERENCE` y `PAIN_SIGNAL`, una por evidencia. Sin push, correo ni mensajes automáticos.
+- **Pantallas.** Disciplina (F3) toma la sesión sin volver a preguntar. Historial es la fuente común (ES/EN, Excel y PDF de las mismas filas). Entreno resume y enlaza a Historial.
+- **F5.2b.** Hechos derivados al registrar la sesión, por disparador, para el rendimiento de la cola. La salida es idéntica a la de F5.2.
+- **F5.7.** Rendimiento de «Hoy»: la cobertura de Disciplina de F4 pasa a PL/pgSQL con la misma consulta, para que su plan se guarde en la sesión en lugar de rehacerse en cada una de las 100 llamadas por lectura. Ninguna tabla cambia y la salida es idéntica.
+
+**Estado:**
+- **Migraciones.** `20261205010000`, `20261205020000`, `20261205030000` y `20261205040000` (F5.7), instaladas y registradas en revisión (historial 97 → 101), con el catálogo `f54` idéntico al probado en Docker.
+- **Docker.** Suites 111/111. Sin cada migración fallan por la garantía ausente. Ciclos A/B 23/23, 24/24 y 22/22; equivalencia 656/656; concurrencia 23/23; escala 13/13; E2E 40/40; `npm test` 175/175.
+- **Revisión.** Suites F5 119/119, regresiones SQL iguales (F0 117, F1 30, F2 107, F3 74, F4 92, EVAL 125, D13 12), E2E F5 40/40 y regresiones E2E 213/213 (con `f53`); con `f54`, E2E F5 40/40 y F4 23/23.
+- **F5.7 (5 dic).** Equivalencia 3 775/3 775 más Women's 68/68. Docker por HTTP real: 149 atletas, 576–595 → 388 ms. Revisión: 149 atletas, 805 ms (cota 890,3); 105 atletas, 740,2 ms; peor muestra 1 392,2 ms; 0 errores.
+- **Rama.** `feat/fase-5-trainerpro-fatigue`, sin publicar. Detalle en `docs/CLOSING_REPORT_F5.md` y `docs/F5_CHECKPOINT.md`.
+
+**CERRADA EN REVISIÓN · NO PUBLICADA (F5.7).** El bloqueo de F5.6 (149 atletas: 973 ms de servidor y 1 092 ms con red) se resolvió sin ampliar el servidor ni cambiar reglas. La muestra de 8,5 s queda con la causa no determinada y documentada.
+
+**F5.8 · Publicación (5–6 dic 2026).** Diego revisó el cierre: `develop` = `f5-closed` (`5502d15`). Sobre una copia restaurada de producción:
+- ensayo del lote 689/689;
+- procedimiento de producción 91 → 95;
+- reversión con datos posteriores a F5, 30/30;
+- «Hoy» por HTTP a 105 y 149 atletas: peor media 476,1 ms, 0 errores;
+- E2E de la candidata y de la interfaz publicada en verde.
+
+Producción: **migraciones y despliegue pendientes**. Detalle en `docs/CLOSING_REPORT_F5.md`, sección F5.8.
+
+**Pendiente:**
+- publicar en producción (F5.8, en curso): migraciones F5.1 → F5.2 → F5.2b → F5.7 antes que el paquete;
+- activar `VITE_TRAINER_PRO_V2_WRITE` en producción, como paso explícito;
+- Safari y dispositivos físicos.
+
+**Registrado aparte (fuera de F5):**
+- **Generación personalizada de la rutina inicial.** Hoy `generateWeeklyRoutine` da una plantilla por entorno y plan, que el coach edita.
+- **SFR (relación estímulo/fatiga).** No hay fuente de datos; decidir si será una referencia del coach o una valoración del atleta.
+- **Músculos secundarios en el catálogo.**
+- **Corrección y edición de sesiones.**

@@ -6,8 +6,12 @@ const SET_FIELD = {
   en: { weight: 'weight', reps: 'reps', rir: 'RIR', skip: 'skip', unskip: 'undo skip' },
 };
 const EXERCISE_ACTION = {
-  es: { substitute: 'hice otro ejercicio', performed: 'ejercicio ejecutado' },
-  en: { substitute: 'I did another exercise', performed: 'performed exercise' },
+  es: { substitute: 'hice otro ejercicio', performed: 'ejercicio ejecutado', catalog: 'ejercicio del catálogo',
+    reason: 'motivo de la sustitución', note: 'nota de la sustitución', omissionReason: 'motivo de las series omitidas',
+    omissionNote: 'nota de las series omitidas' },
+  en: { substitute: 'I did another exercise', performed: 'performed exercise', catalog: 'catalog exercise',
+    reason: 'substitution reason', note: 'substitution note', omissionReason: 'reason for skipped sets',
+    omissionNote: 'note for skipped sets' },
 };
 
 const lang = (locale) => (locale === 'en' ? 'en' : 'es');

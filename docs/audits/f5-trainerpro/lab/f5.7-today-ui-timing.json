@@ -1,0 +1,527 @@
+{
+  "note": "Docker genesis-f5, coach Élite con 149 atletas; Chrome sin interfaz; paquete de la rama sin la compuerta V2; clic en «Hoy» → primera tarjeta pintada (MutationObserver + requestAnimationFrame); READ según Resource Timing (sin Timing-Allow-Origin solo es fiable la duración). El paquete no cambia entre F4 y F5.7 (solo cambia el servidor). Primer intento con F5.7: el inicio de sesión del navegador no llegó a /coach en 60 s (inicio de sesión por la API correcto); repetido sin cambios, correcto.",
+  "f4": {
+    "at": "2026-12-05T19:23:48.856Z",
+    "commit": "32325bc",
+    "bundle": "sin compuerta V2 (como producción)",
+    "athletes": 149,
+    "runs": 12,
+    "firstOpen": {
+      "clickToCardsMs": 724.4,
+      "readTotalMs": 657.6,
+      "renderAfterReadMs": 18.7,
+      "beforeReadMs": 48.1,
+      "readRequests": 1,
+      "readBytes": 17461,
+      "apiRequests": 1,
+      "apiBytes": 17461,
+      "byPath": [
+        "/rest/v1/rpc/genesis_coach_triage:READ:200"
+      ],
+      "cards": 25
+    },
+    "warm": {
+      "clickToCards": {
+        "n": 12,
+        "p50": 645,
+        "p95": 778,
+        "max": 778,
+        "mean": 655.5
+      },
+      "readTotal": {
+        "n": 12,
+        "p50": 585.6,
+        "p95": 731.2,
+        "max": 731.2,
+        "mean": 603.2
+      },
+      "renderAfterRead": {
+        "n": 12,
+        "p50": 9.4,
+        "p95": 18.7,
+        "max": 18.7,
+        "mean": 11.5
+      },
+      "beforeRead": {
+        "n": 12,
+        "p50": 39.7,
+        "p95": 48,
+        "max": 48,
+        "mean": 40.8
+      },
+      "apiRequests": {
+        "n": 12,
+        "p50": 1,
+        "p95": 1,
+        "max": 1,
+        "mean": 1
+      },
+      "apiBytes": {
+        "n": 12,
+        "p50": 17461,
+        "p95": 17461,
+        "max": 17461,
+        "mean": 17460.9
+      },
+      "readRequests": [
+        1
+      ],
+      "readBytes": [
+        17461,
+        17460
+      ],
+      "cards": [
+        25
+      ]
+    },
+    "requestsOnOpen": [
+      "/rest/v1/rpc/genesis_coach_triage:READ:200"
+    ],
+    "opens": [
+      {
+        "clickToCardsMs": 724.4,
+        "readTotalMs": 657.6,
+        "renderAfterReadMs": 18.7,
+        "beforeReadMs": 48.1,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 675.7,
+        "readTotalMs": 628.3,
+        "renderAfterReadMs": 10,
+        "beforeReadMs": 37.4,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 645,
+        "readTotalMs": 586,
+        "renderAfterReadMs": 17.7,
+        "beforeReadMs": 41.3,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 743.9,
+        "readTotalMs": 695.1,
+        "renderAfterReadMs": 9.4,
+        "beforeReadMs": 39.4,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 618.5,
+        "readTotalMs": 568.5,
+        "renderAfterReadMs": 8.7,
+        "beforeReadMs": 41.3,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 629.6,
+        "readTotalMs": 581.4,
+        "renderAfterReadMs": 8.5,
+        "beforeReadMs": 39.7,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 778,
+        "readTotalMs": 731.2,
+        "renderAfterReadMs": 7.9,
+        "beforeReadMs": 38.9,
+        "readRequests": 1,
+        "readBytes": 17460,
+        "apiRequests": 1,
+        "apiBytes": 17460,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 662.1,
+        "readTotalMs": 609.2,
+        "renderAfterReadMs": 11.4,
+        "beforeReadMs": 41.5,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 559.6,
+        "readTotalMs": 514.5,
+        "renderAfterReadMs": 6.2,
+        "beforeReadMs": 38.9,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 613,
+        "readTotalMs": 554.6,
+        "renderAfterReadMs": 15.2,
+        "beforeReadMs": 43.2,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 645.7,
+        "readTotalMs": 585.6,
+        "renderAfterReadMs": 18.7,
+        "beforeReadMs": 41.4,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 684,
+        "readTotalMs": 618.8,
+        "renderAfterReadMs": 17.2,
+        "beforeReadMs": 48,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 611.3,
+        "readTotalMs": 565.5,
+        "renderAfterReadMs": 6.7,
+        "beforeReadMs": 39.1,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      }
+    ]
+  },
+  "f57": {
+    "at": "2026-12-05T20:03:42.374Z",
+    "commit": "32325bc",
+    "bundle": "sin compuerta V2 (como producción)",
+    "athletes": 149,
+    "runs": 12,
+    "firstOpen": {
+      "clickToCardsMs": 574,
+      "readTotalMs": 516.3,
+      "renderAfterReadMs": 16.9,
+      "beforeReadMs": 40.8,
+      "readRequests": 1,
+      "readBytes": 17461,
+      "apiRequests": 1,
+      "apiBytes": 17461,
+      "byPath": [
+        "/rest/v1/rpc/genesis_coach_triage:READ:200"
+      ],
+      "cards": 25
+    },
+    "warm": {
+      "clickToCards": {
+        "n": 12,
+        "p50": 446.1,
+        "p95": 666.3,
+        "max": 666.3,
+        "mean": 461.6
+      },
+      "readTotal": {
+        "n": 12,
+        "p50": 392.4,
+        "p95": 615.3,
+        "max": 615.3,
+        "mean": 408.4
+      },
+      "renderAfterRead": {
+        "n": 12,
+        "p50": 11.2,
+        "p95": 18.3,
+        "max": 18.3,
+        "mean": 12.4
+      },
+      "beforeRead": {
+        "n": 12,
+        "p50": 40.4,
+        "p95": 43.8,
+        "max": 43.8,
+        "mean": 40.9
+      },
+      "apiRequests": {
+        "n": 12,
+        "p50": 1,
+        "p95": 1,
+        "max": 1,
+        "mean": 1
+      },
+      "apiBytes": {
+        "n": 12,
+        "p50": 17461,
+        "p95": 17461,
+        "max": 17461,
+        "mean": 17460.7
+      },
+      "readRequests": [
+        1
+      ],
+      "readBytes": [
+        17461,
+        17460
+      ],
+      "cards": [
+        25
+      ]
+    },
+    "requestsOnOpen": [
+      "/rest/v1/rpc/genesis_coach_triage:READ:200"
+    ],
+    "opens": [
+      {
+        "clickToCardsMs": 574,
+        "readTotalMs": 516.3,
+        "renderAfterReadMs": 16.9,
+        "beforeReadMs": 40.8,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 415.2,
+        "readTotalMs": 367.5,
+        "renderAfterReadMs": 7.7,
+        "beforeReadMs": 40,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 666.3,
+        "readTotalMs": 615.3,
+        "renderAfterReadMs": 7.6,
+        "beforeReadMs": 43.4,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 516.1,
+        "readTotalMs": 465.9,
+        "renderAfterReadMs": 7.5,
+        "beforeReadMs": 42.7,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 463.3,
+        "readTotalMs": 405.8,
+        "renderAfterReadMs": 13.7,
+        "beforeReadMs": 43.8,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 462.3,
+        "readTotalMs": 411.5,
+        "renderAfterReadMs": 11.1,
+        "beforeReadMs": 39.7,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 429.2,
+        "readTotalMs": 369.5,
+        "renderAfterReadMs": 18.3,
+        "beforeReadMs": 41.4,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 429.2,
+        "readTotalMs": 371.3,
+        "renderAfterReadMs": 17.5,
+        "beforeReadMs": 40.4,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 477.5,
+        "readTotalMs": 418.5,
+        "renderAfterReadMs": 18.3,
+        "beforeReadMs": 40.7,
+        "readRequests": 1,
+        "readBytes": 17460,
+        "apiRequests": 1,
+        "apiBytes": 17460,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 446.1,
+        "readTotalMs": 392.4,
+        "renderAfterReadMs": 13.6,
+        "beforeReadMs": 40.1,
+        "readRequests": 1,
+        "readBytes": 17460,
+        "apiRequests": 1,
+        "apiBytes": 17460,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 377,
+        "readTotalMs": 330,
+        "renderAfterReadMs": 7.9,
+        "beforeReadMs": 39.1,
+        "readRequests": 1,
+        "readBytes": 17460,
+        "apiRequests": 1,
+        "apiBytes": 17460,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 480.2,
+        "readTotalMs": 424.4,
+        "renderAfterReadMs": 14.3,
+        "beforeReadMs": 41.5,
+        "readRequests": 1,
+        "readBytes": 17460,
+        "apiRequests": 1,
+        "apiBytes": 17460,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      },
+      {
+        "clickToCardsMs": 377.3,
+        "readTotalMs": 328.1,
+        "renderAfterReadMs": 11.2,
+        "beforeReadMs": 38,
+        "readRequests": 1,
+        "readBytes": 17461,
+        "apiRequests": 1,
+        "apiBytes": 17461,
+        "byPath": [
+          "/rest/v1/rpc/genesis_coach_triage:READ:200"
+        ],
+        "cards": 25
+      }
+    ]
+  }
+}
