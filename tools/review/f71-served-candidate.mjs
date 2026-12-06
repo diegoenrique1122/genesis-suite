@@ -9,7 +9,7 @@
 // source=workers-builds aunque la compilación es local) y los arneses comprueban ese commit.
 // Nunca producción: cada arnés comprueba la candidata (assertServedCandidate) y corta cualquier petición a producción.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, symlinkSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync, symlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { resolveTarget } from '../../scripts/hosting/cloudflare-targets.mjs';
 
@@ -37,7 +37,12 @@ if (SOURCE) {
   env.WORKERS_CI_COMMIT_SHA = BASE_COMMIT;
   env.WORKERS_CI_BRANCH = 'linea-base';
   // La copia extraída no trae dependencias: se enlazan las de esta copia (mismo package-lock; lo comprueba f71-scale-requests).
-  if (!existsSync(resolve(APP_DIR, 'node_modules'))) symlinkSync(resolve(REPO, 'node_modules'), resolve(APP_DIR, 'node_modules'), 'junction');
+  // Si una compilación anterior dejó ahí solo su caché (.vite), se sustituye por el enlace.
+  const modules = resolve(APP_DIR, 'node_modules');
+  if (existsSync(modules) && !existsSync(resolve(modules, 'vite/bin/vite.js')) && readdirSync(modules).every((name) => name.startsWith('.'))) {
+    rmSync(modules, { recursive: true, force: true });
+  }
+  if (!existsSync(modules)) symlinkSync(resolve(REPO, 'node_modules'), modules, 'junction');
 }
 console.log(`F7.1 · ${SOURCE ? 'línea base' : 'candidata'} de revisión servida en local (${commit.slice(0, 7)}) · sin despliegue`);
 const build = spawnSync(process.execPath, [resolve(APP_DIR, 'scripts/hosting/cloudflare-build.mjs'), '--target', 'review'], { cwd: APP_DIR, env, stdio: 'inherit' });
