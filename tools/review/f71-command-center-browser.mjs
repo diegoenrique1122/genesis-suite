@@ -714,9 +714,45 @@ async function coachEliteBrandAndWomens() {
     assess(`${id}.T`, 'escritorio EN marca crimson · Flow board', await audit(page, ['[data-testid="coach-triage"]', '.genesis-cc__sidebar']));
     check(`${id}.AC`, 'marca crimson aplicada al marco', accent.toLowerCase() === '#ef4444', accent);
 
-    // Doble envío: doble clic en «1 day» de aplazar → una sola decisión; aviso solo tras la respuesta del servidor.
-    const mark = s.api.length;
+    // Error: un corte de red inyectado UNA vez en el aplazamiento desde el tablero. La tarjeta y sus acciones se conservan, el
+    // aviso de error está en la región accesible (role=status, aria-live) con «Retry», y no se muestra ningún éxito.
     const goal = page.locator(`[data-testid="flow-item"][data-athlete="${U.ar.athlete}"] [data-testid="flow-card"][data-category="GOAL_AMBIGUOUS"]`);
+    let cut = 0;
+    const errorsBefore = s.errors.length;
+    const cutOnce = (route) => {
+      if (cut === 0 && /"p_action":"SNOOZE"/.test(route.request().postData() || '')) { cut += 1; return route.abort('internetdisconnected'); }
+      return route.fallback();
+    };
+    await page.route('**/rest/v1/rpc/genesis_coach_triage', cutOnce);
+    await goal.locator('button[data-action="SNOOZE"]').click();
+    await goal.locator('button[data-snooze="1"]').click();
+    await page.waitForFunction(() => document.querySelector('[data-testid="triage-notice"]')?.getAttribute('data-tone') === 'error', null, { timeout: 20000 }).catch(() => {});
+    await page.unroute('**/rest/v1/rpc/genesis_coach_triage', cutOnce);
+    const failure = await page.evaluate((athlete) => {
+      const notice = document.querySelector('[data-testid="triage-notice"]');
+      const region = notice?.closest('[aria-live]');
+      const card = document.querySelector(`[data-testid="flow-item"][data-athlete="${athlete}"] [data-testid="flow-card"][data-category="GOAL_AMBIGUOUS"]`);
+      return { tone: notice?.getAttribute('data-tone') ?? null, text: notice?.innerText.split('\n')[0].slice(0, 90) ?? '', role: region?.getAttribute('role'),
+        live: region?.getAttribute('aria-live'), retry: [...(notice?.querySelectorAll('button') ?? [])].some((b) => /retry/i.test(b.innerText)),
+        card: Boolean(card), enabled: card ? [...card.querySelectorAll('button')].every((b) => !b.disabled) : false };
+    }, U.ar.athlete);
+    const mapError = await boardMap(page);
+    // Los errores de consola del corte inyectado son esperados; cualquier otro sigue contando en CE3.X.
+    const added = s.errors.splice(errorsBefore);
+    const injected = added.filter((e) => /ERR_INTERNET_DISCONNECTED|Failed to fetch|genesis_coach_triage/i.test(e));
+    s.errors.push(...added.filter((e) => !injected.includes(e)));
+    await shot(page, 'ce3-error-red');
+    check(`${id}.E`, 'error de red al aplazar desde el tablero: aviso de error accesible (status/aria-live) con «Retry», tarjeta y acciones conservadas, sin éxito',
+      cut === 1 && failure.tone === 'error' && failure.role === 'status' && failure.live === 'polite' && failure.retry && failure.card && failure.enabled
+        && columnOf(mapError, U.ar) !== 'ACTIVE', `cortes ${cut} · ${JSON.stringify(failure)} · ar ${columnOf(mapError, U.ar)} · errores de consola esperados ${injected.length}`);
+    assess(`${id}.EN`, 'escritorio EN marca crimson · aviso de error', await audit(page, ['[data-testid="triage-notice"]']));
+    // Se cierra el aviso de error para que el doble envío espere el aviso nuevo (tras la respuesta del servidor).
+    await page.locator('[data-testid="triage-notice"] button').last().click();
+    await page.locator('[data-testid="triage-notice"]').waitFor({ state: 'detached' });
+
+    // Doble envío: doble clic en «1 day» de aplazar → una sola decisión; aviso solo tras la respuesta del servidor. Reutiliza el
+    // request_id del intento cortado (misma intención), como el reintento.
+    const mark = s.api.length;
     await goal.locator('button[data-action="SNOOZE"]').click();
     await goal.locator('button[data-snooze="1"]').dblclick();
     await page.locator('[data-testid="triage-notice"]').waitFor();
