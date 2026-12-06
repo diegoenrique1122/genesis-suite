@@ -1,5 +1,13 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+Estado del 6 diciembre (F7.1 del lote de diciembre, Command Center): **F7.1 CERRADA EN REVISIÓN · candidata de interfaz aceptada contra revisión · hallazgo de servidor ajeno a F7.1 (D13 L.3).**
+- «F7.1 diciembre» = Command Center de Coach y Super Admin (solo interfaz). La F7 histórica (Women's Performance, F7.1–F7.4) conserva su numeración; sus avances se incorporaron en F6.
+- Base: `develop` = `f6-closed` = `981e8e8` (F6 aceptada por Diego e integrada; contiene `main` = `1063cd0`). Rama local `feat/fase-7-1-command-center-ui`, sin push.
+- Validada en Docker `genesis-f6` y contra `genesis-f5-review` con la candidata exacta (árbol `src/` de `e0d7eb0`); datos QA limpios; producción no consultada.
+- Sin SQL, RLS, Edge, contratos, dependencias ni banderas nuevas. Sin `develop`, `main` ni publicación.
+
+Véase la sección «Lote de actualización F7.1», `docs/CLOSING_REPORT_F7_1.md` y `docs/F7_1_CHECKPOINT.md`.
+
 Estado del 6 diciembre (F6 del lote de diciembre): **F6 · INSTALADA EN REVISIÓN · ACEPTACIÓN ALOJADA CORRECTA · FALTA LA ACEPTACIÓN REAL DE DIEGO.**
 - Rama local `feat/fase-6-womens-storage-pilot` (sin push), desde `main` = `1063cd0`.
 - Instalada en `genesis-f5-review` con la aprobación de Diego: historial 101 → 104, catálogo `f63` idéntico a Docker, 60 tablas previas con sus datos, función de retención v1 sin cron y con la ejecución real desactivada.
@@ -492,3 +500,29 @@ Numeración propia del lote. Corresponde sobre todo a:
 - **Pendiente:**
   - aceptación real de Diego en revisión;
   - decisiones de producto: retención definitiva y purga programada, calendario, rachas, `communication_mode`, ZIP como condición de borrado y perfiles de compresión.
+
+## Lote de actualización F7.1 · Command Center y cierre visual (6 dic 2026)
+
+Numeración propia del lote: «F7.1 diciembre» es el Command Center. No sustituye F0–F11 de este mapa ni renumera la F7 histórica
+(Women's Performance, cuyos avances están en F6). Corresponde sobre todo a **F3.2** (tablero del coach: navegación, plazas,
+búsqueda, «Hoy» y marca según plan) y al cierre visual del Super Admin.
+
+**Contrato** (detalle en `docs/F7_1_CHECKPOINT.md`):
+- **Solo interfaz.** Sin SQL, RLS, Edge Functions, contratos, dependencias ni banderas nuevas. V2, invitaciones y purga siguen
+  como estaban.
+- **Marco compartido** Coach y Super Admin: lateral en escritorio, compacto en móvil, ubicación actual, vistas en la URL, plazas
+  del servidor (5/15/149).
+- **Paleta Ctrl+K / Cmd+K** sobre datos ya cargados: destinos por plan; Super Admin sin diarios ni Women's; cobertura visible.
+- **«Tablero de flujo»** junto a «Decisiones de hoy»:
+  - misma lectura y mismas acciones; sin cola paralela ni arrastre para aprobar;
+  - prioridad Atención > Encuesta / Borrador > Hito / Renovación > Activo;
+  - «Activo» ≠ «al día».
+- **Movimiento** transform/opacity de 120 a 260 ms, con `prefers-reduced-motion` respetado.
+- **Marca blanca:** tokens semánticos derivados en ThemeContext; `text-amber-300` retirado; contraste ≥ 4,5:1 en claro y oscuro.
+
+**Estado:**
+- **Docker:** E2E 139/139; escala 105/149 antes/después 18/18 (D11 sin duplicados; D13 media 113/132 ms, máximo 158 ms);
+  `npm run verify` correcto (unitarias 216/216).
+- **Revisión** (candidata compilada contra `genesis-f5-review`, servida en local; el Worker no se desplegó): E2E 139/139;
+  D9 17/17; D10 PASS; barrido de 36 pantallas sin fallos, con las mismas o menos lecturas que la base; regresiones F1 32, F2 41, F3 24, F4 23, F5 40, alta 27 y F6 167/167; D13 en revisión con L.3 (8 lecturas simultáneas) cancelada por `statement_timeout`: hallazgo de servidor ajeno a F7.1, pendiente de otro encargo.
+- **Pendiente** (otro encargo): integración en `develop`, push o PR y publicación. F7.2 se decide por separado.

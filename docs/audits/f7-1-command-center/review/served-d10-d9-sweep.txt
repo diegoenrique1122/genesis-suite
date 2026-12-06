@@ -1,0 +1,85 @@
+F7.1 · candidata de revisión servida en local (a966284) · sin despliegue
+CLOUDFLARE BUILD review · genesis-os-review · commit a966284bd6f1 · rama feat/fase-7-1-command-center-ui
+  68 archivos, 3069 KiB en dist-cloudflare/review · Supabase tmavvpogmyhecocmhrtz
+  compuertas: VITE_TRAINER_PRO_V2_WRITE=false, VITE_COACH_ATHLETE_INVITATIONS=false · push VAPID: no · clave pública: publishable
+  variables incrustadas: VITE_COACH_ATHLETE_INVITATIONS, VITE_SUPABASE_ANON_KEY, VITE_SUPABASE_URL, VITE_TRAINER_PRO_V2_WRITE
+
+=== tools/review/register-contrast-browser.mjs · http://127.0.0.1:5297
+  /register/athlete es 1280px: 6 textos secundarios (lang=es; p. ej. «Crea tu cuenta para iniciar tu programa.»)
+  /register/coach es 1280px: 7 textos secundarios (lang=es; p. ej. «SaaS profesional para entrenadores B2B.»)
+  /register/athlete en 1280px: 6 textos secundarios (lang=en; p. ej. «Create your account to begin your progra»)
+  /register/coach en 1280px: 7 textos secundarios (lang=en; p. ej. «Professional SaaS for B2B coaches.»)
+  /register/athlete es 390px: 6 textos secundarios (lang=es; p. ej. «Crea tu cuenta para iniciar tu programa.»)
+  /register/coach es 390px: 7 textos secundarios (lang=es; p. ej. «SaaS profesional para entrenadores B2B.»)
+  /register/athlete en 390px: 6 textos secundarios (lang=en; p. ej. «Create your account to begin your progra»)
+  /register/coach en 390px: 7 textos secundarios (lang=en; p. ej. «Professional SaaS for B2B coaches.»)
+PASS D10 registro: 52 textos medidos, mínimo 8.79:1, bajo 4,5:1: 0
+
+=== tools/review/admin-labels-browser.mjs · http://127.0.0.1:5297
+paquete servido: a966284bd6f16b69e5d6169d932b3996121008cd (http://127.0.0.1:5297)
+PASS ES.1 | filtro de licencia: valores canónicos y textos con etiqueta | esperado: [["ALL","Todas"],["IGNICION","Ignición"],["EVOLUCION","Evolución"],["ELITE","Élite"]] | observado: [["ALL","Todas"],["IGNICION","Ignición"],["EVOLUCION","Evolución"],["ELITE","Élite"]]
+PASS ES.2 | tabla de coaches: plan y estado con etiqueta | esperado: ["Evolución","Activa"] | observado: ["Evolución","Activa"]
+PASS ES.3 | solicitud pendiente: tipo y plan con etiqueta | esperado: "Upgrade de plan · Élite" | observado: "Upgrade de plan · Élite"
+PASS ES.4 | filtro EVOLUCION: medidores con nombre accesible de etiqueta, sin códigos | esperado: ["Ignición","Evolución","Élite"] | observado: ["Ignición","Evolución","Élite"]
+PASS ES.5 | desglose: el directorio filtra por el coach (valor canónico) y muestra el plan del atleta con etiqueta | esperado: ["<uuid>","Evolución","Ignición"] | observado: ["<uuid>","Evolución","Ignición"]
+PASS ES.6 | directorio: ninguna fila muestra el plan del atleta como código | esperado: [] | observado: []
+PASS ES.7 | tabla de coaches: ninguna fila muestra plan o estado como código | esperado: [] | observado: []
+  ES: 2 atletas y 13 coaches revisados
+PASS EN.1 | filtro de licencia: valores canónicos y textos con etiqueta | esperado: [["ALL","All"],["IGNICION","Ignition"],["EVOLUCION","Evolution"],["ELITE","Elite"]] | observado: [["ALL","All"],["IGNICION","Ignition"],["EVOLUCION","Evolution"],["ELITE","Elite"]]
+PASS EN.2 | tabla de coaches: plan y estado con etiqueta | esperado: ["Evolution","Active"] | observado: ["Evolution","Active"]
+PASS EN.3 | solicitud pendiente: tipo y plan con etiqueta | esperado: "Plan upgrade · Elite" | observado: "Plan upgrade · Elite"
+PASS EN.4 | filtro EVOLUCION: medidores con nombre accesible de etiqueta, sin códigos | esperado: ["Ignition","Evolution","Elite"] | observado: ["Ignition","Evolution","Elite"]
+PASS EN.5 | desglose: el directorio filtra por el coach (valor canónico) y muestra el plan del atleta con etiqueta | esperado: ["<uuid>","Evolution","Ignition"] | observado: ["<uuid>","Evolution","Ignition"]
+PASS EN.6 | directorio: ninguna fila muestra el plan del atleta como código | esperado: [] | observado: []
+PASS EN.7 | tabla de coaches: ninguna fila muestra plan o estado como código | esperado: [] | observado: []
+  EN: 2 atletas y 13 coaches revisados
+PASS N.0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N.1 | sin errores de página | esperado: [] | observado: []
+PASS Z | limpieza: cuentas, perfiles, preferencias, solicitudes QA y sus avisos a otros Super Admin | esperado: [] | observado: []
+RESUMEN D9 SUPER ADMIN adlb23760: 17 PASS, 0 FAIL
+
+=== tools/review/ui-sweep-browser.mjs · http://127.0.0.1:5297
+paquete servido: a966284bd6f16b69e5d6169d932b3996121008cd (esperado a966284bd6f16b69e5d6169d932b3996121008cd) apto=true
+volumen sembrado: sesiones ok · telemetría 180 días
+  sesiones del atleta con volumen: 60
+coach-elite-es /coach 1280x900 → /coach | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/47 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 15 (dup 1) | 303 KB, JS 283 KB/21 · DCL 59 · LCP 0 · estable 2051 ms
+coach-elite-es /coach/notifications 1280x900 → /coach/notifications | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/10 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 10 (dup 1) | 246 KB, JS 226 KB/7 · DCL 75 · LCP 0 · estable 1507 ms
+coach-elite-es /coach/settings 1280x900 → /coach/settings | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/27 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 15 (dup 2) | 256 KB, JS 236 KB/9 · DCL 58 · LCP 0 · estable 1636 ms
+coach-elite-es /coach/client/<uuid>?tab=overview 1280x900 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/73 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 19 (dup 1) | 394 KB, JS 374 KB/25 · DCL 50 · LCP 0 · estable 1981 ms
+coach-elite-es /coach/client/<uuid>?tab=training 1280x900 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/100 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 16 (dup 0) | 394 KB, JS 374 KB/25 · DCL 71 · LCP 0 · estable 1965 ms
+coach-elite-es /coach/client/<uuid>?tab=nutrition 1280x900 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/44 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 26 (dup 3) | 394 KB, JS 374 KB/25 · DCL 76 · LCP 0 · estable 2616 ms
+coach-elite-es /coach/client/<uuid>?tab=discipline 1280x900 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/105 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 19 (dup 0) | 394 KB, JS 374 KB/25 · DCL 59 · LCP 0 · estable 2169 ms
+coach-elite-es /coach/client/<uuid>?tab=gallery 1280x900 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/27 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 16 (dup 1) | 394 KB, JS 374 KB/25 · DCL 58 · LCP 0 · estable 1875 ms
+coach-elite-es /coach/client/<uuid>?tab=history 1280x900 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/27 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 16 (dup 1) | 394 KB, JS 374 KB/25 · DCL 50 · LCP 0 · estable 1892 ms
+coach-elite-es /chat 1280x900 → /chat | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/8 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 16 (dup 3) | 273 KB, JS 253 KB/11 · DCL 61 · LCP 0 · estable 2190 ms
+coach-elite-es /coach 390x844 → /coach | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/39 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 16 (dup 2) | 303 KB, JS 283 KB/21 · DCL 62 · LCP 0 · estable 2177 ms
+coach-elite-es /coach/notifications 390x844 → /coach/notifications | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/10 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 10 (dup 1) | 246 KB, JS 226 KB/7 · DCL 64 · LCP 0 · estable 1558 ms
+coach-elite-es /coach/settings 390x844 → /coach/settings | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/27 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 16 (dup 2) | 256 KB, JS 236 KB/9 · DCL 49 · LCP 0 · estable 1606 ms
+coach-elite-es /coach/client/<uuid>?tab=overview 390x844 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/73 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 18 (dup 0) | 394 KB, JS 374 KB/25 · DCL 74 · LCP 0 · estable 2765 ms
+coach-elite-es /coach/client/<uuid>?tab=training 390x844 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/100 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 16 (dup 0) | 394 KB, JS 374 KB/25 · DCL 63 · LCP 0 · estable 2133 ms
+coach-elite-es /coach/client/<uuid>?tab=nutrition 390x844 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/44 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 26 (dup 3) | 394 KB, JS 374 KB/25 · DCL 65 · LCP 0 · estable 2688 ms
+coach-elite-es /coach/client/<uuid>?tab=discipline 390x844 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/105 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 19 (dup 0) | 394 KB, JS 374 KB/25 · DCL 74 · LCP 0 · estable 2120 ms
+coach-elite-es /coach/client/<uuid>?tab=gallery 390x844 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/27 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 16 (dup 1) | 394 KB, JS 374 KB/25 · DCL 54 · LCP 0 · estable 2075 ms
+coach-elite-es /coach/client/<uuid>?tab=history 390x844 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/26 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 16 (dup 1) | 394 KB, JS 374 KB/25 · DCL 62 · LCP 0 · estable 1990 ms
+coach-elite-es /chat 390x844 → /chat | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/8 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 17 (dup 3) | 273 KB, JS 253 KB/11 · DCL 73 · LCP 0 · estable 2428 ms
+atleta-elite-en /client 390x844 → /client | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/30 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 19 (dup 1) | 319 KB, JS 299 KB/19 · DCL 62 · LCP 0 · estable 5267 ms
+atleta-elite-en /client/entrenamiento 390x844 → /client/entrenamiento | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/51 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 11 (dup 0) | 267 KB, JS 247 KB/12 · DCL 58 · LCP 0 · estable 2085 ms
+atleta-elite-en /client/arquitecto 390x844 → /client/arquitecto | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/26 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 15 (dup 1) | 355 KB, JS 335 KB/13 · DCL 61 · LCP 0 · estable 2271 ms
+atleta-elite-en /client/disciplina 390x844 → /client/disciplina | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/45 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 10 (dup 0) | 276 KB, JS 255 KB/14 · DCL 70 · LCP 0 · estable 1800 ms
+atleta-elite-en /chat 390x844 → /chat | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/7 (<3:0) | foco sin indicador 0/10 | consola 0 | supabase 15 (dup 2) | 273 KB, JS 253 KB/11 · DCL 55 · LCP 0 · estable 2201 ms
+atleta-elite-en /client 1280x900 → /client | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/31 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 20 (dup 2) | 319 KB, JS 299 KB/19 · DCL 60 · LCP 0 · estable 2722 ms
+atleta-elite-en /client/entrenamiento 1280x900 → /client/entrenamiento | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/51 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 11 (dup 0) | 267 KB, JS 247 KB/12 · DCL 69 · LCP 0 · estable 1674 ms
+atleta-elite-en /client/arquitecto 1280x900 → /client/arquitecto | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/26 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 15 (dup 1) | 355 KB, JS 335 KB/13 · DCL 56 · LCP 0 · estable 2088 ms
+atleta-elite-en /client/disciplina 1280x900 → /client/disciplina | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/45 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 10 (dup 0) | 276 KB, JS 255 KB/14 · DCL 62 · LCP 0 · estable 1699 ms
+atleta-elite-en /chat 1280x900 → /chat | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/7 (<3:0) | foco sin indicador 0/10 | consola 0 | supabase 14 (dup 2) | 273 KB, JS 253 KB/11 · DCL 58 · LCP 0 · estable 2006 ms
+atleta-evo-es /client 390x844 → /client | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/26 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 23 (dup 4) | 319 KB, JS 299 KB/19 · DCL 68 · LCP 0 · estable 2540 ms
+atleta-evo-es /client/entrenamiento 390x844 → /client/entrenamiento | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/51 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 12 (dup 1) | 267 KB, JS 247 KB/12 · DCL 54 · LCP 0 · estable 1734 ms
+atleta-evo-es /client/arquitecto 390x844 → /client/arquitecto | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/26 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 15 (dup 1) | 355 KB, JS 335 KB/13 · DCL 64 · LCP 0 · estable 1948 ms
+atleta-evo-es /client/disciplina 390x844 → /client/disciplina | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/5 (<3:0) | foco sin indicador 0/7 | consola 0 | supabase 18 (dup 1) | 243 KB, JS 223 KB/6 · DCL 59 · LCP 0 · estable 1173 ms
+superadmin-es /super-admin 1280x900 → /super-admin | desborde 0px | sin nombre 0 | códigos 3 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/187 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 18 (dup 3) | 305 KB, JS 284 KB/17 · DCL 60 · LCP 0 · estable 2170 ms
+superadmin-es /super-admin 390x844 → /super-admin | desborde 0px | sin nombre 0 | códigos 3 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/183 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 18 (dup 3) | 305 KB, JS 284 KB/17 · DCL 68 · LCP 0 · estable 2059 ms
+
+BARRIDO uis8d7152: 36 pantallas medidas · limpieza: sin restos
+detalle: .lab/acceptance/ui-sweep/ui-sweep-uis8d7152.json
+
+F7.1 · arneses servidos: register-contrast-browser.mjs OK · admin-labels-browser.mjs OK · ui-sweep-browser.mjs OK

@@ -1,0 +1,929 @@
+{
+ "generado": "2026-12-06T22:53:16.420Z",
+ "metodo": "ui-sweep-browser.mjs sobre la salida de cloudflare-build --target review servida en 127.0.0.1 (f71-served-candidate.mjs); revisión tmavvpogmyhecocmhrtz; 36 pantallas",
+ "corridas": {
+  "base": {
+   "commit": "981e8e8",
+   "pantallas": 36,
+   "peticiones": 587,
+   "lecturasRepetidas": 49,
+   "contrasteMedido": 1695,
+   "contrasteBajo45": 0,
+   "focoSinIndicador": 0,
+   "tabulados": 406,
+   "sinNombre": 0,
+   "desbordamiento": 0,
+   "erroresConsola": 0,
+   "peticionesProduccion": 0,
+   "dclMedioMs": 63,
+   "redEnCalmaMediaMs": 1916,
+   "pantallasDetalle": [
+    {
+     "pantalla": "coach-elite-es /coach 1280x900",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "3× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 1786
+    },
+    {
+     "pantalla": "coach-elite-es /coach/notifications 1280x900",
+     "peticiones": 11,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1467
+    },
+    {
+     "pantalla": "coach-elite-es /coach/settings 1280x900",
+     "peticiones": 14,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1590
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=overview 1280x900",
+     "peticiones": 19,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han"
+     ],
+     "redEnCalmaMs": 2011
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=training 1280x900",
+     "peticiones": 16,
+     "repetidas": [],
+     "redEnCalmaMs": 2025
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=nutrition 1280x900",
+     "peticiones": 26,
+     "repetidas": [
+      "2× POST /rest/v1/rpc/genesis_nutrition_proposal {\"p_action\":\"READ\",\"p_athlete\":\"<id>\",\"p_proposal\":null,\"p_expe",
+      "2× POST /rest/v1/rpc/genesis_nutrition_survey {\"p_athlete\":\"<id>\"}",
+      "2× POST /rest/v1/rpc/genesis_nutrition_food_catalog {\"p_query\":null}"
+     ],
+     "redEnCalmaMs": 2752
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=discipline 1280x900",
+     "peticiones": 19,
+     "repetidas": [],
+     "redEnCalmaMs": 2119
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=gallery 1280x900",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1906
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=history 1280x900",
+     "peticiones": 17,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1813
+    },
+    {
+     "pantalla": "coach-elite-es /chat 1280x900",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+     ],
+     "redEnCalmaMs": 2011
+    },
+    {
+     "pantalla": "coach-elite-es /coach 390x844",
+     "peticiones": 18,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "3× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2014
+    },
+    {
+     "pantalla": "coach-elite-es /coach/notifications 390x844",
+     "peticiones": 11,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1429
+    },
+    {
+     "pantalla": "coach-elite-es /coach/settings 390x844",
+     "peticiones": 16,
+     "repetidas": [
+      "2× POST /rest/v1/rpc/genesis_platform_signature {}",
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1628
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=overview 390x844",
+     "peticiones": 18,
+     "repetidas": [],
+     "redEnCalmaMs": 2003
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=training 390x844",
+     "peticiones": 16,
+     "repetidas": [],
+     "redEnCalmaMs": 1908
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=nutrition 390x844",
+     "peticiones": 26,
+     "repetidas": [
+      "2× POST /rest/v1/rpc/genesis_nutrition_proposal {\"p_action\":\"READ\",\"p_athlete\":\"<id>\",\"p_proposal\":null,\"p_expe",
+      "2× POST /rest/v1/rpc/genesis_nutrition_survey {\"p_athlete\":\"<id>\"}",
+      "2× POST /rest/v1/rpc/genesis_nutrition_food_catalog {\"p_query\":null}"
+     ],
+     "redEnCalmaMs": 2633
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=discipline 390x844",
+     "peticiones": 19,
+     "repetidas": [],
+     "redEnCalmaMs": 2086
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=gallery 390x844",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1844
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=history 390x844",
+     "peticiones": 18,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1878
+    },
+    {
+     "pantalla": "coach-elite-es /chat 390x844",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+     ],
+     "redEnCalmaMs": 1948
+    },
+    {
+     "pantalla": "atleta-elite-en /client 390x844",
+     "peticiones": 20,
+     "repetidas": [
+      "2× GET /rest/v1/athletes_profile?select=coach_id&user_id=eq.<id>",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2740
+    },
+    {
+     "pantalla": "atleta-elite-en /client/entrenamiento 390x844",
+     "peticiones": 11,
+     "repetidas": [],
+     "redEnCalmaMs": 1678
+    },
+    {
+     "pantalla": "atleta-elite-en /client/arquitecto 390x844",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/athlete_programs?select=id%2Cservice_focus&athlete_id=eq.<id>&service_focus=in.%28NUTRITION%2CB"
+     ],
+     "redEnCalmaMs": 1837
+    },
+    {
+     "pantalla": "atleta-elite-en /client/disciplina 390x844",
+     "peticiones": 10,
+     "repetidas": [],
+     "redEnCalmaMs": 1584
+    },
+    {
+     "pantalla": "atleta-elite-en /chat 390x844",
+     "peticiones": 16,
+     "repetidas": [
+      "3× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+     ],
+     "redEnCalmaMs": 1919
+    },
+    {
+     "pantalla": "atleta-elite-en /client 1280x900",
+     "peticiones": 19,
+     "repetidas": [
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2491
+    },
+    {
+     "pantalla": "atleta-elite-en /client/entrenamiento 1280x900",
+     "peticiones": 11,
+     "repetidas": [],
+     "redEnCalmaMs": 1638
+    },
+    {
+     "pantalla": "atleta-elite-en /client/arquitecto 1280x900",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/athlete_programs?select=id%2Cservice_focus&athlete_id=eq.<id>&service_focus=in.%28NUTRITION%2CB"
+     ],
+     "redEnCalmaMs": 1887
+    },
+    {
+     "pantalla": "atleta-elite-en /client/disciplina 1280x900",
+     "peticiones": 10,
+     "repetidas": [],
+     "redEnCalmaMs": 1556
+    },
+    {
+     "pantalla": "atleta-elite-en /chat 1280x900",
+     "peticiones": 14,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+     ],
+     "redEnCalmaMs": 2064
+    },
+    {
+     "pantalla": "atleta-evo-es /client 390x844",
+     "peticiones": 25,
+     "repetidas": [
+      "2× GET /rest/v1/athletes_profile?select=coach_id&user_id=eq.<id>",
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× POST /rest/v1/rpc/genesis_protocol_reevaluation {\"p_athlete\":\"<id>\"}",
+      "2× POST /rest/v1/rpc/genesis_goal_change {\"p_athlete\":\"<id>\"}",
+      "3× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2301
+    },
+    {
+     "pantalla": "atleta-evo-es /client/entrenamiento 390x844",
+     "peticiones": 11,
+     "repetidas": [],
+     "redEnCalmaMs": 1654
+    },
+    {
+     "pantalla": "atleta-evo-es /client/arquitecto 390x844",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/athlete_programs?select=id%2Cservice_focus&athlete_id=eq.<id>&service_focus=in.%28NUTRITION%2CB"
+     ],
+     "redEnCalmaMs": 1745
+    },
+    {
+     "pantalla": "atleta-evo-es /client/disciplina 390x844",
+     "peticiones": 17,
+     "repetidas": [
+      "7× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1081
+    },
+    {
+     "pantalla": "superadmin-es /super-admin 1280x900",
+     "peticiones": 18,
+     "repetidas": [
+      "2× GET /rest/v1/super_admin_settings?select=watermark_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_handle&id=eq.1",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 1965
+    },
+    {
+     "pantalla": "superadmin-es /super-admin 390x844",
+     "peticiones": 17,
+     "repetidas": [
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 1989
+    }
+   ]
+  },
+  "candidata1": {
+   "commit": "a966284",
+   "pantallas": 36,
+   "peticiones": 582,
+   "lecturasRepetidas": 48,
+   "contrasteMedido": 1724,
+   "contrasteBajo45": 0,
+   "focoSinIndicador": 0,
+   "tabulados": 408,
+   "sinNombre": 0,
+   "desbordamiento": 0,
+   "erroresConsola": 0,
+   "peticionesProduccion": 0,
+   "dclMedioMs": 62,
+   "redEnCalmaMediaMs": 2135,
+   "pantallasDetalle": [
+    {
+     "pantalla": "coach-elite-es /coach 1280x900",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2051
+    },
+    {
+     "pantalla": "coach-elite-es /coach/notifications 1280x900",
+     "peticiones": 10,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1507
+    },
+    {
+     "pantalla": "coach-elite-es /coach/settings 1280x900",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1636
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=overview 1280x900",
+     "peticiones": 19,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han"
+     ],
+     "redEnCalmaMs": 1981
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=training 1280x900",
+     "peticiones": 16,
+     "repetidas": [],
+     "redEnCalmaMs": 1965
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=nutrition 1280x900",
+     "peticiones": 26,
+     "repetidas": [
+      "2× POST /rest/v1/rpc/genesis_nutrition_proposal {\"p_action\":\"READ\",\"p_athlete\":\"<id>\",\"p_proposal\":null,\"p_expe",
+      "2× POST /rest/v1/rpc/genesis_nutrition_survey {\"p_athlete\":\"<id>\"}",
+      "2× POST /rest/v1/rpc/genesis_nutrition_food_catalog {\"p_query\":null}"
+     ],
+     "redEnCalmaMs": 2616
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=discipline 1280x900",
+     "peticiones": 19,
+     "repetidas": [],
+     "redEnCalmaMs": 2169
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=gallery 1280x900",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1875
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=history 1280x900",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1892
+    },
+    {
+     "pantalla": "coach-elite-es /chat 1280x900",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+     ],
+     "redEnCalmaMs": 2190
+    },
+    {
+     "pantalla": "coach-elite-es /coach 390x844",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2177
+    },
+    {
+     "pantalla": "coach-elite-es /coach/notifications 390x844",
+     "peticiones": 10,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1558
+    },
+    {
+     "pantalla": "coach-elite-es /coach/settings 390x844",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1606
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=overview 390x844",
+     "peticiones": 18,
+     "repetidas": [],
+     "redEnCalmaMs": 2765
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=training 390x844",
+     "peticiones": 16,
+     "repetidas": [],
+     "redEnCalmaMs": 2133
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=nutrition 390x844",
+     "peticiones": 26,
+     "repetidas": [
+      "2× POST /rest/v1/rpc/genesis_nutrition_proposal {\"p_action\":\"READ\",\"p_athlete\":\"<id>\",\"p_proposal\":null,\"p_expe",
+      "2× POST /rest/v1/rpc/genesis_nutrition_survey {\"p_athlete\":\"<id>\"}",
+      "2× POST /rest/v1/rpc/genesis_nutrition_food_catalog {\"p_query\":null}"
+     ],
+     "redEnCalmaMs": 2688
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=discipline 390x844",
+     "peticiones": 19,
+     "repetidas": [],
+     "redEnCalmaMs": 2120
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=gallery 390x844",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 2075
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=history 390x844",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1990
+    },
+    {
+     "pantalla": "coach-elite-es /chat 390x844",
+     "peticiones": 17,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "3× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+     ],
+     "redEnCalmaMs": 2428
+    },
+    {
+     "pantalla": "atleta-elite-en /client 390x844",
+     "peticiones": 19,
+     "repetidas": [
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 5267
+    },
+    {
+     "pantalla": "atleta-elite-en /client/entrenamiento 390x844",
+     "peticiones": 11,
+     "repetidas": [],
+     "redEnCalmaMs": 2085
+    },
+    {
+     "pantalla": "atleta-elite-en /client/arquitecto 390x844",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/athlete_programs?select=id%2Cservice_focus&athlete_id=eq.<id>&service_focus=in.%28NUTRITION%2CB"
+     ],
+     "redEnCalmaMs": 2271
+    },
+    {
+     "pantalla": "atleta-elite-en /client/disciplina 390x844",
+     "peticiones": 10,
+     "repetidas": [],
+     "redEnCalmaMs": 1800
+    },
+    {
+     "pantalla": "atleta-elite-en /chat 390x844",
+     "peticiones": 15,
+     "repetidas": [
+      "3× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+     ],
+     "redEnCalmaMs": 2201
+    },
+    {
+     "pantalla": "atleta-elite-en /client 1280x900",
+     "peticiones": 20,
+     "repetidas": [
+      "2× GET /rest/v1/athletes_profile?select=coach_id&user_id=eq.<id>",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2722
+    },
+    {
+     "pantalla": "atleta-elite-en /client/entrenamiento 1280x900",
+     "peticiones": 11,
+     "repetidas": [],
+     "redEnCalmaMs": 1674
+    },
+    {
+     "pantalla": "atleta-elite-en /client/arquitecto 1280x900",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/athlete_programs?select=id%2Cservice_focus&athlete_id=eq.<id>&service_focus=in.%28NUTRITION%2CB"
+     ],
+     "redEnCalmaMs": 2088
+    },
+    {
+     "pantalla": "atleta-elite-en /client/disciplina 1280x900",
+     "peticiones": 10,
+     "repetidas": [],
+     "redEnCalmaMs": 1699
+    },
+    {
+     "pantalla": "atleta-elite-en /chat 1280x900",
+     "peticiones": 14,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+     ],
+     "redEnCalmaMs": 2006
+    },
+    {
+     "pantalla": "atleta-evo-es /client 390x844",
+     "peticiones": 23,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× POST /rest/v1/rpc/genesis_protocol_reevaluation {\"p_athlete\":\"<id>\"}",
+      "2× POST /rest/v1/rpc/genesis_goal_change {\"p_athlete\":\"<id>\"}",
+      "3× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2540
+    },
+    {
+     "pantalla": "atleta-evo-es /client/entrenamiento 390x844",
+     "peticiones": 12,
+     "repetidas": [
+      "2× GET /rest/v1/athletes_profile?select=coach_id&user_id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1734
+    },
+    {
+     "pantalla": "atleta-evo-es /client/arquitecto 390x844",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/athlete_programs?select=id%2Cservice_focus&athlete_id=eq.<id>&service_focus=in.%28NUTRITION%2CB"
+     ],
+     "redEnCalmaMs": 1948
+    },
+    {
+     "pantalla": "atleta-evo-es /client/disciplina 390x844",
+     "peticiones": 18,
+     "repetidas": [
+      "7× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1173
+    },
+    {
+     "pantalla": "superadmin-es /super-admin 1280x900",
+     "peticiones": 18,
+     "repetidas": [
+      "2× GET /rest/v1/super_admin_settings?select=watermark_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_handle&id=eq.1",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2170
+    },
+    {
+     "pantalla": "superadmin-es /super-admin 390x844",
+     "peticiones": 18,
+     "repetidas": [
+      "2× GET /rest/v1/super_admin_settings?select=watermark_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_handle&id=eq.1",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2059
+    }
+   ]
+  },
+  "candidata2": {
+   "commit": "5fd396c",
+   "pantallas": 36,
+   "peticiones": 580,
+   "lecturasRepetidas": 45,
+   "contrasteMedido": 1724,
+   "contrasteBajo45": 0,
+   "focoSinIndicador": 0,
+   "tabulados": 408,
+   "sinNombre": 0,
+   "desbordamiento": 0,
+   "erroresConsola": 0,
+   "peticionesProduccion": 0,
+   "dclMedioMs": 61,
+   "redEnCalmaMediaMs": 1981,
+   "pantallasDetalle": [
+    {
+     "pantalla": "coach-elite-es /coach 1280x900",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2193
+    },
+    {
+     "pantalla": "coach-elite-es /coach/notifications 1280x900",
+     "peticiones": 10,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1590
+    },
+    {
+     "pantalla": "coach-elite-es /coach/settings 1280x900",
+     "peticiones": 14,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1736
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=overview 1280x900",
+     "peticiones": 19,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han"
+     ],
+     "redEnCalmaMs": 2107
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=training 1280x900",
+     "peticiones": 16,
+     "repetidas": [],
+     "redEnCalmaMs": 2122
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=nutrition 1280x900",
+     "peticiones": 26,
+     "repetidas": [
+      "2× POST /rest/v1/rpc/genesis_nutrition_proposal {\"p_action\":\"READ\",\"p_athlete\":\"<id>\",\"p_proposal\":null,\"p_expe",
+      "2× POST /rest/v1/rpc/genesis_nutrition_survey {\"p_athlete\":\"<id>\"}",
+      "2× POST /rest/v1/rpc/genesis_nutrition_food_catalog {\"p_query\":null}"
+     ],
+     "redEnCalmaMs": 2733
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=discipline 1280x900",
+     "peticiones": 19,
+     "repetidas": [],
+     "redEnCalmaMs": 2226
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=gallery 1280x900",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1933
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=history 1280x900",
+     "peticiones": 17,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1952
+    },
+    {
+     "pantalla": "coach-elite-es /chat 1280x900",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+     ],
+     "redEnCalmaMs": 2359
+    },
+    {
+     "pantalla": "coach-elite-es /coach 390x844",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2033
+    },
+    {
+     "pantalla": "coach-elite-es /coach/notifications 390x844",
+     "peticiones": 11,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1549
+    },
+    {
+     "pantalla": "coach-elite-es /coach/settings 390x844",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1751
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=overview 390x844",
+     "peticiones": 18,
+     "repetidas": [],
+     "redEnCalmaMs": 2004
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=training 390x844",
+     "peticiones": 16,
+     "repetidas": [],
+     "redEnCalmaMs": 2217
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=nutrition 390x844",
+     "peticiones": 26,
+     "repetidas": [
+      "2× POST /rest/v1/rpc/genesis_nutrition_proposal {\"p_action\":\"READ\",\"p_athlete\":\"<id>\",\"p_proposal\":null,\"p_expe",
+      "2× POST /rest/v1/rpc/genesis_nutrition_survey {\"p_athlete\":\"<id>\"}",
+      "2× POST /rest/v1/rpc/genesis_nutrition_food_catalog {\"p_query\":null}"
+     ],
+     "redEnCalmaMs": 2832
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=discipline 390x844",
+     "peticiones": 19,
+     "repetidas": [],
+     "redEnCalmaMs": 2186
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=gallery 390x844",
+     "peticiones": 17,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1941
+    },
+    {
+     "pantalla": "coach-elite-es /coach/client/<uuid>?tab=history 390x844",
+     "peticiones": 16,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1875
+    },
+    {
+     "pantalla": "coach-elite-es /chat 390x844",
+     "peticiones": 18,
+     "repetidas": [
+      "2× GET /rest/v1/coaches_profile?select=full_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_han",
+      "3× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+     ],
+     "redEnCalmaMs": 2264
+    },
+    {
+     "pantalla": "atleta-elite-en /client 390x844",
+     "peticiones": 19,
+     "repetidas": [
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2600
+    },
+    {
+     "pantalla": "atleta-elite-en /client/entrenamiento 390x844",
+     "peticiones": 11,
+     "repetidas": [],
+     "redEnCalmaMs": 1658
+    },
+    {
+     "pantalla": "atleta-elite-en /client/arquitecto 390x844",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/athlete_programs?select=id%2Cservice_focus&athlete_id=eq.<id>&service_focus=in.%28NUTRITION%2CB"
+     ],
+     "redEnCalmaMs": 1902
+    },
+    {
+     "pantalla": "atleta-elite-en /client/disciplina 390x844",
+     "peticiones": 10,
+     "repetidas": [],
+     "redEnCalmaMs": 1646
+    },
+    {
+     "pantalla": "atleta-elite-en /chat 390x844",
+     "peticiones": 15,
+     "repetidas": [
+      "3× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+     ],
+     "redEnCalmaMs": 2176
+    },
+    {
+     "pantalla": "atleta-elite-en /client 1280x900",
+     "peticiones": 19,
+     "repetidas": [
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2259
+    },
+    {
+     "pantalla": "atleta-elite-en /client/entrenamiento 1280x900",
+     "peticiones": 11,
+     "repetidas": [],
+     "redEnCalmaMs": 1646
+    },
+    {
+     "pantalla": "atleta-elite-en /client/arquitecto 1280x900",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/athlete_programs?select=id%2Cservice_focus&athlete_id=eq.<id>&service_focus=in.%28NUTRITION%2CB"
+     ],
+     "redEnCalmaMs": 1781
+    },
+    {
+     "pantalla": "atleta-elite-en /client/disciplina 1280x900",
+     "peticiones": 10,
+     "repetidas": [],
+     "redEnCalmaMs": 1540
+    },
+    {
+     "pantalla": "atleta-elite-en /chat 1280x900",
+     "peticiones": 14,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+     ],
+     "redEnCalmaMs": 1944
+    },
+    {
+     "pantalla": "atleta-evo-es /client 390x844",
+     "peticiones": 23,
+     "repetidas": [
+      "2× GET /rest/v1/users_master?select=role&id=eq.<id>",
+      "2× POST /rest/v1/rpc/genesis_protocol_reevaluation {\"p_athlete\":\"<id>\"}",
+      "2× POST /rest/v1/rpc/genesis_goal_change {\"p_athlete\":\"<id>\"}",
+      "3× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 2244
+    },
+    {
+     "pantalla": "atleta-evo-es /client/entrenamiento 390x844",
+     "peticiones": 11,
+     "repetidas": [],
+     "redEnCalmaMs": 1646
+    },
+    {
+     "pantalla": "atleta-evo-es /client/arquitecto 390x844",
+     "peticiones": 15,
+     "repetidas": [
+      "2× GET /rest/v1/athlete_programs?select=id%2Cservice_focus&athlete_id=eq.<id>&service_focus=in.%28NUTRITION%2CB"
+     ],
+     "redEnCalmaMs": 1792
+    },
+    {
+     "pantalla": "atleta-evo-es /client/disciplina 390x844",
+     "peticiones": 16,
+     "repetidas": [
+      "7× GET /rest/v1/users_master?select=role&id=eq.<id>"
+     ],
+     "redEnCalmaMs": 1086
+    },
+    {
+     "pantalla": "superadmin-es /super-admin 1280x900",
+     "peticiones": 18,
+     "repetidas": [
+      "2× GET /rest/v1/super_admin_settings?select=watermark_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_handle&id=eq.1",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 1936
+    },
+    {
+     "pantalla": "superadmin-es /super-admin 390x844",
+     "peticiones": 18,
+     "repetidas": [
+      "2× GET /rest/v1/super_admin_settings?select=watermark_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_handle&id=eq.1",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread",
+      "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread"
+     ],
+     "redEnCalmaMs": 1845
+    }
+   ]
+  }
+ }
+}
