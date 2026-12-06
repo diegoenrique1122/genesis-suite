@@ -147,6 +147,8 @@ ${EMIT}`;
 
 let base = null;
 let state = null;
+let s1 = null;
+let s2 = null;
 try {
   console.log(`F6 · ciclo de migraciones en Docker ${F0_LAB.id}`);
   // Partir de la base: revertir lo que esté aplicado, en orden inverso.
@@ -168,12 +170,12 @@ try {
   check('C.3', 'F6.3 sin F6.2: se niega (GENESIS_F6_PREFERENCES_REQUIRES_F62) sin cambios', r.status !== 0 && /GENESIS_F6_PREFERENCES_REQUIRES_F62/.test(r.stderr) && fingerprint() === base, r.stderr);
 
   r = run(MIG[0]);
-  const s1 = fingerprint();
+  s1 = fingerprint();
   check('C.4', 'Aplicar F6.1: correcto (aserciones internas) y no cambia datos', r.status === 0 && s1 !== base && data() === dataBase, r.stderr);
   r = run(MIG[0]);
   check('C.5', 'Aplicar F6.1 otra vez: se niega (GENESIS_F6_EVIDENCE_ALREADY_APPLIED) sin cambios', r.status !== 0 && /GENESIS_F6_EVIDENCE_ALREADY_APPLIED/.test(r.stderr) && fingerprint() === s1, r.stderr);
   r = run(MIG[1]);
-  const s2 = fingerprint();
+  s2 = fingerprint();
   check('C.6', 'Aplicar F6.2: correcto y no cambia datos', r.status === 0 && s2 !== s1 && data() === dataBase, r.stderr);
   r = run(MIG[1]);
   check('C.6b', 'Aplicar F6.2 otra vez: se niega (GENESIS_F6_WOMENS_ALREADY_APPLIED) sin cambios', r.status !== 0 && /GENESIS_F6_WOMENS_ALREADY_APPLIED/.test(r.stderr) && fingerprint() === s2, r.stderr);
@@ -215,7 +217,7 @@ try {
   const failed = results.filter((item) => !item.ok).length;
   mkdirSync(resolve(REPO, '.lab/f6'), { recursive: true });
   writeFileSync(resolve(REPO, '.lab/f6/migration-cycle.json'), `${JSON.stringify({ at: new Date().toISOString(), lab: F0_LAB.id,
-    base, applied: state, results }, null, 2)}\n`);
+    base, afterF61: s1, afterF62: s2, applied: state, results }, null, 2)}\n`);
   console.log(`F6 · ciclo de migraciones: ${results.length - failed}/${results.length} comprobaciones correctas, ${failed} fallos.`);
   process.exitCode = failed ? 1 : 0;
 }
