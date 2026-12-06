@@ -31,3 +31,10 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/genesis-push-delivery/deno.json"
 entrypoint = "./functions/genesis-push-delivery/index.ts"
+
+[functions.genesis-meal-evidence-retention]
+enabled = true
+# F6.1: interna (clave secreta, withSupabase auth "secret"); sin cron. Ver supabase/functions/genesis-meal-evidence-retention.
+verify_jwt = false
+import_map = "./functions/genesis-meal-evidence-retention/deno.json"
+entrypoint = "./functions/genesis-meal-evidence-retention/index.ts"
