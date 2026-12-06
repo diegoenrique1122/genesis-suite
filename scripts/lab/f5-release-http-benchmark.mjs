@@ -20,8 +20,8 @@
 //   población, fuera del criterio.
 // - Tiempo agotado: 10 s por petición.
 // Criterio de aceptación por corrida: media HTTP < 1 000 ms, ninguna muestra > 2 000 ms (se comprueba también sobre la 1.ª carga
-// y el calentamiento), 0 errores y 0 tiempos agotados, y la misma respuesta (md5 de la primera página idéntico en todas las
-// muestras de la población), orden y paginación (recorrido completo sin duplicados = total abierto) y permisos (otro coach y un
+// y el calentamiento), 0 errores y 0 tiempos agotados, y la misma respuesta funcional (md5 de la primera página sin
+// `server_time`, la hora del servidor de cada lectura, idéntico en todas las muestras de la población), orden y paginación (recorrido completo sin duplicados = total abierto) y permisos (otro coach y un
 // atleta no ven estas tarjetas). Se conservan TODAS las muestras.
 // Limpieza en `finally`: borra las cuentas f0-f5scale-* y comprueba que los datos vuelven a ser idénticos (filas y hash de
 // todas las tablas de public/private y de auth/storage por identidad) a los de antes de sembrar.
@@ -212,7 +212,11 @@ async function call(keys, token, args = { p_action: 'READ', p_payload: {} }) {
       headers: { apikey: keys.anonKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
     const text = await res.text();
     const ms = performance.now() - t0;
-    return { ms: r1(ms), ok: res.ok, status: res.status, bytes: Buffer.byteLength(text), md5: md5(text), body: res.ok ? JSON.parse(text) : text.slice(0, 300) };
+    const body = res.ok ? JSON.parse(text) : text.slice(0, 300);
+    // Respuesta funcional: el cuerpo sin `server_time` (la hora del servidor de cada lectura, único campo que cambia entre
+    // muestras); tarjetas, orden, totales, plan, filtros y cursor se comparan tal cual.
+    const functional = res.ok ? md5(JSON.stringify({ ...body, server_time: null })) : null;
+    return { ms: r1(ms), ok: res.ok, status: res.status, bytes: Buffer.byteLength(text), md5: md5(text), functional, body };
   } catch (error) {
     return { ms: r1(performance.now() - t0), ok: false, status: 0, timeout: error.name === 'AbortError', bytes: 0, md5: null, body: error.message };
   } finally {
@@ -243,6 +247,7 @@ async function population(size, keys, token, otherToken, athleteToken) {
     (select count(*) from private.training_volume_references), (select count(*) from private.nutrition_proposals))`) };
   console.log(`  · ${size} atletas · ${out.dataset}`);
   const md5s = new Set();
+  const rawMd5s = new Set();
   for (let round = 1; round <= ROUNDS; round += 1) {
     const load = dockerLoad().filter((x) => x.cpu >= 1).sort((a, b) => b.cpu - a.cpu).slice(0, 8);
     await restartDb(keys);
@@ -252,7 +257,7 @@ async function population(size, keys, token, otherToken, athleteToken) {
     const seq = [];
     for (let i = 0; i < RUNS; i += 1) seq.push(await call(keys, token));
     const server = serverTimes();
-    for (const x of [cold, ...warm, ...seq]) if (x.ok) md5s.add(x.md5);
+    for (const x of [cold, ...warm, ...seq]) if (x.ok) { md5s.add(x.functional); rawMd5s.add(x.md5); }
     // Recorrido completo de páginas (orden y paginación).
     let cursor = null; let requests = 0; const keysSeen = []; let totals = null; const pageMs = [];
     do {
@@ -287,7 +292,9 @@ async function population(size, keys, token, otherToken, athleteToken) {
     check(`P${size}.G${round}`, 'paginación: recorrido completo sin duplicados = total abierto',
       r.pagination.unique === r.pagination.cards && r.pagination.cards === r.pagination.totalOpen, `${r.pagination.cards}/${r.pagination.totalOpen}`);
   }
-  check(`P${size}.M`, 'misma respuesta en todas las muestras de la población (md5 de la primera página)', md5s.size === 1, `${md5s.size} distintas`);
+  out.responses = { functional_md5: [...md5s], functional_distinct: md5s.size, raw_distinct: rawMd5s.size };
+  check(`P${size}.M`, 'misma respuesta funcional en todas las muestras de la población (1.ª página sin `server_time`)', md5s.size === 1,
+    `${md5s.size} distinta(s) sin server_time · ${rawMd5s.size} en bruto`);
   const fp = out.runs[0].firstPage.categories;
   const f4 = Object.keys(fp).filter((c) => !['PERFORMANCE_TREND', 'VOLUME_REFERENCE', 'PAIN_SIGNAL'].includes(c));
   const f5 = Object.keys(fp).filter((c) => ['PERFORMANCE_TREND', 'VOLUME_REFERENCE', 'PAIN_SIGNAL'].includes(c));
