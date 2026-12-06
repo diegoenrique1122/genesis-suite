@@ -2,9 +2,11 @@
 // Solo GET de páginas públicas; las llamadas a Supabase se responden localmente (no se crea ni se lee ninguna cuenta).
 //   GENESIS_APP_URL=https://genesis-os-review.diegoenrique1122.workers.dev node tools/review/register-contrast-browser.mjs
 import { chromium } from 'playwright-core';
+import { isLoopbackCandidate } from './served-app.mjs';
 
 const APP = (process.env.GENESIS_APP_URL || '').replace(/\/$/, '');
-if (!/^https:\/\/genesis-os(-review)?\.diegoenrique1122\.workers\.dev$/.test(APP)) throw new Error('GENESIS_APP_URL debe ser el Worker de revisión o el oficial.');
+const LOOPBACK = APP && isLoopbackCandidate(new URL(APP));
+if (!LOOPBACK && !/^https:\/\/genesis-os(-review)?\.diegoenrique1122\.workers\.dev$/.test(APP)) throw new Error('GENESIS_APP_URL debe ser el Worker de revisión o el oficial (o, con GENESIS_APP_LOOPBACK=1, la candidata de revisión servida en local).');
 const parse = (c) => (c.match(/[\d.]+/g) ?? []).map(Number);
 const lum = ([r, g, b]) => [r, g, b].map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
