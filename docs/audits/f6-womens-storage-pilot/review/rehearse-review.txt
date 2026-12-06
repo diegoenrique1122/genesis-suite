@@ -1,0 +1,8 @@
+F6 · ensayo combinado en staging tmavvpogmyhecocmhrtz (revertido; F6.1 d5dc13a9e402…, F6.2 3e6457cb5e0e…, F6.3 26a2dc4c65cb…)
+  huellas dentro del ensayo: f54 → f61 → f62 → f63 (las cuatro IDÉNTICAS a las medidas en Docker); reversión f63 → f62 → f61 → f54 (idénticas)
+  tablas previas comparadas tras aplicar: 60; con filas o contenido distintos: none
+  tablas previas comparadas tras revertir: 60; con filas o contenido distintos: none; tablas de archivo: 0
+  objetos de push iguales: true · trabajos de cron iguales: true · cron de retención: 0
+  política activa sin ejecución real / con ejecución real: 1/0
+  filas en las tablas nuevas tras aplicar: email_preference_events=0,email_preferences=0,meal_evidence_lifecycle=0,meal_evidence_policy=1,meal_evidence_purge_runs=0,pilot_metric_events=0,pilot_nutrition_baselines=0,womens_performance_clinical=0,womens_performance_permissions=0
+  RESULTADO: correcto

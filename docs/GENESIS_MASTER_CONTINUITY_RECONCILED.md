@@ -1,5 +1,28 @@
 # Genesis OS — Memoria maestra reconciliada y registro de avance
 
+## F6 del lote de actualización: Women's «Mi ruta», ciclo de vida de la evidencia, permisos, preferencias y métricas — 6 diciembre 2026
+
+Rama local `feat/fase-6-womens-storage-pilot` desde `origin/main` = `1063cd0`, sin push. Copia `C:\Users\diego\genesis-f6`.
+Incluye la documentación de cierre de F5 (`277d629`) por el merge `6ec075a`. Contenido:
+- **F6.1:** ciclo de vida de las fotos de comida.
+  - Recepción, revisión del coach Élite y vencimiento a las 72 h o a las 24 h tras la revisión.
+  - Archivo solo si el objeto ya no existe; estados ES/EN sin imagen rota.
+  - Función interna con clave secreta, sin cron y con la ejecución real desactivada.
+- **F6.2:** Women's «Mi ruta», con permiso, solicitud deduplicada, revocación y guarda clínica. No infiere el ciclo.
+- **F6.3:** `instagram_handle` protegido en el servidor, preferencias de correo con historial y métricas del piloto.
+- **F6.4:** interfaz ES/EN, ZIP de alta y progreso verificado y evaluación de perfiles de compresión.
+
+**Pruebas.**
+- **Docker:** suites F6 93/93 (incluida push 10/10); ciclo 29/29; regresiones F0–F5, D13, EVAL y alta en verde; E2E 166/166;
+  «Hoy» por HTTP 19/19; `npm run verify` correcto.
+- **Revisión** (transacciones revertidas): ensayo combinado idéntico a Docker; suites F6 93/93; regresiones F0 117, F1 30, F2 107,
+  F3 74, F4 92, F5 119, D13 12 y EVAL 125.
+
+**Estado: CANDIDATO LISTO · ESPERA APROBACIÓN** de la instalación persistente en revisión. Lote exacto (migraciones, función,
+sha256, impacto, tareas desactivadas y reversión) en `docs/CLOSING_REPORT_F6.md`, sección A. Activar una purga programada es
+otra decisión. Nada instalado: revisión en `f54`, historial 101. Producción no consultada. Sin `develop`, `main` ni publicación.
+Checkpoint para retomar: `docs/F6_CHECKPOINT.md`.
+
 ## F5 del lote de actualización: Trainer Pro auditado, volumen y tendencias, alertas en «Hoy» — 4–5 diciembre 2026
 
 Rama local `feat/fase-5-trainerpro-fatigue` desde `3e7af76` (`main` = `bbcd99e` + 2 commits de documentación de EVAL), sin

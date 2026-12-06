@@ -5,23 +5,38 @@
 > **F7.1–F7.4** (Women's Performance: «Mi ruta», solicitud de adaptación, revocación), a **F9** (preferencias de correo, sin envío)
 > y a **F10** (métricas del piloto). Equivalencias en «Inventario integrado».
 
-Última actualización: 6 de diciembre de 2026 (UTC), F6.0 (base, inventario y contrato).
+Última actualización: 6 de diciembre de 2026 (UTC), F6.6 (candidato listo; lote para aprobar la instalación en revisión).
 
 ## Estado
 
-**F6 EN CURSO · F6.0 hecho (base, inventario y contrato).** Sin migraciones instaladas en ningún entorno remoto.
+**F6 · CANDIDATO LISTO · ESPERA APROBACIÓN** para instalar en revisión. Sin migraciones ni función instaladas en ningún entorno
+remoto. Revisión sigue en `f54`, con historial 101 y 2 funciones Edge (comprobado tras los ensayos). Sin push, sin `develop` ni
+`main`. Informe: `docs/CLOSING_REPORT_F6.md`; el lote exacto para aprobar está en su **sección A**.
 
 | Bloque | Qué | Estado |
 |---|---|---|
-| F6.0 | Base, inventario integrado, contrato y laboratorio | En curso |
-| F6.1 | Servidor: ciclo de vida de la evidencia de comidas (migración 1) y función interna de retención | Pendiente |
-| F6.2 | Servidor: Women's «Mi ruta», permiso, solicitud deduplicada y guarda clínica (migración 2) | Pendiente |
-| F6.3 | Servidor: marca blanca, preferencias de correo y métricas del piloto (migración 3) | Pendiente |
-| F6.4 | Interfaz: «Mi ruta», estados archivados, revisión de evidencia, ZIP de progreso, preferencias y métricas | Pendiente |
-| F6.5 | Pruebas: SQL, ciclo de migraciones, concurrencia, regresiones F0–F5/D13/push/EVAL, E2E, contraste y «Hoy» por HTTP | Pendiente |
-| F6.6 | Revisión: ensayo en transacción revertida y lote único para aprobar la instalación persistente | Pendiente |
-| F6.7 | Revisión: instalación del candidato y aceptación alojada (solo tras la aprobación) | Pendiente de aprobación |
-| F6.8 | Cierre: informe, checkpoint, mapa, continuidad y evidencia saneada | Pendiente |
+| F6.0 | Base, inventario integrado, contrato y laboratorio | Hecho |
+| F6.1 | Servidor: ciclo de vida de la evidencia de comidas (migración 1) y función interna de retención | Hecho (Docker; ensayado en revisión) |
+| F6.2 | Servidor: Women's «Mi ruta», permiso, solicitud deduplicada y guarda clínica (migración 2) | Hecho (Docker; ensayado en revisión) |
+| F6.3 | Servidor: marca blanca, preferencias de correo y métricas del piloto (migración 3) | Hecho (Docker; ensayado en revisión) |
+| F6.4 | Interfaz: «Mi ruta», estados archivados, revisión de evidencia, ZIP de progreso, preferencias y métricas | Hecho (E2E Docker 166/166) |
+| F6.5 | Pruebas: SQL, ciclo de migraciones, regresiones F0–F5/D13/push/EVAL, E2E, contraste y «Hoy» por HTTP | Hecho (ver «Resultados») |
+| F6.6 | Revisión: ensayo en transacción revertida y lote único para aprobar la instalación persistente | Hecho |
+| F6.7 | Revisión: instalación del candidato y aceptación alojada (solo tras la aprobación) | **Pendiente de aprobación** |
+| F6.8 | Cierre: informe, checkpoint, mapa, continuidad y evidencia saneada | Hecho (cierre en revisión pendiente de F6.7) |
+
+## Cómo retomar (pendiente exacto)
+
+1. **Aprobación de Diego** de la instalación persistente en revisión: lote de `docs/CLOSING_REPORT_F6.md`, sección A
+   (3 migraciones con sha256 y huellas, función con sha256, impacto, tareas desactivadas y reversión). Activar una purga
+   programada es otra decisión (A.5) y no entra en esta aprobación.
+2. Con la aprobación, desde `C:\Users\diego\genesis-f6` con `GENESIS_LAB=genesis-f6`:
+   - `node scripts/lab/f6-staging-install.mjs status` → `f54`, historial 101;
+   - `rehearse`;
+   - `apply` / `register` de `f61`, `f62` y `f63`, primero sin y luego con `--execute`;
+   - despliegue de la función y `function-status`.
+3. Aceptación alojada (A.4). Después, cierre en revisión con la aceptación real de Diego.
+4. Integración en `develop` y `main`, push y publicación: solo con una autorización aparte. Nada de esto está hecho.
 
 ## Base y entornos (verificado el 6 dic 2026)
 
@@ -81,8 +96,10 @@ Lee sin modificar `storage.objects`, `athletes_profile`, `users_master`, `daily_
 - contraste con el mapa: el mapa pide 48 h desde la recepción, para comidas y físico. El encargo F6 fija 72 h / 24 h para las
   comidas y excluye el físico. Lo que rige es el encargo; la cifra definitiva es una decisión pendiente.
 
-**Rutas.** Solo se reconocen las rutas de comida canónicas `^<uuid de atleta existente>/daily_meals/<nombre [A-Za-z0-9._-]{1,200}>$`
-del bucket `athlete_evidence`:
+**Rutas.** Solo se reconocen las rutas de comida canónicas
+`^<uuid de atleta existente>/daily_meals/([0-9]{4}-[0-9]{2}-[0-9]{2}/)?<nombre [A-Za-z0-9._-]{1,200}>$` del bucket
+`athlete_evidence`. Son el formato vigente de F3, con carpeta de fecha (`<atleta>/daily_meals/<AAAA-MM-DD>/<franja>_<uuid>.<ext>`),
+y el anterior a F3, plano. La primera versión solo admitía el plano; se corrigió en `6fd73ac`.
 - otra forma de ruta (absoluta, con `..`, URL pública heredada, prefijo que no es una atleta) se lista como `AMBIGUOUS` y nunca se
   borra;
 - una ruta de comida que también aparezca en `athlete_photos` se excluye.
@@ -99,7 +116,10 @@ del bucket `athlete_evidence`:
     sigue, queda `STILL_PRESENT` y se reintenta. Repetir una confirmación no cambia nada.
 
 **Función interna** `genesis-meal-evidence-retention` (Edge):
-- `verify_jwt` activado y además exige que el rol del JWT sea `service_role`;
+- autenticación de servicio a servicio con `withSupabase({ auth: "secret" })` (`@supabase/server@1.4.1`) y `verify_jwt = false`,
+  como pide la plataforma para las claves `sb_secret_…`. Solo acepta una clave secreta en `apikey`; sin clave, con la anónima o
+  con la publicable responde 401. En revisión existe la clave secreta `default` (verificado sin imprimir valores);
+- respuesta: solo recuentos y códigos, nunca rutas, claves ni datos de atletas;
 - modos: `DRY_RUN` por defecto; `EXECUTE` solo si la política tiene `execute_enabled = true`, que queda en `false`; y
   `EXECUTE_SYNTHETIC`, que solo borra objetos de cuentas `@example.test` y siempre se puede usar en pruebas;
 - borra con la API de Storage (`remove`) y después confirma.
@@ -220,3 +240,27 @@ de invitaciones (configuración actual conservada). También queda fuera la acti
 4. **`communication_mode`.** Columna sin uso ni valores definidos; falta su significado.
 5. **Respaldo ZIP como condición de borrado del físico.** F6 entrega el ZIP verificado. Que el ZIP autorice borrar no está decidido
    y F6 no lo hace.
+6. **Perfiles de compresión.** Evaluados en cuatro motores (informe, sección D). Recomendación: comidas 800 px (+16 % de bytes,
+   +0,7 dB) y progreso 1280 px (+27 %, +0,9 dB). Los perfiles vigentes (720 / 1080 px) no se cambiaron.
+
+## Resultados (detalle en `docs/CLOSING_REPORT_F6.md`, sección B)
+
+| Prueba | Docker `genesis-f6` | Revisión (transacciones revertidas) |
+|---|---|---|
+| Suites F6 (incluida la regresión de push 10/10) | 93/93 | 93/93 |
+| Regresiones F0 / F1 / F2 / F3 / F4 / F5 / D13 / EVAL | 117 / 30 / 107 / 74 / 92 / 119 / 12 / 125, todas correctas | Iguales, con las tres migraciones antepuestas |
+| Alta con fotos opcionales | 13/13 | — |
+| Ciclo de migraciones | 29/29 | — |
+| Ensayo combinado (aplicar F6.1→F6.3 y revertir hasta `f54`) | Correcto | Correcto: huellas idénticas, 60 tablas sin cambios, push y cron iguales |
+| Retención de extremo a extremo (Edge + Storage + RPC) | 13/13 | Tras la instalación (A.4) |
+| E2E de interfaz (móvil/escritorio, ES/EN, claro/oscuro, AA) | 166/166 (`0dc504a`) | Tras la instalación (A.4) |
+| «Hoy» por HTTP, 105 / 149 atletas | Media 378/344 y 381/409 ms; máximo 670 ms; 0 errores (19/19) | No repetido (F6 no cambia «Hoy») |
+| `npm run verify` / `git diff --check` | Correcto (unitarias 203/203) | — |
+
+Evidencia saneada: `docs/audits/f6-womens-storage-pilot/` (`lab/`, `review/`, `sha256-lote.txt`).
+
+**Incidentes** (informe, sección E):
+- laboratorio sin catálogo de ejercicios ni zonas horarias en la primera pasada; corregido sembrándolos;
+- ruta de comida de F3 y guarda de orden de la reversión de F6.1, corregidas en `6fd73ac`;
+- dos defectos de interfaz, corregidos en `d2efb0c`;
+- importación de `scripts/lab/f0-up.mjs`: tocó solo el laboratorio Docker `genesis-f0`, sin escrituras remotas.

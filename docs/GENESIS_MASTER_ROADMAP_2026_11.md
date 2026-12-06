@@ -1,5 +1,13 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+Estado del 6 diciembre (F6 del lote de diciembre): **F6 · CANDIDATO LISTO · ESPERA APROBACIÓN** para instalar en revisión.
+- Rama local `feat/fase-6-womens-storage-pilot` (sin push), desde `main` = `1063cd0`.
+- Validado en Docker `genesis-f6` y ensayado en revisión en transacciones revertidas. Nada instalado: revisión en `f54`, historial 101.
+- Producción no consultada.
+- Pendiente: aprobación de la instalación persistente en revisión (lote en `docs/CLOSING_REPORT_F6.md`, sección A), aceptación alojada y cierre en revisión.
+
+Véase la sección «Lote de actualización F6» y `docs/F6_CHECKPOINT.md`.
+
 Estado del 6 diciembre (F5 del lote de diciembre): **F5 PUBLICADA Y VERIFICADA**.
 - Producción: historial 95.
 - `main` = `1063cd0` (PR #8), servido en https://genesis-os.diegoenrique1122.workers.dev/ con las banderas V2 e invitaciones apagadas.
@@ -441,3 +449,42 @@ Detalle en `docs/CLOSING_REPORT_F5.md`, sección F5.8.
 - **SFR (relación estímulo/fatiga).** No hay fuente de datos; decidir si será una referencia del coach o una valoración del atleta.
 - **Músculos secundarios en el catálogo.**
 - **Corrección y edición de sesiones.**
+
+## Lote de actualización F6 · Women's «Mi ruta», ciclo de vida de la evidencia, permisos, preferencias y métricas del piloto (6 dic 2026)
+
+Numeración propia del lote. Corresponde sobre todo a:
+- **F6.1–F6.5:** Disciplina y evidencia;
+- **F7.1–F7.4:** Women's Performance;
+- **F9:** preferencias de correo, sin envío;
+- **F10:** métricas del piloto.
+
+**Contrato** (detalle en `docs/F6_CHECKPOINT.md`):
+- **Evidencia de comidas.** Vence a las 72 h de recibirse o 24 h después de la revisión del coach Élite (lo que llegue antes).
+  - Alta y progreso nunca entran.
+  - El mapa decía 48 h para comidas y físico; rige el encargo y la cifra definitiva queda pendiente.
+  - Función interna `genesis-meal-evidence-retention`: clave secreta, `DRY_RUN` por defecto, `EXECUTE` desactivado; sin cron.
+  - ZIP de alta y progreso verificado; por sí solo no autoriza borrar.
+  - Una foto borrada solo se recupera desde un respaldo verificado que incluya el binario.
+- **Women's «Mi ruta».**
+  - Objetivo, bloque, semana y actividad de hoy desde las versiones vigentes; «sin informar» si falta algo.
+  - No lee ni infiere el ciclo.
+  - Permiso, solicitud y registro privado separados; solicitud deduplicada por la cola F4.
+  - Revocación en la siguiente consulta.
+  - Guarda clínica que bloquea intensificar el déficit.
+- **Permisos.** Matriz de siete perfiles; `instagram_handle` protegido en el servidor; marca blanca solo Élite.
+- **Correo.** Tres categorías (las promocionales, expresas y desmarcadas), historial de concesión y revocación, B2B/B2B2C; sin envío.
+- **Métricas del piloto.** Solo Super Admin; tasa de acción (no precisión); «Sin datos»; fuera del camino crítico de «Hoy».
+
+**Estado:**
+- **Docker:**
+  - suites F6 93/93 (push 10/10) y ciclo 29/29;
+  - regresiones F0 117, F1 30, F2 107, F3 74, F4 92, F5 119, D13 12, EVAL 125 y alta 13;
+  - E2E de interfaz 166/166; «Hoy» por HTTP 19/19 (149 atletas: media 409 ms, máximo 670 ms);
+  - `npm run verify` correcto.
+- **Revisión** (transacciones revertidas):
+  - ensayo combinado con huellas `f54 → f63 → f54` idénticas a Docker y 60 tablas sin cambios;
+  - suites F6 93/93 y las mismas regresiones.
+- **Pendiente:**
+  - aprobación de la instalación persistente en revisión (`docs/CLOSING_REPORT_F6.md`, sección A);
+  - aceptación alojada;
+  - decisiones de producto: retención definitiva y purga programada, calendario, rachas, `communication_mode`, ZIP como condición de borrado y perfiles de compresión.
