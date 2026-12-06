@@ -3,7 +3,8 @@
 Estado del 6 diciembre (F5 del lote de diciembre): **F5 PUBLICADA Y VERIFICADA**.
 - Producción: historial 95.
 - `main` = `1063cd0` (PR #8), servido en https://genesis-os.diegoenrique1122.workers.dev/ con las banderas V2 e invitaciones apagadas.
-- Pendientes: el recorrido autenticado de Diego y la activación de V2 (encargo aparte).
+- Cierre definitivo (6 dic, 01:55 UTC): verificación posterior en producción correcta (mismo SHA servido, historial 95 con sha256 exactos, datos 56/56 = respaldo + 4 tablas nuevas, bloqueo 8/8, registros sin errores).
+- Pendientes: **solo la aceptación visual con el perfil de coach** (Diego). La activación de V2 es un encargo aparte.
 
 Véase la sección «Lote de actualización F5» y `docs/CLOSING_REPORT_F5.md`, sección F5.8.
 
@@ -431,7 +432,7 @@ Se ejecutó según la «ADENDA OBLIGATORIA · CORRECCIONES Y CONTRATO DE CIERRE 
 Detalle en `docs/CLOSING_REPORT_F5.md`, sección F5.8.
 
 **Pendiente:**
-- recorrido autenticado de Diego, sin guardar cambios;
+- aceptación visual con el perfil de coach («Hoy», «Entreno» e «Historial»), que hace Diego con su sesión sin guardar cambios (pasos en `docs/CLOSING_REPORT_F5.md`, F5.8 L);
 - activar `VITE_TRAINER_PRO_V2_WRITE` en producción, como paso explícito;
 - Safari y dispositivos físicos.
 

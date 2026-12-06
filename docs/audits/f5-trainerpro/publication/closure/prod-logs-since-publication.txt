@@ -1,0 +1,21 @@
+REGISTROS DESDE LA PUBLICACIÓN · kfcprkjhlcimdfcxputm · 2026-12-06 01:34–01:55 UTC (merge 01:34:10; Workers Builds 01:34:53)
+Consulta agregada de solo lectura (sin filas de usuarios). Fuentes con eventos en la ventana: postgrest_logs 138, postgres_logs 78, edge_logs 13 (a las 01:54; luego 19).
+
+Postgres (sin el cron de push de cada minuto ni los checkpoints):
+   24  GENESIS_MOVED: comprobación del bloqueo de Netlify de las 01:37 (con reintentos)
+    4  permission denied for table users_master: sondas sin bloqueo de esa comprobación (esperado)
+    1  permission denied for function genesis_training_insights: prueba de humo anónima de las 01:38 (esperado)
+    1  permission denied for function genesis_coach_triage: prueba de humo anónima de las 01:38 (esperado)
+  La comprobación del bloqueo de las 01:53 aparece en la pasarela pero aún no en Postgres (retraso de ingestión).
+  Ningún otro mensaje ni error.
+
+Pasarela de la API (edge_logs), por estado, método y ruta sin parámetros:
+    8  401 GET  /rest/v1/users_master                      sondas sin bloqueo (01:37 y 01:53)
+    6  503 GET  /rest/v1/users_master                      sondas con origen de Netlify (bloqueo activo)
+    2  503 POST /rest/v1/rpc/genesis_platform_signature    sondas RPC con origen de Netlify (bloqueo activo)
+    1  401 POST /rest/v1/rpc/genesis_training_insights     prueba de humo anónima
+    1  401 POST /rest/v1/rpc/genesis_coach_triage          prueba de humo anónima
+    1  404 POST /rest/v1/rpc/genesis_training_insights_nope control
+  Todas las peticiones son propias. Ningún 5xx distinto del bloqueo. Ninguna petición de usuarios desde la publicación.
+
+Worker genesis-os: solo archivos estáticos (wrangler.jsonc sin script). Registros y métricas no consultados: requieren la sesión de Cloudflare de Diego.
