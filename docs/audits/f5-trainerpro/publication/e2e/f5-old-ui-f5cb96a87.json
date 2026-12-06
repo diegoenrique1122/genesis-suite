@@ -1,0 +1,74 @@
+{
+  "run": "f5cb96a87",
+  "at": "2026-12-06T00:26:01.280Z",
+  "ui_commit": "bbcd99eac4396779e318b36f39dc80c8df705ec3",
+  "target": "genesis-restore (Docker)",
+  "page_errors": [],
+  "blocked_hosts": [],
+  "fatal": null,
+  "results": [
+    {
+      "id": "G0",
+      "desc": "interfaz publicada: copia en el commit indicado y sin cambios en src",
+      "expected": "bbcd99eac4396779e318b36f39dc80c8df705ec3/limpia",
+      "observed": "bbcd99eac4396779e318b36f39dc80c8df705ec3/limpia",
+      "pass": true
+    },
+    {
+      "id": "G1",
+      "desc": "paquete de la interfaz publicada contra el laboratorio, sin producción y con las compuertas ausentes",
+      "expected": "true/false/0",
+      "observed": "true/false/0",
+      "pass": true
+    },
+    {
+      "id": "C.1",
+      "desc": "sesión F5 (omisión por dolor) registrada; la cola tiene PAIN_SIGNAL y PERFORMANCE_TREND de la atleta",
+      "expected": "true/PAIN_SIGNAL,PERFORMANCE_TREND",
+      "observed": "true/PAIN_SIGNAL,PERFORMANCE_TREND",
+      "pass": true
+    },
+    {
+      "id": "C.2",
+      "desc": "interfaz publicada: las dos tarjetas F5 se ven como «Aviso de la bandeja» con Revisar, Posponer y Descartar",
+      "expected": "PERFORMANCE_TREND:Aviso de la bandeja:REVIEW,SNOOZE,DISMISS|PAIN_SIGNAL:Aviso de la bandeja:REVIEW,SNOOZE,DISMISS",
+      "observed": "PERFORMANCE_TREND:Aviso de la bandeja:REVIEW,SNOOZE,DISMISS|PAIN_SIGNAL:Aviso de la bandeja:REVIEW,SNOOZE,DISMISS",
+      "pass": true
+    },
+    {
+      "id": "C.3",
+      "desc": "«Revisar» abre la ficha de la atleta (pestaña desconocida «history» → resumen, comportamiento de la interfaz publicada)",
+      "expected": "/coach/client/<uuid>?tab=overview",
+      "observed": "/coach/client/<uuid>?tab=overview",
+      "pass": true
+    },
+    {
+      "id": "C.4",
+      "desc": "«Posponer 3 días» desde la interfaz publicada queda guardado en el servidor",
+      "expected": "200/true",
+      "observed": "200/true",
+      "pass": true
+    },
+    {
+      "id": "C.5",
+      "desc": "móvil EN: la tarjeta de dolor se ve («Inbox notice») sin desbordar",
+      "expected": "Inbox notice/0",
+      "observed": "Inbox notice/0",
+      "pass": true
+    },
+    {
+      "id": "C.6",
+      "desc": "la atleta guarda desde Trainer Pro publicado: formato 1 sin revisión F5, con la serie registrada",
+      "expected": "200/1/1/false/80",
+      "observed": "200/1/1/false/80",
+      "pass": true
+    },
+    {
+      "id": "Z",
+      "desc": "sin peticiones a producción ni errores de página",
+      "expected": "0/0",
+      "observed": "0/0",
+      "pass": true
+    }
+  ]
+}

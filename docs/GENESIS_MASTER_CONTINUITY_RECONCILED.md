@@ -23,6 +23,12 @@ Las migraciones `20261205010000`, `20261205020000`, `20261205030000` y `20261205
 
 La muestra de 8,5 s queda con la causa no determinada. Producción no se consultó ni se modificó. No se integró en `develop` y no se empezó F6. Informe: `docs/CLOSING_REPORT_F5.md`, sección F5.7.
 
+**F5.8 · Publicación (5–6 dic 2026).** Diego revisó el cierre: `develop` = `f5-closed` (`5502d15`). Rama de publicación
+`release/f5-trainerpro-20261205`. Validada sobre una copia restaurada de producción: ensayo 689/689, procedimiento 91 → 95,
+reversión con datos posteriores a F5 30/30, «Hoy» por HTTP 17/17 (peor media 476,1 ms) y E2E de la candidata y de la
+interfaz publicada en verde. Producción: **migraciones y despliegue pendientes**. Banderas V2 e invitaciones apagadas.
+Informe: `docs/CLOSING_REPORT_F5.md`, sección F5.8; checkpoint para retomar en `docs/F5_CHECKPOINT.md`.
+
 ## Continuidad de evaluación y auditoría de controles (EVAL) — 4 diciembre 2026
 
 Rama `feat/reevaluation-continuity-20261204` (desde `main` = `7d4a1c5`). Corrección universal de continuidad entre

@@ -1,5 +1,9 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+Estado del 5–6 diciembre (F5 del lote de diciembre): F5 EN PUBLICACIÓN. Validada sobre una copia restaurada de producción
+(rama `release/f5-trainerpro-20261205`); producción: migraciones y despliegue pendientes. Véase la sección «Lote de actualización F5»
+y `docs/CLOSING_REPORT_F5.md`, sección F5.8.
+
 Estado del 4 diciembre (EVAL): corrección transversal de continuidad de evaluación y propuesta, y auditoría de 429 controles,
 validada en revisión en la rama `feat/reevaluation-continuity-20261204`. **Publicada en producción**: servidor (historial 91) e
 interfaz (PR #7, `bbcd99e`); aceptación manual de Diego pendiente.
@@ -410,9 +414,17 @@ Se ejecutó según la «ADENDA OBLIGATORIA · CORRECCIONES Y CONTRATO DE CIERRE 
 
 **CERRADA EN REVISIÓN · NO PUBLICADA (F5.7).** El bloqueo de F5.6 (149 atletas: 973 ms de servidor y 1 092 ms con red) se resolvió sin ampliar el servidor ni cambiar reglas. La muestra de 8,5 s queda con la causa no determinada y documentada.
 
+**F5.8 · Publicación (5–6 dic 2026).** Diego revisó el cierre: `develop` = `f5-closed` (`5502d15`). Sobre una copia restaurada de producción:
+- ensayo del lote 689/689;
+- procedimiento de producción 91 → 95;
+- reversión con datos posteriores a F5, 30/30;
+- «Hoy» por HTTP a 105 y 149 atletas: peor media 476,1 ms, 0 errores;
+- E2E de la candidata y de la interfaz publicada en verde.
+
+Producción: **migraciones y despliegue pendientes**. Detalle en `docs/CLOSING_REPORT_F5.md`, sección F5.8.
+
 **Pendiente:**
-- revisión final de Diego;
-- integración en `develop` y publicación, con las migraciones F5.1 → F5.2 → F5.2b → F5.7 antes que el paquete y medida sobre una copia restaurada de producción;
+- publicar en producción (F5.8, en curso): migraciones F5.1 → F5.2 → F5.2b → F5.7 antes que el paquete;
 - activar `VITE_TRAINER_PRO_V2_WRITE` en producción, como paso explícito;
 - Safari y dispositivos físicos.
 

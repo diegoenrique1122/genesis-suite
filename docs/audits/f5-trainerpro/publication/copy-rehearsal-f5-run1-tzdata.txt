@@ -1,0 +1,12 @@
+ENSAYO F5 · respaldo kfcprkjhlcimdfcxputm (2026-12-05T23:47:18.676Z) · commit 20870184f438 · laboratorio = respaldo (56 tablas)
+  ✓ 20261205010000 genesis_f5_training_execution_audit · 1029 ms · tablas nuevas 1 (101 filas) · tablas con datos cambiados 0
+  ✓ 20261205020000 genesis_f5_training_insights · 966 ms · tablas nuevas 1 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261205030000 genesis_f5_training_insights_facts · 1015 ms · tablas nuevas 2 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261205040000 genesis_f5_triage_coverage_plan · 1099 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✗ d13/10_time_zone_catalog.sql T.1 La copia private.genesis_time_zone_names es exactamente pg_timezone_names (mismos nombres, sin extras) → 598 / 1196
+  ✗ d13/10_time_zone_catalog.sql T.6 Zona presente en pg_timezone_names pero ausente de la copia: válida igualmente; el refresco la añade (added = 1) → {"added": 599, "total": 1196, "removed": 0}
+  ✗ suites: 687/689 · residuos 0 · datos tras suites idénticos
+  ✓ reversión completa: huella = base true · datos = respaldo true
+  ✓ reaplicación: huellas por paso idénticas true · datos idénticos
+ENSAYO F5 NO SUPERADO · huellas esperadas: C:\Users\diego\genesis-backups\prod-f5-20261205\expected-fingerprint-f5.json
+exit 1

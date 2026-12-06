@@ -213,6 +213,8 @@ try {
   });
 
   await step('C.5', 'móvil (EN)', async () => {
+    // El idioma de la interfaz sale de la preferencia guardada del usuario, no del navegador.
+    checked(await admin.from('user_preferences').upsert({ user_id: c.id, preferred_locale: 'en' }, { onConflict: 'user_id' }), 'idioma EN');
     const S = await session(c, { vp: 'movil', locale: 'en' });
     await openToday(S.page, /^\s*(Hoy|Today)\s*$/);
     const title = (await cardOn(S.page, 'PAIN_SIGNAL', a).locator('h3').first().textContent())?.trim();

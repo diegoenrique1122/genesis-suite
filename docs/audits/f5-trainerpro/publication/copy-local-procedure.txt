@@ -1,0 +1,77 @@
+RESTAURACIÓN · respaldo de kfcprkjhlcimdfcxputm (2026-12-05T23:47:18.676Z) · 6 archivos íntegros
+  · roles de plataforma ausentes en el laboratorio, líneas omitidas: supabase_realtime_admin
+  · auth.custom_oauth_providers: columnas sin equivalente local omitidas: client_auth_method, client_assertion_audience (0 filas)
+  · auth.mfa_recovery_code_sets: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.mfa_recovery_codes: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.one_time_tokens: columnas sin equivalente local omitidas: expires_at, link_token_hash (0 filas)
+  · auth.saml_providers: columnas sin equivalente local omitidas: dedicated_scope (0 filas)
+  · auth.scim_tokens: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.scim_users: tabla ausente en el laboratorio, omitida (0 filas)
+  · storage.buckets: columnas sin equivalente local omitidas: lifecycle_configuration, lifecycle_configuration_generation (7 filas)
+  · storage.bucket_lifecycle_states: tabla ausente en el laboratorio, omitida (0 filas)
+  · storage.lifecycle_abandoned_artifacts: tabla ausente en el laboratorio, omitida (0 filas)
+  ✓ cargado: roles, esquema public/private, disparadores de Auth, políticas de Storage y datos
+RESTAURACIÓN: 56/56 tablas idénticas (943 filas) · catálogo idéntico
+  ✓ bloqueo de Netlify en la copia: función md5 56a1ac6dbb8ed8e9cb4c7778850b991a; origen de Netlify → 503
+  ✓ zonas horarias: pg_timezone_names = copia D13 (598 nombres, 0 posix/)
+### history-load
+HISTORIAL del respaldo cargado en el laboratorio: 91 versiones
+### preflight
+PREFLIGHT laboratorio genesis-restore · historial 91 · lote registrado 0/4 · próximo 20261205010000 genesis_f5_training_execution_audit
+  huella de fase actual 212|82|41|52… · esperada 212|82|41|52…
+### apply f5-execution-audit (ensayo)
+PREFLIGHT laboratorio genesis-restore · historial 91 · lote registrado 0/4 · próximo 20261205010000 genesis_f5_training_execution_audit
+  huella de fase actual 212|82|41|52… · esperada 212|82|41|52…
+  ✓ ensayo 20261205010000 genesis_f5_training_execution_audit: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+### run --execute
+PREFLIGHT laboratorio genesis-restore · historial 91 · lote registrado 0/4 · próximo 20261205010000 genesis_f5_training_execution_audit
+  huella de fase actual 212|82|41|52… · esperada 212|82|41|52…
+PREFLIGHT laboratorio genesis-restore · historial 91 · lote registrado 0/4 · próximo 20261205010000 genesis_f5_training_execution_audit
+  huella de fase actual 212|82|41|52… · esperada 212|82|41|52…
+  ✓ ensayo 20261205010000 genesis_f5_training_execution_audit: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 91 · lote registrado 0/4 · próximo 20261205010000 genesis_f5_training_execution_audit
+  huella de fase actual 212|82|41|52… · esperada 212|82|41|52…
+  ✓ aplicada 20261205010000 genesis_f5_training_execution_audit · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261205010000: guardas cumplidas; revertido
+  ✓ registrada 20261205010000 · 1 sentencia · sha256 1ecf86c596aa… · historial 92
+PREFLIGHT laboratorio genesis-restore · historial 92 · lote registrado 1/4 · próximo 20261205020000 genesis_f5_training_insights
+  huella de fase actual 213|82|41|53… · esperada 213|82|41|53…
+PREFLIGHT laboratorio genesis-restore · historial 92 · lote registrado 1/4 · próximo 20261205020000 genesis_f5_training_insights
+  huella de fase actual 213|82|41|53… · esperada 213|82|41|53…
+  ✓ ensayo 20261205020000 genesis_f5_training_insights: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 92 · lote registrado 1/4 · próximo 20261205020000 genesis_f5_training_insights
+  huella de fase actual 213|82|41|53… · esperada 213|82|41|53…
+  ✓ aplicada 20261205020000 genesis_f5_training_insights · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261205020000: guardas cumplidas; revertido
+  ✓ registrada 20261205020000 · 1 sentencia · sha256 10f14f79ca8b… · historial 93
+PREFLIGHT laboratorio genesis-restore · historial 93 · lote registrado 2/4 · próximo 20261205030000 genesis_f5_training_insights_facts
+  huella de fase actual 217|82|42|54… · esperada 217|82|42|54…
+PREFLIGHT laboratorio genesis-restore · historial 93 · lote registrado 2/4 · próximo 20261205030000 genesis_f5_training_insights_facts
+  huella de fase actual 217|82|42|54… · esperada 217|82|42|54…
+  ✓ ensayo 20261205030000 genesis_f5_training_insights_facts: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 93 · lote registrado 2/4 · próximo 20261205030000 genesis_f5_training_insights_facts
+  huella de fase actual 217|82|42|54… · esperada 217|82|42|54…
+  ✓ aplicada 20261205030000 genesis_f5_training_insights_facts · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261205030000: guardas cumplidas; revertido
+  ✓ registrada 20261205030000 · 1 sentencia · sha256 9dbe3439ae25… · historial 94
+PREFLIGHT laboratorio genesis-restore · historial 94 · lote registrado 3/4 · próximo 20261205040000 genesis_f5_triage_coverage_plan
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+PREFLIGHT laboratorio genesis-restore · historial 94 · lote registrado 3/4 · próximo 20261205040000 genesis_f5_triage_coverage_plan
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+  ✓ ensayo 20261205040000 genesis_f5_triage_coverage_plan: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 94 · lote registrado 3/4 · próximo 20261205040000 genesis_f5_triage_coverage_plan
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+  ✓ aplicada 20261205040000 genesis_f5_triage_coverage_plan · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261205040000: guardas cumplidas; revertido
+  ✓ registrada 20261205040000 · 1 sentencia · sha256 1b957441635c… · historial 95
+PREFLIGHT laboratorio genesis-restore · historial 95 · lote registrado 4/4 · lote completo
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+LOTE F5 en laboratorio genesis-restore: COMPLETO · catálogo = estado final ensayado · historial 95
+### status
+PREFLIGHT laboratorio genesis-restore · historial 95 · lote registrado 4/4 · lote completo
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+### run --execute (otra vez: no debe reaplicar nada)
+PREFLIGHT laboratorio genesis-restore · historial 95 · lote registrado 4/4 · lote completo
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+LOTE F5 en laboratorio genesis-restore: COMPLETO · catálogo = estado final ensayado · historial 95
+FIN

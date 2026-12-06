@@ -1,0 +1,37 @@
+F5 · medición HTTP directa en genesis-restore (commit 2087018): 2 × 30 secuenciales por población
+  · sembrados 105 atletas en 8.6 s · ANALYZE de toda la base
+  ✓ P105.0    105 atletas activos según el conteo canónico de F0 · 105
+  · 105 atletas · 3780 sesiones (3780 F5), 22680 hechos, 23776 eventos F3, 4257 mensajes, 33 referencias, 11 propuestas
+    corrida 1: 1.ª carga en frío 462.3 ms · calentamiento 438.6/451.7/441.1 ms
+      HTTP media 379.7 · p50 375.7 · p95 498.9 · máx 511.2 ms (n=30) · errores 0 · agotados 0 · 17391/17390 B · servidor media 384.6 · p50 358.7 · p95 581.4 · máx 645.7 ms (n=30)
+      1.ª página 25 tarjetas {"CHAT":25} · recorrido 21 páginas, 513 tarjetas (513 únicas) de 513
+  ✓ P105.R1   media HTTP < 1 000 ms, ninguna muestra > 2 000 ms (incluidas 1.ª carga y calentamiento), 0 errores y 0 tiempos agotados · media 379.7 · p50 375.7 · p95 498.9 · máx 511.2 ms (n=30) · máx. de todas 511.2
+  ✓ P105.G1   paginación: recorrido completo sin duplicados = total abierto · 513/513
+    corrida 2: 1.ª carga en frío 421.4 ms · calentamiento 382/324.1/311.1 ms
+      HTTP media 382.2 · p50 372.1 · p95 477.4 · máx 486.4 ms (n=30) · errores 0 · agotados 0 · 17391/17390 B · servidor media 366.9 · p50 359.1 · p95 464.8 · máx 506.8 ms (n=30)
+      1.ª página 25 tarjetas {"CHAT":25} · recorrido 21 páginas, 513 tarjetas (513 únicas) de 513
+  ✓ P105.R2   media HTTP < 1 000 ms, ninguna muestra > 2 000 ms (incluidas 1.ª carga y calentamiento), 0 errores y 0 tiempos agotados · media 382.2 · p50 372.1 · p95 477.4 · máx 486.4 ms (n=30) · máx. de todas 486.4
+  ✓ P105.G2   paginación: recorrido completo sin duplicados = total abierto · 513/513
+  ✗ P105.M    misma respuesta en todas las muestras de la población (md5 de la primera página) · 68 distintas
+  ✓ P105.X    mezcla representativa: tarjetas F4 y F5 en la cola (1.ª página y total) · 1.ª página F4 CHAT / F5 — · cola {"VOLUME_REFERENCE":210,"MILESTONE":34,"PERFORMANCE_TREND":35,"INACTIVITY":5,"RENEWAL":70,"PAIN_SIGNAL":34,"CHAT":84,"ROUTINE":9,"PROPOSAL":11,"GOAL_AMBIGUOUS":26}
+  ✓ P105.A    permisos: otro coach no ve tarjetas de estos atletas y un atleta no obtiene la cola · otro coach 200 (0 ajenas) · atleta 403 (0 tarjetas)
+    concurrencia informativa 4×10: media 749.3 · p50 715.7 · p95 974.3 · máx 1029 ms (n=40) · errores 0
+  · sembrados 149 atletas en 3.8 s · ANALYZE de toda la base
+  ✓ P149.0    149 atletas activos según el conteo canónico de F0 · 149
+  · 149 atletas · 5364 sesiones (5364 F5), 32184 hechos, 23776 eventos F3, 6017 mensajes, 33 referencias, 14 propuestas
+    corrida 1: 1.ª carga en frío 554.5 ms · calentamiento 401.4/368.3/408.7 ms
+      HTTP media 396.1 · p50 381.5 · p95 495.5 · máx 519.5 ms (n=30) · errores 0 · agotados 0 · 17393/17392 B · servidor media 401.9 · p50 391.9 · p95 483 · máx 510.7 ms (n=30)
+      1.ª página 25 tarjetas {"CHAT":25} · recorrido 30 páginas, 726 tarjetas (726 únicas) de 726
+  ✓ P149.R1   media HTTP < 1 000 ms, ninguna muestra > 2 000 ms (incluidas 1.ª carga y calentamiento), 0 errores y 0 tiempos agotados · media 396.1 · p50 381.5 · p95 495.5 · máx 519.5 ms (n=30) · máx. de todas 554.5
+  ✓ P149.G1   paginación: recorrido completo sin duplicados = total abierto · 726/726
+    corrida 2: 1.ª carga en frío 582.6 ms · calentamiento 566.4/450.8/394.3 ms
+      HTTP media 560.8 · p50 523.8 · p95 874.3 · máx 1013.2 ms (n=30) · errores 0 · agotados 0 · 17393/17392 B · servidor media 454.6 · p50 433.3 · p95 639.4 · máx 903.3 ms (n=30)
+      1.ª página 25 tarjetas {"CHAT":25} · recorrido 30 páginas, 726 tarjetas (726 únicas) de 726
+  ✓ P149.R2   media HTTP < 1 000 ms, ninguna muestra > 2 000 ms (incluidas 1.ª carga y calentamiento), 0 errores y 0 tiempos agotados · media 560.8 · p50 523.8 · p95 874.3 · máx 1013.2 ms (n=30) · máx. de todas 1013.2
+  ✓ P149.G2   paginación: recorrido completo sin duplicados = total abierto · 726/726
+  ✗ P149.M    misma respuesta en todas las muestras de la población (md5 de la primera página) · 68 distintas
+  ✓ P149.X    mezcla representativa: tarjetas F4 y F5 en la cola (1.ª página y total) · 1.ª página F4 CHAT / F5 — · cola {"VOLUME_REFERENCE":298,"MILESTONE":44,"PERFORMANCE_TREND":49,"INACTIVITY":49,"RENEWAL":102,"PAIN_SIGNAL":49,"CHAT":120,"ROUTINE":13,"PROPOSAL":14,"GOAL_AMBIGUOUS":37}
+  ✓ P149.A    permisos: otro coach no ve tarjetas de estos atletas y un atleta no obtiene la cola · otro coach 200 (0 ajenas) · atleta 403 (0 tarjetas)
+    concurrencia informativa 4×10: media 803.6 · p50 764 · p95 1036.5 · máx 1337.8 ms (n=40) · errores 0
+  ✓ CLEAN     limpieza: datos idénticos a los de antes de sembrar (todas las tablas, filas y hash) · sin diferencias
+F5 · medición HTTP directa: 15/17 correctas · C:\Users\diego\genesis-f5\.lab\f5\release-http-benchmark.json

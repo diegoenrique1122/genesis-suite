@@ -87,7 +87,7 @@ const probeText = () => {
     from = i + mark.length + anchor.length;
   }
   return `begin;\nselect 'M|start|' || ${ms};\n${text}\nselect 'M|end|' || ${ms};
-select 'LOCKS|' || coalesce(json_agg(x order by x.ns, x.rel, x.mode)::text, '[]') from (
+select 'LOCKS|' || coalesce(jsonb_agg(x order by x.ns, x.rel, x.mode)::text, '[]') from (
   select l.locktype as type, l.mode, l.granted, n.nspname as ns, case when l.locktype = 'relation' then c.relname end as rel,
     case when l.locktype = 'object' then l.classid::regclass::text end as class
   from pg_catalog.pg_locks l left join pg_catalog.pg_class c on c.oid = l.relation left join pg_catalog.pg_namespace n on n.oid = c.relnamespace
@@ -147,8 +147,13 @@ rollback;`, { single: false, tuples: true });
       outputs_after_ms: span('outputs_after', 'assert'),
       assert_ms: span('assert', 'end'),
       self_check_ms: span('snapshot', 'replace') + span('outputs_after', 'end'),
-      locks_persistent: locks.filter((l) => l.ns && !/^pg_temp/.test(l.ns) && l.type === 'relation')
+      // Tablas e índices de la aplicación (public/private) por modo; aparte, catálogo del sistema (la fila de pg_proc de la
+      // función reemplazada) y las tablas temporales propias de la migración (on commit drop).
+      locks_persistent: locks.filter((l) => l.type === 'relation' && ['public', 'private'].includes(l.ns))
         .reduce((acc, l) => { acc[l.mode] = [...(acc[l.mode] ?? []), `${l.ns}.${l.rel}`]; return acc; }, {}),
+      locks_system: locks.filter((l) => l.type === 'relation' && l.ns && !['public', 'private'].includes(l.ns) && !/^pg_(toast_)?temp_/.test(l.ns) && l.mode !== 'AccessShareLock')
+        .map((l) => `${l.ns}.${l.rel}:${l.mode}`),
+      locks_own_temp: locks.filter((l) => l.type === 'relation' && /^pg_(toast_)?temp_/.test(l.ns ?? '')).length,
       object_locks: locks.filter((l) => l.type === 'object').map((l) => `${l.class}:${l.mode}`),
       concurrent,
     };
@@ -157,7 +162,10 @@ rollback;`, { single: false, tuples: true });
   }
   const first = report.lock_probe[0];
   const strong = report.lock_probe.flatMap((e) => Object.keys(e.locks_persistent)).filter((m) => m !== 'AccessShareLock');
-  check('L.2', 'La migración solo toma AccessShareLock sobre tablas persistentes (lecturas); ningún bloqueo que impida escribir', strong.length === 0, strong.join(','));
+  const system = [...new Set(report.lock_probe.flatMap((e) => e.locks_system))];
+  check('L.2', 'Sobre tablas e índices de la aplicación (public/private) la migración solo toma AccessShareLock (lecturas); en el catálogo, solo la escritura de la fila de pg_proc de la función',
+    strong.length === 0 && system.every((x) => /^pg_toast\.pg_toast_1255(_index)?:RowExclusiveLock$|^pg_catalog\.pg_proc[a-z_]*:RowExclusiveLock$/.test(x)),
+    `${strong.join(',')} · ${system.join(',')}`);
   check('L.3', 'Durante la transacción abierta, otra sesión lee «Hoy» (tarjetas y cobertura) y obtiene sin espera bloqueos de escritura',
     first.concurrent && first.concurrent.status === 0 && first.concurrent.write_locks === 'ok' && first.concurrent.ms < 2000, JSON.stringify(first.concurrent));
   check('L.4', 'Tras las sondas revertidas sigue la huella de antes de F5.7', same(state(), expected.steps[3].before));
@@ -186,8 +194,11 @@ begin
   r := r || jsonb_build_object('f4_decisions', v);
   select md5(coalesce(string_agg(to_jsonb(d)::text, ',' order by d.id), '')) into v from private.triage_decisions d where d.athlete_id = a and d.category in ${F5_CATS};
   r := r || jsonb_build_object('f5_decisions', v, 'f5_decisions_n', (select count(*) from private.triage_decisions d where d.athlete_id = a and d.category in ${F5_CATS}));
-  select md5(coalesce(string_agg(to_jsonb(d)::text, ',' order by d.id), '')) into v from private.triage_decisions d where d.athlete_id is distinct from a;
-  r := r || jsonb_build_object('decisions_other', v);
+  -- Decisiones F4 de las demás cuentas (las F5 de todas las cuentas se archivan al revertir F5.2: se comprueban en f5_all).
+  select md5(coalesce(string_agg(to_jsonb(d)::text, ',' order by d.id), '')) into v from private.triage_decisions d where d.athlete_id is distinct from a and d.category not in ${F5_CATS};
+  r := r || jsonb_build_object('f4_decisions_other', v);
+  select md5(coalesce(string_agg(to_jsonb(d)::text, ',' order by d.id), '')) into v from private.triage_decisions d where d.category in ${F5_CATS};
+  r := r || jsonb_build_object('f5_all', v);
   select md5(coalesce(string_agg(to_jsonb(e)::text, ',' order by e.id), '')) into v from private.triage_events e where e.athlete_id = a;
   r := r || jsonb_build_object('triage_events', v);
   select md5(coalesce(string_agg(to_jsonb(e)::text, ',' order by e.id), '')) into v from private.triage_events e where e.athlete_id is distinct from a;
@@ -199,7 +210,9 @@ begin
   if to_regclass('private.training_volume_references') is not null then
     execute 'select md5(coalesce(string_agg(to_jsonb(x)::text, '','' order by x.id), '''')) from private.training_volume_references x where x.athlete_id = $1' into v using a;
     r := r || jsonb_build_object('references', v);
-  else r := r || jsonb_build_object('references', null); end if;
+    execute 'select md5(coalesce(string_agg(to_jsonb(x)::text, '','' order by x.id), '''')) from private.training_volume_references x' into v;
+    r := r || jsonb_build_object('references_all', v);
+  else r := r || jsonb_build_object('references', null, 'references_all', null); end if;
   if to_regclass('private.f5_insights_archive') is not null then
     execute 'select md5(coalesce(string_agg(x.row_data::text, '','' order by x.source, x.row_data::text), '''')) from private.f5_insights_archive x' into v;
     r := r || jsonb_build_object('archive', v, 'archive_n', (select count(*) from private.f5_insights_archive));
@@ -212,7 +225,7 @@ begin
 end $f$;`;
 // Lo que el archivo de F5.2 debe contener: las referencias y decisiones F5 tal como estaban (mismo orden canónico).
 const ARCHIVE_EXPECTED = `create function pg_temp.r_archive_expected() returns text language sql as $f$
-  select md5(coalesce(string_agg(x.d::text, ',' order by x.s, x.d::text), '')) from (
+  select md5(coalesce(string_agg(x.d::text, ',' order by x.s, x.d::text), '')) || ':' || count(*) from (
     select 'training_volume_references' as s, to_jsonb(r) as d from private.training_volume_references r
     union all select 'triage_decisions', to_jsonb(d) from private.triage_decisions d where d.category in ${F5_CATS}) x;
 $f$;`;
@@ -228,17 +241,18 @@ select 'Q|' || jsonb_build_object('open', pg_temp.rq('${ids.coach}', '${ids.athl
 rollback;`;
   return JSON.parse(lines(sql(text, 'cola del coach'), 'Q|')[0]);
 };
+const EMPTY_MD5 = 'd41d8cd98f00b204e9800998ecf8427e';
 const isF5 = (c) => ['PERFORMANCE_TREND', 'VOLUME_REFERENCE', 'PAIN_SIGNAL'].includes(c.category);
 const f4Only = (cards) => JSON.stringify((Array.isArray(cards) ? cards : []).filter((c) => !isF5(c)));
 const keys = (cards) => (Array.isArray(cards) ? cards : []).map((c) => c.key).sort();
 const pick = (h, names) => Object.fromEntries(names.map((n) => [n, h[n]]));
 const KEPT = ['sessions', 'sessions_n', 'sessions_other', 'discipline_events', 'discipline_events_other', 'discipline_contexts', 'f4_decisions',
-  'decisions_other', 'triage_events', 'triage_events_other', 'audit_logs', 'audit_logs_n', 'daily_logs_other'];
-const OTHER = ['sessions_other', 'discipline_events_other', 'decisions_other', 'triage_events_other', 'daily_logs_other'];
+  'f4_decisions_other', 'triage_events', 'triage_events_other', 'audit_logs', 'audit_logs_n', 'daily_logs_other'];
+const OTHER = ['sessions_other', 'discipline_events_other', 'f4_decisions_other', 'triage_events_other', 'daily_logs_other'];
 
-const ROUTINE = `(select jsonb_agg(jsonb_build_object('day', d, 'title', 'Día ' || d, 'exercises', jsonb_build_array(
+const ROUTINE = `(select jsonb_agg(jsonb_build_object('day', rd.n, 'title', 'Día ' || rd.n, 'exercises', jsonb_build_array(
   jsonb_build_object('name', 'Press de Banca', 'muscle', 'Pecho', 'catalog_id', 'exercise-press-de-banca', 'equipment', 'BARBELL', 'sets', 3, 'reps', '8', 'rir', '2'),
-  jsonb_build_object('name', 'Elevaciones Laterales', 'muscle', 'Hombros', 'sets', 2, 'reps', '12-15', 'rir', '2'))) order by d) from generate_series(1, 6) d)`;
+  jsonb_build_object('name', 'Elevaciones Laterales', 'muscle', 'Hombros', 'sets', 2, 'reps', '12-15', 'rir', '2'))) order by rd.n) from generate_series(1, 6) rd(n))`;
 const F5_SESSION = '{"schema_version": 2, "weight_unit": "KG", "contract_revision": "f5-execution-1", "exercises": [{"exercise_index": 0, "omission": {"reason": "PAIN_OR_DISCOMFORT"}, "sets": [{"set_number": 1, "status": "COMPLETED", "weight": 95, "reps": 8, "rir": 2}, {"set_number": 2, "status": "SKIPPED"}]}, {"exercise_index": 1, "substitution": {"executed_name": "Elevaciones laterales en polea", "executed_catalog_id": "exercise-elevaciones-laterales-en-polea", "reason": "EQUIPMENT_UNAVAILABLE"}, "sets": [{"set_number": 1, "status": "COMPLETED", "weight": 7.5, "reps": 14, "rir": 3}]}]}';
 const V1_SESSION = '{"schema_version": 1, "weight_unit": "KG", "exercises": [{"exercise_index": 0, "sets": [{"set_number": 1, "weight": 90, "reps": 8, "rir": 2}]}]}';
 const V2_SESSION = '{"schema_version": 2, "weight_unit": "KG", "exercises": [{"exercise_index": 0, "sets": [{"set_number": 1, "status": "COMPLETED", "weight": 92.5, "reps": 8, "rir": 2}]}]}';
@@ -310,7 +324,7 @@ declare tz text := 'America/Bogota'; today date := (now() at time zone 'America/
 begin
   insert into r_out values ('v2', ${complete(3, V2_SESSION)});
   insert into r_out values ('f5', ${complete(4, F5_SESSION)});
-  insert into r_out values ('discipline', pg_temp.f0_discipline(au, 'DECLARE_TRAINING', today - 2, jsonb_build_object('status', 'REALIZADO', 'expected_revision', 0)));
+  insert into r_out values ('discipline', pg_temp.f0_discipline(au, 'DECLARE_TRAINING', today - 1, jsonb_build_object('status', 'PARCIAL', 'expected_revision', 1)));
   insert into r_out values ('queue', left(pg_temp.f0_as(co, format('select public.genesis_coach_triage(%L, %L::jsonb)::text', 'READ', '{"limit":25}')), 3));
 end
 $r3$;
@@ -368,8 +382,8 @@ function revertWithData() {
         h.f5_decisions === h0.f5_decisions && h.references === h0.references && JSON.stringify(q) === JSON.stringify(q0),
         JSON.stringify({ f5: h.f5_decisions, refs: h.references, open: keys(q.open), snoozed: keys(q.snoozed) }));
     } else {
-      check(`R.5.${m.version.slice(-6, -4)}`, 'Decisiones y referencias F5 en private.f5_insights_archive (2 filas, idénticas); la cola conserva todo F4 (pospuesta incluida) sin tarjetas F5',
-        h.archive === archiveExpected && h.archive_n === 2 && h.f5_decisions_n === 0 && h.references === null
+      check(`R.5.${m.version.slice(-6, -4)}`, 'Decisiones y referencias F5 en private.f5_insights_archive (todas las de la copia, idénticas; ninguna queda en la cola); la cola conserva todo F4 (pospuesta incluida) sin tarjetas F5',
+        `${h.archive}:${h.archive_n}` === archiveExpected && h.f5_all === EMPTY_MD5 && h.f5_decisions_n === 0 && h.references === null
           && f4Only(q.open) === f4Only(q0.open) && f4Only(q.snoozed) === f4Only(q0.snoozed) && !q.open.some(isF5) && !q.snoozed.some(isF5),
         JSON.stringify({ archive: h.archive, expected: archiveExpected, n: h.archive_n, open: keys(q.open), snoozed: keys(q.snoozed) }));
     }
@@ -378,7 +392,7 @@ function revertWithData() {
 
   const w = writesReverted(ids);
   const h1 = hashes(ids);
-  report.revert.writes_reverted = { v2: w.v2?.slice(0, 3), f5: w.f5?.replace(/[0-9a-f-]{36}/g, '…'), discipline: w.discipline?.slice(0, 3), queue: w.queue };
+  report.revert.writes_reverted = { v2: w.v2?.slice(0, 3), f5: w.f5?.replace(/[0-9a-f-]{36}/g, '…'), discipline: w.discipline?.startsWith('OK:') ? 'OK:' : w.discipline, queue: w.queue };
   check('R.6', 'Con F5 revertida: sesión v2 sin revisión y Disciplina se registran; la revisión F5 se rechaza; la cola se lee',
     w.v2?.startsWith('OK:') && w.discipline?.startsWith('OK:') && w.f5?.startsWith('ERR:') && w.queue === 'OK:' && h1.sessions_n === 3
       && JSON.stringify(pick(h1, OTHER)) === JSON.stringify(pick(h0, OTHER)), JSON.stringify(report.revert.writes_reverted));
@@ -390,14 +404,15 @@ function revertWithData() {
     sql(m.up, `reaplicar ${m.version}`);
     const elapsed = Date.now() - t0;
     reapply.push({ version: m.version, ms: elapsed });
-    check(`R.7.${m.version.slice(-6, -4)}`, `Reaplicar ${m.version} (${elapsed} ms): huella exacta de después de ese paso en el ensayo`, same(state(), expected.steps[i].after));
+    check(`R.7.${m.version.slice(-6, -4)}`, `Reaplicar ${m.version} (${elapsed} ms): huella exacta de después de ese paso en el ensayo`, same(i === 0 ? stateWithoutArchive() : state(), expected.steps[i].after),
+      i === 0 ? "con el archivo privado de F5.2 aún presente (se retira al reaplicar F5.2): se compara sin él" : "");
   }
   report.revert.reapply = reapply;
   const h2 = hashes(ids);
   const q2 = queue(ids);
   report.revert.after = { hashes: h2, open_keys: keys(q2.open), snoozed_keys: keys(q2.snoozed) };
   check('R.8', 'Tras reaplicar: decisiones y referencias F5 devueltas byte a byte; archivo retirado; sesiones (incluida la escrita con F5 revertida), Disciplina, decisiones F4, registro y auditoría sin cambios',
-    h2.f5_decisions === h0.f5_decisions && h2.references === h0.references && h2.archive === null
+    h2.f5_decisions === h0.f5_decisions && h2.references === h0.references && h2.f5_all === h0.f5_all && h2.references_all === h0.references_all && h2.archive === null
       && JSON.stringify(pick(h2, KEPT)) === JSON.stringify(pick(h1, KEPT)), JSON.stringify({ h2, h1 }));
   check('R.9', 'Hechos F5 de las sesiones originales reconstruidos idénticos y las dos tarjetas siguen pospuestas',
     h2.facts === h0.facts && JSON.stringify(keys(q2.snoozed)) === JSON.stringify(keys(q0.snoozed)), JSON.stringify({ facts: [h2.facts, h0.facts], snoozed: keys(q2.snoozed) }));

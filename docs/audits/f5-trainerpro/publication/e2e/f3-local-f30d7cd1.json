@@ -1,0 +1,177 @@
+{
+  "run": "f30d7cd1",
+  "at": "2026-12-06T00:29:30.242Z",
+  "app": "vite preview local",
+  "target": "genesis-restore (Docker)",
+  "fatal": null,
+  "results": [
+    {
+      "id": "G0",
+      "desc": "destino: laboratorio Docker genesis-restore (nunca producción)",
+      "expected": "127.0.0.1:54471",
+      "observed": "127.0.0.1:54471",
+      "pass": true
+    },
+    {
+      "id": "K0",
+      "desc": "paquete de F3: apunta al destino, sin el ref de producción, sin compuertas en el entorno ni archivos .env",
+      "expected": "true/false/0/0",
+      "observed": "true/false/0/0",
+      "pass": true
+    },
+    {
+      "id": "S0",
+      "desc": "datos QA: Super Admin, 4 coaches y 6 atletas; planes semanales F2 aprobados y seleccionados con las RPC del coach",
+      "expected": "5/6",
+      "observed": "5/6",
+      "pass": true
+    },
+    {
+      "id": "P.1",
+      "desc": "el coach Élite define el calendario en la interfaz (EN): hoy entreno, mañana descanso, desde hoy y en la zona del plan",
+      "expected": "200/true/America/Bogota",
+      "observed": "200/true/America/Bogota",
+      "pass": true
+    },
+    {
+      "id": "P.2",
+      "desc": "atleta (móvil, ES): hoy entreno por el calendario del coach, variante de entreno con 3 comidas y ninguna respuesta preseleccionada",
+      "expected": "true/true/3/0/0 de 3 con registro",
+      "observed": "true/true/3/0/0 de 3 con registro",
+      "pass": true
+    },
+    {
+      "id": "P.3",
+      "desc": "comida declarada sin foto: REALIZADO con su versión e identidad; ninguna foto exigida ni subida",
+      "expected": "200/Realizado/REALIZADO/<uuid>/false/0",
+      "observed": "200/Realizado/REALIZADO/<uuid>/false/0",
+      "pass": true
+    },
+    {
+      "id": "P.4",
+      "desc": "día de descanso explícito (EN, escritorio): variante de descanso con 2 comidas; entrenamiento no programado",
+      "expected": "true/2/true",
+      "observed": "true/2/true",
+      "pass": true
+    },
+    {
+      "id": "P.5",
+      "desc": "Disciplina muestra la sesión registrada (1 de 3 series, el resto sin dato) sin volver a preguntar por el entrenamiento",
+      "expected": "true/true/0/1 registrada sin detalle; 1 de 1 con registro",
+      "observed": "true/true/0/1 registrada sin detalle; 1 de 1 con registro",
+      "pass": true
+    },
+    {
+      "id": "P.5b",
+      "desc": "sesión sin detalle en día de descanso: «registrada; ejecución detallada no disponible», actividad adicional sin penalización",
+      "expected": "true/true/Not applicable",
+      "observed": "true/true/Not applicable",
+      "pass": true
+    },
+    {
+      "id": "P.6",
+      "desc": "edición obsoleta desde otra sesión: conflicto visible, no sobrescribe; al recargar se ve el cambio del móvil",
+      "expected": "false/Parcial/PARCIAL/2",
+      "observed": "false/Parcial/PARCIAL/2",
+      "pass": true
+    },
+    {
+      "id": "P.7",
+      "desc": "foto opcional: comprimida y guardada en Storage privado; el estado sigue «Sin registrar» y las métricas no cambian",
+      "expected": "200/Sin registrar/1 realizada y 1 parcial; 2 de 3 con registro/1/true",
+      "observed": "200/Sin registrar/1 realizada y 1 parcial; 2 de 3 con registro/1/true",
+      "pass": true
+    },
+    {
+      "id": "P.8",
+      "desc": "corte de red tras aplicar: «Reintentar» reenvía la misma petición; el servidor la reconoce (replayed) y la revisión sube una sola vez",
+      "expected": "4/true/4",
+      "observed": "4/true/4",
+      "pass": true
+    },
+    {
+      "id": "P.9",
+      "desc": "subida fallida (conflicto): la foto temporal propia se borra; la evidencia ya referenciada sigue intacta",
+      "expected": "200/false/200/1/true",
+      "observed": "200/false/200/1/true",
+      "pass": true
+    },
+    {
+      "id": "P.10",
+      "desc": "comida fuera del plan (no cuenta) y hábitos: 2,5 L; sueño y pasos vacíos quedan null",
+      "expected": "1/Fruta a media tarde/2.5/null/null/2 realizadas y 1 parcial; 3 de 3 con registro",
+      "observed": "1/Fruta a media tarde/2.5/null/null/2 realizadas y 1 parcial; 3 de 3 con registro",
+      "pass": true
+    },
+    {
+      "id": "P.11",
+      "desc": "cambio de plan el mismo día: lo previsto pasa a la versión 2 (2 comidas); las 3 declaraciones de la versión 1 se conservan aparte, sin inflar el denominador",
+      "expected": "2/3/0 de 2 con registro/3/<uuid>",
+      "observed": "2/3/0 de 2 con registro/3/<uuid>",
+      "pass": true
+    },
+    {
+      "id": "P.12",
+      "desc": "coach Élite (EN): previsto con versión 2 y aviso de cambio en el día; Trainer Pro sin clasificar por detalle insuficiente; declaraciones de la versión 1 como superadas; detalle técnico; hábitos sin dato visibles",
+      "expected": "true/true/true/true/true/true",
+      "observed": "true/true/true/true/true/true",
+      "pass": true
+    },
+    {
+      "id": "P.13",
+      "desc": "día sin interacción: nada preseleccionado, 0 de 3 con registro, sin calendario = planificación desconocida (sin descanso ni incumplimiento inventados); sin registro diario creado",
+      "expected": "0/0 de 3 con registro/true/null/OPEN",
+      "observed": "0/0 de 3 con registro/true/null/OPEN",
+      "pass": true
+    },
+    {
+      "id": "P.14",
+      "desc": "servidor: Evolución, Ignición, Élite ajeno y otro atleta rechazados; atleta Evolución no elegible; Super Admin solo lectura; UI de Evolución sin Disciplina",
+      "expected": "DENIED/DENIED/DENIED/DENIED/NOT_ELIGIBLE/OK/FORBIDDEN/1",
+      "observed": "DENIED/DENIED/DENIED/DENIED/NOT_ELIGIBLE/OK/FORBIDDEN/1",
+      "pass": true
+    },
+    {
+      "id": "P.15",
+      "desc": "Women's: la respuesta de Disciplina no contiene datos hormonales ni del diario, y las funciones de F3 no leen sus tablas",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "G.escritorio",
+      "desc": "7 perfiles × 4 apps (escritorio): acceso solo donde corresponde y bloqueo esperado en el resto",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "G.movil",
+      "desc": "7 perfiles × 4 apps (movil): acceso solo donde corresponde y bloqueo esperado en el resto",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N0",
+      "desc": "red: 0 peticiones al proyecto de producción",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N1",
+      "desc": "sin errores de página",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "Z",
+      "desc": "limpieza: 0 cuentas, perfiles, avisos, programas, planes, diarios, sesiones, fotos y filas privadas de F3 de la corrida",
+      "expected": "0/0/0/0/0/0/0/0/0/0",
+      "observed": "0/0/0/0/0/0/0/0/0/0",
+      "pass": true
+    }
+  ]
+}

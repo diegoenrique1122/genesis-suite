@@ -5,11 +5,14 @@
 > corresponde sobre todo a **F4.3–F4.4** (ejecución, historial y fidelidad), **F8.3/F8.7** (informe y progresión) y **F6.5**
 > (el coach ve alertas reales). No incluye la generación personalizada completa de la rutina inicial (ver «Fuera de alcance»).
 
-Última actualización: 5 de diciembre de 2026 (UTC), cierre F5.7.
+Última actualización: 5 de diciembre de 2026 (UTC), publicación F5.8 en curso.
 
 ## Estado
 
-**F5 CERRADA EN REVISIÓN · NO PUBLICADA.**
+**F5 EN PUBLICACIÓN · VALIDADA SOBRE LA COPIA DE PRODUCCIÓN · SIN APLICAR EN PRODUCCIÓN.** Antes de tocar producción, leer
+«F5.8 · Publicación en producción (checkpoint para retomar)» y consultar `apply-batch … status`.
+
+**Cierre en revisión (F5.7):**
 
 **Aceptado en revisión** (historial **101**, catálogo `f54`), con F5.1, F5.2, F5.2b y F5.7 instaladas y registradas:
 - suites F5 119/119;
@@ -23,7 +26,7 @@
 - **Docker, HTTP real:** 149 atletas, 576–595 → 388 ms; 105 atletas, 554–577 → 341–377 ms; peor máximo 529,1 ms.
 - **Revisión:** 149 atletas, 805 ms (cota 890,3); 105 atletas, 740,2 ms (cota 825,5); peor muestra 1 392,2 ms; 0 errores.
 
-Pendiente: revisión final de Diego. Sin integrar, sin publicar y sin F6.
+Revisión final de Diego hecha: `develop` = `f5-closed` (`5502d15`). Publicación en curso (F5.8). Sin F6.
 
 | Bloque | Qué | Estado |
 |---|---|---|
@@ -36,6 +39,7 @@ Pendiente: revisión final de Diego. Sin integrar, sin publicar y sin F6.
 | F5.5 | Revisión: ensayo, instalación, registro, E2E alojada y regresiones | Hecho: F5.1 + F5.2 (97 → 99) y F5.2b (99 → 100) instaladas y registradas; suites 111/111, regresiones iguales, E2E alojada 40/40, regresiones E2E 213/213; rendimiento alojado al límite (no cumplido de forma estricta) |
 | F5.6 | Cierre: informe, checkpoint, mapa y continuidad | Hecho (`32325bc`); dejó el rendimiento alojado como bloqueo exacto |
 | F5.7 | Cierre de rendimiento de «Hoy» (migración 4, ninguna tabla) | Hecho: `2a7616a` (Docker) e instalada y registrada en revisión (100 → 101); criterio cumplido en Docker y en revisión; commit local de cierre |
+| F5.8 | Validación final sobre la copia de producción y publicación | En curso: validada sobre la copia (ensayo 689/689, procedimiento 91 → 95, reversión 30/30, HTTP 17/17, E2E); producción pendiente |
 
 ## Base y entornos
 
@@ -452,13 +456,54 @@ Base `32325bc`, que se conserva. Commits: `2a7616a` (Docker) y el de cierre. Inf
 | Pruebas | Suite nueva 40 (8/8; sin la migración fallan C.01/C.02); F5 119/119; regresiones iguales en Docker y en revisión; concurrencia 23/23; ciclo de migración 18/18; E2E alojada F5 40/40 y F4 23/23; 0 residuos |
 | Muestra de 8,5 s | Causa no determinada. Coincide con lentitud de toda la instancia (pg_cron 3,1–3,6 s) y con la decodificación lógica de Realtime de nuestras siembras; ninguna de las dos está demostrada |
 
+## F5.8 · Publicación en producción (checkpoint para retomar)
+
+Encargo «F5 · VALIDACIÓN FINAL Y PUBLICACIÓN EN PRODUCCIÓN» (5 dic 2026). Informe: `docs/CLOSING_REPORT_F5.md`, sección
+«F5.8». Evidencia: `docs/audits/f5-trainerpro/publication/`.
+
+**Dónde está cada cosa**
+- **Rama de publicación** `release/f5-trainerpro-20261205`, en la copia `C:\Users\diego\genesis-f5-release`. Es `main` (`bbcd99e`)
+  + 2 commits de documentación de EVAL + F5 (`eb0cbc6` … `5502d15`, etiqueta `f5-closed`) + F5.8 (herramientas, evidencia y documentos).
+- **Copia de herramientas enlazada a producción** `C:\Users\diego\genesis-f5-prod` (desacoplada; `supabase/.temp` apunta a
+  `kfcprkjhlcimdfcxputm`). Solo para `tools/release/*`.
+- **Respaldo** `C:\Users\diego\genesis-backups\prod-f5-20261205`: historial 91, 56 tablas y 943 filas; manifiesto `36b24f1d…`.
+  Fuera del repositorio, sin indexar y solo con acceso de SYSTEM y de la cuenta de Diego. Contiene datos personales: no se sube.
+- **Laboratorio desechable** `genesis-restore` (Docker, puertos 5447x): copia restaurada de ese respaldo.
+  - Después de CADA restauración hay que ejecutar `GENESIS_LAB=genesis-restore node scripts/lab/restore-lab-align.mjs --backup <respaldo>`.
+  - Ese paso recrea el bloqueo de Netlify (`genesis_transition`), que el respaldo no incluye y sin el cual PostgREST responde 3F000.
+  - También alinea `pg_timezone_names` con producción.
+
+**Orden y cómo retomar sin repetir una migración**
+1. Producción se consulta siempre con `node tools/release/apply-batch.mjs --batch f5 --ref kfcprkjhlcimdfcxputm --expected <huella> --commit <sha> status`,
+   desde `genesis-f5-prod`. Indica el historial y cuántas de las 4 versiones del lote están registradas.
+2. `run --execute` continúa desde la primera versión sin registrar. Antes de cada paso exige que el catálogo sea exactamente el
+   estado ensayado anterior. Nunca reaplica una versión registrada; repetirlo con el lote completo no hace nada (ensayado en la copia).
+3. Si una versión estuviera aplicada pero sin registrar (corte entre la aplicación y el registro), el catálogo coincide con el
+   estado ensayado posterior y el preflight lo indica. Se registra con `register <clave> --execute`, que tiene guardas; no se vuelve a aplicar.
+4. La huella esperada exige `--commit` = el commit con el que se ensayó (`release_commit`).
+5. El paquete (merge del PR) va **después** de las 4 migraciones.
+
+**Estado** (se actualiza en cada paso; ante la duda, manda `apply-batch … status` sobre producción):
+
+| Paso | Estado |
+|---|---|
+| Preflight de producción en solo lectura (historial 91, catálogo = estado final de EVAL) | Hecho |
+| Respaldo verificado y restauración 56/56 | Hecho |
+| Ensayo del lote sobre la copia (689/689, reversión = respaldo, reaplicación idéntica) | Hecho |
+| Procedimiento de producción en la copia (`apply-batch --target local`: 91 → 95, segunda ejecución sin cambios) | Hecho |
+| Reversión con datos posteriores a F5 y autocomprobación de F5.7 (30/30) | Hecho |
+| Medición HTTP directa a 105 y 149 atletas (17/17) | Hecho |
+| E2E de la interfaz candidata y de la publicada sobre la copia | Hecho: candidata F5 40/40 y F4 22/22; interfaz publicada con tarjetas F5 9/9, y sus arneses F4 22/22 y F3 24/24 |
+| Push de la rama, PR y CI | Pendiente |
+| Respaldo fresco antes de la ventana y nuevo ensayo con la punta del PR | Pendiente |
+| Migraciones en producción (91 → 95) | Pendiente |
+| Merge (Diego), despliegue y verificación del SHA servido | Pendiente |
+| Pruebas de humo en producción y cierre | Pendiente |
+
 ## Próximo paso exacto
 
-1. Revisión final de Diego del informe `docs/CLOSING_REPORT_F5.md` (sección F5.7 y estado).
-2. Con su aprobación: avance rápido de `develop` a esta rama y etiqueta `f5-closed`.
-3. Plan de publicación propio:
-   - migraciones F5.1 → F5.2 → F5.2b → F5.7 antes del paquete;
-   - ensayo y medida (cola y autocomprobaciones de F5.2b y F5.7) sobre una copia restaurada de producción;
-   - la activación de V2 como paso aparte.
+Seguir la tabla de estado de «F5.8 · Publicación en producción (checkpoint para retomar)»: el primer paso no hecho.
 
-No integrar, no publicar y no empezar F6 sin esa revisión. El laboratorio `genesis-f5` y la revisión quedan con F5.1, F5.2, F5.2b y F5.7 (`f54`).
+- Producción: consultar siempre antes `apply-batch … status`; no repetir una versión registrada.
+- La activación de `VITE_TRAINER_PRO_V2_WRITE` es un encargo aparte. F6 no empieza.
+- El laboratorio `genesis-f5` y la revisión quedan con F5.1, F5.2, F5.2b y F5.7 (`f54`).

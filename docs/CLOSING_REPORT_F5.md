@@ -1,7 +1,7 @@
 # Reporte de cierre · F5 del lote de actualización: Trainer Pro auditado, volumen y tendencias, alertas en «Hoy»
 
-Fecha: 5 de diciembre de 2026 (UTC) · Rama `feat/fase-5-trainerpro-fatigue` (local, sin publicar) · Copia de trabajo
-`C:\Users\diego\genesis-f5`
+Fecha: 5 de diciembre de 2026 (UTC) · Rama `feat/fase-5-trainerpro-fatigue` (cierre en revisión, copia `C:\Users\diego\genesis-f5`) ·
+Publicación (F5.8): rama `release/f5-trainerpro-20261205`, copia `C:\Users\diego\genesis-f5-release`
 
 > **Numeración.** Esta F5 es la del lote de actualización de diciembre de 2026 (puerta en la sección 14 de
 > `docs/audits/evaluation-continuity-2026-12-04.md`), no la F5 histórica del mapa («Arquitecto y nutrición»). En el mapa
@@ -9,9 +9,18 @@ Fecha: 5 de diciembre de 2026 (UTC) · Rama `feat/fase-5-trainerpro-fatigue` (lo
 > coach ve alertas reales). Se ejecutó según la «ADENDA OBLIGATORIA · CORRECCIONES Y CONTRATO DE CIERRE F5»; el prompt F5
 > original no llegó a la sesión, así que las interpretaciones se marcan como corregibles.
 
-## Estado: F5 CERRADA EN REVISIÓN · NO PUBLICADA
+## Estado: F5 EN PUBLICACIÓN · VALIDADA SOBRE LA COPIA DE PRODUCCIÓN · SIN APLICAR EN PRODUCCIÓN
 
-El bloqueo de rendimiento de «Hoy» que dejó F5.6 se resolvió en F5.7 (sección «F5.7 · Cierre de rendimiento de «Hoy»», justo después de esta tabla de estado), sin cambiar funciones ni reglas. Las secciones A–I posteriores a la de F5.7 son el informe de F5.1–F5.6 y se conservan como estaban, salvo las notas marcadas «F5.7».
+**F5.8 · Publicación (5–6 dic 2026).** Detalle en la sección «F5.8», justo después de este estado. Sobre una copia restaurada de producción:
+- ensayo del lote 689/689;
+- procedimiento de producción 91 → 95, con una segunda ejecución sin cambios;
+- reversión con datos posteriores a F5 y autocomprobación de F5.7, 30/30;
+- «Hoy» por HTTP a 105 y 149 atletas: peor media 476,1 ms y peor muestra 1 340,6 ms, 0 errores (17/17);
+- E2E de la candidata 40/40 y 22/22, y de la interfaz publicada 9/9, 22/22 y 24/24.
+
+Producción: **migraciones y despliegue pendientes**.
+
+**Cierre en revisión (F5.7).** Diego lo revisó, avanzó `develop` y creó la etiqueta `f5-closed` (`5502d15`). El bloqueo de rendimiento de «Hoy» que dejó F5.6 se resolvió en F5.7 (sección «F5.7 · Cierre de rendimiento de «Hoy»», después de la sección F5.8), sin cambiar funciones ni reglas. Las secciones A–I posteriores a la de F5.7 son el informe de F5.1–F5.6 y se conservan como estaban, salvo las notas marcadas «F5.7».
 
 Separación pedida por la adenda:
 
@@ -57,6 +66,257 @@ A 149 atletas, F4 sola ya consume 776 ms de ese servidor y F5 añade unos 200 ms
 Esto no se oculta bajo un porcentaje global. **Decisión de Diego:** aceptar el límite con estas cifras, o pedir antes de publicar una optimización de la cola de F4 (fuera del alcance de F5) o un tamaño de servidor medido.
 
 > **F5.7.** Diego pidió la optimización sin ampliar el servidor y con presupuesto $0. Resultado en la sección siguiente. La atribución anterior («F4 sola ya consume 776 ms») era correcta en el total, pero el tiempo no era de cálculo: casi todo era la reconstrucción del plan de la cobertura de Disciplina en cada llamada.
+
+## F5.8 · Validación final y publicación en producción
+
+Encargo «GÉNESIS OS · F5 · VALIDACIÓN FINAL Y PUBLICACIÓN EN PRODUCCIÓN» (5–6 dic 2026). Autoriza:
+- el ensayo sobre una copia aislada y los ajustes necesarios dentro de F5;
+- las migraciones de F5 en producción;
+- el push de la rama de publicación, el PR con CI en verde, el merge y la verificación.
+
+Banderas `VITE_TRAINER_PRO_V2_WRITE` y `VITE_COACH_ATHLETE_INVITATIONS` **apagadas**. Fuera del alcance: F6, PUSH-ST, la rutina inicial
+y limpiezas ajenas. Presupuesto adicional: $0. Evidencias: `docs/audits/f5-trainerpro/publication/`.
+
+### A. Candidato y composición
+
+| Comprobación | Resultado |
+|---|---|
+| `origin/main` | `bbcd99e` (PR #7, EVAL), sin cambios desde el cierre de F5; antecesor de `f5-closed` (`5502d15`): avance rápido, sin conflictos |
+| Rama de publicación | `release/f5-trainerpro-20261205`, en una copia aislada (`genesis-f5-release`), desde `5502d15`; `f5-closed` y la rama original se conservan |
+| Contenido frente a `main` | 2 commits solo de documentación de EVAL (`0a8267d` EVAL.9, `3e7af76` EVAL.10), los 10 commits de F5 (`eb0cbc6` … `5502d15`) y F5.8 (solo herramientas, evidencia y documentos). Ningún trabajo ajeno a F5 cambia el producto |
+| Producto | `src/` de F5 (Trainer Pro, Entreno, Historial, «Hoy», informe de sesión), 4 migraciones y 4 reversiones nuevas; `package.json` solo añade `verify-training-execution-audit` a `npm test` |
+| Configuración | `package-lock.json`, `vite.config.js`, `wrangler.jsonc`, `index.html`, `public/`, `scripts/hosting` y `.github` sin cambios frente a `main` |
+| Banderas | Fijadas en `false` para producción en `scripts/hosting/cloudflare-targets.mjs` (no dependen del panel) |
+
+### B. Respaldo, copia aislada y alineación con producción
+
+- **Preflight de producción, en solo lectura.**
+  - Historial **91**, la última versión `20261204234500` (EVAL.5).
+  - Ninguna versión F5 registrada.
+  - Catálogo idéntico al estado final ensayado de EVAL.
+  - Las cuatro migraciones (F5.1 → F5.2 → F5.2b → F5.7), con sus dependencias en cadena y su sha256, coinciden con el registro de revisión.
+- **Respaldo** `C:\Users\diego\genesis-backups\prod-f5-20261205`, hecho con `tools/release/backup.mjs` (CLI 2.116.0):
+  - 56 tablas y 943 filas, sin cambios durante el volcado; historial 91;
+  - manifiesto `36b24f1d…` (`prod-backup-manifest.json`);
+  - **cobertura:** roles, esquemas public/private, datos de auth/private/public/storage e historial. No incluye otros esquemas (ver alineación) ni los objetos de Storage, que F5 no toca;
+  - **acceso y ubicación:** fuera del repositorio, sin indexar y solo con acceso de SYSTEM y de la cuenta de Diego. Contiene datos personales: no se sube a ningún sitio.
+- **Restauración** en el laboratorio desechable `genesis-restore` (Docker, puertos 5447x): 56/56 tablas idénticas y catálogo idéntico (`copy-restore.txt`).
+- **Aislamiento.** El laboratorio no envía nada a usuarios reales:
+  - Realtime, correo (Inbucket), funciones Edge y Studio están apagados;
+  - no hay pg_cron, pg_net ni secretos en Vault;
+  - las 2 suscripciones push reales de la copia no tienen ninguna vía de envío;
+  - los arneses de navegador bloquean y cuentan cualquier petición al dominio de producción.
+- **Dos diferencias de la copia, ajenas a F5, corregidas en el laboratorio** con `scripts/lab/restore-lab-align.mjs`:
+  1. **Bloqueo de Netlify.** El rol `authenticator` de producción tiene `pgrst.db_pre_request = genesis_transition.block_legacy_origin`.
+     - Ese esquema no entra en el respaldo, así que en la copia **toda** petición a PostgREST fallaba con `3F000` (primera medición, `copy-http-benchmark-run1-gate.txt`).
+     - Se instala el mismo texto que en producción (`tools/release/transition/legacy-origin-gate.sql`, md5 de la función `56a1ac6d…` = producción).
+     - Comprobación: el origen de Netlify recibe 503 `GENESIS_MOVED`.
+  2. **Zonas horarias.** La imagen Docker (tzdata 2025b) lista 1 196 nombres, 598 duplicados bajo `posix/`.
+     - Producción lista 598, sin `posix/`, y su copia D13 coincide exactamente (lectura del 5 dic).
+     - Sin alinear, la suite D13 fallaba solo en T.1/T.6: primer ensayo, 687/689 (`copy-rehearsal-f5-run1-tzdata.txt`).
+     - Se aparta `posix/` en el contenedor desechable.
+
+### C. Ensayo del lote sobre la copia
+
+`tools/release/rehearse-batch.mjs --batch f5` (lote fijado por sha256 en `tools/release/batch-f5.mjs`), commit `2087018`:
+
+| Paso | Duración | Datos |
+|---|---|---|
+| F5.1 `20261205010000` | 1 098 ms | tabla nueva `training_exercise_catalog` (101 filas); 0 filas existentes cambiadas |
+| F5.2 `20261205020000` | 920 ms | tabla nueva `training_volume_references` (0 filas); 0 cambios |
+| F5.2b `20261205030000` | 1 031 ms | 2 tablas nuevas de hechos (0 filas: producción no tiene sesiones); 0 cambios |
+| F5.7 `20261205040000` | 1 113 ms | ninguna tabla; 0 cambios |
+
+- **Suites 689/689** (F0, alta, F1, F2, F3, F4, EVAL, D13 y F5 10/20/30/40); residuos 0; datos tras las suites idénticos (`copy-rehearsal-f5.txt`).
+- **Reversión completa:** huella = base y datos = respaldo.
+- **Reaplicación:** huellas por paso idénticas.
+- La huella esperada (`prod-rehearsal-expected-fingerprint-f5.json`) queda ligada a producción, al manifiesto y a `2087018`.
+
+**Procedimiento de producción ensayado en la copia** (`apply-batch --batch f5 --target local`, con el historial de producción
+cargado; `copy-local-procedure.txt`):
+- preflight;
+- por cada paso: ensayo en transacción revertida con huella idéntica, aplicación, catálogo = estado ensayado y registro con guardas (ensayado y realizado);
+- resultado: historial **91 → 95**, lote 4/4 y catálogo = estado final ensayado;
+- una segunda ejecución de `run --execute` no hace nada (retoma segura);
+- datos: 56/56 tablas del respaldo idénticas, más las 4 tablas nuevas (`copy-local-procedure-data.txt`).
+
+### D. Reversión con datos posteriores a F5 y autocomprobación de F5.7
+
+`scripts/lab/f5-release-lab-checks.mjs` sobre la copia recién restaurada y con el lote aplicado por el procedimiento anterior: **30/30**
+(`copy-lab-checks.json`).
+
+**Autocomprobación de F5.7** (tres ejecuciones en una transacción revertida, con marcas por tramo):
+- **Duración:** autocomprobación 98–180 ms (lectura de salidas antes 53–134 ms y después 38–43 ms); migración completa dentro de la transacción 103–184 ms. La aplicación real, con el arranque de psql, 579 ms.
+- **Bloqueos:** sobre tablas e índices de public/private solo `AccessShareLock` (lectura). Fuera de ellas, solo la escritura de la fila de
+  `pg_proc` de la función y las tablas temporales propias de la migración.
+- **Prueba concurrente:** con la transacción abierta, otra sesión lee «Hoy» (tarjetas de todos los coaches y cobertura de todos los atletas)
+  y obtiene sin espera bloqueos de escritura sobre las 12 tablas que F5 lee. Tarda 516 ms.
+- **Conclusión:** no bloquea a usuarios durante la ventana. Producción tiene 14 atletas y 0 sesiones, así que su recorrido es aún menor.
+
+**Reversión con datos registrados después de aplicar F5.** Primero se escribe por las RPC reales:
+- una sesión F5 con omisión por dolor y una sustitución del catálogo;
+- una sesión v1;
+- una declaración de Disciplina;
+- una referencia MV/MEV/MRV del coach;
+- la posposición de una tarjeta F5 (dolor) y de otra F4 (cobertura).
+
+Después se revierte en orden inverso, F5.7 → F5.2b → F5.2 → F5.1 (521–682 ms por paso):
+- **Huellas:** cada paso devuelve exactamente la huella previa del ensayo. Tras F5.2 y F5.1 se compara sin el archivo privado, que es lo único añadido.
+- **Datos conservados byte a byte:** sesiones, eventos y contextos de Disciplina, decisiones F4, registro de la cola, `audit_logs` y los datos reales de la copia.
+- **Decisiones y referencias F5:** pasan a `private.f5_insights_archive`, idénticas. La cola conserva todo F4, también la tarjeta pospuesta, y no muestra tarjetas F5.
+- **Escrituras con F5 revertida:** la sesión v2 sin revisión y Disciplina se registran; la revisión F5 se rechaza de forma explícita (`PERFORMANCE_INVALID`).
+- **Reaplicación** (529–681 ms por paso):
+  - huellas exactas del ensayo;
+  - decisiones y referencias devueltas byte a byte y archivo retirado;
+  - hechos de las sesiones originales reconstruidos idénticos;
+  - las dos posposiciones siguen activas;
+  - la revisión F5 vuelve a registrarse.
+
+**Reversión de la interfaz.** Se ensaya en el apartado F: la interfaz que sirve hoy producción funciona con el servidor F5. Volver al
+despliegue anterior del Worker (o revertir el merge) es seguro sin tocar el servidor.
+
+### E. Medición HTTP directa de «Hoy» sobre la copia
+
+`scripts/lab/f5-release-http-benchmark.mjs` en `2be86a8`, **17/17** (`copy-http-benchmark.json`, todas las muestras;
+`copy-http-benchmark.txt`).
+
+**Condiciones, fijadas antes de medir** (`plan` en el JSON):
+- **Escenarios:** coach Élite sintético con 105 y con 149 atletas activos (siembra de `f5-scale.mjs` sin cambios), con `ANALYZE` de toda la base.
+  - 105: 3 780 sesiones F5, 22 680 hechos, 23 776 eventos F3 y 4 257 mensajes.
+  - 149: 5 364 sesiones y 32 184 hechos.
+  - La cola completa mezcla F4 y F5 (a 149: CHAT 120, RENEWAL 102, VOLUME_REFERENCE 298, PERFORMANCE_TREND 49, PAIN_SIGNAL 49, INACTIVITY 49, MILESTONE 44, …).
+  - La primera página real son 25 tarjetas CHAT, por prioridad.
+- **Petición:** `POST /rest/v1/rpc/genesis_coach_triage {READ, {}}` con una sesión de coach autenticada (JWT con `session_id` en `auth.sessions`), respetando RLS.
+- **Cliente y red:** Node 24 `fetch`, un cliente secuencial; el tiempo va del envío al cuerpo completo.
+  - Topología: 127.0.0.1:54471 → Kong → PostgREST → Postgres (Docker Desktop).
+  - Por cada petición se ejecuta también el bloqueo de Netlify, como en producción.
+- **Recursos:** Intel Core 7 150U, 12 núcleos y 15,7 GiB; VM de Docker con 12 CPU y 7,6 GiB; Postgres 17.6. Otros laboratorios estaban encendidos y en reposo; no se ejecutó nada más en paralelo.
+- **Calentamiento y concurrencia:** reinicio del contenedor de la base antes de cada corrida, primera carga en frío aparte, 3 peticiones de calentamiento, 2 × 30 secuenciales por población y 4 × 10 concurrentes solo informativas.
+
+| Población | Corrida | Media | p50 | p95 | Máx | Frío | Servidor (media) | Bytes | Errores |
+|---|---|---|---|---|---|---|---|---|---|
+| 105 | 1 | **406,8 ms** | 399,6 | 555,6 | 577,4 | 528,4 | 379,1 | 17 391 | 0 |
+| 105 | 2 | **355,4 ms** | 352,5 | 460,3 | 484,4 | 449,7 | 338,0 | 17 391 | 0 |
+| 149 | 1 | **476,1 ms** | 420,5 | 764,1 | 781,4 | 1 340,6 | 384,9 | 17 393 | 0 |
+| 149 | 2 | **380,5 ms** | 375,1 | 439,1 | 468,8 | 418,6 | 386,1 | 17 393 | 0 |
+
+**Resultado:**
+- **Criterio cumplido en las 4 corridas:** media < 1 000 ms; ninguna muestra > 2 000 ms, incluidos frío y calentamiento (peor muestra: 1 340,6 ms en frío); 0 errores y 0 tiempos agotados.
+- **Misma respuesta funcional** en las 68 muestras de cada población: el md5 sin `server_time`, la hora del servidor que lleva cada respuesta, es idéntico.
+- **Paginación completa** sin duplicados: 513/513 y 726/726.
+- **Permisos:** otro coach ve 0 tarjetas ajenas y un atleta recibe 403.
+- **Concurrencia 4 × 10** (informativa): media 630,5 y 771,2 ms, 0 errores.
+- **Limpieza:** datos idénticos a los de antes de sembrar.
+
+Las dos corridas previas con los mismos tiempos se conservan:
+- la primera falló por el bloqueo de Netlify ausente en la copia;
+- la segunda cumplió los tiempos (peor media 560,8 ms y peor muestra 1 013,2 ms, con lint en paralelo), pero su comprobación de respuesta comparaba el cuerpo en bruto, que incluye `server_time` (`copy-http-benchmark-run2-raw-md5.txt`).
+
+**Diferencias con la red alojada.** La copia mide la base de datos y PostgREST de producción con sus datos, pero no la red pública.
+- Sin TLS, sin Internet y sin la pasarela de Supabase.
+- En revisión, el sobrecoste HTTP autenticado medido fue de p95 99,6 ms y una petición mínima de p95 85,3 ms.
+- Sumado a la peor media (476,1 ms), queda muy por debajo de 1 s.
+- No se midió el tamaño de la instancia alojada de producción. Con 14 atletas reales, la cola de cualquier coach real de hoy es mucho menor que la medida.
+
+### F. Interfaces sobre la copia con el servidor F5
+
+Lote aplicado con el procedimiento de producción (historial 95, catálogo = estado final ensayado). Todas las corridas: 0 peticiones al
+proyecto de producción y 0 errores de página.
+
+| Interfaz | Arnés | Resultado | Evidencia |
+|---|---|---|---|
+| Candidata (`2be86a8`), V2 encendida en una candidata identificada y paquete sin compuerta | `tools/review/f5-hosted-e2e.mjs` | **40/40** | `copy-e2e-candidate-f5.txt`, `e2e/f5-local-f52d6b00.json` |
+| Candidata (`2be86a8`), regresión de «Hoy» F4 | `tools/review/f4-hosted-e2e.mjs` | **22/22** (C.2 N/A: el laboratorio no tiene Realtime) | `copy-e2e-candidate-f4.txt`, `e2e/f4-local-f46633b2.json` |
+| Publicada (`bbcd99e`) con tarjetas F5 | `tools/review/f5-old-ui-compat.mjs` | **9/9** | `copy-old-ui-f5-compat.txt`, `e2e/f5-old-ui-f5cb96a87.json` |
+| Publicada (`bbcd99e`), su propio arnés F4 | `f4-hosted-e2e.mjs` de `bbcd99e` | **22/22** (C.2 N/A) | `copy-old-ui-f4.txt`, `e2e/f4-local-f4655619.json` |
+| Publicada (`bbcd99e`), su propio arnés F3 | `f3-hosted-e2e.mjs` de `bbcd99e` | **24/24** | `copy-old-ui-f3.txt`, `e2e/f3-local-f30d7cd1.json` |
+
+**Interfaz publicada con el servidor F5** (es la que verán los usuarios entre la migración y el despliegue, y la de una reversión del paquete):
+- las tarjetas F5 (dolor y tendencia) aparecen con el título genérico «Aviso de la bandeja» / «Inbox notice» y las acciones Revisar, Posponer y Descartar;
+- «Revisar» abre la ficha en Resumen (la interfaz antigua no conoce la pestaña Historial);
+- posponer 3 días persiste; en móvil e inglés no desborda;
+- Trainer Pro guarda en el formato 1, igual que hoy.
+
+La primera corrida de la compatibilidad falló solo en C.5: la prueba no fijaba el idioma, que la interfaz toma de `user_preferences`. Se corrigió la prueba (fija `preferred_locale` = `en` antes de abrir) y pasó 9/9 (`e2e/f5-old-ui-f5cd9db12.json` conserva el fallo).
+
+Los arneses de la interfaz publicada solo cambian el destino (laboratorio `genesis-restore`, 127.0.0.1:54471) en una copia temporal de
+`bbcd99e`, que se retira al terminar.
+
+**Artefacto de la copia, no de F5.** La primera corrida de los E2E falló solo en N0 (F5 10 peticiones, F4 4): los datos restaurados
+apuntan la marca de agua a una imagen de Storage de producción, que los arneses bloquean (`copy-e2e-candidate-*-run1-watermark.txt`, `e2e/f5-local-f5eeb39b.json`, `e2e/f4-local-f47eaed4.json`). Se
+anula `super_admin_settings.watermark_url` solo en la copia y las corridas siguientes quedan limpias. En producción esa URL es la
+correcta.
+
+### G. Banderas apagadas: qué queda disponible y qué espera a V2
+
+`VITE_TRAINER_PRO_V2_WRITE` y `VITE_COACH_ATHLETE_INVITATIONS` están fijadas en `false` para producción en
+`scripts/hosting/cloudflare-targets.mjs`. La medición del paquete servido las comprueba (ver J).
+
+**Disponible con F5 publicada** (no depende de ninguna bandera; lo prueban T.9, C.1 y C.2 con el paquete sin compuerta):
+- **Historial** del atleta, leído del servidor: volumen por grupo y patrón, e1RM y tendencias, comparabilidad, dolor reportado, contexto energético y exportaciones Excel/PDF.
+- **Entreno**: resumen de la semana y editor de referencias MV/MEV/MRV (coaches Evolución y Élite; Ignición solo lectura).
+- **«Hoy»**: las tres categorías F5 (volumen frente a referencias, tendencia de rendimiento y señal de dolor), con sus acciones.
+- **Informe de la sesión**: muestra los campos de auditoría cuando existen.
+- Las sesiones en el formato 1 (las únicas que se escriben con la bandera apagada) cuentan para volumen (serie presente = completada) y para e1RM y tendencias.
+
+**Pendiente de activar `VITE_TRAINER_PRO_V2_WRITE`** (escritura auditada de Trainer Pro, contrato `f5-execution-1`):
+- sustitución auditada (selector del catálogo, motivo y nota) y sustituto escrito a mano;
+- omisión de series con motivo, incluido dolor, y «Omitir series restantes»;
+- «Hice otro ejercicio»;
+- terminar sin detalle.
+
+Consecuencias mientras siga apagada:
+- no se registra dolor desde Trainer Pro, así que **no nacen tarjetas de señal de dolor** de sesiones nuevas;
+- no hay comparaciones de sustitutos;
+- Disciplina no ve sesiones parciales con omisiones auditadas.
+
+`VITE_COACH_ATHLETE_INVITATIONS` (F1.4) no forma parte de F5 y sigue apagada.
+
+Encenderla es una decisión aparte: cambia el formato de escritura de los atletas y requiere su propio encargo.
+
+### H. Publicación en producción
+
+Orden: push de la rama, PR con CI, respaldo fresco y nuevo ensayo ligado a la punta del PR, las 4 migraciones una a una con su huella,
+merge del PR (despliegue de la interfaz) y verificación de lo servido.
+
+| Paso | Estado |
+|---|---|
+| Push de `release/f5-trainerpro-20261205` | Pendiente |
+| PR y CI | Pendiente |
+| `main`, PR y catálogo sin cambios antes de la ventana; respaldo fresco | Pendiente |
+| Nuevo ensayo con la punta del PR | Pendiente |
+| Migraciones en producción (91 → 95), una a una con su huella | Pendiente |
+| Datos de producción frente al respaldo | Pendiente |
+| Merge del PR | Pendiente (lo hace Diego) |
+| Despliegue de Workers Builds | Pendiente |
+
+### I. Reversión verificada y respaldos
+
+**Respaldos** (fuera del repositorio, sin indexar, solo con acceso de SYSTEM y de la cuenta de Diego; contienen datos personales y no se suben):
+- `C:\Users\diego\genesis-backups\prod-f5-20261205` (historial 91, antes de F5): el del ensayo.
+- Respaldo fresco antes de la ventana: pendiente.
+
+**Reversión, en orden inverso y siempre desde la interfaz:**
+
+| Paso | Acción | Ensayado en la copia |
+|---|---|---|
+| Interfaz | Volver al despliegue anterior del Worker `genesis-os` (o revertir el merge con un PR). El servidor F5 sigue funcionando con la interfaz anterior | F: 9/9, F4 22/22 y F3 24/24 con la interfaz publicada |
+| F5.7 | `supabase/rollbacks/20261205040000_genesis_f5_triage_coverage_plan.revert.sql` y su fila del historial | D: huella previa exacta, datos intactos |
+| F5.2b | `supabase/rollbacks/20261205030000_genesis_f5_training_insights_facts.revert.sql` y su fila | D: los hechos derivados se retiran y se reconstruyen idénticos al reaplicar |
+| F5.2 | `supabase/rollbacks/20261205020000_genesis_f5_training_insights.revert.sql` y su fila | D: decisiones y referencias F5 al archivo privado, idénticas, y de vuelta al reaplicar |
+| F5.1 | `supabase/rollbacks/20261205010000_genesis_f5_training_execution_audit.revert.sql` y su fila | C y D: huella base, datos = respaldo; la revisión F5 se rechaza de forma explícita |
+
+Ninguna reversión borra sesiones, eventos de Disciplina, decisiones F4 ni filas de auditoría, tampoco las escritas después de F5 (D).
+Cada paso se aplica y se desregistra con `tools/release/apply-batch.mjs` desde la copia enlazada (`genesis-f5-prod`), igual que en el ensayo.
+La reversión no necesita el respaldo. Restaurarlo sobre producción solo tendría sentido si una reversión fallara, y sería una decisión aparte.
+
+### J. Verificación servida y pruebas de humo
+
+Pendiente del merge.
+
+### K. Limpieza y QA
+
+Pendiente: el laboratorio `genesis-restore` y la copia temporal de la interfaz publicada se retiran al terminar; los respaldos se conservan.
 
 ## F5.7 · Cierre de rendimiento de «Hoy»
 
@@ -636,7 +896,7 @@ Evidencia: `docs/audits/f5-trainerpro/review/f5.5-f53-performance.json` (entorno
 - Tras una reversión de F5.1, una sesión nueva con la revisión F5 se rechaza de forma explícita (el cliente nuevo no se
   degrada en silencio).
 
-**Publicación en producción** (no autorizada; requiere la revisión final de Diego y un plan propio):
+**Publicación en producción** (plan escrito en F5.7; autorizada y ejecutada en F5.8, ver esa sección):
 1. **Orden:** migraciones F5.1 → F5.2 → F5.2b → F5.7 **antes** del paquete de interfaz (Entreno e Historial no tienen respaldo en el
    navegador y mostrarían «no disponible en este servidor»).
 2. Plan como en fases anteriores: preflight, respaldo, ensayo sobre copia restaurada, huellas, registro verificado y
@@ -672,6 +932,8 @@ Rama `feat/fase-5-trainerpro-fatigue` (local, sin upstream ni push), desde `3e7a
 - integrar en `develop`, abrir PR o publicar;
 - tocar producción o sus banderas;
 - empezar F6.
+
+> **F5.8.** Diego revisó el cierre, avanzó `develop` y creó `f5-closed` (`5502d15`). La publicación está en la sección «F5.8».
 
 **Próximo paso (actualizado en F5.7):** F5 está cerrada en revisión y NO publicada. Falta la revisión final de Diego. Con su aprobación:
 1. Avance rápido de `develop` y etiqueta `f5-closed`.

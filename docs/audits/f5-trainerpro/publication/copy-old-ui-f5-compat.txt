@@ -1,0 +1,10 @@
+PASS G0 | interfaz publicada: copia en el commit indicado y sin cambios en src | esperado: bbcd99eac4396779e318b36f39dc80c8df705ec3/limpia | observado: bbcd99eac4396779e318b36f39dc80c8df705ec3/limpia
+PASS G1 | paquete de la interfaz publicada contra el laboratorio, sin producción y con las compuertas ausentes | esperado: true/false/0 | observado: true/false/0
+PASS C.1 | sesión F5 (omisión por dolor) registrada; la cola tiene PAIN_SIGNAL y PERFORMANCE_TREND de la atleta | esperado: true/PAIN_SIGNAL,PERFORMANCE_TREND | observado: true/PAIN_SIGNAL,PERFORMANCE_TREND
+PASS C.2 | interfaz publicada: las dos tarjetas F5 se ven como «Aviso de la bandeja» con Revisar, Posponer y Descartar | esperado: PERFORMANCE_TREND:Aviso de la bandeja:REVIEW,SNOOZE,DISMISS|PAIN_SIGNAL:Aviso de la bandeja:REVIEW,SNOOZE,DISMISS | observado: PERFORMANCE_TREND:Aviso de la bandeja:REVIEW,SNOOZE,DISMISS|PAIN_SIGNAL:Aviso de la bandeja:REVIEW,SNOOZE,DISMISS
+PASS C.3 | «Revisar» abre la ficha de la atleta (pestaña desconocida «history» → resumen, comportamiento de la interfaz publicada) | esperado: /coach/client/<uuid>?tab=overview | observado: /coach/client/<uuid>?tab=overview
+PASS C.4 | «Posponer 3 días» desde la interfaz publicada queda guardado en el servidor | esperado: 200/true | observado: 200/true
+PASS C.5 | móvil EN: la tarjeta de dolor se ve («Inbox notice») sin desbordar | esperado: Inbox notice/0 | observado: Inbox notice/0
+PASS C.6 | la atleta guarda desde Trainer Pro publicado: formato 1 sin revisión F5, con la serie registrada | esperado: 200/1/1/false/80 | observado: 200/1/1/false/80
+PASS Z | sin peticiones a producción ni errores de página | esperado: 0/0 | observado: 0/0
+RESUMEN F5 INTERFAZ PUBLICADA f5cb96a87: 9/9 PASS. Evidencia: .\.lab\review-evidence\f5-old-ui-f5cb96a87.json
