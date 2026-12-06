@@ -42,6 +42,7 @@ import { ATHLETE_LIMIT_MESSAGE, CUSTOM_PLAN_STUDY_MESSAGE, buildCustomPlanStudyR
 import { programActivationConfirmText, programPlanLabel, programSummaryText } from '../utils/programActivationText.js';
 import { goalLabel, goalNeedsClarification, goalReviewMessage } from '../utils/goalContract.js';
 import { legacyMacroTotals } from '../utils/legacyMacros.js';
+import ProgressZipButton from '../components/ProgressZipButton';
 
 const roundToHalf = (num) => Math.round(num * 2) / 2;
 
@@ -1357,6 +1358,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
                   <h2 className="text-sm font-black uppercase text-white flex items-center gap-2">
                     <Camera size={18} style={{ color: theme?.brandColor || '#f59e0b' }}/>{uiText(" Galería de Evaluación Corporal", locale)}</h2>
                   <p className="text-[10px] text-neutral-500 font-mono mt-1">{uiText("Fotos opcionales de frente, perfil y espalda. Un espacio vacío indica que no se compartió esa vista.", locale)}</p>
+                  <div className="mt-3"><ProgressZipButton photoSets={allPhotos} fileLabel={String(athlete?.id ?? '').slice(0, 8) || 'atleta'} /></div>
                 </div>
 
                 <div className="flex gap-2 overflow-x-auto w-full md:w-auto pb-1 scrollbar-hide">

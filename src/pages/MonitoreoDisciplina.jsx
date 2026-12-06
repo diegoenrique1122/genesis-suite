@@ -9,6 +9,8 @@ import { uploadAthletePhoto } from '../services/storageService';
 import { preparePhotoForUpload } from '../services/photoCompressionService.js';
 import { PhotoCompressionError, compressionErrorMessage } from '../utils/imageCompression.js';
 import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
+import { mealEvidenceLabel, useMealEvidenceStatus } from '../services/mealEvidenceService.js';
+import { recordPilotMetric } from '../services/pilotMetricsService.js';
 import {
   discardMealPhoto, disciplineErrorMessage, newRequestId, prepareMealPhoto, readDisciplineDay, toDisciplineError,
   uploadMealPhoto, writeDiscipline,
@@ -17,7 +19,7 @@ import {
   DECLARABLE_STATUSES, DISCIPLINE_STATUS, addDays, buildDayView, deviceTimeZone, formatMetrics, parseOptionalNumber, statusLabel,
 } from '../utils/disciplineToday.js';
 import {
-  Activity, AlertTriangle, ArrowLeft, Calendar, Camera, CheckCircle2, ChevronDown, ChevronUp, Droplet, Dumbbell, Footprints,
+  Activity, AlertTriangle, Archive, ArrowLeft, Calendar, Camera, CheckCircle2, ChevronDown, ChevronUp, Droplet, Dumbbell, Footprints,
   Image as ImageIcon, Loader2, MessageSquare, Moon, Plus, RefreshCw, Save, Scale, Utensils,
 } from 'lucide-react';
 
@@ -28,6 +30,10 @@ const STATUS_STYLE = {
   NO_REALIZADO: 'bg-red-500/20 text-red-400 border-red-500/50',
 };
 const card = 'bg-[#111] border border-neutral-800 rounded-3xl p-5 md:p-7 shadow-xl';
+// F6.3: errores de permiso que se cuentan (solo el código, sin datos).
+// Métrica F6.3 (apertura → primer guardado). Fuera del componente: la regla de pureza de React no admite Date.now en el cuerpo.
+const elapsedMs = (since) => Date.now() - since;
+const PERMISSION_CODES = new Set(['GENESIS_DISCIPLINE_ACCESS_DENIED', 'GENESIS_DISCIPLINE_WRITE_FORBIDDEN', 'GENESIS_DISCIPLINE_NOT_ELIGIBLE', 'GENESIS_DISCIPLINE_AUTH_REQUIRED']);
 
 function dateLabel(localDate, locale) {
   if (!localDate) return '';
@@ -83,12 +89,21 @@ function StatusButtons({ value, onChange, disabled, locale, name }) {
   );
 }
 
-function PhotoThumb({ path, urls, locale }) {
+// F6.1: una foto archivada (revisada o vencida) o no disponible se describe en texto; nunca se pide ni se muestra rota.
+function PhotoThumb({ path, urls, locale, status }) {
   if (!path) return null;
+  const archivedLabel = status ? mealEvidenceLabel(status.state) : null;
+  if (archivedLabel) {
+    return (
+      <span className="inline-flex max-w-[11rem] items-center gap-1.5 rounded-xl border border-neutral-700 px-2 py-1.5 text-[10px] leading-tight text-neutral-300" data-testid="meal-evidence-state" data-state={status.state}>
+        <Archive size={12} aria-hidden="true" className="shrink-0" />{uiText(archivedLabel, locale)}
+      </span>
+    );
+  }
   const url = urls[path];
   return url
     ? <a href={url} target="_blank" rel="noreferrer noopener" className="block w-14 h-14 rounded-xl overflow-hidden border border-neutral-700"><img src={url} alt={uiText('Foto de la comida', locale)} className="w-full h-full object-cover" /></a>
-    : <span className="w-14 h-14 rounded-xl border border-neutral-800 flex items-center justify-center text-neutral-600"><ImageIcon size={16} /></span>;
+    : <span className="w-14 h-14 rounded-xl border border-neutral-800 flex items-center justify-center text-neutral-600" role="img" aria-label={uiText(url === null ? 'Foto no disponible' : 'Cargando foto…', locale)}><ImageIcon size={16} aria-hidden="true" /></span>;
 }
 
 export default function MonitoreoDisciplina() {
@@ -110,6 +125,8 @@ export default function MonitoreoDisciplina() {
   const [athlete, setAthlete] = useState(null);
   const seq = useRef(0);
   const revisionRef = useRef(0);
+  // F6.3: tiempo de apertura → primer guardado de cada día cargado (una medición por carga, fuera de la ruta crítica).
+  const openedRef = useRef({ at: null, measured: true });
 
   const view = useMemo(() => (read && read.local_date ? buildDayView(read) : null), [read]);
 
@@ -121,6 +138,7 @@ export default function MonitoreoDisciplina() {
       const data = await readDisciplineDay({ localDate, deviceTimeZone: zone });
       if (mine !== seq.current) return; // una lectura más reciente ya está en camino
       revisionRef.current = Number(data?.record?.revision) || 0;
+      openedRef.current = { at: Date.now(), measured: false };
       setRead(data);
       setItems({});
       // Hábitos y nota se rellenan con lo guardado al cargar el día (vacío = sin dato).
@@ -148,18 +166,21 @@ export default function MonitoreoDisciplina() {
     return () => { active = false; };
   }, [load, navigate]);
 
-  // URLs firmadas de las fotos de este día (propias del atleta).
+  // Estado de cada foto (F6.1) y URLs firmadas solo de las activas. Una URL que falla se recuerda como null (sin reintentos en
+  // bucle) y se muestra como «Foto no disponible». Si el estado no se puede leer, se conserva el comportamiento anterior.
+  const photoPaths = useMemo(() => (view ? [...view.nutrition.items.map((i) => i.photoPath), ...view.nutrition.superseded.map((i) => i.photoPath),
+    ...view.nutrition.extras.map((e) => e.photoPath)].filter(Boolean) : []), [view]);
+  const evidence = useMealEvidenceStatus(athlete?.id ?? null, photoPaths);
   useEffect(() => {
-    if (!view) return undefined;
-    const paths = [...view.nutrition.items.map((i) => i.photoPath), ...view.nutrition.superseded.map((i) => i.photoPath),
-      ...view.nutrition.extras.map((e) => e.photoPath)].filter((p) => p && !photoUrls[p]);
+    if (evidence.loading) return undefined;
+    const paths = photoPaths.filter((p) => !(p in photoUrls) && (evidence.unknown || !evidence.statuses[p] || evidence.statuses[p].state === 'ACTIVE'));
     if (paths.length === 0) return undefined;
     let active = true;
     Promise.all(paths.map(async (p) => {
-      try { return [p, (await createEvidenceSignedUrl(p)).signedUrl]; } catch { return [p, null]; }
-    })).then((pairs) => { if (active) setPhotoUrls((cur) => ({ ...cur, ...Object.fromEntries(pairs.filter(([, u]) => u)) })); });
+      try { return [p, (await createEvidenceSignedUrl(p)).signedUrl || null]; } catch { return [p, null]; }
+    })).then((pairs) => { if (active) setPhotoUrls((cur) => ({ ...cur, ...Object.fromEntries(pairs) })); });
     return () => { active = false; };
-  }, [view, photoUrls]);
+  }, [photoPaths, photoUrls, evidence.loading, evidence.unknown, evidence.statuses]);
 
   const setItem = (key, patch) => setItems((cur) => ({ ...cur, [key]: { ...(cur[key] || {}), ...patch } }));
 
@@ -180,9 +201,14 @@ export default function MonitoreoDisciplina() {
         expectedRevision: pending.expected, payload: pending.payload, deviceTimeZone: zone });
       applyResult(res);
       setItem(key, { saving: false, savedAt: true, pending: null });
+      if (!openedRef.current.measured && openedRef.current.at) {
+        openedRef.current.measured = true;
+        recordPilotMetric('DISCIPLINE_SAVE', { durationMs: elapsedMs(openedRef.current.at) });
+      }
       return res;
     } catch (error) {
       const err = toDisciplineError(error);
+      if (PERMISSION_CODES.has(err.code)) recordPilotMetric('PERMISSION_ERROR', { code: err.code.replace(/^GENESIS_/, '') });
       setItem(key, { saving: false, error: err.code, conflict: err.conflict, pending: err.retryable ? pending : null });
       if (!err.retryable && onFail) await onFail(err);
       return null;
@@ -379,7 +405,7 @@ export default function MonitoreoDisciplina() {
                             {item.provenance === 'LEGACY' && <>{' · '}{uiText('registro anterior a la actualización', locale)}</>}
                           </p>
                         </div>
-                        <PhotoThumb path={item.photoPath} urls={photoUrls} locale={locale} />
+                        <PhotoThumb path={item.photoPath} urls={photoUrls} locale={locale} status={evidence.statuses[item.photoPath]} />
                       </div>
                       {writable && item.provenance !== 'LEGACY' && (
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:justify-between">
@@ -428,7 +454,7 @@ export default function MonitoreoDisciplina() {
                         {nutrition.extras.map((e) => (
                           <li key={e.key} className="flex items-center justify-between gap-2 text-[12px]">
                             <span>{e.label || uiText('Comida sin descripción', locale)}</span>
-                            <span className="flex items-center gap-2"><PhotoThumb path={e.photoPath} urls={photoUrls} locale={locale} />
+                            <span className="flex items-center gap-2"><PhotoThumb path={e.photoPath} urls={photoUrls} locale={locale} status={evidence.statuses[e.photoPath]} />
                               {writable && <button type="button" className="underline text-neutral-400" onClick={() => submit(e.key, 'LOG_EXTRA_MEAL', { extra_id: e.id, removed: true }, e.revision)}>{uiText('Quitar', locale)}</button>}</span>
                           </li>
                         ))}

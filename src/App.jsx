@@ -57,6 +57,7 @@ const MonitoreoDisciplina = lazy(() => import('./pages/MonitoreoDisciplina'));
 const AppTrainerPro = lazy(() => import('./pages/AppTrainerPro'));
 const WomensPerformance = lazy(() => import('./pages/WomensPerformance'));
 import { WOMENS_PERFORMANCE_PATH } from './services/womensPerformanceService';
+import SignupEmailConsentSync from './components/SignupEmailConsentSync';
 const Chat = lazy(() => import('./pages/Chat'));
 
 
@@ -915,6 +916,8 @@ export default function App() {
       <ThemeProvider>
 
         <LocaleProvider>
+
+        <SignupEmailConsentSync />
 
         <Suspense fallback={<RouteLoading />}>
         <Routes>

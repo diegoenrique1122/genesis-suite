@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, AlertTriangle, CalendarDays, Dumbbell, Footprints, HeartPulse, Loader2, Moon, RefreshCw, Utensils, Watch } from 'lucide-react';
 import { readAthleteWearable } from '../services/athleteMonitoringService';
 import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
+import { markMealEvidenceReviewed, mealEvidenceLabel, useMealEvidenceStatus } from '../services/mealEvidenceService.js';
+import { recordPilotMetric } from '../services/pilotMetricsService.js';
 import { disciplineErrorMessage, newRequestId, readDisciplineRange, setTrainingSchedule, toDisciplineError } from '../services/disciplineService.js';
 import { buildDayView, formatMetrics, rangeSummary, statusLabel } from '../utils/disciplineToday.js';
 
@@ -25,6 +27,39 @@ async function openEvidence(path) {
   } catch (error) {
     console.error('Genesis coach meal evidence:', error);
   }
+}
+
+// F6.1 · Evidencia de una comida para el coach Élite: abrir la foto activa, marcarla revisada (empieza el plazo de 24 h de la
+// política) o ver que ya está archivada. Si el estado no se puede leer, se conserva «Ver foto» como antes.
+function MealEvidence({ athleteId, path, evidence, locale }) {
+  const [state, setState] = useState({ saving: false, error: false, requestId: null });
+  if (!path) return null;
+  const status = evidence.statuses[path];
+  const archived = status ? mealEvidenceLabel(status.state) : null;
+  if (archived) {
+    return <span className="text-neutral-400" data-testid="coach-meal-evidence" data-state={status.state}>{uiText(archived, locale)}</span>;
+  }
+  const review = async () => {
+    const requestId = state.requestId ?? newRequestId();
+    setState({ saving: true, error: false, requestId });
+    try {
+      await markMealEvidenceReviewed({ athleteId, path, requestId });
+      setState({ saving: false, error: false, requestId: null });
+      evidence.refresh();
+    } catch (reviewError) {
+      if (reviewError?.code === '42501') recordPilotMetric('PERMISSION_ERROR', { code: 'MEAL_EVIDENCE_REVIEW' });
+      setState({ saving: false, error: true, requestId });
+    }
+  };
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2" data-testid="coach-meal-evidence" data-state={status?.state ?? 'UNKNOWN'}>
+      <button type="button" onClick={() => openEvidence(path)} className="underline text-blue-300">{uiText('Ver foto', locale)}</button>
+      {status?.state === 'ACTIVE' && (status.reviewedAt
+        ? <span className="text-neutral-400">{uiText('Revisada', locale)}{status.dueAt ? <>{' · '}{uiText('se archiva el ', locale)}{new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'es-ES', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(status.dueAt))}</> : null}</span>
+        : <button type="button" disabled={state.saving} onClick={review} className="underline text-emerald-300 disabled:opacity-50">{uiText('Marcar evidencia revisada', locale)}</button>)}
+      {state.error && <span role="alert" className="text-red-300">{uiText('No se pudo marcar. Reintenta.', locale)}</span>}
+    </span>
+  );
 }
 
 function ScheduleEditor({ athleteId, range, onSaved, locale }) {
@@ -116,8 +151,10 @@ function ScheduleEditor({ athleteId, range, onSaved, locale }) {
   );
 }
 
-function DayDetail({ day, view, onOpenTraining, locale }) {
+function DayDetail({ athleteId, day, view, onOpenTraining, locale }) {
   const n = view.nutrition;
+  const photoPaths = useMemo(() => [...n.items.map((i) => i.photoPath), ...n.superseded.map((d) => d.photoPath), ...n.extras.map((e) => e.photoPath)].filter(Boolean), [n]);
+  const evidence = useMealEvidenceStatus(athleteId, photoPaths);
   const t = view.training;
   const ctx = day.context;
   return (
@@ -168,15 +205,15 @@ function DayDetail({ day, view, onOpenTraining, locale }) {
                   <span>{i.title || `${uiText('Comida ', locale)}${i.number}`}</span><span className="text-neutral-500">·</span>
                   <strong>{statusLabel(i.status, locale)}</strong>
                   {i.provenance === 'LEGACY' && <span className="text-neutral-500">{uiText('(anterior a la actualización)', locale)}</span>}
-                  {i.photoPath && <button type="button" onClick={() => openEvidence(i.photoPath)} className="underline text-blue-300">{uiText('Ver foto', locale)}</button>}
+                  <MealEvidence athleteId={athleteId} path={i.photoPath} evidence={evidence} locale={locale} />
                 </li>
               ))}
               {n.superseded.map((d) => (
                 <li key={d.key} className="text-neutral-400">{d.title || `${uiText('Comida ', locale)}${d.number}`}{' · '}{statusLabel(d.status, locale)}{' · '}{uiText('versión ', locale)}{d.versionNumber ?? '—'}{' '}{uiText('(superada ese día; no se cuenta)', locale)}
-                  {d.photoPath && <button type="button" onClick={() => openEvidence(d.photoPath)} className="underline text-blue-300 ml-2">{uiText('Ver foto', locale)}</button>}</li>
+                  {d.photoPath && <span className="ml-2"><MealEvidence athleteId={athleteId} path={d.photoPath} evidence={evidence} locale={locale} /></span>}</li>
               ))}
               {n.legacyMeals.map((m, i) => <li key={`l${i}`} className="text-neutral-500">{m.title || `${uiText('Comida ', locale)}${m.number}`}{' · '}{statusLabel(m.status, locale)}{' '}{uiText('(registro anterior a la actualización; se muestra, no se cuenta)', locale)}</li>)}
-              {n.extras.map((e) => <li key={e.key} className="text-neutral-400">{uiText('Fuera del plan: ', locale)}{e.label || '—'}{e.photoPath && <button type="button" onClick={() => openEvidence(e.photoPath)} className="underline text-blue-300 ml-2">{uiText('Ver foto', locale)}</button>}</li>)}
+              {n.extras.map((e) => <li key={e.key} className="text-neutral-400">{uiText('Fuera del plan: ', locale)}{e.label || '—'}{e.photoPath && <span className="ml-2"><MealEvidence athleteId={athleteId} path={e.photoPath} evidence={evidence} locale={locale} /></span>}</li>)}
             </ul>
           )}
       </div>
@@ -314,7 +351,7 @@ export default function CoachMonitoringPanel({ athlete, onOpenNutrition, onOpenT
         </div>
       </div>
 
-      {current && <DayDetail day={current.raw} view={current.view} onOpenTraining={onOpenTraining} locale={locale} />}
+      {current && <DayDetail athleteId={athleteId} day={current.raw} view={current.view} onOpenTraining={onOpenTraining} locale={locale} />}
 
       <ScheduleEditor key={range?.schedules?.[0]?.id ?? 'none'} athleteId={athlete.id} range={range} onSaved={load} locale={locale} />
 

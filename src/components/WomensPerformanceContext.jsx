@@ -15,7 +15,8 @@ export function WomensPerformanceContext({ athlete, focus }) {
   if (!data?.available) return null;
 
   const share = data.share?.focus === focus ? data.share : null;
-  const guidance = buildWomensPerformanceGuidance(analyzeWomensPerformance(data.checkins), focus);
+  const guidance = buildWomensPerformanceGuidance(analyzeWomensPerformance(data.checkins), focus,
+    { professionalReview: data.guard?.professionalReview === true });
   return (
     <aside className="rounded-2xl border border-violet-500/30 bg-violet-950/25 p-4 text-sm">
       <Link to={WOMENS_PERFORMANCE_PATH} className="inline-flex items-center gap-2 font-semibold text-violet-200 hover:underline">
@@ -43,10 +44,12 @@ export function WomensPerformanceCoach({ athleteId }) {
   const share = data?.share;
   if (loading || !share) return null;
   const replyText = reply.requestId === share.requestId ? reply.text : '';
-  const guidance = share.summary ? buildWomensPerformanceGuidance(share.summary, share.focus) : null;
+  const professionalReview = share.professionalReview === true;
+  const guidance = share.summary || professionalReview
+    ? buildWomensPerformanceGuidance(share.summary ?? {}, share.focus, { professionalReview }) : null;
 
   function useSuggestedDraft() {
-    const text = buildWomensPerformanceCoachDraft(guidance).map((part) => uiText(part, locale)).join(' ').slice(0, 500);
+    const text = buildWomensPerformanceCoachDraft(guidance, { summaryShared: Boolean(share.summary) }).map((part) => uiText(part, locale)).join(' ').slice(0, 500);
     setReply({ requestId: share.requestId, text });
   }
 
@@ -70,6 +73,11 @@ export function WomensPerformanceCoach({ athleteId }) {
     <section className="rounded-2xl border border-violet-500/30 bg-[#171222] p-5 text-white">
       <h2 className="font-bold">{uiText("Women’s Performance", locale)}</h2>
       <p className="mt-2 text-sm text-neutral-300">{uiText("La atleta compartió una consulta sobre ", locale)}{uiText(WOMENS_FOCUS[share.focus],locale).toLowerCase()}.</p>
+      {professionalReview && (
+        <p role="note" className="mt-3 rounded-xl border border-amber-300/40 bg-amber-200/10 p-3 text-sm text-amber-50">
+          {uiText("Revisión profesional recomendada: la atleta declaró una situación que requiere criterio profesional. No propongas aumentar el déficit ni la exigencia desde esta consulta.", locale)}
+        </p>
+      )}
       {share.summary && (
         <div className="mt-3 grid gap-2 rounded-xl border border-violet-500/20 bg-black/20 p-3 text-sm sm:grid-cols-3">
           <p><span className="block text-xs text-neutral-400">{uiText("Energía · 28 días", locale)}</span>{share.summary.averageEnergy ?? '—'}{share.summary.averageEnergy != null ? '/5' : ''}</p>

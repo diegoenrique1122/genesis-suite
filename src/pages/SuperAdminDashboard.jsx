@@ -2,6 +2,7 @@ import { uiText } from '../i18n/interfaceText.js';
 import { useTheme } from '../contexts/ThemeContext';
 import AdminChatDock from '../components/AdminChatDock';
 import AdminAnalytics from '../components/AdminAnalytics';
+import PilotMetricsPanel from '../components/PilotMetricsPanel';
 import { normalizeAdminPlan } from '../services/adminAnalytics';
 import { accountStatusLabel, adminPlanLabel, coachRequestLabel } from '../utils/adminDisplayText.js';
 import GenesisLoading from '../components/GenesisLoading';
@@ -12,7 +13,7 @@ import {
   Users, ShieldAlert, CheckCircle2,
   Trash2, PauseCircle, PlayCircle, Loader2, LogOut,
   Eye, Palette, UserCheck, RefreshCcw, Settings,
-  Upload, AtSign, LayoutDashboard, Globe, Edit3
+  Upload, AtSign, LayoutDashboard, Globe, Edit3, BarChart3
 } from 'lucide-react';
 import LocaleToggle from '../components/LocaleToggle';
 import { useLocale } from '../contexts/LocaleContext';
@@ -647,6 +648,9 @@ export default function SuperAdminDashboard() {
             <button onClick={() => setActiveTab('SETTINGS')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'SETTINGS' ? 'bg-white text-black shadow-lg' : 'text-neutral-500 hover:text-white bg-black/30 border border-transparent hover:border-neutral-700'}`}>
               <Settings size={14}/> {copy("Ajustes", "Settings")}
             </button>
+            <button onClick={() => setActiveTab('METRICS')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'METRICS' ? 'bg-white text-black shadow-lg' : 'text-neutral-500 hover:text-white bg-black/30 border border-transparent hover:border-neutral-700'}`}>
+              <BarChart3 size={14}/> {copy("Métricas del piloto", "Pilot metrics")}
+            </button>
 
             <div className="w-px h-6 bg-neutral-800 mx-2 hidden sm:block"></div>
 
@@ -924,6 +928,8 @@ export default function SuperAdminDashboard() {
           </tbody></table></div>
           {!directoryAthletes.length && <p className="py-8 text-center text-sm opacity-70">{copy('No hay atletas que coincidan con este filtro.','No athletes match this filter.')}</p>}
         </section>}
+
+        {activeTab === 'METRICS' && <PilotMetricsPanel />}
 
         {activeTab === 'SETTINGS' && (
            <div className="animate-in fade-in slide-in-from-right-4 duration-500 max-w-5xl mx-auto space-y-8">

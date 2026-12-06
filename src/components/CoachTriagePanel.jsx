@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Inbox, Loader2, RefreshCw, Search, X } from 'lucide-react';
 import { supabase } from '../supabaseClient';
+import { recordPilotMetric } from '../services/pilotMetricsService.js';
 import { useLocale } from '../contexts/LocaleContext';
 import { GenesisEmptyState, GenesisSectionHeading, GenesisSurface } from './ui/GenesisUi';
 import {
@@ -127,12 +128,15 @@ export default function CoachTriagePanel({ client = supabase }) {
       setCards(Array.isArray(data.cards) ? data.cards : []);
       setCursor(data.next_cursor || null);
       setStatus('ready');
+      // F6.3: denominador de la tasa de acción (tarjetas abiertas vistas hoy; el servidor guarda el máximo del día).
+      const openTotal = Number(data?.totals?.OPEN);
+      if (!queue && state === 'OPEN' && !search && Number.isInteger(openTotal)) recordPilotMetric('TRIAGE_VIEW', { count: openTotal }, client);
     } catch (error) {
       if (current !== sequence.current) return;
       setLoadError(toTriageError(error));
       setStatus('error');
     }
-  }, [service, queue, state, search]);
+  }, [service, client, queue, state, search]);
 
   useEffect(() => {
     let cancelled = false;

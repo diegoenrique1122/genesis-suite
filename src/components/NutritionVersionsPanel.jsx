@@ -8,6 +8,7 @@ import { createNutritionPlanService, describeSelection, programWritable, schedul
 import { createNutritionProposalService, localDatePlus } from '../services/nutritionProposalService';
 import NutritionDraftEditor from './NutritionDraftEditor';
 import NutritionProposalPanel from './NutritionProposalPanel';
+import { createActiveTimer, recordPilotMetric } from '../services/pilotMetricsService.js';
 
 const SCHEDULE_LABELS = { SCHEDULE: 'Programar', UNSCHEDULE: 'Cancelar programación', REPEAT: 'Repetir semana' };
 
@@ -57,6 +58,16 @@ export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation 
   const [pending, setPending] = useState(null); // { versionId, action }
   const [surveyForm, setSurveyForm] = useState(null);
   const [editor, setEditor] = useState(null); // { versionId: string | null }
+  // F6.3: tiempo ACTIVO (pestaña visible) de cada sesión del editor de borrador; se envía al cerrarlo, fuera de la ruta crítica.
+  const editorOpen = editor !== null;
+  useEffect(() => {
+    if (!editorOpen) return undefined;
+    const timer = createActiveTimer();
+    return () => {
+      const activeMs = timer.stop();
+      if (activeMs >= 1000) recordPilotMetric('NUTRITION_EDITOR_ACTIVE', { durationMs: activeMs });
+    };
+  }, [editorOpen]);
   const [note, setNote] = useState('');
   const [notice, setNotice] = useState(null); // { tone: 'ok' | 'warn', text }
 

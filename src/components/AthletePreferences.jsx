@@ -4,6 +4,7 @@ import { Check, Globe2, Loader2, Ruler, X } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { useLocale } from '../contexts/LocaleContext';
 import { useTheme } from '../contexts/ThemeContext';
+import EmailPreferencesPanel from './EmailPreferencesPanel';
 
 const COPY = {
   es: {
@@ -115,7 +116,7 @@ export default function AthletePreferences({ onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-label={labels.title}>
-      <section className="w-full max-w-md rounded-3xl border bg-[#111] p-6 shadow-2xl" style={{ borderColor: `${brandColor}66` }}>
+      <section className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-3xl border bg-[#111] p-6 shadow-2xl" style={{ borderColor: `${brandColor}66` }}>
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
             <h2 className="text-lg font-black uppercase tracking-wide text-white">{labels.title}</h2>
@@ -158,6 +159,10 @@ export default function AthletePreferences({ onClose }) {
             <button type="button" onClick={savePreferences} disabled={saving} className="flex min-h-[52px] w-full items-center justify-center rounded-xl px-4 text-xs font-black uppercase tracking-widest text-black transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60" style={{ backgroundColor: brandColor }}>
               {saving ? <Loader2 className="animate-spin" size={18} /> : labels.save}
             </button>
+
+            <div className="border-t border-neutral-800 pt-6">
+              <EmailPreferencesPanel brandColor={brandColor} />
+            </div>
           </div>
         )}
       </section>

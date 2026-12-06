@@ -6,6 +6,8 @@ import { Loader2, Mail, Lock } from 'lucide-react';
 import LocaleToggle from '../components/LocaleToggle';
 import { useLocale } from '../contexts/LocaleContext';
 import { isCoachAthleteInvitationsEnabled, readInviteFromSearch, stashInviteCode } from '../utils/invitationFlags';
+import SignupEmailChoices from '../components/SignupEmailChoices';
+import { signupEmailMetadata } from '../services/emailPreferencesService.js';
 
 export default function RegisterAthlete() {
   const { locale } = useLocale();
@@ -16,6 +18,7 @@ export default function RegisterAthlete() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [emailChoices, setEmailChoices] = useState({ coachFollowUp: false, articlesOffers: false });
 
   // Enlace de invitación (compuerta F1.4): el código pasa a sessionStorage y se retira de la URL; nunca se escribe en registros.
   useEffect(() => {
@@ -34,7 +37,7 @@ export default function RegisterAthlete() {
       const { data, error: authError } = await supabase.auth.signUp({
         email: email.trim().toLowerCase(),
         password,
-        options: { data: { genesis_registration_type: 'ATHLETE' } },
+        options: { data: { genesis_registration_type: 'ATHLETE', ...signupEmailMetadata({ audience: 'B2B2C', ...emailChoices, locale }) } },
       });
 
       if (authError) throw authError;
@@ -77,6 +80,7 @@ export default function RegisterAthlete() {
             <label className="text-[10px] uppercase font-bold text-neutral-500 mb-1 block">{t('password')}</label>
             <div className="relative"><Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600" size={16} /><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength="6" className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder="........" /></div>
           </div>
+          <SignupEmailChoices audience="B2B2C" value={emailChoices} onChange={setEmailChoices} />
           <button type="submit" disabled={loading} className="w-full bg-amber-500 text-black font-black uppercase tracking-widest text-xs py-4 rounded-xl hover:opacity-90 transition-opacity flex justify-center mt-6">{loading ? <Loader2 size={16} className="animate-spin" /> : t('createAndContinue')}</button>
         </form>
         <div className="mt-6 text-center border-t border-neutral-800 pt-6 relative z-10"><Link to="/" className="text-[10px] font-mono text-neutral-500 hover:text-white uppercase transition-colors">&larr; {t('existingAccount')}</Link></div>

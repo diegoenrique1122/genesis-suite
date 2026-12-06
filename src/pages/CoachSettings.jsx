@@ -10,6 +10,7 @@ import GenesisTabs from '../components/ui/GenesisTabs';
 import { loadCoachSettings, coachRegistrationLink } from '../services/coachSettingsService';
 import { COACH_PLAN_IDS, getCoachAthleteLimit } from '../core/plans/planDefinitions.js';
 import { programTierLabel } from '../utils/programActivationText.js';
+import EmailPreferencesPanel from '../components/EmailPreferencesPanel';
 import {
   ArrowLeft, User, Lock, Send,
   CheckCircle2, Loader2, Building2, Upload, Palette, AtSign, CreditCard,
@@ -376,6 +377,9 @@ export default function CoachSettings() {
               </button>
             </fieldset>
             </form>
+            <div className="border-t border-neutral-800/50 pt-6">
+              <EmailPreferencesPanel brandColor="#f59e0b" />
+            </div>
           </div>
         )}
 
