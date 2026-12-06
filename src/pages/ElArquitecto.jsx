@@ -452,7 +452,7 @@ export default function ElArquitecto() {
       {/* 🔮 MODAL DE BANNERS DINÁMICOS */}
       {selectedAlertModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className={`bg-[#111] border rounded-3xl max-w-md w-full p-6 shadow-2xl relative animate-in zoom-in-95 duration-200 ${getAlertClasses(selectedAlertModal.color).border}`}>
+          <div className={`bg-[#111] border rounded-3xl max-w-md w-full p-6 shadow-2xl relative genesis-enter-scale ${getAlertClasses(selectedAlertModal.color).border}`}>
             <button type="button" aria-label={uiText("Cerrar", locale)} onClick={() => setSelectedAlertModal(null)} className="absolute top-4 right-4 text-neutral-500 hover:text-white"><X size={20}/></button>
             <div className={`w-12 h-12 rounded-xl mb-4 flex items-center justify-center border ${getAlertClasses(selectedAlertModal.color).bg} ${getAlertClasses(selectedAlertModal.color).border} ${getAlertClasses(selectedAlertModal.color).text}`}><Bell size={20}/></div>
             <h2 className={`text-lg font-black uppercase mb-2 ${getAlertClasses(selectedAlertModal.color).text}`}>{selectedAlertModal.title}</h2>
@@ -567,7 +567,7 @@ export default function ElArquitecto() {
           </div>
 
           {vipExpanded && athlete?.b2c_plan === 'ELITE' && (
-            <div className="relative p-6 pt-0 animate-in slide-in-from-top-4 duration-300 border-t border-amber-500/20 mt-2">
+            <div className="relative p-6 pt-0 genesis-enter border-t border-amber-500/20 mt-2">
 
               {routineStatus !== 'APPROVED' && (
                 <div className="absolute inset-0 z-20 bg-[#0a0a0a]/80 backdrop-blur-[8px] flex flex-col items-center justify-center rounded-b-3xl">

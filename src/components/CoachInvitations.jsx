@@ -185,7 +185,7 @@ export default function CoachInvitations({ coachPlan = null }) {
 
           {created && (
             <div data-testid="invite-created" className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
-              <p className="text-xs text-amber-300">
+              <p className="text-xs genesis-text-warning">
                 {copy(
                   `Comparte este enlace por tu propio canal con ${created.email}. Solo se muestra ahora: si lo pierdes, revoca la invitación y crea otra. Vence el ${fmt(created.expires_at)}.`,
                   `Share this link through your own channel with ${created.email}. It is shown only now: if you lose it, revoke the invitation and create another. Expires ${fmt(created.expires_at)}.`

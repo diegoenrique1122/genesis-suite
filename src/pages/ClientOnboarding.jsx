@@ -620,7 +620,7 @@ export default function ClientOnboarding() {
           className="space-y-5 relative z-10"
         >
           {step === 1 && (
-            <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-500">
+            <div className="space-y-4 genesis-enter">
               <div>
                 <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Código de Invitación del Coach", locale)}</label>
                 <input
@@ -711,7 +711,7 @@ export default function ClientOnboarding() {
           )}
 
           {step === 2 && (
-            <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-500">
+            <div className="space-y-4 genesis-enter">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
@@ -813,7 +813,7 @@ export default function ClientOnboarding() {
           )}
 
           {step === 3 && (
-            <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-500">
+            <div className="space-y-5 genesis-enter">
               <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex items-start gap-3">
                 <AlertTriangle
                   size={20}
@@ -878,7 +878,7 @@ export default function ClientOnboarding() {
           )}
 
           {step === 4 && (
-            <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-500">
+            <div className="space-y-5 genesis-enter">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 rounded-xl bg-neutral-900 flex items-center justify-center border border-neutral-700">
                   <Scale className="text-white" size={20} />

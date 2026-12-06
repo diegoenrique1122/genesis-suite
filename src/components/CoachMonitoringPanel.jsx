@@ -103,7 +103,7 @@ function ScheduleEditor({ athleteId, range, onSaved, locale }) {
           {uiText('entreno: ', locale)}{latest.training_days.map((d) => days[d - 1]).join(', ') || '—'}{' · '}
           {uiText('descanso: ', locale)}{latest.rest_days.map((d) => days[d - 1]).join(', ') || '—'}
         </p>
-      ) : <p className="text-[11px] text-amber-300 mt-2">{uiText('Sin calendario: la planificación de entrenamiento del atleta es desconocida.', locale)}</p>}
+      ) : <p className="text-[11px] genesis-text-warning mt-2">{uiText('Sin calendario: la planificación de entrenamiento del atleta es desconocida.', locale)}</p>}
       <div className="grid grid-cols-7 gap-1 mt-3" role="group" aria-label={uiText('Días de la semana', locale)}>
         {[1, 2, 3, 4, 5, 6, 7].map((d) => (
           <button key={d} type="button" onClick={() => cycle(d)} data-weekday={d} data-value={pattern[d] ?? 'NONE'}
@@ -168,7 +168,7 @@ function DayDetail({ athleteId, day, view, onOpenTraining, locale }) {
           <p className="text-xs mt-1">{uiText('Nutrición: ', locale)}
             {n.planning === 'KNOWN' ? <>{n.items.length}{uiText(' comidas', locale)}{n.versionNumber ? <>{' · '}{uiText('versión ', locale)}{n.versionNumber}</> : null}</>
               : uiText({ NONE: 'sin comidas previstas ese día', DAY_TYPE_REQUIRED: 'falta el tipo de día (plan con variantes)', NO_PLAN: 'sin plan vigente', NOT_APPLICABLE: 'no incluida', UNKNOWN: 'sin registro de lo previsto', READ_FAILED: 'error al leer el plan', LEGACY: 'registro anterior a la actualización (se muestra, no se cuenta)' }[n.planning] || '', locale)}</p>
-          {day.contexts_count > 1 && <p className="text-[11px] text-amber-300 mt-2">{uiText('Lo previsto cambió durante el día (', locale)}{day.contexts_count}{uiText(' instantáneas). Se muestra la última.', locale)}</p>}
+          {day.contexts_count > 1 && <p className="text-[11px] genesis-text-warning mt-2">{uiText('Lo previsto cambió durante el día (', locale)}{day.contexts_count}{uiText(' instantáneas). Se muestra la última.', locale)}</p>}
         </div>
         <div className="rounded-2xl border border-neutral-800 bg-black p-4" data-testid="coach-trainer-pro">
           <p className="text-[10px] uppercase tracking-widest font-black text-neutral-500">{uiText('Registro de Trainer Pro', locale)}</p>
@@ -222,8 +222,8 @@ function DayDetail({ athleteId, day, view, onOpenTraining, locale }) {
         <p className="text-[10px] uppercase tracking-widest font-black text-neutral-500 mb-2">{uiText('Datos faltantes', locale)}</p>
         <ul className="text-xs space-y-1">
           {view.pending.map((p, i) => <li key={p.key || i}>{p.scope === 'DAY_TYPE' ? uiText('Tipo de día sin declarar (plan con variantes)', locale) : p.scope === 'TRAINING' ? uiText('Entrenamiento previsto sin registro', locale) : <>{uiText('Sin registrar: ', locale)}{p.title || `${uiText('Comida ', locale)}${p.number}`}</>}</li>)}
-          {view.flags.contextUnknown && <li className="text-amber-300">{uiText('Planificación desconocida para parte del día: no se calcula adherencia de ese ámbito.', locale)}</li>}
-          {view.flags.detailInsufficient && <li className="text-amber-300">{uiText('Sesión sin detalle suficiente: cuenta como registrada, no como incumplimiento.', locale)}</li>}
+          {view.flags.contextUnknown && <li className="genesis-text-warning">{uiText('Planificación desconocida para parte del día: no se calcula adherencia de ese ámbito.', locale)}</li>}
+          {view.flags.detailInsufficient && <li className="genesis-text-warning">{uiText('Sesión sin detalle suficiente: cuenta como registrada, no como incumplimiento.', locale)}</li>}
           {view.habits.water === null && view.habits.sleep === null && view.habits.steps === null && <li className="text-neutral-500">{uiText('Hábitos sin dato (no se registran como 0).', locale)}</li>}
           {view.pending.length === 0 && !view.flags.contextUnknown && !view.flags.detailInsufficient && <li className="text-neutral-500">{uiText('Nada pendiente con lo previsto.', locale)}</li>}
         </ul>
@@ -332,7 +332,7 @@ export default function CoachMonitoringPanel({ athlete, onOpenNutrition, onOpenT
               <p className="text-[10px] uppercase tracking-widest font-black text-neutral-500 flex items-center gap-2"><Icon size={14} />{uiText(label, locale)}</p>
               <p className="text-xs mt-2"><span className="text-neutral-500">{uiText('Días cerrados: ', locale)}</span><strong data-testid={`week-${scope}-closed`}>{formatMetrics(summary[scope].closed, locale)}</strong></p>
               <p className="text-xs mt-1"><span className="text-neutral-500">{uiText('Hoy (abierto): ', locale)}</span><span data-testid={`week-${scope}-open`}>{formatMetrics(summary[scope].open, locale)}</span></p>
-              {summary[scope].unknownDays > 0 && <p className="text-[11px] text-amber-300 mt-1">{summary[scope].unknownDays}{uiText(' día(s) sin planificación conocida: no cuentan en el denominador.', locale)}</p>}
+              {summary[scope].unknownDays > 0 && <p className="text-[11px] genesis-text-warning mt-1">{summary[scope].unknownDays}{uiText(' día(s) sin planificación conocida: no cuentan en el denominador.', locale)}</p>}
               {summary[scope].legacyDays > 0 && <p className="text-[11px] text-neutral-400 mt-1">{summary[scope].legacyDays}{uiText(' día(s) con registros anteriores a la actualización: se muestran, no se cuentan.', locale)}</p>}
               {summary[scope].readFailedDays > 0 && <p className="text-[11px] text-red-300 mt-1">{uiText('Lectura del plan fallida hoy: no se calcula.', locale)}</p>}
             </div>

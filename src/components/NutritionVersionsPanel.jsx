@@ -14,7 +14,7 @@ const SCHEDULE_LABELS = { SCHEDULE: 'Programar', UNSCHEDULE: 'Cancelar programac
 
 const STATUS = {
   DRAFT: ['Borrador', 'text-neutral-300 border-neutral-600'],
-  PENDING_REVIEW: ['Pendiente de revisión', 'text-amber-300 border-amber-500/40'],
+  PENDING_REVIEW: ['Pendiente de revisión', 'genesis-text-warning border-amber-500/40'],
   APPROVED: ['Aprobada', 'text-emerald-300 border-emerald-500/40'],
   REJECTED: ['Rechazada', 'text-rose-300 border-rose-500/40'],
 };
@@ -214,7 +214,7 @@ export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation 
         <p className="mt-3 flex items-center gap-2 text-xs text-neutral-400"><Lock size={13} aria-hidden="true" />{uiText(" Solo lectura: tu plan de coach no permite gestionar la nutrición.", locale)}</p>
       ) : null}
       {canManage && !writable ? (
-        <p className="mt-3 flex items-center gap-2 text-xs text-amber-300"><Clock3 size={13} aria-hidden="true" />{uiText(" El programa no admite cambios ahora (debe estar programado o activo y dentro de su vigencia).", locale)}</p>
+        <p className="mt-3 flex items-center gap-2 text-xs genesis-text-warning"><Clock3 size={13} aria-hidden="true" />{uiText(" El programa no admite cambios ahora (debe estar programado o activo y dentro de su vigencia).", locale)}</p>
       ) : null}
       {notice ? (
         <p role="status" className={`mt-3 flex items-start gap-2 rounded-xl border p-3 text-sm ${notice.tone === 'ok' ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-200' : 'border-amber-500/30 bg-amber-500/5 text-amber-200'}`}>
@@ -266,7 +266,7 @@ export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation 
                       </span>
                     ) : null}
                     {isActive && selection.kind === 'VERSION_SCHEDULED' ? <span className="rounded-full border border-sky-500/40 px-2 py-1 text-[10px] font-black uppercase text-sky-300">{uiText("Futura", locale)}</span> : null}
-                    {isActive && selection.kind === 'VERSION_EXPIRED' ? <span className="rounded-full border border-amber-500/40 px-2 py-1 text-[10px] font-black uppercase text-amber-300">{uiText("Vencida", locale)}</span> : null}
+                    {isActive && selection.kind === 'VERSION_EXPIRED' ? <span className="rounded-full border border-amber-500/40 px-2 py-1 text-[10px] font-black uppercase genesis-text-warning">{uiText("Vencida", locale)}</span> : null}
                     {isScheduled ? <span data-testid="scheduled-badge" className="rounded-full border border-sky-500/40 px-2 py-1 text-[10px] font-black uppercase text-sky-300">{uiText("Programada", locale)}</span> : null}
                     <span className={`rounded-full border px-2 py-1 text-[10px] font-black uppercase ${tone}`}>{uiText(label,locale)}</span>
                   </span>

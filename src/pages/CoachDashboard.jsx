@@ -1,8 +1,8 @@
 import { uiText } from '../i18n/interfaceText.js';
 import { programTierLabel } from '../utils/programActivationText.js';
 import GenesisLoading from '../components/GenesisLoading';
-import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { useTheme } from '../contexts/ThemeContext';
 import {
@@ -12,11 +12,16 @@ import {
 } from 'lucide-react';
 import CoachInvitations from '../components/CoachInvitations';
 import CoachTriagePanel from '../components/CoachTriagePanel';
-import { canCoachSellAthletePlan, getCoachCapacityState } from '../core/plans/planDefinitions.js';
+import { canCoachSellAthletePlan } from '../core/plans/planDefinitions.js';
 import { isCoachAthleteInvitationsEnabled } from '../utils/invitationFlags';
 import { useLocale } from '../contexts/LocaleContext';
 import NotificationCenter from '../components/NotificationCenter';
-import GenesisAppShell from '../components/layout/GenesisAppShell';
+import CommandCenterShell from '../components/layout/CommandCenterShell';
+import LocaleToggle from '../components/LocaleToggle';
+import { useNativeDialog } from '../components/ui/useNativeDialog.js';
+import { capacityFromServer } from '../utils/coachCapacity.js';
+import { buildCoachPaletteItems } from '../utils/commandPalette.js';
+import { COACH_VIEWS, layoutFromParam, nextViewParams, viewFromParam } from '../utils/commandCenterViews.js';
 import {
   GenesisEmptyState,
   GenesisMetric,
@@ -45,10 +50,24 @@ export default function CoachDashboard() {
   const [roster, setRoster] = useState([]);
   const [stats, setStats] = useState({ total: 0, pending: 0, active: 0, waiting: 0 });
 
-  const [activeTab, setActiveTab] = useState('ROSTER');
+  // F7.1: la vista vive en la URL (?view=today&layout=board): recarga, enlaces directos y Atrás/Adelante la conservan.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = viewFromParam(COACH_VIEWS, searchParams.get('view'));
+  const todayLayout = layoutFromParam(searchParams.get('layout'));
+  const selectView = useCallback((view, options = {}) => {
+    setSearchParams((current) => nextViewParams(current, COACH_VIEWS, view, options));
+  }, [setSearchParams]);
+
+  // Plazas con los datos y topes del servidor (genesis_coach_athlete_capacity: 5, 15 o 149).
+  const [capacity, setCapacity] = useState({ status: 'loading', state: null });
 
   const [showAcquisitionModal, setShowAcquisitionModal] = useState(false);
-  const [copiedCode, setCopiedCode] = useState(null);
+  const closeAcquisition = useCallback(() => setShowAcquisitionModal(false), []);
+  const { ref: acquisitionRef, onBackdropClick: onAcquisitionBackdrop } = useNativeDialog(showAcquisitionModal, closeAcquisition);
+  // Copiar: el éxito se muestra solo tras confirmar el portapapeles; un error conserva el botón y se anuncia.
+  const [copyState, setCopyState] = useState({ code: null, status: 'idle' });
+  const copyTimer = useRef(null);
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 const fetchDashboardData = useCallback(async () => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -60,6 +79,7 @@ const fetchDashboardData = useCallback(async () => {
       const [
         { data: athletesData, error: athletesError },
         { data: activityData, error: activityError },
+        capacityResult,
       ] = await Promise.all([
         supabase
           .from('athletes_profile')
@@ -68,7 +88,14 @@ const fetchDashboardData = useCallback(async () => {
           .order('created_at', { ascending: false }),
 
         supabase.rpc('get_coach_roster_activity'),
+        supabase.rpc('genesis_coach_athlete_capacity'),
       ]);
+
+      // Si la función no responde (o no aplica, p. ej. Super Admin en modo coach), no se inventa un recuento en el cliente.
+      const serverCapacity = capacityResult?.error ? null : capacityFromServer(capacityResult?.data);
+      setCapacity(serverCapacity
+        ? { status: 'ready', state: serverCapacity }
+        : { status: /GENESIS_CAPACITY_COACH_REQUIRED/.test(String(capacityResult?.error?.message || '')) ? 'not-applicable' : 'unavailable', state: null });
 
       if (athletesError) throw athletesError;
       if (activityError) throw activityError;
@@ -165,14 +192,52 @@ const fetchDashboardData = useCallback(async () => {
     };
   }, [fetchDashboardData]);
 
-  const handleCopy = (code) => {
-    if (!code || code === 'N/A') return;
-    navigator.clipboard.writeText(code);
-    setCopiedCode(code);
-    setTimeout(() => setCopiedCode(null), 2000);
+  const handleCopy = async (code, label) => {
+    if (!code || copyState.status === 'copying') return;
+    setCopyState({ code, label, status: 'copying' });
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('clipboard');
+      await navigator.clipboard.writeText(code);
+    } catch {
+      setCopyState({ code, label, status: 'error' });
+      return;
+    }
+    setCopyState({ code, label, status: 'copied' });
+    window.clearTimeout(copyTimer.current);
+    copyTimer.current = window.setTimeout(() => {
+      setCopyState((current) => (current.code === code && current.status === 'copied' ? { code: null, status: 'idle' } : current));
+    }, 2000);
   };
 
   const handleLogout = async () => { await supabase.auth.signOut(); navigate('/'); };
+
+  // Paleta: solo lo ya cargado (roster autorizado del coach); destinos filtrados por el plan del coach.
+  const paletteItems = useMemo(() => buildCoachPaletteItems({
+    locale,
+    role: theme?.role === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'COACH',
+    coachPlan: coachProfile?.b2b_plan ?? null,
+    roster,
+    invitationsVisible: isCoachAthleteInvitationsEnabled() && canCoachSellAthletePlan(coachProfile?.b2b_plan, 'IGNICION'),
+  }), [locale, theme?.role, coachProfile?.b2b_plan, roster]);
+
+  const handlePaletteSelect = useCallback((item) => {
+    const action = item?.action;
+    if (!action) return;
+    if (action.type === 'view') {
+      selectView(action.view, { layout: action.view === 'TODAY' ? action.layout || 'list' : undefined });
+    } else if (action.type === 'navigate') {
+      navigate(action.to);
+    } else if (action.command === 'acquisition') {
+      setShowAcquisitionModal(true);
+    } else if (action.command === 'invitations') {
+      selectView('ROSTER');
+      window.requestAnimationFrame(() => {
+        const target = document.getElementById('coach-invitations-anchor');
+        target?.scrollIntoView({ block: 'start' });
+        target?.focus({ preventScroll: true });
+      });
+    }
+  }, [navigate, selectView]);
 
   if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
 
@@ -181,45 +246,60 @@ const fetchDashboardData = useCallback(async () => {
   // Venta de códigos y tope de atletas activos desde la fuente única de planes (F0). El servidor aplica lo mismo.
   const canSellEvo = canCoachSellAthletePlan(coachProfile?.b2b_plan, 'EVOLUCION');
   const canSellElite = canCoachSellAthletePlan(coachProfile?.b2b_plan, 'ELITE');
-  const seatState = getCoachCapacityState({ plan: coachProfile?.b2b_plan, activeCount: stats.active });
+  // Plazas: SIEMPRE la respuesta del servidor (activos, programados y en pausa vigentes frente al tope del plan).
+  const seatState = capacity.state;
+  const seatLimit = seatState ? (seatState.serverLimit ?? seatState.limit) : null;
+  const invitationsVisible = isCoachAthleteInvitationsEnabled() && canCoachSellAthletePlan(coachProfile?.b2b_plan, 'IGNICION');
 
-  const codeIGN = coachProfile?.invite_code_ignicion || (coachProfile?.coach_code ? `IGN-${coachProfile.coach_code}` : copy('Pendiente Súper Admin', 'Pending Super Admin'));
-  const codeEVO = coachProfile?.invite_code_evolucion || (coachProfile?.coach_code ? `EVO-${coachProfile.coach_code}` : copy('Pendiente Súper Admin', 'Pending Super Admin'));
-  const codePRO = coachProfile?.invite_code_elite || (coachProfile?.coach_code ? `PRO-${coachProfile.coach_code}` : copy('Pendiente Súper Admin', 'Pending Super Admin'));
+  // Un código sin asignar no se puede copiar (en ES y en EN): se decide por el dato, no por el texto mostrado.
+  const pendingCode = copy('Pendiente Súper Admin', 'Pending Super Admin');
+  const inviteCode = (stored, prefix) => stored || (coachProfile?.coach_code ? `${prefix}-${coachProfile.coach_code}` : null);
+  const codeIGN = inviteCode(coachProfile?.invite_code_ignicion, 'IGN');
+  const codeEVO = inviteCode(coachProfile?.invite_code_evolucion, 'EVO');
+  const codePRO = inviteCode(coachProfile?.invite_code_elite, 'PRO');
 
   const coachFirstName =
     (coachProfile?.full_name || 'Coach').split(' ')[0];
 
+  const viewLabels = {
+    ROSTER: copy('Mi Tribu', 'My Roster'),
+    TODAY: copy('Hoy', 'Today'),
+    TRACKING: copy('Seguimiento', 'Tracking'),
+  };
   const navigation = [
-    {
-      id: 'ROSTER',
-      label: copy('Mi Tribu', 'My Roster'),
-      icon: Users,
-      active: activeTab === 'ROSTER',
-      onSelect: () => setActiveTab('ROSTER'),
-    },
-    {
-      id: 'TODAY',
-      label: copy('Hoy', 'Today'),
-      icon: Inbox,
-      active: activeTab === 'TODAY',
-      onSelect: () => setActiveTab('TODAY'),
-    },
-    {
-      id: 'TRACKING',
-      label: copy('Seguimiento', 'Tracking'),
-      icon: ChartNoAxesCombined,
-      active: activeTab === 'TRACKING',
-      onSelect: () => setActiveTab('TRACKING'),
-    },
-  ];
+    { id: 'ROSTER', icon: Users },
+    { id: 'TODAY', icon: Inbox },
+    { id: 'TRACKING', icon: ChartNoAxesCombined },
+  ].map((item) => ({
+    ...item,
+    label: viewLabels[item.id],
+    active: activeTab === item.id,
+    onSelect: () => selectView(item.id),
+  }));
+  const currentLabel = activeTab === 'TODAY' && todayLayout === 'board'
+    ? `${viewLabels.TODAY} · ${copy('Tablero de flujo', 'Flow board')}`
+    : viewLabels[activeTab];
+
+  // Plazas en la barra lateral (escritorio). En «Mi Tribu» se repiten en el resumen (también en móvil).
+  const seatIndicator = seatState ? (
+    <div className="genesis-cc__seat" data-testid="coach-seat-indicator" data-state={seatState.atLimit ? 'full' : 'available'}>
+      <span>{copy('Plazas del plan', 'Plan seats')}</span>
+      <strong>{seatState.active} / {seatLimit}</strong>
+      {seatState.atLimit ? <span className="genesis-text-warning">{copy('Tope alcanzado', 'Limit reached')}</span> : null}
+    </div>
+  ) : capacity.status === 'not-applicable' ? (
+    <div className="genesis-cc__seat" data-testid="coach-seat-indicator" data-state="not-applicable">
+      <span>{copy('Plazas del plan', 'Plan seats')}</span>
+      <span>{copy('No aplica a Super Admin en modo coach', 'Not applicable to Super Admin in coach mode')}</span>
+    </div>
+  ) : null;
 
   const actions = (
     <>
       <button
         type="button"
         onClick={() => navigate('/coach/settings')}
-        className="genesis-control grid min-h-11 min-w-11 place-items-center text-neutral-400 transition-colors hover:bg-white/5 hover:text-white"
+        className="genesis-control genesis-press grid min-h-11 min-w-11 place-items-center text-neutral-400 transition-colors hover:bg-white/5 hover:text-white"
         aria-label={copy('Ajustes', 'Settings')}
       >
         <Settings size={18} />
@@ -234,7 +314,7 @@ const fetchDashboardData = useCallback(async () => {
       <button
         type="button"
         onClick={handleLogout}
-        className="genesis-control grid min-h-11 min-w-11 place-items-center text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-300"
+        className="genesis-control genesis-press grid min-h-11 min-w-11 place-items-center text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-300"
         aria-label={copy('Cerrar sesión', 'Sign out')}
       >
         <LogOut size={18} />
@@ -242,10 +322,15 @@ const fetchDashboardData = useCallback(async () => {
     </>
   );
   return (
-    <GenesisAppShell
+    <CommandCenterShell
       className="genesis-profile-dashboard"
+      locale={locale}
       brandName="Genesis OS"
-      contextLabel={copy('Centro de Control', 'Command Center')}
+      workspaceLabel={copy('Centro de Control', 'Command Center')}
+      currentLabel={currentLabel}
+      sidebarExtra={seatIndicator}
+      sidebarFooter={<LocaleToggle compact className="w-full justify-center" />}
+      palette={{ items: paletteItems, onSelect: handlePaletteSelect, coverage: copy(`${roster.length} atletas del roster`, `${roster.length} roster athletes`) }}
       eyebrow={copy('Portal Coach', 'Coach Portal')}
       title={`${copy('Hola', 'Hello')}, ${coachFirstName}`}
       description={copy(
@@ -260,7 +345,7 @@ const fetchDashboardData = useCallback(async () => {
         {/* PESTAÑA 1: MI TRIBU (COMMAND CENTER ORIGINAL) */}
         {/* ========================================================= */}
         {activeTab === 'ROSTER' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <div className="genesis-enter space-y-6">
             <div className="grid gap-4 md:grid-cols-5">
               <GenesisSurface className="genesis-profile-summary p-6 md:col-span-2">
                 <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-neutral-500">
@@ -296,18 +381,25 @@ const fetchDashboardData = useCallback(async () => {
                     />
                   </div>
                 )}
-                {seatState.plan && (
+                {seatState ? (
                   <p data-testid="coach-seat-usage" data-state={seatState.atLimit ? 'full' : 'available'} className="mt-4 text-xs text-neutral-400">
-                    {copy('Plazas del plan', 'Plan seats')}: <span className="font-semibold tabular-nums text-white">{stats.active} / {seatState.limit}</span>
+                    {copy('Plazas del plan', 'Plan seats')}: <span className="font-semibold tabular-nums text-white">{seatState.active} / {seatLimit}</span>
+                    <span className="mt-1 block text-[11px] text-neutral-400">
+                      {copy('Cuenta el servidor: programas activos, programados y en pausa vigentes.', 'Counted by the server: active, scheduled and paused programs in force.')}
+                    </span>
                     {seatState.atLimit && (
-                      <span className="mt-1 block text-amber-300">
+                      <span className="mt-1 block genesis-text-warning" role="note">
                         {seatState.requiresCustomPlanStudy
                           ? copy('Tope Élite alcanzado: solicita un estudio de plan a medida desde la ficha del atleta.', 'Elite limit reached: request a custom plan study from the athlete file.')
                           : copy('Tope del plan alcanzado: libera una plaza o solicita un cambio de plan en Ajustes.', 'Plan limit reached: free a seat or request a plan change in Settings.')}
                       </span>
                     )}
                   </p>
-                )}
+                ) : capacity.status === 'unavailable' ? (
+                  <p data-testid="coach-seat-usage" data-state="unavailable" className="mt-4 text-xs text-neutral-400">
+                    {copy('Plazas del plan: no se pudieron consultar ahora. El servidor aplica el tope igualmente al activar.', 'Plan seats: could not be read right now. The server still enforces the limit on activation.')}
+                  </p>
+                ) : null}
               </GenesisSurface>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:col-span-3">
@@ -339,7 +431,7 @@ const fetchDashboardData = useCallback(async () => {
                 as="button"
                 type="button"
                 onClick={() => navigate('/chat')}
-                className="group flex w-full items-center justify-between gap-4 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-neutral-600"
+                className="genesis-lift group flex w-full items-center justify-between gap-4 p-5 text-left hover:border-neutral-600"
                 style={{ '--genesis-accent': brand }}
               >
                 <div className="flex items-center gap-4">
@@ -387,7 +479,8 @@ const fetchDashboardData = useCallback(async () => {
                 as="button"
                 type="button"
                 onClick={() => setShowAcquisitionModal(true)}
-                className="group flex w-full items-center justify-between gap-4 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-neutral-600"
+                aria-haspopup="dialog"
+                className="genesis-lift group flex w-full items-center justify-between gap-4 p-5 text-left hover:border-neutral-600"
                 style={{ '--genesis-accent': brand }}
               >
                 <div className="flex items-center gap-4">
@@ -422,7 +515,11 @@ const fetchDashboardData = useCallback(async () => {
                 />
               </GenesisSurface>
             </div>
-            {isCoachAthleteInvitationsEnabled() && <CoachInvitations coachPlan={coachProfile?.b2b_plan ?? null} />}
+            {invitationsVisible && (
+              <div id="coach-invitations-anchor" tabIndex={-1} className="scroll-mt-40 outline-none">
+                <CoachInvitations coachPlan={coachProfile?.b2b_plan ?? null} />
+              </div>
+            )}
             <GenesisSurface className="p-6">
               <GenesisSectionHeading
                 title={copy(
@@ -453,7 +550,7 @@ const fetchDashboardData = useCallback(async () => {
                     <button
                       key={athlete.id}
                       onClick={() => navigate(`/coach/client/${athlete.id}`)}
-                      className="w-full genesis-bg border genesis-border hover:border-neutral-600 rounded-2xl p-4 transition-all group text-left"
+                      className="genesis-press w-full genesis-bg border genesis-border hover:border-neutral-600 rounded-2xl p-4 transition-colors group text-left"
                     >
                       <div className="flex flex-col lg:flex-row lg:items-center gap-4">
 
@@ -562,9 +659,11 @@ const fetchDashboardData = useCallback(async () => {
             </GenesisSurface>
           </div>
         )}
-        {activeTab === 'TODAY' && <CoachTriagePanel />}
+        {activeTab === 'TODAY' && (
+          <CoachTriagePanel roster={roster} layout={todayLayout} onLayoutChange={(layout) => selectView('TODAY', { layout })} />
+        )}
         {activeTab === 'TRACKING' && (
-          <section className="space-y-4">
+          <section className="genesis-enter space-y-4">
             <GenesisSectionHeading title={copy('Seguimiento de atletas', 'Athlete tracking')} />
 
             {roster.length === 0 ? (
@@ -598,7 +697,7 @@ const fetchDashboardData = useCallback(async () => {
                         as="button"
                         type="button"
                         onClick={() => navigate(`/coach/client/${athlete.id}?tab=overview`)}
-                        className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 text-left"
+                        className="genesis-press flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 text-left"
                       >
                         <span className="min-w-0 break-words font-bold text-white">
                           {athlete.full_name}
@@ -615,23 +714,23 @@ const fetchDashboardData = useCallback(async () => {
             )}
           </section>
         )}
-      {/* MODAL CÓDIGOS (Se mantiene intacto) */}
-      {showAcquisitionModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md animate-in fade-in"
-          role="presentation"
-        >
+      {/* MODAL CÓDIGOS · F7.1: diálogo nativo (Escape, foco atrapado y devuelto), fondo fijo; copiar con confirmación real. */}
+      <dialog
+        ref={acquisitionRef}
+        onClick={onAcquisitionBackdrop}
+        className="genesis-dialog genesis-modal-panel"
+        aria-labelledby="coach-acquisition-title"
+        data-testid="coach-acquisition-dialog"
+      >
+        {showAcquisitionModal ? (
           <GenesisSurface
-            className="relative w-full max-w-md overflow-hidden p-6 shadow-2xl"
+            className="relative w-full overflow-hidden p-6 shadow-2xl"
             style={{ '--genesis-accent': brand }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="coach-acquisition-title"
           >
             <button
               type="button"
-              onClick={() => setShowAcquisitionModal(false)}
-              className="absolute right-5 top-5 z-20 flex h-9 w-9 items-center justify-center rounded-xl border genesis-border bg-neutral-950/80 text-neutral-500 transition-colors hover:text-white"
+              onClick={closeAcquisition}
+              className="genesis-press absolute right-5 top-5 z-20 flex h-11 w-11 items-center justify-center rounded-xl border genesis-border bg-neutral-950/80 text-neutral-400 transition-colors hover:text-white"
               aria-label={copy(
                 'Cerrar adquisición de clientes',
                 'Close client acquisition'
@@ -656,7 +755,7 @@ const fetchDashboardData = useCallback(async () => {
                   </div>
 
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-500">{uiText("Genesis B2C", locale)}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-400">{uiText("Genesis B2C", locale)}</p>
 
                     <h2
                       id="coach-acquisition-title"
@@ -672,156 +771,89 @@ const fetchDashboardData = useCallback(async () => {
 
                 <p className="text-xs leading-relaxed text-neutral-400">
                   {copy(
-                    'Comparte estos códigos únicos contus clientes. Al ingresarlos en su registro, se vincularán a tu Roster.',
+                    'Comparte estos códigos únicos con tus clientes. Al ingresarlos en su registro, se vincularán a tu Roster.',
                     'Share these unique codes with your clients. When entered during registration, they will be linked to your roster.'
                   )}
                 </p>
               </div>
 
               <div className="space-y-3">
-                <div className="flex items-center justify-between gap-4 rounded-2xl border genesis-border bg-neutral-950/70 p-4 transition-colors hover:border-neutral-600">
-                  <div className="min-w-0">
-                    <p className="text-[9px] font-black uppercase tracking-widest text-neutral-500">
-                      {copy(
-                        'Plan Ignición (Básico)',
-                        'Ignition Plan (Basic)'
+                {[
+                  { id: 'IGN', code: codeIGN, allowed: true, label: copy('Plan Ignición (Básico)', 'Ignition Plan (Basic)'), name: copy('Ignición', 'Ignition'), tone: 'text-neutral-400' },
+                  { id: 'EVO', code: codeEVO, allowed: canSellEvo, label: copy('Plan Evolución (Pro)', 'Evolution Plan (Pro)'), name: copy('Evolución', 'Evolution'), tone: 'genesis-text-info' },
+                  { id: 'PRO', code: codePRO, allowed: canSellElite, label: copy('Plan Élite 360°', 'Elite 360° Plan'), name: copy('Élite', 'Elite'), tone: 'genesis-text-accent' },
+                ].map((row) => {
+                  const copied = copyState.status === 'copied' && copyState.code === row.code;
+                  return (
+                    <div key={row.id} className="relative flex items-center justify-between gap-4 overflow-hidden rounded-2xl border genesis-border bg-neutral-950/70 p-4 transition-colors hover:border-neutral-600" data-testid={`acquisition-code-${row.id}`}>
+                      {!row.allowed && (
+                        <div className="absolute inset-0 z-10 flex items-center justify-center bg-neutral-950/80 backdrop-blur-[1px]">
+                          <Lock
+                            size={16}
+                            className="mr-2 text-neutral-400"
+                            aria-hidden="true"
+                          />
+
+                          <span className="text-[9px] font-black uppercase tracking-widest text-neutral-400">
+                            {copy(
+                              'Plan No Autorizado',
+                              'Plan Not Authorized'
+                            )}
+                          </span>
+                        </div>
                       )}
-                    </p>
 
-                    <p className="mt-1 truncate font-mono text-sm font-bold text-white">
-                      {codeIGN}
-                    </p>
-                  </div>
+                      <div className="min-w-0">
+                        <p className={`flex items-center gap-1 text-[9px] font-black uppercase tracking-widest ${row.tone}`}>
+                          {row.id === 'PRO' ? <ShieldCheck size={10} aria-hidden="true" /> : null}
+                          {row.label}
+                        </p>
 
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(codeIGN)}
-                    disabled={codeIGN.includes('Pendiente')}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border genesis-border bg-neutral-900 text-neutral-400 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-                    aria-label={copy(
-                      'Copiar código Ignición',
-                      'Copy Ignition code'
-                    )}
-                  >
-                    {copiedCode === codeIGN ? (
-                      <Check
-                        size={16}
-                        className="text-green-500"
-                      />
-                    ) : (
-                      <Copy size={16} />
-                    )}
-                  </button>
-                </div>
+                        <p className="mt-1 truncate font-mono text-sm font-bold text-white">
+                          {row.code || pendingCode}
+                        </p>
+                      </div>
 
-                <div className="relative flex items-center justify-between gap-4 overflow-hidden rounded-2xl border genesis-border bg-neutral-950/70 p-4 transition-colors hover:border-blue-500/50">
-                  {!canSellEvo && (
-                    <div className="absolute inset-0 z-10 flex items-center justify-center bg-neutral-950/80 backdrop-blur-[1px]">
-                      <Lock
-                        size={16}
-                        className="mr-2 text-neutral-500"
-                      />
-
-                      <span className="text-[9px] font-black uppercase tracking-widest text-neutral-500">
-                        {copy(
-                          'Plan No Autorizado',
-                          'Plan Not Authorized'
+                      <button
+                        type="button"
+                        onClick={() => void handleCopy(row.code, row.name)}
+                        disabled={!row.code || !row.allowed || copyState.status === 'copying'}
+                        className="genesis-press flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border genesis-border bg-neutral-900 text-neutral-300 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                        aria-label={copy(`Copiar código ${row.name}`, `Copy ${row.name} code`)}
+                        data-state={copied ? 'copied' : 'idle'}
+                      >
+                        {copied ? (
+                          <Check
+                            size={16}
+                            className="genesis-text-success"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Copy size={16} aria-hidden="true" />
                         )}
-                      </span>
+                      </button>
                     </div>
-                  )}
-
-                  <div className="min-w-0">
-                    <p className="text-[9px] font-black uppercase tracking-widest text-blue-500">
-                      {copy(
-                        'Plan Evolución (Pro)',
-                        'Evolution Plan (Pro)'
-                      )}
-                    </p>
-
-                    <p className="mt-1 truncate font-mono text-sm font-bold text-white">
-                      {codeEVO}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(codeEVO)}
-                    disabled={codeEVO.includes('Pendiente')}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border genesis-border bg-neutral-900 text-neutral-400 transition-colors hover:text-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
-                    aria-label={copy(
-                      'Copiar código Evolución',
-                      'Copy Evolution code'
-                    )}
-                  >
-                    {copiedCode === codeEVO ? (
-                      <Check
-                        size={16}
-                        className="text-green-500"
-                      />
-                    ) : (
-                      <Copy size={16} />
-                    )}
-                  </button>
-                </div>
-
-                <div className="relative flex items-center justify-between gap-4 overflow-hidden rounded-2xl border genesis-border bg-neutral-950/70 p-4 transition-colors hover:border-amber-500/50">
-                  {!canSellElite && (
-                    <div className="absolute inset-0 z-10 flex items-center justify-center bg-neutral-950/80 backdrop-blur-[1px]">
-                      <Lock
-                        size={16}
-                        className="mr-2 text-neutral-500"
-                      />
-
-                      <span className="text-[9px] font-black uppercase tracking-widest text-neutral-500">
-                        {copy(
-                          'Plan No Autorizado',
-                          'Plan Not Authorized'
-                        )}
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-amber-500">
-                      <ShieldCheck size={10} />
-
-                      {copy(
-                        'Plan Élite 360°',
-                        'Elite 360° Plan'
-                      )}
-                    </p>
-
-                    <p className="mt-1 truncate font-mono text-sm font-bold text-amber-400">
-                      {codePRO}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(codePRO)}
-                    disabled={codePRO.includes('Pendiente')}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border genesis-border bg-neutral-900 text-neutral-400 transition-colors hover:text-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
-                    aria-label={copy(
-                      'Copiar código Élite',
-                      'Copy Elite code'
-                    )}
-                  >
-                    {copiedCode === codePRO ? (
-                      <Check
-                        size={16}
-                        className="text-green-500"
-                      />
-                    ) : (
-                      <Copy size={16} />
-                    )}
-                  </button>
-                </div>
+                  );
+                })}
               </div>
+
+              <p
+                role={copyState.status === 'error' ? 'alert' : 'status'}
+                aria-live="polite"
+                data-testid="acquisition-copy-status"
+                data-state={copyState.status}
+                className={`mt-4 min-h-5 text-xs ${copyState.status === 'error' ? 'genesis-text-danger' : 'genesis-text-success'}`}
+              >
+                {copyState.status === 'copied'
+                  ? copy(`Código ${copyState.label} copiado.`, `${copyState.label} code copied.`)
+                  : copyState.status === 'error'
+                    ? copy('No se pudo copiar. Selecciona el código y cópialo manualmente.', 'Could not copy. Select the code and copy it manually.')
+                    : ''}
+              </p>
             </div>
           </GenesisSurface>
-        </div>
-      )}
-    </GenesisAppShell>
+        ) : null}
+      </dialog>
+    </CommandCenterShell>
   );
 }

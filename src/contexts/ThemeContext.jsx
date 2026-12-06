@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import { shouldReloadOnAuthEvent } from '../utils/authReloadPolicy.js';
+import { buildSemanticTokens } from '../utils/themeTokens.js';
 
 const ThemeContext = createContext();
 
@@ -222,9 +223,12 @@ export default function ThemeProviderComponent({ children }) {
     root.style.colorScheme = theme.themeId === 'light' ? 'light' : 'dark';
   }, [theme.brandColor, theme.themeId]);
 
+  // F7.1: tokens semánticos (tinta del acento, texto atenuado, avisos) derivados del preajuste vigente y verificados ≥ 4,5:1
+  // sobre su fondo y su tarjeta. Sin campos persistentes nuevos: solo se calculan a partir de la configuración actual.
+  const semanticTokens = buildSemanticTokens(theme);
   const themeVariables = {
     '--genesis-accent': theme.brandColor,
-    '--genesis-accent-ink': theme.brandColor === '#2563eb' ? '#ffffff' : '#080a0b',
+    ...semanticTokens,
     '--genesis-surface-raised': theme.cardColor,
     '--genesis-bg': theme.bgColor,
     '--genesis-surface': theme.cardColor,

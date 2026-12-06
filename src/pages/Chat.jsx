@@ -54,6 +54,13 @@ export default function Chat({ embedded = false }) {
 
   // F4 · Borrador preparado desde la bandeja «Hoy»: se valida una sola vez al abrir. Nunca se envía solo.
   const [incomingTriage] = useState(() => (embedded ? null : parseChatTriageState(location.state)));
+  // F7.1 · Enlace directo a la conversación con un atleta (/chat?con=<user_id>, p. ej. desde la paleta). Solo interfaz: se
+  // acepta únicamente si ese usuario está entre los contactos que el chat ya carga para este coach (lista sujeta a RLS).
+  const [incomingContact] = useState(() => {
+    if (embedded) return null;
+    const value = new URLSearchParams(location.search).get('con');
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || '')) ? value : null;
+  });
   const [triageDraft, setTriageDraft] = useState(null);
   const [triageNotice, setTriageNotice] = useState(null);
   const [confirmStep, setConfirmStep] = useState(null);
@@ -89,6 +96,7 @@ export default function Chat({ embedded = false }) {
 
   const initChat = useCallback(async () => {
     let triageTarget = null;
+    let directContact = null;
     try {
       const {
         data: { session },
@@ -229,8 +237,9 @@ export default function Chat({ embedded = false }) {
           if (mapped.some((contact) => contact.id === incomingTriage.athleteUserId)) triageTarget = incomingTriage;
           else setTriageNotice({ tone: 'warn', code: 'NOT_ASSIGNED' });
         }
+        if (!triageTarget && incomingContact && mapped.some((contact) => contact.id === incomingContact)) directContact = incomingContact;
         setContactList(mapped);
-        setSelectedContactId(triageTarget ? triageTarget.athleteUserId : mapped[0]?.id || null);
+        setSelectedContactId(triageTarget ? triageTarget.athleteUserId : directContact || mapped[0]?.id || null);
         if (triageTarget?.mutation) {
           setTriageDraft(triageTarget);
           setNewMessage(triageTarget.prefill);
@@ -240,13 +249,13 @@ export default function Chat({ embedded = false }) {
       }
 
       setProfile(pInfo);
-      setActiveTab(triageTarget ? 'PRIVATE' : pInfo.canUseGlobal ? 'GLOBAL_WALL' : 'PRIVATE');
+      setActiveTab(triageTarget || directContact ? 'PRIVATE' : pInfo.canUseGlobal ? 'GLOBAL_WALL' : 'PRIVATE');
     } catch (err) {
       console.error('Error iniciando chat:', err);
     } finally {
       setLoading(false);
     }
-  }, [navigate, incomingTriage]);
+  }, [navigate, incomingTriage, incomingContact]);
 
   // El borrador se consume una vez: recargar la página no lo vuelve a preparar.
   useEffect(() => {

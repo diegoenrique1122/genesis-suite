@@ -6,8 +6,8 @@ import PilotMetricsPanel from '../components/PilotMetricsPanel';
 import { normalizeAdminPlan } from '../services/adminAnalytics';
 import { accountStatusLabel, adminPlanLabel, coachRequestLabel } from '../utils/adminDisplayText.js';
 import GenesisLoading from '../components/GenesisLoading';
-import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import {
   Users, ShieldAlert, CheckCircle2,
@@ -18,6 +18,10 @@ import {
 import LocaleToggle from '../components/LocaleToggle';
 import { useLocale } from '../contexts/LocaleContext';
 import NotificationCenter from '../components/NotificationCenter';
+import CommandCenterShell from '../components/layout/CommandCenterShell';
+import { buildAdminPaletteItems } from '../utils/commandPalette.js';
+import { ADMIN_VIEWS, nextViewParams, viewFromParam } from '../utils/commandCenterViews.js';
+import { matchesSearch } from '../utils/searchText.js';
 
 const ADMIN_THEMES = [
   { id: 'dark', name: 'Dark Genesis', bg: 'bg-[#0a0a0a]', card: 'bg-[#111111]', border: 'border-neutral-800', text: 'text-white', accent: 'text-[#dfff00]' },
@@ -36,8 +40,12 @@ export default function SuperAdminDashboard() {
   const copy = (es, en) => (locale === 'en' ? en : es);
   const [loading, setLoading] = useState(true);
 
-  // PESTAÑAS MAESTRAS
-  const [activeTab, setActiveTab] = useState('DASHBOARD');
+  // PESTAÑAS MAESTRAS · F7.1: la vista vive en la URL (?view=athletes|settings|metrics): recarga y Atrás/Adelante la conservan.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = viewFromParam(ADMIN_VIEWS, searchParams.get('view'));
+  const setActiveTab = useCallback((view) => {
+    setSearchParams((current) => nextViewParams(current, ADMIN_VIEWS, view));
+  }, [setSearchParams]);
 
   const { theme, setAdminTheme, refreshTheme } = useTheme();
   const activeTheme = ADMIN_THEMES.find(item => item.id === theme.themeId) || ADMIN_THEMES[0];
@@ -603,14 +611,57 @@ export default function SuperAdminDashboard() {
   };
   const handleLogout = async () => { await supabase.auth.signOut(); navigate('/'); };
 
+  // Paleta: solo lo ya cargado por este panel (coaches, atletas con nombre/plan/coach y solicitudes pendientes).
+  const paletteItems = useMemo(() => buildAdminPaletteItems({ locale, coaches: activeCoaches, pendingCoaches, athletes, requests }),
+    [locale, activeCoaches, pendingCoaches, athletes, requests]);
+  const scrollToId = (id) => window.setTimeout(() => {
+    const target = document.getElementById(id);
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    target?.focus?.({ preventScroll: true });
+  }, 80);
+  const handlePaletteSelect = (item) => {
+    const action = item?.action;
+    if (!action) return;
+    if (action.type === 'view') { setActiveTab(action.view); return; }
+    switch (action.command) {
+      case 'refresh': void loadSuperAdminData(); break;
+      case 'requests': setActiveTab('DASHBOARD'); scrollToId('genesis-admin-request-queue'); break;
+      case 'approvals': setActiveTab('DASHBOARD'); scrollToId('genesis-admin-pending-approvals'); break;
+      case 'viewAthletes': setAthleteCoach(action.value); setAthleteSearch(''); setActiveTab('ATHLETES'); break;
+      case 'coachDetail': setActiveTab('DASHBOARD'); setExpandedCoachId(action.value); scrollToId(`genesis-admin-coach-${action.value}`); break;
+      case 'athleteDirectory': setAthleteCoach('ALL'); setAthleteSearch(action.value); setActiveTab('ATHLETES'); break;
+      case 'request':
+        setActiveTab('DASHBOARD');
+        setHighlightedRequestId(action.value);
+        scrollToId(`genesis-admin-request-${action.value}`);
+        window.setTimeout(() => setHighlightedRequestId((current) => (current === action.value ? null : current)), 3600);
+        break;
+      default: break;
+    }
+  };
+
   if (loading) return <div className={`min-h-screen ${activeTheme.bg} flex items-center justify-center`}><GenesisLoading /></div>;
 
   const allCoaches = [...activeCoaches, ...pendingCoaches];
   const knownCoachIds = new Set(allCoaches.map(coach => coach.id));
   const directoryAthletes = athletes.filter(athlete =>
     (athleteCoach === 'ALL' || (athleteCoach === 'UNASSIGNED' ? !knownCoachIds.has(athlete.coach_id) : athlete.coach_id === athleteCoach)) &&
-    (athlete.full_name || '').toLocaleLowerCase().includes(athleteSearch.trim().toLocaleLowerCase()));
+    matchesSearch(athlete.full_name || '', athleteSearch));
   const viewAthletes = (coachId) => { setAthleteCoach(coachId); setAthleteSearch(''); setActiveTab('ATHLETES'); window.scrollTo({top:0,behavior:'smooth'}); };
+  const viewLabels = {
+    DASHBOARD: copy('Resumen', 'Overview'),
+    ATHLETES: copy('Atletas', 'Athletes'),
+    SETTINGS: copy('Ajustes', 'Settings'),
+    METRICS: copy('Métricas del piloto', 'Pilot metrics'),
+  };
+  const navigation = [
+    { id: 'DASHBOARD', icon: LayoutDashboard },
+    { id: 'ATHLETES', icon: Users },
+    { id: 'SETTINGS', icon: Settings },
+    { id: 'METRICS', icon: BarChart3 },
+  ].map((item) => ({ ...item, label: viewLabels[item.id], active: activeTab === item.id, onSelect: () => setActiveTab(item.id) }));
+  // Cobertura de la paleta: lo cargado por las lecturas del panel (sin paginar: acotado por el máximo de filas de la API).
+  const paletteCoverage = copy(`${athletes.length} atletas y ${allCoaches.length} coaches cargados`, `${athletes.length} athletes and ${allCoaches.length} coaches loaded`);
   if (loadError) return <div className="min-h-screen p-8 flex flex-col items-center justify-center gap-4" role="alert">
     <img src="/genesis-transformation.svg" alt={uiText("Genesis OS", locale)} className="w-16 h-16" />
     <h1>{copy('No pudimos actualizar el panel','Could not refresh the dashboard')}</h1>
@@ -619,49 +670,33 @@ export default function SuperAdminDashboard() {
   </div>;
 
   return (
-    <div className={`genesis-admin min-h-screen ${activeTheme.bg} ${activeTheme.text} font-sans pb-24 transition-colors duration-500 relative overflow-hidden`}>
-
-      {/* NAVBAR */}
-      <nav className={`${activeTheme.card} ${activeTheme.border} border-b sticky top-0 z-40 shadow-lg bg-opacity-80 backdrop-blur-md`}>
-        <div className="genesis-admin-nav max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-xl flex items-center justify-center bg-black/30 border ${activeTheme.border}`}><img src="/genesis-transformation.svg" alt="" className="w-10 h-10" /></div>
-            <div><h1 className="text-xl sm:text-2xl font-black uppercase tracking-widest leading-none">{uiText("Genesis OS", locale)}</h1><span className={`text-[10px] font-mono uppercase tracking-widest ${activeTheme.accent}`}>{copy("Súper Administrador", "Super Administrator")}</span></div>
-          </div>
-
-          <div className="flex min-w-0 items-center gap-2">
-            <NotificationCenter
-              showSystemActivity
-              panelClass={activeTheme.card + " " + activeTheme.text}
-              borderClass={activeTheme.border}
-              accentClass={activeTheme.accent}
-              onInboxChange={handleNotificationInboxChange}
-              onNotificationOpen={handleNotificationOpen}
-            />
-            <div className="flex min-w-0 items-center gap-2 overflow-x-auto scrollbar-hide pb-2 sm:pb-0">
-            <button onClick={() => setActiveTab('DASHBOARD')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'DASHBOARD' ? 'bg-white text-black shadow-lg' : 'text-neutral-500 hover:text-white bg-black/30 border border-transparent hover:border-neutral-700'}`}>
-              <LayoutDashboard size={14}/> {copy("Resumen", "Overview")}
-            </button>
-            <button onClick={() => setActiveTab('ATHLETES')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'ATHLETES' ? 'bg-[#dfff00] text-black shadow-lg' : 'text-neutral-500 hover:text-amber-500 bg-black/30 border border-transparent hover:border-amber-500/30'}`}>
-              <Users size={14}/> {copy("Atletas", "Athletes")}
-            </button>
-            <button onClick={() => setActiveTab('SETTINGS')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'SETTINGS' ? 'bg-white text-black shadow-lg' : 'text-neutral-500 hover:text-white bg-black/30 border border-transparent hover:border-neutral-700'}`}>
-              <Settings size={14}/> {copy("Ajustes", "Settings")}
-            </button>
-            <button onClick={() => setActiveTab('METRICS')} className={`text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all flex items-center gap-2 ${activeTab === 'METRICS' ? 'bg-white text-black shadow-lg' : 'text-neutral-500 hover:text-white bg-black/30 border border-transparent hover:border-neutral-700'}`}>
-              <BarChart3 size={14}/> {copy("Métricas del piloto", "Pilot metrics")}
-            </button>
-
-            <div className="w-px h-6 bg-neutral-800 mx-2 hidden sm:block"></div>
-
-            <LocaleToggle compact className="hidden sm:inline-flex" />
-            <button type="button" aria-label={copy('Cerrar sesión', 'Sign out')} onClick={handleLogout} className="text-red-500 hover:text-red-400 transition-colors p-2"><LogOut size={20} /></button>
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      <main className="max-w-7xl mx-auto px-6 py-10 space-y-10 relative z-10">
+    <CommandCenterShell
+      className={`genesis-admin ${activeTheme.text} font-sans relative`}
+      locale={locale}
+      brandName={uiText("Genesis OS", locale)}
+      workspaceLabel={copy("Súper Administrador", "Super Administrator")}
+      currentLabel={viewLabels[activeTab]}
+      title={`${copy("Súper Administrador", "Super Administrator")} · ${viewLabels[activeTab]}`}
+      intro={false}
+      navigation={navigation}
+      sidebarFooter={<LocaleToggle compact className="w-full justify-center" />}
+      palette={{ items: paletteItems, onSelect: handlePaletteSelect, coverage: paletteCoverage }}
+      actions={(
+        <>
+          <NotificationCenter
+            showSystemActivity
+            panelClass={activeTheme.card + " " + activeTheme.text}
+            borderClass={activeTheme.border}
+            accentClass={activeTheme.accent}
+            onInboxChange={handleNotificationInboxChange}
+            onNotificationOpen={handleNotificationOpen}
+          />
+          <LocaleToggle compact className="lg:hidden" />
+          <button type="button" aria-label={copy('Cerrar sesión', 'Sign out')} onClick={handleLogout} className="genesis-control genesis-press grid min-h-11 min-w-11 place-items-center text-red-500 transition-colors hover:text-red-400"><LogOut size={20} aria-hidden="true" /></button>
+        </>
+      )}
+    >
+      <div className="relative z-10 space-y-10">
 
         {lifecycleRecovery && (
           <section className={`${activeTheme.card} border ${activeTheme.border} rounded-2xl p-5 shadow-xl flex flex-col gap-4 md:flex-row md:items-center md:justify-between`}>
@@ -690,7 +725,7 @@ export default function SuperAdminDashboard() {
         {/* =================== TAB: DASHBOARD ===================== */}
         {/* ======================================================== */}
         {activeTab === 'DASHBOARD' && (
-          <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="genesis-enter space-y-10">
             <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.24em] text-neutral-500">{copy('Centro de operaciones', 'Operations center')}</p>
@@ -714,7 +749,7 @@ export default function SuperAdminDashboard() {
 
             <AdminAnalytics coaches={allCoaches} athletes={athletes} plan={analyticsPlan} onPlanChange={setAnalyticsPlan} onViewAthletes={viewAthletes} className={`${activeTheme.card} border ${activeTheme.border}`} />
 
-            <div id="genesis-admin-request-queue" className="scroll-mt-28 flex items-center justify-between border-b border-neutral-800/60 pb-3">
+            <div id="genesis-admin-request-queue" tabIndex={-1} className="scroll-mt-28 outline-none flex items-center justify-between border-b border-neutral-800/60 pb-3">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-500">{copy('Cola de solicitudes', 'Request queue')}</p>
                 <p className="mt-1 text-xs opacity-60">{copy('Revisa cambios de licencia y peticiones pendientes.', 'Review license changes and pending requests.')}</p>
@@ -757,7 +792,7 @@ export default function SuperAdminDashboard() {
               </div>
             )}
 
-            <div className="flex items-center justify-between border-b border-neutral-800/60 pb-3">
+            <div id="genesis-admin-pending-approvals" tabIndex={-1} className="scroll-mt-28 flex items-center justify-between border-b border-neutral-800/60 pb-3 outline-none">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-500">{copy('Aprobaciones pendientes', 'Pending approvals')}</p>
                 <p className="mt-1 text-xs opacity-60">{copy('Cuentas que requieren una decisión administrativa.', 'Accounts requiring an administrative decision.')}</p>
@@ -807,7 +842,7 @@ export default function SuperAdminDashboard() {
                         lifecycleAction?.userId === accountUserId;
 
                       return [
-                        <tr key={`${c.id}-row`} className="hover:bg-white/5 transition-colors">
+                        <tr key={`${c.id}-row`} id={`genesis-admin-coach-${c.id}`} className="scroll-mt-28 hover:bg-white/5 transition-colors">
                           <td className="py-4 pl-2"><p className="font-bold uppercase text-sm">{c.full_name}</p><p className="text-[10px] opacity-50">{c.email}</p></td>
                           <td className="py-4 pr-4">
                             {editingCoachId === c.user_id ? (
@@ -890,7 +925,7 @@ export default function SuperAdminDashboard() {
                                 </div>
                                 <div>
                                   <p className="text-[9px] font-black uppercase tracking-widest text-amber-400">{adminPlanLabel('ELITE', locale)}</p>
-                                  <p className="genesis-kpi-value mt-1 text-sm font-black text-amber-300">{c.stats_elite || 0}</p>
+                                  <p className="genesis-kpi-value mt-1 text-sm font-black genesis-text-accent">{c.stats_elite || 0}</p>
                                 </div>
                                 <div>
                                   <p className="text-[9px] font-black uppercase tracking-widest opacity-50">{copy('Estado', 'Status')}</p>
@@ -913,7 +948,7 @@ export default function SuperAdminDashboard() {
         {/* ======================================================== */}
         {/* =================== TAB: MY ROSTER ===================== */}
         {/* ======================================================== */}
-        {activeTab === 'ATHLETES' && <section className={`${activeTheme.card} border ${activeTheme.border} rounded-2xl p-5 space-y-5`}>
+        {activeTab === 'ATHLETES' && <section className={`genesis-enter ${activeTheme.card} border ${activeTheme.border} rounded-2xl p-5 space-y-5`}>
           <div><h2 className="text-xl font-black">{copy('Directorio de atletas','Athlete directory')}</h2><p className="mt-2 text-sm opacity-70">{copy('Vista administrativa de vinculación y plan. El seguimiento clínico permanece en la ficha autorizada del entrenador.','Administrative view of assignment and plan. Clinical monitoring remains in the authorized coach profile.')}</p></div>
           <div className="flex flex-wrap gap-3">
             <input className="admin-filter flex-1 min-w-0" aria-label={copy('Buscar atleta','Search athlete')} placeholder={copy('Buscar por nombre','Search by name')} value={athleteSearch} onChange={event=>setAthleteSearch(event.target.value)}/>
@@ -932,7 +967,7 @@ export default function SuperAdminDashboard() {
         {activeTab === 'METRICS' && <PilotMetricsPanel />}
 
         {activeTab === 'SETTINGS' && (
-           <div className="animate-in fade-in slide-in-from-right-4 duration-500 max-w-5xl mx-auto space-y-8">
+           <div className="genesis-enter max-w-5xl mx-auto space-y-8">
             <div className={`${activeTheme.card} bg-opacity-70 backdrop-blur-xl border ${activeTheme.border} p-8 genesis-panel rounded-3xl shadow-xl`}>
               <div className="flex items-center gap-4 mb-8 border-b border-neutral-800/50 pb-6">
                 <div className={`w-12 h-12 rounded-xl bg-black/30 flex items-center justify-center border ${activeTheme.border}`}><Palette className={activeTheme.accent} size={24}/></div>
@@ -1007,9 +1042,9 @@ export default function SuperAdminDashboard() {
             </div>
           </div>
         )}
-      </main>
+      </div>
       <AdminChatDock />
-    </div>
+    </CommandCenterShell>
   );
 }
 

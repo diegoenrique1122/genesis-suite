@@ -57,7 +57,7 @@ function SaveState({ state, onRetry, onReload, locale }) {
   if (state.saving) return <span className="inline-flex items-center gap-1 text-[10px] text-neutral-400" role="status"><Loader2 size={12} className="animate-spin" />{uiText('Guardando…', locale)}</span>;
   if (state.conflict) {
     return (
-      <span className="flex flex-wrap items-center gap-2 text-[11px] text-amber-300" role="alert" data-testid="discipline-conflict">
+      <span className="flex flex-wrap items-center gap-2 text-[11px] genesis-text-warning" role="alert" data-testid="discipline-conflict">
         <AlertTriangle size={12} />{disciplineErrorMessage('GENESIS_DISCIPLINE_CONFLICT', locale)}
         <button type="button" onClick={onReload} className="underline font-bold">{uiText('Recargar', locale)}</button>
       </span>
@@ -71,7 +71,8 @@ function SaveState({ state, onRetry, onReload, locale }) {
       </span>
     );
   }
-  if (state.savedAt) return <span className="inline-flex items-center gap-1 text-[10px] text-green-400" role="status"><CheckCircle2 size={12} />{uiText('Guardado', locale)}</span>;
+  // F7.1: confirmación breve (entrada de 180 ms, sin movimiento con prefers-reduced-motion) SOLO cuando el servidor confirmó.
+  if (state.savedAt) return <span className="genesis-enter-scale inline-flex items-center gap-1 text-[10px] text-green-400" role="status" data-testid="discipline-saved"><CheckCircle2 size={12} />{uiText('Guardado', locale)}</span>;
   return null;
 }
 

@@ -474,7 +474,7 @@ export default function AppTrainerPro() {
         </div>
 
         {/* RUTINA DEL DIA */}
-        <div className={`space-y-4 animate-in fade-in ${routineStatus === 'NEW' ? 'opacity-50 pointer-events-none' : ''}`}>
+        <div className={`space-y-4 genesis-fade ${routineStatus === 'NEW' ? 'opacity-50 pointer-events-none' : ''}`}>
           <div className="border-b border-neutral-800 pb-3">
             <div className="flex items-end justify-between gap-4">
               <div>
@@ -521,7 +521,7 @@ export default function AppTrainerPro() {
               {historyLoading ? (
                 <p className="mt-2 text-[10px] font-mono text-cyan-200/70">{uiText("Analizando tus sesiones compatibles...", locale)}</p>
               ) : historyError ? (
-                <p className="mt-2 text-[10px] font-mono text-amber-300">{uiText("No pudimos consultar tu historial. Intenta abrir esta pantalla nuevamente.", locale)}</p>
+                <p className="mt-2 text-[10px] font-mono genesis-text-warning">{uiText("No pudimos consultar tu historial. Intenta abrir esta pantalla nuevamente.", locale)}</p>
               ) : historicalRecommendations.length > 0 ? (
                 <div className="mt-3 space-y-2">
                   {historicalRecommendations.map(
@@ -827,7 +827,7 @@ export default function AppTrainerPro() {
                               }
                               className={`h-10 rounded-xl border text-[8px] font-black uppercase ${
                                 setData.skipped === true
-                                  ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                                  ? 'border-amber-500/40 bg-amber-500/10 genesis-text-warning'
                                   : 'border-neutral-800 text-neutral-500'
                               }`}
                             >
