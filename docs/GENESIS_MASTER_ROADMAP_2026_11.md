@@ -1,8 +1,12 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
-Estado del 5–6 diciembre (F5 del lote de diciembre): F5 EN PUBLICACIÓN. Validada sobre una copia restaurada de producción
-(rama `release/f5-trainerpro-20261205`); producción: migraciones y despliegue pendientes. Véase la sección «Lote de actualización F5»
-y `docs/CLOSING_REPORT_F5.md`, sección F5.8.
+Estado del 6 diciembre (F5 del lote de diciembre): **F5 PUBLICADA Y VERIFICADA**.
+- Producción: historial 95.
+- `main` = `1063cd0` (PR #8), servido en https://genesis-os.diegoenrique1122.workers.dev/ con las banderas V2 e invitaciones apagadas.
+- Cierre definitivo (6 dic, 01:55 UTC): verificación posterior en producción correcta (mismo SHA servido, historial 95 con sha256 exactos, datos 56/56 = respaldo + 4 tablas nuevas, bloqueo 8/8, registros sin errores).
+- Pendientes: **solo la aceptación visual con el perfil de coach** (Diego). La activación de V2 es un encargo aparte.
+
+Véase la sección «Lote de actualización F5» y `docs/CLOSING_REPORT_F5.md`, sección F5.8.
 
 Estado del 4 diciembre (EVAL): corrección transversal de continuidad de evaluación y propuesta, y auditoría de 429 controles,
 validada en revisión en la rama `feat/reevaluation-continuity-20261204`. **Publicada en producción**: servidor (historial 91) e
@@ -412,7 +416,7 @@ Se ejecutó según la «ADENDA OBLIGATORIA · CORRECCIONES Y CONTRATO DE CIERRE 
 - **F5.7 (5 dic).** Equivalencia 3 775/3 775 más Women's 68/68. Docker por HTTP real: 149 atletas, 576–595 → 388 ms. Revisión: 149 atletas, 805 ms (cota 890,3); 105 atletas, 740,2 ms; peor muestra 1 392,2 ms; 0 errores.
 - **Rama.** `feat/fase-5-trainerpro-fatigue`, sin publicar. Detalle en `docs/CLOSING_REPORT_F5.md` y `docs/F5_CHECKPOINT.md`.
 
-**CERRADA EN REVISIÓN · NO PUBLICADA (F5.7).** El bloqueo de F5.6 (149 atletas: 973 ms de servidor y 1 092 ms con red) se resolvió sin ampliar el servidor ni cambiar reglas. La muestra de 8,5 s queda con la causa no determinada y documentada.
+**CERRADA EN REVISIÓN (F5.7); publicada en F5.8.** El bloqueo de F5.6 (149 atletas: 973 ms de servidor y 1 092 ms con red) se resolvió sin ampliar el servidor ni cambiar reglas. La muestra de 8,5 s queda con la causa no determinada y documentada.
 
 **F5.8 · Publicación (5–6 dic 2026).** Diego revisó el cierre: `develop` = `f5-closed` (`5502d15`). Sobre una copia restaurada de producción:
 - ensayo del lote 689/689;
@@ -421,10 +425,14 @@ Se ejecutó según la «ADENDA OBLIGATORIA · CORRECCIONES Y CONTRATO DE CIERRE 
 - «Hoy» por HTTP a 105 y 149 atletas: peor media 476,1 ms, 0 errores;
 - E2E de la candidata y de la interfaz publicada en verde.
 
-Producción: **migraciones y despliegue pendientes**. Detalle en `docs/CLOSING_REPORT_F5.md`, sección F5.8.
+**F5 PUBLICADA Y VERIFICADA (6 dic 2026).**
+- **Migraciones.** Aplicadas y registradas en producción, una a una con su huella: historial 91 → 95; datos previos 56/56 idénticos.
+- **Interfaz.** PR #8 fusionado (`1063cd0`), servido y verificado: paquete 16/16, navegador 13/13, textos F5 7/7, secretos 0, bloqueo de Netlify 8/8 y registros sin errores.
+
+Detalle en `docs/CLOSING_REPORT_F5.md`, sección F5.8.
 
 **Pendiente:**
-- publicar en producción (F5.8, en curso): migraciones F5.1 → F5.2 → F5.2b → F5.7 antes que el paquete;
+- aceptación visual con el perfil de coach («Hoy», «Entreno» e «Historial»), que hace Diego con su sesión sin guardar cambios (pasos en `docs/CLOSING_REPORT_F5.md`, F5.8 L);
 - activar `VITE_TRAINER_PRO_V2_WRITE` en producción, como paso explícito;
 - Safari y dispositivos físicos.
 

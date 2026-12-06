@@ -1,0 +1,46 @@
+inicio 2026-12-06T01:20:21Z
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 91 · lote registrado 0/4 · próximo 20261205010000 genesis_f5_training_execution_audit
+  huella de fase actual 212|82|41|52… · esperada 212|82|41|52…
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 91 · lote registrado 0/4 · próximo 20261205010000 genesis_f5_training_execution_audit
+  huella de fase actual 212|82|41|52… · esperada 212|82|41|52…
+  ✓ ensayo 20261205010000 genesis_f5_training_execution_audit: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 91 · lote registrado 0/4 · próximo 20261205010000 genesis_f5_training_execution_audit
+  huella de fase actual 212|82|41|52… · esperada 212|82|41|52…
+  ✓ aplicada 20261205010000 genesis_f5_training_execution_audit · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261205010000: guardas cumplidas; revertido
+  ✓ registrada 20261205010000 · 1 sentencia · sha256 1ecf86c596aa… · historial 92
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 92 · lote registrado 1/4 · próximo 20261205020000 genesis_f5_training_insights
+  huella de fase actual 213|82|41|53… · esperada 213|82|41|53…
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 92 · lote registrado 1/4 · próximo 20261205020000 genesis_f5_training_insights
+  huella de fase actual 213|82|41|53… · esperada 213|82|41|53…
+  ✓ ensayo 20261205020000 genesis_f5_training_insights: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 92 · lote registrado 1/4 · próximo 20261205020000 genesis_f5_training_insights
+  huella de fase actual 213|82|41|53… · esperada 213|82|41|53…
+  ✓ aplicada 20261205020000 genesis_f5_training_insights · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261205020000: guardas cumplidas; revertido
+  ✓ registrada 20261205020000 · 1 sentencia · sha256 10f14f79ca8b… · historial 93
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 93 · lote registrado 2/4 · próximo 20261205030000 genesis_f5_training_insights_facts
+  huella de fase actual 217|82|42|54… · esperada 217|82|42|54…
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 93 · lote registrado 2/4 · próximo 20261205030000 genesis_f5_training_insights_facts
+  huella de fase actual 217|82|42|54… · esperada 217|82|42|54…
+  ✓ ensayo 20261205030000 genesis_f5_training_insights_facts: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 93 · lote registrado 2/4 · próximo 20261205030000 genesis_f5_training_insights_facts
+  huella de fase actual 217|82|42|54… · esperada 217|82|42|54…
+  ✓ aplicada 20261205030000 genesis_f5_training_insights_facts · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261205030000: guardas cumplidas; revertido
+  ✓ registrada 20261205030000 · 1 sentencia · sha256 9dbe3439ae25… · historial 94
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 94 · lote registrado 3/4 · próximo 20261205040000 genesis_f5_triage_coverage_plan
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 94 · lote registrado 3/4 · próximo 20261205040000 genesis_f5_triage_coverage_plan
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+  ✓ ensayo 20261205040000 genesis_f5_triage_coverage_plan: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 94 · lote registrado 3/4 · próximo 20261205040000 genesis_f5_triage_coverage_plan
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+  ✓ aplicada 20261205040000 genesis_f5_triage_coverage_plan · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261205040000: guardas cumplidas; revertido
+  ✓ registrada 20261205040000 · 1 sentencia · sha256 1b957441635c… · historial 95
+PREFLIGHT kfcprkjhlcimdfcxputm · historial 95 · lote registrado 4/4 · lote completo
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+LOTE F5 en kfcprkjhlcimdfcxputm: COMPLETO · catálogo = estado final ensayado · historial 95
+run exit 0
+fin 2026-12-06T01:24:37Z

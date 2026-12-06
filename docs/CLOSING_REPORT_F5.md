@@ -9,7 +9,7 @@ Publicación (F5.8): rama `release/f5-trainerpro-20261205`, copia `C:\Users\dieg
 > coach ve alertas reales). Se ejecutó según la «ADENDA OBLIGATORIA · CORRECCIONES Y CONTRATO DE CIERRE F5»; el prompt F5
 > original no llegó a la sesión, así que las interpretaciones se marcan como corregibles.
 
-## Estado: F5 EN PUBLICACIÓN · VALIDADA SOBRE LA COPIA DE PRODUCCIÓN · SIN APLICAR EN PRODUCCIÓN
+## Estado: F5 PUBLICADA Y VERIFICADA · falta solo la aceptación visual con el perfil de coach
 
 **F5.8 · Publicación (5–6 dic 2026).** Detalle en la sección «F5.8», justo después de este estado. Sobre una copia restaurada de producción:
 - ensayo del lote 689/689;
@@ -18,7 +18,20 @@ Publicación (F5.8): rama `release/f5-trainerpro-20261205`, copia `C:\Users\dieg
 - «Hoy» por HTTP a 105 y 149 atletas: peor media 476,1 ms y peor muestra 1 340,6 ms, 0 errores (17/17);
 - E2E de la candidata 40/40 y 22/22, y de la interfaz publicada 9/9, 22/22 y 24/24.
 
-Producción: **migraciones y despliegue pendientes**.
+**Producción (6 dic 2026):**
+- migraciones F5.1 → F5.2 → F5.2b → F5.7 aplicadas y registradas, de 01:20 a 01:24 UTC: historial 91 → **95**, catálogo = estado final ensayado, datos previos 56/56 idénticos;
+- PR #8 abierto y fusionado con la cuenta de Diego desde su sesión de Codex, a petición suya: merge commit **`1063cd0`** (01:34 UTC), con CI en verde en el PR y en `main`;
+- `https://genesis-os.diegoenrique1122.workers.dev/` sirve `1063cd0` con el Supabase de producción y las dos banderas apagadas: paquete 16/16, navegador 13/13, secretos 0, textos F5 7/7, bloqueo de Netlify 8/8 y registros sin errores.
+
+Sustituciones y omisiones auditadas de Trainer Pro quedan pendientes de activar `VITE_TRAINER_PRO_V2_WRITE` (F5.8 G).
+
+**Cierre definitivo (6 dic, 01:47–01:55 UTC; F5.8 L).** Verificación posterior en producción, solo lecturas:
+- sigue sirviéndose `1063cd0`, sin despliegues posteriores;
+- historial 95 con los sha256 exactos y catálogo = estado final ensayado;
+- datos 56/56 iguales al respaldo de la ventana; solo cambian las 4 tablas nuevas, sin actividad de usuarios ni diferencias sin explicar;
+- bloqueo de Netlify 8/8 y registros sin errores.
+
+**Pendiente:** solo la **aceptación visual con el perfil de coach** («Hoy», «Entreno» e «Historial»), que hace Diego con su sesión (pasos en L).
 
 **Cierre en revisión (F5.7).** Diego lo revisó, avanzó `develop` y creó la etiqueta `f5-closed` (`5502d15`). El bloqueo de rendimiento de «Hoy» que dejó F5.6 se resolvió en F5.7 (sección «F5.7 · Cierre de rendimiento de «Hoy»», después de la sección F5.8), sin cambiar funciones ni reglas. Las secciones A–I posteriores a la de F5.7 son el informe de F5.1–F5.6 y se conservan como estaban, salvo las notas marcadas «F5.7».
 
@@ -29,7 +42,7 @@ Separación pedida por la adenda:
 | **Implementado** | Contrato de ejecución auditado (F5.1), volumen/e1RM/tendencias/referencias/contexto energético y tres categorías en la cola de F4 (F5.2), hechos derivados para el rendimiento (F5.2b), interfaz de Trainer Pro, Entreno, Historial y «Hoy» (F5.3), pruebas (F5.4) |
 | **Aceptado en revisión** (`genesis-f5-review`) | Con F5.7 (`f54`): SQL F5 119/119; regresiones F0 117, F1 30, F2 107, F3 74, F4 92, EVAL 125, D13 12; E2E alojada F5 40/40 (siete perfiles, puente real con Disciplina, sustituciones y omisiones reales, tarjetas reales); rendimiento de «Hoy» dentro del criterio a 105 y 149 atletas. Con `f53` (F5.6): regresiones E2E alojadas 213/213 (F3 24, F4 23, EVAL 66, F1 32, F2 41, alta 27) |
 | **Instalado en staging** (revisión) | `20261205010000`, `20261205020000`, `20261205030000` y `20261205040000` (F5.7), instaladas tras ensayo y registradas con guardas; historial 97 → 101; catálogo `f54` idéntico al probado en Docker |
-| **No publicado** | Nada en producción (`kfcprkjhlcimdfcxputm` no consultada ni modificada); sin push, PR, merge ni integración en `develop`; banderas de producción intactas (V2 e invitaciones apagadas) |
+| **No publicado** (al cierre de F5.7; publicada después en F5.8) | Nada en producción (`kfcprkjhlcimdfcxputm` no consultada ni modificada); sin push, PR, merge ni integración en `develop`; banderas de producción intactas (V2 e invitaciones apagadas) |
 | **Limitaciones** | HTTP en revisión compuesto (servidor a escala + sobrecoste HTTP real) y no medido de extremo a extremo a escala; muestra de 8,5 s con causa no determinada (F5.7, secciones E e I); resto en la sección G |
 
 | Criterio de la adenda | Estado | Evidencia |
@@ -281,20 +294,21 @@ merge del PR (despliegue de la interfaz) y verificación de lo servido.
 
 | Paso | Estado |
 |---|---|
-| Push de `release/f5-trainerpro-20261205` | Pendiente |
-| PR y CI | Pendiente |
-| `main`, PR y catálogo sin cambios antes de la ventana; respaldo fresco | Pendiente |
-| Nuevo ensayo con la punta del PR | Pendiente |
-| Migraciones en producción (91 → 95), una a una con su huella | Pendiente |
-| Datos de producción frente al respaldo | Pendiente |
-| Merge del PR | Pendiente (lo hace Diego) |
-| Despliegue de Workers Builds | Pendiente |
+| Push de `release/f5-trainerpro-20261205` | Hecho (`f1ecb31`), sin force; la rama se conserva |
+| PR y CI | PR #8, abierto a las 01:17 UTC con la cuenta de Diego desde su sesión de Codex (punta `f1ecb31`); CI «Genesis verification gate» en verde (run `47592300773`: lint, pruebas de contrato y build) (`window/ci-pr8-f1ecb31.txt`) |
+| `main`, PR y catálogo sin cambios antes de la ventana; respaldo fresco | `main` = `bbcd99e`, PR en `f1ecb31`, catálogo = base ensayada. Respaldo `prod-f5-window-20261206` (00:36 UTC, 56 tablas, 943 filas, manifiesto `1e3d1069…`): sin deriva frente al del ensayo (`window/prod-drift-since-rehearsal-backup.txt`); a las 01:19, datos 56/56 = respaldo y bloqueo 8/8 (`window/prod-data-before-window.txt`, `window/prod-netlify-gate-before-window.txt`). La vista previa de Netlify del PR recibe 503 `GENESIS_MOVED` (`window/prod-netlify-gate-pr8-preview.txt`) |
+| Nuevo ensayo con la punta del PR | Restauración 56/56, alineación, ensayo **689/689** con `f1ecb31`, reversión = base y datos = respaldo, reaplicación idéntica; huellas iguales a las del primer ensayo salvo commit, manifiesto y tiempos (`window/copy-window-*.txt`, `window/prod-window-expected-fingerprint-f5.json`) |
+| Migraciones en producción (91 → 95), una a una con su huella | `apply-batch --batch f5 … --commit f1ecb31 run --execute`, 01:20:21–01:24:37 UTC. Por versión: preflight, ensayo en transacción revertida con huella **idéntica**, aplicación, catálogo = estado ensayado, ensayo del registro y registro (1 sentencia, sha256 `1ecf86c5…`, `10f14f79…`, `9dbe3439…`, `1b957441…`). Resultado: historial 95, lote 4/4, catálogo = estado final ensayado (`window/prod-apply-log.txt`, `window/prod-status-after-server.txt`). Las autocomprobaciones de F5.2b y F5.7 recorrieron dentro de su transacción la cola de todos los coaches y atletas reales sin diferencias |
+| Datos de producción frente al respaldo | 56/56 tablas idénticas al respaldo fresco + 4 tablas nuevas (`training_exercise_catalog` 101 filas; `training_exercise_facts`, `training_exercise_occurrences` y `training_volume_references` 0); bloqueo de Netlify 8/8; registros de Postgres sin errores (`window/prod-data-after-server.txt`, `window/prod-netlify-gate-after-server.txt`, `window/prod-postgres-logs-window.txt`) |
+| Merge del PR | 01:34:10 UTC, con la cuenta de Diego desde su sesión de Codex (método merge, comprobando que la punta seguía en `f1ecb31`): merge commit `1063cd024167db07225bbfad957829cdc87c91e9` (padres `bbcd99e` y `f1ecb31`; árbol idéntico al de la punta del PR). CI del push a `main` en verde (run `47593744300`). La rama se conserva (`post-deploy/pr8.txt`, `post-deploy/ci-main-merge.txt`) |
+| Despliegue de Workers Builds | Compilado a las 01:34:53 UTC: `version.json` sirve `1063cd0`, `dirty: false`, Supabase `kfcprkjhlcimdfcxputm` y banderas `false` |
 
 ### I. Reversión verificada y respaldos
 
 **Respaldos** (fuera del repositorio, sin indexar, solo con acceso de SYSTEM y de la cuenta de Diego; contienen datos personales y no se suben):
 - `C:\Users\diego\genesis-backups\prod-f5-20261205` (historial 91, antes de F5): el del ensayo.
-- Respaldo fresco antes de la ventana: pendiente.
+- `C:\Users\diego\genesis-backups\prod-f5-window-20261206` (historial 91, 00:36 UTC del 6 dic, justo antes de la ventana): el de la ventana; su huella esperada es la que se usó en producción.
+- Los dos íntegros tras la publicación: 6/6 archivos = manifiesto (`post-deploy/backups-integrity.txt`).
 
 **Reversión, en orden inverso y siempre desde la interfaz:**
 
@@ -307,16 +321,131 @@ merge del PR (despliegue de la interfaz) y verificación de lo servido.
 | F5.1 | `supabase/rollbacks/20261205010000_genesis_f5_training_execution_audit.revert.sql` y su fila | C y D: huella base, datos = respaldo; la revisión F5 se rechaza de forma explícita |
 
 Ninguna reversión borra sesiones, eventos de Disciplina, decisiones F4 ni filas de auditoría, tampoco las escritas después de F5 (D).
-Cada paso se aplica y se desregistra con `tools/release/apply-batch.mjs` desde la copia enlazada (`genesis-f5-prod`), igual que en el ensayo.
+`apply-batch` solo aplica y registra; no revierte. En producción, cada paso consistiría en:
+- ejecutar su `.revert.sql` (texto fijado por sha256 en `tools/release/batch-f5.mjs`);
+- borrar su fila del historial;
+- comprobar que la huella vuelve a `steps[i].before` de `expected-fingerprint-f5.json`.
+
+Es la misma secuencia que `rehearse-batch.mjs` ejecutó y verificó dos veces sobre la copia. Revertir en producción sería una decisión aparte.
 La reversión no necesita el respaldo. Restaurarlo sobre producción solo tendría sentido si una reversión fallara, y sería una decisión aparte.
 
 ### J. Verificación servida y pruebas de humo
 
-Pendiente del merge.
+Sin cuentas ni escrituras, sobre `https://genesis-os.diegoenrique1122.workers.dev/` (`post-deploy/`):
+
+| Comprobación | Resultado |
+|---|---|
+| Paquete servido (`verify:cloudflare:served --target production --commit 1063cd0…`) | **16/16**: commit y meta, 55 módulos sin faltantes, destino producción, banderas apagadas, sin secretos, rutas profundas y service worker sin caché (`served-production.txt`) |
+| Service worker y rutas profundas en navegador (`served-sw-browser --production-public`) | **13/13**, sin errores de página (`served-sw-production.txt`) |
+| Escaneo público de secretos | 57 archivos: 0 claves, 0 referencias a la IA retirada (`public-secret-scan.txt`) |
+| Interfaz F5 en el paquete servido | **7/7** textos (Historial, `genesis_training_insights`, `f5-execution-1`, las tres categorías y el título de la tendencia); antes, con `bbcd99e`, 0/7. Solo aparece el ref de producción (`served-f5-strings.txt`, `window/served-f5-strings-before-bbcd99e.txt`) |
+| RPC de F5, anónimas | **3/3**: `genesis_training_insights` y `genesis_coach_triage` existen y rechazan a anon (401 42501); control inexistente 404 (`prod-rpc-anon-smoke.txt`) |
+| Servidor | historial **95** con el sha256 exacto de las 4 versiones; lote 4/4; catálogo = estado final ensayado (`prod-history-after-deploy.txt`, `prod-status-after-deploy.txt`) |
+| Datos | 56/56 tablas idénticas al respaldo fresco + las 4 nuevas (`prod-data-after-deploy.txt`) |
+| Bloqueo de Netlify | **8/8** (`prod-netlify-gate-after-deploy.txt`) |
+| Registros de Postgres (01:25–01:45 UTC) | sin errores; solo las sondas propias (`prod-postgres-logs-after-deploy.txt`) |
+
+**Lecturas autenticadas en producción: no se hicieron.** Producción no tiene cuentas QA y no se usan cuentas reales. Lo autenticado
+se probó con el mismo producto y los mismos datos:
+- sobre la copia restaurada (F y E: coach autenticado, permisos, paginación y E2E);
+- en revisión (E2E alojada F5 40/40 y F4 23/23).
+
+Queda para Diego un recorrido autenticado sin guardar cambios: abrir Historial y Entreno de un atleta y «Hoy».
 
 ### K. Limpieza y QA
 
-Pendiente: el laboratorio `genesis-restore` y la copia temporal de la interfaz publicada se retiran al terminar; los respaldos se conservan.
+- **Laboratorio `genesis-restore`** (copia de producción, con sus cuentas QA) retirado con `supabase stop --no-backup`: 0 contenedores, 0 volúmenes y 0 redes.
+  - No se usó `docker system prune` ni `docker volume prune`.
+  - Las pilas `genesis-a25`, `genesis-f0`, `genesis-f3`, `genesis-f4`, `genesis-f5` y `genesis-local-lab` siguen intactas.
+- **Copia temporal `genesis-f5-compat`** (`bbcd99e` con el destino del laboratorio, sin commits), retirada.
+- No se tocaron otros worktrees ni los stashes existentes.
+- **QA en producción:** ninguna cuenta ni fila creada. Las únicas peticiones fueron lecturas anónimas que el servidor rechaza.
+- **Datos personales:** fuera de Git y del informe. La evidencia solo contiene tablas, recuentos, huellas e identificadores sintéticos enmascarados.
+- **Se conservan:**
+  - los dos respaldos (sección I);
+  - la copia enlazada a producción `C:\Users\diego\genesis-f5-prod` (desacoplada en `f1ecb31`), para consultar o, si se decidiera, revertir;
+  - la rama `release/f5-trainerpro-20261205`.
+
+**Commits de F5.8:**
+
+| Commit | Qué |
+|---|---|
+| `2087018` | Herramientas de publicación (lote `--batch f5`, laboratorio `genesis-restore`, medición HTTP) |
+| `2be86a8` | Alineación de la copia, comprobaciones de laboratorio y compatibilidad de la interfaz publicada |
+| `f1ecb31` | Evidencia de la copia, informe, checkpoint, mapa y continuidad (punta del PR #8) |
+| `1063cd0` | Merge del PR #8 en `main` (cuenta de Diego, desde su sesión de Codex): lo que sirve producción |
+| `74af287` | Resultado de la ventana y del despliegue (H–K). Está en la rama de publicación y no se desplegó |
+| commit de cierre definitivo (local) | Verificación posterior y veredicto (L), y corrección de la atribución del PR #8. Llevar ambos a `main` es un PR solo de documentación, que Diego puede abrir cuando quiera |
+
+### L. Cierre definitivo en producción (6 dic 2026, 01:47–01:55 UTC)
+
+Encargo «F5 · CIERRE DEFINITIVO EN PRODUCCIÓN». En producción solo se hicieron lecturas: sin migraciones, sin cuentas QA y sin
+cambios de banderas. Evidencia: `publication/closure/`.
+
+**Observador y evidencia reutilizada**
+- No existe `AGENTS.md` en el repositorio ni en su historial, así que se siguió `CLAUDE.md`.
+- El observador (la sesión de Codex de Diego) terminó a las 01:46:55 UTC y no dejó cambios en el repositorio.
+- Fue el observador, con la cuenta de Diego y a petición suya, quien abrió el PR #8 (01:17) y lo fusionó (01:34), siguiendo los pasos preparados en F5.8.
+  - El merge se hizo con el método merge y comprobando que la punta seguía en `f1ecb31`.
+  - Los apartados de F5.8 atribuían esas dos acciones a Diego; están corregidos.
+- Se reutilizan dos verificaciones, porque se sigue sirviendo el mismo SHA:
+  - el `verify:cloudflare:served` del observador (01:45:13 UTC, sobre `1063cd0`): 16/16, 55 archivos, Supabase de producción y banderas en `false`;
+  - las comprobaciones de J (01:36–01:38 UTC): navegador 13/13, secretos 0, textos F5 7/7 y RPC anónimas 3/3.
+
+| Comprobación (lectura) | Resultado | Evidencia |
+|---|---|---|
+| Versión servida (01:52:31 UTC) | `1063cd0`, compilada a las 01:34:53 por Workers Builds, `dirty: false`, Supabase de producción y banderas en `false`. Ningún despliegue posterior | `closure/served-version.txt` |
+| Migraciones | Historial 95, lote 4/4. Las 4 versiones de F5 tienen el sha256 exacto del lote: `1ecf86c5…`, `10f14f79…`, `9dbe3439…` y `1b957441…`. Catálogo = estado final ensayado: 220 funciones, 82 políticas, 44 disparadores, 56 tablas, `fn_hash 20df93cc…` | `closure/prod-status.txt`, `closure/prod-history.txt` |
+| Datos frente a `prod-f5-window-20261206` (01:52:49 UTC) | 56/56 tablas idénticas.<br>• Cambios previstos de la migración: 4 tablas nuevas (catálogo con 101 filas, las otras 3 vacías).<br>• Actividad posterior de usuarios: ninguna tabla cambió.<br>• Diferencias sin explicar: ninguna | `closure/prod-data-vs-window-backup.txt` |
+| Bloqueo de Netlify (01:53 UTC) | 8/8 | `closure/prod-netlify-gate.txt` |
+| Registros desde la publicación (01:34–01:55 UTC) | Postgres: solo las sondas propias, sin errores.<br>Pasarela de la API: 19 peticiones, todas propias (401, 503 y 404 esperados); ningún 5xx fuera del bloqueo | `closure/prod-logs-since-publication.txt` |
+
+**Limitaciones**
+- **Worker.** `genesis-os` solo sirve archivos estáticos (`wrangler.jsonc` solo define `assets`), así que no tiene errores de ejecución propios.
+  - Sus registros y métricas no se consultaron: requieren la sesión de Cloudflare de Diego.
+  - Lo servido se comprobó desde fuera: 16/16, 55 módulos sin faltantes y 13/13.
+- **Tráfico real.** Desde la publicación no hubo peticiones de usuarios a la API. Los registros muestran que no hay errores, pero no que la app se haya usado.
+- **Retraso de ingestión.** La comprobación del bloqueo de las 01:53 ya aparece en la pasarela, pero aún no en Postgres.
+
+**La medición HTTP fue un ensayo previo, no la prueba de humo**
+- La medición de «Hoy» a 105 y 149 atletas (apartado E) se hizo sobre la copia restaurada, antes de la ventana. Resultado: peor media 476,1 ms, peor muestra 1 340,6 ms, 0 errores.
+- No se repitió en producción, que tiene 14 atletas y ninguna sesión de entrenamiento.
+- La prueba de humo real es la de J y la de este apartado, sin cuentas.
+
+**Aceptación visual con el perfil de coach: PENDIENTE (Diego).** Esta sesión no tiene una cuenta autorizada: no se usan cuentas
+reales y producción no tiene cuentas QA. El recorrido sin sesión solo acredita las rutas públicas. Pasos, sin guardar cambios:
+1. Entra en https://genesis-os.diegoenrique1122.workers.dev/ con tu cuenta de coach y abre la pestaña **«Hoy»** («Decisiones del
+   día calculadas al abrir…»). Debe cargar sin error: con tarjetas, o con «Nada pendiente aquí.».
+2. Abre la ficha de un atleta y entra en **«Entreno»**. El resumen de entrenamiento debe cargar sin «El análisis de entrenamiento
+   todavía no está disponible en este servidor.». Como producción aún no tiene sesiones, debe decir «Sin sesiones guardadas en la
+   ventana: no hay volumen ni tendencias que mostrar.». No guardes referencias.
+3. En la misma ficha, entra en **«Historial»**. Debe cargar sin ese aviso de «no disponible». Sin sesiones debe mostrar
+   «No hay sesiones guardadas con este entrenador.».
+
+**Alcance visible en producción, con `VITE_TRAINER_PRO_V2_WRITE` y `VITE_COACH_ATHLETE_INVITATIONS` en `false`.** Lo detalla G:
+- Historial;
+- Entreno, con el editor de referencias para Evolución y Élite;
+- las tres categorías F5 en «Hoy»;
+- el informe de sesión.
+
+Siguen pendientes de activar V2 (encargo aparte): las sustituciones y omisiones auditadas, «Hice otro ejercicio» y terminar sin detalle.
+
+**Incidencias**
+
+| Incidencia | Impacto | Estado |
+|---|---|---|
+| F5.8 atribuía a Diego la apertura y el merge del PR #8; los hizo su sesión de Codex con su cuenta | Ninguno en producción: el merge comprobó la punta `f1ecb31` y su árbol es idéntico al de la punta | Corregido en este registro |
+| Vista previa de Netlify del PR #8 (`deploy-preview-8--genesis-os-pro`) | Ninguno: la base responde 503 `GENESIS_MOVED` a ese origen | Cerrada (comprobada) |
+| Documentación final fuera de `main` (`74af287` y este registro) | Ninguno en producción; `main` no tiene el informe final | Pendiente opcional: PR solo de documentación, que vuelve a desplegar la misma interfaz |
+| Diferencias de la copia restaurada (bloqueo de Netlify, zonas horarias, marca de agua) | Solo en el laboratorio | Cerradas |
+| Sin tráfico real observado desde la publicación | La aceptación con datos reales sigue pendiente | Pendiente, con la aceptación visual |
+
+**Veredicto: F5 PUBLICADA Y VERIFICADA.** Coinciden:
+- el paquete servido (`1063cd0`);
+- el registro de migraciones (historial 95, sha256 exactos y catálogo final ensayado);
+- las comprobaciones técnicas de producción.
+
+Falta solo la aceptación visual con el perfil de coach.
 
 ## F5.7 · Cierre de rendimiento de «Hoy»
 

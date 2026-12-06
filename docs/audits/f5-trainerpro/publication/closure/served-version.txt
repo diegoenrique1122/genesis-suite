@@ -1,0 +1,17 @@
+consulta 2026-12-06T01:52:31Z
+{
+  "app": "genesis-os",
+  "target": "production",
+  "worker": "genesis-os",
+  "commit": "1063cd024167db07225bbfad957829cdc87c91e9",
+  "branch": "main",
+  "dirty": false,
+  "built_at": "2026-12-06T01:34:53.110Z",
+  "source": "workers-builds",
+  "supabase_ref": "kfcprkjhlcimdfcxputm",
+  "flags": {
+    "VITE_TRAINER_PRO_V2_WRITE": "false",
+    "VITE_COACH_ATHLETE_INVITATIONS": "false"
+  },
+  "push_public_key": true
+}

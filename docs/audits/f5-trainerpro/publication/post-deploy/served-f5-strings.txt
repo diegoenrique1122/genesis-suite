@@ -1,0 +1,11 @@
+50 módulos JS descargados
+PASS contiene «Ver detalle en Historial»
+PASS contiene «genesis_training_insights»
+PASS contiene «f5-execution-1»
+PASS contiene «PERFORMANCE_TREND»
+PASS contiene «VOLUME_REFERENCE»
+PASS contiene «PAIN_SIGNAL»
+PASS contiene «Tendencia de rendimiento a la baja»
+destino: producción true · revisión false
+TEXTOS F5 7/7
+EXIT 0

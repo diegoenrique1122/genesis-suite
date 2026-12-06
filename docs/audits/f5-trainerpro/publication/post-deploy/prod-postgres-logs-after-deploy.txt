@@ -1,0 +1,8 @@
+REGISTROS DE POSTGRES · kfcprkjhlcimdfcxputm · 2026-12-06 01:25:30–01:45 UTC (merge 01:34:10, despliegue 01:34:53; consulta agregada de solo lectura)
+  cron job 1 (private.genesis_dispatch_push_queue): cada minuto, como siempre
+   24  GENESIS_MOVED: comprobación del bloqueo de Netlify tras el despliegue (01:37:25–01:37:31, con reintentos)
+    4  permission denied for table users_master: sondas sin bloqueo de esa comprobación (anónimas, esperado)
+    1  permission denied for function genesis_training_insights: prueba de humo anónima (esperado: anon sin EXECUTE)
+    1  permission denied for function genesis_coach_triage: prueba de humo anónima (esperado)
+    5  checkpoint starting/complete (rutina de Postgres)
+  Ningún otro mensaje: sin errores de la interfaz nueva ni de usuarios.

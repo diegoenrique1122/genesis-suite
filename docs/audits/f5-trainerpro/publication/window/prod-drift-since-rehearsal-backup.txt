@@ -1,0 +1,4 @@
+DERIVA kfcprkjhlcimdfcxputm: 2026-12-05T23:47:18.676Z → 2026-12-06T00:35:58.971Z
+  historial 91 → 91 (último 20261204234500) · catálogo idéntico · tablas 56/56 sin cambios
+  mismo_proyecto=true · catalogo_identico=true · historial_identico=true · volcado_estable=true · mismas_tablas=true
+RESULTADO: sin deriva de esquema ni historial.

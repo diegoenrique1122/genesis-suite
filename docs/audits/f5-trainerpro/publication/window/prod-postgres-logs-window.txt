@@ -1,0 +1,9 @@
+REGISTROS DE POSTGRES · kfcprkjhlcimdfcxputm · 2026-12-06 01:00–01:30 UTC (consulta agregada de solo lectura; sin datos de personas)
+  117  cron job 1 (private.genesis_dispatch_push_queue): arranque y fin cada minuto, como siempre
+   60  GENESIS_MOVED (bloqueo de Netlify): 01:19:34–01:25:18, durante las dos comprobaciones del bloqueo (con reintentos) y la sonda de la vista previa del PR #8
+    8  permission denied for table users_master (42501): las sondas sin bloqueo de esas comprobaciones (anónimas, esperado)
+    4  RELEASE_REGISTER_DRY_RUN_OK: ensayo del registro de cada versión
+    4  RELEASE_APPLY_DRY_RUN_OK <huella>: ensayo de cada migración en transacción revertida (F5.1 213|82|41|53, F5.2 217|82|42|54, F5.2b 220|82|44|56, F5.7 220|82|44|56 fn 20df93cc…)
+    8  statement: sentencias de las 4 migraciones (ensayo «begin; …» y aplicación), 01:20:46–01:24:05
+    9  checkpoint starting/complete (rutina de Postgres)
+  Ningún otro mensaje: sin errores nuevos durante ni después de la ventana.
