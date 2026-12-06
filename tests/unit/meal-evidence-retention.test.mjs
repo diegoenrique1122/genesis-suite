@@ -12,7 +12,8 @@ import {
 } from '../../supabase/functions/genesis-meal-evidence-retention/retention.js';
 
 const A = '11111111-1111-4111-8111-111111111111';
-const meal = (n) => `${A}/daily_meals/meal-${n}.webp`;
+const meal = (n) => `${A}/daily_meals/meal-${n}.webp`; // formato anterior a F3
+const f3meal = (n) => `${A}/daily_meals/2026-12-0${n}/desayuno_0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0${n}.webp`; // formato de F3
 const tally = (out) => (out.results ?? []).reduce((acc, result) => ({ ...acc, [result]: (acc[result] ?? 0) + 1 }), {});
 
 // Servidor simulado: objetos en Storage + filas de ciclo de vida; reproduce las reglas de la RPC de F6.1.
@@ -107,8 +108,8 @@ test('EXECUTE con la política desactivada: 409 y nada se borra', async () => {
   assert.equal(s.storage.size, 1);
 });
 
-test('borrado normal: DELETED → ARCHIVED; la segunda pasada es idempotente (no llama a Storage)', async () => {
-  const s = fakeServer({ objects: [meal(1), meal(2)], due: [meal(1), meal(2)] });
+test('borrado normal (formatos F3 y anterior): DELETED → ARCHIVED; la segunda pasada es idempotente (no llama a Storage)', async () => {
+  const s = fakeServer({ objects: [meal(1), f3meal(2)], due: [meal(1), f3meal(2)] });
   const first = await runRetention({ rpc: s.rpc, removeObjects: s.remover() }, { mode: 'EXECUTE_SYNTHETIC', limit: 50 });
   assert.deepEqual(tally(first), { ARCHIVED: 2 });
   assert.equal(s.storage.size, 0);
@@ -183,7 +184,7 @@ test('referencia cambiada en paralelo: si el objeto vuelve a existir, el servido
 });
 
 test('rutas no canónicas o heredadas ambiguas nunca llegan a Storage', async () => {
-  const ambiguous = [`${A}/week_0/front.webp`, `${A}/daily_meals/../week_1/x.webp`, 'daily_meals/x.webp', `${A}/daily_meals/sub/x.webp`, `${A}/daily_meals/..`, `${A}/daily_meals/a..webp`, null];
+  const ambiguous = [`${A}/week_0/front.webp`, `${A}/daily_meals/../week_1/x.webp`, 'daily_meals/x.webp', `${A}/daily_meals/sub/x.webp`, `${A}/daily_meals/2026-12-01/extra/x.webp`, `${A}/daily_meals/2026-1-01/x.webp`, `${A}/daily_meals/..`, `${A}/daily_meals/a..webp`, null];
   const s = fakeServer({ objects: [meal(1)], due: [meal(1)], extraClaim: ambiguous });
   const out = await runRetention({ rpc: s.rpc, removeObjects: s.remover() }, { mode: 'EXECUTE_SYNTHETIC', limit: 50 });
   assert.equal(out.rejected, ambiguous.length);

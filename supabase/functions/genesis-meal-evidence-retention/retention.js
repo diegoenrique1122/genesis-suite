@@ -14,7 +14,8 @@ export const RETENTION_BUCKET = 'athlete_evidence';
 export const RETENTION_MODES = Object.freeze(['DRY_RUN', 'EXECUTE', 'EXECUTE_SYNTHETIC']);
 export const MAX_BATCH = 50;
 
-const MEAL_PATH = /^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\/daily_meals\/[A-Za-z0-9._-]{1,200}$/;
+const MEAL_PATH = /^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\/daily_meals\/(?:\d{4}-\d{2}-\d{2}\/)?[A-Za-z0-9._-]{1,200}$/;
+// Rutas reconocidas: F3 (<atleta>/daily_meals/<AAAA-MM-DD>/<franja>_<uuid>.<ext>) y anterior a F3 (<atleta>/daily_meals/<archivo>).
 
 /** Misma regla que private.genesis_meal_evidence_path_ok (sin la comprobación del atleta, que hace el servidor). */
 export const isMealPath = (path) => typeof path === 'string' && MEAL_PATH.test(path) && !path.includes('..');

@@ -30,8 +30,9 @@ begin
   -- Cuenta NO sintética (dominio distinto de example.test): nunca se borra en modo sintético.
   update auth.users set email = 'f6-real-' || left(real_u::text, 8) || '@genesis-real.invalid' where id = real_u;
 
-  meal_old := a1::text || '/daily_meals/meal_old_' || left(gen_random_uuid()::text, 8) || '.webp';
-  meal_reviewed := a1::text || '/daily_meals/meal_rev_' || left(gen_random_uuid()::text, 8) || '.webp';
+  -- Formato vigente de F3 (carpeta de fecha + franja_uuid) y formato anterior a F3 (plano): ambos reconocidos.
+  meal_old := a1::text || '/daily_meals/' || (current_date - 3)::text || '/desayuno_' || gen_random_uuid()::text || '.webp';
+  meal_reviewed := a1::text || '/daily_meals/' || current_date::text || '/almuerzo_' || gen_random_uuid()::text || '.webp';
   meal_new := a1::text || '/daily_meals/meal_new_' || left(gen_random_uuid()::text, 8) || '.webp';
   meal_failed := a1::text || '/daily_meals/meal_fail_' || left(gen_random_uuid()::text, 8) || '.webp';
   meal_ref2 := a1::text || '/daily_meals/meal_ref2_' || left(gen_random_uuid()::text, 8) || '.webp';
@@ -40,7 +41,7 @@ begin
   onboarding_old := a1::text || '/week_0/front_1.webp';
   progress_old := a1::text || '/week_3/side_1.webp';
   protected_meal := a1::text || '/daily_meals/meal_prot_' || left(gen_random_uuid()::text, 8) || '.webp';
-  ambiguous_nested := a1::text || '/daily_meals/2026-12-01/meal_nested.webp';
+  ambiguous_nested := a1::text || '/daily_meals/2026-12-01/extra/meal_nested.webp';
   ambiguous_prefix := 'legacy/daily_meals/meal_legacy.webp';
 
   insert into storage.objects (bucket_id, name, owner_id, metadata, created_at) values

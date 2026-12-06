@@ -95,8 +95,9 @@ commit;`, { single: false });
   if (!ids.a1 || !ids.a2 || !ids.coach) throw new Error('no se obtuvieron los identificadores sintéticos.');
 
   Object.assign(paths, {
-    expired: `${ids.a1}/daily_meals/${TAG}-expired.webp`,
-    reviewed: `${ids.a1}/daily_meals/${TAG}-reviewed.webp`,
+    // Formato vigente de F3 (carpeta de fecha) y formato anterior a F3 (plano): los dos se reconocen.
+    expired: `${ids.a1}/daily_meals/2026-12-02/desayuno_${TAG}-expired.webp`,
+    reviewed: `${ids.a1}/daily_meals/2026-12-04/almuerzo_${TAG}-reviewed.webp`,
     fresh: `${ids.a1}/daily_meals/${TAG}-fresh.webp`,
     progress: `${ids.a1}/week_1/${TAG}-progress.webp`,
     onboarding: `${ids.a1}/week_0/${TAG}-front.webp`,

@@ -4,7 +4,8 @@
 -- Qué hace:
 --   1. Política versionada de retención (una sola activa). Política de Docker f6-docker-72h-24h: una foto de comida vence a las
 --      72 h de su recepción confirmada (storage.objects.created_at) o 24 h después de que el coach Élite asignado la marque
---      revisada, lo que ocurra antes. Las fotos de alta y de progreso NUNCA entran (solo <atleta>/daily_meals/<archivo>).
+--      revisada, lo que ocurra antes. Las fotos de alta y de progreso NUNCA entran. Rutas de comida reconocidas: la de F3
+--      (<atleta>/daily_meals/<AAAA-MM-DD>/<franja>_<uuid>.<ext>) y la anterior a F3 (<atleta>/daily_meals/<archivo>).
 --      La ejecución real queda desactivada (execute_enabled = false; esta migración lo fuerza al aplicarse). No crea cron.
 --   2. Metadatos por objeto: recepción, revisión (quién y cuándo), vencimiento calculado, archivo (motivo REVIEWED o EXPIRED),
 --      reclamación con plazo para la función interna, intentos y último error. Auditoría de cada ejecución.
@@ -75,7 +76,7 @@ create unique index if not exists meal_evidence_policy_one_active on private.mea
 
 create table if not exists private.meal_evidence_lifecycle (
   object_path text primary key
-    check (object_path ~ '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/daily_meals/[A-Za-z0-9._-]{1,200}$'
+    check (object_path ~ '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/daily_meals/([0-9]{4}-[0-9]{2}-[0-9]{2}/)?[A-Za-z0-9._-]{1,200}$'
       and strpos(object_path, '..') = 0),
   athlete_id uuid not null references public.athletes_profile(id) on delete cascade,
   received_at timestamptz not null,
@@ -139,7 +140,8 @@ end
 $one_active$;
 
 -- ------------------------------------------------------------------------------------------------ utilidades
--- Ruta de comida canónica: <uuid>/daily_meals/<nombre seguro>, sin '..', y la atleta existe.
+-- Ruta de comida reconocida: <uuid>/daily_meals/[<AAAA-MM-DD>/]<nombre seguro> (F3 con carpeta de fecha; anterior a F3 sin
+-- ella), sin '..', y la atleta existe. Cualquier otra forma bajo daily_meals es ambigua y nunca se borra.
 create or replace function private.genesis_meal_evidence_path_ok(p_path text)
 returns boolean
 language sql
@@ -148,7 +150,7 @@ security definer
 set search_path to ''
 as $$
   select p_path is not null
-    and p_path ~ '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/daily_meals/[A-Za-z0-9._-]{1,200}$'
+    and p_path ~ '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}/daily_meals/([0-9]{4}-[0-9]{2}-[0-9]{2}/)?[A-Za-z0-9._-]{1,200}$'
     and strpos(p_path, '..') = 0
     and exists (select 1 from public.athletes_profile ap where ap.id = split_part(p_path, '/', 1)::uuid);
 $$;

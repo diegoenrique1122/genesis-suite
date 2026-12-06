@@ -41,6 +41,9 @@ begin
   if to_regprocedure('public.genesis_meal_evidence_purge(text,jsonb)') is null then
     raise exception 'GENESIS_F6_WOMENS_REQUIRES_F61';
   end if;
+  if to_regprocedure('public.genesis_womens_performance_route(text)') is not null then
+    raise exception 'GENESIS_F6_WOMENS_ALREADY_APPLIED';
+  end if;
   if to_regprocedure('public.genesis_womens_performance_share(text,boolean)') is null
      or to_regprocedure('public.genesis_womens_performance_read(uuid)') is null
      or to_regprocedure('public.genesis_womens_performance_reply(uuid,uuid,text)') is null
@@ -50,9 +53,6 @@ begin
      or to_regprocedure('private.genesis_discipline_day_type(uuid,date,jsonb)') is null
      or to_regprocedure('private.genesis_discipline_nutrition_today(uuid,date,text)') is null then
     raise exception 'GENESIS_F6_WOMENS_REQUIRES_F0_F3';
-  end if;
-  if to_regprocedure('public.genesis_womens_performance_route(text)') is not null then
-    raise exception 'GENESIS_F6_WOMENS_ALREADY_APPLIED';
   end if;
 end
 $preflight$;

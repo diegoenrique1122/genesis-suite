@@ -19,7 +19,7 @@ begin
      or to_regclass('private.meal_evidence_lifecycle') is null then
     raise exception 'GENESIS_F6_EVIDENCE_NOT_APPLIED';
   end if;
-  if to_regprocedure('public.genesis_womens_performance_route()') is not null then
+  if to_regprocedure('public.genesis_womens_performance_route(text)') is not null then
     raise exception 'GENESIS_F6_EVIDENCE_REVERT_ORDER (revertir antes F6.2)';
   end if;
 end

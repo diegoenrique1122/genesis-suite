@@ -36,6 +36,9 @@ begin
   if to_regprocedure('public.genesis_womens_performance_route(text)') is null then
     raise exception 'GENESIS_F6_PREFERENCES_REQUIRES_F62';
   end if;
+  if to_regprocedure('public.genesis_pilot_metrics(date,date)') is not null then
+    raise exception 'GENESIS_F6_PREFERENCES_ALREADY_APPLIED';
+  end if;
   -- La guarda de marca blanca debe ser exactamente la de F0 (md5 sin CR 49a3117e909662bdcf0b921cabeb0155).
   if to_regprocedure('private.genesis_guard_coach_white_label()') is null
      or md5(replace(pg_catalog.pg_get_functiondef('private.genesis_guard_coach_white_label()'::regprocedure), chr(13), ''))
@@ -43,9 +46,6 @@ begin
      or to_regclass('private.nutrition_proposals') is null
      or to_regclass('private.triage_decisions') is null then
     raise exception 'GENESIS_F6_PREFERENCES_REQUIRES_F0_F2_F4';
-  end if;
-  if to_regprocedure('public.genesis_pilot_metrics(date,date)') is not null then
-    raise exception 'GENESIS_F6_PREFERENCES_ALREADY_APPLIED';
   end if;
 end
 $preflight$;
