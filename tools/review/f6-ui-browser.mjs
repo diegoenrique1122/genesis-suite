@@ -437,6 +437,10 @@ async function coachFlow(combo, index) {
     await page.getByRole('button', { name: t('Seguimiento', L) }).click();
     await page.locator('[data-testid="coach-day-detail"]').waitFor();
     await page.locator('[data-testid="coach-meal-evidence"]').nth(2).waitFor();
+    // Los estados llegan en una lectura aparte (UNKNOWN mientras carga): se espera a que ninguno siga en UNKNOWN antes de leerlos.
+    // Sin esta espera la comprobación dependía de la latencia del servidor (F7.1: falló igual en la base 981e8e8 con revisión lenta).
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-testid="coach-meal-evidence"]')].every((e) => e.dataset.state !== 'UNKNOWN'),
+      null, { timeout: 20000 }).catch(() => {});
     const states = await page.locator('[data-testid="coach-meal-evidence"]').evaluateAll((els) => els.map((e) => e.dataset.state).sort());
     if (index === 0) {
       check(`${id}.M0`, 'Panel del coach: activa sin revisar con «Marcar evidencia revisada»; revisada y vencida archivadas en texto',
