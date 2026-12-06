@@ -1,0 +1,18 @@
+F6.1 · aceptación alojada de la retención en genesis-f5-review (función desplegada; corrida f6rhmxbcei1o)
+  ✓ X.01   Siete objetos sintéticos de esta corrida subidos con la API de Storage
+  ✓ X.02   Revisión del coach Élite por la RPC real; fechas envejecidas solo en los objetos de esta corrida
+  ✓ X.03   Sin clave, con la clave anónima o con la publicable: 401 y sin datos
+  ✓ X.04   Clave secreta con GET: 405
+  ✓ X.05   Cuerpo inválido (modo, límite > 50, campos extra): 400
+  ✓ X.06   DRY_RUN: 200, política f6-docker-72h-24h con ejecución desactivada, candidatas y ambiguas contadas, nada borrado
+  ✓ X.07   EXECUTE con la política desactivada: 409 RETENTION_EXECUTION_DISABLED y nada borrado
+  ✓ G.01   Guarda: las candidatas sintéticas vencidas son exactamente las 2 fotos de esta corrida (nada ajeno)
+  ✓ X.08   EXECUTE_SYNTHETIC: 200, dos reclamadas, borradas por Storage y archivadas (vencida y revisada)
+  ✓ X.09   Storage: vencida y revisada ya no existen; reciente, progreso, alta, ambigua y no sintética intactas
+  ✓ X.10   SQL: EXPIRED y REVIEWED archivadas; la no sintética sigue activa
+  ✓ X.11   Estado visible para la atleta: ARCHIVED_EXPIRED, ARCHIVED_REVIEWED y ACTIVE (sin imagen rota)
+  ✓ X.12   Segunda pasada: nada que reclamar y Storage sin cambios
+  ✓ X.13   Ejecuciones registradas con recuentos y cierre (DRY_RUN, sintética 2, sintética 0; sin rutas en el registro)
+  ✓ X.14   Tras la prueba: política igual (ejecución desactivada) y ningún cron de retención
+  ✓ CLEAN  Limpieza: objetos, filas y cuentas de la corrida borrados; base idéntica a la de antes (instantánea completa)
+F6.1 alojada · 16/16 comprobaciones correctas, 0 fallos.

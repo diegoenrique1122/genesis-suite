@@ -1,10 +1,11 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
-Estado del 6 diciembre (F6 del lote de diciembre): **F6 · CANDIDATO LISTO · ESPERA APROBACIÓN** para instalar en revisión.
+Estado del 6 diciembre (F6 del lote de diciembre): **F6 · INSTALADA EN REVISIÓN · ACEPTACIÓN ALOJADA CORRECTA · FALTA LA ACEPTACIÓN REAL DE DIEGO.**
 - Rama local `feat/fase-6-womens-storage-pilot` (sin push), desde `main` = `1063cd0`.
-- Validado en Docker `genesis-f6` y ensayado en revisión en transacciones revertidas. Nada instalado: revisión en `f54`, historial 101.
-- Producción no consultada.
-- Pendiente: aprobación de la instalación persistente en revisión (lote en `docs/CLOSING_REPORT_F6.md`, sección A), aceptación alojada y cierre en revisión.
+- Instalada en `genesis-f5-review` con la aprobación de Diego: historial 101 → 104, catálogo `f63` idéntico a Docker, 60 tablas previas con sus datos, función de retención v1 sin cron y con la ejecución real desactivada.
+- Aceptación alojada: suites F6 93/93, regresiones F0–F5/D13/EVAL en verde, función 16/16 e interfaz 167/167; datos QA limpios.
+- Producción no consultada. Sin `develop`, `main` ni publicación.
+- Pendiente: aceptación real de Diego en revisión; decisión aparte sobre la purga programada; integración y publicación en otro encargo.
 
 Véase la sección «Lote de actualización F6» y `docs/F6_CHECKPOINT.md`.
 
@@ -484,7 +485,10 @@ Numeración propia del lote. Corresponde sobre todo a:
 - **Revisión** (transacciones revertidas):
   - ensayo combinado con huellas `f54 → f63 → f54` idénticas a Docker y 60 tablas sin cambios;
   - suites F6 93/93 y las mismas regresiones.
+- **Revisión, instalada** (aprobación de Diego, 6 dic 2026; `docs/CLOSING_REPORT_F6.md`, A.7 y B.8):
+  - historial 104, catálogo `f63`, 60 tablas previas idénticas; función v1 con sha256 del lote, sin cron, `EXECUTE` en 409;
+  - suites F6 93/93, las mismas regresiones, función 16/16 (borrado solo de fotos sintéticas de la corrida, tras una guarda de
+    candidatas exactas) e interfaz 167/167; datos QA limpios.
 - **Pendiente:**
-  - aprobación de la instalación persistente en revisión (`docs/CLOSING_REPORT_F6.md`, sección A);
-  - aceptación alojada;
+  - aceptación real de Diego en revisión;
   - decisiones de producto: retención definitiva y purga programada, calendario, rachas, `communication_mode`, ZIP como condición de borrado y perfiles de compresión.

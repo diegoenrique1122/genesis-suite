@@ -1,7 +1,12 @@
-// F6 · E2E de INTERFAZ en el laboratorio Docker genesis-f6 (nunca revisión ni producción). Paquete de esta rama compilado con
-// vite build contra el laboratorio (sin compuertas: V2 e invitaciones con su configuración por defecto) y servido con vite preview.
+// F6 · E2E de INTERFAZ en el laboratorio Docker genesis-f6 o, con --target review, en el proyecto de revisión genesis-f5-review
+// (tmavvpogmyhecocmhrtz; nunca producción). Paquete de esta rama compilado con vite build contra el destino (sin compuertas: V2
+// e invitaciones con su configuración por defecto) y servido con vite preview.
 //   GENESIS_LAB=genesis-f6 node tools/review/f6-ui-browser.mjs
+//   GENESIS_LAB=genesis-f6 node tools/review/with-review-keys.mjs --with-secret tools/review/f6-ui-browser.mjs --target review
 // Requiere `npm i --no-save playwright-core@1.65.0` y Chrome instalado.
+// En revisión: cuentas QA con la API de administración de Auth (f6-review-common.mjs), fechas envejecidas solo en los objetos
+// de la corrida, archivado con la función DESPLEGADA (EXECUTE_SYNTHETIC tras la guarda de candidatas exactas), toda petición a
+// producción bloqueada y contada, y solo los errores de Realtime cuentan como entorno (la frontera del atleta sí está servida).
 // Cuentas sintéticas f0-f6ui<corrida>-*@example.test (coach Élite, atleta Élite femenina con programa, Super Admin) creadas con el
 // arnés de F0; contraseñas aleatorias en memoria. Datos: tres fotos extra de comida del día (activa, revisada y vencida) subidas
 // con la API de Storage, la revisada marcada por la RPC real del coach, fechas envejecidas solo en el laboratorio y archivadas
@@ -29,12 +34,19 @@ import { runRetention } from '../../supabase/functions/genesis-meal-evidence-ret
 const REPO = resolve(import.meta.dirname, '../..');
 const lab = await import('../../scripts/lab/f0-lib.mjs');
 if (lab.F0_LAB.id !== 'genesis-f6') throw new Error('usa GENESIS_LAB=genesis-f6');
-const PORT = 5296;
+const targetIndex = process.argv.indexOf('--target');
+const REVIEW = targetIndex >= 0 && process.argv[targetIndex + 1] === 'review';
+if (targetIndex >= 0 && !REVIEW) throw new Error('--target solo admite «review»');
+const rv = REVIEW ? await import('./f6-review-common.mjs') : null;
+const PORT = REVIEW ? 5297 : 5296;
 const APP = `http://127.0.0.1:${PORT}`;
-const OUT = resolve(REPO, '.lab/f6/ui');
+const OUT = resolve(REPO, REVIEW ? '.lab/f6/ui-review' : '.lab/f6/ui');
 mkdirSync(OUT, { recursive: true });
-const k = lab.localKeys();
+const rk = REVIEW ? rv.reviewKeys({ secret: true }) : null;
+const k = REVIEW ? { apiUrl: rv.API, anonKey: rk.publicKey, serviceKey: rk.adminKey } : lab.localKeys();
 const API = k.apiUrl;
+const created = [];
+let forbidden = 0;
 const TAG = `f6ui${randomBytes(3).toString('hex')}`;
 const password = `${randomBytes(18).toString('base64url')}A9!`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -43,13 +55,15 @@ const check = (id, description, ok, detail = '') => {
   checks.push({ id, description, ok: Boolean(ok), detail: String(detail ?? '').slice(0, 400) });
   console.log(`  ${ok ? '✓' : '✗'} ${id.padEnd(10)} ${description}${detail ? ` · ${String(detail).slice(0, 220)}` : ''}`);
 };
-const one = (sql) => lab.queryLocal(sql.replace(/\s+/g, ' '))[0]?.[0] ?? '';
+const one = REVIEW ? (sql) => rv.one(sql) : (sql) => lab.queryLocal(sql.replace(/\s+/g, ' '))[0]?.[0] ?? '';
 const psql = (sql) => {
+  if (REVIEW) return rv.exec(`begin;\n${sql}\ncommit;`);
   const r = lab.psqlLocal(sql, { single: true, tuples: true });
   if (r.status !== 0) throw new Error(`SQL: ${r.stderr.slice(0, 600)}`);
   return r.stdout;
 };
-const harness = readFileSync(resolve(REPO, 'supabase/tests/f0/00_harness.sql'), 'utf8');
+const runSql = (sql) => (REVIEW ? rv.exec(sql) : lab.queryLocal(sql.replace(/\s+/g, ' ')));
+const harness = REVIEW ? rv.reviewHarness : readFileSync(resolve(REPO, 'supabase/tests/f0/00_harness.sql'), 'utf8');
 const service = createClient(API, k.serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 const t = (text, locale) => uiText(text, locale).trim();
 
@@ -144,7 +158,7 @@ let before = null;
 let runStart = null;
 let server = null;
 let browser = null;
-const report = { at: new Date().toISOString(), lab: lab.F0_LAB.id, tag: TAG, combos: COMBOS.map((c) => c.id) };
+const report = { at: new Date().toISOString(), lab: REVIEW ? `genesis-f5-review (${lab.STAGING.ref})` : lab.F0_LAB.id, tag: TAG, combos: COMBOS.map((c) => c.id) };
 
 async function webp([r, g, b]) {
   return new Uint8Array(await sharp({ create: { width: 160, height: 120, channels: 3, background: { r, g, b } } }).webp({ quality: 80 }).toBuffer());
@@ -160,25 +174,8 @@ async function upload(path, bytes) {
 async function prepare() {
   if (Number(one("select count(*) from auth.users where email like 'f0-f6ui%@example.test'")) !== 0) throw new Error('hay cuentas f0-f6ui* de una corrida anterior');
   before = JSON.parse(one(SNAPSHOT_SQL));
-  const out = psql(`${harness}
-create temp table f6ui_ids (k text primary key, v text);
-do $setup$
-declare ce uuid; a uuid; au uuid; sa uuid;
-begin
-  ce := pg_temp.f0_coach('ELITE', '${TAG}-coach');
-  a := pg_temp.f0_athlete(ce, 'ELITE', '${TAG}-ath', 'FEMALE');
-  perform pg_temp.f0_seat(a);
-  au := pg_temp.f0_athlete_uid(a);
-  update public.athletes_profile set goal = 'Pérdida de Grasa' where id = a;
-  sa := pg_temp.f0_super_admin('${TAG}-admin');
-  update auth.users set encrypted_password = extensions.crypt('${password}', extensions.gen_salt('bf')), confirmation_token = '',
-    recovery_token = '', email_change_token_new = '', email_change = '', email_change_token_current = '', phone_change = '',
-    phone_change_token = '', reauthentication_token = '' where id in (ce, au, sa);
-  insert into f6ui_ids values ('coach', ce), ('athlete', a), ('athleteUser', au), ('admin', sa), ('coachProfile', pg_temp.f0_coach_pid(ce));
-end $setup$;
-select 'IDS=' || json_object_agg(k, v)::text from f6ui_ids;`);
-  ids = JSON.parse(out.split('\n').find((l) => l.startsWith('IDS=')).slice(4));
-  ids.emails = Object.fromEntries(['coach', 'athleteUser', 'admin'].map((key) => [key, one(`select email from auth.users where id = '${ids[key]}'`)]));
+  if (REVIEW) await prepareReviewAccounts();
+  else prepareLabAccounts();
   const today = one("select (now() at time zone 'UTC')::date::text");
   ids.today = today;
   Object.assign(paths, {
@@ -208,20 +205,76 @@ begin
   insert into public.athlete_photos (athlete_id, coach_id, week_number, front_path) values ('${ids.athlete}', '${ids.coachProfile}', 0, '${paths.onboarding}');
 end $s2$;`);
   runStart = one('select now()::text');
-  const retention = await runRetention({
-    rpc: (name, args) => service.rpc(name, args),
-    removeObjects: (list) => service.storage.from('athlete_evidence').remove(list),
-  }, { mode: 'EXECUTE_SYNTHETIC', limit: 50 });
-  const states = one(`select string_agg(object_path || '=' || coalesce(archive_reason, 'ACTIVE'), ',' order by object_path) from private.meal_evidence_lifecycle
+  let retention;
+  if (REVIEW) {
+    // Guarda: solo las dos fotos de esta corrida pueden ser candidatas sintéticas vencidas; si hay otra, no se borra nada.
+    const guard = rv.syntheticDueMatches([paths.reviewed, paths.expired]);
+    if (!guard.ok) throw new Error(`GUARDA: ${guard.count} candidatas sintéticas en lugar de las 2 de esta corrida; no se ejecuta EXECUTE_SYNTHETIC`);
+    const response = await fetch(rv.RETENTION_URL, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: rk.secretKey }, body: JSON.stringify({ mode: 'EXECUTE_SYNTHETIC', limit: 50 }),
+    });
+    const json = await response.json().catch(() => null);
+    retention = { ok: response.status === 200 && json?.claimed === 2, counts: json?.counts };
+  } else {
+    retention = await runRetention({
+      rpc: (name, args) => service.rpc(name, args),
+      removeObjects: (list) => service.storage.from('athlete_evidence').remove(list),
+    }, { mode: 'EXECUTE_SYNTHETIC', limit: 50 });
+  }
+  const states = one(`select string_agg(coalesce(archive_reason, 'ACTIVE'), ',' order by archive_reason) from private.meal_evidence_lifecycle
     where object_path in ('${paths.reviewed}', '${paths.expired}')`);
-  check('SETUP', 'cuentas sintéticas, 4 fotos subidas por Storage; revisada y vencida archivadas por runRetention (EXECUTE_SYNTHETIC)',
+  check('SETUP', `cuentas sintéticas, 4 fotos subidas por Storage; revisada y vencida archivadas por ${REVIEW ? 'la función desplegada' : 'runRetention'} (EXECUTE_SYNTHETIC)`,
     retention.ok && retention.counts?.deleted === 2 && Number(one(`select count(*) from storage.objects where name in ('${paths.reviewed}', '${paths.expired}')`)) === 0,
-    `${JSON.stringify(retention.counts)} · ${states.replaceAll(ids.athlete, '<atleta>')}`);
+    `${JSON.stringify(retention.counts)} · ${states}`);
+}
+
+function prepareLabAccounts() {
+  const out = psql(`${harness}
+create temp table f6ui_ids (k text primary key, v text);
+do $setup$
+declare ce uuid; a uuid; au uuid; sa uuid;
+begin
+  ce := pg_temp.f0_coach('ELITE', '${TAG}-coach');
+  a := pg_temp.f0_athlete(ce, 'ELITE', '${TAG}-ath', 'FEMALE');
+  perform pg_temp.f0_seat(a);
+  au := pg_temp.f0_athlete_uid(a);
+  update public.athletes_profile set goal = 'Pérdida de Grasa' where id = a;
+  sa := pg_temp.f0_super_admin('${TAG}-admin');
+  update auth.users set encrypted_password = extensions.crypt('${password}', extensions.gen_salt('bf')), confirmation_token = '',
+    recovery_token = '', email_change_token_new = '', email_change = '', email_change_token_current = '', phone_change = '',
+    phone_change_token = '', reauthentication_token = '' where id in (ce, au, sa);
+  insert into f6ui_ids values ('coach', ce), ('athlete', a), ('athleteUser', au), ('admin', sa), ('coachProfile', pg_temp.f0_coach_pid(ce));
+end $setup$;
+select 'IDS=' || json_object_agg(k, v)::text from f6ui_ids;`);
+  ids = JSON.parse(out.split('\n').find((l) => l.startsWith('IDS=')).slice(4));
+  ids.emails = Object.fromEntries(['coach', 'athleteUser', 'admin'].map((key) => [key, one(`select email from auth.users where id = '${ids[key]}'`)]));
+}
+
+// Revisión: cuentas Auth completas creadas con la API de administración; el arnés redirigido completa coach, atleta y plaza.
+async function prepareReviewAccounts() {
+  const { users } = await rv.createAccounts(rv.adminClient(k.serviceKey), TAG, [
+    { key: 'coach', type: 'COACH' }, { key: 'ath', type: 'ATHLETE' }, { key: 'admin', type: 'COACH' },
+  ], created, password);
+  psql(`${harness}
+do $setup$
+declare ce uuid; a uuid;
+begin
+  ce := pg_temp.f0_coach('ELITE', '${TAG}-coach');
+  a := pg_temp.f0_athlete(ce, 'ELITE', '${TAG}-ath', 'FEMALE');
+  perform pg_temp.f0_seat(a);
+  update public.athletes_profile set goal = 'Pérdida de Grasa' where id = a;
+  perform pg_temp.f0_super_admin('${TAG}-admin');
+end $setup$;`);
+  ids = { coach: users.coach.id, athleteUser: users.ath.id, admin: users.admin.id };
+  ids.athlete = one(`select id from public.athletes_profile where user_id = '${ids.athleteUser}'`);
+  ids.coachProfile = one(`select id from public.coaches_profile where user_id = '${ids.coach}'`);
+  if (!ids.athlete || !ids.coachProfile) throw new Error('no se obtuvieron los perfiles QA');
+  ids.emails = { coach: users.coach.email, athleteUser: users.ath.email, admin: users.admin.email };
 }
 
 function setLocale(userId, locale) {
-  lab.queryLocal(`insert into public.user_preferences (user_id, preferred_locale) values ('${userId}', '${locale}')
-    on conflict (user_id) do update set preferred_locale = excluded.preferred_locale`.replace(/\s+/g, ' '));
+  runSql(`insert into public.user_preferences (user_id, preferred_locale) values ('${userId}', '${locale}')
+    on conflict (user_id) do update set preferred_locale = excluded.preferred_locale`);
 }
 
 // --------------------------------------------------------------------------------------------- navegador
@@ -233,23 +286,32 @@ async function session(combo, email, userId, { admin = false } = {}) {
     window.localStorage.setItem('genesis.preferred-locale', loc);
     window.localStorage.setItem('genesis_admin_theme', theme);
   }, [combo.locale, combo.theme]);
+  // Revisión: cualquier petición a producción se bloquea y se cuenta (debe quedar en 0).
+  if (REVIEW) {
+    await context.route('**/*', (route) => {
+      if (route.request().url().includes(rv.FORBIDDEN_REF)) { forbidden += 1; return route.abort(); }
+      return route.continue();
+    });
+  }
   const page = await context.newPage();
   page.setDefaultTimeout(45000);
-  // Errores de consola. Son de ENTORNO (se cuentan aparte) solo los del laboratorio sin Realtime ni Edge Runtime servido:
-  // WebSocket de Realtime y 503 de /functions/v1 (p. ej., genesis-athlete-boundary, EVALUATE_BADGES). Cualquier otra respuesta
-  // HTTP >= 400 o error de consola cuenta como fallo. La apikey se retira del texto guardado.
+  // Errores de consola. En el laboratorio son de ENTORNO (se cuentan aparte) los de Realtime y los 503 de /functions/v1 (allí
+  // no se sirve genesis-athlete-boundary, EVALUATE_BADGES). En revisión la frontera sí está servida: solo el WebSocket de
+  // Realtime cuenta como entorno. Cualquier otra respuesta HTTP >= 400 o error de consola cuenta como fallo. La apikey se
+  // retira del texto guardado.
   const errors = [];
   const environment = [];
   const httpFailures = [];
   const clean = (text) => String(text).replace(/apikey=[^&\s']+/g, 'apikey=<retirada>').slice(0, 200);
-  // El laboratorio solo sirve genesis-meal-evidence-retention: la frontera de atleta (gamificación) responde «ocupado» allí.
-  const environmental = (text) => /realtime\/v1\/websocket|athlete boundary request|AthleteBoundaryError|status of 503/i.test(text);
+  const environmental = REVIEW
+    ? (text) => /realtime\/v1\/websocket/i.test(text)
+    : (text) => /realtime\/v1\/websocket|athlete boundary request|AthleteBoundaryError|status of 503/i.test(text);
   page.on('console', (m) => { if (m.type() === 'error') (environmental(m.text()) ? environment : errors).push(clean(m.text())); });
   page.on('pageerror', (e) => errors.push(clean(e.message)));
   page.on('response', (r) => {
     if (r.status() < 400) return;
     const url = new URL(r.url());
-    if (url.pathname.startsWith('/functions/v1/') && r.status() === 503) return;
+    if (!REVIEW && url.pathname.startsWith('/functions/v1/') && r.status() === 503) return;
     httpFailures.push(`${r.request().method()} ${url.pathname} ${r.status()}`);
   });
   const signed = [];
@@ -357,7 +419,7 @@ async function athleteFlow(combo, index) {
 }
 
 async function coachFlow(combo, index) {
-  lab.queryLocal(`update public.coaches_profile set theme_id = '${combo.theme}' where id = '${ids.coachProfile}'`);
+  runSql(`update public.coaches_profile set theme_id = '${combo.theme}' where id = '${ids.coachProfile}'`);
   const { context, page, errors, environment, httpFailures } = await session(combo, ids.emails.coach, ids.coach);
   const L = combo.locale;
   const id = `C${index + 1}`;
@@ -489,8 +551,23 @@ async function registerFlow(combo, index) {
 }
 
 // --------------------------------------------------------------------------------------------- limpieza
+async function cleanupReview() {
+  const userIds = [...new Set([...created, ...(ids ? ['coach', 'athleteUser', 'admin'].map((key) => ids[key]).filter(Boolean) : [])])];
+  const failures = await rv.cleanupRun(rv.adminClient(k.serviceKey), {
+    userIds, athleteIds: ids?.athlete ? [ids.athlete] : [], paths: Object.values(paths), runStart,
+  }).catch((error) => [error.message]);
+  const diffs = rv.diffSnapshots(before, rv.snapshot());
+  const left = one(`select count(*) from auth.users where email like 'f0-${TAG}%'`);
+  report.cleanup = { ok: failures.length === 0 && diffs.length === 0 && left === '0', changedTables: diffs, errors: failures.slice(0, 3) };
+  report.forbiddenRequests = forbidden;
+  check('CLEAN', 'limpieza: base idéntica a la de antes (todas las tablas, auth y storage por identidad)', report.cleanup.ok,
+    `${diffs.length ? diffs.join(', ') : 'sin diferencias'}${failures.length ? ` · ${failures.join(' | ')}` : ''} · cuentas restantes ${left}`);
+  check('PROD', 'ninguna petición a producción (bloqueadas y contadas)', forbidden === 0, `${forbidden}`);
+}
+
 async function cleanup() {
   if (!before) return;
+  if (REVIEW) { await cleanupReview(); return; }
   const objects = Object.values(paths);
   if (objects.length) await service.storage.from('athlete_evidence').remove(objects).catch(() => {});
   const users = ids ? ['coach', 'athleteUser', 'admin'].map((key) => ids[key]).filter(Boolean).map((v) => `'${v}'`).join(', ') : '';
@@ -520,13 +597,13 @@ commit;`, { single: false, tuples: true });
 // --------------------------------------------------------------------------------------------- ejecución
 let exit = 1;
 try {
-  console.log(`F6 · E2E de interfaz en ${lab.F0_LAB.id} (${TAG})`);
+  console.log(`F6 · E2E de interfaz en ${report.lab} (${TAG})`);
   await prepare();
   const env = { ...process.env };
   for (const key of Object.keys(env)) if (key.startsWith('GENESIS_') || key.startsWith('VITE_')) delete env[key];
   env.VITE_SUPABASE_URL = API;
   env.VITE_SUPABASE_ANON_KEY = k.anonKey;
-  const outDir = resolve(REPO, '.lab/review-dist', 'f6-ui');
+  const outDir = resolve(REPO, '.lab/review-dist', REVIEW ? 'f6-ui-review' : 'f6-ui');
   const b = spawnSync(process.execPath, [resolve(REPO, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', outDir, '--emptyOutDir'], { cwd: REPO, env, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (b.status !== 0) throw new Error('compilación fallida');
   report.commit = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).stdout.trim();

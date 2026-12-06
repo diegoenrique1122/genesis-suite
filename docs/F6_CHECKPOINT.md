@@ -5,13 +5,20 @@
 > **F7.1–F7.4** (Women's Performance: «Mi ruta», solicitud de adaptación, revocación), a **F9** (preferencias de correo, sin envío)
 > y a **F10** (métricas del piloto). Equivalencias en «Inventario integrado».
 
-Última actualización: 6 de diciembre de 2026 (UTC), F6.6 (candidato listo; lote para aprobar la instalación en revisión).
+Última actualización: 6 de diciembre de 2026 (UTC), F6.7 (instalado en revisión y aceptación alojada correcta).
 
 ## Estado
 
-**F6 · CANDIDATO LISTO · ESPERA APROBACIÓN** para instalar en revisión. Sin migraciones ni función instaladas en ningún entorno
-remoto. Revisión sigue en `f54`, con historial 101 y 2 funciones Edge (comprobado tras los ensayos). Sin push, sin `develop` ni
-`main`. Informe: `docs/CLOSING_REPORT_F6.md`; el lote exacto para aprobar está en su **sección A**.
+**F6 · INSTALADA EN REVISIÓN · ACEPTACIÓN ALOJADA CORRECTA · FALTA LA ACEPTACIÓN REAL DE DIEGO.**
+- Aprobación de Diego (6 dic 2026), limitada a revisión.
+- `genesis-f5-review` en catálogo `f63` con historial **104** (las tres migraciones registradas con su sha256); las 60 tablas
+  previas conservan sus datos.
+- `genesis-meal-evidence-retention` v1 desplegada (sha256 iguales al lote), en simulación por defecto, `EXECUTE` bloqueado,
+  **sin cron**.
+- Datos QA limpios.
+
+Sin push, sin `develop` ni `main`, sin publicación. Producción no consultada. Informe: `docs/CLOSING_REPORT_F6.md` (instalación en
+**A.7**, aceptación alojada en **B.8**).
 
 | Bloque | Qué | Estado |
 |---|---|---|
@@ -22,21 +29,25 @@ remoto. Revisión sigue en `f54`, con historial 101 y 2 funciones Edge (comproba
 | F6.4 | Interfaz: «Mi ruta», estados archivados, revisión de evidencia, ZIP de progreso, preferencias y métricas | Hecho (E2E Docker 166/166) |
 | F6.5 | Pruebas: SQL, ciclo de migraciones, regresiones F0–F5/D13/push/EVAL, E2E, contraste y «Hoy» por HTTP | Hecho (ver «Resultados») |
 | F6.6 | Revisión: ensayo en transacción revertida y lote único para aprobar la instalación persistente | Hecho |
-| F6.7 | Revisión: instalación del candidato y aceptación alojada (solo tras la aprobación) | **Pendiente de aprobación** |
-| F6.8 | Cierre: informe, checkpoint, mapa, continuidad y evidencia saneada | Hecho (cierre en revisión pendiente de F6.7) |
+| F6.7 | Revisión: instalación del candidato y aceptación alojada (tras la aprobación) | **Hecho** (A.7 y B.8). Falta la aceptación real de Diego |
+| F6.8 | Cierre: informe, checkpoint, mapa, continuidad y evidencia saneada | Hecho (actualizado tras F6.7) |
 
 ## Cómo retomar (pendiente exacto)
 
-1. **Aprobación de Diego** de la instalación persistente en revisión: lote de `docs/CLOSING_REPORT_F6.md`, sección A
-   (3 migraciones con sha256 y huellas, función con sha256, impacto, tareas desactivadas y reversión). Activar una purga
-   programada es otra decisión (A.5) y no entra en esta aprobación.
-2. Con la aprobación, desde `C:\Users\diego\genesis-f6` con `GENESIS_LAB=genesis-f6`:
-   - `node scripts/lab/f6-staging-install.mjs status` → `f54`, historial 101;
-   - `rehearse`;
-   - `apply` / `register` de `f61`, `f62` y `f63`, primero sin y luego con `--execute`;
-   - despliegue de la función y `function-status`.
-3. Aceptación alojada (A.4). Después, cierre en revisión con la aceptación real de Diego.
-4. Integración en `develop` y `main`, push y publicación: solo con una autorización aparte. Nada de esto está hecho.
+1. ~~Aprobación de la instalación en revisión~~: dada por Diego el 6 dic 2026 (solo revisión).
+2. ~~Instalación (A.4)~~: hecha sin discrepancias (A.7). Comprobación rápida, desde `C:\Users\diego\genesis-f6` con
+   `GENESIS_LAB=genesis-f6`:
+   - `node scripts/lab/f6-staging-install.mjs status` → `f63`, historial 104, 0 trabajos de retención;
+   - `… function-status` → 3 funciones, `genesis-meal-evidence-retention` v1 con `verify_jwt = false`;
+   - `… snapshot compare` → 60/60 tablas previas idénticas a la instantánea anterior a la instalación.
+3. ~~Aceptación alojada automática~~: hecha (B.8). Para repetirla, en serie:
+   - `node scripts/lab/f0-sql.mjs --target staging --suite-dir supabase/tests/f6` y las regresiones de B.2;
+   - `node tools/review/with-review-keys.mjs --with-secret tools/review/f6-retention-hosted.mjs`;
+   - `node tools/review/with-review-keys.mjs --with-secret tools/review/f6-ui-browser.mjs --target review`.
+4. **Pendiente exacto: aceptación real de Diego en revisión** (cierre en revisión). Para mirarla con datos de prueba hace falta
+   preparar cuentas QA en revisión; las pruebas automáticas las borran al terminar.
+5. **Decisión aparte:** política definitiva de retención y purga programada (A.5). Sin ella, `EXECUTE` sigue en 409 y no hay cron.
+6. Integración en `develop` y `main`, push y publicación: solo con otra autorización. Nada de esto está hecho.
 
 ## Base y entornos (verificado el 6 dic 2026)
 
@@ -47,7 +58,7 @@ remoto. Revisión sigue en `f54`, con historial 101 y 2 funciones Edge (comproba
 | Documentación de F5 | **Incorporada** en esta rama con el merge `6ec075a` (solo `docs/`): `74af287` y `277d629` de `release/f5-trainerpro-20261205`. `277d629` sigue además en esa rama local (1 commit por delante de su origen). Llevarla a `main` sigue siendo un PR solo de documentación aparte |
 | Copia de trabajo | `C:\Users\diego\genesis-f6`, sin `.env*`; CLI enlazado a `tmavvpogmyhecocmhrtz` (`genesis-f5-review`) |
 | Otras copias | Sin tocar (incluidas `genesis-suite`, `genesis-f5`, `genesis-f5-release`, `genesis-f5-prod`); 2 stashes conservados |
-| Revisión | `ACTIVE_HEALTHY`, historial **101** (última `20261205040000`; incluye PUSH-ST `20261204170000`, que no está en el repositorio). Extensiones `pg_cron 1.6.4`, `pg_net 0.20.4`, `http`, `pgcrypto`, `supabase_vault`. Un trabajo de cron activo, `genesis-push-delivery-every-minute` (de PUSH-ST, no se toca). Funciones Edge: `genesis-account-lifecycle` v1 y `genesis-athlete-boundary` v2. Buckets: `athlete_evidence` (privado, 10 MB), `badges`, `coach_logos`, `evidencia`, `genesis_brand_assets` (público, 5 MB), `logos`, `progress_photos`. Base 84 MB; Storage 6 objetos, 420 bytes |
+| Revisión | **Tras la instalación de F6 (6 dic): historial 104, catálogo `f63`, 3 funciones Edge (se añade `genesis-meal-evidence-retention` v1), el mismo cron de PUSH-ST y ninguno de retención.** Antes de instalar: `ACTIVE_HEALTHY`, historial **101** (última `20261205040000`; incluye PUSH-ST `20261204170000`, que no está en el repositorio). Extensiones `pg_cron 1.6.4`, `pg_net 0.20.4`, `http`, `pgcrypto`, `supabase_vault`. Un trabajo de cron activo, `genesis-push-delivery-every-minute` (de PUSH-ST, no se toca). Funciones Edge: `genesis-account-lifecycle` v1 y `genesis-athlete-boundary` v2. Buckets: `athlete_evidence` (privado, 10 MB), `badges`, `coach_logos`, `evidencia`, `genesis_brand_assets` (público, 5 MB), `logos`, `progress_photos`. Base 84 MB; Storage 6 objetos, 420 bytes |
 | Laboratorio | Docker `genesis-f6` (54530–54539), espejo del esquema de revisión sin datos, con Storage y Edge Runtime |
 | Producción | `kfcprkjhlcimdfcxputm`: fuera de alcance. No se lee ni se escribe |
 
@@ -245,15 +256,15 @@ de invitaciones (configuración actual conservada). También queda fuera la acti
 
 ## Resultados (detalle en `docs/CLOSING_REPORT_F6.md`, sección B)
 
-| Prueba | Docker `genesis-f6` | Revisión (transacciones revertidas) |
+| Prueba | Docker `genesis-f6` | Revisión (ensayo revertido; y con F6 instalada, B.8) |
 |---|---|---|
-| Suites F6 (incluida la regresión de push 10/10) | 93/93 | 93/93 |
-| Regresiones F0 / F1 / F2 / F3 / F4 / F5 / D13 / EVAL | 117 / 30 / 107 / 74 / 92 / 119 / 12 / 125, todas correctas | Iguales, con las tres migraciones antepuestas |
+| Suites F6 (incluida la regresión de push 10/10) | 93/93 | 93/93; instalada: **93/93** |
+| Regresiones F0 / F1 / F2 / F3 / F4 / F5 / D13 / EVAL | 117 / 30 / 107 / 74 / 92 / 119 / 12 / 125, todas correctas | Iguales, con las tres migraciones antepuestas; instalada: **iguales** |
 | Alta con fotos opcionales | 13/13 | — |
 | Ciclo de migraciones | 29/29 | — |
 | Ensayo combinado (aplicar F6.1→F6.3 y revertir hasta `f54`) | Correcto | Correcto: huellas idénticas, 60 tablas sin cambios, push y cron iguales |
-| Retención de extremo a extremo (Edge + Storage + RPC) | 13/13 | Tras la instalación (A.4) |
-| E2E de interfaz (móvil/escritorio, ES/EN, claro/oscuro, AA) | 166/166 (`0dc504a`) | Tras la instalación (A.4) |
+| Retención de extremo a extremo (Edge + Storage + RPC) | 13/13 | Función desplegada: **16/16** (guarda de candidatas exactas; solo fotos sintéticas de la corrida) |
+| E2E de interfaz (móvil/escritorio, ES/EN, claro/oscuro, AA) | 166/166 (`0dc504a`) | Instalada: **167/167** (función desplegada para archivar; 0 peticiones a producción; 0 mensajes de entorno) |
 | «Hoy» por HTTP, 105 / 149 atletas | Media 378/344 y 381/409 ms; máximo 670 ms; 0 errores (19/19) | No repetido (F6 no cambia «Hoy») |
 | `npm run verify` / `git diff --check` | Correcto (unitarias 203/203) | — |
 
@@ -263,4 +274,6 @@ Evidencia saneada: `docs/audits/f6-womens-storage-pilot/` (`lab/`, `review/`, `s
 - laboratorio sin catálogo de ejercicios ni zonas horarias en la primera pasada; corregido sembrándolos;
 - ruta de comida de F3 y guarda de orden de la reversión de F6.1, corregidas en `6fd73ac`;
 - dos defectos de interfaz, corregidos en `d2efb0c`;
-- importación de `scripts/lab/f0-up.mjs`: tocó solo el laboratorio Docker `genesis-f0`, sin escrituras remotas.
+- importación de `scripts/lab/f0-up.mjs`: tocó solo el laboratorio Docker `genesis-f0`, sin escrituras remotas;
+- aceptación alojada: clave secreta enmascarada sin `--reveal` (nuevo `--with-secret` opcional); dos intentos fallidos de la prueba
+  de la función y uno de la interfaz por defectos de las propias pruebas, cada uno con su limpieza idéntica (informe, E.7–E.9).

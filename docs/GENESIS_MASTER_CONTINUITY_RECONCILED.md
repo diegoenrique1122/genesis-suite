@@ -18,10 +18,19 @@ Incluye la documentación de cierre de F5 (`277d629`) por el merge `6ec075a`. Co
 - **Revisión** (transacciones revertidas): ensayo combinado idéntico a Docker; suites F6 93/93; regresiones F0 117, F1 30, F2 107,
   F3 74, F4 92, F5 119, D13 12 y EVAL 125.
 
-**Estado: CANDIDATO LISTO · ESPERA APROBACIÓN** de la instalación persistente en revisión. Lote exacto (migraciones, función,
-sha256, impacto, tareas desactivadas y reversión) en `docs/CLOSING_REPORT_F6.md`, sección A. Activar una purga programada es
-otra decisión. Nada instalado: revisión en `f54`, historial 101. Producción no consultada. Sin `develop`, `main` ni publicación.
-Checkpoint para retomar: `docs/F6_CHECKPOINT.md`.
+**Instalación en revisión (aprobada por Diego el 6 dic 2026, solo revisión).** Siguiendo `docs/CLOSING_REPORT_F6.md`, A.4, sin
+discrepancias:
+- historial 101 → 104, catálogo `f63` idéntico al de Docker en cada paso, 60 tablas previas con sus datos;
+- `genesis-meal-evidence-retention` v1 desplegada con el código del lote (sha256 3/3), en simulación por defecto, `EXECUTE` en 409
+  y sin cron.
+
+Aceptación alojada: suites F6 93/93; regresiones F0 117, F1 30, F2 107, F3 74, F4 92, F5 119, D13 12 y EVAL 125; función 16/16,
+con borrado solo de fotos sintéticas de la corrida tras una guarda de candidatas exactas; interfaz 167/167. Datos QA
+limpios: instantánea completa idéntica.
+
+**Estado: INSTALADA EN REVISIÓN · ACEPTACIÓN ALOJADA CORRECTA · FALTA LA ACEPTACIÓN REAL DE DIEGO.** Activar una purga
+programada es otra decisión. Producción no consultada. Sin `develop`, `main` ni publicación (otro encargo). Checkpoint para
+retomar: `docs/F6_CHECKPOINT.md`.
 
 ## F5 del lote de actualización: Trainer Pro auditado, volumen y tendencias, alertas en «Hoy» — 4–5 diciembre 2026
 

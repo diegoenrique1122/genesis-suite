@@ -7,22 +7,26 @@ Fecha: 6 de diciembre de 2026 (UTC) · Rama `feat/fase-6-womens-storage-pilot` (
 > **F7.1–F7.4** (Women's Performance), **F9** (preferencias de correo, sin envío) y **F10** (métricas del piloto).
 > Contrato e inventario: `docs/F6_CHECKPOINT.md`.
 
-## Estado: CANDIDATO LISTO · ESPERA LA APROBACIÓN DE LA INSTALACIÓN PERSISTENTE EN REVISIÓN
+## Estado: INSTALADO EN REVISIÓN · ACEPTACIÓN ALOJADA CORRECTA · FALTA LA ACEPTACIÓN REAL DE DIEGO
 
-El candidato está validado en Docker y ensayado en revisión dentro de transacciones que siempre se revierten. **Nada de F6 está
-instalado en ningún entorno remoto.** Revisión (`genesis-f5-review`, `tmavvpogmyhecocmhrtz`) sigue en el catálogo `f54` con
-historial 101 y 2 funciones Edge, comprobado después de cada ensayo. Producción no se consultó ni se modificó.
+Con la aprobación de Diego (6 dic 2026, limitada a revisión), F6 quedó **instalada en `genesis-f5-review`
+(`tmavvpogmyhecocmhrtz`)** siguiendo A.4, sin discrepancias (A.7):
+- historial 101 → **104**, con las tres migraciones registradas con su sha256;
+- catálogo `f63`, idéntico al probado en Docker tras cada paso;
+- las 60 tablas previas conservan sus datos (60/60 idénticas tras instalar y tras la aceptación);
+- `genesis-meal-evidence-retention` desplegada con el código del lote (sha256 3/3), en simulación por defecto, `EXECUTE`
+  bloqueado y **sin cron**.
 
-El cierre en revisión exige la aceptación real del candidato allí. Eso requiere instalarlo, y la instalación necesita la
-aprobación de Diego. **El lote exacto para aprobarla está en la sección A.** Activar una purga programada es una decisión
-distinta, que esta aprobación no incluye (sección A.5).
+La aceptación alojada automática (B.8) es correcta y los datos QA están limpios. **El cierre en revisión requiere todavía la
+aceptación real de Diego allí.** Producción no se consultó ni se modificó. Activar una purga programada sigue siendo otra decisión
+(A.5). Integración en `develop` o `main` y publicación: otro encargo.
 
 | | Qué |
 |---|---|
 | **Implementado** | Tres migraciones con reversión (F6.1 ciclo de vida de la evidencia de comidas, F6.2 Women's «Mi ruta», F6.3 marca blanca, preferencias de correo y métricas), función interna `genesis-meal-evidence-retention` sin cron, interfaz ES/EN, herramientas de laboratorio y de instalación |
 | **Validado en Docker** (`genesis-f6`, espejo del catálogo de revisión) | Suites F6 93/93 (incluida la regresión de push 10/10); ciclo de migraciones 29/29; ensayo combinado aplicar y revertir correcto; retención de extremo a extremo 13/13; E2E de interfaz 166/166; «Hoy» por HTTP 19/19; regresiones F0 117, F1 30, F2 107, F3 74, F4 92, F5 119, D13 12, EVAL 125 y alta 13; `npm run verify` (unitarias 203/203) |
 | **Ensayado en revisión** (transacciones revertidas) | Ensayo combinado: huellas `f54 → f61 → f62 → f63 → f54` idénticas a Docker, 60 tablas previas sin cambios, push y cron iguales. Suites F6 93/93 y regresiones con las tres migraciones antepuestas: F0 117, F1 30, F2 107, F3 74, F4 92, F5 119, D13 12, EVAL 125 |
-| **Instalado en revisión** | Nada (pendiente de aprobación) |
+| **Instalado en revisión** | Tres migraciones (historial 104, catálogo `f63`) y la función de retención v1 (sin cron, ejecución real desactivada). Aceptación alojada: suites F6 93/93, las ocho regresiones en verde, función 16/16 e interfaz 167/167; datos QA limpios (A.7, B.8) |
 | **No publicado** | Sin push, PR, merge ni integración en `develop` o `main`. Banderas de producción intactas (V2 e invitaciones apagadas) |
 | **Limitaciones** | Sección F |
 
@@ -43,11 +47,12 @@ distinta, que esta aprobación no incluye (sección A.5).
 | §5 Métricas del piloto: tiempo transcurrido frente a activo sin afirmar ahorro; ediciones; tasa de acción (no precisión); Disciplina apertura → guardado y errores de permiso; uso de base y Storage con fecha y denominador, observado frente a proyección; vista y exportación para Super Admin; «Sin datos»; fuera del camino crítico de «Hoy» | **Cumplido** | Suite 30 P.17–P.24; E2E S* (panel y CSV); evento `TRIAGE_VIEW` sin esperar respuesta (≈15 ms, informativo) |
 | §6 Migraciones aplicar/revertir/reaplicar | **Cumplido** | Ciclo 29/29 (Docker); ensayo combinado (Docker y revisión) |
 | §6 Regresiones F0–F5, D13, push y EVAL | **Cumplido** | Sección B.2 |
-| §6 Navegador móvil y escritorio, ES/EN, claro/oscuro, contraste AA | **Cumplido en Docker** | E2E 166/166 (sección B.5) |
+| §6 Navegador móvil y escritorio, ES/EN, claro/oscuro, contraste AA | **Cumplido en Docker y en revisión** | E2E 166/166 en Docker (B.5) y 167/167 contra revisión con F6 instalada (B.8) |
 | §6 «Hoy» por HTTP a 105/149 atletas: media < 1 s, ninguna muestra > 2 s, 0 errores | **Cumplido en Docker** | Sección B.6 |
 | §6 `npm run verify`, `git diff --check`, limpieza solo de datos QA de F6 | **Cumplido** | Sección B.1; todas las herramientas verifican la limpieza (sin residuos) |
 | §6 Ensayo en Docker y en transacción revertida en revisión; lote único para aprobar | **Cumplido** | Sección A |
-| §6 Aceptación real del candidato en revisión | **Pendiente de la aprobación** | Sección A.4 |
+| §6 Instalación en revisión y aceptación alojada | **Cumplido** (aprobación de Diego, solo revisión) | Secciones A.7 y B.8 |
+| §6 Aceptación real del candidato en revisión | **Pendiente: la confirma Diego** | Checkpoint, «Cómo retomar» |
 
 ## A. Lote único para aprobar la instalación persistente en revisión
 
@@ -155,6 +160,24 @@ cambios.
 
 **Una foto ya borrada no vuelve con ninguna reversión.** Solo se recupera desde un respaldo verificado que incluya el binario de
 Storage. El respaldo de la base de datos no lo incluye, y el ZIP de progreso no cubre las comidas.
+
+### A.7 Resultado de la instalación (aprobada por Diego el 6 dic 2026, solo revisión)
+
+Aprobación: instalar el candidato en `genesis-f5-review` siguiendo A.4, con la función en simulación por defecto y el cron
+desactivado; prueba de borrado solo con fotos sintéticas creadas para cada corrida. Se siguió A.4 sin discrepancias:
+
+| Paso | Resultado |
+|---|---|
+| `status` previo | `f54`, historial 101, cron `1:5b103bf5…` (solo PUSH-ST), 0 trabajos de retención, push `20e45bfc…` |
+| Instantánea previa (`snapshot save` / `compare`) | 60 tablas previas (recuentos y md5 con sus columnas); comparación antes de instalar 60/60 idénticas |
+| `rehearse` justo antes | «RESULTADO: correcto» (huellas `f54 → f61 → f62 → f63 → f54` idénticas a Docker) |
+| `f61` (`20261206010000`) | ensayo idéntico a `f61` → aplicada; catálogo `f61`; registrada con sha256 `d5dc13a9…`; historial **102** |
+| `f62` (`20261206020000`) | ensayo idéntico a `f62` → aplicada; catálogo `f62`; registrada con sha256 `3e6457cb…`; historial **103** |
+| `f63` (`20261206030000`) | ensayo idéntico a `f63` → aplicada; catálogo `f63`; registrada con sha256 `26a2dc4c…`; historial **104** |
+| Datos tras instalar | 60/60 tablas previas idénticas; push y cron iguales; 0 trabajos de retención; política `f6-docker-72h-24h` activa con `execute_enabled = false`; las otras 8 tablas nuevas, vacías |
+| Función | `genesis-meal-evidence-retention` v1 `ACTIVE`, `verify_jwt = false`, desplegada desde `e2cec67` sin cambios locales; 3 funciones en total. Código descargado del proyecto: `index.ts`, `retention.js` y `deno.json` con sha256 **iguales** al lote (3/3) |
+
+Registro completo: `docs/audits/f6-womens-storage-pilot/review/installed/install-review.txt`. La aceptación alojada está en B.8.
 
 ## B. Resultados
 
@@ -270,6 +293,52 @@ F6 no cambia la función de «Hoy» y solo añade ese evento, enviado sin espera
 - La segunda pasada no reclama nada.
 - Las ejecuciones se registran sin rutas.
 
+### B.8 Aceptación alojada en revisión (tras la instalación, A.4.5)
+
+Todo en `genesis-f5-review` con F6 instalada, en serie (nunca dos arneses alojados a la vez). Evidencia en
+`docs/audits/f6-womens-storage-pilot/review/installed/`.
+
+| Prueba | Resultado |
+|---|---|
+| Suites F6, ya sin anteponer migraciones (`f0-sql.mjs --suite-dir supabase/tests/f6`) | **93/93**, 0 residuos tras cada suite |
+| Regresiones F0 / F1 / F2 / F3 / F4 / F5 / D13 / EVAL | **117 / 30 / 107 / 74 / 92 / 119 / 12 / 125**, todas correctas, 0 residuos |
+| Función desplegada (`tools/review/f6-retention-hosted.mjs`) | **16/16** (ver abajo) |
+| Interfaz contra revisión (`tools/review/f6-ui-browser.mjs --target review`) | **167/167** (0 peticiones a producción; 0 mensajes de entorno) |
+
+**Función desplegada (16/16).** Cuentas QA y 7 fotos sintéticas creadas para la corrida; solo sus fechas se envejecieron (73 h y
+30 h) y la revisión pasó por la RPC real del coach Élite.
+- 401 sin clave, con la clave anónima o con la publicable; 405 con GET; 400 con modo inválido, límite 51 o campos extra.
+- `DRY_RUN`: 200, política `f6-docker-72h-24h` con la ejecución desactivada, candidatas y ambiguas contadas, nada borrado.
+- `EXECUTE`: 409 `RETENTION_EXECUTION_DISABLED`, nada borrado.
+- **Guarda previa al borrado:** la lista de candidatas sintéticas vencidas (PLAN sin reclamar, revertido) era exactamente las 2
+  fotos de la corrida (recuento y md5 de las rutas). Con cualquier otra candidata, la prueba se detiene sin borrar.
+- `EXECUTE_SYNTHETIC`: 2 reclamadas, borradas por Storage y archivadas (`EXPIRED`, `REVIEWED`). La reciente, el progreso, el alta,
+  la ruta ambigua y la foto de una cuenta no sintética, intactas. La atleta ve `ARCHIVED_EXPIRED`, `ARCHIVED_REVIEWED` y `ACTIVE`.
+- Segunda pasada: 0 reclamadas. Ejecuciones registradas: `DRY_RUN` 0, `EXECUTE_SYNTHETIC` 2 y `EXECUTE_SYNTHETIC` 0, todas
+  cerradas; la tabla de ejecuciones no tiene columnas de rutas.
+- Después: política igual (ejecución desactivada) y ningún cron de retención.
+- Limpieza: objetos, filas y cuentas de la corrida borrados; **base idéntica a la de antes** (instantánea completa: public y
+  private fila a fila; auth y Storage por identidad).
+
+**Interfaz contra revisión (167/167).** Mismo recorrido que en Docker (B.5), con el paquete de `e2cec67` compilado contra revisión
+(`src` sin cambios; V2 e invitaciones con su configuración por defecto) y Chrome 158:
+- preparación: cuentas QA (coach Élite, atleta Élite y Super Admin) con la API de administración de Auth y 4 fotos sintéticas;
+  la revisada y la vencida se archivaron con la **función desplegada** (`EXECUTE_SYNTHETIC`, 2 borradas) tras la misma guarda de
+  candidatas exactas;
+- atleta 58, coach 59, Super Admin 11 y altas 36 comprobaciones, más limpieza y peticiones a producción: «Mi ruta», estados
+  archivados sin imagen rota ni URL firmada, revisión real del coach (vence a las 24 h), ZIP verificado y abierto con Python
+  `zipfile`, correo B2B/B2B2C con baja, métricas y CSV sin identificadores, contraste AA, desbordamiento e idioma;
+- **0 mensajes de entorno**: en revisión, Realtime y `genesis-athlete-boundary` responden, así que todo error de consola o
+  respuesta HTTP >= 400 cuenta como fallo (no hubo ninguno);
+- **0 peticiones a producción** (bloqueadas y contadas);
+- limpieza: base idéntica a la de antes y 0 cuentas QA.
+
+**Estado final de revisión.** `status`: catálogo `f63`, historial 104 (las tres F6 registradas), cron `1:5b103bf5…` igual (solo PUSH-ST), 0 trabajos de
+retención, push `20e45bfc…` igual. `function-status`: 3 funciones; `genesis-meal-evidence-retention` v1 `ACTIVE`,
+`verify_jwt = false`. `snapshot compare`: **60/60 tablas previas idénticas** a la instantánea anterior a la instalación. Tablas
+nuevas: política 1 fila (`f6-docker-72h-24h`, `execute_enabled = false`, activa) y las otras 8 vacías. 0 cuentas QA; 3 objetos
+en `athlete_evidence`, los mismos que antes (`final-status.txt`).
+
 ## C. Decisiones de implementación y verificaciones
 
 1. **Retención y rutas.** Solo se reconoce `^<uuid de atleta existente>/daily_meals/([AAAA-MM-DD]/)?<nombre seguro>$`: el formato
@@ -326,10 +395,28 @@ La alternativa JPEG pesa unas 2 veces más que WebP en físico.
    remotas ni cambios en otras copias de trabajo.
 6. **Recuento de CR en Git Bash.** `git show … | grep $'\r'` informó de CR en los blobs, pero Node confirmó 0 bytes CR en los tres
    (el índice es `i/lf`). Los sha256 se calculan sobre los bytes reales del blob.
+7. **Clave secreta enmascarada.** `supabase projects api-keys` devuelve la clave `sb_secret_…` enmascarada salvo con `--reveal`.
+   `tools/review/with-review-keys.mjs` admite ahora `--with-secret` (opcional): pide la clave con `--reveal`, la entrega solo en
+   memoria y la filtra de la salida igual que las demás.
+8. **Prueba alojada de la función: dos intentos fallidos por defectos de la propia prueba, no de F6.** Cada intento usó sus propias
+   cuentas y fotos sintéticas, y cada limpieza dejó la base idéntica.
+   - Intento 1: se detuvo antes de crear nada. Esperaba `f` y el SQL devuelve `false` al concatenar un booleano.
+   - Intento 2: 14/16. El JSON del CLI no conserva el orden de las columnas del SELECT, y X.10 y X.13 leyeron las columnas
+     cambiadas. Los datos eran correctos: las filas mostradas eran `DRY_RUN` 0, `EXECUTE_SYNTHETIC` 2 y 0, y X.11 confirmó los dos
+     estados archivados. El detalle de X.10 imprimió en la consola local rutas de objetos sintéticos ya borrados (no están en Git ni
+     en la evidencia).
+   - Corrección: columnas con alias `c1…cN` ordenados por nombre y detalles sin rutas. Intento 3: 16/16.
+9. **E2E de interfaz contra revisión, intento 1.** Un error de la adaptación (`today` sin definir) la detuvo en la preparación,
+   tras crear las cuentas QA y antes de subir fotos. La limpieza dejó la base idéntica, 0 cuentas restantes y 0 peticiones a
+   producción. Corregido y repetido.
 
 ## F. Limitaciones y pendientes
 
-- **Aceptación alojada:** pendiente de la aprobación (A.4). La interfaz se validó contra Docker, no contra revisión.
+- **Aceptación real de Diego en revisión:** pendiente. La aceptación alojada automática está hecha (B.8); el cierre en revisión
+  exige además que Diego acepte el candidato allí.
+- **Datos de prueba en revisión:** las pruebas alojadas envejecen solo las fechas de sus propios objetos sintéticos (es la única
+  forma de probar 72 h / 24 h sin esperar) y lo borran todo al final. Los registros internos de Auth (inicios de sesión de las
+  cuentas QA) no forman parte de la instantánea y quedan en el registro de auditoría de Auth del proyecto de revisión.
 - **Navegadores:** E2E en Chrome; la compresión, en cuatro motores. Safari real y dispositivos físicos, sin probar.
 - **Compresión:** solo 3 fotos de muestra. Es indicativa, no estadística.
 - **«Hoy» en revisión:** no se repitió a escala (F6 no cambia su función). La última medición alojada es la de F5.7.
@@ -357,7 +444,9 @@ Sobre `origin/main` = `1063cd0`:
 - `d2efb0c` E2E y correcciones de interfaz;
 - `2d4bbcb` suite de push y batería local;
 - `0dc504a` herramienta de instalación y ensayo en revisión;
-- el commit de este informe.
+- `8e77f9a` informe del candidato (F6.8);
+- `e2cec67` instantánea de las 60 tablas previas para la instalación (F6.7a; sin cambios en migraciones ni en la función);
+- el commit de la instalación y la aceptación alojada (F6.7b: herramientas alojadas, evidencia y documentación).
 
 Evidencia saneada en `docs/audits/f6-womens-storage-pilot/` (`lab/`, `review/`, `sha256-lote.txt`). Las capturas de pantalla y
 las fotos de muestra quedan fuera de Git, en `.lab/f6/`.
