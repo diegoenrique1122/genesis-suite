@@ -17,7 +17,7 @@ import { useNativeDialog } from './ui/useNativeDialog.js';
 import { GenesisSectionHeading, GenesisSurface } from './ui/GenesisUi';
 import { createAnalyticsCache, fetchCommercialAnalytics } from '../services/commercialAnalyticsService.js';
 import {
-  CA_DETAIL_STATUSES, CA_HEAT_MIX, CA_MEASURES, CA_PLANS, CA_RANGES, CA_TABS, aggregatePayload, analyticsCsv, analyticsErrorCode,
+  CA_DETAIL_STATUSES, CA_HEAT_MIX, CA_MEASURES, CA_PLANS, CA_RANGES, CA_TABS, aggregatePayload, analyticsCsv, analyticsErrorCode, cohortStartMonth,
   analyticsStateFromParams, analyticsText, browserTimeZone, cacheKey, cohortRows, columnLabel, coverageRows, csvFileName,
   detailLinks, detailPayload, formatDate, formatDelta, formatMonth, formatNumber, formatRate, funnelRows, nextAnalyticsParams,
   pageCount,
@@ -157,8 +157,12 @@ export default function CommercialAnalyticsPanel({ scope = 'COACH', onOpenCoach 
     const link = document.createElement('a');
     link.href = url;
     link.download = csvFileName(data);
+    link.hidden = true;
+    document.body.append(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    // Revocar en el mismo tick puede cancelar la descarga en algunos navegadores.
+    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
   };
 
   const errorMessage = (code) => t.errors[code] || t.loadError;
@@ -496,10 +500,10 @@ export default function CommercialAnalyticsPanel({ scope = 'COACH', onOpenCoach 
                   </div>
                   <div className="genesis-ca__detail-actions">
                     {links.profile ? (
-                      <button type="button" className="genesis-ca__link" onClick={() => navigate(links.profile)}><UserRound size={14} aria-hidden="true" />{t.openProfile}</button>
+                      <button type="button" className="genesis-ca__link" onClick={() => { closeDetail(); navigate(links.profile); }}><UserRound size={14} aria-hidden="true" />{t.openProfile}</button>
                     ) : null}
                     {links.chat ? (
-                      <button type="button" className="genesis-ca__link" onClick={() => navigate(links.chat)}><MessageSquare size={14} aria-hidden="true" />{t.openChat}</button>
+                      <button type="button" className="genesis-ca__link" onClick={() => { closeDetail(); navigate(links.chat); }}><MessageSquare size={14} aria-hidden="true" />{t.openChat}</button>
                     ) : null}
                     {scope === 'ADMIN' && onOpenCoach && item.coachId ? (
                       <button type="button" className="genesis-ca__link" onClick={() => { closeDetail(); onOpenCoach(item.coachId); }}>
@@ -560,7 +564,11 @@ export default function CommercialAnalyticsPanel({ scope = 'COACH', onOpenCoach 
       </div>
       {data ? (
         <p className="genesis-ca__meta" data-testid="ca-meta">
-          {t.cut}: {formatDate(data.cut, locale, { time: true })} · {t.window}: {data.window?.from ? `${formatDate(data.window.from, locale)} → ${formatDate(data.window.to, locale)}` : t.windowAll}
+          {t.cut}: {formatDate(data.cut, locale, { time: true })} · {data.window?.from
+            ? `${t.window}: ${formatDate(data.window.from, locale)} → ${formatDate(data.window.to, locale)}`
+            : cohortStartMonth(data.cut, data.range, data.zone)
+              ? `${t.cohortsFrom} ${formatMonth(cohortStartMonth(data.cut, data.range, data.zone), locale)}`
+              : `${t.window}: ${t.windowAll}`}
           {' · '}{t.zone}: {data.zone} · {t.rulesVersion}: {data.rulesVersion}
         </p>
       ) : null}

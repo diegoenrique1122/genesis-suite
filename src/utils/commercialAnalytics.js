@@ -51,7 +51,7 @@ const TEXT = {
       INVALID: 'Los filtros no son válidos. Se restauraron los valores por defecto.',
       UNAVAILABLE: 'La analítica aún no está instalada en este entorno.',
     },
-    cut: 'Corte', window: 'Ventana', windowAll: 'Desde el primer registro', zone: 'Zona horaria',
+    cut: 'Corte', window: 'Ventana', windowAll: 'Desde el primer registro', zone: 'Zona horaria', cohortsFrom: 'Cohortes desde',
     sinceStart: 'desde el inicio',
     noData: 'Sin datos', future: 'Futuro', empty: 'Vacía',
     states: {
@@ -164,7 +164,7 @@ const TEXT = {
       INVALID: 'The filters were not valid. Defaults were restored.',
       UNAVAILABLE: 'Analytics is not installed in this environment yet.',
     },
-    cut: 'Cut-off', window: 'Window', windowAll: 'Since the first record', zone: 'Time zone',
+    cut: 'Cut-off', window: 'Window', windowAll: 'Since the first record', zone: 'Time zone', cohortsFrom: 'Cohorts since',
     sinceStart: 'since the start',
     noData: 'No data', future: 'Future', empty: 'Empty',
     states: {
@@ -397,6 +397,22 @@ export function formatMonth(month, locale) {
   return new Intl.DateTimeFormat(locales[lang(locale)], { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, mm - 1, 15)));
 }
 
+/**
+ * Primer mes de cohorte incluido por un periodo (el servidor incluye las cohortes cuyo mes, en la zona pedida, empieza en o
+ * después del mes de «corte − periodo»). null en «Todo» o si faltan datos. Devuelve «YYYY-MM».
+ */
+export function cohortStartMonth(cut, range, zone = 'UTC') {
+  if (!cut || !['30', '90', '180'].includes(String(range))) return null;
+  const at = new Date(new Date(cut).getTime() - Number(range) * 86400000);
+  if (Number.isNaN(at.getTime())) return null;
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zone || 'UTC', year: 'numeric', month: '2-digit' }).formatToParts(at);
+    return `${parts.find((p) => p.type === 'year').value}-${parts.find((p) => p.type === 'month').value}`;
+  } catch {
+    return null;
+  }
+}
+
 // ------------------------------------------------------------------------------------------------ modelos de presentación
 const num = (value) => (Number.isFinite(Number(value)) ? Number(value) : 0);
 
@@ -513,7 +529,9 @@ export function analyticsCsv(data, locale = 'es') {
   const t = analyticsText(locale);
   const scope = data.scope === 'ADMIN' ? 'ADMIN' : 'COACH';
   const base = {
-    scope, view: data.view, range: data.range, window_from: data.window?.from ?? '', window_to: data.window?.to ?? data.cut ?? '',
+    scope, view: data.view, range: data.range,
+    window_from: data.window?.from ?? (data.view === 'COHORT' ? cohortStartMonth(data.cut, data.range, data.zone) ?? '' : ''),
+    window_to: data.window?.to ?? data.cut ?? '',
     cut: data.cut ?? '', time_zone: data.zone ?? '', plan_filter: data.plan ?? (scope === 'ADMIN' ? 'ALL' : ''),
     rules_version: data.rulesVersion ?? '',
   };

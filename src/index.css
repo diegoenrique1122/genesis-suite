@@ -997,6 +997,8 @@ svg {
    el color de la serie). El mapa de calor mezcla el acento con la superficie en 5 escalones (6–34 %): el texto de la celda
    (--genesis-text) mantiene ≥ 4,5:1 en todos los preajustes (prueba unitaria). Estados sin tasa: sin relleno, con icono y texto.
    ============================================================================================================================ */
+/* Elemento de rejilla de .genesis-stack: sin min-width 0 la columna crecería hasta el ancho mínimo del mapa de calor. */
+.genesis-ca { min-width: 0; max-width: 100%; }
 .genesis-ca__h3 { margin: 0; color: var(--genesis-text); font-size: 0.9375rem; font-weight: 800; }
 .genesis-ca__h4 { margin: 0; color: var(--genesis-text); font-size: 0.8125rem; font-weight: 800; }
 .genesis-ca__note { margin: 0; color: var(--genesis-text-muted); font-size: 0.75rem; line-height: 1.5; }
@@ -1038,7 +1040,8 @@ svg {
 .genesis-ca__indicator dt { color: var(--genesis-text); font-size: 0.75rem; font-weight: 800; }
 .genesis-ca__indicator dd { margin: 0; }
 .genesis-ca__indicator-value { color: var(--genesis-text); font: 800 1.25rem var(--genesis-font-mono); font-variant-numeric: tabular-nums; }
-.genesis-ca__scroll { max-width: 100%; overflow-x: auto; }
+/* contain: inline-size → la tabla no aporta su ancho mínimo a los antecesores (rejillas y flex del panel): se desplaza dentro. */
+.genesis-ca__scroll { width: 100%; max-width: 100%; overflow-x: auto; contain: inline-size; }
 .genesis-ca__table, .genesis-ca__heatmap { width: 100%; border-collapse: separate; border-spacing: 2px; color: var(--genesis-text); font-size: 0.75rem; }
 .genesis-ca__table th, .genesis-ca__table td { padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--genesis-border); text-align: left; font-variant-numeric: tabular-nums; }
 .genesis-ca__table-toggle summary { cursor: pointer; color: var(--genesis-text); font-size: 0.75rem; font-weight: 800; }

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CA_HEAT_MIX, CSV_COLUMNS, aggregatePayload, analyticsCsv, analyticsErrorCode, analyticsStateFromParams, analyticsText, cacheKey,
+  CA_HEAT_MIX, CSV_COLUMNS, aggregatePayload, cohortStartMonth, analyticsCsv, analyticsErrorCode, analyticsStateFromParams, analyticsText, cacheKey,
   cohortCell, cohortRows, columnLabel, coverageRows, csvCell, csvFileName, detailLinks, detailPayload, formatDelta, formatMonth,
   formatRate, funnelRows, heatLevel, nextAnalyticsParams, pageCount, rateDelta, withoutAnalyticsParams,
 } from '../../src/utils/commercialAnalytics.js';
@@ -123,6 +123,12 @@ test('tasas: «Sin datos» sin denominador; 0 % solo medido; diferencias en punt
   assert.equal(columnLabel('S4', 'en'), 'W4');
   assert.equal(columnLabel('S4', 'es'), 'S4');
   assert.equal(columnLabel('M2', 'en'), 'M2');
+  // Mes de inicio de las cohortes incluidas: en la zona pedida (1 sept 03:00 UTC aún es agosto en Ciudad de México).
+  assert.equal(cohortStartMonth('2026-12-07T18:00:00Z', '90', 'UTC'), '2026-09');
+  assert.equal(cohortStartMonth('2026-11-30T03:00:00Z', '90', 'America/Mexico_City'), '2026-08');
+  assert.equal(cohortStartMonth('2026-11-30T03:00:00Z', '90', 'UTC'), '2026-09');
+  assert.equal(cohortStartMonth('2026-12-07T18:00:00Z', 'ALL', 'UTC'), null);
+  assert.equal(cohortStartMonth(null, '90'), null);
   assert.equal(pageCount(0, 25), 1);
   assert.equal(pageCount(51, 25), 3);
 });
@@ -277,6 +283,8 @@ test('CSV del embudo y de cohortes: periodo, corte, conteos, denominadores y cob
     assert.ok(rows.slice(1).every((r) => r[col('cut')] && r[col('range')] === data.range && r[col('scope')] === data.scope));
     assert.ok(rows.some((r) => r[col('section')] === 'COVERAGE'));
   }
+  const cohortWindow = parseCsv(analyticsCsv({ ...COHORT, range: '90' }, 'es'))[1][CSV_COLUMNS.indexOf('window_from')];
+  assert.equal(cohortWindow, '2026-09', 'cohortes: primer mes incluido como inicio de la ventana');
   const funnel = parseCsv(analyticsCsv(FUNNEL, 'es'));
   const col = (name) => CSV_COLUMNS.indexOf(name);
   const s4 = funnel.find((r) => r[col('section')] === 'STAGE' && r[col('id')] === 'S4');
