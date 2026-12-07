@@ -1,0 +1,27 @@
+F7.1 · escala 105/149 en genesis-f6 · base 981e8e8 frente a f46e613 (f71s337cd2)
+  · paquete total 3095455 → 3141779 B (1.50 %); JS inicial 730360 → 732462 B (gzip 225488 → 226425); CSS 87013 → 100671 B
+  ✓ DEPS     sin cambios de dependencias ni de backend (package.json, package-lock.json, supabase/) respecto de la base · sin cambios
+  · 105 atletas sembrados en 2.6 s
+  ✓ D13.105  HTTP directo «Hoy» READ con 105 atletas: media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados · media 131.2 · p95 192.9 · máx 227.5 ms · errores 0 · agotados 0 · abiertas 105
+  ✓ RUN.105  105 atletas: 3 recorridos por variante sin excepciones ni errores de página
+  ✓ REQ.105  105 atletas: peticiones antes → después (carga · Hoy · buscar en Hoy · cambiar de vista); la candidata no añade lecturas · carga 16 → 17 · Hoy 2 → 2 · buscar 1 → 1 · vistas 2 → 2
+  ✓ LOAD.105 105 atletas: la carga de /coach solo añade la lectura de plazas del servidor (genesis_coach_athlete_capacity) · 16 → 17 · nuevos rpc/genesis_coach_athlete_capacity
+  ✓ PAL.105  105 atletas: buscar con la paleta no hace peticiones y encuentra a la atleta sin acentos · 0 peticiones · 5 resultados · 68 ms | 0 peticiones · 5 resultados · 64 ms | 0 peticiones · 5 resultados · 63 ms
+  ✓ BRD.105  105 atletas: lista → tablero sin peticiones nuevas; el tablero declara página incompleta (25 de 105) · 0 · 105 atletas · completo false | 0 · 105 atletas · completo false | 0 · 105 atletas · completo false
+  ✓ D11.105  105 atletas: sin lecturas duplicadas al recargar con sesión, en Hoy, al buscar, al cambiar de vista ni en el tablero; el inicio de sesión no duplica más que la base · recarga y vistas: base ninguna · candidata ninguna · recarga 13 → 16 · inicio de sesión: base 2 · candidata 2
+  ✓ INF.105  105 atletas: base y candidata nunca tienen más de una lectura READ de la bandeja en vuelo a la vez · base 3 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 0/0 board —/—) | 3 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 0/0 board —/—) | 3 lecturas · máx. 1 a la vez (today 1/1 searchToday 1
+  ✓ UI.105   105 atletas: tiempo de interfaz de «Hoy» (tarjetas pintadas tras la respuesta), informado aparte del servidor · base media 46.3 ms (máx 66) · candidata media 41.3 ms (máx 45) · total clic→tarjetas 179.3 → 194.7 ms
+  · 149 atletas sembrados en 0.8 s
+  ✓ D13.149  HTTP directo «Hoy» READ con 149 atletas: media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados · media 144.8 · p95 170.2 · máx 180.5 ms · errores 0 · agotados 0 · abiertas 149
+  ✓ RUN.149  149 atletas: 3 recorridos por variante sin excepciones ni errores de página
+  ✓ REQ.149  149 atletas: peticiones antes → después (carga · Hoy · buscar en Hoy · cambiar de vista); la candidata no añade lecturas · carga 16 → 17 · Hoy 2 → 2 · buscar 1 → 1 · vistas 2 → 2
+  ✓ LOAD.149 149 atletas: la carga de /coach solo añade la lectura de plazas del servidor (genesis_coach_athlete_capacity) · 16 → 17 · nuevos rpc/genesis_coach_athlete_capacity
+  ✓ PAL.149  149 atletas: buscar con la paleta no hace peticiones y encuentra a la atleta sin acentos · 0 peticiones · 5 resultados · 61 ms | 0 peticiones · 5 resultados · 73 ms | 0 peticiones · 5 resultados · 62 ms
+  ✓ BRD.149  149 atletas: lista → tablero sin peticiones nuevas; el tablero declara página incompleta (25 de 149) · 0 · 149 atletas · completo false | 0 · 149 atletas · completo false | 0 · 149 atletas · completo false
+  ✓ D11.149  149 atletas: sin lecturas duplicadas al recargar con sesión, en Hoy, al buscar, al cambiar de vista ni en el tablero; el inicio de sesión no duplica más que la base · recarga y vistas: base ninguna · candidata ninguna · recarga 13 → 16 · inicio de sesión: base 2 · candidata 2
+  ✓ INF.149  149 atletas: base y candidata nunca tienen más de una lectura READ de la bandeja en vuelo a la vez · base 3 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 0/0 board —/—) | 3 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 0/0 board —/—) | 3 lecturas · máx. 1 a la vez (today 1/1 searchToday 1
+  ✓ UI.149   149 atletas: tiempo de interfaz de «Hoy» (tarjetas pintadas tras la respuesta), informado aparte del servidor · base media 68.7 ms (máx 75) · candidata media 43.3 ms (máx 55) · total clic→tarjetas 267.3 → 217.3 ms
+  ✓ CLEAN    limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial · sin diferencias
+F7.1 · escala: 20/20 correctas · C:\Users\diego\genesis-f7-1\.lab\f71\scale\f71-scale.json
+
+[exited with code 0]

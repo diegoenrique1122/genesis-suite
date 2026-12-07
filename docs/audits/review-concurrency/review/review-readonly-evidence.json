@@ -1,0 +1,155 @@
+{
+  "project": "tmavvpogmyhecocmhrtz (genesis-f5-review)",
+  "collected_utc": "2026-12-07 04:30–04:51",
+  "method": "Solo lectura: registros existentes (postgres_logs, edge_logs), cron.job_run_details, pg_stat_statements, pg_stat_user_tables, pg_settings, pg_stat_database, catálogo, y dos GET al endpoint de métricas de la instancia. Ninguna escritura, ninguna carga nueva, ninguna corrida de D13. Sin IP, identificadores de usuario ni correos.",
+  "original_runs": {
+    "note": "Resultados originales conservados sin cambios en docs/audits/f7-1-command-center/review/regressions/d13.txt y d13-2.txt",
+    "f71":  { "started": "2026-12-06T22:48:22Z", "L3": { "n": 80, "median": 6296.5, "p95": 21602.6, "p99": 24036.7, "max": 24036.7 }, "timeouts_57014": 22, "server_triage": { "calls": 251, "mean_ms": 652.2 } },
+    "f71b": { "started": "2026-12-06T23:07:45Z", "L3": { "n": 80, "median": 3265.3, "p95": 14033.9, "p99": 20782.4, "max": 20782.4 }, "timeouts_57014": 9, "server_triage": { "calls": 264, "mean_ms": 753.8 } },
+    "reference_2026_12_04_despues": { "file": "docs/audits/post-cloudflare-closure-2026-12-04/d13-review-despues.txt", "L3": { "median": 207.8, "p95": 603.7, "max": 613.6 }, "timeouts_57014": 0, "server_triage_mean_ms": 44.1 }
+  },
+  "cancellations": {
+    "source": "postgres_logs, event_message = 'canceling statement due to statement timeout', sql_state 57014, user authenticator, application PostgREST 14.18, consulta = envoltorio RPC de PostgREST para public.genesis_coach_triage",
+    "frame": "primer elemento de parsed.context (función o sentencia donde estaba el proceso al vencer los 8 s)",
+    "rows": [
+      ["22:49:12.133", 1978829, "22:34:28", "SQL function genesis_training_insight_rows statement 1"],
+      ["22:49:12.136", 1978830, "22:34:28", "SQL statement «with c as» (consulta principal de READ)"],
+      ["22:49:12.441", 1979819, "22:49:03", "SQL function genesis_triage_zones during startup"],
+      ["22:49:58.113", 1979819, "22:49:03", "SQL statement «with days as» (genesis_triage_coverage_days)"],
+      ["22:49:58.117", 1979814, "22:49:01", "SQL statement «with days as» (genesis_triage_coverage_days)"],
+      ["22:49:58.465", 1979817, "22:49:02", "SQL statement «with days as» (genesis_triage_coverage_days)"],
+      ["22:50:00.003", 1979815, "22:49:02", "SQL statement «with days as» (genesis_triage_coverage_days)"],
+      ["22:50:16.015", 1979817, "22:49:02", "SQL function genesis_triage_zones during startup"],
+      ["22:50:16.116", 1978827, "22:34:18", "SQL function genesis_triage_latest_program statement 1"],
+      ["22:50:16.496", 1978830, "22:34:28", "SQL function genesis_triage_cards during startup"],
+      ["22:50:16.510", 1978987, "22:40:53", "SQL function genesis_triage_cards statement 1"],
+      ["22:50:16.559", 1979815, "22:49:02", "PL/pgSQL function private.genesis_triage_inactivity"],
+      ["22:50:16.719", 1979819, "22:49:03", "PL/pgSQL function private.genesis_triage_inactivity"],
+      ["22:50:18.178", 1979814, "22:49:01", "SQL function genesis_triage_cards statement 1"],
+      ["22:50:19.118", 1978829, "22:34:28", "SQL function genesis_triage_cards statement 1"],
+      ["22:50:38.833", 1978830, "22:34:28", "SQL function genesis_triage_cards statement 1"],
+      ["22:50:39.132", 1979815, "22:49:02", "SQL function genesis_training_insight_rows statement 1"],
+      ["22:50:41.006", 1979817, "22:49:02", "SQL function genesis_training_insight_rows during startup"],
+      ["22:50:41.371", 1978827, "22:34:18", "SQL function genesis_triage_cards during startup"],
+      ["22:50:41.719", 1978987, "22:40:53", "SQL function genesis_triage_cards during startup"],
+      ["22:50:41.729", 1979819, "22:49:03", "SQL function genesis_training_insight_rows statement 1"],
+      ["22:50:43.184", 1978829, "22:34:28", "SQL function genesis_training_insight_rows during startup"],
+      ["23:08:32.481", 1981797, "23:08:23", "SQL statement «with days as» (genesis_triage_coverage_days)"],
+      ["23:08:34.666", 1981194, "23:03:41", "SQL function genesis_training_insight_rows during startup"],
+      ["23:08:34.681", 1981193, "23:03:41", "SQL function genesis_triage_latest_program during startup"],
+      ["23:08:34.814", 1981006, "23:03:19", "SQL function genesis_time_zone_valid during startup"],
+      ["23:09:09.027", 1981794, "23:08:23", "SQL function genesis_triage_coverage_trend during startup"],
+      ["23:09:09.175", 1981705, "23:04:12", "PL/pgSQL function private.genesis_triage_inactivity"],
+      ["23:09:09.965", 1981797, "23:08:23", "SQL statement «with c as» (consulta principal de READ)"],
+      ["23:09:10.052", 1981193, "23:03:41", "SQL statement «with c as» (consulta principal de READ)"],
+      ["23:09:20.134", 1981194, "23:03:41", "SQL function genesis_time_zone_valid statement 1"]
+    ],
+    "columns": ["hora UTC del 6 dic", "pid del backend", "inicio de su sesión (UTC)", "marco"],
+    "totals": { "run_f71": 22, "run_f71b": 9, "during_startup": 11, "distinct_backends_f71": 8, "distinct_backends_f71b": 6, "backends_opened_at_burst_f71": 4, "backends_opened_at_burst_f71b": 2 }
+  },
+  "edge_triage_origin_ms_per_30s": {
+    "source": "edge_logs, request.path = /rest/v1/rpc/genesis_coach_triage; response.origin_time",
+    "columns": ["ventana UTC", "peticiones", "200", "500", "p50", "p95", "máx"],
+    "rows": [
+      ["22:48:30", 180, 180, 0, 58, 113, 556],
+      ["22:49:00", 67, 64, 3, 953, 21308, 22080],
+      ["22:49:30", 8, 4, 4, 13907, 13915, 13915],
+      ["22:50:00", 16, 1, 15, 18830, 23994, 23994],
+      ["22:50:30", 3, 3, 0, 245, 368, 368],
+      ["23:07:30", 4, 4, 0, 841, 1586, 1586],
+      ["23:08:00", 211, 207, 4, 61, 771, 10792],
+      ["23:08:30", 40, 35, 5, 3520, 20424, 20736],
+      ["23:09:00", 16, 16, 0, 4282, 9007, 9007],
+      ["23:09:30", 3, 3, 0, 221, 246, 246]
+    ]
+  },
+  "edge_traffic_per_minute": {
+    "columns": ["minuto UTC", "total", "triage", "otras REST", "auth", "storage", "realtime", "functions"],
+    "rows": [
+      ["22:47", 174, 0, 128, 34, 8, 4, 0],
+      ["22:48", 380, 180, 139, 26, 33, 2, 0],
+      ["22:49", 75, 75, 0, 0, 0, 0, 0],
+      ["22:50", 119, 19, 100, 0, 0, 0, 0],
+      ["22:51", 24, 0, 14, 10, 0, 0, 0],
+      ["23:04", 288, 0, 261, 9, 14, 4, 0],
+      ["23:07", 275, 4, 219, 31, 18, 3, 0],
+      ["23:08", 251, 251, 0, 0, 0, 0, 0],
+      ["23:09", 143, 19, 114, 10, 0, 0, 0],
+      ["23:10", 3, 0, 0, 3, 0, 0, 0]
+    ],
+    "note": "22:50 y 23:09: las 100 y 114 «otras REST» son L.4 del propio arnés (genesis_athlete_reminders y genesis_discipline) y su limpieza."
+  },
+  "pg_cron_witness": {
+    "job": "jobid 1 genesis-push-delivery-every-minute: select private.genesis_dispatch_push_queue(); cada minuto",
+    "source": "cron.job_run_details",
+    "normal_ms": "3–43",
+    "rows": [
+      ["22:48:00.444", 25, "succeeded"], ["22:49:00.444", 40, "succeeded"], ["22:50:05.642", 711, "succeeded (inicio 5,6 s tarde)"], ["22:51:00.448", 34, "succeeded"],
+      ["23:04:02.413", 102, "succeeded (inicio 2,4 s tarde; E2E F6 en curso)"], ["23:08:00.843", 43, "succeeded"], ["23:09:00.050", 10112, "failed: job startup timeout"], ["23:10:02.011", 79, "succeeded (inicio 2 s tarde)"], ["23:11:00.078", 3, "succeeded"]
+    ],
+    "columns": ["inicio UTC", "duración ms", "estado"]
+  },
+  "realtime_walsender": {
+    "source": "postgres_logs (walsender: starting logical decoding / unexpected EOF on standby connection)",
+    "active_windows": [["22:13:20", "22:23:19"], ["22:23:50", "22:53:50"], ["22:55:43", "23:07:43"], ["23:12:11", "después de 23:20"]],
+    "during_f71_burst": true,
+    "during_f71b_burst": false
+  },
+  "locks": { "log_lock_waits": "on", "deadlock_timeout_ms": 1000, "lock_wait_messages_22_00_23_20": 0, "deadlocks_since_2026_11_13": 0, "locks_not_granted_at_collection": 0 },
+  "pg_stat_statements": {
+    "stats_since": "2026-12-02 21:34 UTC",
+    "triage_http_read": { "role": "authenticated", "calls": 1805, "mean_ms": 336.9, "min_ms": 6.4, "max_ms": 7956.9, "stddev_ms": 999.6, "temp_blks_written": 0, "shared_blks_read": 0, "shared_blks_hit_per_call": 339, "note": "las llamadas canceladas no se registran" },
+    "cron_job": { "calls": 12931, "mean_ms": 7.3, "max_ms": 792.6 }
+  },
+  "pg_stat_database_postgres_since_2026_11_13": { "blks_read": 1926, "blks_hit": 377955830, "temp_files": 23018, "temp_bytes": 80831635177, "deadlocks": 0, "note": "los archivos temporales vienen de las medidas SQL a escala (bloques DO de F5.7: hasta 335 412 bloques temporales por ejecución), no de la lectura HTTP de «Hoy» (0)" },
+  "settings": {
+    "server_version": "17.12", "shared_buffers": "286728kB", "effective_cache_size": "491528kB", "work_mem": "2184kB", "maintenance_work_mem": "32768kB",
+    "max_connections": 60, "max_worker_processes": 6, "jit": "off", "plan_cache_mode": "auto", "huge_pages_status": "off",
+    "statement_timeout_global": "120s", "role_authenticated": "statement_timeout=8s", "role_authenticator": "statement_timeout=8s, lock_timeout=8s", "role_anon": "statement_timeout=3s",
+    "auto_explain.log_min_duration": "10000ms", "log_min_duration_statement": -1, "log_temp_files": -1, "log_autovacuum_min_duration": "600000ms", "logical_decoding_work_mem": "65536kB", "postgrest": "14.18"
+  },
+  "hoy_closure_fingerprint": { "functions": 27, "md5": "1d3bee1d3056160ddbed11a406cc9c9a", "equal_in": ["revisión", "Docker genesis-f5 (F5 tras F5.7)", "Docker genesis-f6 (F6)"] },
+  "hoy_tables": {
+    "source": "pg_stat_user_tables para las 26 tablas que referencian las 27 funciones del cierre de genesis_coach_triage",
+    "columns": ["tabla", "filas vivas", "filas muertas", "tamaño", "último autovacuum UTC", "último autoanalyze UTC"],
+    "rows": [
+      ["private.athlete_goal_changes", 0, 0, "56 kB", "12-06 23:08", "12-04 21:26"],
+      ["private.discipline_day_contexts", 0, 38, "2136 kB", "12-06 04:22", "12-06 22:51"],
+      ["private.discipline_day_events", 0, 2, "15 MB", "12-06 22:47", "12-05 04:23"],
+      ["private.discipline_training_schedules", 0, 40, "128 kB", "12-05 20:16", "12-05 04:23"],
+      ["private.genesis_time_zone_names", 1196, 16, "192 kB", "12-04 03:36", "12-04 03:36"],
+      ["private.nutrition_proposals", 0, 5, "232 kB", "12-06 22:47", "12-06 22:44"],
+      ["private.nutrition_version_schedule", 0, 48, "72 kB", "12-04 21:28", "12-04 18:29"],
+      ["private.protocol_reassessment_requests", 0, 45, "120 kB", "12-06 03:58", "12-05 04:29"],
+      ["private.training_exercise_catalog", 101, 0, "72 kB", null, "12-05 01:13"],
+      ["private.training_exercise_facts", 8, 22, "7008 kB", "12-06 22:29", "12-06 22:29"],
+      ["private.training_exercise_occurrences", 7, 13, "18 MB", "12-06 22:30", "12-06 22:29"],
+      ["private.training_volume_references", 0, 0, "88 kB", "12-06 22:36", null],
+      ["private.triage_decisions", 0, 26, "80 kB", "12-06 22:58", "12-06 23:08"],
+      ["private.triage_events", 0, 0, "88 kB", "12-06 23:10", "12-06 23:10"],
+      ["private.womens_performance_shares", 1, 19, "80 kB", "12-06 04:20", "12-04 03:58"],
+      ["public.athlete_nutrition_meals", 0, 42, "192 kB", "12-06 22:47", "12-06 23:08"],
+      ["public.athlete_nutrition_plan_versions", 0, 8, "112 kB", "12-06 22:47", "12-06 22:49"],
+      ["public.athlete_nutrition_plans", 0, 27, "120 kB", "12-06 22:38", "12-06 22:47"],
+      ["public.athlete_programs", 6, 27, "184 kB", "12-06 22:47", "12-06 22:55"],
+      ["public.athlete_training_sessions", 2, 10, "4008 kB", "12-06 22:30", "12-06 22:29"],
+      ["public.athletes_profile", 10, 42, "160 kB", "12-06 22:55", "12-06 22:58"],
+      ["public.chat_messages", 9, 44, "3760 kB", "12-05 20:15", "12-04 03:59"],
+      ["public.coaches_profile", 13, 26, "160 kB", "12-06 22:47", "12-06 23:04"],
+      ["public.daily_logs", 1, 14, "2016 kB", "12-06 04:22", "12-04 18:26"],
+      ["public.system_notifications", 9, 9, "1416 kB", "12-06 23:08", "12-06 23:08"],
+      ["public.users_master", 23, 33, "64 kB", "12-06 22:59", "12-06 23:10"]
+    ]
+  },
+  "host_metrics": {
+    "source": "GET https://<ref>.supabase.co/customer/v1/privileged/metrics (tools/review/review-host-metrics.mjs); contadores acumulados desde el arranque (2026-11-20T03:22:36Z)",
+    "page_size_assumed": "4 KiB",
+    "reading_1": { "at": "2026-12-07T04:36:49.678Z", "cpus": 2, "MemTotal": 426196992, "MemAvailable": 187219968, "MemFree": 20905984, "Cached": 156901376, "Committed_AS": 1362595840, "SwapTotal": 1073737728, "SwapFree": 570499072,
+      "pswpin": 35631672, "pswpout": 24942039, "pgmajfault": 94097442, "psi_memory_stalled_s": 4178.725846, "psi_memory_waiting_s": 4342.617219, "psi_io_stalled_s": 19476.25628, "psi_io_waiting_s": 20393.088589, "psi_cpu_waiting_s": 3289.335422,
+      "cpu_seconds": { "user": 24438, "system": 16556, "iowait": 35915, "steal": 48, "idle": 2859288, "softirq": 692, "nice": 51 }, "load1": 0.06, "procs_blocked": 1 },
+    "reading_2": { "at": "2026-12-07T04:50:25.173Z", "MemAvailable": 167567360, "SwapFree": 575074304,
+      "pswpin": 35658382, "pswpout": 24962002, "pgmajfault": 94153978, "psi_memory_stalled_s": 4181.288177, "psi_memory_waiting_s": 4345.254257, "psi_io_stalled_s": 19488.980775, "psi_io_waiting_s": 20406.252619, "psi_cpu_waiting_s": 3291.044467,
+      "cpu_seconds": { "user": 24452, "system": 16565, "iowait": 35939, "steal": 48, "idle": 2860867 }, "procs_blocked": 1 },
+    "interval_at_rest": { "seconds": 815.5, "traffic": "solo la tarea pg_cron de cada minuto", "pswpin": 26710, "pswpout": 19963, "pgmajfault": 56536, "psi_memory_stalled_s": 2.56, "psi_io_stalled_s": 12.72, "cpu_user_plus_system_s": 23, "cpu_iowait_s": 24 }
+  }
+}

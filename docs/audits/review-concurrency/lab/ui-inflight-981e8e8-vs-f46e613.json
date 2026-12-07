@@ -1,0 +1,1550 @@
+{
+  "at": "2026-12-07T04:50:17.150Z",
+  "lab": "genesis-f6",
+  "base": "981e8e8",
+  "tag": "f71s337cd2",
+  "runs": 3,
+  "httpRuns": 20,
+  "sizes": {
+    "105": {
+      "base": [
+        {
+          "variant": "base",
+          "run": 0,
+          "load": {
+            "requests": 16,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 3,
+            "bytes": 64155,
+            "duplicates": [
+              "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+              "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+            ],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "auth:token",
+              "coaches_profile",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ]
+          },
+          "today": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14987,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ],
+            "totalMs": 221,
+            "serverMs": 155,
+            "uiMs": 66
+          },
+          "searchTodayMs": 177,
+          "searchToday": {
+            "requests": 1,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 1295,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage"
+            ]
+          },
+          "switch": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14987,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ]
+          },
+          "reload": {
+            "requests": 13,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 2,
+            "bytes": 62533,
+            "duplicates": [],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "coaches_profile",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ],
+            "url": ""
+          },
+          "pageErrors": [],
+          "session": {
+            "requests": 34,
+            "triageReads": 3,
+            "triageMaxInFlight": 1
+          }
+        },
+        {
+          "variant": "base",
+          "run": 1,
+          "load": {
+            "requests": 16,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 3,
+            "bytes": 64154,
+            "duplicates": [
+              "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+              "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+            ],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "auth:token",
+              "coaches_profile",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ]
+          },
+          "today": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14987,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ],
+            "totalMs": 167,
+            "serverMs": 126,
+            "uiMs": 41
+          },
+          "searchTodayMs": 168,
+          "searchToday": {
+            "requests": 1,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 1295,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage"
+            ]
+          },
+          "switch": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14987,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ]
+          },
+          "reload": {
+            "requests": 13,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 2,
+            "bytes": 62533,
+            "duplicates": [],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "coaches_profile",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ],
+            "url": ""
+          },
+          "pageErrors": [],
+          "session": {
+            "requests": 34,
+            "triageReads": 3,
+            "triageMaxInFlight": 1
+          }
+        },
+        {
+          "variant": "base",
+          "run": 2,
+          "load": {
+            "requests": 16,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 3,
+            "bytes": 64155,
+            "duplicates": [
+              "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+              "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+            ],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "auth:token",
+              "coaches_profile",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ]
+          },
+          "today": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14986,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ],
+            "totalMs": 150,
+            "serverMs": 118,
+            "uiMs": 32
+          },
+          "searchTodayMs": 154,
+          "searchToday": {
+            "requests": 1,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 1293,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage"
+            ]
+          },
+          "switch": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14987,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ]
+          },
+          "reload": {
+            "requests": 13,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 2,
+            "bytes": 62533,
+            "duplicates": [],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "coaches_profile",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ],
+            "url": ""
+          },
+          "pageErrors": [],
+          "session": {
+            "requests": 34,
+            "triageReads": 3,
+            "triageMaxInFlight": 1
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "variant": "candidata",
+          "run": 0,
+          "load": {
+            "requests": 17,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 3,
+            "bytes": 64255,
+            "duplicates": [
+              "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+              "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+            ],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "auth:token",
+              "coaches_profile",
+              "rpc/genesis_coach_athlete_capacity",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ]
+          },
+          "today": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14986,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ],
+            "totalMs": 183,
+            "serverMs": 145,
+            "uiMs": 38
+          },
+          "searchMs": 68,
+          "search": {
+            "requests": 0,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 0,
+            "bytes": 0,
+            "duplicates": [],
+            "endpoints": []
+          },
+          "searchHits": 5,
+          "searchTodayMs": 157,
+          "searchToday": {
+            "requests": 1,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 1295,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage"
+            ]
+          },
+          "switch": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14986,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ]
+          },
+          "reload": {
+            "requests": 16,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 3,
+            "bytes": 77620,
+            "duplicates": [],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "coaches_profile",
+              "rpc/genesis_coach_athlete_capacity",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ],
+            "url": "?view=today"
+          },
+          "board": {
+            "requests": 0,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 0,
+            "bytes": 0,
+            "duplicates": [],
+            "endpoints": [],
+            "items": 105,
+            "complete": "false"
+          },
+          "pageErrors": [],
+          "session": {
+            "requests": 38,
+            "triageReads": 4,
+            "triageMaxInFlight": 1
+          }
+        },
+        {
+          "variant": "candidata",
+          "run": 1,
+          "load": {
+            "requests": 17,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 3,
+            "bytes": 64255,
+            "duplicates": [
+              "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+              "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+            ],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "auth:token",
+              "coaches_profile",
+              "rpc/genesis_coach_athlete_capacity",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ]
+          },
+          "today": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14987,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ],
+            "totalMs": 199,
+            "serverMs": 154,
+            "uiMs": 45
+          },
+          "searchMs": 64,
+          "search": {
+            "requests": 0,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 0,
+            "bytes": 0,
+            "duplicates": [],
+            "endpoints": []
+          },
+          "searchHits": 5,
+          "searchTodayMs": 173,
+          "searchToday": {
+            "requests": 1,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 1295,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage"
+            ]
+          },
+          "switch": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14987,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ]
+          },
+          "reload": {
+            "requests": 16,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 3,
+            "bytes": 77620,
+            "duplicates": [],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "coaches_profile",
+              "rpc/genesis_coach_athlete_capacity",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ],
+            "url": "?view=today"
+          },
+          "board": {
+            "requests": 0,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 0,
+            "bytes": 0,
+            "duplicates": [],
+            "endpoints": [],
+            "items": 105,
+            "complete": "false"
+          },
+          "pageErrors": [],
+          "session": {
+            "requests": 38,
+            "triageReads": 4,
+            "triageMaxInFlight": 1
+          }
+        },
+        {
+          "variant": "candidata",
+          "run": 2,
+          "load": {
+            "requests": 17,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 3,
+            "bytes": 64255,
+            "duplicates": [
+              "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+              "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+            ],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "auth:token",
+              "coaches_profile",
+              "rpc/genesis_coach_athlete_capacity",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ]
+          },
+          "today": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14987,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ],
+            "totalMs": 202,
+            "serverMs": 161,
+            "uiMs": 41
+          },
+          "searchMs": 63,
+          "search": {
+            "requests": 0,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 0,
+            "bytes": 0,
+            "duplicates": [],
+            "endpoints": []
+          },
+          "searchHits": 5,
+          "searchTodayMs": 147,
+          "searchToday": {
+            "requests": 1,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 1294,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage"
+            ]
+          },
+          "switch": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14987,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ]
+          },
+          "reload": {
+            "requests": 16,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 3,
+            "bytes": 77620,
+            "duplicates": [],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "coaches_profile",
+              "rpc/genesis_coach_athlete_capacity",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ],
+            "url": "?view=today"
+          },
+          "board": {
+            "requests": 0,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 0,
+            "bytes": 0,
+            "duplicates": [],
+            "endpoints": [],
+            "items": 105,
+            "complete": "false"
+          },
+          "pageErrors": [],
+          "session": {
+            "requests": 38,
+            "triageReads": 4,
+            "triageMaxInFlight": 1
+          }
+        }
+      ],
+      "http": {
+        "n": 20,
+        "mean": 131.2,
+        "p50": 116.1,
+        "p95": 192.9,
+        "max": 227.5,
+        "errors": 0,
+        "timeouts": 0,
+        "openTotal": 105
+      },
+      "duplicates": {
+        "base": [],
+        "candidate": [],
+        "loginBase": [
+          "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+          "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+        ],
+        "loginCandidate": [
+          "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+          "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+        ]
+      },
+      "ui": {
+        "base": {
+          "n": 3,
+          "mean": 46.3,
+          "p50": 41,
+          "p95": 66,
+          "max": 66
+        },
+        "candidate": {
+          "n": 3,
+          "mean": 41.3,
+          "p50": 41,
+          "p95": 45,
+          "max": 45
+        },
+        "totalBase": {
+          "n": 3,
+          "mean": 179.3,
+          "p50": 167,
+          "p95": 221,
+          "max": 221
+        },
+        "totalCandidate": {
+          "n": 3,
+          "mean": 194.7,
+          "p50": 199,
+          "p95": 202,
+          "max": 202
+        }
+      }
+    },
+    "149": {
+      "base": [
+        {
+          "variant": "base",
+          "run": 0,
+          "load": {
+            "requests": 16,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 3,
+            "bytes": 89807,
+            "duplicates": [
+              "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+              "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+            ],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "auth:token",
+              "coaches_profile",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ]
+          },
+          "today": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14990,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ],
+            "totalMs": 232,
+            "serverMs": 169,
+            "uiMs": 63
+          },
+          "searchTodayMs": 220,
+          "searchToday": {
+            "requests": 1,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 1295,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage"
+            ]
+          },
+          "switch": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14990,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ]
+          },
+          "reload": {
+            "requests": 13,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 2,
+            "bytes": 88185,
+            "duplicates": [],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "coaches_profile",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ],
+            "url": ""
+          },
+          "pageErrors": [],
+          "session": {
+            "requests": 34,
+            "triageReads": 3,
+            "triageMaxInFlight": 1
+          }
+        },
+        {
+          "variant": "base",
+          "run": 1,
+          "load": {
+            "requests": 16,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 3,
+            "bytes": 89806,
+            "duplicates": [
+              "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+              "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+            ],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "auth:token",
+              "coaches_profile",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ]
+          },
+          "today": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14990,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ],
+            "totalMs": 290,
+            "serverMs": 215,
+            "uiMs": 75
+          },
+          "searchTodayMs": 268,
+          "searchToday": {
+            "requests": 1,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 1295,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage"
+            ]
+          },
+          "switch": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14990,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ]
+          },
+          "reload": {
+            "requests": 13,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 2,
+            "bytes": 88185,
+            "duplicates": [],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "coaches_profile",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ],
+            "url": ""
+          },
+          "pageErrors": [],
+          "session": {
+            "requests": 34,
+            "triageReads": 3,
+            "triageMaxInFlight": 1
+          }
+        },
+        {
+          "variant": "base",
+          "run": 2,
+          "load": {
+            "requests": 16,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 3,
+            "bytes": 89807,
+            "duplicates": [
+              "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+              "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+            ],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "auth:token",
+              "coaches_profile",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ]
+          },
+          "today": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14990,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ],
+            "totalMs": 280,
+            "serverMs": 212,
+            "uiMs": 68
+          },
+          "searchTodayMs": 222,
+          "searchToday": {
+            "requests": 1,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 1295,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage"
+            ]
+          },
+          "switch": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14990,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ]
+          },
+          "reload": {
+            "requests": 13,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 2,
+            "bytes": 88185,
+            "duplicates": [],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "coaches_profile",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ],
+            "url": ""
+          },
+          "pageErrors": [],
+          "session": {
+            "requests": 34,
+            "triageReads": 3,
+            "triageMaxInFlight": 1
+          }
+        }
+      ],
+      "candidate": [
+        {
+          "variant": "candidata",
+          "run": 0,
+          "load": {
+            "requests": 17,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 3,
+            "bytes": 89905,
+            "duplicates": [
+              "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+              "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+            ],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "auth:token",
+              "coaches_profile",
+              "rpc/genesis_coach_athlete_capacity",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ]
+          },
+          "today": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14990,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ],
+            "totalMs": 245,
+            "serverMs": 190,
+            "uiMs": 55
+          },
+          "searchMs": 61,
+          "search": {
+            "requests": 0,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 0,
+            "bytes": 0,
+            "duplicates": [],
+            "endpoints": []
+          },
+          "searchHits": 5,
+          "searchTodayMs": 185,
+          "searchToday": {
+            "requests": 1,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 1295,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage"
+            ]
+          },
+          "switch": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14990,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ]
+          },
+          "reload": {
+            "requests": 16,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 3,
+            "bytes": 103273,
+            "duplicates": [],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "coaches_profile",
+              "rpc/genesis_coach_athlete_capacity",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ],
+            "url": "?view=today"
+          },
+          "board": {
+            "requests": 0,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 0,
+            "bytes": 0,
+            "duplicates": [],
+            "endpoints": [],
+            "items": 149,
+            "complete": "false"
+          },
+          "pageErrors": [],
+          "session": {
+            "requests": 38,
+            "triageReads": 4,
+            "triageMaxInFlight": 1
+          }
+        },
+        {
+          "variant": "candidata",
+          "run": 1,
+          "load": {
+            "requests": 17,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 3,
+            "bytes": 89905,
+            "duplicates": [
+              "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+              "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+            ],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "auth:token",
+              "coaches_profile",
+              "rpc/genesis_coach_athlete_capacity",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ]
+          },
+          "today": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14989,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ],
+            "totalMs": 220,
+            "serverMs": 180,
+            "uiMs": 40
+          },
+          "searchMs": 73,
+          "search": {
+            "requests": 0,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 0,
+            "bytes": 0,
+            "duplicates": [],
+            "endpoints": []
+          },
+          "searchHits": 5,
+          "searchTodayMs": 168,
+          "searchToday": {
+            "requests": 1,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 1295,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage"
+            ]
+          },
+          "switch": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14990,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ]
+          },
+          "reload": {
+            "requests": 16,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 3,
+            "bytes": 103272,
+            "duplicates": [],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "coaches_profile",
+              "rpc/genesis_coach_athlete_capacity",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ],
+            "url": "?view=today"
+          },
+          "board": {
+            "requests": 0,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 0,
+            "bytes": 0,
+            "duplicates": [],
+            "endpoints": [],
+            "items": 149,
+            "complete": "false"
+          },
+          "pageErrors": [],
+          "session": {
+            "requests": 38,
+            "triageReads": 4,
+            "triageMaxInFlight": 1
+          }
+        },
+        {
+          "variant": "candidata",
+          "run": 2,
+          "load": {
+            "requests": 17,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 3,
+            "bytes": 89905,
+            "duplicates": [
+              "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+              "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+            ],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "auth:token",
+              "coaches_profile",
+              "rpc/genesis_coach_athlete_capacity",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ]
+          },
+          "today": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14990,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ],
+            "totalMs": 187,
+            "serverMs": 152,
+            "uiMs": 35
+          },
+          "searchMs": 62,
+          "search": {
+            "requests": 0,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 0,
+            "bytes": 0,
+            "duplicates": [],
+            "endpoints": []
+          },
+          "searchHits": 5,
+          "searchTodayMs": 194,
+          "searchToday": {
+            "requests": 1,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 1295,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage"
+            ]
+          },
+          "switch": {
+            "requests": 2,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 1,
+            "bytes": 14990,
+            "duplicates": [],
+            "endpoints": [
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric"
+            ]
+          },
+          "reload": {
+            "requests": 16,
+            "triageReads": 1,
+            "triageMaxInFlight": 1,
+            "maxInFlight": 3,
+            "bytes": 103273,
+            "duplicates": [],
+            "endpoints": [
+              "athlete_programs",
+              "athletes_profile",
+              "coaches_profile",
+              "rpc/genesis_coach_athlete_capacity",
+              "rpc/genesis_coach_shortcut",
+              "rpc/genesis_coach_triage",
+              "rpc/genesis_pilot_metric",
+              "rpc/genesis_platform_signature",
+              "rpc/get_coach_roster_activity",
+              "system_notifications",
+              "user_preferences",
+              "users_master"
+            ],
+            "url": "?view=today"
+          },
+          "board": {
+            "requests": 0,
+            "triageReads": 0,
+            "triageMaxInFlight": 0,
+            "maxInFlight": 0,
+            "bytes": 0,
+            "duplicates": [],
+            "endpoints": [],
+            "items": 149,
+            "complete": "false"
+          },
+          "pageErrors": [],
+          "session": {
+            "requests": 38,
+            "triageReads": 4,
+            "triageMaxInFlight": 1
+          }
+        }
+      ],
+      "http": {
+        "n": 20,
+        "mean": 144.8,
+        "p50": 141.9,
+        "p95": 170.2,
+        "max": 180.5,
+        "errors": 0,
+        "timeouts": 0,
+        "openTotal": 149
+      },
+      "duplicates": {
+        "base": [],
+        "candidate": [],
+        "loginBase": [
+          "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+          "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+        ],
+        "loginCandidate": [
+          "2× GET /rest/v1/user_preferences?select=preferred_locale&user_id=eq.98c14302-7261-4182-b50d-3",
+          "2× GET /rest/v1/users_master?select=role&id=eq.<uuid> "
+        ]
+      },
+      "ui": {
+        "base": {
+          "n": 3,
+          "mean": 68.7,
+          "p50": 68,
+          "p95": 75,
+          "max": 75
+        },
+        "candidate": {
+          "n": 3,
+          "mean": 43.3,
+          "p50": 40,
+          "p95": 55,
+          "max": 55
+        },
+        "totalBase": {
+          "n": 3,
+          "mean": 267.3,
+          "p50": 280,
+          "p95": 290,
+          "max": 290
+        },
+        "totalCandidate": {
+          "n": 3,
+          "mean": 217.3,
+          "p50": 220,
+          "p95": 245,
+          "max": 245
+        }
+      }
+    }
+  },
+  "build": {
+    "base": {
+      "totalBytes": 3095455,
+      "files": 62,
+      "jsBytes": 3000383,
+      "jsFiles": 54,
+      "cssBytes": 87013,
+      "cssGzip": 16749,
+      "initialJs": [
+        "assets/index-ztl0WV86.js",
+        "assets/rolldown-runtime-BLXQ4ufn.js",
+        "assets/react-vendor-hAhGmzHp.js",
+        "assets/vendor-Cad9elks.js",
+        "assets/supabase-vendor-IJu4k8qz.js",
+        "assets/document-export-DdBB-4Xk.js"
+      ],
+      "initialJsBytes": 730360,
+      "initialJsGzip": 225488
+    },
+    "candidate": {
+      "totalBytes": 3141779,
+      "files": 66,
+      "jsBytes": 3033049,
+      "jsFiles": 58,
+      "cssBytes": 100671,
+      "cssGzip": 18886,
+      "initialJs": [
+        "assets/index-DgX21lQo.js",
+        "assets/rolldown-runtime-BLXQ4ufn.js",
+        "assets/react-vendor-hAhGmzHp.js",
+        "assets/vendor-Cad9elks.js",
+        "assets/supabase-vendor-IJu4k8qz.js",
+        "assets/document-export-DdBB-4Xk.js"
+      ],
+      "initialJsBytes": 732462,
+      "initialJsGzip": 226425
+    }
+  },
+  "head": "f46e613d19b1a8ebd41c8d2d2225f4e96020d633",
+  "dirty": false,
+  "browser": "158.0.8127.91",
+  "checks": [
+    {
+      "id": "DEPS",
+      "description": "sin cambios de dependencias ni de backend (package.json, package-lock.json, supabase/) respecto de la base",
+      "ok": true,
+      "detail": "sin cambios"
+    },
+    {
+      "id": "D13.105",
+      "description": "HTTP directo «Hoy» READ con 105 atletas: media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados",
+      "ok": true,
+      "detail": "media 131.2 · p95 192.9 · máx 227.5 ms · errores 0 · agotados 0 · abiertas 105"
+    },
+    {
+      "id": "RUN.105",
+      "description": "105 atletas: 3 recorridos por variante sin excepciones ni errores de página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "REQ.105",
+      "description": "105 atletas: peticiones antes → después (carga · Hoy · buscar en Hoy · cambiar de vista); la candidata no añade lecturas",
+      "ok": true,
+      "detail": "carga 16 → 17 · Hoy 2 → 2 · buscar 1 → 1 · vistas 2 → 2"
+    },
+    {
+      "id": "LOAD.105",
+      "description": "105 atletas: la carga de /coach solo añade la lectura de plazas del servidor (genesis_coach_athlete_capacity)",
+      "ok": true,
+      "detail": "16 → 17 · nuevos rpc/genesis_coach_athlete_capacity"
+    },
+    {
+      "id": "PAL.105",
+      "description": "105 atletas: buscar con la paleta no hace peticiones y encuentra a la atleta sin acentos",
+      "ok": true,
+      "detail": "0 peticiones · 5 resultados · 68 ms | 0 peticiones · 5 resultados · 64 ms | 0 peticiones · 5 resultados · 63 ms"
+    },
+    {
+      "id": "BRD.105",
+      "description": "105 atletas: lista → tablero sin peticiones nuevas; el tablero declara página incompleta (25 de 105)",
+      "ok": true,
+      "detail": "0 · 105 atletas · completo false | 0 · 105 atletas · completo false | 0 · 105 atletas · completo false"
+    },
+    {
+      "id": "D11.105",
+      "description": "105 atletas: sin lecturas duplicadas al recargar con sesión, en Hoy, al buscar, al cambiar de vista ni en el tablero; el inicio de sesión no duplica más que la base",
+      "ok": true,
+      "detail": "recarga y vistas: base ninguna · candidata ninguna · recarga 13 → 16 · inicio de sesión: base 2 · candidata 2"
+    },
+    {
+      "id": "INF.105",
+      "description": "105 atletas: base y candidata nunca tienen más de una lectura READ de la bandeja en vuelo a la vez",
+      "ok": true,
+      "detail": "base 3 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 0/0 board —/—) | 3 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 0/0 board —/—) | 3 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 0/0 board —/—) · candidata 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 1/1 board 0/0) | 4 lecturas · máx. 1 a"
+    },
+    {
+      "id": "UI.105",
+      "description": "105 atletas: tiempo de interfaz de «Hoy» (tarjetas pintadas tras la respuesta), informado aparte del servidor",
+      "ok": true,
+      "detail": "base media 46.3 ms (máx 66) · candidata media 41.3 ms (máx 45) · total clic→tarjetas 179.3 → 194.7 ms"
+    },
+    {
+      "id": "D13.149",
+      "description": "HTTP directo «Hoy» READ con 149 atletas: media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados",
+      "ok": true,
+      "detail": "media 144.8 · p95 170.2 · máx 180.5 ms · errores 0 · agotados 0 · abiertas 149"
+    },
+    {
+      "id": "RUN.149",
+      "description": "149 atletas: 3 recorridos por variante sin excepciones ni errores de página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "REQ.149",
+      "description": "149 atletas: peticiones antes → después (carga · Hoy · buscar en Hoy · cambiar de vista); la candidata no añade lecturas",
+      "ok": true,
+      "detail": "carga 16 → 17 · Hoy 2 → 2 · buscar 1 → 1 · vistas 2 → 2"
+    },
+    {
+      "id": "LOAD.149",
+      "description": "149 atletas: la carga de /coach solo añade la lectura de plazas del servidor (genesis_coach_athlete_capacity)",
+      "ok": true,
+      "detail": "16 → 17 · nuevos rpc/genesis_coach_athlete_capacity"
+    },
+    {
+      "id": "PAL.149",
+      "description": "149 atletas: buscar con la paleta no hace peticiones y encuentra a la atleta sin acentos",
+      "ok": true,
+      "detail": "0 peticiones · 5 resultados · 61 ms | 0 peticiones · 5 resultados · 73 ms | 0 peticiones · 5 resultados · 62 ms"
+    },
+    {
+      "id": "BRD.149",
+      "description": "149 atletas: lista → tablero sin peticiones nuevas; el tablero declara página incompleta (25 de 149)",
+      "ok": true,
+      "detail": "0 · 149 atletas · completo false | 0 · 149 atletas · completo false | 0 · 149 atletas · completo false"
+    },
+    {
+      "id": "D11.149",
+      "description": "149 atletas: sin lecturas duplicadas al recargar con sesión, en Hoy, al buscar, al cambiar de vista ni en el tablero; el inicio de sesión no duplica más que la base",
+      "ok": true,
+      "detail": "recarga y vistas: base ninguna · candidata ninguna · recarga 13 → 16 · inicio de sesión: base 2 · candidata 2"
+    },
+    {
+      "id": "INF.149",
+      "description": "149 atletas: base y candidata nunca tienen más de una lectura READ de la bandeja en vuelo a la vez",
+      "ok": true,
+      "detail": "base 3 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 0/0 board —/—) | 3 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 0/0 board —/—) | 3 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 0/0 board —/—) · candidata 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 1/1 board 0/0) | 4 lecturas · máx. 1 a"
+    },
+    {
+      "id": "UI.149",
+      "description": "149 atletas: tiempo de interfaz de «Hoy» (tarjetas pintadas tras la respuesta), informado aparte del servidor",
+      "ok": true,
+      "detail": "base media 68.7 ms (máx 75) · candidata media 43.3 ms (máx 55) · total clic→tarjetas 267.3 → 217.3 ms"
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial",
+      "ok": true,
+      "detail": "sin diferencias"
+    }
+  ],
+  "pass": true
+}

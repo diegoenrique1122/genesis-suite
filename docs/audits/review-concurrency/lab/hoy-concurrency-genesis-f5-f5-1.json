@@ -1,0 +1,401 @@
+{
+  "label": "f5-1",
+  "lab": "genesis-f5",
+  "run": "hoyc2e40a0",
+  "at": "2026-12-07T04:43:22.726Z",
+  "server": {
+    "network": {
+      "calls": 0,
+      "meanMs": null,
+      "samples": 23,
+      "backendsSeen": 2,
+      "newBackends": 0,
+      "maxActive": 0,
+      "activeSamples": 0,
+      "waitShare": {},
+      "memSamples": 22,
+      "memPeakSumMb": 61.7,
+      "memPeakOverBaselineMb": 9.6,
+      "memPeakProcessMb": 18.4,
+      "wallMs": 454
+    },
+    "L1": {
+      "calls": 100,
+      "meanMs": null,
+      "samples": 99,
+      "backendsSeen": 2,
+      "newBackends": 0,
+      "maxActive": 1,
+      "activeSamples": 30,
+      "waitShare": {
+        "CPU": 1
+      },
+      "memSamples": 93,
+      "memPeakSumMb": 65.5,
+      "memPeakOverBaselineMb": 13.4,
+      "memPeakProcessMb": 31.5,
+      "wallMs": 3716
+    },
+    "L2": {
+      "calls": 90,
+      "meanMs": null,
+      "samples": 78,
+      "backendsSeen": 2,
+      "newBackends": 0,
+      "maxActive": 1,
+      "activeSamples": 25,
+      "waitShare": {
+        "CPU": 0.84,
+        "IO:WalSync": 0.16
+      },
+      "memSamples": 73,
+      "memPeakSumMb": 78.6,
+      "memPeakOverBaselineMb": 26.5,
+      "memPeakProcessMb": 31.6,
+      "wallMs": 2690
+    },
+    "L3": {
+      "calls": 80,
+      "meanMs": null,
+      "samples": 47,
+      "backendsSeen": 9,
+      "newBackends": 7,
+      "maxActive": 8,
+      "activeSamples": 124,
+      "waitShare": {
+        "CPU": 1
+      },
+      "memSamples": 40,
+      "memPeakSumMb": 252.7,
+      "memPeakOverBaselineMb": 200.7,
+      "memPeakProcessMb": 31.6,
+      "wallMs": 1202
+    },
+    "C1": {
+      "calls": 80,
+      "meanMs": null,
+      "samples": 77,
+      "backendsSeen": 9,
+      "newBackends": 0,
+      "maxActive": 1,
+      "activeSamples": 19,
+      "waitShare": {
+        "CPU": 1
+      },
+      "memSamples": 68,
+      "memPeakSumMb": 266.2,
+      "memPeakOverBaselineMb": 214.2,
+      "memPeakProcessMb": 31.6,
+      "wallMs": 2141
+    },
+    "L4": {
+      "calls": 0,
+      "meanMs": null,
+      "samples": 58,
+      "backendsSeen": 9,
+      "newBackends": 0,
+      "maxActive": 1,
+      "activeSamples": 4,
+      "waitShare": {
+        "CPU": 1
+      },
+      "memSamples": 54,
+      "memPeakSumMb": 266.3,
+      "memPeakOverBaselineMb": 214.2,
+      "memPeakProcessMb": 31.6,
+      "wallMs": 1612
+    }
+  },
+  "lab_state": {
+    "f6": false,
+    "coverageDaysLanguage": "plpgsql",
+    "settings": {
+      "jit": "on",
+      "max_connections": "100",
+      "server_version": "17.6",
+      "shared_buffers": "16384",
+      "work_mem": "4096"
+    },
+    "roleTimeouts": {
+      "authenticated": "statement_timeout=8s",
+      "authenticator": "session_preload_libraries=supautils, safeupdate,statement_timeout=8s,lock_timeout=8s"
+    },
+    "host": {
+      "cpus": 12,
+      "memTotalMb": 7785
+    }
+  },
+  "network": {
+    "n": 30,
+    "median": 15.8,
+    "p95": 21.4,
+    "p99": 22.6,
+    "max": 22.6
+  },
+  "L1": {
+    "n": 100,
+    "median": 32.6,
+    "p95": 46.5,
+    "p99": 60,
+    "max": 348.1
+  },
+  "L2": {
+    "revalidate": {
+      "n": 30,
+      "median": 28.3,
+      "p95": 38.1,
+      "p99": 40.9,
+      "max": 40.9
+    },
+    "requestInfo": {
+      "n": 30,
+      "median": 27.6,
+      "p95": 40.7,
+      "p99": 41.8,
+      "max": 41.8
+    },
+    "reopen": {
+      "n": 30,
+      "median": 31,
+      "p95": 41.7,
+      "p99": 43.5,
+      "max": 43.5
+    },
+    "applied": 60
+  },
+  "L3": {
+    "n": 80,
+    "median": 79.3,
+    "p95": 217.1,
+    "p99": 242.7,
+    "max": 242.7,
+    "rounds": {
+      "n": 10,
+      "median": 87.9,
+      "p95": 242.8,
+      "p99": 242.8,
+      "max": 242.8
+    }
+  },
+  "C1": {
+    "n": 80,
+    "median": 25.8,
+    "p95": 34.3,
+    "p99": 42.4,
+    "max": 42.4
+  },
+  "L4": {
+    "reminders": {
+      "n": 50,
+      "median": 14.9,
+      "p95": 20.5,
+      "p99": 100.9,
+      "max": 100.9
+    },
+    "discipline": {
+      "n": 50,
+      "median": 16.3,
+      "p95": 25.7,
+      "p99": 26.3,
+      "max": 26.3
+    }
+  },
+  "memBaselineMb": 52.1,
+  "sql": {
+    "reads": [
+      {
+        "i": 1,
+        "ms": 78.99,
+        "cards": 1
+      },
+      {
+        "i": 2,
+        "ms": 21.76,
+        "cards": 1
+      },
+      {
+        "i": 3,
+        "ms": 17.69,
+        "cards": 1
+      },
+      {
+        "i": 4,
+        "ms": 15.56,
+        "cards": 1
+      },
+      {
+        "i": 5,
+        "ms": 16.52,
+        "cards": 1
+      },
+      {
+        "i": 6,
+        "ms": 18.63,
+        "cards": 1
+      }
+    ],
+    "functions": [
+      {
+        "fn": "private.genesis_triage_cards",
+        "calls": 6,
+        "totalMs": 139.06,
+        "selfMs": 46.38
+      },
+      {
+        "fn": "private.genesis_triage_coverage_days",
+        "calls": 18,
+        "totalMs": 26.67,
+        "selfMs": 26.67
+      },
+      {
+        "fn": "public.genesis_coach_triage",
+        "calls": 6,
+        "totalMs": 168.81,
+        "selfMs": 26.61
+      },
+      {
+        "fn": "private.genesis_training_insight_rows",
+        "calls": 6,
+        "totalMs": 34.84,
+        "selfMs": 24.91
+      },
+      {
+        "fn": "private.genesis_triage_zones",
+        "calls": 12,
+        "totalMs": 16.09,
+        "selfMs": 10.74
+      },
+      {
+        "fn": "private.genesis_triage_params",
+        "calls": 100,
+        "totalMs": 5.5,
+        "selfMs": 5.5
+      },
+      {
+        "fn": "private.genesis_triage_inactivity",
+        "calls": 18,
+        "totalMs": 7.31,
+        "selfMs": 5.3
+      },
+      {
+        "fn": "private.genesis_time_zone_valid",
+        "calls": 84,
+        "totalMs": 4.47,
+        "selfMs": 4.47
+      },
+      {
+        "fn": "private.genesis_triage_coverage_trend",
+        "calls": 18,
+        "totalMs": 34.68,
+        "selfMs": 4.3
+      },
+      {
+        "fn": "private.genesis_triage_latest_program",
+        "calls": 96,
+        "totalMs": 3.47,
+        "selfMs": 3.47
+      },
+      {
+        "fn": "private.genesis_nutrition_effective_version_id",
+        "calls": 24,
+        "totalMs": 2.07,
+        "selfMs": 2.07
+      },
+      {
+        "fn": "private.genesis_triage_coverage_drop",
+        "calls": 36,
+        "totalMs": 3.39,
+        "selfMs": 1.55
+      }
+    ],
+    "memoryMb": {
+      "total": 5.6,
+      "cache": 3.6
+    },
+    "contexts": [
+      {
+        "name": "CacheMemoryContext",
+        "mb": 2
+      },
+      {
+        "name": "CachedPlan",
+        "mb": 0.26
+      },
+      {
+        "name": "PL/pgSQL function",
+        "mb": 0.25
+      },
+      {
+        "name": "CachedPlan",
+        "mb": 0.13
+      },
+      {
+        "name": "CachedPlanSource",
+        "mb": 0.13
+      },
+      {
+        "name": "CachedPlanSource",
+        "mb": 0.13
+      }
+    ],
+    "plans": {
+      "nested": 0,
+      "outerMs": null,
+      "top": [],
+      "nodes": {},
+      "tempBlocksWritten": 0
+    }
+  },
+  "errors": [],
+  "timeouts57014": {
+    "total": 0,
+    "L3": 0
+  },
+  "cleanup": {
+    "authUsers": 0
+  },
+  "results": [
+    {
+      "id": "S.0",
+      "desc": "Cuentas sintéticas: 2 coaches Élite y 3 atletas Élite; plan nutricional aprobado y seleccionado",
+      "pass": true,
+      "observed": "5 cuentas"
+    },
+    {
+      "id": "S.1",
+      "desc": "Tarjeta de inactividad de arranque del atleta (igual que en revisión)",
+      "pass": true,
+      "observed": "STARTUP/CONTACT"
+    },
+    {
+      "id": "H.1",
+      "desc": "Concurrencia 1: 100 lecturas sin errores",
+      "pass": true,
+      "observed": "0 errores"
+    },
+    {
+      "id": "H.2",
+      "desc": "L.2: 60 decisiones APPLIED",
+      "pass": true,
+      "observed": "60/60"
+    },
+    {
+      "id": "H.3",
+      "desc": "Concurrencia 8: 80 lecturas, cancelaciones por statement_timeout",
+      "pass": true,
+      "observed": "0 cancelaciones · 0 errores"
+    },
+    {
+      "id": "H.4",
+      "desc": "Aislamiento: el coach ajeno lee 0 tarjetas y no ve al atleta",
+      "pass": true,
+      "observed": "0/0"
+    },
+    {
+      "id": "Z",
+      "desc": "Limpieza: 0 cuentas, perfiles, programas, decisiones, eventos, contextos y planes de la corrida",
+      "pass": false,
+      "observed": "{\"authUsers\":0}"
+    }
+  ]
+}
