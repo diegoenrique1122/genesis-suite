@@ -31,7 +31,7 @@ Producción no se consultó.
 Zona horaria:
 - **Ventanas de periodo:** marcas de tiempo (últimos 30, 90 o 180 días hasta el corte).
 - **Meses de cohorte:** zona del visor, validada contra el catálogo de D13; si falta o no es válida, UTC.
-- **Semanas S0–S12:** fecha local del atleta, con la regla de zona de F4 (`genesis_triage_zones`).
+- **Semanas S0–S12:** fecha local del atleta. La zona sale de la última versión nutricional, del último horario de Disciplina o de la última sesión con zona válida; si no hay ninguna, UTC. No se usa la regla de F4 (`genesis_triage_zones`) porque lee la zona de `daily_logs`, y los diarios quedan fuera de las fuentes.
 
 Permisos:
 - **Coach Élite activo:** solo su cartera actual (`athletes_profile.coach_id`).
@@ -46,10 +46,10 @@ Permisos:
 | Alta (entrada) | `athletes_profile.created_at` | Registro de la cuenta | Atleta | Completa para cuentas existentes; las cuentas borradas desaparecen (borrado en cascada) | Atletas de la cartera actual, sin hechos de otro coach, registrados en el periodo | — (base del embudo) |
 | Encuesta completada | `nutrition_survey_answers` | Primera respuesta | Atleta | Desde F2 | Atletas de la entrada cuyo primer programa incluye nutrición | Atletas de esa población |
 | Primer programa activado | `athlete_programs` | `starts_at` | Coach | Completa (único escritor) | Entrada | Entrada |
-| Con plan verificable | Versión aprobada vinculada o primera sesión del programa | `reviewed_at` / `completed_at` | Coach / atleta | Versiones desde A2; sesiones desde el primer registro de la instancia | Atletas con primer programa | Atletas con primer programa |
+| Con plan verificable | Versión aprobada vinculada o primera sesión del programa | La primera de `reviewed_at` / `completed_at` (nunca antes del inicio del programa) | Coach / atleta | Versiones desde A2; sesiones desde el primer registro de la instancia | Atletas con primer programa | Atletas con primer programa. Sin ninguna de las dos pruebas, no alcanzado. |
 | Hito S4 / S8 / S10 | Programa con plan verificable (de origen) | `starts_at` + 28 / 56 / 70 días | — (tiempo transcurrido) | Completa; `PAUSED`/`CANCELLED` = desconocido | Paso anterior | Paso anterior con el plazo cumplido. Los que no lo cumplieron son «ventana futura». |
 | Renovación confirmada | Vínculo de cierre EXPIRED ↔ programa nuevo | `created_at` del nuevo | Coach | Desde F1.3 | Programas de origen con fin ≤ corte − 14 días, o ya renovados | Esa población. Interrupción = inicio del nuevo − fin del anterior. |
-| Actividad observada (ventana) | Sesiones; Disciplina si es elegible | `local_date` | Atleta | Desde el primer registro de cada fuente en la instancia | Unidades con programa vigente algún día de la ventana y con alguna fuente elegible cubierta | Observables (sin las que no tienen cobertura) |
+| Actividad observada (ventana) | Sesiones; Disciplina si es elegible | `local_date` | Atleta | Desde el primer registro de cada fuente en la instancia | Unidades con la ventana cumplida y algún programa de la unidad vigente algún día de la ventana (las que no tienen programa vigente se informan aparte como «sin programa vigente») | Observables: elegibles con alguna fuente elegible cubierta (las demás, «sin cobertura») |
 | Vigencia contractual (estado) | Cadena de programas | Instante inicio + 7k días | Coach | Completa | Unidades de la cohorte con la fecha ya cumplida | Unidades con estado conocido |
 | Continuidad comprobada | Cadena + actividad semanal | Hasta el día 7k | — | Requiere cobertura en cada semana | Ídem | Unidades sin semanas sin cobertura |
 
@@ -78,6 +78,7 @@ Permisos:
 2. **Estados de celda:**
    - `EMPTY`: cohorte vacía;
    - `FUTURE`: la ventana o la fecha aún no se cumplió;
+   - `OUT_OF_FORCE` (solo actividad): ventanas cumplidas, pero ninguna unidad tenía programa vigente en ellas;
    - `NO_EVIDENCE`: hay unidades, pero ninguna es medible;
    - `MEASURED`: con un denominador mayor que cero. El 0 % solo aparece aquí.
 3. **Pausas y cancelaciones.** Solo se separan pausas demostradas. Hoy no hay ninguna con fecha: `PAUSED` y `CANCELLED` se cuentan como «estado sin fecha».
@@ -86,6 +87,8 @@ Permisos:
    - Cada hecho cuenta para el coach que lleva (`coach_id` del programa o de la sesión).
    - El acceso exige además la asignación vigente: una reasignación saca al atleta de las consultas del coach anterior.
    - Si un atleta de la cartera tiene un programa o sesión de otro coach (o sin coach), su fila se omite del embudo y de las cohortes. Se informa como «atribución no reconstruible».
+   En el detalle, cada unidad lleva su estado: actividad `ACTIVE`, `INACTIVE`, `UNCOVERED`, `OUT_OF_FORCE` o `FUTURE`; vigencia `VIGENT`, `NOT_VIGENT`, `UNKNOWN` o `FUTURE`; continuidad `CONTINUOUS`, `BROKEN`, `UNKNOWN` o `FUTURE`.
+   En el embudo, cada etapa devuelve `count`, `eligible`, `future`, `unknown`, `rateGlobal` (sobre la entrada; se oculta si hay casos futuros o desconocidos) y `rateStep` (sobre la etapa anterior con el plazo cumplido).
 6. **Comparación con el periodo anterior.**
    - Misma duración y misma definición, evaluadas con el corte desplazado (corte − L).
    - Así cada miembro tiene el mismo tiempo disponible que su par actual.
