@@ -2,6 +2,7 @@
 // «Decisiones de hoy» / «Tablero de flujo», plazas del servidor, modal de códigos, movimiento y marca blanca. Laboratorio Docker
 // genesis-f6 o, con --target review, el proyecto de revisión genesis-f5-review (tmavvpogmyhecocmhrtz; nunca producción).
 //   GENESIS_LAB=genesis-f6 node tools/review/f71-command-center-browser.mjs
+//   GENESIS_LAB=genesis-f7 node tools/review/f71-command-center-browser.mjs   (regresión de F7.1 con F7.2 aplicada)
 //   GENESIS_LAB=genesis-f6 node tools/review/with-review-keys.mjs --with-secret tools/review/f71-command-center-browser.mjs --target review
 // Requiere `npm i --no-save playwright-core@1.65.0` y Chrome instalado. Paquete de esta rama compilado con vite build contra el
 // destino (compuertas V2 e invitaciones con su valor por defecto: apagadas) y servido con vite preview. La candidata se identifica
@@ -25,7 +26,7 @@ import { FLOW_COLUMNS } from '../../src/utils/flowBoard.js';
 
 const REPO = resolve(import.meta.dirname, '../..');
 const lab = await import('../../scripts/lab/f0-lib.mjs');
-if (lab.F0_LAB.id !== 'genesis-f6') throw new Error('usa GENESIS_LAB=genesis-f6');
+if (!['genesis-f6', 'genesis-f7'].includes(lab.F0_LAB.id)) throw new Error('usa GENESIS_LAB=genesis-f6 (o genesis-f7 desde F7.2: mismo esquema más la analítica comercial)');
 const targetIndex = process.argv.indexOf('--target');
 const REVIEW = targetIndex >= 0 && process.argv[targetIndex + 1] === 'review';
 if (targetIndex >= 0 && !REVIEW) throw new Error('--target solo admite «review»');
@@ -426,7 +427,7 @@ async function coachEliteDesktop() {
     }));
     const navNames = await visibleNav(page).locator('button').allInnerTexts();
     check(`${id}.S`, 'marco de escritorio: barra lateral, navegación con ubicación actual, búsqueda visible con atajo e idioma',
-      shell.sidebar === 'flex' && shell.mobileNav === 'none' && JSON.stringify(navNames.map((n) => n.trim())) === '["Mi Tribu","Hoy","Seguimiento"]'
+      shell.sidebar === 'flex' && shell.mobileNav === 'none' && JSON.stringify(navNames.map((n) => n.trim())) === '["Mi Tribu","Hoy","Seguimiento","Embudos y cohortes"]'
         && (await activeView(page)) === 'ROSTER' && /Centro de Control/.test(shell.location) && /Mi Tribu/.test(shell.location)
         && shell.search === 'Búsqueda rápida' && /Control\+K/.test(shell.shortcut) && shell.locale,
       `${JSON.stringify(shell)} · ${navNames.join('/')}`);
@@ -629,7 +630,7 @@ async function coachEliteMobile() {
     const navNames = await visibleNav(page).locator('button').allInnerTexts();
     const usage = await page.locator('[data-testid="coach-seat-usage"]').innerText();
     check(`${id}.S`, 'marco móvil EN (marca Élite «light»): navegación compacta, búsqueda visible, plazas, sin desbordamiento',
-      shell.sidebar === 'none' && shell.mobileNav !== 'none' && shell.searchVisible && shell.overflow <= 0 && JSON.stringify(navNames.map((n) => n.trim())) === '["My Roster","Today","Tracking"]'
+      shell.sidebar === 'none' && shell.mobileNav !== 'none' && shell.searchVisible && shell.overflow <= 0 && JSON.stringify(navNames.map((n) => n.trim())) === '["My Roster","Today","Tracking","Funnels and cohorts"]'
         && /4 \/ 149/.test(usage) && shell.accent.toLowerCase() === '#2563eb', `${JSON.stringify(shell)} · ${navNames.join('/')}`);
     await shot(page, 'ce2-roster');
     assess(`${id}.R`, 'móvil EN claro · My Roster', await audit(page, ['.genesis-cc']));
@@ -918,7 +919,8 @@ async function superAdmin(combo) {
     await page.locator('#genesis-cc-main').waitFor();
     await sleep(800);
     const navNames = (await visibleNav(page).locator('button').allInnerTexts()).map((n) => n.trim());
-    const expectedNav = en ? ['Overview', 'Athletes', 'Settings', 'Pilot metrics'] : ['Resumen', 'Atletas', 'Ajustes', 'Métricas del piloto'];
+    // F7.2 de diciembre: «Embudos y cohortes» se añade al final del menú de Super Admin (y del coach Élite).
+    const expectedNav = en ? ['Overview', 'Athletes', 'Settings', 'Pilot metrics', 'Funnels and cohorts'] : ['Resumen', 'Atletas', 'Ajustes', 'Métricas del piloto', 'Embudos y cohortes'];
     const toggles = await page.locator('.genesis-cc [aria-label^="Idioma"]:visible, .genesis-cc [aria-label^="Language"]:visible').count();
     check(`${id}.S`, `marco Super Admin (${combo.label}): navegación con estado accesible, idioma visible y sin desbordamiento`,
       JSON.stringify(navNames) === JSON.stringify(expectedNav) && (await activeView(page)) === 'DASHBOARD' && toggles >= 1
