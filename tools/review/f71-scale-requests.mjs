@@ -179,6 +179,16 @@ async function serve(outDir, port, env) {
   throw new Error(`vite preview no respondió en ${port} (salida ${server.exitCode}): ${log.slice(-1200)}`);
 }
 const keyOf = (r) => `${r.method} ${r.path}${r.search} ${r.body}`;
+// Diagnóstico de concurrencia (2026-12-07): cuántas lecturas READ de la bandeja están en vuelo a la vez (inicio de la petición →
+// fin de la respuesta o fallo). Una sola pestaña del coach nunca debería superponer dos.
+const isTriageRead = (r) => /genesis_coach_triage/.test(r.path) && /"READ"/.test(r.body);
+function maxInFlight(list) {
+  const events = list.flatMap((r) => [[r.t0, 1], [r.t1 ?? Number.POSITIVE_INFINITY, -1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  let current = 0;
+  let max = 0;
+  for (const [, delta] of events) { current += delta; max = Math.max(max, current); }
+  return max;
+}
 async function phaseSummary(list) {
   let bytes = 0;
   for (const r of list) bytes += (await r.request.sizes().catch(() => ({ responseBodySize: 0 }))).responseBodySize;
@@ -186,7 +196,7 @@ async function phaseSummary(list) {
   for (const r of list) counts.set(keyOf(r), (counts.get(keyOf(r)) ?? 0) + 1);
   const duplicates = [...counts.entries()].filter(([, n]) => n > 1).map(([key, n]) => `${n}× ${key.slice(0, 90)}`);
   return { requests: list.length,
-    triageReads: list.filter((r) => /genesis_coach_triage/.test(r.path) && /"READ"/.test(r.body)).length, bytes, duplicates,
+    triageReads: list.filter(isTriageRead).length, triageMaxInFlight: maxInFlight(list.filter(isTriageRead)), maxInFlight: maxInFlight(list), bytes, duplicates,
     endpoints: [...new Set(list.map((r) => r.path.replace('/rest/v1/', '').replace('/auth/v1/', 'auth:')))].sort() };
 }
 
@@ -201,8 +211,11 @@ async function measure(app, variant, run) {
   page.on('request', (r) => {
     const url = new URL(r.url());
     if (url.host !== API_HOST || url.pathname.startsWith('/realtime/')) return;
-    requests.push({ method: r.method(), path: url.pathname, search: url.search, body: r.postData() || '', request: r });
+    requests.push({ method: r.method(), path: url.pathname, search: url.search, body: r.postData() || '', request: r, t0: Date.now(), t1: null });
   });
+  const finished = (r) => { const entry = requests.find((x) => x.request === r); if (entry && entry.t1 === null) entry.t1 = Date.now(); };
+  page.on('requestfinished', finished);
+  page.on('requestfailed', finished);
   const mark = () => requests.length;
   const out = { variant, run };
   try {
@@ -284,6 +297,7 @@ async function measure(app, variant, run) {
     await page.screenshot({ path: resolve(OUT, `${variant}-${run}-error.png`), fullPage: true }).catch(() => {});
   } finally {
     out.pageErrors = errors;
+    out.session = { requests: requests.length, triageReads: requests.filter(isTriageRead).length, triageMaxInFlight: maxInFlight(requests.filter(isTriageRead)) };
     await context.close();
   }
   return out;
@@ -362,6 +376,13 @@ try {
     check(`D11.${size}`, `${size} atletas: sin lecturas duplicadas al recargar con sesión, en Hoy, al buscar, al cambiar de vista ni en el tablero; el inicio de sesión no duplica más que la base`,
       candDups.length === 0 && c.every((r) => r.reload) && candLogin.length <= baseLogin.length,
       `recarga y vistas: base ${baseDups.join(' ; ') || 'ninguna'} · candidata ${candDups.join(' ; ') || 'ninguna'} · recarga ${first(b, 'reload')?.requests} → ${first(c, 'reload')?.requests} · inicio de sesión: base ${baseLogin.length} · candidata ${candLogin.length}`);
+    // Diagnóstico de concurrencia: la interfaz nunca superpone dos lecturas READ de la bandeja (base y candidata), por fase y en
+    // toda la sesión (inicio de sesión → Hoy → buscar → vistas → recarga → tablero).
+    const inflight = (list) => list.map((r) => `${r.session?.triageReads ?? '—'} lecturas · máx. ${r.session?.triageMaxInFlight ?? '—'} a la vez`
+      + ` (${['today', 'searchToday', 'switch', 'reload', 'board'].map((p) => `${p} ${r[p]?.triageReads ?? '—'}/${r[p]?.triageMaxInFlight ?? '—'}`).join(' ')})`).join(' | ');
+    check(`INF.${size}`, `${size} atletas: base y candidata nunca tienen más de una lectura READ de la bandeja en vuelo a la vez`,
+      [...b, ...c].every((r) => r.session && r.session.triageMaxInFlight <= 1),
+      `base ${inflight(b)} · candidata ${inflight(c)}`);
     const ui = (list) => stats(list.map((r) => r.today?.uiMs).filter(Number.isFinite));
     const total = (list) => stats(list.map((r) => r.today?.totalMs).filter(Number.isFinite));
     report.sizes[size].ui = { base: ui(b), candidate: ui(c), totalBase: total(b), totalCandidate: total(c) };
