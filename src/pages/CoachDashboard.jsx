@@ -1,14 +1,14 @@
 import { uiText } from '../i18n/interfaceText.js';
 import { programTierLabel } from '../utils/programActivationText.js';
 import GenesisLoading from '../components/GenesisLoading';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { useTheme } from '../contexts/ThemeContext';
 import {
   Users, Activity, ArrowRight, ShieldCheck,
   Settings, UserPlus, LogOut, MessageSquare, Globe, Copy, Check, X, Lock,
-  ChartNoAxesCombined, Inbox
+  ChartNoAxesCombined, Inbox, Funnel
 } from 'lucide-react';
 import CoachInvitations from '../components/CoachInvitations';
 import CoachTriagePanel from '../components/CoachTriagePanel';
@@ -28,6 +28,9 @@ import {
   GenesisSectionHeading,
   GenesisSurface,
 } from '../components/ui/GenesisUi';
+
+// F7.2 de diciembre: «Embudos y cohortes» se descarga solo al abrir su vista (Coach Élite); el resto del panel no la carga.
+const CommercialAnalyticsPanel = lazy(() => import('../components/CommercialAnalyticsPanel'));
 
 const formatRosterActivityDate = (dateKey, emptyLabel = 'Sin registro') => {
   if (!dateKey || typeof dateKey !== 'string') return emptyLabel;
@@ -52,7 +55,10 @@ export default function CoachDashboard() {
 
   // F7.1: la vista vive en la URL (?view=today&layout=board): recarga, enlaces directos y Atrás/Adelante la conservan.
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = viewFromParam(COACH_VIEWS, searchParams.get('view'));
+  // F7.2: la vista de analítica solo existe para un COACH con plan Élite; cualquier otro perfil cae en «Mi Tribu».
+  const analyticsAllowed = theme?.role !== 'SUPER_ADMIN' && coachProfile?.b2b_plan === 'ELITE';
+  const requestedTab = viewFromParam(COACH_VIEWS, searchParams.get('view'));
+  const activeTab = requestedTab === 'ANALYTICS' && !analyticsAllowed ? 'ROSTER' : requestedTab;
   const todayLayout = layoutFromParam(searchParams.get('layout'));
   const selectView = useCallback((view, options = {}) => {
     setSearchParams((current) => nextViewParams(current, COACH_VIEWS, view, options));
@@ -218,7 +224,8 @@ const fetchDashboardData = useCallback(async () => {
     coachPlan: coachProfile?.b2b_plan ?? null,
     roster,
     invitationsVisible: isCoachAthleteInvitationsEnabled() && canCoachSellAthletePlan(coachProfile?.b2b_plan, 'IGNICION'),
-  }), [locale, theme?.role, coachProfile?.b2b_plan, roster]);
+    analyticsVisible: analyticsAllowed,
+  }), [locale, theme?.role, coachProfile?.b2b_plan, roster, analyticsAllowed]);
 
   const handlePaletteSelect = useCallback((item) => {
     const action = item?.action;
@@ -265,11 +272,13 @@ const fetchDashboardData = useCallback(async () => {
     ROSTER: copy('Mi Tribu', 'My Roster'),
     TODAY: copy('Hoy', 'Today'),
     TRACKING: copy('Seguimiento', 'Tracking'),
+    ANALYTICS: copy('Embudos y cohortes', 'Funnels and cohorts'),
   };
   const navigation = [
     { id: 'ROSTER', icon: Users },
     { id: 'TODAY', icon: Inbox },
     { id: 'TRACKING', icon: ChartNoAxesCombined },
+    ...(analyticsAllowed ? [{ id: 'ANALYTICS', icon: Funnel }] : []),
   ].map((item) => ({
     ...item,
     label: viewLabels[item.id],
@@ -661,6 +670,11 @@ const fetchDashboardData = useCallback(async () => {
         )}
         {activeTab === 'TODAY' && (
           <CoachTriagePanel roster={roster} layout={todayLayout} onLayoutChange={(layout) => selectView('TODAY', { layout })} />
+        )}
+        {activeTab === 'ANALYTICS' && analyticsAllowed && (
+          <Suspense fallback={<div className="flex justify-center py-10" role="status"><GenesisLoading /></div>}>
+            <CommercialAnalyticsPanel scope="COACH" />
+          </Suspense>
         )}
         {activeTab === 'TRACKING' && (
           <section className="genesis-enter space-y-4">

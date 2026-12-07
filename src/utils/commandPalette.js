@@ -3,6 +3,7 @@
 //   (General, Entreno, Nutrición si el plan gestiona nutrición, Seguimiento si es Élite, Chat si el atleta tiene cuenta).
 // - Super Admin: vistas y acciones administrativas publicadas sobre lo ya cargado (coaches, atletas con nombre/plan/coach y
 //   solicitudes pendientes). Nunca diarios, mensajes ni datos de Women's Performance: no forman parte de lo cargado.
+// - F7.2 de diciembre: «Embudos y cohortes» para el Super Admin y, en el coach, solo si el panel lo autoriza (Coach Élite).
 // Las palabras clave incluyen el nombre del destino en ES y EN: la búsqueda funciona igual en los dos idiomas.
 import { canCoachManageNutrition, canCoachUseEliteModule } from '../core/entitlements/appEligibility.js';
 import { rankEntries } from './searchText.js';
@@ -22,6 +23,7 @@ const TEXT = {
     refresh: 'Actualizar datos', requests: 'Cola de solicitudes', approvals: 'Aprobaciones pendientes',
     viewAthletes: 'Ver sus atletas', coachDetail: 'Ver detalle', pendingCoach: 'Licencia pendiente',
     athleteDirectory: 'Ver en el directorio de atletas', request: 'Abrir solicitud', unnamed: 'Sin nombre', unknownCoach: 'Coach',
+    analytics: 'Embudos y cohortes', analyticsTerms: 'analítica embudo cohortes conversión retención renovación',
   },
   en: {
     groups: { VIEWS: 'Views', ACTIONS: 'Actions', ATHLETES: 'Athletes', COACHES: 'Coaches', REQUESTS: 'Requests' },
@@ -32,6 +34,7 @@ const TEXT = {
     refresh: 'Refresh data', requests: 'Request queue', approvals: 'Pending approvals',
     viewAthletes: 'View their athletes', coachDetail: 'View details', pendingCoach: 'Pending license',
     athleteDirectory: 'View in the athlete directory', request: 'Open request', unnamed: 'Unnamed', unknownCoach: 'Coach',
+    analytics: 'Funnels and cohorts', analyticsTerms: 'analytics funnel cohorts conversion retention renewal',
   },
 };
 
@@ -61,17 +64,26 @@ export function athleteDestinations({ role = 'COACH', coachPlan, athlete }) {
   return list;
 }
 
+const analyticsItem = (t) => ({
+  id: 'view:analytics', group: 'VIEWS', label: t.analytics, keywords: [...both('analytics'), ...both('analyticsTerms')],
+  action: { type: 'view', view: 'ANALYTICS' },
+});
+
 /**
  * Catálogo del coach. `roster`: atletas ya cargados por el panel ({ id, user_id, full_name }). `invitationsVisible`: la
- * compuerta de invitaciones está encendida y el plan puede venderlas (si no, no aparece).
+ * compuerta de invitaciones está encendida y el plan puede venderlas (si no, no aparece). `analyticsVisible`: el panel
+ * autoriza «Embudos y cohortes» (solo un COACH con plan Élite; se comprueba también aquí).
  */
-export function buildCoachPaletteItems({ locale = 'es', role = 'COACH', coachPlan = null, roster = [], invitationsVisible = false } = {}) {
+export function buildCoachPaletteItems({
+  locale = 'es', role = 'COACH', coachPlan = null, roster = [], invitationsVisible = false, analyticsVisible = false,
+} = {}) {
   const t = TEXT[lang(locale)];
   const items = [
     { id: 'view:roster', group: 'VIEWS', label: t.roster, keywords: both('roster'), action: { type: 'view', view: 'ROSTER' } },
     { id: 'view:today', group: 'VIEWS', label: t.today, keywords: both('today'), action: { type: 'view', view: 'TODAY' } },
     { id: 'view:board', group: 'VIEWS', label: t.board, keywords: both('board'), action: { type: 'view', view: 'TODAY', layout: 'board' } },
     { id: 'view:tracking', group: 'VIEWS', label: t.tracking, keywords: both('tracking'), action: { type: 'view', view: 'TRACKING' } },
+    ...(analyticsVisible && role === 'COACH' && coachPlan === 'ELITE' ? [analyticsItem(t)] : []),
     { id: 'action:chat', group: 'ACTIONS', label: t.chat, keywords: both('chat'), action: { type: 'navigate', to: '/chat' } },
     { id: 'action:notifications', group: 'ACTIONS', label: t.notifications, keywords: both('notifications'), action: { type: 'navigate', to: '/coach/notifications' } },
     { id: 'action:settings', group: 'ACTIONS', label: t.settings, keywords: both('settings'), action: { type: 'navigate', to: '/coach/settings' } },
@@ -107,6 +119,7 @@ export function buildAdminPaletteItems({ locale = 'es', coaches = [], pendingCoa
     { id: 'view:athletes', group: 'VIEWS', label: t.athletes, keywords: both('athletes'), action: { type: 'view', view: 'ATHLETES' } },
     { id: 'view:settings', group: 'VIEWS', label: t.adminSettings, keywords: both('adminSettings'), action: { type: 'view', view: 'SETTINGS' } },
     { id: 'view:metrics', group: 'VIEWS', label: t.metrics, keywords: both('metrics'), action: { type: 'view', view: 'METRICS' } },
+    analyticsItem(t),
     { id: 'action:refresh', group: 'ACTIONS', label: t.refresh, keywords: both('refresh'), action: { type: 'command', command: 'refresh' } },
     { id: 'action:requests', group: 'ACTIONS', label: t.requests, keywords: both('requests'), action: { type: 'command', command: 'requests' } },
     { id: 'action:approvals', group: 'ACTIONS', label: t.approvals, keywords: both('approvals'), action: { type: 'command', command: 'approvals' } },

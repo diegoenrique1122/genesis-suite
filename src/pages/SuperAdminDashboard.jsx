@@ -6,14 +6,14 @@ import PilotMetricsPanel from '../components/PilotMetricsPanel';
 import { normalizeAdminPlan } from '../services/adminAnalytics';
 import { accountStatusLabel, adminPlanLabel, coachRequestLabel } from '../utils/adminDisplayText.js';
 import GenesisLoading from '../components/GenesisLoading';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import {
   Users, ShieldAlert, CheckCircle2,
   Trash2, PauseCircle, PlayCircle, Loader2, LogOut,
   Eye, Palette, UserCheck, RefreshCcw, Settings,
-  Upload, AtSign, LayoutDashboard, Globe, Edit3, BarChart3
+  Upload, AtSign, LayoutDashboard, Globe, Edit3, BarChart3, Funnel
 } from 'lucide-react';
 import LocaleToggle from '../components/LocaleToggle';
 import { useLocale } from '../contexts/LocaleContext';
@@ -22,6 +22,9 @@ import CommandCenterShell from '../components/layout/CommandCenterShell';
 import { buildAdminPaletteItems } from '../utils/commandPalette.js';
 import { ADMIN_VIEWS, nextViewParams, viewFromParam } from '../utils/commandCenterViews.js';
 import { matchesSearch } from '../utils/searchText.js';
+
+// F7.2 de diciembre: «Embudos y cohortes» se descarga solo al abrir su vista; el resumen, los atletas y los ajustes no la cargan.
+const CommercialAnalyticsPanel = lazy(() => import('../components/CommercialAnalyticsPanel'));
 
 const ADMIN_THEMES = [
   { id: 'dark', name: 'Dark Genesis', bg: 'bg-[#0a0a0a]', card: 'bg-[#111111]', border: 'border-neutral-800', text: 'text-white', accent: 'text-[#dfff00]' },
@@ -619,6 +622,8 @@ export default function SuperAdminDashboard() {
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     target?.focus?.({ preventScroll: true });
   }, 80);
+  // Detalle de un coach en el resumen (paleta y detalle de «Embudos y cohortes»).
+  const openCoachDetail = (coachId) => { setActiveTab('DASHBOARD'); setExpandedCoachId(coachId); scrollToId(`genesis-admin-coach-${coachId}`); };
   const handlePaletteSelect = (item) => {
     const action = item?.action;
     if (!action) return;
@@ -628,7 +633,7 @@ export default function SuperAdminDashboard() {
       case 'requests': setActiveTab('DASHBOARD'); scrollToId('genesis-admin-request-queue'); break;
       case 'approvals': setActiveTab('DASHBOARD'); scrollToId('genesis-admin-pending-approvals'); break;
       case 'viewAthletes': setAthleteCoach(action.value); setAthleteSearch(''); setActiveTab('ATHLETES'); break;
-      case 'coachDetail': setActiveTab('DASHBOARD'); setExpandedCoachId(action.value); scrollToId(`genesis-admin-coach-${action.value}`); break;
+      case 'coachDetail': openCoachDetail(action.value); break;
       case 'athleteDirectory': setAthleteCoach('ALL'); setAthleteSearch(action.value); setActiveTab('ATHLETES'); break;
       case 'request':
         setActiveTab('DASHBOARD');
@@ -653,12 +658,14 @@ export default function SuperAdminDashboard() {
     ATHLETES: copy('Atletas', 'Athletes'),
     SETTINGS: copy('Ajustes', 'Settings'),
     METRICS: copy('Métricas del piloto', 'Pilot metrics'),
+    ANALYTICS: copy('Embudos y cohortes', 'Funnels and cohorts'),
   };
   const navigation = [
     { id: 'DASHBOARD', icon: LayoutDashboard },
     { id: 'ATHLETES', icon: Users },
     { id: 'SETTINGS', icon: Settings },
     { id: 'METRICS', icon: BarChart3 },
+    { id: 'ANALYTICS', icon: Funnel },
   ].map((item) => ({ ...item, label: viewLabels[item.id], active: activeTab === item.id, onSelect: () => setActiveTab(item.id) }));
   // Cobertura de la paleta: lo cargado por las lecturas del panel (sin paginar: acotado por el máximo de filas de la API).
   const paletteCoverage = copy(`${athletes.length} atletas y ${allCoaches.length} coaches cargados`, `${athletes.length} athletes and ${allCoaches.length} coaches loaded`);
@@ -965,6 +972,11 @@ export default function SuperAdminDashboard() {
         </section>}
 
         {activeTab === 'METRICS' && <PilotMetricsPanel />}
+        {activeTab === 'ANALYTICS' && (
+          <Suspense fallback={<div className="flex justify-center py-10" role="status"><GenesisLoading /></div>}>
+            <CommercialAnalyticsPanel scope="ADMIN" onOpenCoach={openCoachDetail} />
+          </Suspense>
+        )}
 
         {activeTab === 'SETTINGS' && (
            <div className="genesis-enter max-w-5xl mx-auto space-y-8">

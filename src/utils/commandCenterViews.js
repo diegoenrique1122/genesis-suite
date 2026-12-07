@@ -1,8 +1,11 @@
 // F7.1 · Vistas del Command Center y pestañas de la ficha en la URL (?view= / ?layout= / ?tab=), para que la recarga, los
 // enlaces directos y Atrás/Adelante conserven la ubicación. Los valores desconocidos vuelven a la vista por defecto.
+// F7.2 de diciembre: vista «Embudos y cohortes» (analytics) para Coach Élite y Super Admin; sus filtros (?ca=, ?range=,
+// ?measure=, ?plan=) solo viven dentro de esa vista.
+import { CA_URL_KEYS } from './commercialAnalytics.js';
 
-export const COACH_VIEWS = Object.freeze({ roster: 'ROSTER', today: 'TODAY', tracking: 'TRACKING' });
-export const ADMIN_VIEWS = Object.freeze({ overview: 'DASHBOARD', athletes: 'ATHLETES', settings: 'SETTINGS', metrics: 'METRICS' });
+export const COACH_VIEWS = Object.freeze({ roster: 'ROSTER', today: 'TODAY', tracking: 'TRACKING', analytics: 'ANALYTICS' });
+export const ADMIN_VIEWS = Object.freeze({ overview: 'DASHBOARD', athletes: 'ATHLETES', settings: 'SETTINGS', metrics: 'METRICS', analytics: 'ANALYTICS' });
 export const PROFILE_TABS = Object.freeze({
   overview: 'OVERVIEW', training: 'TRAINING', nutrition: 'NUTRITION', discipline: 'DISCIPLINE', gallery: 'GALLERY', history: 'HISTORY',
 });
@@ -23,7 +26,7 @@ export const layoutFromParam = (param) => (param === 'board' ? 'board' : 'list')
 
 /**
  * Nuevos parámetros de búsqueda al cambiar de vista. Conserva los ajenos; la vista por defecto no se escribe (URL limpia) y
- * `layout` solo se conserva en «Hoy».
+ * `layout` solo se conserva en «Hoy» y los filtros de la analítica solo en su vista.
  */
 export function nextViewParams(current, table, view, { layout } = {}) {
   const params = new URLSearchParams(current);
@@ -35,5 +38,6 @@ export function nextViewParams(current, table, view, { layout } = {}) {
   if (!keepLayout) params.delete('layout');
   else if (layout === 'board') params.set('layout', 'board');
   else if (layout === 'list') params.delete('layout');
+  if (view !== 'ANALYTICS') for (const key of CA_URL_KEYS) params.delete(key);
   return params;
 }
