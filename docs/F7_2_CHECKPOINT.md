@@ -3,15 +3,17 @@
 > **Numeración.** «F7.2 de diciembre» es la Analítica comercial de Coach Élite y Super Admin. La F7.2 histórica del mapa
 > (Women's Performance: registros e historial) conserva su numeración; su avance está en F6.
 
-Última actualización: 7 de diciembre de 2026 (UTC), F7.2.7 (cierre documental previo a la aprobación).
+Última actualización: 7 de diciembre de 2026 (UTC), F7.2.8 (instalación y aceptación alojada en revisión).
 
 ## Estado
 
-**F7.2 · CANDIDATA VERIFICADA EN DOCKER · ENSAYADA EN REVISIÓN SIN PERSISTIR · PENDIENTE DE APROBACIÓN PARA INSTALAR EN REVISIÓN**
+**F7.2 · INSTALADA EN REVISIÓN · ACEPTACIÓN ALOJADA CORRECTA · SIN INTEGRAR NI PUBLICAR**
 
 - **Candidata:** commit `706898b`, árbol `src/` `77a37d8`, migración `20261207010000` (sha256 `00aaadcd…2c52`).
-- **Revisión** (`tmavvpogmyhecocmhrtz`): sin cambios persistentes. Catálogo igual a la base, historial 104 y 0 residuos.
-- **Fuera de este lote:** sin push, PR, `develop`, `main`, Worker ni publicación. Producción no se consultó.
+- **Revisión** (`tmavvpogmyhecocmhrtz`), con la aprobación de Diego del 7 dic 2026, limitada a Supabase de revisión:
+  - migración instalada y registrada; historial 104 → 105; huella = estado f72 de Docker;
+  - las 68 tablas previas y el cron, idénticos a la instantánea anterior a instalar; 0 cuentas QA.
+- **Fuera de este lote:** sin push, PR, `develop`, `main`, Worker, publicación ni F7.3. Producción no se consultó.
 
 Informe: `docs/CLOSING_REPORT_F7_2.md`. Contrato de medición: `docs/F7_2_METRICS_CONTRACT.md`. Evidencia saneada:
 `docs/audits/f7-2-commercial-analytics/`.
@@ -26,8 +28,8 @@ Informe: `docs/CLOSING_REPORT_F7_2.md`. Contrato de medición: `docs/F7_2_METRIC
 | F7.2.4 | E2E de interfaz 75/75 y correcciones | Hecho (7f3c28a) |
 | F7.2.5 | Ensayo en revisión (51/51 revertido), instalador, regresión de F7.1 | Hecho (570413a) |
 | F7.2.6 | Fragmento compartido sin el módulo de la analítica | Hecho (706898b) |
-| F7.2.7 | Informe, checkpoint, mapa y evidencia | Hecho |
-| F7.2.8 | Instalación persistente en revisión y aceptación alojada | **Pendiente de aprobación** (informe, sección G) |
+| F7.2.7 | Informe, checkpoint, mapa y evidencia | Hecho (3c4760e) |
+| F7.2.8 | Instalación persistente en revisión y aceptación alojada | Hecho (informe, sección E.9) |
 
 ## Base y entornos (verificado el 7 dic 2026)
 
@@ -37,6 +39,7 @@ Informe: `docs/CLOSING_REPORT_F7_2.md`. Contrato de medición: `docs/F7_2_METRIC
 | Rama | `feat/fase-7-2-analytics` desde `43a8582`, sin upstream |
 | Copia | `C:\Users\diego\genesis-f7-2`; CLI enlazado a `tmavvpogmyhecocmhrtz`; sin `.env*`; `supabase/.temp` y `.lab/` ignorados |
 | Laboratorio | Docker `genesis-f7` (API 54541, BD 54542), espejo de solo esquema de revisión con F7.2 aplicada; catálogo de zonas cargado |
+| Revisión | `tmavvpogmyhecocmhrtz` con F7.2 instalada: huella f72, historial 105 (última `20261207010000`), 0 cuentas QA |
 | Otras copias y stashes | Sin tocar; 2 stashes conservados |
 
 ## Cómo retomar
@@ -47,16 +50,14 @@ Informe: `docs/CLOSING_REPORT_F7_2.md`. Contrato de medición: `docs/F7_2_METRIC
    - `node scripts/lab/f7-analytics-bench.mjs` → rendimiento;
    - `node tools/review/f72-analytics-browser.mjs` → E2E de F7.2;
    - `node tools/review/f71-command-center-browser.mjs` → regresión de F7.1.
-2. **Comprobar revisión** (solo lectura o transacciones revertidas):
-   - `node scripts/lab/f7-staging-install.mjs status`, que debe dar «base»;
-   - `node scripts/lab/f7-staging-install.mjs rehearse`;
-   - `node scripts/lab/f0-sql.mjs --target staging --suite-dir supabase/tests/f7 --with-migration supabase/migrations/20261207010000_genesis_f7_2_commercial_analytics.sql`.
-3. **Tras la aprobación de Diego** (informe, sección G):
-   - instalar: `apply --execute`, `register --execute` y `status` (`f72`, historial 105);
-   - aceptación alojada en serie: suite F7, E2E de F7.2 contra revisión y regresiones alojadas;
-   - actualizar el informe y este checkpoint.
-4. **Reversión:** informe, sección H.
-5. **Fuera del lote:** integrar en `develop`, push, Worker, publicación y F7.3 se deciden por separado.
+2. **Comprobar revisión** (solo lectura o transacciones revertidas; F7.2 ya instalada, no se reaplica):
+   - `node scripts/lab/f7-staging-install.mjs status`, que debe dar «f72» e historial 105;
+   - `node scripts/lab/f7-staging-install.mjs snapshot compare`, que compara con la instantánea anterior a instalar
+     (`.lab/f72/snapshot-before.json`, local e ignorada). Solo vale mientras nadie más escriba en revisión;
+   - `node scripts/lab/f0-sql.mjs --target staging --suite-dir supabase/tests/f7` → suite SQL sobre la instalación;
+   - `node tools/review/f72-analytics-browser.mjs --target review` → E2E de F7.2 con datos QA propios y limpieza.
+3. **Reversión:** informe, secciones G y H (`revert --execute` retira también la fila del historial).
+4. **Fuera del lote:** integrar en `develop`, push, Worker, publicación y F7.3 se deciden por separado.
 
 ## Contrato (resumen)
 
@@ -84,13 +85,14 @@ Informe: `docs/CLOSING_REPORT_F7_2.md`. Contrato de medición: `docs/F7_2_METRIC
 | Prueba | Resultado |
 |---|---|
 | `npm run verify` / `git diff --check` | Correcto (unitarias 230/230) / limpio |
-| Suite SQL F7 | Docker 51/51; revisión 51/51 (revertida) |
+| Suite SQL F7 | Docker 51/51; revisión 51/51 antes de instalar y 51/51 sobre la instalación (revertidas) |
 | Ciclo de migración (Docker) | 12/12 (huella base exacta al revertir) |
 | Rendimiento (Docker, 149 atletas) | 6/6. Analítica en serie: media ≤ 82,6 ms, máximo 98,3 ms. C8: 0 cancelaciones. «Hoy» sin degradación |
-| E2E de interfaz F7.2 (Docker) | 75/75 |
-| Regresión de F7.1 (Docker) | 138/139 (AL.X: función Edge no servida en el espejo) |
+| E2E de interfaz F7.2 | Docker 78/78; revisión 78/78 (con RL.1–RL.3, «Hoy» con 0 llamadas y limpieza QA) |
+| Regresión de F7.1 | Docker 138/139 (AL.X: función Edge no servida en el espejo). Revisión: 138/139 (CE3.D) y luego 139/139; CE3.D intermitente, causa no acreditada |
 | Regresiones SQL (Docker) | F0 117, F1 30, F2 107, F3 74, F4 92, D13 12, EVAL 125, F6 60/60 con push. F5 93/119 y la evidencia de comidas de F6 fallan igual sin F7.2 (semillas del espejo) |
-| Ensayo de instalación (revisión) | Aplicar → registrar → revertir en una transacción revertida: correcto |
+| Regresiones SQL (revisión, con F7.2 instalada) | F5 119/119, F6 93/93, F0 117, F1 30, F2 107, F3 74, F4 92, D13 12, EVAL 125 |
+| Instalación (revisión) | Ensayo correcto; `apply --execute` y `register --execute` correctos; historial 104 → 105; datos idénticos a la instantánea previa |
 | Tamaño | Total +1,92 %; JS inicial +530 B (+0,07 %); panel 48,5 KB en un fragmento perezoso |
 
 ## Contrato previo (dda4594), conservado

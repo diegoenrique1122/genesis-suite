@@ -7,19 +7,27 @@
 Contrato de medición: `docs/F7_2_METRICS_CONTRACT.md`. Checkpoint: `docs/F7_2_CHECKPOINT.md`. Evidencia:
 `docs/audits/f7-2-commercial-analytics/`.
 
-## Estado: CANDIDATA VERIFICADA EN DOCKER · ENSAYADA EN REVISIÓN SIN PERSISTIR · PENDIENTE DE APROBACIÓN PARA INSTALAR
+## Estado: F7.2 INSTALADA EN REVISIÓN · ACEPTACIÓN ALOJADA CORRECTA · SIN INTEGRAR NI PUBLICAR
 
-- Candidata: commit `706898b`, árbol `src/` `77a37d8`, migración `20261207010000` (sha256 `00aaadcd…2c52`).
-- **Docker `genesis-f7`** (espejo exacto de revisión):
-  - suite SQL F7 51/51; ciclo aplicar → revertir → reaplicar 12/12;
-  - rendimiento con 149 atletas 6/6; E2E de interfaz 75/75;
-  - regresiones SQL sin cambios frente a la base; E2E de F7.1 138/139 (AL.X, función Edge no servida en el espejo; sección E.6).
-- **Revisión `tmavvpogmyhecocmhrtz`** (solo transacciones revertidas):
+- **Candidata de interfaz:** árbol `src/` `77a37d8` (commit `706898b`; sin cambios en `src/` después).
+- **Migración `20261207010000`:** sha256 completo `00aaadcd6ad434d62271d35302eb5b762860583437fea76f6dcb70125fed2c52`.
+- **Instalada y registrada en revisión `tmavvpogmyhecocmhrtz`** con la aprobación de Diego (7 dic 2026, sección E.9):
+  - historial 104 → 105;
+  - huella = estado f72 medido en Docker;
+  - las 68 tablas previas (public, private, `auth.users`, `auth.identities` y `storage.objects`) y el cron siguen idénticos a la instantánea anterior a instalar, también después de toda la aceptación.
+- **Aceptación alojada (en serie):**
   - suite F7 51/51;
-  - ensayo completo aplicar → registrar → revertir correcto, con huellas exactas y filas intactas;
-  - catálogo, historial (104) y residuos idénticos antes y después.
-- **Fuera:** sin instalación persistente en revisión, sin `develop`, push, PR, Worker ni publicación. Producción no se consultó.
-- **Siguiente paso:** aprobar el lote de la sección G. Tras la aprobación: instalar, aceptación alojada y actualizar este informe.
+  - E2E de F7.2 78/78: carga perezosa, «Hoy» con 0 llamadas y aislamiento por rol por interfaz y por API;
+  - F7.1 139/139: AL.X correcto en revisión y CE3.D intermitente, 1 de 2 corridas (E.9);
+  - F5 119/119 y F6 93/93, con evidencia de comidas y push;
+  - F0 117, F1 30, F2 107, F3 74, F4 92, D13 12, EVAL 125;
+  - datos QA limpios (0 cuentas).
+- **Docker `genesis-f7`:**
+  - suite F7 51/51 y ciclo 12/12;
+  - rendimiento 6/6;
+  - E2E 78/78;
+  - regresiones SQL sin cambios frente a la base.
+- **Fuera de este encargo:** `develop`, push, PR, Worker, publicación y F7.3. Producción no se consultó.
 
 ## Criterios del encargo
 
@@ -35,12 +43,14 @@ Contrato de medición: `docs/F7_2_METRICS_CONTRACT.md`. Checkpoint: `docs/F7_2_C
 | §4 Interfaz: Command Center, enlace directo, Ctrl+K/Cmd+K, recarga, Atrás/Adelante, chat solo autorizado, carga perezosa (0 llamadas desde «Hoy», tablero, roster y ficha), gráfico y mapa de calor nativos con texto, estados, ES/EN, teclado, foco, movimiento reducido, AA en ambos temas | Cumplido | D.2, E.5 |
 | §4 CSV de agregados con protección contra fórmulas; sin exportación nominal | Cumplido | D.2, E.5 (X.1, SA1.X, SA2.X) |
 | §5 Pruebas de permisos, coach ajeno, reasignación, agregados, detalle, legado, pausas, renovaciones, periodos equivalentes, fronteras de semana, muestras vacías y futuras | Cumplido | E.2 |
-| §5 `npm run verify`, `git diff --check`, regresiones F0–F7.1, D13, push y EVAL | Cumplido en Docker; regresiones alojadas de interfaz tras la instalación | E.1, E.6 |
+| §5 `npm run verify`, `git diff --check`, regresiones F0–F7.1, D13, push y EVAL | Cumplido en Docker y en revisión (SQL F0–F7, D13, EVAL y push; F7.1 interfaz). Los E2E alojados de interfaz F1–F6 y alta no se repitieron en esta pasada | E.1, E.6, E.9 |
 | §5 Mediciones Docker: analítica y «Hoy» antes/después, 149 atletas, C=1 y C=8, admin; media, p95, máximo, cancelaciones, tamaño, memoria | Cumplido: analítica en serie media ≤ 83 ms; C8 0 cancelaciones; «Hoy» sin degradación | E.4 |
 | §5 Revisión solo en serie; la hipótesis de memoria sigue siendo hipótesis | Cumplido | E.8, K |
 | §5 Docker aplicar → revertir → reaplicar; ensayo en revisión con transacción revertida | Cumplido | E.3, E.8 |
 | §5 Commits locales, checkpoint e informe | Cumplido | I |
-| §5 Parar antes de instalar en revisión con el lote exacto | **Aquí** | G |
+| §5 Parar antes de instalar en revisión con el lote exacto | Cumplido: lote presentado y aprobado por Diego | G |
+| Aprobación: hash completo y estado ensayado antes de aplicar; historial 104 → 105, huella y conservación de datos | Cumplido | E.9 |
+| Aprobación: aceptación alojada en serie; F7.1, F5 y F6 pendientes de Docker; aislamiento por rol, 0 llamadas desde «Hoy» y limpieza QA | Cumplido (CE3.D de F7.1 intermitente, documentado) | E.9 |
 
 ## A. Base y alcance
 
@@ -311,8 +321,17 @@ Resultados:
 - El criterio es «sin degradación»: media dentro de ±20 % o ±15 ms y 0 cancelaciones con C=8. Se cumple.
 - Limpieza: base idéntica a la instantánea inicial en todas las tablas de public, private, auth y Storage.
 
-### E.5 E2E de interfaz en Docker (`f72-analytics-browser.mjs`, 75/75, candidata `706898b`)
+### E.5 E2E de interfaz en Docker (`f72-analytics-browser.mjs`, 78/78, árbol `src/` `77a37d8`)
 
+75/75 en `706898b`. Tras la aprobación se añadieron RL.1–RL.3 (aislamiento por rol a través de la API) y el modo
+`--target review`: 78/78 en Docker y en revisión (E.9).
+
+- **Aislamiento por rol por API** (RL.1–RL.3), con JWT reales contra PostgREST:
+  - sin sesión: sin `EXECUTE`;
+  - atleta: `ACCESS_DENIED`;
+  - Evolución: `PLAN_REQUIRED` en el agregado y en el detalle;
+  - Élite: solo su cartera (8 atletas propios, ninguno ajeno), agregado sin identificadores y sin filtro de plan;
+  - Super Admin: agregados sin identificadores.
 - **Carga perezosa** (L.1, L.2, LZ.1, SA1.L, SA2.L):
   - 0 llamadas y fragmento sin descargar en roster, «Hoy» (lista y tablero), Seguimiento, ficha y resumen de Super Admin;
   - una llamada por filtro efectivo;
@@ -366,12 +385,8 @@ Resultados:
 - F7.2 no toca la ruta del atleta ni esa función. En revisión la función está desplegada.
 - Los 4 fallos de la primera corrida (CE1.S, CE2.S, SA1.S, SA2.S) eran la lista exacta del menú. Se actualizó la expectativa con la entrada nueva. Ignición y Evolución siguen sin ella: Evolución en V.1 y ambos en las unitarias de la paleta.
 
-**Pendiente tras la instalación (en serie, en revisión):**
-- E2E alojados F1–F6 y alta;
-- F7.1 `--target review`;
-- D13 (`d13-triage-latency`);
-- EVAL (`evaluation-continuity-e2e`);
-- push (F6 `40_push_regression` en revisión).
+Tras la instalación se repitieron en revisión: F5 119/119, F6 93/93 y F7.1 con AL.X correcto (E.9). Los fallos de Docker de
+esta sección quedan acreditados como artefactos del espejo.
 
 ### E.7 Tamaño de la compilación (`vite build` de cada árbol con las mismas variables)
 
@@ -397,6 +412,72 @@ Resultados:
 - **Guardas:** `register` se niega sin la migración aplicada (`F72_REGISTER_CATALOG_NOT_TESTED_STATE`) y `revert` se niega en la base.
 - **Concurrencia:** en revisión solo hubo ejecuciones en serie y no se midió concurrencia. La hipótesis de memoria de D13 L.3 sigue siendo una hipótesis: F7.2 no la confirma ni la descarta.
 
+### E.9 Instalación y aceptación alojada en revisión (aprobación de Diego, 7 dic 2026)
+
+**Antes de aplicar**
+- **Hash:** sha256 completo del blob de Git = `00aaadcd6ad434d62271d35302eb5b762860583437fea76f6dcb70125fed2c52`, sin CR. La reversión es `0bf0c810aa30e91496ed235c3689ba31b3f9de195cc4de44070b836804c92428`.
+- **Enlace:** CLI enlazado a `tmavvpogmyhecocmhrtz`.
+- **`status`:** base exacta, historial 104 (última `20261206030000`) y 0 residuos.
+- **`snapshot save`:** instantánea externa de 68 tablas (public, private, `auth.users`, `auth.identities` y `storage.objects`) y del cron, con recuento y md5 por tabla.
+- **`rehearse`:** correcto justo antes de aplicar.
+
+**Instalación** (`docs/audits/f7-2-commercial-analytics/review/install.txt`)
+- **`apply --execute`:** en una transacción, con estas comprobaciones:
+  - huella = estado f72 de Docker;
+  - hash de filas de todas las tablas previas sin cambios.
+- **`register --execute`:** guardas en ensayo y después ejecución.
+  - Una fila `20261207010000` con el texto del mismo sha256.
+  - **Historial 104 → 105.**
+- **`snapshot compare`:** 68 tablas sin cambios y cron igual; huella base → f72.
+- **Comprobación independiente** (MCP, solo lectura):
+  - el sha256 registrado es el completo;
+  - la RPC es `SECURITY DEFINER` + `STABLE` + `search_path` vacío, con `EXECUTE` para `authenticated` y no para `anon`;
+  - ninguna de las 6 privadas es ejecutable por clientes;
+  - ninguna otra función del catálogo llama a la analítica: «Hoy» (`genesis_coach_triage`) tampoco.
+
+**Aceptación alojada, en serie** (nunca en paralelo, con datos QA propios y limpieza comprobada)
+
+| Prueba | Resultado | Evidencia (`review/`) |
+|---|---|---|
+| Suite SQL F7 sobre la instalación (transacción revertida) | 51/51 | `acceptance-sql-f7.*` |
+| E2E de interfaz F7.2 (`--target review`, candidata `src/` `77a37d8`) | 78/78 | `acceptance-ui-e2e.*` |
+| E2E de F7.1 con la candidata (corrida 1) | 138/139: CE3.D | `f71-regression-run1-ce3d-intermitente.txt` |
+| E2E de F7.1 con la candidata (corrida 2) | 139/139 | `f71-regression-run2.*` |
+| F5 y F6 (SQL, revertidas) | 119/119 y 93/93 (evidencia de comidas y push incluidas) | `sql-f5-f6.txt` |
+| F0, F1, F2, F3, F4, D13, EVAL (SQL, revertidas) | 117, 30, 107, 74, 92, 12, 125: todas correctas | `sql-regressions.txt` |
+| Estado final | f72, historial 105, 0 cuentas QA; 68 tablas idénticas a la instantánea anterior a instalar | `final-state.txt` |
+
+- **Aislamiento por rol:**
+  - API: RL.1–RL.3;
+  - interfaz: V.1 (Evolución sin entrada, sin paleta y sin llamadas) y SA1.D/SA2.D (el detalle trae al coach Élite QA y no al de Evolución);
+  - SQL: CA.01–07, CA.23 y CA.43.
+- **«Hoy» con 0 llamadas de analítica:**
+  - L.1: roster, «Hoy» (lista y tablero), Seguimiento y ficha, con 0 llamadas y 0 fragmentos;
+  - L.2: al ir y volver con Atrás/Adelante;
+  - SA1.L y SA2.L: el resumen de Super Admin.
+
+  Además, ninguna función del servidor de «Hoy» la invoca.
+- **Limpieza QA:** CLEAN correcto en las 3 corridas de interfaz (instantánea completa idéntica y 0 cuentas). Las suites SQL se revierten.
+- **Super Admin en revisión:** la entrada «Plan actual» Élite de 90 días es 5, porque revisión tiene otros coaches Élite recientes. La prueba exige ≥ 1 en revisión (= 1 en Docker) y que el coach QA esté y el de Evolución no.
+
+**Casos pendientes de Docker, repetidos en revisión**
+- **F5** (26 fallos en Docker) y **F6 `10_meal_evidence`**: correctos en revisión, donde están las filas semilla. Quedan acreditados como artefactos del espejo; en Docker también fallaban sin F7.2.
+- **F7.1 AL.X** (404 de `genesis-athlete-boundary`): correcto en revisión en ambas corridas. Era un artefacto del espejo, sin funciones Edge.
+
+**Caso intermitente: F7.1 CE3.D** (aplazar desde el tablero)
+- **Corrida 1 (falló):**
+  - el envío fue único y el aviso correcto;
+  - pero 1,2 s después de la respuesta, el tablero seguía mostrando al atleta en «Encuesta/Borrador», donde vive la tarjeta de objetivo ambiguo.
+- **Corrida 2:** correcto, en `ACTIVE`.
+- **Base:** no se observó este fallo. F7.1 lo pasó en Docker y en revisión, y en Docker con F7.2 pasó en las tres corridas.
+- **Causa probable, no acreditada:** la prueba relee el tablero con una espera fija de 1,2 s y en revisión la relectura de «Hoy» puede tardar más.
+- **Por qué no apunta a F7.2:** no cambia el triaje, el tablero ni la acción de aplazar. Además, ninguna función del servidor de «Hoy» llama a la analítica.
+- **Pendiente:** no se acredita la causa. Propuesta para otro encargo: que la prueba espere la respuesta de la relectura en lugar de un tiempo fijo.
+
+**No repetido en esta pasada:**
+- E2E alojados de interfaz F1–F6 y alta: F7.2 no toca esas pantallas y sus suites SQL están en verde.
+- D13 por latencia concurrente en revisión: solo hubo ejecuciones en serie (E.8).
+
 ## F. Incidentes y decisiones
 
 1. **Semanas por conjuntos.** `genesis_ca_coach_weeks` se reescribió por conjuntos antes de las mediciones finales, en lugar de recorrer unidad por unidad. Las cifras de E.4 son de la versión reescrita.
@@ -413,7 +494,9 @@ Resultados:
 6. **Lista del menú de F7.1.** Se actualizó la expectativa del E2E de F7.1 con la entrada nueva (contrato F7.2).
 7. **Sin captura nueva.** No se añadieron tablas de eventos: lo que no tiene fecha se marca como desconocido o sin cobertura (sección J).
 
-## G. Lote para aprobación: instalación persistente en revisión
+## G. Lote aprobado e instalado en revisión
+
+Diego aprobó este lote el 7 dic 2026, limitado a Supabase de revisión. Se instaló tal como se presentó; resultado en E.9.
 
 | | |
 |---|---|
@@ -445,7 +528,8 @@ Resultados:
 | `7f3c28a` | F7.2.4 · E2E 75/75 y correcciones |
 | `570413a` | F7.2.5 · ensayo en revisión, instalador y regresión de F7.1 |
 | `706898b` | F7.2.6 · fragmento compartido sin el módulo de la analítica |
-| (este) | F7.2.7 · informe, checkpoint, mapa y evidencia |
+| `3c4760e` | F7.2.7 · informe, checkpoint, mapa y evidencia previos a la aprobación |
+| (este) | F7.2.8 · instalación y aceptación alojada en revisión: instantánea de datos en el instalador, E2E con `--target review` y RL.1–RL.3, informe |
 
 ## J. Propuesta de captura (fuera de este lote)
 
@@ -461,16 +545,17 @@ La analítica ya acepta coberturas por fuente. Las fechas nuevas entrarían como
 - **Espejo de solo esquema.** `genesis-f7` copia el esquema de revisión, no sus filas semilla.
   - El catálogo de zonas se cargó con la función de mantenimiento de D13: 1196 nombres, igual que revisión.
   - Los catálogos de ejercicios y alimentos y la política de retención de comidas siguen vacíos. Explican las suites F5 y F6 de E.6.
-- **Edge.** El runtime Edge del espejo no monta funciones; explica AL.X.
+- **Edge.** El runtime Edge del espejo no monta funciones; explica AL.X. En revisión AL.X es correcto.
 - **Datos QA.** Las herramientas crean solo datos QA propios y los borran.
   - Docker queda con 0 cuentas `f0-*`.
-  - Revisión no recibió datos persistentes: todo fue en transacciones revertidas.
+  - Revisión: lo único persistente son las 7 funciones y la fila del historial. Los datos QA de la aceptación se borraron: 68 tablas idénticas a la instantánea anterior a instalar y 0 cuentas.
 - **Hipótesis de memoria de D13 L.3.** La causa de la cancelación con 8 lecturas en revisión sigue sin confirmar. Las mediciones de concurrencia de F7.2 son solo de Docker.
 
 ## L. Pendiente
 
-1. Aprobación de Diego del lote G. Después: instalación, aceptación alojada en serie y actualización de este informe y del checkpoint.
-2. Fuera de este encargo:
+1. Aceptación visual de Diego en revisión.
+2. Criterio no acreditado: la causa del fallo intermitente de F7.1 CE3.D (E.9). Pasó en la repetición; la propuesta de la prueba queda para otro encargo.
+3. Fuera de este encargo:
    - integrar en `develop`, push o PR, Worker de revisión y publicación;
    - la captura de la sección J;
    - F7.3.

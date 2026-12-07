@@ -1,5 +1,10 @@
-// F7.2 de diciembre · E2E de INTERFAZ de «Embudos y cohortes» en el laboratorio Docker genesis-f7 (nunca producción).
+// F7.2 de diciembre · E2E de INTERFAZ de «Embudos y cohortes» en el laboratorio Docker genesis-f7 o, con --target review, en el
+// proyecto de revisión genesis-f5-review (tmavvpogmyhecocmhrtz). Nunca producción.
 //   GENESIS_LAB=genesis-f7 node tools/review/f72-analytics-browser.mjs
+//   GENESIS_LAB=genesis-f7 node tools/review/with-review-keys.mjs tools/review/f72-analytics-browser.mjs --target review
+// En revisión: cuentas QA con la API de administración de Auth (claves solo en memoria), arnés de F0 redirigido a ellas
+// (tools/review/f6-review-common.mjs), limpieza con la instantánea completa y aislamiento por rol también a través de la API
+// (JWT reales contra PostgREST: anónimo, atleta, Evolución, Élite y Super Admin).
 // Requiere `npm i --no-save playwright-core@1.65.0` y Chrome. Paquete de esta rama compilado con vite build contra el laboratorio
 // y servido con vite preview; la candidata se identifica por el commit (HEAD) y el árbol limpio.
 // Comprueba: navegación directa, Ctrl+K, recarga y Atrás/Adelante con los filtros en la URL; carga perezosa (el fragmento del
@@ -14,16 +19,22 @@ import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import { createClient } from '@supabase/supabase-js';
 import { SNAPSHOT_SQL } from '../release/release-common.mjs';
 
 const REPO = resolve(import.meta.dirname, '../..');
 const lab = await import('../../scripts/lab/f0-lib.mjs');
 if (lab.F0_LAB.id !== 'genesis-f7') throw new Error('usa GENESIS_LAB=genesis-f7');
-const PORT = 5302;
+const targetIndex = process.argv.indexOf('--target');
+const REVIEW = targetIndex >= 0 && process.argv[targetIndex + 1] === 'review';
+if (targetIndex >= 0 && !REVIEW) throw new Error('--target solo admite «review»');
+const rv = REVIEW ? await import('./f6-review-common.mjs') : null;
+const PORT = REVIEW ? 5303 : 5302;
 const APP = `http://127.0.0.1:${PORT}`;
-const OUT = resolve(REPO, '.lab/f72/ui');
+const OUT = resolve(REPO, REVIEW ? '.lab/f72/ui-review' : '.lab/f72/ui');
 mkdirSync(OUT, { recursive: true });
-const k = lab.localKeys();
+const rk = REVIEW ? rv.reviewKeys() : null;
+const k = REVIEW ? { apiUrl: rv.API, anonKey: rk.publicKey, serviceKey: rk.adminKey } : lab.localKeys();
 const API = k.apiUrl;
 const API_HOST = new URL(API).host;
 const FORBIDDEN_REF = 'kfcprkjhlcimdfcxputm';
@@ -38,12 +49,16 @@ const check = (id, description, ok, detail = '') => {
   checks.push({ id, description, ok: Boolean(ok), detail: String(detail ?? '').slice(0, 500) });
   console.log(`  ${ok ? '✓' : '✗'} ${id.padEnd(8)} ${description}${detail ? ` · ${String(detail).slice(0, 240)}` : ''}`);
 };
-const one = (sql) => lab.queryLocal(sql.replace(/\s+/g, ' '))[0]?.[0] ?? '';
+const one = REVIEW ? (sql) => rv.one(sql) : (sql) => lab.queryLocal(sql.replace(/\s+/g, ' '))[0]?.[0] ?? '';
 const psql = (sql) => {
+  if (REVIEW) return rv.exec(`begin;\n${sql}\ncommit;`);
   const r = lab.psqlLocal(sql, { single: true, tuples: true });
   if (r.status !== 0) throw new Error(`SQL: ${r.stderr.slice(0, 600)}`);
   return r.stdout;
 };
+/** Escritura de una sola sentencia (en revisión, con su propia transacción). */
+const write = (sql) => (REVIEW ? rv.exec(sql) : one(`${sql} returning 1`));
+const created = [];
 
 // --------------------------------------------------------------------------------------------- datos
 const KEYS = ['sa', 'ce', 'cv', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'v1'];
@@ -51,7 +66,7 @@ const NAMES = { a1: 'Ángela Núñez', a2: 'Bruno Peña', a3: 'Camila Ibáñez',
 const U = {};
 
 function setupSql() {
-  const harness = readFileSync(resolve(REPO, 'supabase/tests/f0/00_harness.sql'), 'utf8');
+  const harness = REVIEW ? rv.reviewHarness : readFileSync(resolve(REPO, 'supabase/tests/f0/00_harness.sql'), 'utf8');
   const athlete = (key, coach, plan, regDays) => `${key} := pg_temp.f0_athlete(${coach}, '${plan}', '${TAG}-${key}');
   update public.athletes_profile set full_name = '${NAMES[key]} ${TAG}', created_at = now() - interval '${regDays} days' where id = ${key};`;
   return `${harness}
@@ -108,7 +123,7 @@ function loadIds() {
   const keys = KEYS.map((key) => `('${key}')`).join(', ');
   const json = one(`select json_object_agg(x.k, json_build_object('user', u.id, 'email', u.email, 'athlete', ap.id, 'coach', cp.id))::text
     from (values ${keys}) x(k)
-    join auth.users u on u.email like 'f0-${TAG}-' || x.k || '-________@example.test'
+    join auth.users u on u.email ${REVIEW ? `= 'f0-${TAG}-' || x.k || '@example.test'` : `like 'f0-${TAG}-' || x.k || '-________@example.test'`}
     left join public.athletes_profile ap on ap.user_id = u.id
     left join public.coaches_profile cp on cp.user_id = u.id`);
   const parsed = JSON.parse(json);
@@ -124,18 +139,74 @@ async function prepare() {
   if (one("select to_regprocedure('public.genesis_commercial_analytics(text,jsonb)') is not null") !== 't') throw new Error('F7.2 no está aplicada en el laboratorio');
   if (Number(one('select count(*) from private.genesis_time_zone_names')) < 1000) throw new Error('catálogo de zonas vacío: ejecuta private.genesis_time_zone_names_refresh()');
   before = JSON.parse(one(SNAPSHOT_SQL));
+  if (REVIEW) {
+    // El Super Admin del arnés también nace como COACH (f0_super_admin lo promueve).
+    await rv.createAccounts(rv.adminClient(k.serviceKey), TAG, KEYS.map((key) => ({ key, type: /^[av]\d$/.test(key) ? 'ATHLETE' : 'COACH' })), created, password);
+  }
   psql(setupSql());
   loadIds();
-  const ids = Object.values(U).map((u) => `'${u.user}'`).join(', ');
-  psql(`update auth.users set encrypted_password = extensions.crypt('${password}', extensions.gen_salt('bf')), confirmation_token = '',
-    recovery_token = '', email_change_token_new = '', email_change = '', email_change_token_current = '', phone_change = '',
-    phone_change_token = '', reauthentication_token = '' where id in (${ids});`);
+  for (const u of Object.values(U)) if (!created.includes(u.user)) created.push(u.user);
+  if (!REVIEW) {
+    const ids = Object.values(U).map((u) => `'${u.user}'`).join(', ');
+    psql(`update auth.users set encrypted_password = extensions.crypt('${password}', extensions.gen_salt('bf')), confirmation_token = '',
+      recovery_token = '', email_change_token_new = '', email_change = '', email_change_token_current = '', phone_change = '',
+      phone_change_token = '', reauthentication_token = '' where id in (${ids});`);
+  }
   check('SETUP', 'Super Admin, coach Élite (8 atletas con historia), coach Evolución (1 atleta)', Object.keys(U).length === KEYS.length);
 }
 
-const setLocale = (userId, locale) => one(`insert into public.user_preferences (user_id, preferred_locale) values ('${userId}', '${locale}')
-  on conflict (user_id) do update set preferred_locale = excluded.preferred_locale returning 1`);
-const setCoachTheme = (theme) => one(`update public.coaches_profile set theme_id = '${theme}' where id = '${U.ce.coach}' returning 1`);
+const setLocale = (userId, locale) => write(`insert into public.user_preferences (user_id, preferred_locale) values ('${userId}', '${locale}')
+  on conflict (user_id) do update set preferred_locale = excluded.preferred_locale`);
+const setCoachTheme = (theme) => write(`update public.coaches_profile set theme_id = '${theme}' where id = '${U.ce.coach}'`);
+
+// --------------------------------------------------------------------------------------------- aislamiento por rol (API)
+// Llamadas reales a la RPC por PostgREST con la sesión de cada perfil (no por la interfaz): anónimo, atleta, coach Evolución,
+// coach Élite (solo su cartera; sin filtro de plan) y Super Admin (agregado sin identificadores).
+async function roleIsolation() {
+  const OPTS = { auth: { persistSession: false, autoRefreshToken: false } };
+  const as = async (who) => {
+    const client = createClient(API, k.anonKey, OPTS);
+    if (who) {
+      const { error } = await client.auth.signInWithPassword({ email: who.email, password });
+      if (error) throw new Error(`inicio de sesión QA ${who.key}: ${error.message}`);
+    }
+    return client;
+  };
+  const call = async (client, action, payload = {}) => {
+    const { data, error } = await client.rpc('genesis_commercial_analytics', { p_action: action, p_payload: payload });
+    return { data, code: error?.code ?? null, message: error?.message ?? '' };
+  };
+  const anon = await call(await as(null), 'FUNNEL');
+  const athlete = await call(await as(U.a1), 'FUNNEL');
+  const evo = await as(U.cv);
+  const evoFunnel = await call(evo, 'FUNNEL');
+  const evoDetail = await call(evo, 'DETAIL', { view: 'FUNNEL', stage: 'ENTRY' });
+  check('RL.1', 'API sin sesión, atleta y coach Evolución: rechazados (anónimo sin EXECUTE; ACCESS_DENIED; PLAN_REQUIRED en agregado y detalle)',
+    anon.code !== null && anon.data === null && athlete.code === '42501' && /GENESIS_ANALYTICS_ACCESS_DENIED/.test(athlete.message)
+      && evoFunnel.code === '42501' && /PLAN_REQUIRED/.test(evoFunnel.message) && evoDetail.code === '42501' && /PLAN_REQUIRED/.test(evoDetail.message),
+    `anon ${anon.code} · atleta ${athlete.code} ${athlete.message.slice(0, 40)} · evolución ${evoFunnel.code}/${evoDetail.code}`);
+  const elite = await as(U.ce);
+  const ownIds = new Set(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'].map((key) => U[key].athlete));
+  const detail = [];
+  for (const status of ['REACHED', 'NOT_REACHED', 'FUTURE', 'UNKNOWN']) {
+    const r = await call(elite, 'DETAIL', { range: 'ALL', view: 'FUNNEL', stage: 'ENTRY', status, page: '0' });
+    if (r.code) detail.push({ status, error: r.code });
+    for (const item of r.data?.items ?? []) detail.push({ status, athleteId: item.athleteId });
+  }
+  const funnel = await call(elite, 'FUNNEL', { range: 'ALL' });
+  const planFilter = await call(elite, 'FUNNEL', { plan: 'ELITE' });
+  const ids = detail.map((d) => d.athleteId).filter(Boolean);
+  check('RL.2', 'API coach Élite: el detalle de la entrada («Todo») solo trae su cartera (8 atletas propios, ninguno ajeno ni el de Evolución); el agregado no lleva identificadores; sin filtro de plan',
+    !detail.some((d) => d.error) && ids.length === 8 && ids.every((id) => ownIds.has(id)) && !ids.includes(U.v1.athlete)
+      && !funnel.code && !UUID_TEXT.test(JSON.stringify(funnel.data)) && planFilter.code === '22023' && /PLAN_FILTER_INVALID/.test(planFilter.message),
+    `${ids.length} en el detalle · ajenos ${ids.filter((id) => !ownIds.has(id)).length} · filtro de plan ${planFilter.code}`);
+  const admin = await as(U.sa);
+  const adminFunnel = await call(admin, 'FUNNEL', { range: 'ALL', plan: 'ELITE' });
+  const adminCohort = await call(admin, 'COHORT', { range: 'ALL' });
+  check('RL.3', 'API Super Admin: embudo y cohortes de coaches sin identificadores (el detalle es el único con ids, solo al abrirlo)',
+    !adminFunnel.code && !adminCohort.code && !UUID_TEXT.test(JSON.stringify(adminFunnel.data)) && !UUID_TEXT.test(JSON.stringify(adminCohort.data)),
+    `${adminFunnel.code ?? 'ok'} · ${adminCohort.code ?? 'ok'}`);
+}
 
 // --------------------------------------------------------------------------------------------- auditoría en la página
 async function audit(page, selectors) {
@@ -208,7 +279,7 @@ function assess(id, label, result) {
 let browser = null;
 let server = null;
 let forbidden = 0;
-const report = { at: new Date().toISOString(), lab: lab.F0_LAB.id, tag: TAG };
+const report = { at: new Date().toISOString(), lab: REVIEW ? `genesis-f5-review (${lab.STAGING.ref})` : lab.F0_LAB.id, tag: TAG };
 
 async function session(who, { viewport = DESKTOP, locale = 'es', adminTheme = null, motion = 'reduce' } = {}) {
   setLocale(who.user, locale);
@@ -531,8 +602,11 @@ async function superAdmin({ id, label, viewport, locale, theme }) {
     await page.locator('[data-stage="ENTRY"]').click();
     await page.locator('[data-testid="ca-detail-list"]').waitFor();
     const coachItem = page.locator('[data-testid="ca-detail-list"] li').filter({ hasText: `Coach Élite ${TAG}` });
+    const evoItem = page.locator('[data-testid="ca-detail-list"] li').filter({ hasText: `Coach Evolución ${TAG}` });
+    // En revisión hay otros coaches Élite registrados en los últimos 90 días: la entrada es ≥ 1 y el coach QA debe estar.
+    const entryOk = REVIEW ? Number(entry.trim()) >= 1 : entry.trim() === '1';
     check(`${id}.D`, `${label}: detalle con el coach Élite (sin el de Evolución), sin identificadores visibles`,
-      entry.trim() === '1' && (await coachItem.count()) === 1 && !UUID_TEXT.test(await page.locator('[data-testid="ca-detail"]').innerText()) && s.calls.length - n === 1, entry);
+      entryOk && (await coachItem.count()) === 1 && (await evoItem.count()) === 0 && !UUID_TEXT.test(await page.locator('[data-testid="ca-detail"]').innerText()) && s.calls.length - n === 1, entry);
     await coachItem.getByRole('button').click();
     await page.waitForFunction(() => !document.querySelector('.genesis-ca__dialog')?.open);
     await page.locator(`#genesis-admin-coach-${U.ce.coach}`).waitFor();
@@ -561,6 +635,18 @@ async function superAdmin({ id, label, viewport, locale, theme }) {
 // --------------------------------------------------------------------------------------------- limpieza
 async function cleanup() {
   if (!before) return;
+  if (REVIEW) {
+    const userIds = [...new Set(created)];
+    const athleteIds = Object.values(U).map((u) => u.athlete).filter(Boolean);
+    const failures = await rv.cleanupRun(rv.adminClient(k.serviceKey), { userIds, athleteIds }).catch((error) => [error.message]);
+    const diffs = rv.diffSnapshots(before, rv.snapshot());
+    const left = one(`select count(*) from auth.users where email like 'f0-${TAG}%'`);
+    report.cleanup = { ok: failures.length === 0 && diffs.length === 0 && left === '0', changedTables: diffs, accountsLeft: left, errors: failures.slice(0, 3) };
+    check('CLEAN', 'limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage) y 0 cuentas QA',
+      report.cleanup.ok, diffs.length ? diffs.join(', ') : `sin diferencias · cuentas ${left}${failures.length ? ` · ${failures.join(' | ')}` : ''}`);
+    check('PROD', 'ninguna petición a producción', forbidden === 0, `${forbidden}`);
+    return;
+  }
   const r = lab.psqlLocal(`begin;
 delete from public.audit_logs where user_id in (select id from auth.users where email like 'f0-${TAG}-%');
 delete from public.system_notifications where recipient_id in (select id from auth.users where email like 'f0-${TAG}-%');
@@ -592,9 +678,10 @@ try {
   report.dirty = Boolean(spawnSync('git', ['status', '--porcelain', '--', 'src', 'index.html', 'public', 'package.json', 'vite.config.js'], { cwd: REPO, encoding: 'utf8' }).stdout.trim());
   const assets = readdirSync(resolve(outDir, 'assets'));
   const js = assets.filter((f) => f.endsWith('.js')).map((f) => readFileSync(resolve(outDir, 'assets', f), 'utf8')).join('\n');
-  check('K0', `paquete compilado contra el laboratorio, sin el ref de producción, con el panel en un fragmento propio; candidata ${report.commit.slice(0, 7)}${report.dirty ? ' + cambios sin commit' : ''}`,
+  check('K0', `paquete compilado contra ${REVIEW ? 'revisión' : 'el laboratorio'}, sin el ref de producción, con el panel en un fragmento propio; candidata ${report.commit.slice(0, 7)}${report.dirty ? ' + cambios sin commit' : ''}`,
     js.includes(API_HOST) && !js.includes(FORBIDDEN_REF) && assets.some((f) => /^CommercialAnalyticsPanel-.*\.js$/.test(f)), assets.filter((f) => f.startsWith('Commercial')).join(','));
   await prepare();
+  await roleIsolation();
   server = spawn(process.execPath, [resolve(REPO, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort', '--outDir', outDir], { cwd: REPO, env, stdio: 'ignore' });
   for (let i = 0; i < 80; i += 1) { try { if ((await fetch(APP)).ok) break; } catch { /* arrancando */ } await sleep(300); }
   const executablePath = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'].find(existsSync);

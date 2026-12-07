@@ -1,0 +1,11 @@
+$ node scripts/lab/f7-staging-install.mjs status   (tras la aceptación alojada)
+F7.2 revisión · estado del catálogo: f72
+  huella 245|82|46|65|6924d181ba9da364e8d5ff1015276359|e0995e2c01eea2db2a1e02e48b615382|fa3c0371504b20f2703e284bf6216b72|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70
+  versiones previa/F7.2 registradas: 20261206030000,20261207010000 · historial: 105 · cuentas f0-* residuales: 0
+
+$ node scripts/lab/f7-staging-install.mjs snapshot compare   (frente a la instantánea anterior a la instalación)
+F7.2 · instantánea comparada con la de 2026-12-07T22:03:15.138Z:
+  tablas previas: 68 · con cambios: ninguna · tablas nuevas: ninguna
+  cron: igual
+  huella del catálogo: base → f72
+exit=0

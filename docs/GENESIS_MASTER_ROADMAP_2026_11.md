@@ -1,10 +1,10 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
-Estado del 7 diciembre (F7.2 del lote de diciembre, Analítica comercial): **F7.2 · CANDIDATA VERIFICADA EN DOCKER · ENSAYADA EN REVISIÓN SIN PERSISTIR · PENDIENTE DE APROBACIÓN PARA INSTALAR EN REVISIÓN.**
+Estado del 7 diciembre (F7.2 del lote de diciembre, Analítica comercial): **F7.2 · INSTALADA EN REVISIÓN · ACEPTACIÓN ALOJADA CORRECTA · SIN INTEGRAR NI PUBLICAR.**
 - «F7.2 de diciembre» = Analítica comercial (embudos y cohortes) de Coach Élite y Super Admin. La F7.2 histórica (Women's Performance: registros e historial) conserva su numeración; su avance está en F6.
 - Base: `develop` = `f7-1-closed` = `43a8582`. Rama local `feat/fase-7-2-analytics` (candidata `706898b`), sin push.
 - **Una migración aditiva:** 7 funciones de solo lectura; ninguna tabla, fila, política, Edge ni bandera. Validada en Docker `genesis-f7`, espejo de revisión.
-- **Revisión:** suite y ensayo de instalación en transacciones revertidas, sin cambios persistentes. Producción no consultada.
+- **Revisión:** instalada y registrada con la aprobación de Diego (historial 104 → 105, huella = Docker, datos previos intactos); aceptación alojada en serie correcta. Producción no consultada.
 
 Véase la sección «Lote de actualización F7.2», `docs/CLOSING_REPORT_F7_2.md` y `docs/F7_2_CHECKPOINT.md`.
 
@@ -561,15 +561,19 @@ permanencia y tracción medidas con hechos fechados.
 - **Docker:**
   - suite SQL 51/51 y ciclo de migración 12/12;
   - rendimiento con 149 atletas: analítica en serie con media ≤ 83 ms y C8 sin cancelaciones; «Hoy» sin degradación;
-  - E2E 75/75; F7.1 138/139 (AL.X: Edge no servida en el espejo);
+  - E2E 78/78; F7.1 138/139 (AL.X: Edge no servida en el espejo);
   - regresiones SQL sin cambios frente a la base;
   - `npm run verify` correcto (230/230).
-- **Revisión:** suite 51/51 y ensayo aplicar → registrar → revertir, ambos en transacciones revertidas. Catálogo e historial (104) sin cambios.
+- **Revisión** (aprobación de Diego del 7 dic, limitada a Supabase de revisión):
+  - instalada y registrada: historial 104 → 105, huella = estado f72 de Docker, las 68 tablas previas y el cron idénticos a la instantánea anterior;
+  - aceptación alojada en serie: suite F7 51/51; E2E de F7.2 78/78 con aislamiento por rol, «Hoy» con 0 llamadas y limpieza QA;
+  - F7.1 139/139 en la repetición (CE3.D falló 1 de 2 corridas; causa no acreditada); AL.X correcto;
+  - F5 119/119 y F6 93/93 (los fallos de Docker eran semillas del espejo); F0, F1, F2, F3, F4, D13 y EVAL correctas.
 - **Cobertura parcial declarada:**
   - alta por código genérico, pausas y cancelaciones, plan del coach, reasignación y licencias por la API directa no tienen fecha;
   - Disciplina existe desde el 2 dic.
 
   Detalle en el informe, sección C.
 - **Pendiente:**
-  - aprobación de Diego para instalar en revisión (informe, sección G) y aceptación alojada;
-  - en otro encargo: integración, push, Worker, publicación y la propuesta de captura de transiciones fechadas.
+  - aceptación visual de Diego en revisión y la causa de CE3.D (informe, sección L);
+  - en otro encargo: integración, push, Worker, publicación, F7.3 y la propuesta de captura de transiciones fechadas.

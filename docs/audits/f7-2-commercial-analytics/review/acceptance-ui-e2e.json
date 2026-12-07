@@ -1,0 +1,485 @@
+{
+  "at": "2026-12-07T22:08:30.061Z",
+  "lab": "genesis-f5-review (tmavvpogmyhecocmhrtz)",
+  "tag": "f7292ada2",
+  "commit": "3c4760eda654b0598e91579beeef2581f0043a71",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "cleanup": {
+    "ok": true,
+    "changedTables": [],
+    "accountsLeft": "0",
+    "errors": []
+  },
+  "checks": [
+    {
+      "id": "K0",
+      "description": "paquete compilado contra revisión, sin el ref de producción, con el panel en un fragmento propio; candidata 3c4760e",
+      "ok": true,
+      "detail": "CommercialAnalyticsPanel-BHlyS0pQ.js"
+    },
+    {
+      "id": "SETUP",
+      "description": "Super Admin, coach Élite (8 atletas con historia), coach Evolución (1 atleta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "RL.1",
+      "description": "API sin sesión, atleta y coach Evolución: rechazados (anónimo sin EXECUTE; ACCESS_DENIED; PLAN_REQUIRED en agregado y detalle)",
+      "ok": true,
+      "detail": "anon 42501 · atleta 42501 GENESIS_ANALYTICS_ACCESS_DENIED · evolución 42501/42501"
+    },
+    {
+      "id": "RL.2",
+      "description": "API coach Élite: el detalle de la entrada («Todo») solo trae su cartera (8 atletas propios, ninguno ajeno ni el de Evolución); el agregado no lleva identificadores; sin filtro de plan",
+      "ok": true,
+      "detail": "8 en el detalle · ajenos 0 · filtro de plan 22023"
+    },
+    {
+      "id": "RL.3",
+      "description": "API Super Admin: embudo y cohortes de coaches sin identificadores (el detalle es el único con ids, solo al abrirlo)",
+      "ok": true,
+      "detail": "ok · ok"
+    },
+    {
+      "id": "L.1",
+      "description": "Roster, «Hoy» (lista y tablero), Seguimiento y ficha: 0 llamadas de analítica y fragmento del panel sin descargar",
+      "ok": true,
+      "detail": "0 llamadas · 0 fragmentos"
+    },
+    {
+      "id": "N.1",
+      "description": "Menú → «Embudos y cohortes»: URL ?view=analytics, 1 llamada FUNNEL con rango 90 y zona del navegador; fragmento cargado al abrir",
+      "ok": true,
+      "detail": "/coach?view=analytics · [{\"action\":\"FUNNEL\",\"payload\":{\"range\":\"90\",\"zone\":\"America/Mexico_City\"},\"at\":1796681352044}]"
+    },
+    {
+      "id": "F.1",
+      "description": "Embudo: 6 etapas en orden (alta → programa → plan verificable → S4 → S8 → S10)",
+      "ok": true,
+      "detail": "ENTRY,PROGRAM,PLAN,S4,S8,S10"
+    },
+    {
+      "id": "F.2",
+      "description": "Alta del periodo de 90 días = 5 (los registrados hace 105–110 días quedan fuera)",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "id": "F.3",
+      "description": "Comparación oculta con motivo en texto (cobertura o muestra)",
+      "ok": true,
+      "detail": "Comparación oculta: el periodo anterior empieza antes de la cobertura de alguna fuente."
+    },
+    {
+      "id": "F.4",
+      "description": "Lectura bajo el puntero con cifra, tasa del paso y denominador",
+      "ok": true,
+      "detail": "Semana 4: 3 · 100 % del paso anterior (3/3) · 60 % de la entrada"
+    },
+    {
+      "id": "CE1.C",
+      "description": "coach Élite escritorio ES oscuro · embudo: contraste AA",
+      "ok": true,
+      "detail": "207 textos · peor 7.68:1 («Denominador: el paso anterior con el plazo cumplido.»)"
+    },
+    {
+      "id": "CE1.N",
+      "description": "coach Élite escritorio ES oscuro · embudo: controles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE1.L",
+      "description": "coach Élite escritorio ES oscuro · embudo: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "LZ.1",
+      "description": "Una llamada por filtro efectivo: 30 días = 1, volver a 90 = 0, Cohortes = 1, cambiar de medida = 0",
+      "ok": true,
+      "detail": "30:1 90:0 cohortes:1 medida:0"
+    },
+    {
+      "id": "U.1",
+      "description": "Filtros en la URL sin valores por defecto",
+      "ok": true,
+      "detail": "/coach?view=analytics&ca=cohort&measure=continuity"
+    },
+    {
+      "id": "H.1",
+      "description": "Mapa de calor: cohortes por mes de inicio del programa de origen (al menos 2 meses)",
+      "ok": true,
+      "detail": "dic 2026 | nov 2026 | oct 2026 | sept 2026"
+    },
+    {
+      "id": "H.2",
+      "description": "Cada celda lleva texto (tasa con n/denominador o estado en palabras) y nombre accesible; el color solo con evidencia suficiente",
+      "ok": true,
+      "detail": "[{\"state\":\"FUTURE\",\"level\":\"none\",\"text\":\"Ventana futura\",\"label\":\"dic 2026 · S0 · Continuidad comprobada · Ventana futura · 1 futuras. Ver unidades de la celda\"},{\"state\":\"FUTURE\",\"level\":\"none\",\"text\":\"Ventana futura\",\"label\":\"dic 2026 · S1 · Continuidad comprobada · Ventana futura · 1 futuras. Ver unidades de la celda\"},{\"state\":\"FUTURE\",\"level\":\"none\",\"text\":\"Ventana futura\",\"label\":\"dic 2026 · S2 · Continuidad comprobada · Ventana futura · 1 futuras. Ver unidades de la celda\"},{\"state\":\"FUT"
+    },
+    {
+      "id": "CE2.C",
+      "description": "coach Élite escritorio ES oscuro · cohortes: contraste AA",
+      "ok": true,
+      "detail": "144 textos · peor 6.65:1 («80–100»)"
+    },
+    {
+      "id": "CE2.N",
+      "description": "coach Élite escritorio ES oscuro · cohortes: controles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE2.L",
+      "description": "coach Élite escritorio ES oscuro · cohortes: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A.1",
+      "description": "Foco visible con teclado en las celdas (contorno sólido ≥ 2 px)",
+      "ok": true,
+      "detail": "{\"style\":\"solid\",\"width\":3,\"color\":\"rgb(255, 255, 255)\",\"cls\":\"genesis-ca__cell\"}"
+    },
+    {
+      "id": "D.1",
+      "description": "Celda → detalle: 1 llamada DETAIL (COHORT) con mes, columna y medida; sin identificadores visibles",
+      "ok": true,
+      "detail": "[{\"action\":\"DETAIL\",\"payload\":{\"range\":\"90\",\"zone\":\"America/Mexico_City\",\"view\":\"COHORT\",\"month\":\"2026-12\",\"column\":\"S0\",\"measure\":\"ACTIVITY\",\"page\":\"0\"},\"at\":1796681354984}]"
+    },
+    {
+      "id": "D.2",
+      "description": "Etapa → detalle: «Alcanzado» lista a los 4 atletas con programa (Ángela, Bruno, Camila, Elena), con «Abrir ficha» y «Abrir chat»",
+      "ok": true,
+      "detail": "4 · Ángela Núñez f7292ada2 | Bruno Peña f7292ada2 | Camila Ibáñez f7292ada2 | Elena Ávila f7292ada2"
+    },
+    {
+      "id": "D.3",
+      "description": "«No alcanzado» muestra al atleta sin programa (Diego)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE3.C",
+      "description": "coach Élite escritorio ES oscuro · detalle: contraste AA",
+      "ok": true,
+      "detail": "14 textos · peor 7.67:1 («Detalle de»)"
+    },
+    {
+      "id": "CE3.N",
+      "description": "coach Élite escritorio ES oscuro · detalle: controles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE3.L",
+      "description": "coach Élite escritorio ES oscuro · detalle: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D.4",
+      "description": "«Abrir ficha» lleva a la ficha autorizada",
+      "ok": true,
+      "detail": "/coach/client/<uuid>?tab=overview"
+    },
+    {
+      "id": "B.1",
+      "description": "Atrás desde la ficha: vuelve a «Embudos y cohortes» con la URL intacta, el panel se monta de nuevo (1 llamada) y sin diálogo abierto",
+      "ok": true,
+      "detail": "/coach?view=analytics · {\"same\":false,\"marker\":\"object\",\"open\":0} · llamadas 1"
+    },
+    {
+      "id": "X.1",
+      "description": "CSV: BOM UTF-8, CRLF, cabecera de agregados, filas de etapas y cobertura, sin identificadores ni nombres",
+      "ok": true,
+      "detail": "24 líneas · genesis-analitica-coach-funnel-90-2026-12-07.csv"
+    },
+    {
+      "id": "U.2",
+      "description": "Enlace directo / recarga con ?ca=cohort&range=180&measure=vigency restaura pestaña, periodo y medida",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.2",
+      "description": "Atrás/Adelante entre «Hoy» y la analítica: «Hoy» sin filtros de analítica y la analítica con los suyos",
+      "ok": true,
+      "detail": "/coach?view=today ← /coach?view=analytics&ca=cohort&range=180&measure=vigency"
+    },
+    {
+      "id": "L.2",
+      "description": "«Hoy» al salir y al volver con Adelante: 0 llamadas de analítica; volver con Atrás a la analítica: 1 (vista reabierta)",
+      "ok": true,
+      "detail": "hoy 0 · atrás 1 · adelante 0"
+    },
+    {
+      "id": "K.1",
+      "description": "Ctrl+K «embudo» → primera opción «Embudos y cohortes» y Enter abre la vista",
+      "ok": true,
+      "detail": "view:analytics · /coach?view=analytics"
+    },
+    {
+      "id": "E.1",
+      "description": "Sin errores de consola ni de página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.1",
+      "description": "Móvil EN, tema claro: título en inglés y una sola llamada",
+      "ok": true,
+      "detail": "Funnels and cohorts · light · 1"
+    },
+    {
+      "id": "CE4.C",
+      "description": "coach Élite móvil EN claro · embudo: contraste AA",
+      "ok": true,
+      "detail": "206 textos · peor 5.17:1 («Export CSV»)"
+    },
+    {
+      "id": "CE4.N",
+      "description": "coach Élite móvil EN claro · embudo: controles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE4.L",
+      "description": "coach Élite móvil EN claro · embudo: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.2",
+      "description": "Columnas de cohorte en inglés (W0–W12)",
+      "ok": true,
+      "detail": "Cohort Units W0 W1 W2 W4 W8 W10 W12 "
+    },
+    {
+      "id": "CE5.C",
+      "description": "coach Élite móvil EN claro · cohortes: contraste AA",
+      "ok": true,
+      "detail": "144 textos · peor 5.17:1 («Export CSV»)"
+    },
+    {
+      "id": "CE5.N",
+      "description": "coach Élite móvil EN claro · cohortes: controles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE5.L",
+      "description": "coach Élite móvil EN claro · cohortes: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R.1",
+      "description": "prefers-reduced-motion: sin animaciones en el panel",
+      "ok": true,
+      "detail": "none|none"
+    },
+    {
+      "id": "E.2",
+      "description": "Sin errores de consola ni de página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R.2",
+      "description": "Con movimiento permitido el indicador de carga sí gira",
+      "ok": true,
+      "detail": "genesis-ca-spin"
+    },
+    {
+      "id": "V.1",
+      "description": "Coach Evolución: sin entrada en el menú ni en la paleta; el enlace directo cae en «Mi Tribu»; 0 llamadas de analítica",
+      "ok": true,
+      "detail": "menú 0 · paleta  · 0"
+    },
+    {
+      "id": "SA1.L",
+      "description": "Super Admin escritorio EN claro: el resumen no llama a la analítica ni descarga el panel",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "id": "SA1.F",
+      "description": "Super Admin escritorio EN claro: embudo de coaches (registro → licencia → primer atleta → tracción 5+)",
+      "ok": true,
+      "detail": "ENTRY,LICENSE,FIRST_ATHLETE,TRACTION_5 · 1"
+    },
+    {
+      "id": "SA11.C",
+      "description": "Super Admin escritorio EN claro · embudo: contraste AA",
+      "ok": true,
+      "detail": "119 textos · peor 5.17:1 («Export CSV»)"
+    },
+    {
+      "id": "SA11.N",
+      "description": "Super Admin escritorio EN claro · embudo: controles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA11.L",
+      "description": "Super Admin escritorio EN claro · embudo: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA1.P",
+      "description": "Super Admin escritorio EN claro: «Plan actual» Élite → 1 llamada con plan ELITE y ?plan=elite en la URL",
+      "ok": true,
+      "detail": "/super-admin?view=analytics&plan=elite"
+    },
+    {
+      "id": "SA1.D",
+      "description": "Super Admin escritorio EN claro: detalle con el coach Élite (sin el de Evolución), sin identificadores visibles",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "id": "SA1.O",
+      "description": "Super Admin escritorio EN claro: «Ver coach» abre el resumen con ese coach desplegado y limpia los filtros de la URL",
+      "ok": true,
+      "detail": "/super-admin"
+    },
+    {
+      "id": "SA1.H",
+      "description": "Super Admin escritorio EN claro: cohortes M0–M6 por mes de registro",
+      "ok": true,
+      "detail": "Cohort Units M0 M1 M2 M3 M4 M5 M6 "
+    },
+    {
+      "id": "SA12.C",
+      "description": "Super Admin escritorio EN claro · cohortes: contraste AA",
+      "ok": true,
+      "detail": "92 textos · peor 5.17:1 («Export CSV»)"
+    },
+    {
+      "id": "SA12.N",
+      "description": "Super Admin escritorio EN claro · cohortes: controles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA12.L",
+      "description": "Super Admin escritorio EN claro · cohortes: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA1.X",
+      "description": "Super Admin escritorio EN claro: CSV de cohortes con plan ELITE, celdas por medida y sin identificadores ni nombres",
+      "ok": true,
+      "detail": "genesis-analitica-admin-cohort-90-2026-12-07.csv"
+    },
+    {
+      "id": "SA1.E",
+      "description": "Super Admin escritorio EN claro: sin errores de consola ni de página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA2.L",
+      "description": "Super Admin móvil ES oscuro: el resumen no llama a la analítica ni descarga el panel",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "id": "SA2.F",
+      "description": "Super Admin móvil ES oscuro: embudo de coaches (registro → licencia → primer atleta → tracción 5+)",
+      "ok": true,
+      "detail": "ENTRY,LICENSE,FIRST_ATHLETE,TRACTION_5 · 1"
+    },
+    {
+      "id": "SA21.C",
+      "description": "Super Admin móvil ES oscuro · embudo: contraste AA",
+      "ok": true,
+      "detail": "119 textos · peor 7.68:1 («Denominador: el paso anterior con el plazo cumplido.»)"
+    },
+    {
+      "id": "SA21.N",
+      "description": "Super Admin móvil ES oscuro · embudo: controles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA21.L",
+      "description": "Super Admin móvil ES oscuro · embudo: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA2.P",
+      "description": "Super Admin móvil ES oscuro: «Plan actual» Élite → 1 llamada con plan ELITE y ?plan=elite en la URL",
+      "ok": true,
+      "detail": "/super-admin?view=analytics&plan=elite"
+    },
+    {
+      "id": "SA2.D",
+      "description": "Super Admin móvil ES oscuro: detalle con el coach Élite (sin el de Evolución), sin identificadores visibles",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "id": "SA2.O",
+      "description": "Super Admin móvil ES oscuro: «Ver coach» abre el resumen con ese coach desplegado y limpia los filtros de la URL",
+      "ok": true,
+      "detail": "/super-admin"
+    },
+    {
+      "id": "SA2.H",
+      "description": "Super Admin móvil ES oscuro: cohortes M0–M6 por mes de registro",
+      "ok": true,
+      "detail": "Cohorte Unidades M0 M1 M2 M3 M4 M5 M6 "
+    },
+    {
+      "id": "SA22.C",
+      "description": "Super Admin móvil ES oscuro · cohortes: contraste AA",
+      "ok": true,
+      "detail": "92 textos · peor 6.65:1 («80–100»)"
+    },
+    {
+      "id": "SA22.N",
+      "description": "Super Admin móvil ES oscuro · cohortes: controles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA22.L",
+      "description": "Super Admin móvil ES oscuro · cohortes: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA2.X",
+      "description": "Super Admin móvil ES oscuro: CSV de cohortes con plan ELITE, celdas por medida y sin identificadores ni nombres",
+      "ok": true,
+      "detail": "genesis-analitica-admin-cohort-90-2026-12-07.csv"
+    },
+    {
+      "id": "SA2.E",
+      "description": "Super Admin móvil ES oscuro: sin errores de consola ni de página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage) y 0 cuentas QA",
+      "ok": true,
+      "detail": "sin diferencias · cuentas 0"
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": true
+}

@@ -1,8 +1,8 @@
 {
-  "at": "2026-12-07T21:39:32.930Z",
+  "at": "2026-12-07T22:07:36.023Z",
   "lab": "genesis-f7",
-  "tag": "f7200539a",
-  "commit": "706898b71fcf8d32538c7c24ee09260a5bda076e",
+  "tag": "f728ca65a",
+  "commit": "3c4760eda654b0598e91579beeef2581f0043a71",
   "dirty": false,
   "browser": "158.0.8127.108",
   "cleanup": {
@@ -13,7 +13,7 @@
   "checks": [
     {
       "id": "K0",
-      "description": "paquete compilado contra el laboratorio, sin el ref de producción, con el panel en un fragmento propio; candidata 706898b",
+      "description": "paquete compilado contra el laboratorio, sin el ref de producción, con el panel en un fragmento propio; candidata 3c4760e",
       "ok": true,
       "detail": "CommercialAnalyticsPanel-Bdr3j7sT.js"
     },
@@ -22,6 +22,24 @@
       "description": "Super Admin, coach Élite (8 atletas con historia), coach Evolución (1 atleta)",
       "ok": true,
       "detail": ""
+    },
+    {
+      "id": "RL.1",
+      "description": "API sin sesión, atleta y coach Evolución: rechazados (anónimo sin EXECUTE; ACCESS_DENIED; PLAN_REQUIRED en agregado y detalle)",
+      "ok": true,
+      "detail": "anon 42501 · atleta 42501 GENESIS_ANALYTICS_ACCESS_DENIED · evolución 42501/42501"
+    },
+    {
+      "id": "RL.2",
+      "description": "API coach Élite: el detalle de la entrada («Todo») solo trae su cartera (8 atletas propios, ninguno ajeno ni el de Evolución); el agregado no lleva identificadores; sin filtro de plan",
+      "ok": true,
+      "detail": "8 en el detalle · ajenos 0 · filtro de plan 22023"
+    },
+    {
+      "id": "RL.3",
+      "description": "API Super Admin: embudo y cohortes de coaches sin identificadores (el detalle es el único con ids, solo al abrirlo)",
+      "ok": true,
+      "detail": "ok · ok"
     },
     {
       "id": "L.1",
@@ -33,7 +51,7 @@
       "id": "N.1",
       "description": "Menú → «Embudos y cohortes»: URL ?view=analytics, 1 llamada FUNNEL con rango 90 y zona del navegador; fragmento cargado al abrir",
       "ok": true,
-      "detail": "/coach?view=analytics · [{\"action\":\"FUNNEL\",\"payload\":{\"range\":\"90\",\"zone\":\"America/Mexico_City\"},\"at\":1796679588674}]"
+      "detail": "/coach?view=analytics · [{\"action\":\"FUNNEL\",\"payload\":{\"range\":\"90\",\"zone\":\"America/Mexico_City\"},\"at\":1796681272526}]"
     },
     {
       "id": "F.1",
@@ -129,13 +147,13 @@
       "id": "D.1",
       "description": "Celda → detalle: 1 llamada DETAIL (COHORT) con mes, columna y medida; sin identificadores visibles",
       "ok": true,
-      "detail": "[{\"action\":\"DETAIL\",\"payload\":{\"range\":\"90\",\"zone\":\"America/Mexico_City\",\"view\":\"COHORT\",\"month\":\"2026-12\",\"column\":\"S0\",\"measure\":\"ACTIVITY\",\"page\":\"0\"},\"at\":1796679591413}]"
+      "detail": "[{\"action\":\"DETAIL\",\"payload\":{\"range\":\"90\",\"zone\":\"America/Mexico_City\",\"view\":\"COHORT\",\"month\":\"2026-12\",\"column\":\"S0\",\"measure\":\"ACTIVITY\",\"page\":\"0\"},\"at\":1796681275425}]"
     },
     {
       "id": "D.2",
       "description": "Etapa → detalle: «Alcanzado» lista a los 4 atletas con programa (Ángela, Bruno, Camila, Elena), con «Abrir ficha» y «Abrir chat»",
       "ok": true,
-      "detail": "4 · Ángela Núñez f7200539a | Bruno Peña f7200539a | Camila Ibáñez f7200539a | Elena Ávila f7200539a"
+      "detail": "4 · Ángela Núñez f728ca65a | Bruno Peña f728ca65a | Camila Ibáñez f728ca65a | Elena Ávila f728ca65a"
     },
     {
       "id": "D.3",

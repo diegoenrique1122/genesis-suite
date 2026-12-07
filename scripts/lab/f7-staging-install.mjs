@@ -1,6 +1,7 @@
 // F7.2 de diciembre · Instalación persistente, registro y reversión verificables en el proyecto de REVISIÓN
 // (genesis-f5-review, tmavvpogmyhecocmhrtz). Nunca producción.
 //   node scripts/lab/f7-staging-install.mjs status
+//   node scripts/lab/f7-staging-install.mjs snapshot save|compare   -> instantánea externa de los datos (solo lectura)
 //   node scripts/lab/f7-staging-install.mjs apply                -> ensayo en revisión (se revierte siempre)
 //   node scripts/lab/f7-staging-install.mjs apply --execute      -> aplica SOLO con la aprobación de Diego
 //   node scripts/lab/f7-staging-install.mjs register [--execute]
@@ -111,7 +112,35 @@ if (action === 'status') {
   console.log(`F7.2 revisión · estado del catálogo: ${state}\n  huella ${fp}\n  versiones previa/F7.2 registradas: ${registered ?? 'ninguna'} · historial: ${total} · cuentas f0-* residuales: ${residue}`);
   process.exit(0);
 }
-if (!['rehearse', 'apply', 'register', 'revert'].includes(action)) fail('uso: f7-staging-install.mjs status | rehearse | apply [--execute] | register [--execute] | revert [--execute]');
+if (action === 'snapshot') {
+  // Instantánea externa de los datos (además de la guarda dentro de la transacción): recuento y md5 de cada tabla previa de
+  // public y private, auth.users, auth.identities y storage.objects, y huella de los trabajos de cron. Solo lectura.
+  //   snapshot save     -> .lab/f72/snapshot-before.json
+  //   snapshot compare  -> compara con la guardada y lista las tablas que cambiaron (las que solo existen después, aparte)
+  const mode = process.argv[3];
+  if (!['save', 'compare'].includes(mode)) fail('uso: f7-staging-install.mjs snapshot save|compare');
+  const rows = rowsStaging(`select s.t, (xpath('/row/h/text()', query_to_xml(format('select coalesce(md5(string_agg(x::text, %L order by x::text)), %L) || %L || count(*) as h from %s x', ',', '-', ':', s.t), false, true, '')))[1]::text as h
+    from (select format('%I.%I', schemaname, tablename) as t from pg_catalog.pg_tables where schemaname in ('public', 'private')
+          union all select 'auth.users' union all select 'auth.identities' union all select 'storage.objects') s order by s.t`);
+  const cron = rowsStaging(`select case when to_regclass('cron.job') is null then 'sin cron' else (xpath('/row/h/text()', query_to_xml('select coalesce(md5(string_agg(jobname || '':'' || schedule || '':'' || command || '':'' || active::text, '','' order by jobname)), ''-'') || '':'' || count(*) as h from cron.job', false, true, '')))[1]::text end as h`)[0].h;
+  const snap = { at: new Date().toISOString(), fingerprint: fingerprint(), cron, tables: Object.fromEntries(rows.map((r) => [r.t, r.h])) };
+  const file = resolve(REPO, '.lab/f72/snapshot-before.json');
+  if (mode === 'save') {
+    mkdirSync(resolve(REPO, '.lab/f72'), { recursive: true });
+    writeFileSync(file, `${JSON.stringify(snap, null, 2)}\n`);
+    console.log(`F7.2 · instantánea guardada: ${rows.length} tablas · cron ${cron} · huella ${snap.fingerprint.slice(0, 40)}…`);
+    process.exit(0);
+  }
+  const before = JSON.parse(readFileSync(file, 'utf8'));
+  const changed = Object.keys(before.tables).filter((t) => before.tables[t] !== snap.tables[t]);
+  const added = Object.keys(snap.tables).filter((t) => !(t in before.tables));
+  console.log(`F7.2 · instantánea comparada con la de ${before.at}:
+  tablas previas: ${Object.keys(before.tables).length} · con cambios: ${changed.length ? changed.join(', ') : 'ninguna'} · tablas nuevas: ${added.length ? added.join(', ') : 'ninguna'}
+  cron: ${before.cron === cron ? 'igual' : `DISTINTO (${before.cron} → ${cron})`}
+  huella del catálogo: ${before.fingerprint === snap.fingerprint ? 'igual' : `${Object.entries(STATES).find(([, v]) => v === before.fingerprint)?.[0] ?? '?'} → ${Object.entries(STATES).find(([, v]) => v === snap.fingerprint)?.[0] ?? 'DESCONOCIDA'}`}`);
+  process.exit(changed.length || added.length || before.cron !== cron ? 1 : 0);
+}
+if (!['rehearse', 'apply', 'register', 'revert'].includes(action)) fail('uso: f7-staging-install.mjs status | snapshot save|compare | rehearse | apply [--execute] | register [--execute] | revert [--execute]');
 
 if (action === 'rehearse') {
   // Lote completo en UNA transacción que se revierte siempre: aplicar → huella f72 y datos intactos → registrar (guardas) →
