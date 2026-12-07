@@ -207,7 +207,7 @@ as $$
     from chain c join prog p on p.id = c.member_id join zones z on z.athlete_id = p.athlete_id
   ),
   unit as (
-    select o.id as unit_id, o.athlete_id, o.starts_at as origin_start, z.zone,
+    select o.id as unit_id, o.athlete_id, o.starts_at as origin_start,
       (o.starts_at at time zone z.zone)::date as s_local, (p_cut at time zone z.zone)::date as today_local,
       max(m.ends_at) as chain_end, bool_or(m.status in ('PAUSED', 'CANCELLED')) as unknown
     from origin o join zones z on z.athlete_id = o.athlete_id join members m on m.unit_id = o.id
@@ -219,44 +219,64 @@ as $$
        where e.action in ('DECLARE_MEAL', 'DECLARE_TRAINING') and e.actor_role = 'ATHLETE') as disc_from
   ),
   wk as (
-    select u.*, w.w, u.s_local + 7 * w.w as d0, u.s_local + 7 * w.w + 6 as d1,
+    select u.unit_id, u.athlete_id, u.origin_start, u.chain_end, u.unknown, w.w,
+      u.s_local + 7 * w.w as d0, u.s_local + 7 * w.w + 6 as d1, u.s_local + 7 * w.w + 6 < u.today_local as elapsed,
       u.origin_start + pg_catalog.make_interval(days => 7 * w.w) as t_state
     from unit u cross join pg_catalog.generate_series(0, 12) as w(w)
   ),
-  flags as (
-    select wk.unit_id, wk.athlete_id, wk.origin_start, wk.w, wk.d1 < wk.today_local as elapsed, wk.unknown, wk.chain_end,
-      wk.t_state,
-      exists (select 1 from members m where m.unit_id = wk.unit_id and m.s_local <= wk.d1 and m.e_local > wk.d0) as in_force,
-      exists (select 1 from members m where m.unit_id = wk.unit_id and m.s_local <= wk.d1 and m.e_local > wk.d0
-        and m.service_focus in ('TRAINING', 'BOTH')) and coalesce(cov.sess_from <= wk.d0, false) as obs_training,
-      exists (select 1 from members m where m.unit_id = wk.unit_id and m.s_local <= wk.d1 and m.e_local > wk.d0
-        and m.package_tier = 'ELITE') and coalesce(cov.disc_from <= wk.d0, false) as obs_disc,
-      exists (select 1 from public.athlete_training_sessions s join members m on m.id = s.program_id and m.unit_id = wk.unit_id
-        where s.local_date between wk.d0 and wk.d1 and s.completed_at <= p_cut) as act_training,
-      exists (select 1 from private.discipline_day_events e join members m on m.unit_id = wk.unit_id and m.package_tier = 'ELITE'
-        where e.athlete_id = wk.athlete_id and e.action in ('DECLARE_MEAL', 'DECLARE_TRAINING') and e.actor_role = 'ATHLETE'
-          and e.after ->> 'status' in ('REALIZADO', 'PARCIAL', 'NO_REALIZADO')
-          and e.local_date between wk.d0 and wk.d1 and e.local_date >= m.s_local and e.local_date < m.e_local
-          and e.created_at <= p_cut) as act_disc,
-      exists (select 1 from members m where m.unit_id = wk.unit_id and m.starts_at <= wk.t_state and m.ends_at > wk.t_state) as vig_now
-    from wk cross join cov
+  -- Una sola agregación por unidad y semana sobre la unión de: vigencia de cada programa de la unidad, semanas (0..12) con
+  -- alguna sesión ejecutada de un programa de la unidad y semanas con un registro confirmado de Disciplina dentro de un
+  -- programa Élite de la unidad. Sin uniones correlacionadas: cada fuente se lee una vez por índice.
+  mf as materialized (
+    select x.unit_id, x.w, bool_or(x.f_in) as in_force, bool_or(x.f_tr) as in_force_training, bool_or(x.f_el) as in_force_elite,
+      bool_or(x.f_vig) as vig_now, bool_or(x.f_at) as act_training, bool_or(x.f_ad) as act_disc
+    from (
+      select wk.unit_id, wk.w,
+        m.s_local <= wk.d1 and m.e_local > wk.d0 as f_in,
+        m.s_local <= wk.d1 and m.e_local > wk.d0 and m.service_focus in ('TRAINING', 'BOTH') as f_tr,
+        m.s_local <= wk.d1 and m.e_local > wk.d0 and m.package_tier = 'ELITE' as f_el,
+        m.starts_at <= wk.t_state and m.ends_at > wk.t_state as f_vig, false as f_at, false as f_ad
+      from wk join members m on m.unit_id = wk.unit_id
+      union all
+      select m.unit_id, (s.local_date - u.s_local) / 7, false, false, false, false, true, false
+      from members m join unit u on u.unit_id = m.unit_id
+      join public.athlete_training_sessions s on s.athlete_id = m.athlete_id and s.program_id = m.id
+      where s.completed_at <= p_cut and s.local_date >= u.s_local and s.local_date < u.s_local + 91
+      union all
+      select m.unit_id, (e.local_date - u.s_local) / 7, false, false, false, false, false, true
+      from members m join unit u on u.unit_id = m.unit_id
+      join private.discipline_day_events e on e.athlete_id = m.athlete_id and e.local_date >= m.s_local and e.local_date < m.e_local
+      where m.package_tier = 'ELITE' and e.action in ('DECLARE_MEAL', 'DECLARE_TRAINING') and e.actor_role = 'ATHLETE'
+        and e.after ->> 'status' in ('REALIZADO', 'PARCIAL', 'NO_REALIZADO') and e.created_at <= p_cut
+        and e.local_date >= u.s_local and e.local_date < u.s_local + 91
+    ) x
+    group by x.unit_id, x.w
   ),
   scored as (
-    select f.*, f.in_force and (f.obs_training or f.obs_disc) as observable,
-      f.in_force and (f.obs_training or f.obs_disc) and (f.act_training or (f.obs_disc and f.act_disc)) as active
-    from flags f
+    select wk.unit_id, wk.athlete_id, wk.origin_start, wk.w, wk.elapsed, wk.unknown, wk.chain_end, wk.t_state,
+      mf.in_force, mf.vig_now,
+      mf.in_force_training and coalesce(cov.sess_from <= wk.d0, false) as obs_training,
+      mf.in_force_elite and coalesce(cov.disc_from <= wk.d0, false) as obs_disc,
+      mf.act_training, mf.act_disc
+    from wk join mf on mf.unit_id = wk.unit_id and mf.w = wk.w
+    cross join cov
+  ),
+  flags as (
+    select s.*, s.in_force and (s.obs_training or s.obs_disc) as observable,
+      s.in_force and (s.obs_training or s.obs_disc) and (s.act_training or (s.obs_disc and s.act_disc)) as active
+    from scored s
   )
-  select s.unit_id, s.athlete_id, s.origin_start, s.w, s.elapsed, s.in_force, s.observable, s.active,
-    s.t_state <= p_cut,
-    case when s.unknown then null else s.vig_now end,
+  select f.unit_id, f.athlete_id, f.origin_start, f.w, f.elapsed, f.in_force, f.observable, f.active,
+    f.t_state <= p_cut,
+    case when f.unknown then null else f.vig_now end,
     case
-      when not s.elapsed or s.unknown then null
-      when s.chain_end <= s.t_state then false
-      when bool_or(s.in_force and not s.observable) over w then null
-      else bool_and(not s.in_force or s.active) over w
+      when not f.elapsed or f.unknown then null
+      when f.chain_end <= f.t_state then false
+      when bool_or(f.in_force and not f.observable) over w then null
+      else bool_and(not f.in_force or f.active) over w
     end
-  from scored s
-  window w as (partition by s.unit_id order by s.w rows between unbounded preceding and current row);
+  from flags f
+  window w as (partition by f.unit_id order by f.w rows between unbounded preceding and current row);
 $$;
 
 -- ------------------------------------------------------------------------------------------------ Super Admin: una fila por coach
