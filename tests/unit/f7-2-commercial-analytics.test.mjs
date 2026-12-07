@@ -3,13 +3,14 @@
 // línea), enlaces autorizados del detalle, paleta Cmd+K y contraste AA del mapa de calor en todos los preajustes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
-  CA_HEAT_MIX, CSV_COLUMNS, aggregatePayload, cohortStartMonth, analyticsCsv, analyticsErrorCode, analyticsStateFromParams, analyticsText, cacheKey,
+  CA_HEAT_MIX, CA_URL_KEYS, CSV_COLUMNS, aggregatePayload, cohortStartMonth, analyticsCsv, analyticsErrorCode, analyticsStateFromParams, analyticsText, cacheKey,
   cohortCell, cohortRows, columnLabel, coverageRows, csvCell, csvFileName, detailLinks, detailPayload, formatDelta, formatMonth,
   formatRate, funnelRows, heatLevel, nextAnalyticsParams, pageCount, rateDelta, withoutAnalyticsParams,
 } from '../../src/utils/commercialAnalytics.js';
 import { createAnalyticsCache, fetchCommercialAnalytics } from '../../src/services/commercialAnalyticsService.js';
-import { ADMIN_VIEWS, COACH_VIEWS, nextViewParams, viewFromParam } from '../../src/utils/commandCenterViews.js';
+import { ADMIN_VIEWS, ANALYTICS_URL_KEYS, COACH_VIEWS, nextViewParams, viewFromParam } from '../../src/utils/commandCenterViews.js';
 import { buildAdminPaletteItems, buildCoachPaletteItems, paletteDefaults, searchPalette } from '../../src/utils/commandPalette.js';
 import { buildSemanticTokens, contrastRatio, mixHex } from '../../src/utils/themeTokens.js';
 
@@ -41,6 +42,21 @@ test('vistas del Command Center: «analytics» existe y sus filtros solo viven e
   assert.equal(nextViewParams('view=analytics&ca=cohort&plan=elite', ADMIN_VIEWS, 'DASHBOARD').toString(), '');
   // F7.1 intacto: layout solo en «Hoy».
   assert.equal(nextViewParams('view=today&layout=board', COACH_VIEWS, 'ANALYTICS').toString(), 'view=analytics');
+});
+
+test('carga perezosa: el Command Center no importa el módulo del panel (solo el fragmento perezoso lo trae)', () => {
+  // Medido en la compilación: si commandCenterViews importa utils/commercialAnalytics.js, el fragmento compartido del
+  // Command Center pasa de ~0,8 KB a ~27 KB y el coach lo descarga aunque nunca abra la analítica.
+  const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+  for (const file of ['src/utils/commandCenterViews.js', 'src/utils/commandPalette.js', 'src/pages/CoachDashboard.jsx', 'src/pages/SuperAdminDashboard.jsx']) {
+    const staticImports = read(file).split(/\r?\n/).filter((line) => /^\s*import\s/.test(line));
+    assert.ok(!staticImports.some((line) => /commercialAnalytics|CommercialAnalyticsPanel/.test(line)), `${file} importa el módulo de la analítica`);
+  }
+  for (const file of ['src/pages/CoachDashboard.jsx', 'src/pages/SuperAdminDashboard.jsx']) {
+    assert.match(read(file), /lazy\(\(\) => import\('\.\.\/components\/CommercialAnalyticsPanel'\)\)/, `${file} sin import perezoso`);
+  }
+  assert.deepEqual([...ANALYTICS_URL_KEYS], ['ca', 'range', 'measure', 'plan']);
+  assert.equal(CA_URL_KEYS, ANALYTICS_URL_KEYS);
 });
 
 // ------------------------------------------------------------------------------------------------ parámetros

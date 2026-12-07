@@ -5,6 +5,7 @@
 // - Modelos de presentación: el embudo y las cohortes se explican con texto (cifra, denominador y estado), nunca solo con color.
 // - CSV de agregados: periodo, corte, conteos, denominadores y cobertura; sin identificadores, con protección contra fórmulas.
 // Contrato de las cifras: docs/F7_2_METRICS_CONTRACT.md.
+import { ANALYTICS_URL_KEYS } from './commandCenterViews.js';
 
 export const CA_RPC = 'genesis_commercial_analytics';
 export const CA_RANGES = Object.freeze(['30', '90', '180', 'ALL']);
@@ -13,7 +14,7 @@ export const CA_TABS = Object.freeze({ funnel: 'FUNNEL', cohort: 'COHORT' });
 export const CA_MEASURES = Object.freeze({ activity: 'ACTIVITY', vigency: 'VIGENCY', continuity: 'CONTINUITY' });
 export const CA_PLANS = Object.freeze(['ALL', 'IGNICION', 'EVOLUCION', 'ELITE']);
 /** Parámetros de URL propios del panel: se borran al salir de la vista de analítica. */
-export const CA_URL_KEYS = Object.freeze(['ca', 'range', 'measure', 'plan']);
+export const CA_URL_KEYS = ANALYTICS_URL_KEYS;
 export const CA_DETAIL_STATUSES = Object.freeze(['REACHED', 'NOT_REACHED', 'FUTURE', 'UNKNOWN']);
 /** Escalones del mapa de calor: proporción del acento mezclada con la superficie (una sola tonalidad, de claro a intenso). */
 export const CA_HEAT_MIX = Object.freeze([6, 12, 18, 26, 34]);
