@@ -1,5 +1,13 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+Estado del 7 diciembre (F7.2 del lote de diciembre, Analítica comercial): **F7.2 · CANDIDATA VERIFICADA EN DOCKER · ENSAYADA EN REVISIÓN SIN PERSISTIR · PENDIENTE DE APROBACIÓN PARA INSTALAR EN REVISIÓN.**
+- «F7.2 de diciembre» = Analítica comercial (embudos y cohortes) de Coach Élite y Super Admin. La F7.2 histórica (Women's Performance: registros e historial) conserva su numeración; su avance está en F6.
+- Base: `develop` = `f7-1-closed` = `43a8582`. Rama local `feat/fase-7-2-analytics` (candidata `706898b`), sin push.
+- **Una migración aditiva:** 7 funciones de solo lectura; ninguna tabla, fila, política, Edge ni bandera. Validada en Docker `genesis-f7`, espejo de revisión.
+- **Revisión:** suite y ensayo de instalación en transacciones revertidas, sin cambios persistentes. Producción no consultada.
+
+Véase la sección «Lote de actualización F7.2», `docs/CLOSING_REPORT_F7_2.md` y `docs/F7_2_CHECKPOINT.md`.
+
 Estado del 6 diciembre (F7.1 del lote de diciembre, Command Center): **F7.1 CERRADA EN REVISIÓN · candidata de interfaz aceptada contra revisión · hallazgo de servidor ajeno a F7.1 (D13 L.3).**
 - «F7.1 diciembre» = Command Center de Coach y Super Admin (solo interfaz). La F7 histórica (Women's Performance, F7.1–F7.4) conserva su numeración; sus avances se incorporaron en F6.
 - Base: `develop` = `f6-closed` = `981e8e8` (F6 aceptada por Diego e integrada; contiene `main` = `1063cd0`). Rama local `feat/fase-7-1-command-center-ui`, sin push.
@@ -526,3 +534,42 @@ búsqueda, «Hoy» y marca según plan) y al cierre visual del Super Admin.
 - **Revisión** (candidata compilada contra `genesis-f5-review`, servida en local; el Worker no se desplegó): E2E 139/139;
   D9 17/17; D10 PASS; barrido de 36 pantallas sin fallos, con las mismas o menos lecturas que la base; regresiones F1 32, F2 41, F3 24, F4 23, F5 40, alta 27 y F6 167/167; D13 en revisión con L.3 (8 lecturas simultáneas) cancelada por `statement_timeout`: hallazgo de servidor ajeno a F7.1, pendiente de otro encargo.
 - **Pendiente** (otro encargo): integración en `develop`, push o PR y publicación. F7.2 se decide por separado.
+
+## Lote de actualización F7.2 · Analítica comercial: embudos y cohortes (7 dic 2026)
+
+Numeración propia del lote: «F7.2 de diciembre» es la Analítica comercial. No sustituye F0–F11 de este mapa ni renumera la
+F7.2 histórica (Women's Performance: registros e historial), cuyo avance está en F6. Corresponde sobre todo a **F3.1**
+(Super Admin: resumen y coaches) y **F3.2** (tablero del coach), con **F3.4** (gráficos reales, ES/EN y accesibilidad): conversión,
+permanencia y tracción medidas con hechos fechados.
+
+**Contrato** (detalle en `docs/F7_2_METRICS_CONTRACT.md`):
+- **RPC de solo lectura** `genesis_commercial_analytics` (FUNNEL, COHORT, DETAIL).
+  - Identidad, rol, plan y asignación se validan en cada llamada.
+  - Agregados sin identificadores; detalle mínimo y paginado.
+  - Sin diarios, síntomas, fotos, Women's ni chat.
+- **Cuatro dimensiones** separadas, con denominadores: actividad observada, vigencia contractual, continuidad comprobada y datos no disponibles. Lo que no tiene fecha se marca como desconocido; nada se reconstruye con `updated_at`.
+- **Embudos:**
+  - coach: alta → programa → plan verificable → S4 → S8 → S10. S10 ≠ renovación;
+  - Super Admin: registro → licencia → primer atleta → tracción 5+.
+- **Cohortes:** coach S0–S12 por mes del programa de origen; Super Admin M0–M6 por mes de registro, con «Plan actual».
+- **Interfaz:**
+  - vista `?view=analytics` perezosa: «Hoy», el tablero, el roster y la ficha hacen 0 llamadas;
+  - gráfico y mapa de calor nativos con texto y CSV de agregados;
+  - ES/EN y AA en ambos temas.
+
+**Estado:**
+- **Docker:**
+  - suite SQL 51/51 y ciclo de migración 12/12;
+  - rendimiento con 149 atletas: analítica en serie con media ≤ 83 ms y C8 sin cancelaciones; «Hoy» sin degradación;
+  - E2E 75/75; F7.1 138/139 (AL.X: Edge no servida en el espejo);
+  - regresiones SQL sin cambios frente a la base;
+  - `npm run verify` correcto (230/230).
+- **Revisión:** suite 51/51 y ensayo aplicar → registrar → revertir, ambos en transacciones revertidas. Catálogo e historial (104) sin cambios.
+- **Cobertura parcial declarada:**
+  - alta por código genérico, pausas y cancelaciones, plan del coach, reasignación y licencias por la API directa no tienen fecha;
+  - Disciplina existe desde el 2 dic.
+
+  Detalle en el informe, sección C.
+- **Pendiente:**
+  - aprobación de Diego para instalar en revisión (informe, sección G) y aceptación alojada;
+  - en otro encargo: integración, push, Worker, publicación y la propuesta de captura de transiciones fechadas.

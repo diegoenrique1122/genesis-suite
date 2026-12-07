@@ -4,7 +4,7 @@
 //   node scripts/lab/f7-staging-install.mjs apply                -> ensayo en revisión (se revierte siempre)
 //   node scripts/lab/f7-staging-install.mjs apply --execute      -> aplica SOLO con la aprobación de Diego
 //   node scripts/lab/f7-staging-install.mjs register [--execute]
-//   node scripts/lab/f7-staging-install.mjs revert [--execute]   -> reversión exacta (ensayo sin --execute)
+//   node scripts/lab/f7-staging-install.mjs revert [--execute]   -> reversión exacta y retirada del historial, en una transacción (ensayo sin --execute)
 // Migración: 20261207010000_genesis_f7_2_commercial_analytics (7 funciones nuevas; ninguna tabla, columna, índice, política,
 // disparador, cron ni fila). Reversión: supabase/rollbacks/20261207010000_genesis_f7_2_commercial_analytics.revert.sql.
 // Mismo procedimiento que D13 y F6 (scripts/lab/d13-staging-install.mjs, f6-staging-install.mjs):
@@ -69,11 +69,22 @@ function runFile(sqlText, label) {
 const errorLine = (out) => redact(out).split('\n').filter((l) => /ERROR|GENESIS_|F72_/.test(l)).join(' ').slice(0, 600);
 
 // Cuerpo transaccional común de aplicar y revertir: datos intactos y huella exacta, o no se confirma nada.
-function guardedScript({ body, expected, label }) {
+// La reversión retira también la fila del historial (si está registrada), en la MISMA transacción, como en F6.
+const UNREGISTER = `do $unregister$
+begin
+  if exists (select 1 from supabase_migrations.schema_migrations where version > '${M.version}') then
+    raise exception 'F72_REVERT_LATER_VERSION_PRESENT';
+  end if;
+  delete from supabase_migrations.schema_migrations where version = '${M.version}' and name = '${M.name}';
+end
+$unregister$;`;
+
+function guardedScript({ body, expected, label, extra = '' }) {
   return `begin;
 ${DATA_HASH_FN}
 create temp table f72_guard on commit drop as select pg_temp.f72_data_hash() as h;
 ${body}
+${extra}
 do $guard$
 declare v_fp text;
 begin
@@ -140,9 +151,13 @@ begin
 end
 $applied$;
 ${stripTx(rev.text)}
+${UNREGISTER}
 do $reverted$
 declare v_fp text;
 begin
+  if (select count(*) from supabase_migrations.schema_migrations) <> (select n from f72_guard) then
+    raise exception 'F72_REHEARSE_UNREGISTER_COUNT';
+  end if;
   if pg_temp.f72_data_hash() <> (select h from f72_guard) then raise exception 'F72_REHEARSE_REVERT_DATA_CHANGED'; end if;
   select (${FP_SQL}) into v_fp;
   if v_fp <> '${STATES.base}' then raise exception 'F72_REHEARSE_REVERT_NOT_BASE %', v_fp; end if;
@@ -157,7 +172,7 @@ $reverted$;
   console.log(`F7.2 · ensayo completo en revisión (una transacción revertida):
   aplicar ${mig.sha256.slice(0, 12)}… → huella = estado f72 de Docker, filas previas intactas
   registrar ${M.version} tras ${M.previous} (texto con el mismo sha256, sin versión posterior)
-  revertir ${rev.sha256.slice(0, 12)}… → huella = base exacta, filas previas intactas
+  revertir ${rev.sha256.slice(0, 12)}… y retirar la fila del historial → huella = base exacta, filas previas intactas
   después: catálogo de revisión sin cambios; historial ${total}`);
   process.exit(0);
 }
@@ -174,7 +189,7 @@ if (action === 'apply' || action === 'revert') {
   if (isApply && before === STATES.f72) fail('F7.2 ya está aplicada en revisión (catálogo = estado f72); no se reaplica.');
   if (!isApply && before === STATES.base) fail('F7.2 no está aplicada en revisión (catálogo = base); no hay nada que revertir.');
   if (before !== STATES[from]) fail(`el catálogo de revisión no es el estado previo probado (${from}):\n  esperado ${STATES[from]}\n  actual   ${before}`);
-  const r = runFile(guardedScript({ body: stripTx(source.text), expected: STATES[to], label }), label.toLowerCase());
+  const r = runFile(guardedScript({ body: stripTx(source.text), expected: STATES[to], label, extra: isApply ? '' : UNREGISTER }), label.toLowerCase());
   const out = `${r.stdout}\n${r.stderr}`;
   if (!execute) {
     const fp = out.match(new RegExp(`F72_${label}_DRY_RUN_OK ([0-9a-f|]+)`))?.[1];
@@ -186,7 +201,7 @@ if (action === 'apply' || action === 'revert') {
   if (r.status !== 0) fail(`${isApply ? 'aplicación' : 'reversión'} de ${source.path} no realizada (la transacción no confirmó nada): ${errorLine(out)}`);
   const after = fingerprint();
   if (after !== STATES[to]) fail(`confirmada, pero el catálogo NO es el estado probado (${to}):\n  esperado ${STATES[to]}\n  actual   ${after}`);
-  console.log(`F7.2 · ${isApply ? 'aplicada' : 'revertida'} en revisión (sha256 ${source.sha256.slice(0, 12)}…). Catálogo idéntico al estado ${to} probado en Docker; filas previas sin cambios.\n  huella ${after}`);
+  console.log(`F7.2 · ${isApply ? 'aplicada' : 'revertida y retirada del historial'} en revisión (sha256 ${source.sha256.slice(0, 12)}…). Catálogo idéntico al estado ${to} probado en Docker; filas previas sin cambios.\n  huella ${after}`);
   process.exit(0);
 }
 

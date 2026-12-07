@@ -1,0 +1,78 @@
+F7.2 · E2E de interfaz en genesis-f7 (f7200539a)
+  ✓ K0       paquete compilado contra el laboratorio, sin el ref de producción, con el panel en un fragmento propio; candidata 706898b · CommercialAnalyticsPanel-Bdr3j7sT.js
+  ✓ SETUP    Super Admin, coach Élite (8 atletas con historia), coach Evolución (1 atleta)
+  ✓ L.1      Roster, «Hoy» (lista y tablero), Seguimiento y ficha: 0 llamadas de analítica y fragmento del panel sin descargar · 0 llamadas · 0 fragmentos
+  ✓ N.1      Menú → «Embudos y cohortes»: URL ?view=analytics, 1 llamada FUNNEL con rango 90 y zona del navegador; fragmento cargado al abrir · /coach?view=analytics · [{"action":"FUNNEL","payload":{"range":"90","zone":"America/Mexico_City"},"at":1796679588674}]
+  ✓ F.1      Embudo: 6 etapas en orden (alta → programa → plan verificable → S4 → S8 → S10) · ENTRY,PROGRAM,PLAN,S4,S8,S10
+  ✓ F.2      Alta del periodo de 90 días = 5 (los registrados hace 105–110 días quedan fuera) · 5
+  ✓ F.3      Comparación oculta con motivo en texto (cobertura o muestra) · Comparación oculta: el periodo anterior empieza antes de la cobertura de alguna fuente.
+  ✓ F.4      Lectura bajo el puntero con cifra, tasa del paso y denominador · Semana 4: 3 · 100 % del paso anterior (3/3) · 60 % de la entrada
+  ✓ CE1.C    coach Élite escritorio ES oscuro · embudo: contraste AA · 207 textos · peor 7.68:1 («Denominador: el paso anterior con el plazo cumplido.»)
+  ✓ CE1.N    coach Élite escritorio ES oscuro · embudo: controles con nombre accesible
+  ✓ CE1.L    coach Élite escritorio ES oscuro · embudo: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
+  ✓ LZ.1     Una llamada por filtro efectivo: 30 días = 1, volver a 90 = 0, Cohortes = 1, cambiar de medida = 0 · 30:1 90:0 cohortes:1 medida:0
+  ✓ U.1      Filtros en la URL sin valores por defecto · /coach?view=analytics&ca=cohort&measure=continuity
+  ✓ H.1      Mapa de calor: cohortes por mes de inicio del programa de origen (al menos 2 meses) · dic 2026 | nov 2026 | oct 2026 | sept 2026
+  ✓ H.2      Cada celda lleva texto (tasa con n/denominador o estado en palabras) y nombre accesible; el color solo con evidencia suficiente · [{"state":"FUTURE","level":"none","text":"Ventana futura","label":"dic 2026 · S0 · Continuidad comprobada · Ventana futura · 1 futuras. Ver unidades de la celda"},{"state":"FUTURE","level":"none","text":"Ventana futura","label":"dic 2026 · 
+  ✓ CE2.C    coach Élite escritorio ES oscuro · cohortes: contraste AA · 144 textos · peor 6.65:1 («80–100»)
+  ✓ CE2.N    coach Élite escritorio ES oscuro · cohortes: controles con nombre accesible
+  ✓ CE2.L    coach Élite escritorio ES oscuro · cohortes: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
+  ✓ A.1      Foco visible con teclado en las celdas (contorno sólido ≥ 2 px) · {"style":"solid","width":3,"color":"rgb(255, 255, 255)","cls":"genesis-ca__cell"}
+  ✓ D.1      Celda → detalle: 1 llamada DETAIL (COHORT) con mes, columna y medida; sin identificadores visibles · [{"action":"DETAIL","payload":{"range":"90","zone":"America/Mexico_City","view":"COHORT","month":"2026-12","column":"S0","measure":"ACTIVITY","page":"0"},"at":1796679591413}]
+  ✓ D.2      Etapa → detalle: «Alcanzado» lista a los 4 atletas con programa (Ángela, Bruno, Camila, Elena), con «Abrir ficha» y «Abrir chat» · 4 · Ángela Núñez f7200539a | Bruno Peña f7200539a | Camila Ibáñez f7200539a | Elena Ávila f7200539a
+  ✓ D.3      «No alcanzado» muestra al atleta sin programa (Diego)
+  ✓ CE3.C    coach Élite escritorio ES oscuro · detalle: contraste AA · 14 textos · peor 7.67:1 («Detalle de»)
+  ✓ CE3.N    coach Élite escritorio ES oscuro · detalle: controles con nombre accesible
+  ✓ CE3.L    coach Élite escritorio ES oscuro · detalle: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
+  ✓ D.4      «Abrir ficha» lleva a la ficha autorizada · /coach/client/<uuid>?tab=overview
+  ✓ B.1      Atrás desde la ficha: vuelve a «Embudos y cohortes» con la URL intacta, el panel se monta de nuevo (1 llamada) y sin diálogo abierto · /coach?view=analytics · {"same":false,"marker":"object","open":0} · llamadas 1
+  ✓ X.1      CSV: BOM UTF-8, CRLF, cabecera de agregados, filas de etapas y cobertura, sin identificadores ni nombres · 24 líneas · genesis-analitica-coach-funnel-90-2026-12-07.csv
+  ✓ U.2      Enlace directo / recarga con ?ca=cohort&range=180&measure=vigency restaura pestaña, periodo y medida
+  ✓ B.2      Atrás/Adelante entre «Hoy» y la analítica: «Hoy» sin filtros de analítica y la analítica con los suyos · /coach?view=today ← /coach?view=analytics&ca=cohort&range=180&measure=vigency
+  ✓ L.2      «Hoy» al salir y al volver con Adelante: 0 llamadas de analítica; volver con Atrás a la analítica: 1 (vista reabierta) · hoy 0 · atrás 1 · adelante 0
+  ✓ K.1      Ctrl+K «embudo» → primera opción «Embudos y cohortes» y Enter abre la vista · view:analytics · /coach?view=analytics
+  ✓ E.1      Sin errores de consola ni de página
+  ✓ M.1      Móvil EN, tema claro: título en inglés y una sola llamada · Funnels and cohorts · light · 1
+  ✓ CE4.C    coach Élite móvil EN claro · embudo: contraste AA · 206 textos · peor 5.17:1 («Export CSV»)
+  ✓ CE4.N    coach Élite móvil EN claro · embudo: controles con nombre accesible
+  ✓ CE4.L    coach Élite móvil EN claro · embudo: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
+  ✓ M.2      Columnas de cohorte en inglés (W0–W12) · Cohort Units W0 W1 W2 W4 W8 W10 W12 
+  ✓ CE5.C    coach Élite móvil EN claro · cohortes: contraste AA · 144 textos · peor 5.17:1 («Export CSV»)
+  ✓ CE5.N    coach Élite móvil EN claro · cohortes: controles con nombre accesible
+  ✓ CE5.L    coach Élite móvil EN claro · cohortes: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
+  ✓ R.1      prefers-reduced-motion: sin animaciones en el panel · none|none
+  ✓ E.2      Sin errores de consola ni de página
+  ✓ R.2      Con movimiento permitido el indicador de carga sí gira · genesis-ca-spin
+  ✓ V.1      Coach Evolución: sin entrada en el menú ni en la paleta; el enlace directo cae en «Mi Tribu»; 0 llamadas de analítica · menú 0 · paleta  · 0
+  ✓ SA1.L    Super Admin escritorio EN claro: el resumen no llama a la analítica ni descarga el panel · 0
+  ✓ SA1.F    Super Admin escritorio EN claro: embudo de coaches (registro → licencia → primer atleta → tracción 5+) · ENTRY,LICENSE,FIRST_ATHLETE,TRACTION_5 · 1
+  ✓ SA11.C   Super Admin escritorio EN claro · embudo: contraste AA · 117 textos · peor 5.17:1 («Export CSV»)
+  ✓ SA11.N   Super Admin escritorio EN claro · embudo: controles con nombre accesible
+  ✓ SA11.L   Super Admin escritorio EN claro · embudo: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
+  ✓ SA1.P    Super Admin escritorio EN claro: «Plan actual» Élite → 1 llamada con plan ELITE y ?plan=elite en la URL · /super-admin?view=analytics&plan=elite
+  ✓ SA1.D    Super Admin escritorio EN claro: detalle con el coach Élite (sin el de Evolución), sin identificadores visibles · 1
+  ✓ SA1.O    Super Admin escritorio EN claro: «Ver coach» abre el resumen con ese coach desplegado y limpia los filtros de la URL · /super-admin
+  ✓ SA1.H    Super Admin escritorio EN claro: cohortes M0–M6 por mes de registro · Cohort Units M0 M1 M2 M3 M4 M5 M6 
+  ✓ SA12.C   Super Admin escritorio EN claro · cohortes: contraste AA · 83 textos · peor 5.17:1 («Export CSV»)
+  ✓ SA12.N   Super Admin escritorio EN claro · cohortes: controles con nombre accesible
+  ✓ SA12.L   Super Admin escritorio EN claro · cohortes: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
+  ✓ SA1.X    Super Admin escritorio EN claro: CSV de cohortes con plan ELITE, celdas por medida y sin identificadores ni nombres · genesis-analitica-admin-cohort-90-2026-12-07.csv
+  ✓ SA1.E    Super Admin escritorio EN claro: sin errores de consola ni de página
+  ✓ SA2.L    Super Admin móvil ES oscuro: el resumen no llama a la analítica ni descarga el panel · 0
+  ✓ SA2.F    Super Admin móvil ES oscuro: embudo de coaches (registro → licencia → primer atleta → tracción 5+) · ENTRY,LICENSE,FIRST_ATHLETE,TRACTION_5 · 1
+  ✓ SA21.C   Super Admin móvil ES oscuro · embudo: contraste AA · 117 textos · peor 7.68:1 («Denominador: el paso anterior con el plazo cumplido.»)
+  ✓ SA21.N   Super Admin móvil ES oscuro · embudo: controles con nombre accesible
+  ✓ SA21.L   Super Admin móvil ES oscuro · embudo: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
+  ✓ SA2.P    Super Admin móvil ES oscuro: «Plan actual» Élite → 1 llamada con plan ELITE y ?plan=elite en la URL · /super-admin?view=analytics&plan=elite
+  ✓ SA2.D    Super Admin móvil ES oscuro: detalle con el coach Élite (sin el de Evolución), sin identificadores visibles · 1
+  ✓ SA2.O    Super Admin móvil ES oscuro: «Ver coach» abre el resumen con ese coach desplegado y limpia los filtros de la URL · /super-admin
+  ✓ SA2.H    Super Admin móvil ES oscuro: cohortes M0–M6 por mes de registro · Cohorte Unidades M0 M1 M2 M3 M4 M5 M6 
+  ✓ SA22.C   Super Admin móvil ES oscuro · cohortes: contraste AA · 83 textos · peor 6.65:1 («80–100»)
+  ✓ SA22.N   Super Admin móvil ES oscuro · cohortes: controles con nombre accesible
+  ✓ SA22.L   Super Admin móvil ES oscuro · cohortes: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
+  ✓ SA2.X    Super Admin móvil ES oscuro: CSV de cohortes con plan ELITE, celdas por medida y sin identificadores ni nombres · genesis-analitica-admin-cohort-90-2026-12-07.csv
+  ✓ SA2.E    Super Admin móvil ES oscuro: sin errores de consola ni de página
+  ✓ CLEAN    limpieza: base idéntica a la instantánea inicial (todas las tablas, auth y storage)
+  ✓ PROD     ninguna petición a producción · 0
+F7.2 · E2E de interfaz: 75/75 correctas · <repo>\.lab\f72\ui\f72-ui.json
+exit=0

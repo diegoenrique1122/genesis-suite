@@ -1,0 +1,334 @@
+{
+  "at": "2026-12-07T20:54:38.304Z",
+  "lab": "genesis-f7",
+  "run": "680d4f",
+  "serial": 30,
+  "parallelRounds": 10,
+  "data": {
+    "seedSeconds": 7,
+    "coachAthletes": 149,
+    "coachPrograms": 198,
+    "coachSessions": 5560,
+    "disciplineEvents": 23776,
+    "coaches": 61,
+    "programsTotal": 404,
+    "sessionsTotal": 5560,
+    "licenseEvents": 59
+  },
+  "hoy": {
+    "before": {
+      "c1": {
+        "n": 30,
+        "mean": 319.7,
+        "p50": 316,
+        "p95": 386.4,
+        "max": 439.1,
+        "bytes": 17459,
+        "memory": {
+          "peakOverBaselineMb": 31.4,
+          "peakProcessMb": 31.4
+        }
+      },
+      "c8": {
+        "n": 80,
+        "mean": 823.2,
+        "p50": 821.8,
+        "p95": 900.2,
+        "max": 923.2,
+        "rounds": {
+          "n": 10,
+          "mean": 846.4,
+          "p50": 847.1,
+          "p95": 925,
+          "max": 925
+        },
+        "memory": {
+          "peakOverBaselineMb": 228.3,
+          "peakProcessMb": 32.9
+        }
+      }
+    },
+    "after": {
+      "c1": {
+        "n": 30,
+        "mean": 263.9,
+        "p50": 264.8,
+        "p95": 297.2,
+        "max": 306.4,
+        "bytes": 17459,
+        "memory": {
+          "peakOverBaselineMb": 31.5,
+          "peakProcessMb": 31.5
+        }
+      },
+      "c8": {
+        "n": 80,
+        "mean": 720.2,
+        "p50": 718.9,
+        "p95": 773.9,
+        "max": 798.2,
+        "rounds": {
+          "n": 10,
+          "mean": 745.2,
+          "p50": 732.5,
+          "p95": 799,
+          "max": 799
+        },
+        "memory": {
+          "peakOverBaselineMb": 213.6,
+          "peakProcessMb": 33.1
+        }
+      }
+    }
+  },
+  "analytics": {
+    "coachFunnel90": {
+      "c1": {
+        "n": 30,
+        "mean": 79.7,
+        "p50": 79.6,
+        "p95": 88.1,
+        "max": 91,
+        "bytes": 2226,
+        "memory": {
+          "peakOverBaselineMb": 4.3,
+          "peakProcessMb": 23.8
+        }
+      }
+    },
+    "coachFunnelAll": {
+      "c1": {
+        "n": 30,
+        "mean": 82.6,
+        "p50": 81.7,
+        "p95": 98.2,
+        "max": 98.3,
+        "bytes": 2225,
+        "memory": {
+          "peakOverBaselineMb": 0.1,
+          "peakProcessMb": 23.8
+        }
+      }
+    },
+    "coachCohortAll": {
+      "c1": {
+        "n": 30,
+        "mean": 67.9,
+        "p50": 66.7,
+        "p95": 80.4,
+        "max": 82.5,
+        "bytes": 9675,
+        "memory": {
+          "peakOverBaselineMb": 0.2,
+          "peakProcessMb": 23.8
+        }
+      }
+    },
+    "coachDetailFunnel": {
+      "c1": {
+        "n": 30,
+        "mean": 17.8,
+        "p50": 15.6,
+        "p95": 29.6,
+        "max": 30.2,
+        "bytes": 8927,
+        "memory": {
+          "peakOverBaselineMb": 0,
+          "peakProcessMb": 23.8
+        }
+      }
+    },
+    "coachDetailCohort": {
+      "c1": {
+        "n": 30,
+        "mean": 62.7,
+        "p50": 63.5,
+        "p95": 71.4,
+        "max": 71.4,
+        "bytes": 5546,
+        "memory": {
+          "peakOverBaselineMb": 0.1,
+          "peakProcessMb": 23.8
+        }
+      }
+    },
+    "adminFunnelAll": {
+      "c1": {
+        "n": 30,
+        "mean": 32.1,
+        "p50": 31.6,
+        "p95": 45.4,
+        "max": 53,
+        "bytes": 1305,
+        "memory": {
+          "peakOverBaselineMb": 3.7,
+          "peakProcessMb": 23.8
+        }
+      }
+    },
+    "adminCohortAll": {
+      "c1": {
+        "n": 30,
+        "mean": 29.9,
+        "p50": 30.1,
+        "p95": 38.7,
+        "max": 39.3,
+        "bytes": 19025,
+        "memory": {
+          "peakOverBaselineMb": 3.3,
+          "peakProcessMb": 23.8
+        }
+      }
+    },
+    "adminDetailFunnel": {
+      "c1": {
+        "n": 30,
+        "mean": 27.8,
+        "p50": 29.2,
+        "p95": 34.1,
+        "max": 35.4,
+        "bytes": 8335,
+        "memory": {
+          "peakOverBaselineMb": 0,
+          "peakProcessMb": 23.8
+        }
+      }
+    },
+    "coachMixC8": {
+      "n": 80,
+      "mean": 133.5,
+      "p50": 153.5,
+      "p95": 197.4,
+      "max": 213.7,
+      "rounds": {
+        "n": 10,
+        "mean": 180.7,
+        "p50": 180.6,
+        "p95": 214.5,
+        "max": 214.5
+      },
+      "memory": {
+        "peakOverBaselineMb": 0.1,
+        "peakProcessMb": 23.8
+      }
+    },
+    "adminMixC8": {
+      "n": 80,
+      "mean": 45.7,
+      "p50": 45.5,
+      "p95": 58.9,
+      "max": 64,
+      "rounds": {
+        "n": 10,
+        "mean": 53.3,
+        "p50": 51.3,
+        "p95": 64.8,
+        "max": 64.8
+      },
+      "memory": {
+        "peakOverBaselineMb": 0,
+        "peakProcessMb": 23.8
+      }
+    }
+  },
+  "probes": {
+    "hoy": {
+      "P0": {
+        "vmHwmMb": 20.6,
+        "rssAnonMb": 3.3
+      },
+      "P1": {
+        "vmHwmMb": 119.2,
+        "rssAnonMb": 22.8
+      },
+      "contextsMb": 6.3,
+      "status": 0
+    },
+    "coachFunnel": {
+      "P0": {
+        "vmHwmMb": 20.6,
+        "rssAnonMb": 3.3
+      },
+      "P1": {
+        "vmHwmMb": 87.3,
+        "rssAnonMb": 13
+      },
+      "contextsMb": 5.1,
+      "status": 0
+    },
+    "coachCohort": {
+      "P0": {
+        "vmHwmMb": 20.6,
+        "rssAnonMb": 3.3
+      },
+      "P1": {
+        "vmHwmMb": 85.4,
+        "rssAnonMb": 10.9
+      },
+      "contextsMb": 4.9,
+      "status": 0
+    },
+    "adminCohort": {
+      "P0": {
+        "vmHwmMb": 20.6,
+        "rssAnonMb": 3.3
+      },
+      "P1": {
+        "vmHwmMb": 62.8,
+        "rssAnonMb": 9.2
+      },
+      "contextsMb": 4.9,
+      "status": 0
+    }
+  },
+  "zoneCatalog": 1196,
+  "host": {
+    "cpus": 12,
+    "settings": {
+      "jit": "on",
+      "max_connections": "100",
+      "server_version": "17.6",
+      "shared_buffers": "16384",
+      "work_mem": "4096"
+    }
+  },
+  "errors": [],
+  "results": [
+    {
+      "id": "D.1",
+      "description": "Cartera de 149 atletas (tope Élite) con historial y red de 60 coaches",
+      "ok": true,
+      "detail": "149 atletas · 61 coaches"
+    },
+    {
+      "id": "P.1",
+      "description": "Analítica en serie: media < 500 ms en cada consulta (coach y Super Admin)",
+      "ok": true,
+      "detail": "coachFunnel90 79.7 · coachFunnelAll 82.6 · coachCohortAll 67.9 · coachDetailFunnel 17.8 · coachDetailCohort 62.7 · adminFunnelAll 32.1 · adminCohortAll 29.9 · adminDetailFunnel 27.8"
+    },
+    {
+      "id": "P.2",
+      "description": "Concurrencia 8: 0 cancelaciones (57014) y 0 errores en coach y Super Admin",
+      "ok": true,
+      "detail": "0/0 cancelaciones · 0/0 errores"
+    },
+    {
+      "id": "P.3",
+      "description": "Sin errores en ninguna lectura en serie",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "id": "P.4",
+      "description": "«Hoy» con F7.2 aplicada sin degradación reproducible (media en serie dentro de ±20 % o ±15 ms; 0 cancelaciones con C8)",
+      "ok": true,
+      "detail": "antes 319.7 → después 263.9 ms"
+    },
+    {
+      "id": "Z",
+      "description": "Limpieza: la base queda idéntica a la instantánea inicial (todas las tablas de public, private, auth y Storage)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

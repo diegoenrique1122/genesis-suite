@@ -1,0 +1,41 @@
+F7.2 · npm run verify con el contenido exacto de 706898b (ejecutado justo antes del commit, sin cambios después): exit 0
+verify-write-result OK
+verify-lint-changed OK
+verify-lab-scripts OK
+verify-coach-nutrition-gate OK
+verify-revalidation OK
+verify-read-errors OK
+verify-legacy-edits OK
+verify-training-report: OK
+verify-workout-performance-v2: OK
+verify-training-execution-audit: OK
+verify-trainer-pro-flag: OK
+verify-admin-analytics: OK
+Discipline prescribed-meal integrity (F3): OK
+✔ paleta del coach: invitaciones solo si están habilitadas y autorizadas; búsqueda ES/EN sin acentos (6.9199ms)
+✔ paleta del Super Admin: solo entidades y acciones publicadas de lo cargado (2.5523ms)
+✔ estado en la URL: valores por defecto, desconocidos y plan solo para Super Admin (3.8563ms)
+✔ vistas del Command Center: «analytics» existe y sus filtros solo viven en su vista (0.6232ms)
+✔ carga perezosa: el Command Center no importa el módulo del panel (solo el fragmento perezoso lo trae) (4.7067ms)
+✔ payload del agregado: se valida antes de enviarlo (4.9093ms)
+✔ payload del detalle: etapa por rol, estado, mes, columna, medida y página acotada (2.1264ms)
+✔ caché por acción y payload, lecturas en curso compartidas y errores del servidor (2.9729ms)
+✔ tasas: «Sin datos» sin denominador; 0 % solo medido; diferencias en puntos (32.8972ms)
+✔ embudo: barras proporcionales a la entrada, tasas del servidor y comparación por etapa (1.4437ms)
+✔ cohortes: estados con texto, evidencia insuficiente sin color y escalones de una sola tonalidad (1.9191ms)
+✔ CSV: protección contra fórmulas, comillas, separadores y saltos de línea (1.7135ms)
+✔ CSV del embudo y de cohortes: periodo, corte, conteos, denominadores y cobertura; sin identificadores (10.179ms)
+✔ detalle: ficha y chat solo con identificadores válidos (0.6878ms)
+✔ paleta: «Embudos y cohortes» solo para Coach Élite autorizado y siempre para el Super Admin (4.7112ms)
+✔ contraste AA: texto de celdas y leyenda sobre los 5 escalones, tinta del botón y foco, en todos los preajustes (13.9397ms)
+ℹ tests 230
+ℹ suites 0
+ℹ pass 230
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+dist/assets/CommercialAnalyticsPanel-CLnQw_y6.js    48.52 kB │ gzip:  15.45 kB
+✓ built in 2.91s
+
+git diff --check: limpio
