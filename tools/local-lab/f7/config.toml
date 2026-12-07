@@ -1,0 +1,43 @@
+# Laboratorio local de F7.2 de diciembre (Analítica comercial: embudos y cohortes). Esquema espejo de revisión (F6 instalada,
+# sin SQL de F7.1). Lo copia `GENESIS_LAB=genesis-f7 npm run lab:f0:up` a .lab/f7lab/supabase/config.toml.
+# Puertos 54540-54549: no solapan con genesis-f6 (54530-54539), genesis-f5 (54520-54529), genesis-f4 (54510-54519), genesis-f3 (54500-54509), genesis-f2 (54490-54499), genesis-f1 (54480-54489), genesis-local-lab (54321-54329), genesis-a25 (54420-54429), genesis-f0 (54460-54469)
+# ni con el laboratorio de restauración de producción (54470-54479).
+# Storage y Edge Runtime quedan activos como en F6 (alta, evidencia de comidas y función interna de retención).
+project_id = "genesis-f7"
+
+[api]
+enabled = true
+port = 54541
+
+[db]
+port = 54542
+shadow_port = 54540
+major_version = 17
+
+[db.pooler]
+enabled = false
+port = 54549
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+port = 54543
+
+[inbucket]
+enabled = false
+port = 54544
+
+[storage]
+enabled = true
+
+[edge_runtime]
+enabled = true
+
+[analytics]
+enabled = false
+port = 54547
+
+[auth]
+enable_signup = false
