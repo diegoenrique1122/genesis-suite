@@ -16,7 +16,7 @@ F7.2 · E2E de interfaz en genesis-f5-review (tmavvpogmyhecocmhrtz) (f7292ada2)
   ✓ LZ.1     Una llamada por filtro efectivo: 30 días = 1, volver a 90 = 0, Cohortes = 1, cambiar de medida = 0 · 30:1 90:0 cohortes:1 medida:0
   ✓ U.1      Filtros en la URL sin valores por defecto · /coach?view=analytics&ca=cohort&measure=continuity
   ✓ H.1      Mapa de calor: cohortes por mes de inicio del programa de origen (al menos 2 meses) · dic 2026 | nov 2026 | oct 2026 | sept 2026
-  ✓ H.2      Cada celda lleva texto (tasa con n/denominador o estado en palabras) y nombre accesible; el color solo con evidencia suficiente · [{"state":"FUTURE","level":"none","text":"Ventana futura","label":"dic 2026 · S0 · Continuidad comprobada · Ventana futura · 1 futuras. Ver unidades de la celda"},{"state":"FUTURE","level":"none","text":"Ventana futura","label":"dic 2026 · 
+  ✓ H.2      Cada celda lleva texto (tasa con n/denominador o estado en palabras) y nombre accesible; el color solo con evidencia suficiente · [{"state":"FUTURE","level":"none","text":"Ventana futura","label":"dic 2026 · S0 · Continuidad comprobada · Ventana futura · 1 futuras. Ver unidades de la celda"},{"state":"FUTURE","level":"none","text":"Ventana futura","label":"dic 2026 ·
   ✓ CE2.C    coach Élite escritorio ES oscuro · cohortes: contraste AA · 144 textos · peor 6.65:1 («80–100»)
   ✓ CE2.N    coach Élite escritorio ES oscuro · cohortes: controles con nombre accesible
   ✓ CE2.L    coach Élite escritorio ES oscuro · cohortes: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
@@ -39,7 +39,7 @@ F7.2 · E2E de interfaz en genesis-f5-review (tmavvpogmyhecocmhrtz) (f7292ada2)
   ✓ CE4.C    coach Élite móvil EN claro · embudo: contraste AA · 206 textos · peor 5.17:1 («Export CSV»)
   ✓ CE4.N    coach Élite móvil EN claro · embudo: controles con nombre accesible
   ✓ CE4.L    coach Élite móvil EN claro · embudo: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
-  ✓ M.2      Columnas de cohorte en inglés (W0–W12) · Cohort Units W0 W1 W2 W4 W8 W10 W12 
+  ✓ M.2      Columnas de cohorte en inglés (W0–W12) · Cohort Units W0 W1 W2 W4 W8 W10 W12
   ✓ CE5.C    coach Élite móvil EN claro · cohortes: contraste AA · 144 textos · peor 5.17:1 («Export CSV»)
   ✓ CE5.N    coach Élite móvil EN claro · cohortes: controles con nombre accesible
   ✓ CE5.L    coach Élite móvil EN claro · cohortes: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
@@ -55,7 +55,7 @@ F7.2 · E2E de interfaz en genesis-f5-review (tmavvpogmyhecocmhrtz) (f7292ada2)
   ✓ SA1.P    Super Admin escritorio EN claro: «Plan actual» Élite → 1 llamada con plan ELITE y ?plan=elite en la URL · /super-admin?view=analytics&plan=elite
   ✓ SA1.D    Super Admin escritorio EN claro: detalle con el coach Élite (sin el de Evolución), sin identificadores visibles · 5
   ✓ SA1.O    Super Admin escritorio EN claro: «Ver coach» abre el resumen con ese coach desplegado y limpia los filtros de la URL · /super-admin
-  ✓ SA1.H    Super Admin escritorio EN claro: cohortes M0–M6 por mes de registro · Cohort Units M0 M1 M2 M3 M4 M5 M6 
+  ✓ SA1.H    Super Admin escritorio EN claro: cohortes M0–M6 por mes de registro · Cohort Units M0 M1 M2 M3 M4 M5 M6
   ✓ SA12.C   Super Admin escritorio EN claro · cohortes: contraste AA · 92 textos · peor 5.17:1 («Export CSV»)
   ✓ SA12.N   Super Admin escritorio EN claro · cohortes: controles con nombre accesible
   ✓ SA12.L   Super Admin escritorio EN claro · cohortes: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
@@ -69,7 +69,7 @@ F7.2 · E2E de interfaz en genesis-f5-review (tmavvpogmyhecocmhrtz) (f7292ada2)
   ✓ SA2.P    Super Admin móvil ES oscuro: «Plan actual» Élite → 1 llamada con plan ELITE y ?plan=elite en la URL · /super-admin?view=analytics&plan=elite
   ✓ SA2.D    Super Admin móvil ES oscuro: detalle con el coach Élite (sin el de Evolución), sin identificadores visibles · 5
   ✓ SA2.O    Super Admin móvil ES oscuro: «Ver coach» abre el resumen con ese coach desplegado y limpia los filtros de la URL · /super-admin
-  ✓ SA2.H    Super Admin móvil ES oscuro: cohortes M0–M6 por mes de registro · Cohorte Unidades M0 M1 M2 M3 M4 M5 M6 
+  ✓ SA2.H    Super Admin móvil ES oscuro: cohortes M0–M6 por mes de registro · Cohorte Unidades M0 M1 M2 M3 M4 M5 M6
   ✓ SA22.C   Super Admin móvil ES oscuro · cohortes: contraste AA · 92 textos · peor 6.65:1 («80–100»)
   ✓ SA22.N   Super Admin móvil ES oscuro · cohortes: controles con nombre accesible
   ✓ SA22.L   Super Admin móvil ES oscuro · cohortes: sin desbordamiento horizontal ni recortes (todo dentro del viewport salvo tablas con desplazamiento propio)
