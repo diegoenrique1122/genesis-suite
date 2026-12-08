@@ -191,13 +191,21 @@ const SAMPLER = () => {
     state.max = Math.max(state.max, roots.size);
     const key = [...roots.keys()].join(',');
     if (key !== state.last) { state.timeline.push({ t, visible: [...roots.keys()] }); state.last = key; }
+    if (state.ready && state.readyAt === null) { const el = document.querySelector(state.ready); if (el && shown(el)) state.readyAt = t; }
     requestAnimationFrame(sample);
   };
   window.__f72b = {
-    start() { state.on = true; state.t0 = performance.now(); requestAnimationFrame(sample); },
+    // `ready`: selector de la pantalla operativa; `readyAt` es el primer fotograma en que se ve encima de todo.
+    start(ready = null) { state.on = true; state.t0 = performance.now(); state.ready = ready; state.readyAt = null; requestAnimationFrame(sample); },
     stop() {
       state.on = false;
-      return { frames: state.frames, maxSimultaneous: state.max, instances: [...state.instances.values()], timeline: state.timeline.slice(0, 40) };
+      // Resource Timing desde el envío (ms relativos): fragmentos de la app y peticiones a la API, sin parámetros.
+      const resources = performance.getEntriesByType('resource').filter((e) => e.startTime >= state.t0).slice(0, 80).map((e) => {
+        const url = new URL(e.name);
+        return { host: url.port, path: url.pathname, start: Math.round(e.startTime - state.t0), end: Math.round(e.responseEnd - state.t0) };
+      });
+      return { frames: state.frames, maxSimultaneous: state.max, instances: [...state.instances.values()], timeline: state.timeline.slice(0, 40),
+        readyAt: state.readyAt, resources };
     },
   };
 };
@@ -442,7 +450,7 @@ async function bootProbe(key, label) {
     await page.locator('input[type="email"]').first().waitFor();
     await fillLogin(page, U[key]);
     const t0 = Date.now();
-    await page.evaluate(() => window.__f72b.start());
+    await page.evaluate((ready) => window.__f72b.start(ready), HOME[key].ready);
     await page.locator('button[type="submit"]').first().click();
     try {
       await page.waitForURL(HOME[key].path, { timeout: 60000 });
@@ -454,13 +462,16 @@ async function bootProbe(key, label) {
     await page.waitForLoadState('networkidle').catch(() => {});
     const probe = await page.evaluate(() => window.__f72b.stop());
     const counts = countFrom(w.requests, t0);
-    const result = { readyMs, probe, counts, profile: sum(counts, PROFILE), theme: sum(counts, THEME), seats: counts.plazas ?? 0, errors: w.errors };
+    // Camino crítico: cada recurso con su categoría (API) o su ruta (fragmentos), en tiempo de página desde el envío.
+    const resources = probe.resources.map((r) => `${r.start}–${r.end} ${categoryOf(r.path) === 'otras' ? r.path.replace(/^.*\/assets\//, '') : categoryOf(r.path)}`);
+    const result = { readyMs, readyInPage: probe.readyAt, probe: { ...probe, resources: undefined }, resources, counts, profile: sum(counts, PROFILE),
+      theme: sum(counts, THEME), seats: counts.plazas ?? 0, errors: w.errors };
     report.boot = { ...(report.boot ?? {}), [key]: result };
     const kinds = probe.instances.map((i) => `${i.kind} ${i.first}–${i.last} ms`).join(' → ');
     check(`B.${key}.I`, `${label}: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)`,
       probe.instances.length === 1 && probe.maxSimultaneous <= 1, `${probe.instances.length} instancias · máx. ${probe.maxSimultaneous} a la vez · ${kinds}`);
     check(`B.${key}.R`, `${label}: lecturas hasta la pantalla lista y la red en reposo`, true,
-      `perfil ${result.profile} (${PROFILE.map((n) => `${n} ${counts[n] ?? 0}`).join(', ')}) · tema ${result.theme} (${THEME.map((n) => `${n} ${counts[n] ?? 0}`).join(', ')}) · plazas ${result.seats} · idioma ${counts.idioma ?? 0} · auth ${counts.auth ?? 0} · lista en ${readyMs} ms`);
+      `perfil ${result.profile} (${PROFILE.map((n) => `${n} ${counts[n] ?? 0}`).join(', ')}) · tema ${result.theme} (${THEME.map((n) => `${n} ${counts[n] ?? 0}`).join(', ')}) · plazas ${result.seats} · idioma ${counts.idioma ?? 0} · auth ${counts.auth ?? 0} · lista en ${readyMs} ms (en la página ${probe.readyAt ?? '—'} ms)`);
     if (key === 'ce') {
       // Navegación interna: Ajustes y vuelta al panel sin volver a leer la identidad; «Hoy» sin analítica.
       const n0 = Date.now();

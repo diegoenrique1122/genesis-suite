@@ -1,0 +1,18 @@
+F7.2b · E2E de interfaz en genesis-f7 (f72b5df15b) · bloque boot · cand
+  ✓ K0       paquete compilado contra el laboratorio, sin el ref de producción; candidata da99956 · 60 archivos
+  ✓ SETUP    Super Admin, coach Élite con Instagram, coach Élite sin Instagram, coach Evolución con Instagram guardado y dos atletas
+  ✗ B.ce.I   coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 0 instancias · máx. 0 a la vez ·
+  ✓ B.ce.R   coach Élite: lecturas hasta la pantalla lista y la red en reposo · perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 1 · auth 1 · lista en 1042 ms (en la página — ms)
+  ✓ B.ce.N   coach: ir a Ajustes y volver al panel no relee la identidad (users_master) ni el tema de la sesión · identidad 0 · perfil de coach 2 · perfil de atleta 1 · tema 1 · plazas 1
+  ✓ B.ce.HA  coach Élite: abrir «Hoy» hace 0 llamadas a Embudos y Cohortes y no descarga su fragmento · analítica 0 · fragmentos 0
+  ✓ B.ce.E   coach Élite: sin errores de página ni respuestas ≥400 inesperadas
+  ✓ B.a1.I   atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 52–595 ms
+  ✓ B.a1.R   atleta: lecturas hasta la pantalla lista y la red en reposo · perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1012 ms (en la página 677 ms)
+  ✓ B.a1.E   atleta: sin errores de página ni respuestas ≥400 inesperadas · 404 /functions/v1/genesis-athlete-boundary (entorno Docker)
+  ✓ B.sa.I   Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 60–547 ms
+  ✓ B.sa.R   Super Admin: lecturas hasta la pantalla lista y la red en reposo · perfil 6 (identidad 2, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1046 ms (en la página 663 ms)
+  ✓ B.sa.E   Super Admin: sin errores de página ni respuestas ≥400 inesperadas
+  ✓ CLEAN    limpieza: base idéntica a la instantánea inicial (todas las tablas, auth y storage)
+  ✓ PROD     ninguna petición a producción · 0
+F7.2b · E2E de interfaz: 14/15 correctas · <repo>\.lab\f72b\ui\f72b-ui-boot-cand-f72b5df15b.json
+exit=1

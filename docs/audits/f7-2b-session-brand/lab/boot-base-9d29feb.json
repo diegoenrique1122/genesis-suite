@@ -1,0 +1,402 @@
+{
+  "at": "2026-12-08T06:19:04.742Z",
+  "lab": "genesis-f7",
+  "tag": "f72b437a62",
+  "label": "base",
+  "only": "boot",
+  "commit": "9d29feb573b13b60f18ef381eaea2ffb7af1927b",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "boot": {
+    "ce": {
+      "readyMs": 1065,
+      "probe": {
+        "frames": 66,
+        "maxSimultaneous": 1,
+        "instances": [
+          {
+            "id": 1,
+            "kind": "giro en el botón",
+            "first": 127,
+            "last": 191
+          },
+          {
+            "id": 2,
+            "kind": "anillo",
+            "first": 259,
+            "last": 291
+          },
+          {
+            "id": 3,
+            "kind": "texto «Validando seguridad Genesis...»",
+            "first": 309,
+            "last": 347
+          },
+          {
+            "id": 4,
+            "kind": "giro + «Validando seguridad Genesis...»",
+            "first": 360,
+            "last": 641
+          },
+          {
+            "id": 5,
+            "kind": "anillo",
+            "first": 659,
+            "last": 691
+          }
+        ],
+        "timeline": [
+          {
+            "t": 127,
+            "visible": [
+              1
+            ]
+          },
+          {
+            "t": 208,
+            "visible": []
+          },
+          {
+            "t": 259,
+            "visible": [
+              2
+            ]
+          },
+          {
+            "t": 309,
+            "visible": [
+              3
+            ]
+          },
+          {
+            "t": 360,
+            "visible": [
+              4
+            ]
+          },
+          {
+            "t": 659,
+            "visible": [
+              5
+            ]
+          },
+          {
+            "t": 748,
+            "visible": []
+          }
+        ]
+      },
+      "counts": {
+        "auth": 1,
+        "idioma": 2,
+        "identidad": 3,
+        "perfil de coach": 3,
+        "firma": 1,
+        "acceso de marca": 1,
+        "perfil de atleta": 2,
+        "otras": 3,
+        "plazas": 1
+      },
+      "profile": 8,
+      "theme": 2,
+      "seats": 1,
+      "errors": []
+    },
+    "a1": {
+      "readyMs": 947,
+      "probe": {
+        "frames": 72,
+        "maxSimultaneous": 1,
+        "instances": [
+          {
+            "id": 1,
+            "kind": "giro en el botón",
+            "first": 43,
+            "last": 92
+          },
+          {
+            "id": 2,
+            "kind": "anillo",
+            "first": 144,
+            "last": 176
+          },
+          {
+            "id": 3,
+            "kind": "texto «Validando seguridad Genesis...»",
+            "first": 200,
+            "last": 209
+          },
+          {
+            "id": 4,
+            "kind": "giro + «Validando seguridad Genesis...»",
+            "first": 228,
+            "last": 526
+          },
+          {
+            "id": 5,
+            "kind": "anillo",
+            "first": 551,
+            "last": 609
+          }
+        ],
+        "timeline": [
+          {
+            "t": 43,
+            "visible": [
+              1
+            ]
+          },
+          {
+            "t": 109,
+            "visible": []
+          },
+          {
+            "t": 144,
+            "visible": [
+              2
+            ]
+          },
+          {
+            "t": 200,
+            "visible": [
+              3
+            ]
+          },
+          {
+            "t": 228,
+            "visible": [
+              4
+            ]
+          },
+          {
+            "t": 551,
+            "visible": [
+              5
+            ]
+          },
+          {
+            "t": 656,
+            "visible": []
+          }
+        ]
+      },
+      "counts": {
+        "auth": 1,
+        "idioma": 2,
+        "identidad": 3,
+        "perfil de atleta": 3,
+        "perfil de coach": 2,
+        "firma": 1,
+        "acceso de marca": 1,
+        "otras": 7
+      },
+      "profile": 8,
+      "theme": 2,
+      "seats": 0,
+      "errors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "Error evaluando gamificación: AthleteBoundaryError: No fue posible completar la operación solicitada.\n    at l (http://127.0.0.1:5306/assets/athleteBoundaryService-_ircW3vc.js:1:3146)\n    at async re "
+      ]
+    },
+    "sa": {
+      "readyMs": 1005,
+      "probe": {
+        "frames": 70,
+        "maxSimultaneous": 1,
+        "instances": [
+          {
+            "id": 1,
+            "kind": "giro en el botón",
+            "first": 52,
+            "last": 117
+          },
+          {
+            "id": 2,
+            "kind": "anillo",
+            "first": 184,
+            "last": 217
+          },
+          {
+            "id": 3,
+            "kind": "texto «Validando seguridad Genesis...»",
+            "first": 234,
+            "last": 267
+          },
+          {
+            "id": 4,
+            "kind": "giro + «Validando seguridad Genesis...»",
+            "first": 285,
+            "last": 568
+          },
+          {
+            "id": 5,
+            "kind": "anillo",
+            "first": 585,
+            "last": 585
+          }
+        ],
+        "timeline": [
+          {
+            "t": 52,
+            "visible": [
+              1
+            ]
+          },
+          {
+            "t": 134,
+            "visible": []
+          },
+          {
+            "t": 184,
+            "visible": [
+              2
+            ]
+          },
+          {
+            "t": 234,
+            "visible": [
+              3
+            ]
+          },
+          {
+            "t": 285,
+            "visible": [
+              4
+            ]
+          },
+          {
+            "t": 585,
+            "visible": [
+              5
+            ]
+          },
+          {
+            "t": 640,
+            "visible": []
+          }
+        ]
+      },
+      "counts": {
+        "auth": 1,
+        "idioma": 2,
+        "identidad": 4,
+        "ajustes globales": 2,
+        "firma": 1,
+        "acceso de marca": 1,
+        "perfil de coach": 2,
+        "perfil de atleta": 2,
+        "otras": 3
+      },
+      "profile": 8,
+      "theme": 4,
+      "seats": 0,
+      "errors": []
+    }
+  },
+  "bootNavigation": {
+    "perfil de coach": 2,
+    "otras": 5,
+    "ajustes globales": 1,
+    "idioma": 1,
+    "perfil de atleta": 1,
+    "plazas": 1
+  },
+  "cleanup": {
+    "ok": true,
+    "changedTables": [],
+    "stderr": ""
+  },
+  "checks": [
+    {
+      "id": "K0",
+      "description": "paquete compilado contra el laboratorio, sin el ref de producción; candidata 9d29feb",
+      "ok": true,
+      "detail": "60 archivos"
+    },
+    {
+      "id": "SETUP",
+      "description": "Super Admin, coach Élite con Instagram, coach Élite sin Instagram, coach Evolución con Instagram guardado y dos atletas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.ce.I",
+      "description": "coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)",
+      "ok": false,
+      "detail": "5 instancias · máx. 1 a la vez · giro en el botón 127–191 ms → anillo 259–291 ms → texto «Validando seguridad Genesis...» 309–347 ms → giro + «Validando seguridad Genesis...» 360–641 ms → anillo 659–691 ms"
+    },
+    {
+      "id": "B.ce.R",
+      "description": "coach Élite: lecturas hasta la pantalla lista y la red en reposo",
+      "ok": true,
+      "detail": "perfil 8 (identidad 3, perfil de coach 3, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 2 · auth 1 · lista en 1065 ms"
+    },
+    {
+      "id": "B.ce.N",
+      "description": "coach: ir a Ajustes y volver al panel no relee la identidad (users_master) ni el tema de la sesión",
+      "ok": true,
+      "detail": "identidad 0 · perfil de coach 2 · perfil de atleta 1 · tema 1 · plazas 1"
+    },
+    {
+      "id": "B.ce.HA",
+      "description": "coach Élite: abrir «Hoy» hace 0 llamadas a Embudos y Cohortes y no descarga su fragmento",
+      "ok": true,
+      "detail": "analítica 0 · fragmentos 0"
+    },
+    {
+      "id": "B.ce.E",
+      "description": "coach Élite: sin errores de página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.a1.I",
+      "description": "atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)",
+      "ok": false,
+      "detail": "5 instancias · máx. 1 a la vez · giro en el botón 43–92 ms → anillo 144–176 ms → texto «Validando seguridad Genesis...» 200–209 ms → giro + «Validando seguridad Genesis...» 228–526 ms → anillo 551–609 ms"
+    },
+    {
+      "id": "B.a1.R",
+      "description": "atleta: lecturas hasta la pantalla lista y la red en reposo",
+      "ok": true,
+      "detail": "perfil 8 (identidad 3, perfil de coach 2, perfil de atleta 3) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 2 · auth 1 · lista en 947 ms"
+    },
+    {
+      "id": "B.a1.E",
+      "description": "atleta: sin errores de página",
+      "ok": false,
+      "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Error evaluando gamificación: AthleteBoundaryError: No fue posible completar la operación solicitada.\n    at l (http://127.0.0.1:5306/assets/athleteBoundaryService-_ircW3vc.js:1:3146)\n    at async re "
+    },
+    {
+      "id": "B.sa.I",
+      "description": "Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)",
+      "ok": false,
+      "detail": "5 instancias · máx. 1 a la vez · giro en el botón 52–117 ms → anillo 184–217 ms → texto «Validando seguridad Genesis...» 234–267 ms → giro + «Validando seguridad Genesis...» 285–568 ms → anillo 585–585 ms"
+    },
+    {
+      "id": "B.sa.R",
+      "description": "Super Admin: lecturas hasta la pantalla lista y la red en reposo",
+      "ok": true,
+      "detail": "perfil 8 (identidad 4, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 2 · auth 1 · lista en 1005 ms"
+    },
+    {
+      "id": "B.sa.E",
+      "description": "Super Admin: sin errores de página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: base idéntica a la instantánea inicial (todas las tablas, auth y storage)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": false
+}

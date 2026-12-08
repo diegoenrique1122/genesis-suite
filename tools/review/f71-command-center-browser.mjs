@@ -816,7 +816,9 @@ async function coachEliteBrandAndWomens() {
     const motion = await page.evaluate(() => ({ motion: window.__motion, cls: window.__cls }));
     await page.keyboard.press('Escape');
     const own = motion.motion.filter((m) => /genesis-(press|lift|cc-nav|layout-switch|enter|fade|dialog|flow|palette)/.test(m.cls) || /^genesis-/.test(m.name));
-    const geometry = own.filter((m) => (m.type === 'animation' ? m.props.some((p) => !['transform', 'opacity'].includes(p)) : !['transform', 'opacity', 'color', 'background-color', 'border-color'].includes(m.name)));
+    // Chrome notifica cada transición por propiedad completa: border-color llega como border-top-color, border-right-color…
+    const allowed = (name) => ['transform', 'opacity', 'color', 'background-color', 'border-color'].includes(name) || /^border-(top|right|bottom|left)-color$/.test(name);
+    const geometry = own.filter((m) => (m.type === 'animation' ? m.props.some((p) => !['transform', 'opacity'].includes(p)) : !allowed(m.name)));
     const outOfRange = own.filter((m) => m.duration !== null && (m.duration < 120 || m.duration > 260));
     const backdrop = motion.motion.filter((m) => m.pseudo === '::backdrop');
     const shifts = motion.cls.filter((e) => !e.recent).reduce((a, e) => a + e.value, 0);

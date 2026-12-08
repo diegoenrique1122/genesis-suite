@@ -1,0 +1,25 @@
+F7.2 revisión · estado del catálogo: f72
+  huella 245|82|46|65|6924d181ba9da364e8d5ff1015276359|e0995e2c01eea2db2a1e02e48b615382|fa3c0371504b20f2703e284bf6216b72|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70
+  versiones previa/F7.2 registradas: 20261206030000,20261207010000 · historial: 105 · cuentas f0-* residuales: 0
+exit=0
+F7.2 · instantánea guardada: 68 tablas · cron 3af3af69057dfb40d03baab2297866b3:1 · huella 245|82|46|65|6924d181ba9da364e8d5ff10152…
+exit=0
+cuentas QA sintéticas (f0-*@example.test, qa-*@example.com/.test): 19
+qa-controles-admin · 1 · 2026-11-27
+qa-controles-atleta-elite · 1 · 2026-11-27
+qa-controles-atleta-evolucion · 1 · 2026-11-27
+qa-controles-atleta-ignicion · 1 · 2026-11-27
+qa-controles-coach-elite · 1 · 2026-11-27
+qa-controles-coach-evolucion · 1 · 2026-11-27
+qa-controles-coach-ignicion · 1 · 2026-11-27
+qa-nutrition-athlete · 1 · 2026-11-29
+qa-nutrition-coach · 1 · 2026-11-29
+qa-nutrition-other · 1 · 2026-11-29
+qa-recorrido-ajeno · 1 · 2026-11-28
+qa-recorrido-atleta-5d72dc-1e4e · 1 · 2026-11-28
+qa-recorrido-atleta-5d72dc-ee36 · 1 · 2026-11-28
+qa-recorrido-coach · 2 · 2026-11-28
+qa-womens-atleta · 1 · 2026-11-27
+qa-womens-coach · 1 · 2026-11-27
+qa-womens-ignicion · 1 · 2026-11-27
+qa-womens-otro-coach · 1 · 2026-11-27

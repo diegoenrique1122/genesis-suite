@@ -1,0 +1,958 @@
+{
+  "at": "2026-12-08T07:57:37.016Z",
+  "lab": "genesis-f5-review (tmavvpogmyhecocmhrtz)",
+  "tag": "f72baf4b24",
+  "label": "candidate",
+  "only": "all",
+  "commit": "da999562faba4ec87a301ab03206a8db3f52eb5b",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "boot": {
+    "ce": {
+      "readyMs": 2771,
+      "probe": {
+        "frames": 123,
+        "maxSimultaneous": 1,
+        "instances": [
+          {
+            "id": 1,
+            "kind": "capa única de arranque",
+            "first": 591,
+            "last": 2660
+          }
+        ],
+        "timeline": [
+          {
+            "t": 591,
+            "visible": [
+              1
+            ]
+          },
+          {
+            "t": 2735,
+            "visible": []
+          }
+        ]
+      },
+      "counts": {
+        "auth": 1,
+        "idioma": 1,
+        "identidad": 1,
+        "perfil de coach": 2,
+        "perfil de atleta": 2,
+        "firma": 1,
+        "acceso de marca": 1,
+        "otras": 3,
+        "plazas": 1
+      },
+      "profile": 5,
+      "theme": 2,
+      "seats": 1,
+      "errors": []
+    },
+    "a1": {
+      "readyMs": 2536,
+      "probe": {
+        "frames": 165,
+        "maxSimultaneous": 1,
+        "instances": [
+          {
+            "id": 1,
+            "kind": "capa única de arranque",
+            "first": 51,
+            "last": 2048
+          }
+        ],
+        "timeline": [
+          {
+            "t": 51,
+            "visible": [
+              1
+            ]
+          },
+          {
+            "t": 2106,
+            "visible": []
+          }
+        ]
+      },
+      "counts": {
+        "auth": 1,
+        "idioma": 1,
+        "identidad": 1,
+        "perfil de atleta": 2,
+        "perfil de coach": 2,
+        "firma": 1,
+        "acceso de marca": 1,
+        "otras": 9
+      },
+      "profile": 5,
+      "theme": 2,
+      "seats": 0,
+      "errors": []
+    },
+    "sa": {
+      "readyMs": 1454,
+      "probe": {
+        "frames": 94,
+        "maxSimultaneous": 1,
+        "instances": [
+          {
+            "id": 1,
+            "kind": "capa única de arranque",
+            "first": 55,
+            "last": 789
+          }
+        ],
+        "timeline": [
+          {
+            "t": 55,
+            "visible": [
+              1
+            ]
+          },
+          {
+            "t": 1330,
+            "visible": []
+          }
+        ]
+      },
+      "counts": {
+        "auth": 1,
+        "idioma": 1,
+        "identidad": 2,
+        "perfil de coach": 2,
+        "perfil de atleta": 2,
+        "ajustes globales": 2,
+        "firma": 1,
+        "acceso de marca": 1,
+        "otras": 5
+      },
+      "profile": 6,
+      "theme": 4,
+      "seats": 0,
+      "errors": []
+    }
+  },
+  "bootNavigation": {
+    "perfil de coach": 2,
+    "otras": 5,
+    "ajustes globales": 1,
+    "idioma": 1,
+    "perfil de atleta": 1,
+    "plazas": 1
+  },
+  "contrast": {
+    "S1.C": {
+      "count": 4,
+      "inactive": 0,
+      "min": 17.42,
+      "worst": [
+        {
+          "text": "Seguir conectado",
+          "ratio": 17.42,
+          "fg": "#080a0b",
+          "bg": "#dfff00",
+          "opacity": 1
+        },
+        {
+          "text": "Tu sesión está por cerrarse",
+          "ratio": 18.88,
+          "fg": "#ffffff",
+          "bg": "#111111",
+          "opacity": 1
+        },
+        {
+          "text": "Por inactividad, cerraremos tu sesión en",
+          "ratio": 18.88,
+          "fg": "#ffffff",
+          "bg": "#111111",
+          "opacity": 1
+        }
+      ]
+    },
+    "O.R.C": {
+      "count": 4,
+      "inactive": 0,
+      "min": 7.49,
+      "worst": [
+        {
+          "text": "Detalle: fallo QA (500)",
+          "ratio": 7.49,
+          "fg": "#a3a3a3",
+          "bg": "#111111",
+          "opacity": 1
+        },
+        {
+          "text": "Por seguridad, esta vista sigue bloquead",
+          "ratio": 12.74,
+          "fg": "#d4d4d4",
+          "bg": "#111111",
+          "opacity": 1
+        },
+        {
+          "text": "Reintentar cierre de sesión",
+          "ratio": 17.5,
+          "fg": "#08090a",
+          "bg": "#dfff00",
+          "opacity": 1
+        }
+      ]
+    },
+    "I.C": {
+      "count": 7,
+      "inactive": 1,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Aparece como @usuario en la tarjeta de t",
+          "ratio": 7.67,
+          "fg": "#a5a5a5",
+          "bg": "#111111",
+          "opacity": 1
+        },
+        {
+          "text": "No uses dos puntos seguidos.",
+          "ratio": 9.99,
+          "fg": "#fda4af",
+          "bg": "#111111",
+          "opacity": 1
+        },
+        {
+          "text": "Guardar acceso",
+          "ratio": 17.42,
+          "fg": "#080a0b",
+          "bg": "#dfff00",
+          "opacity": 1
+        }
+      ]
+    },
+    "I.C2": {
+      "count": 9,
+      "inactive": 0,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Aparece como @usuario en la tarjeta de t",
+          "ratio": 7.67,
+          "fg": "#a5a5a5",
+          "bg": "#111111",
+          "opacity": 1
+        },
+        {
+          "text": "Así se verá: @otra.marca_qa (se abre en ",
+          "ratio": 7.67,
+          "fg": "#a5a5a5",
+          "bg": "#111111",
+          "opacity": 1
+        },
+        {
+          "text": "Guardar acceso",
+          "ratio": 17.42,
+          "fg": "#080a0b",
+          "bg": "#dfff00",
+          "opacity": 1
+        }
+      ]
+    },
+    "I.CL": {
+      "count": 7,
+      "inactive": 1,
+      "min": 5.17,
+      "worst": [
+        {
+          "text": "Save shortcut",
+          "ratio": 5.17,
+          "fg": "#ffffff",
+          "bg": "#2563eb",
+          "opacity": 1
+        },
+        {
+          "text": "Shown as @username on your brand card in",
+          "ratio": 5.66,
+          "fg": "#676767",
+          "bg": "#ffffff",
+          "opacity": 1
+        },
+        {
+          "text": "The username cannot contain spaces.",
+          "ratio": 6.29,
+          "fg": "#be123c",
+          "bg": "#ffffff",
+          "opacity": 1
+        }
+      ]
+    },
+    "I.CL2": {
+      "count": 9,
+      "inactive": 0,
+      "min": 5.17,
+      "worst": [
+        {
+          "text": "Save shortcut",
+          "ratio": 5.17,
+          "fg": "#ffffff",
+          "bg": "#2563eb",
+          "opacity": 1
+        },
+        {
+          "text": "Save Instagram",
+          "ratio": 5.17,
+          "fg": "#ffffff",
+          "bg": "#2563eb",
+          "opacity": 1
+        },
+        {
+          "text": "Shown as @username on your brand card in",
+          "ratio": 5.66,
+          "fg": "#676767",
+          "bg": "#ffffff",
+          "opacity": 1
+        }
+      ]
+    },
+    "I.C6": {
+      "count": 3,
+      "inactive": 0,
+      "min": 7.85,
+      "worst": [
+        {
+          "text": "Equipo Coach",
+          "ratio": 7.85,
+          "fg": "#a3a3a3",
+          "bg": "#0a0a0a",
+          "opacity": 1
+        },
+        {
+          "text": "Instagram @genesis.qa_f72baf4b24 (se abr",
+          "ratio": 8.04,
+          "fg": "#a5a5a5",
+          "bg": "#0a0a0a",
+          "opacity": 1
+        },
+        {
+          "text": "Coach Élite f72baf4b24",
+          "ratio": 19.8,
+          "fg": "#ffffff",
+          "bg": "#0a0a0a",
+          "opacity": 1
+        }
+      ]
+    }
+  },
+  "cleanup": {
+    "ok": true,
+    "changedTables": [],
+    "accountsLeft": "0",
+    "errors": []
+  },
+  "checks": [
+    {
+      "id": "K0",
+      "description": "paquete compilado contra revisión, sin el ref de producción; candidata da99956",
+      "ok": true,
+      "detail": "60 archivos"
+    },
+    {
+      "id": "SETUP",
+      "description": "Super Admin, coach Élite con Instagram, coach Élite sin Instagram, coach Evolución con Instagram guardado y dos atletas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.ce.I",
+      "description": "coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)",
+      "ok": true,
+      "detail": "1 instancias · máx. 1 a la vez · capa única de arranque 591–2660 ms"
+    },
+    {
+      "id": "B.ce.R",
+      "description": "coach Élite: lecturas hasta la pantalla lista y la red en reposo",
+      "ok": true,
+      "detail": "perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 1 · auth 1 · lista en 2771 ms"
+    },
+    {
+      "id": "B.ce.N",
+      "description": "coach: ir a Ajustes y volver al panel no relee la identidad (users_master) ni el tema de la sesión",
+      "ok": true,
+      "detail": "identidad 0 · perfil de coach 2 · perfil de atleta 1 · tema 1 · plazas 1"
+    },
+    {
+      "id": "B.ce.HA",
+      "description": "coach Élite: abrir «Hoy» hace 0 llamadas a Embudos y Cohortes y no descarga su fragmento",
+      "ok": true,
+      "detail": "analítica 0 · fragmentos 0"
+    },
+    {
+      "id": "B.ce.E",
+      "description": "coach Élite: sin errores de página ni respuestas ≥400 inesperadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.a1.I",
+      "description": "atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)",
+      "ok": true,
+      "detail": "1 instancias · máx. 1 a la vez · capa única de arranque 51–2048 ms"
+    },
+    {
+      "id": "B.a1.R",
+      "description": "atleta: lecturas hasta la pantalla lista y la red en reposo",
+      "ok": true,
+      "detail": "perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 2536 ms"
+    },
+    {
+      "id": "B.a1.E",
+      "description": "atleta: sin errores de página ni respuestas ≥400 inesperadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.sa.I",
+      "description": "Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)",
+      "ok": true,
+      "detail": "1 instancias · máx. 1 a la vez · capa única de arranque 55–789 ms"
+    },
+    {
+      "id": "B.sa.R",
+      "description": "Super Admin: lecturas hasta la pantalla lista y la red en reposo",
+      "ok": true,
+      "detail": "perfil 6 (identidad 2, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1454 ms"
+    },
+    {
+      "id": "B.sa.E",
+      "description": "Super Admin: sin errores de página ni respuestas ≥400 inesperadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S1.W",
+      "description": "coach (sin marcar): sin aviso a los 28 min; aviso a los 29 min (60 s antes de vencer)",
+      "ok": true,
+      "detail": "28 min 0 · 29 min true"
+    },
+    {
+      "id": "S1.A",
+      "description": "aviso: diálogo modal con título y descripción; el foco empieza en «Seguir conectado»; sin animación con movimiento reducido",
+      "ok": true,
+      "detail": "{\"modal\":true,\"labelled\":true,\"described\":true,\"animation\":\"none\"} · foco «Seguir conectado»"
+    },
+    {
+      "id": "S1.C",
+      "description": "aviso de inactividad (tema oscuro): contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "4 textos · mínimo 17.42 · «Seguir conectado» 17.42, «Tu sesión está por cerrarse» 18.88, «Por inactividad, cerraremos tu sesión en» 18.88"
+    },
+    {
+      "id": "S1.K",
+      "description": "teclado: Tab llega a «Cerrar sesión ahora» con foco visible; mover el ratón no cierra el aviso; Escape = «Seguir conectado»",
+      "ok": true,
+      "detail": "button «Cerrar sesión ahora» contorno solid 3px · abierto tras mover el ratón 1 · tras Escape 0"
+    },
+    {
+      "id": "S1.X",
+      "description": "«Seguir conectado» reinició el plazo; sin respuesta, vence y sale por inactividad al acceso con aviso y sin credencial guardada",
+      "ok": true,
+      "detail": "acceso true · aviso «Cerramos tu sesión por inactividad. Inicia sesión de nuevo para continuar.» · token retirado"
+    },
+    {
+      "id": "S1.E",
+      "description": "sin errores de página ni respuestas inesperadas",
+      "ok": true,
+      "detail": "400 /auth/v1/token (reloj simulado) | 403 /auth/v1/logout (diseño)"
+    },
+    {
+      "id": "S2",
+      "description": "Super Admin con «Mantener conectado» marcado: sin aviso a los 18,5 min; aviso a los 19 (vence a los 20)",
+      "ok": true,
+      "detail": "18,5 min 0 · 19 min true"
+    },
+    {
+      "id": "S2.L",
+      "description": "«Cerrar sesión ahora» usa la salida manual",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S3",
+      "description": "coach con «Mantener conectado»: a los 45 min sin aviso ni salida",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S4",
+      "description": "atleta (EN): aviso «Your session is about to end» con cuenta atrás en inglés",
+      "ok": true,
+      "detail": "Due to inactivity, you will be signed out in 58 s. If you are still here, choose “Stay signed in”."
+    },
+    {
+      "id": "S4.L",
+      "description": "atleta (EN): «Sign out now» vuelve al acceso con el aviso en inglés",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S5.R",
+      "description": "reanudar a los 20 min no reinicia el plazo: al volver a los 29,5 min aparece el aviso",
+      "ok": true,
+      "detail": "20 min 0 · 29,5 min true"
+    },
+    {
+      "id": "S5.S",
+      "description": "tras una suspensión más larga que el plazo, al despertar sale por inactividad",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S6",
+      "description": "renovación de credenciales (TOKEN_REFRESHED) sin reiniciar el plazo: el aviso llega a los 29 min de la última actividad",
+      "ok": true,
+      "detail": "renovación true · aviso true · peticiones de token 2"
+    },
+    {
+      "id": "S7.A",
+      "description": "actividad en la pestaña B a los 10 min: a los 30 min ninguna pestaña avisa ni sale (plazo común desde la última actividad)",
+      "ok": true,
+      "detail": "A 0 · B 0"
+    },
+    {
+      "id": "S7.S",
+      "description": "salida en la pestaña A: la pestaña B vuelve al acceso con «sesión cerrada desde otra pestaña» y sin datos privados",
+      "ok": true,
+      "detail": "A true · B true · aviso B «Tu sesión se cerró desde otra pestaña.»"
+    },
+    {
+      "id": "S7.E",
+      "description": "dos pestañas: sin errores de página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S8",
+      "description": "cambio de cuenta en otra pestaña: esta pestaña abre otra generación (sin el panel ni el nombre del coach anterior)",
+      "ok": true,
+      "detail": "panel del coach 0 · nombre visible false · /client"
+    },
+    {
+      "id": "O.ce.escritorio.V",
+      "description": "ce escritorio: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más",
+      "ok": true,
+      "detail": "44×44 en 1204,8 · botones 1"
+    },
+    {
+      "id": "O.ce.escritorio.F",
+      "description": "ce escritorio: foco visible con teclado en la salida",
+      "ok": true,
+      "detail": "button «Cerrar sesión» contorno solid 2px"
+    },
+    {
+      "id": "O.ce.escritorio.S",
+      "description": "ce escritorio: doble clic = una sola salida (solo esta sesión) y acceso con aviso",
+      "ok": true,
+      "detail": "POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 2"
+    },
+    {
+      "id": "O.ce.escritorio.B",
+      "description": "ce escritorio: Atrás y recargar no restauran la vista ni datos privados",
+      "ok": true,
+      "detail": "Atrás {\"url\":\"/\",\"ready\":0,\"leak\":false} · recarga {\"url\":\"/\",\"ready\":0,\"leak\":false}"
+    },
+    {
+      "id": "O.ce.escritorio.E",
+      "description": "ce escritorio: sin errores de página; el 403 del segundo /logout es el esperado",
+      "ok": true,
+      "detail": "403 /auth/v1/logout (diseño)"
+    },
+    {
+      "id": "O.ce.móvil.V",
+      "description": "ce móvil: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más",
+      "ok": true,
+      "detail": "44×44 en 330,13 · botones 1"
+    },
+    {
+      "id": "O.ce.móvil.F",
+      "description": "ce móvil: foco visible con teclado en la salida",
+      "ok": true,
+      "detail": "button «Cerrar sesión» contorno solid 2px"
+    },
+    {
+      "id": "O.ce.móvil.S",
+      "description": "ce móvil: doble clic = una sola salida (solo esta sesión) y acceso con aviso",
+      "ok": true,
+      "detail": "POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 3"
+    },
+    {
+      "id": "O.ce.móvil.B",
+      "description": "ce móvil: Atrás y recargar no restauran la vista ni datos privados",
+      "ok": true,
+      "detail": "Atrás {\"url\":\"/\",\"ready\":0,\"leak\":false} · recarga {\"url\":\"/\",\"ready\":0,\"leak\":false}"
+    },
+    {
+      "id": "O.ce.móvil.E",
+      "description": "ce móvil: sin errores de página; el 403 del segundo /logout es el esperado",
+      "ok": true,
+      "detail": "403 /auth/v1/logout (diseño)"
+    },
+    {
+      "id": "O.a1.escritorio.V",
+      "description": "a1 escritorio: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más",
+      "ok": true,
+      "detail": "44×44 en 1154,12 · botones 1"
+    },
+    {
+      "id": "O.a1.escritorio.F",
+      "description": "a1 escritorio: foco visible con teclado en la salida",
+      "ok": true,
+      "detail": "button «Cerrar sesión» contorno solid 2px"
+    },
+    {
+      "id": "O.a1.escritorio.S",
+      "description": "a1 escritorio: doble clic = una sola salida (solo esta sesión) y acceso con aviso",
+      "ok": true,
+      "detail": "POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 2"
+    },
+    {
+      "id": "O.a1.escritorio.B",
+      "description": "a1 escritorio: Atrás y recargar no restauran la vista ni datos privados",
+      "ok": true,
+      "detail": "Atrás {\"url\":\"/\",\"ready\":0,\"leak\":false} · recarga {\"url\":\"/\",\"ready\":0,\"leak\":false}"
+    },
+    {
+      "id": "O.a1.escritorio.E",
+      "description": "a1 escritorio: sin errores de página; el 403 del segundo /logout es el esperado",
+      "ok": true,
+      "detail": "403 /auth/v1/logout (diseño)"
+    },
+    {
+      "id": "O.a1.móvil.V",
+      "description": "a1 móvil: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más",
+      "ok": true,
+      "detail": "44×44 en 330,9 · botones 1"
+    },
+    {
+      "id": "O.a1.móvil.F",
+      "description": "a1 móvil: foco visible con teclado en la salida",
+      "ok": true,
+      "detail": "button «Cerrar sesión» contorno solid 2px"
+    },
+    {
+      "id": "O.a1.móvil.S",
+      "description": "a1 móvil: doble clic = una sola salida (solo esta sesión) y acceso con aviso",
+      "ok": true,
+      "detail": "POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 2"
+    },
+    {
+      "id": "O.a1.móvil.B",
+      "description": "a1 móvil: Atrás y recargar no restauran la vista ni datos privados",
+      "ok": true,
+      "detail": "Atrás {\"url\":\"/\",\"ready\":0,\"leak\":false} · recarga {\"url\":\"/\",\"ready\":0,\"leak\":false}"
+    },
+    {
+      "id": "O.a1.móvil.E",
+      "description": "a1 móvil: sin errores de página; el 403 del segundo /logout es el esperado",
+      "ok": true,
+      "detail": "403 /auth/v1/logout (diseño)"
+    },
+    {
+      "id": "O.sa.escritorio.V",
+      "description": "sa escritorio: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más",
+      "ok": true,
+      "detail": "44×44 en 1204,8 · botones 1"
+    },
+    {
+      "id": "O.sa.escritorio.F",
+      "description": "sa escritorio: foco visible con teclado en la salida",
+      "ok": true,
+      "detail": "button «Cerrar sesión» contorno solid 2px"
+    },
+    {
+      "id": "O.sa.escritorio.S",
+      "description": "sa escritorio: doble clic = una sola salida (solo esta sesión) y acceso con aviso",
+      "ok": true,
+      "detail": "POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 4"
+    },
+    {
+      "id": "O.sa.escritorio.B",
+      "description": "sa escritorio: Atrás y recargar no restauran la vista ni datos privados",
+      "ok": true,
+      "detail": "Atrás {\"url\":\"/\",\"ready\":0,\"leak\":false} · recarga {\"url\":\"/\",\"ready\":0,\"leak\":false}"
+    },
+    {
+      "id": "O.sa.escritorio.E",
+      "description": "sa escritorio: sin errores de página; el 403 del segundo /logout es el esperado",
+      "ok": true,
+      "detail": "403 /auth/v1/logout (diseño)"
+    },
+    {
+      "id": "O.sa.móvil.V",
+      "description": "sa móvil: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más",
+      "ok": true,
+      "detail": "44×44 en 330,8 · botones 1"
+    },
+    {
+      "id": "O.sa.móvil.F",
+      "description": "sa móvil: foco visible con teclado en la salida",
+      "ok": true,
+      "detail": "button «Cerrar sesión» contorno solid 2px"
+    },
+    {
+      "id": "O.sa.móvil.S",
+      "description": "sa móvil: doble clic = una sola salida (solo esta sesión) y acceso con aviso",
+      "ok": true,
+      "detail": "POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 3"
+    },
+    {
+      "id": "O.sa.móvil.B",
+      "description": "sa móvil: Atrás y recargar no restauran la vista ni datos privados",
+      "ok": true,
+      "detail": "Atrás {\"url\":\"/\",\"ready\":0,\"leak\":false} · recarga {\"url\":\"/\",\"ready\":0,\"leak\":false}"
+    },
+    {
+      "id": "O.sa.móvil.E",
+      "description": "sa móvil: sin errores de página; el 403 del segundo /logout es el esperado",
+      "ok": true,
+      "detail": "403 /auth/v1/logout (diseño)"
+    },
+    {
+      "id": "O.a1.EN.V",
+      "description": "a1 EN: salida visible, con nombre accesible «Sign out», dentro de la pantalla y de 44 px o más",
+      "ok": true,
+      "detail": "44×44 en 1154,12 · botones 1"
+    },
+    {
+      "id": "O.a1.EN.F",
+      "description": "a1 EN: foco visible con teclado en la salida",
+      "ok": true,
+      "detail": "button «Sign out» contorno solid 2px"
+    },
+    {
+      "id": "O.a1.EN.S",
+      "description": "a1 EN: doble clic = una sola salida (solo esta sesión) y acceso con aviso",
+      "ok": true,
+      "detail": "POST /logout 2 (local, local) · aviso «You signed out in this browser.» · peticiones 2"
+    },
+    {
+      "id": "O.a1.EN.B",
+      "description": "a1 EN: Atrás y recargar no restauran la vista ni datos privados",
+      "ok": true,
+      "detail": "Atrás {\"url\":\"/\",\"ready\":0,\"leak\":false} · recarga {\"url\":\"/\",\"ready\":0,\"leak\":false}"
+    },
+    {
+      "id": "O.a1.EN.E",
+      "description": "a1 EN: sin errores de página; el 403 del segundo /logout es el esperado",
+      "ok": true,
+      "detail": "403 /auth/v1/logout (diseño)"
+    },
+    {
+      "id": "O.ce2.tema claro.V",
+      "description": "ce2 tema claro: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más",
+      "ok": true,
+      "detail": "44×44 en 1204,8 · botones 1"
+    },
+    {
+      "id": "O.ce2.tema claro.F",
+      "description": "ce2 tema claro: foco visible con teclado en la salida",
+      "ok": true,
+      "detail": "button «Cerrar sesión» contorno solid 2px"
+    },
+    {
+      "id": "O.ce2.tema claro.S",
+      "description": "ce2 tema claro: doble clic = una sola salida (solo esta sesión) y acceso con aviso",
+      "ok": true,
+      "detail": "POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 2"
+    },
+    {
+      "id": "O.ce2.tema claro.B",
+      "description": "ce2 tema claro: Atrás y recargar no restauran la vista ni datos privados",
+      "ok": true,
+      "detail": "Atrás {\"url\":\"/\",\"ready\":0,\"leak\":false} · recarga {\"url\":\"/\",\"ready\":0,\"leak\":false}"
+    },
+    {
+      "id": "O.ce2.tema claro.E",
+      "description": "ce2 tema claro: sin errores de página; el 403 del segundo /logout es el esperado",
+      "ok": true,
+      "detail": "403 /auth/v1/logout (diseño)"
+    },
+    {
+      "id": "O.R.C",
+      "description": "pantalla de salida sin confirmar: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "4 textos · mínimo 7.49 · «Detalle: fallo QA (500)» 7.49, «Por seguridad, esta vista sigue bloquead» 12.74, «Reintentar cierre de sesión» 17.5"
+    },
+    {
+      "id": "O.R.1",
+      "description": "error remoto (500): vista protegida bloqueada, error informado y credencial conservada para reintentar; sin aviso de salida",
+      "ok": true,
+      "detail": "bloqueo true · título 1 · panel 0 · token true"
+    },
+    {
+      "id": "O.R.2",
+      "description": "reintento fallido sigue bloqueado; el correcto muestra «Cerrando sesión…» (sin giro con movimiento reducido) y vuelve al acceso",
+      "ok": true,
+      "detail": "{\"text\":\"Cerrando sesión…\",\"ring\":\"none\"}"
+    },
+    {
+      "id": "O.L",
+      "description": "respuesta tardía de la sesión cerrada (relectura de marca retrasada 3 s): el acceso no recupera marca ni datos privados",
+      "ok": true,
+      "detail": "lecturas retrasadas 1 · tema con marca null"
+    },
+    {
+      "id": "O.N",
+      "description": "nuevo inicio con la misma cuenta: una lectura de identidad nueva y la pantalla del rol",
+      "ok": true,
+      "detail": "identidad 1"
+    },
+    {
+      "id": "I.1",
+      "description": "Ajustes: «Instagram de tu marca (opcional)» dentro de «Acceso de tu marca · Élite», con el valor guardado; abrir la pestaña no añade peticiones",
+      "ok": true,
+      "detail": "{\"heading\":\"Acceso de tu marca · Élite\",\"hasForm\":true} · valor «@genesis.qa_f72baf4b24» · peticiones al abrir la pestaña 0"
+    },
+    {
+      "id": "I.2",
+      "description": "entradas inválidas (URL, dominio, espacios, dos @, puntos, parámetros, 31 caracteres, acentos): error visible antes de guardar y botón desactivado",
+      "ok": true,
+      "detail": "10/10"
+    },
+    {
+      "id": "I.3",
+      "description": "normalización: espacios laterales y una @ inicial; vista previa con destino fijo https://instagram.com/{usuario} en pestaña nueva segura",
+      "ok": true,
+      "detail": "{\"href\":\"https://instagram.com/nuevo_f72baf4b24\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\"}"
+    },
+    {
+      "id": "I.4",
+      "description": "guardado Élite: una escritura; se guarda el usuario normalizado (sin @ ni espacios)",
+      "ok": true,
+      "detail": "escrituras 1 · guardado «nuevo_f72baf4b24»"
+    },
+    {
+      "id": "I.5",
+      "description": "vacío guarda null; se restaura el usuario de la corrida",
+      "ok": true,
+      "detail": "vacío «(null)» · restaurado true"
+    },
+    {
+      "id": "I.C",
+      "description": "editor de Instagram (tema oscuro, con error visible): contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "7 textos (+1 de controles inactivos, exentos) · mínimo 7.67 · «Aparece como @usuario en la tarjeta de t» 7.67, «No uses dos puntos seguidos.» 9.99, «Guardar acceso» 17.42"
+    },
+    {
+      "id": "I.C2",
+      "description": "editor de Instagram (tema oscuro, valor válido: «Guardar Instagram» activo y vista previa): contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "9 textos · mínimo 7.67 · «Aparece como @usuario en la tarjeta de t» 7.67, «Así se verá: @otra.marca_qa (se abre en » 7.67, «Guardar acceso» 17.42"
+    },
+    {
+      "id": "I.E",
+      "description": "Ajustes: sin errores de página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "I.EN",
+      "description": "Ajustes (EN, tema claro): etiqueta en inglés y campo vacío sin error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "I.CL",
+      "description": "editor de Instagram (tema claro, con error visible): contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "7 textos (+1 de controles inactivos, exentos) · mínimo 5.17 · «Save shortcut» 5.17, «Shown as @username on your brand card in» 5.66, «The username cannot contain spaces.» 6.29"
+    },
+    {
+      "id": "I.CL2",
+      "description": "editor de Instagram (tema claro, valor válido: «Save Instagram» activo y vista previa): contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "9 textos · mínimo 5.17 · «Save shortcut» 5.17, «Save Instagram» 5.17, «Shown as @username on your brand card in» 5.66"
+    },
+    {
+      "id": "I.6",
+      "description": "portal del atleta: @usuario dentro de la tarjeta de marca, enlace https://instagram.com/{usuario} con target _blank y rel noopener noreferrer; sin texto de fondo",
+      "ok": true,
+      "detail": "{\"text\":\"Instagram @genesis.qa_f72baf4b24 (se abre en una pestaña nueva)\",\"visible\":true,\"href\":\"https://instagram.com/genesis.qa_f72baf4b24\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"inCard\":true} · fuera de la tarjeta 0"
+    },
+    {
+      "id": "I.7",
+      "description": "Instagram añade cero peticiones: ninguna ruta ni lectura dedicada; el dato viaja en la lectura de marca que el tema ya hacía",
+      "ok": true,
+      "detail": "dedicadas 0 · lecturas que lo incluyen 1 (GET /rest/v1/coaches_profile) · {\"auth\":1,\"idioma\":1,\"identidad\":1,\"perfil de atleta\":2,\"perfil de coach\":2,\"firma\":1,\"acceso de marca\":1,\"otras\":8}"
+    },
+    {
+      "id": "I.C6",
+      "description": "tarjeta de marca con Instagram (portal del atleta): contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "3 textos · mínimo 7.85 · «Equipo Coach» 7.85, «Instagram @genesis.qa_f72baf4b24 (se abr» 8.04, «Coach Élite f72baf4b24» 19.8"
+    },
+    {
+      "id": "I.8",
+      "description": "PDF del atleta (histórico heredado): pie «Instagram: @usuario» con enlace; exportar no hace peticiones",
+      "ok": true,
+      "detail": "{\"text\":true,\"uri\":true,\"any\":true} · peticiones 0"
+    },
+    {
+      "id": "I.6M",
+      "description": "portal del atleta en móvil: @usuario visible dentro de la pantalla",
+      "ok": true,
+      "detail": "{\"text\":\"Instagram @genesis.qa_f72baf4b24 (se abre en una pestaña nueva)\",\"visible\":true,\"href\":\"https://instagram.com/genesis.qa_f72baf4b24\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"inCard\":true}"
+    },
+    {
+      "id": "I.9",
+      "description": "PDF del coach (historial del atleta): pie «Instagram: @usuario» con enlace",
+      "ok": true,
+      "detail": "{\"text\":true,\"uri\":true,\"any\":true}"
+    },
+    {
+      "id": "I.9E",
+      "description": "ficha del atleta: sin errores de página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "I.10",
+      "description": "coach Evolución: el editor de Instagram no aparece (tarjeta de Élite bloqueada)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "I.11",
+      "description": "atleta de un coach Evolución con Instagram guardado: sin @usuario en la tarjeta ni en la página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "I.12",
+      "description": "bajada de plan del coach: sin @usuario en la tarjeta ni pie en el PDF nuevo; el valor guardado no se borra",
+      "ok": true,
+      "detail": "tarjeta null · pie {\"text\":false,\"uri\":false,\"any\":false} · guardado true · errores 0"
+    },
+    {
+      "id": "I.13",
+      "description": "reasignación a otro coach: tarjeta con la marca nueva y sin el @usuario del coach anterior",
+      "ok": true,
+      "detail": "marca «Coach Dos f72baf4b24»"
+    },
+    {
+      "id": "I.14",
+      "description": "misma pestaña, otra cuenta: sin @usuario ni marca de la sesión anterior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage) y 0 cuentas QA",
+      "ok": true,
+      "detail": "sin diferencias · cuentas 0"
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": true
+}
