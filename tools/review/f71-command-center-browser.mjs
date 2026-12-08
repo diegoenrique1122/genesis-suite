@@ -4,6 +4,7 @@
 //   GENESIS_LAB=genesis-f6 node tools/review/f71-command-center-browser.mjs
 //   GENESIS_LAB=genesis-f7 node tools/review/f71-command-center-browser.mjs   (regresión de F7.1 con F7.2 aplicada)
 //   GENESIS_LAB=genesis-f6 node tools/review/with-review-keys.mjs --with-secret tools/review/f71-command-center-browser.mjs --target review
+//   ... --only snooze   -> solo los recorridos de «Aplazar» desde el tablero (CE3 y CE4), para corridas consecutivas
 // Requiere `npm i --no-save playwright-core@1.65.0` y Chrome instalado. Paquete de esta rama compilado con vite build contra el
 // destino (compuertas V2 e invitaciones con su valor por defecto: apagadas) y servido con vite preview. La candidata se identifica
 // por el commit (HEAD) y por el árbol limpio; el informe JSON lo registra.
@@ -28,6 +29,10 @@ const REPO = resolve(import.meta.dirname, '../..');
 const lab = await import('../../scripts/lab/f0-lib.mjs');
 if (!['genesis-f6', 'genesis-f7'].includes(lab.F0_LAB.id)) throw new Error('usa GENESIS_LAB=genesis-f6 (o genesis-f7 desde F7.2: mismo esquema más la analítica comercial)');
 const targetIndex = process.argv.indexOf('--target');
+// --only snooze: solo los recorridos de «Aplazar» desde el tablero (CE3 completo y CE4), con su propia preparación y limpieza.
+const onlyIndex = process.argv.indexOf('--only');
+const ONLY = onlyIndex >= 0 ? process.argv[onlyIndex + 1] : null;
+if (ONLY !== null && ONLY !== 'snooze') throw new Error('--only solo admite «snooze»');
 const REVIEW = targetIndex >= 0 && process.argv[targetIndex + 1] === 'review';
 if (targetIndex >= 0 && !REVIEW) throw new Error('--target solo admite «review»');
 const rv = REVIEW ? await import('./f6-review-common.mjs') : null;
@@ -284,7 +289,7 @@ function assess(id, label, result, { allowOverflow = false } = {}) {
 let browser = null;
 let server = null;
 let before = null;
-const report = { at: new Date().toISOString(), lab: REVIEW ? `genesis-f5-review (${lab.STAGING.ref})` : lab.F0_LAB.id, tag: TAG, timings: {}, motion: {} };
+const report = { at: new Date().toISOString(), lab: REVIEW ? `genesis-f5-review (${lab.STAGING.ref})` : lab.F0_LAB.id, tag: TAG, only: ONLY, timings: {}, motion: {} };
 
 async function session(who, { viewport = DESKTOP, locale = 'es', adminTheme = null, motion = 'reduce', login = true } = {}) {
   if (who) setLocale(who.user, locale);
@@ -328,7 +333,8 @@ async function session(who, { viewport = DESKTOP, locale = 'es', adminTheme = nu
   const environment = [];
   const httpFailures = [];
   const api = [];
-  const clean = (text) => String(text).replace(/apikey=[^&\s']+/g, 'apikey=<retirada>').slice(0, 200);
+  const lazy = [];
+  const clean =(text) => String(text).replace(/apikey=[^&\s']+/g, 'apikey=<retirada>').slice(0, 200);
   const environmental = REVIEW
     ? (text) => /realtime\/v1\/websocket/i.test(text)
     : (text) => /realtime\/v1\/websocket|CHANNEL_ERROR|athlete boundary request|AthleteBoundaryError|status of 503|status of 401|PGRST303|JWT issued at future/i.test(text);
@@ -336,6 +342,7 @@ async function session(who, { viewport = DESKTOP, locale = 'es', adminTheme = nu
   page.on('pageerror', (e) => errors.push(clean(e.message)));
   page.on('request', (r) => {
     const url = new URL(r.url());
+    if (/CommercialAnalyticsPanel/.test(url.pathname)) lazy.push(url.pathname);
     if (url.host !== API_HOST) return;
     let action = null;
     if (url.pathname.endsWith('/rpc/genesis_coach_triage')) { try { action = JSON.parse(r.postData() || '{}').p_action ?? null; } catch { action = null; } }
@@ -358,7 +365,7 @@ async function session(who, { viewport = DESKTOP, locale = 'es', adminTheme = nu
     await page.locator('button[type="submit"]').first().click();
     await page.waitForURL(/\/(coach|client|super-admin)/, { timeout: 60000 });
   }
-  return { context, page, errors, environment, httpFailures, api };
+  return { context, page, errors, environment, httpFailures, api, lazy };
 }
 
 const shot = (page, name) => page.screenshot({ path: resolve(OUT, `${name}.png`), fullPage: true }).catch(() => {});
@@ -402,6 +409,113 @@ function finalErrors(id, label, s) {
   check(`${id}.X`, `${label}: sin errores de consola ni respuestas HTTP >= 400`, s.errors.length === 0 && s.httpFailures.length === 0,
     `${[...s.errors, ...s.httpFailures].slice(0, 3).join(' | ')}${s.environment.length ? ` · entorno del laboratorio: ${s.environment.length} (Realtime/Edge no servidos)` : ''}`);
 }
+// Retira de los errores de la sesión exactamente `count` entradas esperadas (fallos provocados por la prueba); el resto cuenta.
+function expectFailures(list, pattern, count) {
+  let removed = 0;
+  for (let i = list.length - 1; i >= 0 && removed < count; i -= 1) if (pattern.test(list[i])) { list.splice(i, 1); removed += 1; }
+  return removed;
+}
+// «Hoy» y el tablero no cargan la analítica comercial de F7.2: ni su RPC ni el fragmento perezoso del panel.
+function noAnalytics(id, label, s) {
+  const calls = s.api.filter((r) => r.path.endsWith('/rpc/genesis_commercial_analytics')).length;
+  check(`${id}.HA`, `${label}: 0 llamadas a la analítica comercial (RPC y fragmento del panel)`, calls === 0 && s.lazy.length === 0,
+    `RPC ${calls} · fragmento ${s.lazy.length}`);
+}
+
+// --------------------------------------------------------------------------------------------- decisiones desde el tablero
+// Recorrido real de una decisión, sin esperas fijas (corrección de CE3.D tras su fallo intermitente en revisión):
+//   clic → UNA petición de la acción → su respuesta (resultado de negocio) → la relectura que la interfaz pide DESPUÉS de esa
+//   respuesta → la interfaz aplica esa relectura («Actualizar» vuelve a estar habilitado) → tablero → recarga y servidor.
+// La interfaz muestra el aviso en cuanto llega la respuesta y relee «Hoy» a continuación; el tablero solo cambia cuando esa
+// relectura vuelve. Leerlo a un tiempo fijo desde el aviso (antes, 1,2 s) dependía de la latencia de esa relectura.
+const TRIAGE_PATH = '/rest/v1/rpc/genesis_coach_triage';
+const TRIAGE_ROUTE = `**${TRIAGE_PATH}`;
+const triageBody = (request) => { try { return JSON.parse(request.postData() || '{}'); } catch { return {}; } };
+const isTriage = (request, action) => request.method() === 'POST' && new URL(request.url()).pathname.endsWith(TRIAGE_PATH)
+  && triageBody(request).p_action === action;
+const cardSelector = (who, category) => `[data-testid="flow-item"][data-athlete="${who.athlete}"] [data-testid="flow-card"][data-category="${category}"]`;
+// La lectura en curso deshabilita «Actualizar»; al aplicarse (tarjetas, sobre y estado en el mismo render) vuelve a habilitarse.
+const refreshReady = (page) => page.waitForFunction(() => {
+  const button = [...document.querySelectorAll('[data-testid="coach-triage"] button')].find((b) => /^(Refresh|Actualizar)$/.test(b.textContent.trim()));
+  return Boolean(button) && !button.disabled && Boolean(document.querySelector('[data-testid="flow-board-coverage"]'));
+});
+const refreshBusy = (page) => page.evaluate(() => {
+  const button = [...document.querySelectorAll('[data-testid="coach-triage"] button')].find((b) => /^(Refresh|Actualizar)$/.test(b.textContent.trim()));
+  return Boolean(button?.disabled);
+});
+async function reloadBoard(page) {
+  const read = page.waitForResponse((r) => isTriage(r.request(), 'READ'));
+  await page.reload();
+  const response = await read;
+  await refreshReady(page);
+  return response.status();
+}
+// Estado visible de una tarjeta y del aviso, leído de una vez.
+const cardState = (page, who, category) => page.evaluate((sel) => {
+  const notice = document.querySelector('[data-testid="triage-notice"]');
+  const card = document.querySelector(sel);
+  return { tone: notice?.getAttribute('data-tone') ?? null, text: notice?.innerText.split('\n')[0].slice(0, 90) ?? '', card: Boolean(card),
+    enabled: card ? [...card.querySelectorAll('button')].every((b) => !b.disabled) : false,
+    disabled: card ? [...card.querySelectorAll('button')].every((b) => b.disabled) : false };
+}, cardSelector(who, category));
+// Marca en la página (reloj de la página) cuándo aparece el aviso de éxito y cuándo desaparece la tarjeta del tablero.
+async function watchCard(page, who, category) {
+  await page.evaluate((sel) => {
+    const w = { notice: null, tone: null, gone: null };
+    const tick = () => {
+      const n = document.querySelector('[data-testid="triage-notice"]');
+      if (w.notice === null && n && n.getAttribute('data-tone') !== 'error') { w.notice = Date.now(); w.tone = n.getAttribute('data-tone'); }
+      if (w.gone === null && !document.querySelector(sel)) w.gone = Date.now();
+    };
+    const observer = new MutationObserver(tick);
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+    w.stop = () => { observer.disconnect(); return { notice: w.notice, tone: w.tone, gone: w.gone }; };
+    window.__decision = w;
+  }, cardSelector(who, category));
+}
+const stopWatch = (page) => page.evaluate(() => window.__decision?.stop() ?? null);
+// Ejecuta `act` y sigue la cadena: respuesta de la acción → relectura pedida después → la interfaz la aplica.
+async function decideOnBoard(page, action, act) {
+  const t = { sentAt: null, answeredAt: null, rereadSentAt: null, rereadAt: null, settledAt: null };
+  const rereads = new Set();
+  const onRequest = (request) => {
+    if (t.sentAt === null && isTriage(request, action)) t.sentAt = Date.now();
+    if (t.answeredAt !== null && isTriage(request, 'READ')) { rereads.add(request); t.rereadSentAt ??= Date.now(); }
+  };
+  const onResponse = (response) => { if (t.answeredAt === null && isTriage(response.request(), action)) t.answeredAt = Date.now(); };
+  page.on('request', onRequest);
+  page.on('response', onResponse);
+  try {
+    const decided = page.waitForResponse((r) => isTriage(r.request(), action));
+    const reread = page.waitForResponse((r) => rereads.has(r.request()));
+    reread.catch(() => {});
+    await act();
+    const response = await decided;
+    const out = { status: response.status(), payload: triageBody(response.request()).p_payload ?? {}, body: await response.json().catch(() => null), t };
+    // Sin respuesta válida la interfaz no relee (aviso de error): no hay relectura que esperar.
+    if (response.status() >= 400) return out;
+    const read = await reread;
+    t.rereadAt = Date.now();
+    out.readStatus = read.status();
+    out.readBody = await read.json().catch(() => null);
+    await refreshReady(page);
+    t.settledAt = Date.now();
+    return out;
+  } finally {
+    page.off('request', onRequest);
+    page.off('response', onResponse);
+  }
+}
+const ms = (a, b) => (a !== null && b !== null ? b - a : null);
+// Lectura del servidor con la sesión del coach (contrato de «Hoy»), para la clave de la tarjeta y la persistencia.
+async function serverCard(client, who, category, state) {
+  const { data, error } = await client.rpc('genesis_coach_triage', { p_action: 'READ', p_payload: { state, athlete_id: who.athlete } });
+  if (error) throw new Error(`lectura de «Hoy» (${state}): ${error.message}`);
+  return (data?.cards ?? []).find((c) => c.category === category) ?? null;
+}
+const decisionRow = (who, key) => one(`select coalesce(string_agg(state || '~' || coalesce(to_char(snooze_until at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS'), ''), ','), '')
+  from private.triage_decisions where athlete_id = '${who.athlete}' and card_key = '${String(key).replace(/'/g, "''")}'`);
+const sameInstant = (a, b) => Boolean(a && b) && Math.abs(new Date(`${b}Z`).getTime() - new Date(a).getTime()) < 1000;
 
 // --------------------------------------------------------------------------------------------- coach Élite
 async function coachEliteDesktop() {
@@ -751,34 +865,61 @@ async function coachEliteBrandAndWomens() {
     await page.locator('[data-testid="triage-notice"] button').last().click();
     await page.locator('[data-testid="triage-notice"]').waitFor({ state: 'detached' });
 
-    // Doble envío: doble clic en «1 day» de aplazar → una sola decisión; aviso solo tras la respuesta del servidor. Reutiliza el
-    // request_id del intento cortado (misma intención), como el reintento.
+    // CE3.D · Doble clic en «1 day» de aplazar, con el recorrido real y sin espera fija (D1–D4). Reutiliza el request_id del
+    // intento cortado (misma intención), como el reintento.
+    const coach = await apiClient(U.cl);
+    const goalKey = (await serverCard(coach, U.ar, 'GOAL_AMBIGUOUS', 'OPEN'))?.key ?? null;
     const mark = s.api.length;
     await goal.locator('button[data-action="SNOOZE"]').click();
-    await goal.locator('button[data-snooze="1"]').dblclick();
-    await page.locator('[data-testid="triage-notice"]').waitFor();
-    await sleep(1200);
-    const snoozes = s.api.slice(mark).filter((r) => r.action === 'SNOOZE').length;
-    const tone = await page.locator('[data-testid="triage-notice"]').getAttribute('data-tone');
+    await watchCard(page, U.ar, 'GOAL_AMBIGUOUS');
+    const d = await decideOnBoard(page, 'SNOOZE', () => goal.locator('button[data-snooze="1"]').dblclick());
+    const shown = await cardState(page, U.ar, 'GOAL_AMBIGUOUS');
     const mapAfter = await boardMap(page);
-    check(`${id}.D`, 'aplazar desde el tablero: un único envío pese al doble clic, aviso tras la respuesta y el atleta pasa a «Activo» al releer',
-      snoozes === 1 && tone === 'ok' && columnOf(mapAfter, U.ar) === 'ACTIVE', `envíos ${snoozes} · tono ${tone} · ar ${columnOf(mapAfter, U.ar)}`);
+    const watched = await stopWatch(page);
+    const reloadStatus = await reloadBoard(page);
+    const mapReloaded = await boardMap(page);
+    const saved = await serverCard(coach, U.ar, 'GOAL_AMBIGUOUS', 'SNOOZED');
+    const row = decisionRow(U.ar, goalKey);
+    const snoozes = s.api.slice(mark).filter((r) => r.action === 'SNOOZE').length;
+    const arAfter = mapAfter.find((m) => m.athlete === U.ar.athlete);
+    const arReloaded = mapReloaded.find((m) => m.athlete === U.ar.athlete);
+    const untilMs = d.body?.snooze_until ? new Date(d.body.snooze_until).getTime() - Date.now() : null;
+    const tm = { actionMs: ms(d.t.sentAt, d.t.answeredAt), answerToRereadMs: ms(d.t.answeredAt, d.t.rereadSentAt), rereadMs: ms(d.t.rereadSentAt, d.t.rereadAt),
+      rereadToBoardMs: ms(d.t.rereadAt, d.t.settledAt), noticeToBoardMs: ms(watched?.notice ?? null, watched?.gone ?? null) };
+    tm.fixed1200WouldSeeNewBoard = tm.noticeToBoardMs === null ? null : tm.noticeToBoardMs <= 1200;
+    report.timings.ce3d = tm;
+    const rowUntil = row.split('~')[1];
+    check(`${id}.D1`, 'aplazar desde el tablero: UNA sola petición pese al doble clic, dirigida a la tarjeta de objetivo ambiguo del atleta (clave y atleta del servidor, 1 día)',
+      Boolean(goalKey) && snoozes === 1 && d.payload.card_key === goalKey && d.payload.athlete_id === U.ar.athlete && d.payload.days === 1,
+      `envíos ${snoozes} · clave ${d.payload.card_key === goalKey ? '= tarjeta' : 'distinta'} · atleta ${d.payload.athlete_id === U.ar.athlete ? '= ar' : 'distinto'} · días ${d.payload.days}`);
+    check(`${id}.D2`, 'respuesta de la acción: HTTP 200, ok, APPLIED, estado SNOOZED de esa tarjeta y vuelta en ~24 h; aviso de éxito',
+      d.status === 200 && d.body?.ok === true && d.body?.status === 'APPLIED' && d.body?.state === 'SNOOZED' && d.body?.key === goalKey
+        && untilMs !== null && Math.abs(untilMs - 86400000) < 15 * 60000 && shown.tone === 'ok' && watched?.tone === 'ok',
+      `HTTP ${d.status} · ${d.body?.status}/${d.body?.state} · vuelve en ${untilMs === null ? '—' : (untilMs / 3600000).toFixed(2)} h · aviso ${shown.tone} · acción ${tm.actionMs} ms`);
+    check(`${id}.D3`, 'la relectura pedida tras la respuesta ya no trae la tarjeta y el tablero la aplica: el atleta pasa a «Activo» sin ella',
+      d.readStatus === 200 && Array.isArray(d.readBody?.cards) && !d.readBody.cards.some((c) => c.key === goalKey)
+        && columnOf(mapAfter, U.ar) === 'ACTIVE' && !arAfter?.cards.includes('GOAL_AMBIGUOUS') && !shown.card,
+      `relectura HTTP ${d.readStatus} en ${tm.rereadMs} ms (pedida ${tm.answerToRereadMs} ms tras la respuesta) · aplicada ${tm.rereadToBoardMs} ms después · aviso→tablero ${tm.noticeToBoardMs} ms · ar ${columnOf(mapAfter, U.ar)} [${arAfter?.cards ?? ''}]`);
+    check(`${id}.D4`, 'persistencia: tras recargar sigue en «Activo» sin la tarjeta; el servidor la devuelve aplazada (lectura SNOOZED y decisión guardada con el mismo vencimiento)',
+      reloadStatus === 200 && columnOf(mapReloaded, U.ar) === 'ACTIVE' && !arReloaded?.cards.includes('GOAL_AMBIGUOUS')
+        && saved?.key === goalKey && saved?.state === 'SNOOZED' && row.split(',').length === 1 && row.startsWith('SNOOZED~') && sameInstant(d.body?.snooze_until, rowUntil),
+      `recarga HTTP ${reloadStatus} · ar ${columnOf(mapReloaded, U.ar)} · lectura SNOOZED ${saved ? saved.state : 'sin la tarjeta'} · decisión ${row.split('~')[0] || 'ninguna'}${sameInstant(d.body?.snooze_until, rowUntil) ? ' (mismo vencimiento)' : ''}`);
 
     // Revocación de Women's con el tablero abierto: aplazar → «ya no aplica» y la tarjeta desaparece; la atleta sigue en Atención.
     const womens = page.locator(`[data-testid="flow-item"][data-athlete="${U.al.athlete}"] [data-testid="flow-card"][data-category="WOMENS"]`);
     const visible = await womens.count();
     const al = await apiClient(U.al);
     const revoked = await al.rpc('genesis_womens_performance_permission', { p_grant: false, p_share_summary: false });
+    // Misma cadena que CE3.D (sin la espera fija de 1 s que había aquí): respuesta SOURCE_RESOLVED → relectura → tablero.
     await womens.locator('button[data-action="SNOOZE"]').click();
-    await womens.locator('button[data-snooze="1"]').click();
-    await page.waitForFunction(() => /no longer applies/i.test(document.querySelector('[data-testid="triage-notice"]')?.innerText || ''), null, { timeout: 20000 }).catch(() => {});
+    const w = await decideOnBoard(page, 'SNOOZE', () => womens.locator('button[data-snooze="1"]').click());
     const notice = await page.locator('[data-testid="triage-notice"]').innerText();
-    await sleep(1000);
     const mapRevoked = await boardMap(page);
     const alRevoked = mapRevoked.find((m) => m.athlete === U.al.athlete);
     check(`${id}.W1`, 'Women\'s revocado con el tablero abierto: «ya no aplica», la tarjeta desaparece y la atleta sigue en Atención por el chat',
-      visible === 1 && !revoked.error && /no longer applies/i.test(notice) && !alRevoked?.cards.includes('WOMENS') && alRevoked?.column === 'ATTENTION',
-      `${visible} · ${revoked.error?.message ?? 'revocado'} · «${notice.slice(0, 80)}» · [${alRevoked?.cards}]`);
+      visible === 1 && !revoked.error && w.status === 200 && w.body?.ok === false && w.body?.status === 'SOURCE_RESOLVED' && w.readStatus === 200
+        && /no longer applies/i.test(notice) && !alRevoked?.cards.includes('WOMENS') && alRevoked?.column === 'ATTENTION',
+      `${visible} · ${revoked.error?.message ?? 'revocado'} · respuesta ${w.body?.status} · relectura ${ms(w.t.rereadSentAt, w.t.rereadAt)} ms · «${notice.slice(0, 80)}» · [${alRevoked?.cards}]`);
     // Reasignación: vuelve a compartir y se reasigna a otro coach Élite → el anterior deja de verla; el nuevo no hereda la solicitud.
     const shared = await al.rpc('genesis_womens_performance_share', { p_focus: 'TRAINING', p_share_summary: false });
     runSql(`update public.athletes_profile set coach_id = '${U.cx.coach}' where id = '${U.al.athlete}'`);
@@ -792,10 +933,162 @@ async function coachEliteBrandAndWomens() {
     check(`${id}.W2`, 'reasignación a otro coach Élite: el anterior ya no ve a la atleta ni su Women\'s; el nuevo no hereda la solicitud; permiso revocado',
       !shared.error && columnOf(mapMoved, U.al) === 'ausente' && !cxRead.error && !cxCats.includes('WOMENS') && permission === '0',
       `${shared.error?.message ?? 'compartido'} · antes ${columnOf(mapMoved, U.al)} · nuevo [${cxCats}] · permisos activos ${permission}`);
+    noAnalytics(id, 'coach Élite: Mi Tribu, «Hoy», tablero y paleta', s);
     finalErrors(id, 'coach Élite marca crimson (movimiento activo)', s);
   } catch (error) {
     await shot(page, 'ce3-error');
     check(`${id}.ERR`, 'recorrido del coach Élite (crimson, Women\'s) sin excepción', false, `${String(error.message).split('\n')[0]} (${urlOf(page)})`);
+  } finally {
+    await s.context.close();
+  }
+}
+
+// CE4 · Verificaciones controladas de «Aplazar» desde el tablero sobre la tarjeta de objetivo ambiguo de at (sigue en Atención
+// por su chat): un error 500 inyectado que no llega a la base, un rechazo REAL del servidor (días no válidos en el cuerpo) y
+// una respuesta lenta: la prueba retiene la respuesta del aplazamiento y después la relectura, con la latencia de la relectura
+// de la corrida 1 (2 825 ms en el servidor, registros de la API de revisión). Sin esperas fijas en las comprobaciones.
+const SLOW_REREAD_MS = 2900;
+async function coachSnoozeControls() {
+  const s = await session(U.cl, { viewport: DESKTOP, locale: 'en' });
+  const { page } = s;
+  const id = 'CE4';
+  try {
+    await waitCoach(page);
+    const first = page.waitForResponse((r) => isTriage(r.request(), 'READ'));
+    await page.goto(`${APP}/coach?view=today&layout=board`);
+    await first;
+    await refreshReady(page);
+    const coach = await apiClient(U.cl);
+    const key = (await serverCard(coach, U.at, 'GOAL_AMBIGUOUS', 'OPEN'))?.key ?? null;
+    const card = page.locator(cardSelector(U.at, 'GOAL_AMBIGUOUS'));
+    const closeNotice = async () => {
+      await page.locator('[data-testid="triage-notice"] button').last().click();
+      await page.locator('[data-testid="triage-notice"]').waitFor({ state: 'detached' });
+    };
+
+    // 1) HTTP 500 inyectado por la prueba (la petición no llega a la base): aviso de error, nunca de éxito.
+    let mark = s.api.length;
+    const fail = (route) => (isTriage(route.request(), 'SNOOZE')
+      ? route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ code: 'XX000', message: 'error 500 inyectado por la prueba', details: null, hint: null }) })
+      : route.fallback());
+    await page.route(TRIAGE_ROUTE, fail);
+    await card.locator('button[data-action="SNOOZE"]').click();
+    const e500 = await decideOnBoard(page, 'SNOOZE', () => card.locator('button[data-snooze="1"]').click());
+    await page.locator('[data-testid="triage-notice"]').waitFor();
+    await page.unroute(TRIAGE_ROUTE, fail);
+    const after500 = await cardState(page, U.at, 'GOAL_AMBIGUOUS');
+    const reads500 = triageReads(s, mark);
+    const rows500 = decisionRow(U.at, key);
+    check(`${id}.S5`, 'error 500 del servidor al aplazar: aviso de error (nunca de éxito), tarjeta y acciones intactas, sin relectura y sin decisión guardada',
+      Boolean(key) && e500.status === 500 && after500.tone === 'error' && !/snoozed|aplazada/i.test(after500.text) && after500.card && after500.enabled && reads500 === 0 && rows500 === '',
+      `HTTP ${e500.status} · aviso ${after500.tone} «${after500.text.slice(0, 60)}» · tarjeta ${after500.card} · acciones ${after500.enabled ? 'activas' : 'bloqueadas'} · relecturas ${reads500} · decisión ${rows500 || 'ninguna'}`);
+    await closeNotice();
+
+    // 2) Rechazo REAL del servidor: la prueba cambia solo los días del cuerpo (2, no permitido); la base valida y rechaza.
+    mark = s.api.length;
+    const tamper = (route) => {
+      if (!isTriage(route.request(), 'SNOOZE')) return route.fallback();
+      const body = triageBody(route.request());
+      body.p_payload.days = 2;
+      return route.fallback({ postData: JSON.stringify(body) });
+    };
+    await page.route(TRIAGE_ROUTE, tamper);
+    await card.locator('button[data-action="SNOOZE"]').click();
+    const e400 = await decideOnBoard(page, 'SNOOZE', () => card.locator('button[data-snooze="1"]').click());
+    await page.locator('[data-testid="triage-notice"]').waitFor();
+    await page.unroute(TRIAGE_ROUTE, tamper);
+    const after400 = await cardState(page, U.at, 'GOAL_AMBIGUOUS');
+    const reads400 = triageReads(s, mark);
+    const reload400 = await reloadBoard(page);
+    const kept = await cardState(page, U.at, 'GOAL_AMBIGUOUS');
+    const rows400 = decisionRow(U.at, key);
+    check(`${id}.S4`, 'rechazo real del servidor (GENESIS_TRIAGE_SNOOZE_INVALID): aviso de error con su texto, nunca de éxito; tras recargar la tarjeta sigue abierta y no hay decisión',
+      e400.status >= 400 && /GENESIS_TRIAGE_SNOOZE_INVALID/.test(JSON.stringify(e400.body)) && after400.tone === 'error' && /1, 3 or 7 days/.test(after400.text)
+        && !/snoozed|aplazada/i.test(after400.text) && after400.card && after400.enabled && reads400 === 0 && reload400 === 200 && kept.card && rows400 === '',
+      `HTTP ${e400.status} ${e400.body?.message ?? ''} · aviso ${after400.tone} «${after400.text.slice(0, 60)}» · relecturas ${reads400} · tras recargar tarjeta ${kept.card} · decisión ${rows400 || 'ninguna'}`);
+
+    // 3) Respuesta lenta: el servidor responde, la prueba retiene esa respuesta y comprueba el estado intermedio; luego retiene la
+    //    relectura (latencia simulada de la corrida 1) y comprueba que el aviso ya está y el tablero todavía no cambió.
+    mark = s.api.length;
+    let releaseAction;
+    const actionGate = new Promise((r) => { releaseAction = r; });
+    let actionHeld;
+    const actionReady = new Promise((r) => { actionHeld = r; });
+    let rereadHeld;
+    const rereadReady = new Promise((r) => { rereadHeld = r; });
+    let releaseReread;
+    const rereadGate = new Promise((r) => { releaseReread = r; });
+    let seenAction = false;
+    let seenReread = false;
+    const slow = async (route) => {
+      const request = route.request();
+      if (!seenAction && isTriage(request, 'SNOOZE')) {
+        seenAction = true;
+        const response = await route.fetch();
+        actionHeld(response.status());
+        await actionGate;
+        return route.fulfill({ response });
+      }
+      if (seenAction && !seenReread && isTriage(request, 'READ')) {
+        seenReread = true;
+        const heldAt = Date.now();
+        const response = await route.fetch();
+        rereadHeld(Date.now() - heldAt);
+        await Promise.all([rereadGate, new Promise((r) => { setTimeout(r, Math.max(0, SLOW_REREAD_MS - (Date.now() - heldAt))); })]);
+        return route.fulfill({ response });
+      }
+      return route.fallback();
+    };
+    await page.route(TRIAGE_ROUTE, slow);
+    await card.locator('button[data-action="SNOOZE"]').click();
+    await watchCard(page, U.at, 'GOAL_AMBIGUOUS');
+    let duringAction = null;
+    let duringReread = null;
+    let busyDuringReread = null;
+    const slowRun = await decideOnBoard(page, 'SNOOZE', async () => {
+      await card.locator('button[data-snooze="1"]').click();
+      await actionReady;
+      duringAction = { ...(await cardState(page, U.at, 'GOAL_AMBIGUOUS')), sent: s.api.slice(mark).filter((r) => r.action === 'SNOOZE').length };
+      releaseAction();
+      await page.locator('[data-testid="triage-notice"]').waitFor();
+      await rereadReady;
+      duringReread = await cardState(page, U.at, 'GOAL_AMBIGUOUS');
+      busyDuringReread = await refreshBusy(page);
+      releaseReread();
+    });
+    await page.unroute(TRIAGE_ROUTE, slow);
+    const afterSlow = await cardState(page, U.at, 'GOAL_AMBIGUOUS');
+    const mapSlow = await boardMap(page);
+    const watchedSlow = await stopWatch(page);
+    const reloadSlow = await reloadBoard(page);
+    const persisted = await cardState(page, U.at, 'GOAL_AMBIGUOUS');
+    const mapPersisted = await boardMap(page);
+    const savedSlow = await serverCard(coach, U.at, 'GOAL_AMBIGUOUS', 'SNOOZED');
+    const rowSlow = decisionRow(U.at, key);
+    const sentSlow = s.api.slice(mark).filter((r) => r.action === 'SNOOZE').length;
+    const noticeToBoard = ms(watchedSlow?.notice ?? null, watchedSlow?.gone ?? null);
+    report.timings.ce4slow = { simulatedRereadMs: SLOW_REREAD_MS, rereadMs: ms(slowRun.t.rereadSentAt, slowRun.t.rereadAt), noticeToBoardMs: noticeToBoard,
+      fixed1200WouldSeeNewBoard: noticeToBoard === null ? null : noticeToBoard <= 1200 };
+    check(`${id}.L1`, 'respuesta lenta del aplazamiento: mientras no llega, ni aviso ni cambio; la tarjeta queda bloqueada (sin segundo envío)',
+      duringAction?.tone === null && duringAction?.card && duringAction?.disabled && duringAction?.sent === 1,
+      `aviso ${duringAction?.tone ?? 'ninguno'} · tarjeta ${duringAction?.card} · acciones ${duringAction?.disabled ? 'bloqueadas' : 'activas'} · envíos ${duringAction?.sent}`);
+    check(`${id}.L2`, 'relectura lenta: con el aviso de éxito ya visible el tablero aún no cambia («Actualizar» ocupado); al llegar, la tarjeta desaparece y el atleta sigue en Atención por su chat',
+      slowRun.status === 200 && slowRun.body?.state === 'SNOOZED' && duringReread?.tone === 'ok' && duringReread?.card && busyDuringReread === true
+        && slowRun.readStatus === 200 && !afterSlow.card && columnOf(mapSlow, U.at) === 'ATTENTION' && noticeToBoard !== null && noticeToBoard > 1200,
+      `aviso ${duringReread?.tone} con la tarjeta ${duringReread?.card ? 'aún visible' : 'ya retirada'} · «Actualizar» ${busyDuringReread ? 'ocupado' : 'libre'} · relectura ${report.timings.ce4slow.rereadMs} ms · aviso→tablero ${noticeToBoard} ms (una lectura fija a 1,2 s habría visto el tablero anterior: ${noticeToBoard > 1200 ? 'sí' : 'no'}) · at ${columnOf(mapSlow, U.at)}`);
+    check(`${id}.L3`, 'persistencia tras la respuesta lenta: UNA petición; tras recargar la tarjeta no vuelve y el servidor la guarda aplazada',
+      sentSlow === 1 && reloadSlow === 200 && !persisted.card && columnOf(mapPersisted, U.at) === 'ATTENTION' && savedSlow?.key === key && sameInstant(slowRun.body?.snooze_until, rowSlow.split('~')[1]) && savedSlow?.state === 'SNOOZED' && rowSlow.startsWith('SNOOZED~'),
+      `envíos ${sentSlow} · recarga HTTP ${reloadSlow} · tarjeta ${persisted.card ? 'visible' : 'ausente'} · lectura SNOOZED ${savedSlow?.state ?? 'sin la tarjeta'} · decisión ${rowSlow.split('~')[0] || 'ninguna'}`);
+
+    // Fallos provocados por la prueba: un 500 y un 400 de la RPC (red y consola). Cualquier otro sigue contando en CE4.X.
+    const http = expectFailures(s.httpFailures, /rpc\/genesis_coach_triage (500|400)/, 2);
+    const logged = expectFailures(s.errors, /status of (500|400)/, 2);
+    report.ce4ExpectedFailures = { http, console: logged };
+    noAnalytics(id, 'coach Élite: «Hoy» (tablero) con aplazamientos', s);
+    finalErrors(id, `coach Élite: aplazamientos controlados (fallos provocados retirados: HTTP ${http}, consola ${logged})`, s);
+  } catch (error) {
+    await shot(page, 'ce4-error');
+    check(`${id}.ERR`, 'verificaciones controladas de «Aplazar» sin excepción', false, `${String(error.message).split('\n')[0]} (${urlOf(page)})`);
   } finally {
     await s.context.close();
   }
@@ -1084,31 +1377,37 @@ try {
   browser = await chromium.launch({ executablePath, headless: true });
   report.browser = browser.version();
 
-  await publicPages({ id: 'P1', label: 'móvil ES', viewport: MOBILE, locale: 'es' });
-  await publicPages({ id: 'P2', label: 'escritorio EN', viewport: DESKTOP, locale: 'en' });
-  setCoachTheme('crimson');
-  await athlete(U.al, { id: 'AL', label: 'atleta Élite (móvil ES, marca crimson heredada)', viewport: MOBILE, locale: 'es', accent: '#ef4444' }, [
-    { name: 'Inicio', path: '/client', wait: 'main, #root > *' },
-    { name: 'Trainer Pro', path: '/client/entrenamiento', wait: '#root > *' },
-    { name: 'El Arquitecto', path: '/client/arquitecto', wait: '#root > *' },
-    { name: 'Disciplina', path: '/client/disciplina', wait: '[data-testid="discipline-today"]' },
-    { name: 'Women\'s', path: '/client/womens-performance', wait: '[aria-labelledby="womens-route-title"]', audit: 'WP', auditSelector: '[aria-labelledby="womens-route-title"]' },
-  ]);
-  await athlete(U.ai, { id: 'AI', label: 'atleta Ignición (escritorio EN)', viewport: DESKTOP, locale: 'en' }, [
-    { name: 'Trainer Pro', path: '/client/entrenamiento', wait: '#root > *' },
-  ]);
-  await athlete(U.ae, { id: 'AE', label: 'atleta Evolución (móvil EN)', viewport: MOBILE, locale: 'en' }, [
-    { name: 'Trainer Pro', path: '/client/entrenamiento', wait: '#root > *' },
-    { name: 'El Arquitecto', path: '/client/arquitecto', wait: '#root > *' },
-  ]);
-  await coachEliteDesktop();
-  await coachEliteMobile();
-  await reducedMotionProbe();
-  await coachIgnition();
-  await coachEvolution();
-  await superAdmin({ id: 'SA1', label: 'escritorio EN claro', viewport: DESKTOP, locale: 'en', theme: 'light' });
-  await superAdmin({ id: 'SA2', label: 'móvil ES oscuro', viewport: MOBILE, locale: 'es', theme: 'dark' });
-  await coachEliteBrandAndWomens();
+  if (ONLY === 'snooze') {
+    await coachEliteBrandAndWomens();
+    await coachSnoozeControls();
+  } else {
+    await publicPages({ id: 'P1', label: 'móvil ES', viewport: MOBILE, locale: 'es' });
+    await publicPages({ id: 'P2', label: 'escritorio EN', viewport: DESKTOP, locale: 'en' });
+    setCoachTheme('crimson');
+    await athlete(U.al, { id: 'AL', label: 'atleta Élite (móvil ES, marca crimson heredada)', viewport: MOBILE, locale: 'es', accent: '#ef4444' }, [
+      { name: 'Inicio', path: '/client', wait: 'main, #root > *' },
+      { name: 'Trainer Pro', path: '/client/entrenamiento', wait: '#root > *' },
+      { name: 'El Arquitecto', path: '/client/arquitecto', wait: '#root > *' },
+      { name: 'Disciplina', path: '/client/disciplina', wait: '[data-testid="discipline-today"]' },
+      { name: 'Women\'s', path: '/client/womens-performance', wait: '[aria-labelledby="womens-route-title"]', audit: 'WP', auditSelector: '[aria-labelledby="womens-route-title"]' },
+    ]);
+    await athlete(U.ai, { id: 'AI', label: 'atleta Ignición (escritorio EN)', viewport: DESKTOP, locale: 'en' }, [
+      { name: 'Trainer Pro', path: '/client/entrenamiento', wait: '#root > *' },
+    ]);
+    await athlete(U.ae, { id: 'AE', label: 'atleta Evolución (móvil EN)', viewport: MOBILE, locale: 'en' }, [
+      { name: 'Trainer Pro', path: '/client/entrenamiento', wait: '#root > *' },
+      { name: 'El Arquitecto', path: '/client/arquitecto', wait: '#root > *' },
+    ]);
+    await coachEliteDesktop();
+    await coachEliteMobile();
+    await reducedMotionProbe();
+    await coachIgnition();
+    await coachEvolution();
+    await superAdmin({ id: 'SA1', label: 'escritorio EN claro', viewport: DESKTOP, locale: 'en', theme: 'light' });
+    await superAdmin({ id: 'SA2', label: 'móvil ES oscuro', viewport: MOBILE, locale: 'es', theme: 'dark' });
+    await coachEliteBrandAndWomens();
+    await coachSnoozeControls();
+  }
   exit = 0;
 } catch (error) {
   check('X', 'ejecución del E2E', false, String(error?.message ?? error).split('\n')[0]);
@@ -1118,7 +1417,8 @@ try {
   await cleanup().catch((error) => check('CLEAN', 'limpieza', false, error.message));
   report.checks = checks;
   report.pass = exit === 0 && checks.every((c) => c.ok);
-  writeFileSync(resolve(OUT, 'f71-ui.json'), `${JSON.stringify(report, null, 2)}\n`);
-  console.log(`F7.1 · E2E de interfaz: ${checks.filter((c) => c.ok).length}/${checks.length} correctas · ${resolve(OUT, 'f71-ui.json')}`);
+  const file = ONLY ? `f71-ui-${ONLY}-${TAG}.json` : 'f71-ui.json';
+  writeFileSync(resolve(OUT, file), `${JSON.stringify(report, null, 2)}\n`);
+  console.log(`F7.1 · E2E de interfaz${ONLY ? ` (--only ${ONLY})` : ''}: ${checks.filter((c) => c.ok).length}/${checks.length} correctas · ${resolve(OUT, file)}`);
   process.exit(report.pass ? 0 : 1);
 }
