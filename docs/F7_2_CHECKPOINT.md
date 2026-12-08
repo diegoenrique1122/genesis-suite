@@ -7,8 +7,9 @@
 
 ## Estado
 
-**F7.2 · INSTALADA EN REVISIÓN · ACEPTACIÓN ALOJADA CORRECTA · SIN INTEGRAR NI PUBLICAR**
+**F7.2 · CERRADA EN REVISIÓN · SIN INTEGRAR NI PUBLICAR**
 
+- **Aceptación visual:** Diego dio su visto bueno el 7 de diciembre de 2026 sobre el cierre alojado documentado en `fed2c3d`.
 - **Candidata:** commit `706898b`, árbol `src/` `77a37d8`, migración `20261207010000` (sha256 `00aaadcd…2c52`).
 - **Revisión** (`tmavvpogmyhecocmhrtz`), con la aprobación de Diego del 7 dic 2026, limitada a Supabase de revisión:
   - migración instalada y registrada; historial 104 → 105; huella = estado f72 de Docker;

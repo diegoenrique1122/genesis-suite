@@ -574,6 +574,7 @@ permanencia y tracción medidas con hechos fechados.
   - Disciplina existe desde el 2 dic.
 
   Detalle en el informe, sección C.
+- **Aceptación visual:** Diego dio su visto bueno al cierre de F7.2 en revisión el 7 de diciembre de 2026.
 - **Pendiente:**
-  - aceptación visual de Diego en revisión y la causa de CE3.D (informe, sección L);
+  - la causa de CE3.D sigue sin acreditarse (informe, sección L);
   - en otro encargo: integración, push, Worker, publicación, F7.3 y la propuesta de captura de transiciones fechadas.

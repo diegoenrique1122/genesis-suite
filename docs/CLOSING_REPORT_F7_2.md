@@ -7,8 +7,9 @@
 Contrato de medición: `docs/F7_2_METRICS_CONTRACT.md`. Checkpoint: `docs/F7_2_CHECKPOINT.md`. Evidencia:
 `docs/audits/f7-2-commercial-analytics/`.
 
-## Estado: F7.2 INSTALADA EN REVISIÓN · ACEPTACIÓN ALOJADA CORRECTA · SIN INTEGRAR NI PUBLICAR
+## Estado: F7.2 CERRADA EN REVISIÓN · SIN INTEGRAR NI PUBLICAR
 
+- **Aceptación visual:** Diego dio su visto bueno en el chat el 7 de diciembre de 2026, tras la aceptación alojada documentada en `fed2c3d`.
 - **Candidata de interfaz:** árbol `src/` `77a37d8` (commit `706898b`; sin cambios en `src/` después).
 - **Migración `20261207010000`:** sha256 completo `00aaadcd6ad434d62271d35302eb5b762860583437fea76f6dcb70125fed2c52`.
 - **Instalada y registrada en revisión `tmavvpogmyhecocmhrtz`** con la aprobación de Diego (7 dic 2026, sección E.9):
@@ -553,9 +554,8 @@ La analítica ya acepta coberturas por fuente. Las fechas nuevas entrarían como
 
 ## L. Pendiente
 
-1. Aceptación visual de Diego en revisión.
-2. Criterio no acreditado: la causa del fallo intermitente de F7.1 CE3.D (E.9). Pasó en la repetición; la propuesta de la prueba queda para otro encargo.
-3. Fuera de este encargo:
+1. Criterio no acreditado: la causa del fallo intermitente de F7.1 CE3.D (E.9). Pasó en la repetición; la propuesta de la prueba queda para otro encargo.
+2. Fuera de este encargo:
    - integrar en `develop`, push o PR, Worker de revisión y publicación;
    - la captura de la sección J;
    - F7.3.
