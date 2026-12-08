@@ -1,9 +1,15 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+Estado del 8 diciembre (F7.2b del lote de diciembre, Sesión, salida e Instagram de marca): **F7.2b · EN CURSO** en `feat/fase-7-2b-session-brand` desde `develop` = `9d29feb`.
+- «F7.2b de diciembre» = un solo indicador durante la entrada, salida por inactividad con «Mantener conectado», salida explícita en los tres roles e Instagram de la marca Élite en el portal del atleta y en los PDF. Solo interfaz, pruebas y documentación: sin migraciones, RLS, Edge ni dependencias.
+- No renumera la F7 histórica (Women's Performance, F7.1–F7.4), cuyo avance está en F6. F7.3, F7.4 y F8 del lote se encargan por separado.
+
+Véase la sección «Lote de actualización F7.2b».
+
 Estado del 8 diciembre (F7.2 del lote de diciembre, Analítica comercial): **F7.2 · CERRADA EN REVISIÓN · INTEGRADA EN `develop` LOCAL (`f7-2-closed` = `bbc5a6f`) · SIN PUSH NI PUBLICAR.**
 - «F7.2 de diciembre» = Analítica comercial (embudos y cohortes) de Coach Élite y Super Admin. La F7.2 histórica (Women's Performance: registros e historial) conserva su numeración; su avance está en F6.
 - Base: `develop` = `f7-1-closed` = `43a8582`. Rama local `feat/fase-7-2-analytics` (candidata `706898b`), integrada por fast-forward el 8 dic: `develop` = `f7-2-closed` = `bbc5a6f`. Sin push.
-- **CE3.D de F7.1** (8 dic): causa acreditada y corregida en el arnés en la rama `fix/f7-1-ce3d-aplazar`, sin integrar (`docs/CLOSING_REPORT_F7_1.md`, sección J).
+- **CE3.D de F7.1** (8 dic): causa acreditada y corregida en el arnés (`docs/CLOSING_REPORT_F7_1.md`, sección J). Integrada con la aprobación de Diego: `develop` = `9d29feb` por fast-forward; `f7-2-closed` se conserva en `bbc5a6f`.
 - **Una migración aditiva:** 7 funciones de solo lectura; ninguna tabla, fila, política, Edge ni bandera. Validada en Docker `genesis-f7`, espejo de revisión.
 - **Revisión:** instalada y registrada con la aprobación de Diego (historial 104 → 105, huella = Docker, datos previos intactos); aceptación alojada en serie correcta. Producción no consultada.
 
@@ -576,6 +582,23 @@ permanencia y tracción medidas con hechos fechados.
 
   Detalle en el informe, sección C.
 - **Aceptación visual:** Diego dio su visto bueno al cierre de F7.2 en revisión el 7 de diciembre de 2026.
-- **Pendiente:**
-  - integrar en `develop` la corrección de CE3.D (`fix/f7-1-ce3d-aplazar`), cuando Diego lo decida;
-  - en otro encargo: push, Worker, publicación, F7.3 y la propuesta de captura de transiciones fechadas.
+- **CE3.D integrada** (8 dic, aprobación de Diego): `develop` = `9d29feb` por fast-forward; `f7-2-closed` se conserva en `bbc5a6f`.
+- **Pendiente** (otro encargo): push, Worker, publicación, F7.3 y la propuesta de captura de transiciones fechadas.
+
+## Lote de actualización F7.2b · Sesión, salida e Instagram de marca (8 dic 2026)
+
+Numeración propia del lote: «F7.2b de diciembre» completa la experiencia de sesión y marca antes de F7.3. No sustituye
+F0–F11 de este mapa ni renumera la F7 histórica (Women's Performance). Corresponde sobre todo a **F1** (acceso y sesión),
+**F3.4** (accesibilidad e idioma) y a la marca blanca Élite instalada en F6.
+
+**Alcance:**
+- solo interfaz, pruebas y documentación; sin migraciones, RLS, Edge ni dependencias nuevas;
+- banderas, plazas 5/15/149 y carga perezosa de la analítica sin cambios.
+
+**Bloques:**
+1. Un solo indicador visible desde el envío en Login hasta la primera pantalla operativa, con lecturas de sesión deduplicadas.
+2. Salida por inactividad gestionada por la app: Super Admin 20 min; Coach y Atleta 30 min salvo «Mantener conectado»; aviso 60 s antes.
+3. Salida explícita y única en los tres roles, con alcance de la sesión actual.
+4. Instagram de la marca Élite en «Acceso de tu marca · Élite», en la tarjeta del portal del atleta y en el pie de los PDF.
+
+**Estado:** en curso en `feat/fase-7-2b-session-brand` (base `develop` = `9d29feb`).
