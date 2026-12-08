@@ -6,17 +6,22 @@
 
 Fecha: 8 de diciembre de 2026. Rama `feat/fase-7-2b-session-brand` en `C:\Users\diego\genesis-f7-2b`.
 
-## Estado: CERRADA EN REVISIÓN (cierre técnico) · sin integrar ni push · falta la revisión visual de Diego
+## Estado: CERRADA EN REVISIÓN · ACEPTADA POR DIEGO (8 dic 2026, candidata `6e8a7c1`) · sin push ni publicar
 
-- **Candidata:** commit `da99956` (arnés) sobre `10cacb4` (interfaz y pruebas). Árbol `src/` idéntico en ambos. F7.2b.3 solo
-  añade documentación, evidencia y dos ajustes de arnés (F.6); `src/` no cambia.
+- **Candidata aceptada:** `6e8a7c1` (F7.2b.4). Corrige el recorte del @usuario en la tarjeta de marca del atleta en móvil,
+  hallado al preparar la revisión visual (K.2). Respecto a `da99956` (árbol `src/` de `10cacb4`), en `src/` solo cambian la
+  tarjeta de marca (`GenesisAppShell.jsx`) y su CSS (`index.css`); además, la unitaria de Instagram y el arnés.
 - **Alcance:** interfaz, pruebas y documentación. Sin migraciones SQL, RLS, Edge Functions ni dependencias nuevas
-  (`git diff --name-only 9d29feb..da99956 -- supabase scripts package.json package-lock.json` vacío).
-- **Docker `genesis-f7`:** E2E de F7.2b completo **101/101** sobre la candidata limpia (sección F.2).
-- **Revisión `tmavvpogmyhecocmhrtz`** desde localhost: **101/101** sobre la candidata exacta servida en local (sección F.3);
+  (`git diff --name-only 9d29feb..6e8a7c1 -- supabase scripts package.json package-lock.json` vacío).
+- **Docker `genesis-f7`:** E2E de F7.2b completo **101/101** sobre `da99956` (F.2) y **102/102** sobre `6e8a7c1` (K.3).
+- **Revisión `tmavvpogmyhecocmhrtz`** desde localhost: **101/101** sobre `da99956` (F.3) y **102/102** sobre `6e8a7c1` (K.3);
   regresiones acumuladas en verde (F.4) y revisión intacta al terminar.
-- **Revisión visual de Diego:** pendiente. Qué mirar en la sección K.
-- **Fuera de este encargo:** integrar en `develop`, push, despliegue, Workers, producción y F7.3. Producción no se consultó.
+- **Revisión visual de Diego: aceptada** el 8 de diciembre de 2026 sobre `6e8a7c1`, servida en `127.0.0.1:5297` contra revisión
+  con cuentas QA temporales, ya borradas (K).
+- **Integración local:** este commit (F7.2b.5, solo documentación y evidencia) es el cierre aceptado. `develop` avanza hasta él
+  por fast-forward en `C:\Users\diego\genesis-f1`, y la etiqueta anotada `f7-2b-closed` se crea sobre él solo si verify y
+  `git diff --check` del rango pasan (L).
+- **Fuera de este encargo:** push, despliegue, Workers, producción y F7.3. Producción no se consultó.
 
 ## Criterios del encargo
 
@@ -56,8 +61,11 @@ Fecha: 8 de diciembre de 2026. Rama `feat/fase-7-2b-session-brand` en `C:\Users\
   - `tests/unit/`: 4 (2 suites nuevas, el reloj falso y la prueba D11 reescrita).
   - `tools/review/`: el arnés `f72b-session-brand-browser.mjs`.
   - `docs/`: mapa y continuidad (`a07a595`).
-- **F7.2b.3** añade este informe, el checkpoint, la evidencia saneada, continuidad y mapa, y dos ajustes de arnés (F.6).
-  `git diff da99956..HEAD -- src` queda vacío.
+- **F7.2b.3** (`24e2355`) añade este informe, el checkpoint, la evidencia saneada, continuidad y mapa, y dos ajustes de arnés
+  (F.6). `git diff da99956..24e2355 -- src` queda vacío.
+- **F7.2b.4** (`6e8a7c1`) cambia dos archivos de `src/`: `GenesisAppShell.jsx` (el @usuario va en su propio elemento) e
+  `index.css` (recorte con «…» en ese elemento). Además, la unitaria de Instagram y el arnés (I.6L). Ver K.2.
+- **F7.2b.5** (este commit) añade el registro de la aceptación visual y su evidencia (K).
 - **Sin cambios:** `supabase/`, `scripts/`, `package.json`, `package-lock.json`, banderas de compilación, plazas del servidor
   (5/15/149, `genesis_coach_athlete_capacity` sin tocar) y la carga perezosa de «Embudos y cohortes».
 - **Copias y datos conservados:** `main`, producción, Workers, las demás copias de trabajo y los 2 stashes. Las 3 fotos de
@@ -481,10 +489,11 @@ servida en local en modo detached con su propio `cloudflare-build`. Evidencia: `
 
 Sin datos ni esquema que deshacer: no hay migraciones, RLS, Edge ni dependencias nuevas, y el único dato que se escribe
 (`instagram_handle`) ya existía con su guarda de F6.
-- **Todo F7.2b:** `git revert 10cacb4` (y, si se quiere, `da99956` y los commits de documentación).
+- **Todo F7.2b:** `git revert 6e8a7c1 10cacb4`, en ese orden (y, si se quiere, `da99956` y los commits de documentación).
 - **Solo un bloque:** revertir los archivos de ese bloque desde `10cacb4` (sesión: `src/session/`, `src/components/session/`,
   `App.jsx`, `main.jsx`, `Login.jsx`, contextos y páginas; Instagram: `BrandInstagramSettings.jsx`, `instagramHandle.js`,
-  `pdfBrandFooter.js`, `GenesisAppShell.jsx`, `CoachShortcutSettings.jsx`, `CoachSettings.jsx` y los exportadores).
+  `pdfBrandFooter.js`, `GenesisAppShell.jsx`, `CoachShortcutSettings.jsx`, `CoachSettings.jsx` y los exportadores). Para el
+  bloque de Instagram, revertir antes `6e8a7c1`, que solo retoca la tarjeta de marca (`GenesisAppShell.jsx` e `index.css`).
 - Tras revertir: `npm run verify`. Los valores de `instagram_handle` guardados se conservan y vuelven a mostrarse como antes.
 
 ## J. Commits locales (sin push)
@@ -494,32 +503,127 @@ Sin datos ni esquema que deshacer: no hay migraciones, RLS, Edge ni dependencias
 | `a07a595` | F7.2b.0 · continuidad y mapa (lote de diciembre) |
 | `10cacb4` | F7.2b.1 · interfaz y pruebas unitarias |
 | `da99956` | F7.2b.2 · arnés E2E |
-| F7.2b.3 (este commit) | F7.2b.3 · informe, checkpoint, evidencia saneada, continuidad, mapa y los dos ajustes de arnés de F.6 |
+| `24e2355` | F7.2b.3 · informe, checkpoint, evidencia saneada, continuidad, mapa y los dos ajustes de arnés de F.6 |
+| `6e8a7c1` | F7.2b.4 · @usuario recortado con «…» en la tarjeta de marca en móvil; unitaria y E2E I.6L (K.2). Candidata aceptada |
+| F7.2b.5 (este commit) | F7.2b.5 · aceptación visual de Diego, limpieza de los datos QA y su evidencia (K); informe, checkpoint, mapa y continuidad |
 
-## K. Revisión visual de Diego (pendiente)
+## K. Revisión visual de Diego: aceptada (8 dic 2026, candidata `6e8a7c1`)
 
-Es lo único que falta para el cierre completo. La candidata exacta es `da99956` (árbol `src/` de `10cacb4`). Las pruebas la
-sirvieron en local contra revisión y la detuvieron al terminar; para verla en el dominio de revisión hay que desplegarla en su
-Worker, y eso requiere su autorización, como en F7.1. Qué mirar, en escritorio y móvil:
-1. **Entrada** de un coach, un atleta y el Super Admin: una sola capa «Preparando Genesis OS…» hasta el panel.
-2. **«Mantener conectado»** en el acceso (ES/EN) y su ayuda.
-3. **Aviso de inactividad** (a los 29 min sin actividad con la casilla desmarcada; 19 min en Super Admin) y sus dos botones.
-4. **Salida** en la barra de cada rol (escritorio y móvil) y el aviso en el acceso.
-5. **Instagram de tu marca** en Ajustes → Identidad visual → «Acceso de tu marca · Élite» (oscuro y claro).
-6. **Tarjeta de marca** del portal del atleta con `@usuario` y el **pie de PDF** (historial del coach e histórico del atleta).
+Encargo «F7.2b · Aceptación visual e integración local». Todo en local y en revisión: sin push, Worker, publicación ni
+producción. Evidencia: `docs/audits/f7-2b-session-brand/visual/` y las corridas `*-6e8a7c1.*` de `lab/` y `review/`.
 
-## L. Propuesta del paso local hacia `f7-2b-closed`
+| Criterio | Resultado | Sección |
+|---|---|---|
+| Código de producto y configuración de compilación iguales a lo aceptado | `da99956` y `24e2355`: mismos árboles en `src/`, `public/`, `index.html`, `package.json`, `package-lock.json`, `vite.config.js`, `scripts/` y `supabase/`. La candidata pasó a `6e8a7c1` por el hallazgo de K.2, que solo cambia la tarjeta de marca | K.1, K.2 |
+| Servida desde localhost, solo contra `genesis-f5-review`, con los arneses existentes | Correcto: commit exacto, árbol limpio, destino revisión, sin el ref de producción y compuertas apagadas | K.1 |
+| Cuentas QA temporales (Super Admin, Coach Élite y Atleta vinculada), Instagram válido y datos para PDF | Preparadas y comprobadas; accesos fuera de Git, registros e informes | K.1 |
+| Demostración del aviso de inactividad con reloj de prueba, sin tocar los umbrales | Lista; autocomprobación 7/7 | K.1 |
+| Fallo con pantalla, rol y resultado esperado; corregido dentro de F7.2b; pruebas afectadas repetidas; nueva candidata | Tarjeta del atleta en móvil → `6e8a7c1`; verify, E2E 102/102 en Docker y en revisión, comprobación previa 14/14 y demostración 7/7 | K.2, K.3 |
+| Visto bueno de Diego antes de integrar | Recibido el 8 dic 2026 sobre `6e8a7c1` | K.4 |
+| Limpieza solo de los datos QA del recorrido, comprobada | Instantánea idéntica a la previa; 0 cuentas, perfiles, programas y objetos QA; carpeta de accesos borrada | K.5 |
 
-Con la revisión visual aprobada, y solo con la aprobación de Diego:
-1. En `C:\Users\diego\genesis-f1`, la copia que tiene `develop` (hoy `9d29feb`, ancestro de la rama):
+### K.1 Preparación
+
+- **Candidata.** Los árboles de producto y de compilación de `da99956` y `24e2355` coinciden. Lo servido fue `6e8a7c1` (K.2),
+  con la misma configuración de compilación: `public/`, `index.html`, `package.json`, `package-lock.json`, `vite.config.js`,
+  `scripts/` y `supabase/` iguales a los de `da99956`.
+- **Servida en local.** `tools/review/f71-served-candidate.mjs` compila con `cloudflare-build --target review` y sirve en
+  `http://127.0.0.1:5297`. Un script de espera (en `.lab/`, fuera de Git) mantiene el servidor hasta recibir un archivo de
+  parada. Antes de esperar, `assertServedCandidate` comprueba:
+  - `version.json` de revisión, con el commit exacto y el árbol limpio;
+  - el paquete apunta solo a `tmavvpogmyhecocmhrtz`, sin el ref de producción;
+  - las compuertas `VITE_TRAINER_PRO_V2_WRITE` y `VITE_COACH_ATHLETE_INVITATIONS` están apagadas.
+
+  Servida el 8 dic de 16:59 a 21:33 UTC (`visual/served-candidate.*`).
+- **Cuentas QA** (script en `.lab/`, fuera de Git, con las utilidades de los arneses: `f6-review-common.mjs` y el arnés SQL de
+  F0; `visual/qa-setup.txt`):
+  - prefijo `qa-f72bv…@example.test`, distinto de `f0-`, para no bloquear los arneses mientras dura la revisión;
+  - Super Admin; «Coach Élite QA» (plan Élite, logo QA en `genesis_brand_assets` e Instagram de 30 caracteres, el máximo) y
+    «Atleta QA», vinculada a ese coach, con calendario aprobado, 3 pesajes y un programa activo;
+  - una contraseña aleatoria por cuenta, guardada solo en una carpeta del perfil de Windows con permisos únicamente de su
+    usuario. Se entregaron por esa vía y la limpieza borró la carpeta (K.5).
+- **Demostración de inactividad** (script en `.lab/`, fuera de Git): Chrome con dos ventanas.
+  - La de Génesis instala el reloj de Playwright y aborta cualquier petición a producción.
+  - El panel adelanta solo el reloj de esa ventana: hasta el aviso (última actividad + plazo − 60 s, más 16 s de margen) o
+    61 s más para vencer. Los umbrales de la aplicación no cambian.
+  - Autocomprobación con las cuentas QA, 7/7 (`visual/clock-demo-selftest.txt`): aviso y vencimiento del coach; aviso,
+    «Seguir conectado» y «Cerrar sesión ahora» del atleta; Super Admin a los 20 min con la casilla; coach con la casilla, sin
+    aviso.
+- **Comprobación previa** antes de entregarla (`visual/preflight.txt`), 14/14 sobre `6e8a7c1`:
+  - «Mantener conectado» visible y desmarcada (ES en escritorio y móvil; EN);
+  - «Hoy» del coach con el logo de fondo y sin @usuario (escritorio y móvil);
+  - el campo de Ajustes con el valor guardado;
+  - pie con enlace en los PDF del coach y del atleta;
+  - tarjeta del atleta dentro de la pantalla y sin superponerse (escritorio y móvil);
+  - Super Admin sin errores.
+
+### K.2 Hallazgo previo a la revisión y corrección (F7.2b.4, `6e8a7c1`)
+
+Lo encontró la comprobación previa sobre `24e2355`, antes de la revisión de Diego.
+- **Pantalla y rol:** portal del atleta (inicio) en móvil de 390 px; Atleta de un coach Élite con un Instagram de 30
+  caracteres.
+- **Resultado:** el @usuario se cortaba sin «…»: «@genesis.qa_visual_review_» parecía un usuario completo.
+- **Esperado:** completo o recortado con «…», dentro de la tarjeta y sin superponerse.
+- **Causa:** `text-overflow: ellipsis` estaba en el enlace, que es un contenedor `inline-flex`, y ahí no actúa.
+- **Corrección:** el @usuario va en su propio elemento (`.genesis-app-shell__brand-instagram-text`), con `overflow: hidden`,
+  `text-overflow: ellipsis` y altura de línea de 24 px. El enlace conserva su objetivo de 24 px, el subrayado y el foco; el
+  nombre accesible no cambia.
+- **Pruebas añadidas:** comprobación de fuente en la unitaria de Instagram (mismo recuento, 259) y la E2E **I.6L** en el bloque
+  brand: usuario de 30 caracteres en móvil, recortado con «…», dentro de la tarjeta y sin tocar las acciones.
+- **Capturas:** `visual/tarjeta-movil-antes-24e2355.png` (sin «…») y `visual/tarjeta-movil-6e8a7c1.png` (con «…»).
+
+### K.3 Revalidación de `6e8a7c1` (árbol limpio, en serie)
+
+| Prueba | Resultado | Evidencia |
+|---|---|---|
+| `npm run verify` / `git diff --check` | Correcto (lint, 259/259, compilación) / limpio | Mensaje del commit |
+| E2E de F7.2b, Docker `genesis-f7` | **102/102**: boot 11, session 18, signout 45, brand 24 (con I.6L), más K0, SETUP, CLEAN y PROD | `lab/ui-e2e-all-6e8a7c1.*` |
+| E2E de F7.2b, revisión desde localhost | **102/102**, los mismos controles; limpieza sin diferencias y 0 peticiones a producción | `review/acceptance-ui-e2e-6e8a7c1.*` |
+| Comprobación previa sobre la candidata servida | 14/14 | `visual/preflight.txt` |
+| Demostración del reloj | 7/7 | `visual/clock-demo-selftest.txt` |
+
+Las regresiones acumuladas de F.4 no se repitieron: el cambio se limita a un elemento de la tarjeta de marca del portal del
+atleta y a su CSS, que cubren I.6, I.6M, I.6L y la comprobación previa.
+
+### K.4 Aceptación
+
+- **Visto bueno de Diego a F7.2b sobre `6e8a7c1`:** 8 de diciembre de 2026. No comunicó fallos durante la revisión.
+- **Recorrido entregado:**
+  - entrada y salida en los tres roles: una sola capa, «Cerrar sesión», Atrás y recarga;
+  - «Mantener conectado» desmarcada y el aviso de inactividad con «Seguir conectado» y «Cerrar sesión ahora», con la
+    demostración acelerada;
+  - Instagram Élite: Ajustes, tarjeta del atleta, «Hoy» con logo y fondo, y el pie de los PDF del atleta y del coach.
+- **Observación fuera de alcance, previa a F7.2b:** en la barra lateral del coach en escritorio, la firma fija «Tecnología
+  GENESIS OS» tapa en parte el selector ES/EN. F7.2b no cambia la firma (`PlatformSignature.jsx`) ni la barra lateral, y su
+  CSS solo añade clases nuevas (capa de arranque, salida sin confirmar, aviso de inactividad e Instagram). Queda para otro
+  lote (M).
+
+### K.5 Limpieza de los datos QA del recorrido
+
+Al terminar se detuvo el servidor local y se borró solo lo creado para este recorrido (`visual/qa-cleanup.json`):
+- el logo QA de `genesis_brand_assets` (1 objeto) y cualquier otro bajo la carpeta del coach QA;
+- las filas de las 3 cuentas y sus cuentas Auth, con `cleanupRun` de los arneses;
+- la carpeta local de accesos.
+
+Comprobación independiente (`visual/final-state.txt`):
+- la instantánea completa es idéntica a la tomada antes de crear nada: 0 tablas con diferencias (public/private fila a fila;
+  auth y storage por identidad);
+- 0 cuentas `qa-f72bv…` y 0 `f0-*`; 0 perfiles, programas, objetos de marca e Instagram QA;
+- las 19 cuentas QA previas, de noviembre, siguen sin tocar;
+- historial de migraciones 105, la última `20261207010000`;
+- la carpeta de accesos está borrada.
+
+## L. Paso local hacia `f7-2b-closed`
+
+Tras el visto bueno de Diego (K.4), sobre este commit:
+1. En `C:\Users\diego\genesis-f1`, la copia que tiene `develop` (`9d29feb`, ancestro de la rama), con el árbol limpio:
    `git merge --ff-only feat/fase-7-2b-session-brand`.
 2. `npm run verify` y `git diff --check 9d29feb..develop`.
-3. `git tag -a f7-2b-closed -m "F7.2b de diciembre cerrada en revisión"` sobre la punta integrada. `f7-2-closed` sigue en
-   `bbc5a6f`.
+3. Si pasan: `git tag -a f7-2b-closed` sobre la punta integrada, con los resultados en el mensaje de la etiqueta.
+   `f7-2-closed` sigue en `bbc5a6f` y se conservan los 2 stashes.
 4. Sin push, Worker ni publicación: van en otro encargo, igual que F7.3.
 
 ## M. Pendiente
 
-1. Revisión visual de Diego (K).
-2. Con su aprobación: el paso local de L.
-3. En otros encargos: push, Worker, publicación, F7.3, F7.4 y F8.
+1. En otros encargos: push, Worker, publicación, F7.3, F7.4 y F8.
+2. Para otro lote: la firma «Tecnología GENESIS OS» sobre el selector ES/EN en la barra lateral del coach en escritorio (K.4).

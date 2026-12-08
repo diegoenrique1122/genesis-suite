@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-08T16:59:48.067Z",
+  "origin": "http://127.0.0.1:5297",
+  "commit": "6e8a7c180e937fdf00ccda712443c30eab176357",
+  "reviewTarget": true,
+  "productionRef": false,
+  "flagsOn": 0,
+  "envFiles": 0,
+  "problems": []
+}

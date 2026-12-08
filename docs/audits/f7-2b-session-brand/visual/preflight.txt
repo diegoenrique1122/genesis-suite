@@ -1,0 +1,16 @@
+F7.2b · comprobación previa de la aceptación visual · http://127.0.0.1:5297
+  ✓ acceso login-es-escritorio casilla visible y desmarcada · «Mantener conectado»
+  ✓ acceso login-es-movil  casilla visible y desmarcada · «Mantener conectado»
+  ✓ acceso login-en-escritorio casilla visible y desmarcada · «Keep me signed in»
+  ✓ coach Hoy escritorio   fondo con el logo true · logos visibles 2 · @usuario en pantalla false · texto de fondo false
+  ✓ coach Ajustes Instagram campo con el valor guardado (31 caracteres)
+  ✓ PDF coach (historial)  {"text":true,"uri":true,"pages":1}
+  ✓ coach sin errores
+  ✓ coach Hoy móvil        {"watermarkLogo":true,"logos":2,"handleText":false,"watermarkText":false}
+  ✓ atleta tarjeta escritorio dentro true · superpuesto con [] · recortado false · en pantalla true · fuera de la tarjeta 0 · logo true · fondo true · enlace 180×24
+  ✓ PDF atleta (histórico) {"text":true,"uri":true,"pages":1}
+  ✓ atleta sin errores escritorio
+  ✓ atleta tarjeta movil   dentro true · superpuesto con [] · recortado false · en pantalla true · fuera de la tarjeta 0 · logo true · fondo true · enlace 148×24
+  ✓ atleta sin errores movil
+  ✓ Super Admin inicio     sin errores
+F7.2b · comprobación previa: 14/14 · capturas en <repo>\.lab\f72b\visual\preflight

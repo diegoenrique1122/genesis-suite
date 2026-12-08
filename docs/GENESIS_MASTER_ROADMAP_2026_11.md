@@ -1,9 +1,9 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
-Estado del 8 diciembre (F7.2b del lote de diciembre, Sesión, salida e Instagram de marca): **F7.2b · CERRADA EN REVISIÓN (cierre técnico) · SIN INTEGRAR EN `develop` · SIN PUSH NI PUBLICAR** en `feat/fase-7-2b-session-brand` desde `develop` = `9d29feb`; falta la revisión visual de Diego.
+Estado del 8 diciembre (F7.2b del lote de diciembre, Sesión, salida e Instagram de marca): **F7.2b · CERRADA EN REVISIÓN · ACEPTADA POR DIEGO (candidata `6e8a7c1`) · SIN PUSH NI PUBLICAR** en `feat/fase-7-2b-session-brand` desde `develop` = `9d29feb`. El commit de la aceptación (F7.2b.5) es el cierre que avanza `develop` local por fast-forward y recibe la etiqueta `f7-2b-closed`.
 - «F7.2b de diciembre» = un solo indicador durante la entrada, salida por inactividad con «Mantener conectado», salida explícita en los tres roles e Instagram de la marca Élite en el portal del atleta y en los PDF. Solo interfaz, pruebas y documentación: sin migraciones, RLS, Edge ni dependencias.
 - No renumera la F7 histórica (Women's Performance, F7.1–F7.4), cuyo avance está en F6. F7.3, F7.4 y F8 del lote se encargan por separado.
-- Candidata `da99956` (interfaz en `10cacb4`): E2E de F7.2b 101/101 en Docker y en revisión desde localhost; regresiones acumuladas en verde; revisión intacta (f72, historial 105). Detalle en `docs/CLOSING_REPORT_F7_2B.md`.
+- Candidata aceptada `6e8a7c1` (F7.2b.4 sobre `da99956`: @usuario recortado con «…» en la tarjeta del atleta en móvil): E2E de F7.2b 102/102 en Docker y en revisión desde localhost (101/101 sobre `da99956`); regresiones acumuladas en verde; aceptación visual de Diego el 8 dic con cuentas QA temporales, ya borradas; revisión intacta (f72, historial 105). Detalle en `docs/CLOSING_REPORT_F7_2B.md`.
 
 Véase la sección «Lote de actualización F7.2b».
 
@@ -602,10 +602,13 @@ F0–F11 de este mapa ni renumera la F7 histórica (Women's Performance). Corres
 3. Salida explícita y única en los tres roles, con alcance de la sesión actual.
 4. Instagram de la marca Élite en «Acceso de tu marca · Élite», en la tarjeta del portal del atleta y en el pie de los PDF.
 
-**Estado:** **CERRADA EN REVISIÓN (cierre técnico) · SIN INTEGRAR EN `develop` · SIN PUSH NI PUBLICAR** (8 dic 2026).
+**Estado:** **CERRADA EN REVISIÓN · ACEPTADA POR DIEGO · SIN PUSH NI PUBLICAR** (8 dic 2026).
 - Rama local `feat/fase-7-2b-session-brand` desde `develop` = `9d29feb`: F7.2b.0 `a07a595`, F7.2b.1 `10cacb4` (interfaz y
-  unitarias), F7.2b.2 `da99956` (arnés; candidata servida) y F7.2b.3 (aceptación, regresiones, informe y evidencia).
-- Aceptación alojada en revisión desde localhost: E2E de F7.2b 101/101 sobre la candidata exacta. Indicadores durante la
-  entrada 5 → 1 por rol; «Hoy» sin llamadas a la analítica; Instagram sin peticiones añadidas. Regresiones en verde.
-- Pendiente: revisión visual de Diego (`docs/CLOSING_REPORT_F7_2B.md`, K) y, con su aprobación, el paso local hacia
-  `f7-2b-closed` (L). Push, Worker, publicación y F7.3 quedan fuera de este encargo.
+  unitarias), F7.2b.2 `da99956` (arnés), F7.2b.3 `24e2355` (aceptación alojada, regresiones, informe y evidencia), F7.2b.4
+  `6e8a7c1` (@usuario recortado con «…» en la tarjeta del atleta en móvil; candidata aceptada) y F7.2b.5 (aceptación visual).
+- Aceptación alojada en revisión desde localhost: E2E de F7.2b 101/101 sobre `da99956` y 102/102 sobre `6e8a7c1`. Indicadores
+  durante la entrada 5 → 1 por rol; «Hoy» sin llamadas a la analítica; Instagram sin peticiones añadidas. Regresiones en verde.
+- Aceptación visual de Diego el 8 dic 2026 sobre `6e8a7c1`, servida en local contra revisión; cuentas QA temporales borradas y
+  limpieza comprobada (`docs/CLOSING_REPORT_F7_2B.md`, K).
+- Integración local: fast-forward de `develop` hasta F7.2b.5 en `C:\Users\diego\genesis-f1`, verify, diff --check del rango y
+  etiqueta anotada `f7-2b-closed` (L). Push, Worker, publicación y F7.3 quedan fuera de este encargo.

@@ -3,19 +3,24 @@
 > **Numeración.** «F7.2b de diciembre» pertenece al lote de diciembre, después de F7.1 (Command Center) y F7.2 (Analítica
 > comercial). La F7 histórica del mapa (Women's Performance, F7.1–F7.4) conserva su numeración; su avance está en F6.
 
-Última actualización: 8 de diciembre de 2026, F7.2b.3 (aceptación alojada y cierre documental).
+Última actualización: 8 de diciembre de 2026, F7.2b.5 (aceptación visual de Diego y cierre para la integración local).
 
 ## Estado
 
-**F7.2b · CERRADA EN REVISIÓN (cierre técnico) · SIN INTEGRAR EN `develop`, SIN PUSH NI PUBLICAR · FALTA LA REVISIÓN VISUAL DE DIEGO**
+**F7.2b · CERRADA EN REVISIÓN · ACEPTADA POR DIEGO (8 dic 2026, candidata `6e8a7c1`) · SIN PUSH NI PUBLICAR**
 
-- **Candidata:** commit `da99956`; su árbol `src/` es el de `10cacb4`.
+- **Candidata aceptada:** `6e8a7c1` (F7.2b.4). Sobre `da99956`, solo corrige el @usuario de la tarjeta de marca del atleta
+  en móvil, que se cortaba sin «…» (informe, K.2).
 - **Alcance:** interfaz, pruebas y documentación. Sin SQL, RLS, Edge Functions ni dependencias nuevas.
-- **Docker `genesis-f7`:** E2E de F7.2b 101/101.
-- **Revisión** (`tmavvpogmyhecocmhrtz`), desde localhost: E2E de F7.2b 101/101 sobre la candidata exacta; regresiones
-  acumuladas en verde; revisión intacta al terminar.
-- **Revisión visual de Diego:** pendiente (informe, sección K).
-- **Fuera de este encargo:** `develop`, push, PR, Worker, publicación y F7.3. Producción no se consultó.
+- **Docker `genesis-f7`:** E2E de F7.2b 101/101 sobre `da99956` y 102/102 sobre `6e8a7c1`.
+- **Revisión** (`tmavvpogmyhecocmhrtz`), desde localhost: E2E de F7.2b 101/101 sobre `da99956` y 102/102 sobre `6e8a7c1`;
+  regresiones acumuladas en verde; revisión intacta al terminar.
+- **Revisión visual de Diego: aceptada** el 8 de diciembre de 2026 sobre `6e8a7c1`, servida en local contra revisión con
+  cuentas QA temporales. Las cuentas y sus objetos se borraron y la limpieza se comprobó (informe, K.5).
+- **Integración local:** este commit (F7.2b.5) es el cierre aceptado. `develop` avanza hasta él por fast-forward en
+  `C:\Users\diego\genesis-f1`, y la etiqueta anotada `f7-2b-closed` se crea sobre él tras verify y `git diff --check` del
+  rango (informe, L).
+- **Fuera de este encargo:** push, PR, Worker, publicación y F7.3. Producción no se consultó.
 
 Informe: `docs/CLOSING_REPORT_F7_2B.md`. Evidencia saneada: `docs/audits/f7-2b-session-brand/`.
 
@@ -24,7 +29,9 @@ Informe: `docs/CLOSING_REPORT_F7_2B.md`. Evidencia saneada: `docs/audits/f7-2b-s
 | F7.2b.0 | Continuidad y mapa (lote de diciembre) | Hecho (a07a595) |
 | F7.2b.1 | Almacén de sesión, indicador único, inactividad, salida común e Instagram de marca; unitarias 259/259 | Hecho (10cacb4) |
 | F7.2b.2 | Arnés E2E de interfaz (Docker y revisión) | Hecho (da99956) |
-| F7.2b.3 | Aceptación alojada, regresiones, tiempos y barrido frente a la base, ajustes de arnés (sonda `readyAt`; CE3.MV de F7.1), informe, checkpoint y evidencia | Hecho (este commit) |
+| F7.2b.3 | Aceptación alojada, regresiones, tiempos y barrido frente a la base, ajustes de arnés (sonda `readyAt`; CE3.MV de F7.1), informe, checkpoint y evidencia | Hecho (24e2355) |
+| F7.2b.4 | @usuario recortado con «…» en la tarjeta de marca en móvil (hallazgo previo a la revisión visual); unitaria y E2E I.6L | Hecho (6e8a7c1) |
+| F7.2b.5 | Aceptación visual de Diego, limpieza de los datos QA, evidencia, informe, checkpoint, mapa y continuidad | Hecho (este commit) |
 
 ## Base y entornos (verificado el 8 dic 2026)
 
@@ -47,8 +54,9 @@ Informe: `docs/CLOSING_REPORT_F7_2B.md`. Evidencia saneada: `docs/audits/f7-2b-s
    - tiempos de entrada: `--only boot --label cand` aquí y, para la base, en `9d29feb` en modo detached con una copia del
      arnés sin seguimiento y `--label base` (informe, B.5);
    - regresiones acumuladas: informe, sección F.4.
-2. **Siguiente decisión de Diego:** revisión visual (informe, K) y, con su aprobación, el paso local hacia `f7-2b-closed`
-   (informe, L).
+2. **Aceptación visual:** hecha (informe, K). La preparación usó scripts de `.lab/f72b/visual/` fuera de Git: cuentas QA
+   temporales con limpieza, candidata servida hasta un archivo de parada y demostración del reloj. Integración local:
+   informe, L.
 3. **Reversión de la interfaz:** informe, sección I (`git revert 10cacb4`; sin datos ni esquema que deshacer).
 4. F7.3, F7.4 y F8 se encargan por separado.
 
@@ -78,8 +86,9 @@ Informe: `docs/CLOSING_REPORT_F7_2B.md`. Evidencia saneada: `docs/audits/f7-2b-s
 | Prueba | Resultado |
 |---|---|
 | `npm run verify` / `git diff --check` | Correcto (unitarias 259/259) / limpio |
-| E2E de interfaz F7.2b, Docker | 101/101 (boot 11, session 18, signout 45, brand 23, más K0, SETUP, CLEAN y PROD) |
-| E2E de interfaz F7.2b, revisión | 101/101 sobre `da99956` servida en local (mismos controles) |
+| E2E de interfaz F7.2b, Docker | 101/101 sobre `da99956` (boot 11, session 18, signout 45, brand 23, más K0, SETUP, CLEAN y PROD); 102/102 sobre `6e8a7c1` (brand 24, con I.6L) |
+| E2E de interfaz F7.2b, revisión | 101/101 sobre `da99956` y 102/102 sobre `6e8a7c1`, servidas en local (mismos controles) |
+| Aceptación visual (`6e8a7c1`) | Comprobación previa 14/14; demostración del reloj 7/7; visto bueno de Diego el 8 dic; limpieza QA sin diferencias |
 | Indicadores durante la entrada (base → candidata) | 5 → 1 en coach, atleta y Super Admin |
 | Lecturas de perfil por entrada | 8 → 5 (coach y atleta), 8 → 6 (Super Admin); idioma 2 → 1; tema y plazas sin cambio |
 | «Hoy» | 0 llamadas a Embudos y Cohortes; 0 fragmentos de la analítica |
