@@ -1109,7 +1109,9 @@ svg {
 .genesis-inactivity button:focus-visible { outline: 2px solid var(--genesis-text); outline-offset: 3px; }
 
 /* F7.2b · Instagram de la marca Élite: tarjeta de marca del portal del atleta y editor en Ajustes. */
-.genesis-app-shell__brand-instagram { display: inline-flex; align-items: center; max-width: 100%; min-height: 24px; overflow: hidden; color: var(--genesis-text-muted, var(--genesis-muted)); font-size: 0.75rem; font-weight: 600; text-decoration: underline; text-overflow: ellipsis; text-underline-offset: 3px; white-space: nowrap; }
+.genesis-app-shell__brand-instagram { display: inline-flex; align-items: center; max-width: 100%; min-height: 24px; color: var(--genesis-text-muted, var(--genesis-muted)); font-size: 0.75rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+/* El recorte con «…» va en el texto: text-overflow no actúa sobre un contenedor flex (un usuario largo en móvil se cortaba sin «…»). */
+.genesis-app-shell__brand-instagram-text { min-width: 0; overflow: hidden; line-height: 24px; text-overflow: ellipsis; }
 .genesis-app-shell__brand-instagram:hover { color: var(--genesis-text); }
 .genesis-app-shell__brand-instagram:focus-visible { border-radius: 4px; outline: 2px solid var(--genesis-text); outline-offset: 2px; }
 .genesis-brand-instagram { padding-top: 16px; border-top: 1px solid var(--genesis-border); }

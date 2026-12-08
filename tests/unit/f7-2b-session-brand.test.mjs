@@ -399,6 +399,11 @@ test('F7.2b.4 · Instagram visible solo para la marca Élite del coach asignado 
   const shell = source('src/components/layout/GenesisAppShell.jsx');
   assert.match(shell, /target="_blank"\s+rel="noopener noreferrer"/);
   assert.match(shell, /instagramProfileUrl\(brandInstagram\)/);
+  // Aceptación visual: el @usuario va en su propio elemento, que se recorta con «…» (text-overflow no actúa en un contenedor flex).
+  assert.match(shell, /<span className="genesis-app-shell__brand-instagram-text">@\{brandInstagram\}<\/span>/);
+  const css = source('src/index.css');
+  assert.match(css, /\.genesis-app-shell__brand-instagram-text \{[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/);
+  assert.doesNotMatch(css, /\.genesis-app-shell__brand-instagram \{[^}]*text-overflow/, 'sin text-overflow en el enlace flex');
   const theming = source('src/contexts/ThemeContext.jsx');
   assert.match(theming, /watermarkText: eliteBrand \? '' :/, 'el handle Élite ya no es texto de fondo');
   assert.match(theming, /super_admin_settings'\)\.select\('watermark_url, watermark_opacity, watermark_size, instagram_handle'\)/, 'el Instagram global de Super Admin sigue separado');

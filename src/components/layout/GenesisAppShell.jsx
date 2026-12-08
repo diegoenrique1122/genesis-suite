@@ -60,7 +60,7 @@ export default function GenesisAppShell({
                   rel="noopener noreferrer"
                   data-testid="brand-instagram-link"
                 >
-                  <span className="sr-only">{uiText("Instagram", locale)} </span>@{brandInstagram}
+                  <span className="sr-only">{uiText("Instagram", locale)} </span><span className="genesis-app-shell__brand-instagram-text">@{brandInstagram}</span>
                   <span className="sr-only"> {uiText("(se abre en una pestaña nueva)", locale)}</span>
                 </a>
               ) : null}

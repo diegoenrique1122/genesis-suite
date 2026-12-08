@@ -14,7 +14,7 @@
 //            inicio con la misma cuenta.
 //   signout  salida manual en los tres roles (escritorio y móvil), doble clic, error remoto y reintento, Atrás y recarga.
 //   brand    Instagram de marca: validación en Ajustes, guardado Élite, tarjeta del atleta, pie de PDF, bajada de plan,
-//            cambio de coach y exclusión de otros planes; cero peticiones añadidas.
+//            cambio de coach y exclusión de otros planes; cero peticiones añadidas; usuario de 30 caracteres en móvil.
 // Cuentas sintéticas f0-f72b<corrida>-*@example.test con contraseña aleatoria en memoria. Limpieza en `finally`: la base debe
 // quedar idéntica a la instantánea inicial (todas las tablas de public/private, auth y storage).
 import { randomBytes } from 'node:crypto';
@@ -939,6 +939,30 @@ async function brandBlock() {
     try {
       check('I.6M', 'portal del atleta en móvil: @usuario visible dentro de la pantalla', mobile.info?.visible === true, JSON.stringify(mobile.info));
     } finally { await mobile.ctx.close(); }
+    // I.6L (aceptación visual) · el usuario más largo (30 caracteres) en móvil: recortado con «…» dentro de la tarjeta.
+    const LONG = `genesis.qa_long_${TAG}_end`;
+    psql(`update public.coaches_profile set instagram_handle = '${LONG}' where id = '${U.ce.coach}';`);
+    const long = await openAs('a1', { viewport: MOBILE });
+    try {
+      const fit = await long.page.evaluate(() => {
+        const link = document.querySelector('[data-testid="brand-instagram-link"]');
+        const text = link?.querySelector('.genesis-app-shell__brand-instagram-text');
+        const box = link?.getBoundingClientRect();
+        const card = document.querySelector('.genesis-app-shell__brand')?.getBoundingClientRect();
+        const actions = document.querySelector('.genesis-app-shell__actions')?.getBoundingClientRect();
+        const st = text ? getComputedStyle(text) : null;
+        return {
+          cut: Boolean(text && text.scrollWidth > text.clientWidth), ellipsis: st?.textOverflow === 'ellipsis' && st?.overflow === 'hidden',
+          inside: Boolean(box && card && box.left >= card.left - 1 && box.right <= card.right + 1), clear: Boolean(box && actions && box.right <= actions.left),
+          onScreen: Boolean(box && box.right <= innerWidth),
+        };
+      });
+      check('I.6L', 'móvil con el usuario más largo (30 caracteres): recortado con «…» dentro de la tarjeta, sin superponerse a las acciones',
+        fit.cut && fit.ellipsis && fit.inside && fit.clear && fit.onScreen, JSON.stringify(fit));
+    } finally {
+      await long.ctx.close();
+      psql(`update public.coaches_profile set instagram_handle = '${HANDLE}' where id = '${U.ce.coach}';`);
+    }
   }
   // B3 · PDF del coach (historial del atleta en su ficha).
   {
