@@ -22,6 +22,7 @@ import {
   Activity, AlertTriangle, Archive, ArrowLeft, Calendar, Camera, CheckCircle2, ChevronDown, ChevronUp, Droplet, Dumbbell, Footprints,
   Image as ImageIcon, Loader2, MessageSquare, Moon, Plus, RefreshCw, Save, Scale, Utensils,
 } from 'lucide-react';
+import { BootTask } from '../components/session/BootIndicator.jsx';
 
 const S = DISCIPLINE_STATUS;
 const STATUS_STYLE = {
@@ -281,7 +282,7 @@ export default function MonitoreoDisciplina() {
   };
 
   if (loading && !read) {
-    return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><Loader2 className="animate-spin text-amber-500" size={40} /></div>;
+    return <BootTask name="discipline" />;
   }
 
   const nutrition = view?.nutrition;

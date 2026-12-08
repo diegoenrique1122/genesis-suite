@@ -2,7 +2,6 @@ import { COACH_EXERCISE_CATALOG, MUSCLE_GROUPS, exerciseDisplayName, groupLabel 
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import { trainerExerciseLabel, trainerSetLabel } from '../utils/trainerProLabels.js';
-import GenesisLoading from '../components/GenesisLoading';
 import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -38,6 +37,7 @@ import {
   Send,
   MessageSquareQuote
 } from 'lucide-react';
+import { BootTask } from '../components/session/BootIndicator.jsx';
 
 // Compuerta de compilación (VITE_TRAINER_PRO_V2_WRITE, apagada por defecto). Apagada: se guarda en el formato 1 y solo se
 // ofrecen acciones que ese formato puede guardar. Encendida: omisiones, sustituciones y formato 2. No hay reintento
@@ -391,7 +391,7 @@ export default function AppTrainerPro() {
     }
   };
 
-  if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
+  if (loading) return <BootTask name="trainer-pro" />;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white font-sans pb-24 overflow-x-hidden">

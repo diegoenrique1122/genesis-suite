@@ -7,7 +7,6 @@ import { useLocale } from '../contexts/LocaleContext.jsx';
 import GoalChangePanel from '../components/GoalChangePanel';
 import ProtocolReassessmentPanel from '../components/ProtocolReassessmentPanel';
 import { routineStatusOptions } from '../utils/evaluationContract.js';
-import GenesisLoading from '../components/GenesisLoading';
 import AthleteStatisticsCard from '../components/AthleteStatisticsCard';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
@@ -21,6 +20,8 @@ import {
   X
 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
+import { brandInstagramFor } from '../utils/instagramHandle.js';
+import { drawPdfBrandFooter } from '../utils/pdfBrandFooter.js';
 import NutritionVersionsPanel from '../components/NutritionVersionsPanel';
 import {
   centimetersToFeetInches,
@@ -44,6 +45,7 @@ import { programActivationConfirmText, programPlanLabel, programSummaryText } fr
 import { goalLabel, goalNeedsClarification, goalReviewMessage } from '../utils/goalContract.js';
 import { legacyMacroTotals } from '../utils/legacyMacros.js';
 import ProgressZipButton from '../components/ProgressZipButton';
+import { BootTask } from '../components/session/BootIndicator.jsx';
 
 const roundToHalf = (num) => Math.round(num * 2) / 2;
 
@@ -139,6 +141,8 @@ function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = nul
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [athlete, setAthlete] = useState(null);
+  // F7.2b: Instagram de la marca Élite del coach autorizado de este atleta, de la marca ya cargada (cero peticiones).
+  const brandInstagram = brandInstagramFor({ theme, athleteCoachId: athlete?.coach_id });
   // Plan B2B del coach que abre la ficha. Las capacidades salen de planDefinitions (F0); el servidor sigue decidiendo.
   const [coachPlan, setCoachPlan] = useState(null);
   const [coachProfileId, setCoachProfileId] = useState(null);
@@ -742,7 +746,7 @@ function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = nul
     }
   };
 
-  if (loading) return <div data-testid="profile-loading" className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
+  if (loading) return <><BootTask name="client-profile" /><div data-testid="profile-loading" hidden /></>;
   if (loadFailed) return (
     <div data-testid="profile-load-failed" className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center gap-4">
       <p className="text-red-500">{uiText("No se pudo cargar el expediente del atleta.", locale)}</p>
@@ -1215,6 +1219,7 @@ function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = nul
                     headStyles: { fillColor: [20, 20, 20], textColor: [245, 158, 11] },
                     columnStyles: { 0: { fontStyle: 'bold' }, 4: { fontStyle: 'bold', textColor: [59, 130, 246] } }
                   });
+                  drawPdfBrandFooter(doc, { instagram: brandInstagram });
                   doc.save(`Calendario_VIP_${athlete?.full_name?.replace(/\s+/g, '_')}.pdf`);
                 }} className="bg-red-500/10 text-red-500 border border-red-500/30 hover:bg-red-500 hover:text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2">
                   <FileText size={14}/>{uiText(" PDF", locale)}</button>
@@ -1252,7 +1257,7 @@ function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = nul
             )}
 
             {usesVersionedNutrition === true && hasLegacyCalendar(athlete?.custom_macros) && (
-              <LegacyNutritionHistory audience="coach" calendar={athlete.custom_macros.weekly_calendar} athleteName={athlete?.full_name} />
+              <LegacyNutritionHistory audience="coach" calendar={athlete.custom_macros.weekly_calendar} athleteName={athlete?.full_name} brandInstagram={brandInstagram} />
             )}
 
             {usesVersionedNutrition !== null && (
@@ -1446,6 +1451,7 @@ function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = nul
                 weighIns={photoLoadFailed ? null : allPhotos}
                 unitSystem={coachUnitSystem}
                 onOpenTraining={() => setActiveTab('TRAINING')}
+                brandInstagram={brandInstagram}
               />
             </AthleteStatisticsCard>
           </div>

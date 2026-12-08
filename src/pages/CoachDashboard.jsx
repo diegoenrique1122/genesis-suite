@@ -7,7 +7,7 @@ import { supabase } from '../supabaseClient';
 import { useTheme } from '../contexts/ThemeContext';
 import {
   Users, Activity, ArrowRight, ShieldCheck,
-  Settings, UserPlus, LogOut, MessageSquare, Globe, Copy, Check, X, Lock,
+  Settings, UserPlus, MessageSquare, Globe, Copy, Check, X, Lock,
   ChartNoAxesCombined, Inbox, Funnel
 } from 'lucide-react';
 import CoachInvitations from '../components/CoachInvitations';
@@ -28,6 +28,8 @@ import {
   GenesisSectionHeading,
   GenesisSurface,
 } from '../components/ui/GenesisUi';
+import { BootTask } from '../components/session/BootIndicator.jsx';
+import { SignOutButton } from '../components/session/SessionUi.jsx';
 
 // F7.2 de diciembre: «Embudos y cohortes» se descarga solo al abrir su vista (Coach Élite); el resto del panel no la carga.
 const CommercialAnalyticsPanel = lazy(() => import('../components/CommercialAnalyticsPanel'));
@@ -215,7 +217,6 @@ const fetchDashboardData = useCallback(async () => {
     }, 2000);
   };
 
-  const handleLogout = async () => { await supabase.auth.signOut(); navigate('/'); };
 
   // Paleta: solo lo ya cargado (roster autorizado del coach); destinos filtrados por el plan del coach.
   const paletteItems = useMemo(() => buildCoachPaletteItems({
@@ -246,7 +247,8 @@ const fetchDashboardData = useCallback(async () => {
     }
   }, [navigate, selectView]);
 
-  if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
+  // F7.2b: la carga del panel es una tarea de la capa de arranque (un solo indicador desde Login).
+  if (loading) return <BootTask name="coach-dashboard" />;
 
   const brand = theme?.brandColor || '#3b82f6';
   const isElite = coachProfile?.b2b_plan === 'ELITE';
@@ -320,14 +322,7 @@ const fetchDashboardData = useCallback(async () => {
         accentClass="text-blue-400"
       />
 
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="genesis-control genesis-press grid min-h-11 min-w-11 place-items-center text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-300"
-        aria-label={copy('Cerrar sesión', 'Sign out')}
-      >
-        <LogOut size={18} />
-      </button>
+      <SignOutButton className="genesis-control genesis-press grid min-h-11 min-w-11 place-items-center text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-300" />
     </>
   );
   return (

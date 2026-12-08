@@ -1,54 +1,78 @@
 import { uiText } from '../i18n/interfaceText.js';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { supabase } from '../supabaseClient';
 import { useNavigate, Link } from 'react-router-dom';
 import { Loader2, Mail, Lock } from 'lucide-react';
 import './Login.css';
 import LocaleToggle from '../components/LocaleToggle';
 import { useLocale } from '../contexts/LocaleContext';
+import { useBootTask } from '../components/session/bootTasks.js';
+import { acknowledgeSignOutNotice, clearRecovery, sessionStore, setPendingKeepSignedIn, useSessionState } from '../session/sessionStore.js';
+import { getHomeForRole } from '../session/identityLoader.js';
 
+const SIGNED_OUT_COPY = { manual: 'signedOutManual', inactivity: 'signedOutInactivity', remote: 'signedOutRemote', ended: 'signedOutEnded' };
+
+// F7.2b: la entrada usa la identidad compartida de la sesión (sin otra lectura del rol) y un solo indicador: desde el envío
+// hasta la primera pantalla operativa, el acceso registra la tarea «login» y la capa común la muestra; el botón ya no gira.
 export default function Login() {
-  const { locale } = useLocale();
+  const { locale, t } = useLocale();
   const navigate = useNavigate();
-  const { t } = useLocale();
+  const session = useSessionState();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [view, setView] = useState('LOGIN');
+  const [entering, setEntering] = useState(false);
+  const [keepSignedIn, setKeepSignedIn] = useState(false);
+  const [view, setView] = useState(() => (session.recovery ? 'UPDATE_PASSWORD' : 'LOGIN'));
+  // Como antes: cualquier SIGNED_IN recibido mientras se ve el acceso lleva a la pantalla del rol (también el retorno desde
+  // enlaces de confirmación). Los anteriores a montar esta pantalla no cuentan.
+  const [signInBaseline, setSignInBaseline] = useState(session.signInSignal);
+  const passwordInput = useRef(null);
 
-  const redirectUser = useCallback(async (userId) => {
-    const { data } = await supabase.from('users_master').select('role').eq('id', userId).single();
-    if (data?.role === 'SUPER_ADMIN') navigate('/super-admin');
-    else if (data?.role === 'COACH') navigate('/coach');
-    else if (data?.role === 'ATHLETE') navigate('/client');
-    else navigate('/');
-  }, [navigate]);
+  // Enlace de recuperación (PASSWORD_RECOVERY): el formulario de nueva contraseña, aunque el evento llegue antes de montar.
+  const activeView = session.recovery ? 'UPDATE_PASSWORD' : view === 'UPDATE_PASSWORD' && session.status === 'signed-out' ? 'LOGIN' : view;
+  const wantsEntry = activeView === 'LOGIN' && session.status === 'signed-in' && (entering || session.signInSignal > signInBaseline);
+  const identityStatus = session.identity.status;
+  const home = getHomeForRole(session.identity.data?.identity?.role ?? null);
+  const routable = identityStatus === 'ready' && home !== '/';
+  const stalled = wantsEntry && (identityStatus === 'error' || (identityStatus === 'ready' && home === '/'));
+  useBootTask('login', entering || (wantsEntry && !stalled));
 
   useEffect(() => {
-    let authSubscription;
-    const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        setView('UPDATE_PASSWORD');
-      } else if (event === 'SIGNED_IN' && view === 'LOGIN' && session) {
-        queueMicrotask(() => redirectUser(session.user.id));
-      } else if (event === 'SIGNED_OUT') {
-        setView('LOGIN');
-        navigate('/');
-      }
-    });
+    if (wantsEntry && routable) navigate(home);
+  }, [wantsEntry, routable, home, navigate]);
 
-    if (data && data.subscription) authSubscription = data.subscription;
-    return () => { if (authSubscription) authSubscription.unsubscribe(); };
-  }, [view, navigate, redirectUser]);
+  // Sin identidad válida o sin rol con pantalla: se vuelve al formulario (antes, la lectura del rol fallaba en silencio).
+  useEffect(() => {
+    if (!stalled) return undefined;
+    const timer = window.setTimeout(() => {
+      flushSync(() => {
+        setEntering(false);
+        setSignInBaseline(sessionStore.getState().signInSignal);
+      });
+      if (identityStatus === 'error') alert(t('errorPrefix') + t('identityFailed'));
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [stalled, identityStatus, t]);
 
-
+  // El aviso de salida se muestra una vez: al dejar esta pantalla se retira.
+  useEffect(() => () => acknowledgeSignOutNotice(), []);
 
   const handleLogin = async (event) => {
     event.preventDefault();
-    setLoading(true);
+    if (entering) return;
+    acknowledgeSignOutNotice();
+    setPendingKeepSignedIn(keepSignedIn);
+    setSignInBaseline(session.signInSignal);
+    setEntering(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) alert(t('errorPrefix') + error.message);
-    setLoading(false);
+    if (error) {
+      setPendingKeepSignedIn(null);
+      flushSync(() => setEntering(false));
+      alert(t('errorPrefix') + error.message);
+      passwordInput.current?.focus();
+    }
   };
 
   const handleRecoveryRequest = async (event) => {
@@ -72,10 +96,14 @@ export default function Login() {
     if (error) alert(t('errorPrefix') + error.message);
     else {
       alert(t('passwordUpdated'));
+      clearRecovery();
+      setSignInBaseline(sessionStore.getState().signInSignal);
       setView('LOGIN');
     }
     setLoading(false);
   };
+
+  const signedOutKey = session.status === 'signed-out' ? SIGNED_OUT_COPY[session.lastSignOut?.reason] : null;
 
   return (
     <main className="genesis-access">
@@ -93,19 +121,20 @@ export default function Login() {
         </section>
         <section className="access-panel" aria-labelledby="access-form-title">
           <h2 id="access-form-title">
-            {view === 'LOGIN' && t('welcomeBack')}
-            {view === 'RECOVERY_REQUEST' && t('credentialRecovery')}
-            {view === 'UPDATE_PASSWORD' && t('newPassword')}
+            {activeView === 'LOGIN' && t('welcomeBack')}
+            {activeView === 'RECOVERY_REQUEST' && t('credentialRecovery')}
+            {activeView === 'UPDATE_PASSWORD' && t('newPassword')}
           </h2>
-          <p className="access-panel-intro">{view === 'LOGIN' ? t('accessWelcome') : t('accessSecurity')}</p>
+          <p className="access-panel-intro">{activeView === 'LOGIN' ? t('accessWelcome') : t('accessSecurity')}</p>
+          {signedOutKey && activeView === 'LOGIN' ? <p className="access-notice" role="status" data-testid="signed-out-notice">{t(signedOutKey)}</p> : null}
 
-        {view === 'LOGIN' && (
-          <form onSubmit={handleLogin} className="space-y-4 relative z-10">
+        {activeView === 'LOGIN' && (
+          <form onSubmit={handleLogin} className="space-y-4 relative z-10" inert={entering ? true : undefined} aria-busy={entering ? true : undefined}>
             <div>
               <label className="text-[10px] uppercase font-bold text-neutral-500 mb-1 block" htmlFor="login-email">{t('email')}</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
-                <input id={view === 'LOGIN' ? 'login-email' : 'recovery-email'} name="email" autoComplete="username" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder={uiText("athlete@genesis.com", locale)} />
+                <input id="login-email" name="email" autoComplete="username" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder={uiText("athlete@genesis.com", locale)} />
               </div>
             </div>
             <div>
@@ -115,11 +144,18 @@ export default function Login() {
               </div>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
-                <input id={view === 'LOGIN' ? 'login-password' : 'new-password'} name="password" autoComplete={view === 'LOGIN' ? 'current-password' : 'new-password'} type="password" value={password} onChange={(event) => setPassword(event.target.value)} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder="........" />
+                <input ref={passwordInput} id="login-password" name="password" autoComplete="current-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder="........" />
               </div>
             </div>
-            <button type="submit" disabled={loading} className="w-full bg-amber-500 text-black font-black uppercase tracking-widest text-xs py-4 rounded-xl hover:opacity-90 transition-opacity flex justify-center mt-6">
-              {loading ? <Loader2 size={16} className="animate-spin" /> : t('signIn')}
+            <div className="access-keep">
+              <label className="access-keep__label" htmlFor="login-keep">
+                <input id="login-keep" name="keep-signed-in" type="checkbox" checked={keepSignedIn} onChange={(event) => setKeepSignedIn(event.target.checked)} aria-describedby="login-keep-help" />
+                <span>{t('keepSignedIn')}</span>
+              </label>
+              <p id="login-keep-help" className="access-keep__help">{t('keepSignedInHelp')}</p>
+            </div>
+            <button type="submit" disabled={entering} className="w-full bg-amber-500 text-black font-black uppercase tracking-widest text-xs py-4 rounded-xl hover:opacity-90 transition-opacity flex justify-center mt-6">
+              {t('signIn')}
             </button>
             <div className="mt-6 text-center border-t border-neutral-800 pt-6">
               <p className="text-[10px] text-neutral-500 font-mono uppercase">{t('athleteCodeQuestion')}</p>
@@ -130,14 +166,14 @@ export default function Login() {
           </form>
         )}
 
-        {view === 'RECOVERY_REQUEST' && (
+        {activeView === 'RECOVERY_REQUEST' && (
           <form onSubmit={handleRecoveryRequest} className="space-y-4 relative z-10 animate-fade-in">
             <p className="text-sm text-neutral-400 font-mono mb-6 text-center">{t('recoveryHelp')}</p>
             <div>
               <label className="text-[10px] uppercase font-bold text-neutral-500 mb-1 block" htmlFor="recovery-email">{t('accountEmail')}</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
-                <input id={view === 'LOGIN' ? 'login-email' : 'recovery-email'} name="email" autoComplete="username" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder={uiText("you@example.com", locale)} />
+                <input id="recovery-email" name="email" autoComplete="username" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder={uiText("you@example.com", locale)} />
               </div>
             </div>
             <div className="flex gap-3 mt-6">
@@ -147,14 +183,14 @@ export default function Login() {
           </form>
         )}
 
-        {view === 'UPDATE_PASSWORD' && (
+        {activeView === 'UPDATE_PASSWORD' && (
           <form onSubmit={handleUpdatePassword} className="space-y-4 relative z-10 animate-fade-in">
             <p className="text-sm text-amber-500 font-bold mb-6 text-center border border-amber-500/50 bg-amber-500/10 p-3 rounded-xl">{t('resetSecurity')}</p>
             <div>
               <label className="text-[10px] uppercase font-bold text-neutral-500 mb-1 block" htmlFor="new-password">{t('newPasswordLabel')}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600" size={16} />
-                <input id={view === 'LOGIN' ? 'login-password' : 'new-password'} name="password" autoComplete={view === 'LOGIN' ? 'current-password' : 'new-password'} type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength="6" className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder="........" />
+                <input id="new-password" name="password" autoComplete="new-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength="6" className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-amber-500 outline-none transition-colors" placeholder="........" />
               </div>
             </div>
             <button type="submit" disabled={loading} className="w-full bg-amber-500 text-black font-black uppercase tracking-widest text-xs py-4 rounded-xl hover:opacity-90 transition-opacity flex justify-center mt-6">{loading ? <Loader2 size={16} className="animate-spin" /> : t('saveAndAccess')}</button>

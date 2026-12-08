@@ -15,7 +15,6 @@ import {
   Camera,
   CheckCircle2,
   Loader2,
-  LogOut,
   Scale,
 } from 'lucide-react';
 import {
@@ -25,6 +24,8 @@ import {
   kilogramsToPounds,
   poundsToKilograms,
 } from '../core/measurementUnits';
+import { BootTask } from '../components/session/BootIndicator.jsx';
+import { SignOutButton } from '../components/session/SessionUi.jsx';
 
 const DRAFT_SAVE_DELAY_MS = 800;
 
@@ -339,11 +340,6 @@ export default function ClientOnboarding() {
     buildDraft,
   ]);
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    navigate('/');
-  };
-
   // Solo sube fotos ya preparadas (comprimidas y verificadas): extensión y tipo de contenido salen del archivo preparado.
   const uploadPhotoToStorage = async (file, viewName) => {
     const { extension: fileExt, contentType } = storageAttributesFor(file);
@@ -540,14 +536,7 @@ export default function ClientOnboarding() {
     }
   };
 
-  if (!draftReady) {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center p-4">
-        <div className="flex items-center gap-3 text-sm font-mono text-neutral-300">
-          <Loader2 size={18} className="animate-spin text-amber-500" />{uiText("Restaurando tu configuración segura...", locale)}</div>
-      </div>
-    );
-  }
+  if (!draftReady) return <BootTask name="athlete-onboarding" />;
 
   const stepTitle =
     step === 1
@@ -571,12 +560,11 @@ export default function ClientOnboarding() {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex items-center gap-1.5 text-xs text-neutral-400 hover:text-red-400 transition-colors font-mono bg-neutral-900/50 px-3 py-1.5 rounded-lg border border-neutral-800"
-          >
-            <LogOut size={14} />{uiText("Cerrar Sesión", locale)}</button>
+          <SignOutButton
+            showLabel
+            iconSize={14}
+            className="flex min-h-11 items-center gap-1.5 text-xs text-neutral-400 hover:text-red-400 transition-colors font-mono bg-neutral-900/50 px-3 py-1.5 rounded-lg border border-neutral-800"
+          />
         </div>
 
         <div className="text-center mb-4 relative z-10">

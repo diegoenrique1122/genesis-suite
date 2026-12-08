@@ -175,7 +175,7 @@ function SessionDetail({ report }) {
  * historial existente y los permisos actuales (RLS); no escribe nada. El estado se asocia al atleta cargado
  * para que, al cambiar de atleta, nunca se muestre el historial del anterior.
  */
-export default function TrainingExecutionReport({ athleteId, userId, coachId, weighIns, unitSystem, onOpenTraining = null }) {
+export default function TrainingExecutionReport({ athleteId, userId, coachId, weighIns, unitSystem, onOpenTraining = null, brandInstagram = null }) {
   const { locale } = useLocale();
   const [state, setState] = useState({ key: null, status: 'loading', sessions: [] });
   const [expanded, setExpanded] = useState(null);
@@ -285,6 +285,7 @@ export default function TrainingExecutionReport({ athleteId, userId, coachId, we
         measurement={measurement}
         trainingStatus={current.status}
         onOpenTraining={onOpenTraining}
+        brandInstagram={brandInstagram}
       />
 
       {reports.length > 0 && (

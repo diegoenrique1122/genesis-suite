@@ -35,3 +35,10 @@
 
 .genesis-access .access-panel :is(a,button[type=button]) { font-size:12px; }
 .genesis-access .access-panel form > div:last-child > p { font-size:11px; color:#aeb1b7; }
+
+/* F7.2b · «Mantener conectado» y aviso tras la salida. */
+.genesis-access .access-keep { display: grid; gap: 6px; padding-top: 4px; }
+.genesis-access .access-panel .access-keep__label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #e5e7eb; cursor: pointer; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.genesis-access .access-panel .access-keep__label input { flex: 0 0 auto; width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--access-accent); }
+.genesis-access .access-keep__help { margin: 0; color: #aeb1b7; font-size: 12px; line-height: 1.5; }
+.genesis-access .access-notice { margin: -12px 0 20px; padding: 10px 14px; border: 1px solid #3a3f45; border-left: 3px solid var(--access-accent); border-radius: 12px; background: #0c0d0f; color: #e5e7eb; font-size: 13px; line-height: 1.5; }

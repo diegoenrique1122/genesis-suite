@@ -1,6 +1,6 @@
 import { uiText } from '../i18n/interfaceText.js';
 import CoachShortcutSettings from '../components/CoachShortcutSettings';
-import GenesisLoading from '../components/GenesisLoading';
+import BrandInstagramSettings from '../components/BrandInstagramSettings.jsx';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -13,9 +13,10 @@ import { programTierLabel } from '../utils/programActivationText.js';
 import EmailPreferencesPanel from '../components/EmailPreferencesPanel';
 import {
   ArrowLeft, User, Lock, Send,
-  CheckCircle2, Loader2, Building2, Upload, Palette, AtSign, CreditCard,
+  CheckCircle2, Loader2, Building2, Upload, Palette, CreditCard,
   GitMerge, Layers, Copy, AlertTriangle, RotateCcw
 } from 'lucide-react';
+import { BootTask } from '../components/session/BootIndicator.jsx';
 
 const COACH_THEMES = [
   { id: 'dark', name: 'Dark Genesis', bg: 'bg-[#0a0a0a]', card: 'bg-[#111111]', border: 'border-neutral-800', text: 'text-white', accent: 'text-[#dfff00]' },
@@ -49,7 +50,6 @@ export default function CoachSettings() {
   const [themeId, setThemeId] = useState('dark');
   const [watermarkOpacity, setWatermarkOpacity] = useState(15);
   const [watermarkSize, setWatermarkSize] = useState(50);
-  const [instagramHandle, setInstagramHandle] = useState('');
   const [logoFile, setLogoFile] = useState(null);
   const [preferredLocale, setPreferredLocale] = useState(locale || 'es');
   const [coachAdminUnitSystem, setCoachAdminUnitSystem] = useState('METRIC');
@@ -86,7 +86,6 @@ export default function CoachSettings() {
         setThemeId(data.theme_id || 'dark');
         setWatermarkOpacity(data.watermark_opacity ?? 15);
         setWatermarkSize(data.watermark_size ?? 50);
-        setInstagramHandle(data.instagram_handle || '');
         setActiveTheme(COACH_THEMES.find(th => th.id === data.theme_id) || COACH_THEMES[0]);
         setPreferredLocale(preferences?.preferred_locale || 'es');
         setCoachAdminUnitSystem(preferences?.coach_admin_unit_system || preferences?.preferred_unit_system || 'METRIC');
@@ -187,7 +186,6 @@ export default function CoachSettings() {
         brand_logo_url: logoUrl,
         watermark_opacity: Number(watermarkOpacity),
         watermark_size: Number(watermarkSize),
-        instagram_handle: instagramHandle
       }).eq('id', coach.id).eq('user_id', coach.user_id)
         .select('id, full_name, theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle').single();
 
@@ -268,7 +266,7 @@ export default function CoachSettings() {
     } finally { setCopying(false); }
   };
 
-  if (loading) return <div className={`min-h-screen ${activeTheme.bg} flex items-center justify-center`} role="status" aria-label={copy('Cargando ajustes', 'Loading settings')}><GenesisLoading /></div>;
+  if (loading) return <BootTask name="coach-settings" />;
   if (loadError) return (
     <main className={`min-h-screen ${activeTheme.bg} ${activeTheme.text} p-6 flex items-center justify-center`}>
       <div className={`max-w-lg w-full rounded-3xl border ${activeTheme.border} ${activeTheme.card} p-8 space-y-4`}>
@@ -408,7 +406,13 @@ export default function CoachSettings() {
                 </span>
               </label>
             </div>
-            <CoachShortcutSettings />
+            <CoachShortcutSettings>
+              <BrandInstagramSettings
+                key={coach.id}
+                coach={coach}
+                onSaved={(saved) => setCoach((current) => ({ ...current, instagram_handle: saved.instagram_handle }))}
+              />
+            </CoachShortcutSettings>
             <form onSubmit={handleSaveBrand}>
               <fieldset disabled={busy || !isElite} className="space-y-6 min-w-0">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -434,7 +438,6 @@ export default function CoachSettings() {
                 <div className="bg-black/5 border border-neutral-800 rounded-2xl p-5"><label className="text-[10px] font-black uppercase opacity-60 flex justify-between mb-3"><span>{copy('Opacidad', 'Opacity')}</span> <span className={activeTheme.accent}>{watermarkOpacity}%</span></label><input aria-label={copy('Opacidad de marca', 'Brand opacity')} type="range" min="1" max="100" value={watermarkOpacity} onChange={(e) => setWatermarkOpacity(e.target.value)} className="w-full accent-current"/></div>
                 <div className="bg-black/5 border border-neutral-800 rounded-2xl p-5"><label className="text-[10px] font-black uppercase opacity-60 flex justify-between mb-3"><span>{copy('Tamaño', 'Size')}</span> <span className={activeTheme.accent}>{watermarkSize}%</span></label><input aria-label={copy('Tamaño de marca', 'Brand size')} type="range" min="10" max="150" value={watermarkSize} onChange={(e) => setWatermarkSize(e.target.value)} className="w-full accent-current"/></div>
               </div>
-              <div><label className="text-[10px] font-black uppercase opacity-60 block mb-2">{copy('Firma Digital (Usuario de Instagram)', 'Digital Signature (Instagram handle)')}</label><div className="relative"><AtSign className="absolute left-4 top-1/2 -translate-y-1/2 opacity-50" size={18}/><input aria-label={copy('Usuario de Instagram', 'Instagram handle')} type="text" value={instagramHandle} onChange={(e) => setInstagramHandle(e.target.value)} placeholder={uiText("@TuUsuario", locale)} className={`w-full bg-black/5 border ${activeTheme.border} rounded-2xl pl-12 pr-4 py-4 text-sm font-mono outline-none focus:border-white transition-colors`}/></div></div>
 
               <div className="pt-4 border-t border-neutral-800/50">
                 <button type="submit" disabled={busy || !isElite} className="bg-white hover:bg-neutral-200 text-black font-black uppercase text-[11px] tracking-widest px-8 py-4 rounded-xl transition-all shadow-xl disabled:opacity-50 flex items-center justify-center gap-2">

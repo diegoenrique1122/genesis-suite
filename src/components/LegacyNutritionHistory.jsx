@@ -5,7 +5,7 @@ import { exportHistoricPdf, exportHistoricXlsx } from '../utils/legacyNutritionE
 
 // Calendario nutricional anterior al plan versionado, en modo histórico: solo lectura y claramente separado del plan
 // vigente. No escribe nada.
-export default function LegacyNutritionHistory({ calendar, athleteName, audience }) {
+export default function LegacyNutritionHistory({ calendar, athleteName, audience, brandInstagram = null }) {
   const { locale } = useLocale();
   if (!Array.isArray(calendar) || calendar.length === 0) return null;
   return (
@@ -18,7 +18,7 @@ export default function LegacyNutritionHistory({ calendar, athleteName, audience
             : uiText("Calendario guardado antes de pasar al plan de tu coach. No es tu plan vigente; el plan vigente es el que aparece arriba. Puedes exportarlo como registro.", locale)}
         </p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => exportHistoricPdf(calendar, athleteName)} className="flex min-h-[40px] items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-red-400 hover:bg-red-500 hover:text-white">
+          <button type="button" onClick={() => exportHistoricPdf(calendar, athleteName, { brandInstagram })} className="flex min-h-[40px] items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-red-400 hover:bg-red-500 hover:text-white">
             <FileText size={14} />{uiText(" Exportar histórico (PDF)", locale)}</button>
           <button type="button" onClick={() => exportHistoricXlsx(calendar, athleteName)} className="flex min-h-[40px] items-center gap-2 rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-green-400 hover:bg-green-500 hover:text-white">
             <FileSpreadsheet size={14} />{uiText(" Exportar histórico (Excel)", locale)}</button>

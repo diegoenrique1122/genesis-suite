@@ -1,6 +1,5 @@
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
-import GenesisLoading from '../components/GenesisLoading';
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -9,6 +8,7 @@ import {
   Bell, AlertTriangle, Info, CheckCircle, Clock,
   CheckCheck, ArrowLeft, Trash2, Filter
 } from 'lucide-react';
+import { BootTask } from '../components/session/BootIndicator.jsx';
 
 export default function CoachNotifications() {
   const { locale } = useLocale();
@@ -99,9 +99,7 @@ export default function CoachNotifications() {
   const filteredNotifs = filter === 'ALL' ? notifications : notifications.filter(n => n.type === filter);
   const unreadCount = notifications.filter(n => !n.read).length;
 
-  if (loading) {
-    return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
-  }
+  if (loading) return <BootTask name="coach-notifications" />;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white font-sans pb-24 selection:bg-amber-500 selection:text-black">

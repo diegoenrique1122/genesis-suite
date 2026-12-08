@@ -1,5 +1,4 @@
 import { uiText } from '../i18n/interfaceText.js';
-import GenesisLoading from '../components/GenesisLoading';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -11,6 +10,7 @@ import {
 } from 'lucide-react';
 import { describeMutationResult, parseChatTriageState } from '../utils/coachTriage.js';
 import { createTriageService, newRequestId, toTriageError, triageErrorMessage } from '../services/triageService.js';
+import { BootTask } from '../components/session/BootIndicator.jsx';
 
 const CHAT_COPY = {
   es: { back: 'Volver', global: 'Muro global', coaches: 'Sala de coaches', direct: 'Directo 1 a 1', directory: 'Directorio', quiet: 'Canal en silencio', banned: 'Has sido bloqueado de la red de comunicaciones.', connecting: 'Conectando canal seguro...', directPlaceholder: 'Enviar mensaje directo...', publish: 'Publicar mensaje...', selectContact: 'Selecciona un contacto.', sendError: 'Error enviando mensaje: ', deleteTitle: 'Eliminar mensaje', banTitle: 'Bloquear usuario', deleteConfirm: 'Eliminar este mensaje permanentemente de la red?', deleteError: 'Error eliminando: ', banError: 'Error bloqueando: ', adminMode: 'MODO ADMIN',
@@ -624,13 +624,7 @@ export default function Chat({ embedded = false }) {
     else navigate('/client');
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <GenesisLoading />
-      </div>
-    );
-  }
+  if (loading) return <BootTask name="chat" />;
 
   const brand = theme?.brandColor || '#dfff00';
   const isGodMode = profile?.role === 'SUPER_ADMIN';

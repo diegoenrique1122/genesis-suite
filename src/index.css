@@ -1080,3 +1080,42 @@ svg {
   .genesis-ca__spin { animation: none !important; }
   .genesis-lift:hover:not(:disabled), .genesis-press:active:not(:disabled), .genesis-cc-nav__item:active:not(:disabled) { transform: none; }
 }
+
+/* F7.2b · Una sola capa durante la entrada y las cargas de pantalla completa (sustituye a los cinco avisos sucesivos). */
+.genesis-boot { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 14px; background: #0a0a0a; color: #d4d4d4; font-family: var(--genesis-font-body); }
+.genesis-boot__label { margin: 0; color: #d4d4d4; font-size: 13px; letter-spacing: 0.04em; }
+
+/* F7.2b · Salida sin confirmar: la vista protegida sigue bloqueada y se ofrece reintentar. */
+.genesis-signout-failed { min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #0a0a0a; color: #ffffff; font-family: var(--genesis-font-body); }
+.genesis-signout-failed__panel { width: min(520px, 100%); display: grid; gap: 14px; padding: 28px; border: 1px solid #3f3f46; border-radius: 18px; background: #111111; }
+.genesis-signout-failed__icon { color: #fbbf24; }
+.genesis-signout-failed h1 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.3; }
+.genesis-signout-failed h1:focus { outline: none; }
+.genesis-signout-failed h1:focus-visible { outline: 2px solid #dfff00; outline-offset: 4px; }
+.genesis-signout-failed p { margin: 0; color: #d4d4d4; font-size: 14px; line-height: 1.6; }
+.genesis-signout-failed .genesis-signout-failed__detail { color: #a3a3a3; font-family: var(--genesis-font-mono); font-size: 12px; overflow-wrap: anywhere; }
+.genesis-signout-failed__retry { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 12px; background: #dfff00; color: #08090a; font-size: 14px; font-weight: 800; }
+.genesis-signout-failed__retry:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+
+/* F7.2b · Aviso de inactividad (60 s antes de vencer). Usa los tokens del tema: contraste calculado en themeTokens. */
+.genesis-inactivity { width: min(440px, calc(100vw - 24px)); margin-top: 18vh; }
+.genesis-inactivity__panel { display: grid; gap: 12px; padding: 24px; }
+.genesis-inactivity__panel h2 { margin: 0; color: var(--genesis-text); font-size: var(--genesis-title-sm); font-weight: 800; line-height: 1.3; }
+.genesis-inactivity__panel p { margin: 0; color: var(--genesis-text); font-size: var(--genesis-text-md); line-height: 1.55; }
+.genesis-inactivity__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.genesis-inactivity__actions button { min-height: 44px; padding: 10px 16px; border-radius: var(--genesis-radius-control); font-size: 14px; font-weight: 700; }
+.genesis-inactivity__stay { background: var(--genesis-accent); color: var(--genesis-accent-ink, #080a0b); }
+.genesis-inactivity__leave { border: 1px solid var(--genesis-border); background: transparent; color: var(--genesis-text); }
+.genesis-inactivity button:focus-visible { outline: 2px solid var(--genesis-text); outline-offset: 3px; }
+
+/* F7.2b · Instagram de la marca Élite: tarjeta de marca del portal del atleta y editor en Ajustes. */
+.genesis-app-shell__brand-instagram { display: inline-flex; align-items: center; max-width: 100%; min-height: 24px; overflow: hidden; color: var(--genesis-text-muted, var(--genesis-muted)); font-size: 0.75rem; font-weight: 600; text-decoration: underline; text-overflow: ellipsis; text-underline-offset: 3px; white-space: nowrap; }
+.genesis-app-shell__brand-instagram:hover { color: var(--genesis-text); }
+.genesis-app-shell__brand-instagram:focus-visible { border-radius: 4px; outline: 2px solid var(--genesis-text); outline-offset: 2px; }
+.genesis-brand-instagram { padding-top: 16px; border-top: 1px solid var(--genesis-border); }
+.genesis-brand-instagram__help { margin: 0; color: var(--genesis-text-muted, var(--genesis-muted)); line-height: 1.5; }
+.genesis-brand-instagram__error { min-height: 1em; margin: 0; color: var(--genesis-danger-text, #fda4af); }
+.genesis-brand-instagram input[aria-invalid="true"] { border-color: var(--genesis-danger-text, #fda4af); }
+.genesis-brand-instagram__preview { margin: 0; color: var(--genesis-text-muted, var(--genesis-muted)); }
+.genesis-brand-instagram__preview a { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; color: var(--genesis-text); text-decoration: underline; text-underline-offset: 3px; }
+.genesis-brand-instagram :is(input, button, a):focus-visible { outline: 2px solid var(--genesis-text); outline-offset: 2px; }

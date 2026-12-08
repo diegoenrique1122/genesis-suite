@@ -2,7 +2,6 @@ import { uiText } from '../i18n/interfaceText.js';
 import { programTierLabel } from '../utils/programActivationText.js';
 import GoalChangePanel from '../components/GoalChangePanel';
 import ProtocolReassessmentPanel from '../components/ProtocolReassessmentPanel';
-import GenesisLoading from '../components/GenesisLoading';
 import UpcomingSports from '../components/UpcomingSports';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -13,7 +12,6 @@ import {
   Dumbbell,
   Flame,
   HeartPulse,
-  LogOut,
   MessageSquare,
   Settings,
   Utensils,
@@ -34,13 +32,16 @@ import {
   GenesisSectionHeading,
   GenesisSurface,
 } from '../components/ui/GenesisUi';
+import { BootTask } from '../components/session/BootIndicator.jsx';
+import { SignOutButton } from '../components/session/SessionUi.jsx';
+import { requestSignOut } from '../session/sessionStore.js';
+import { brandInstagramFor } from '../utils/instagramHandle.js';
 
 const COPY = {
   es: {
     team: 'Equipo',
     coach: 'Coach',
     preferences: 'Preferencias',
-    signOut: 'Cerrar sesión',
     greeting: 'Hola',
     athlete: 'Atleta',
     activePlan: 'Plan activo',
@@ -75,7 +76,6 @@ const COPY = {
     team: 'Team',
     coach: 'Coach',
     preferences: 'Preferences',
-    signOut: 'Sign out',
     greeting: 'Hello',
     athlete: 'Athlete',
     activePlan: 'Active plan',
@@ -197,8 +197,8 @@ export default function ClientDashboard({ apps }) {
         .maybeSingle();
 
       if (athleteError || !athleteData) {
-        await supabase.auth.signOut();
-        navigate('/');
+        // F7.2b: sin perfil de atleta no hay portal; sale con la misma operación única (solo esta sesión) y Login toma el relevo.
+        void requestSignOut('manual');
         return;
       }
 
@@ -310,18 +310,8 @@ export default function ClientDashboard({ apps }) {
     };
   }, [fetchAthleteData]);
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    navigate('/');
-  };
-
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center genesis-bg">
-        <GenesisLoading />
-      </div>
-    );
-  }
+  // F7.2b: la carga del portal es una tarea de la capa de arranque (un solo indicador desde Login).
+  if (loading) return <BootTask name="athlete-dashboard" />;
 
   const progress = fenixUnlocked
     ? 100
@@ -348,14 +338,7 @@ export default function ClientDashboard({ apps }) {
       >
         <Settings size={18} />
       </button>
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="genesis-control grid min-h-11 min-w-11 place-items-center text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-300"
-        aria-label={text.signOut}
-      >
-        <LogOut size={18} />
-      </button>
+      <SignOutButton className="genesis-control grid min-h-11 min-w-11 place-items-center text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-300" />
     </>
   );
 
@@ -369,6 +352,7 @@ export default function ClientDashboard({ apps }) {
       description={isActive ? text.appsDescription : text.accessProgram}
       badge={programTierLabel(athlete?.b2c_plan, locale) || text.pending}
       actions={actions}
+      brandInstagram={brandInstagramFor({ theme, athleteCoachId: athlete?.coach_id })}
     >
       {preferencesOpen ? (
         <AthletePreferences onClose={() => setPreferencesOpen(false)} />

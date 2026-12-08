@@ -11,7 +11,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import {
   Users, ShieldAlert, CheckCircle2,
-  Trash2, PauseCircle, PlayCircle, Loader2, LogOut,
+  Trash2, PauseCircle, PlayCircle, Loader2,
   Eye, Palette, UserCheck, RefreshCcw, Settings,
   Upload, AtSign, LayoutDashboard, Globe, Edit3, BarChart3, Funnel
 } from 'lucide-react';
@@ -22,6 +22,8 @@ import CommandCenterShell from '../components/layout/CommandCenterShell';
 import { buildAdminPaletteItems } from '../utils/commandPalette.js';
 import { ADMIN_VIEWS, nextViewParams, viewFromParam } from '../utils/commandCenterViews.js';
 import { matchesSearch } from '../utils/searchText.js';
+import { BootTask } from '../components/session/BootIndicator.jsx';
+import { SignOutButton } from '../components/session/SessionUi.jsx';
 
 // F7.2 de diciembre: «Embudos y cohortes» se descarga solo al abrir su vista; el resumen, los atletas y los ajustes no la cargan.
 const CommercialAnalyticsPanel = lazy(() => import('../components/CommercialAnalyticsPanel'));
@@ -612,7 +614,6 @@ export default function SuperAdminDashboard() {
       setSavingSettings(false);
     }
   };
-  const handleLogout = async () => { await supabase.auth.signOut(); navigate('/'); };
 
   // Paleta: solo lo ya cargado por este panel (coaches, atletas con nombre/plan/coach y solicitudes pendientes).
   const paletteItems = useMemo(() => buildAdminPaletteItems({ locale, coaches: activeCoaches, pendingCoaches, athletes, requests }),
@@ -645,7 +646,8 @@ export default function SuperAdminDashboard() {
     }
   };
 
-  if (loading) return <div className={`min-h-screen ${activeTheme.bg} flex items-center justify-center`}><GenesisLoading /></div>;
+  // F7.2b: la carga del panel es una tarea de la capa de arranque (un solo indicador desde Login).
+  if (loading) return <BootTask name="admin-dashboard" />;
 
   const allCoaches = [...activeCoaches, ...pendingCoaches];
   const knownCoachIds = new Set(allCoaches.map(coach => coach.id));
@@ -699,7 +701,7 @@ export default function SuperAdminDashboard() {
             onNotificationOpen={handleNotificationOpen}
           />
           <LocaleToggle compact className="lg:hidden" />
-          <button type="button" aria-label={copy('Cerrar sesión', 'Sign out')} onClick={handleLogout} className="genesis-control genesis-press grid min-h-11 min-w-11 place-items-center text-red-500 transition-colors hover:text-red-400"><LogOut size={20} aria-hidden="true" /></button>
+          <SignOutButton iconSize={20} className="genesis-control genesis-press grid min-h-11 min-w-11 place-items-center text-red-500 transition-colors hover:text-red-400" />
         </>
       )}
     >

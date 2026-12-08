@@ -1005,6 +1005,7 @@ export const EN_INTERFACE = {
   "HRV": "HRV",
   "RHR": "RHR",
   "Instagram": "Instagram",
+  "(se abre en una pestaña nueva)": "(opens in a new tab)",
   "@tuusuario": "@yourhandle",
   "Primary": "Primary",
   "Powered by": "Powered by",

@@ -99,20 +99,27 @@ test('D12 · historial: hora y fecha en el idioma del usuario; los datos canóni
 });
 
 test('D11 · eventos de sesión: solo recargan cuando cambia la cuenta o el usuario; nunca por reconfirmar la misma sesión', async () => {
-  const { shouldReloadOnAuthEvent } = await import('../../src/utils/authReloadPolicy.js');
-  assert.equal(shouldReloadOnAuthEvent('INITIAL_SESSION', 'u1', undefined), false, 'la carga al montar ya usa esta sesión');
-  assert.equal(shouldReloadOnAuthEvent('SIGNED_IN', 'u1', 'u1'), false, 'SIGNED_IN al volver a la pestaña con la misma cuenta');
-  assert.equal(shouldReloadOnAuthEvent('TOKEN_REFRESHED', 'u1', 'u1'), false);
-  assert.equal(shouldReloadOnAuthEvent('SIGNED_IN', 'u1', null), true, 'inicio de sesión desde el acceso');
-  assert.equal(shouldReloadOnAuthEvent('SIGNED_IN', 'u2', 'u1'), true, 'otra cuenta');
-  assert.equal(shouldReloadOnAuthEvent('SIGNED_IN', 'u1', undefined), true, 'aún sin carga completa: se lee');
-  assert.equal(shouldReloadOnAuthEvent('SIGNED_OUT', null, 'u1'), true);
-  assert.equal(shouldReloadOnAuthEvent('USER_UPDATED', 'u1', 'u1'), true);
-  assert.equal(shouldReloadOnAuthEvent('PASSWORD_RECOVERY', 'u1', 'u1'), true);
+  // F7.2b: la política D11 vive en `classifyAuthEvent` y hay una sola suscripción a Supabase Auth (session/sessionStore.js);
+  // el tema y el idioma cargan una vez por generación de sesión, sin escucha propia.
+  const { classifyAuthEvent, NEW_GENERATION, SESSION_CHANGE } = await import('../../src/session/sessionEvents.js');
+  const jwt = (sid) => `h.${Buffer.from(JSON.stringify({ session_id: sid })).toString('base64url')}.f`;
+  const session = (userId, sid = 'S1') => ({ user: { id: userId }, access_token: jwt(sid) });
+  const loaded = { userId: 'u1', sessionId: 'S1' };
+  const reloads = (current, event, value) => NEW_GENERATION.has(classifyAuthEvent(current, event, value));
+  assert.equal(classifyAuthEvent(undefined, 'INITIAL_SESSION', session('u1')), SESSION_CHANGE.INITIAL, 'la carga al arrancar es la única de esta sesión');
+  assert.equal(reloads(loaded, 'INITIAL_SESSION', session('u1')), false, 'otro suscriptor no repite la carga');
+  assert.equal(reloads(loaded, 'SIGNED_IN', session('u1')), false, 'SIGNED_IN al volver a la pestaña con la misma cuenta');
+  assert.equal(reloads(loaded, 'TOKEN_REFRESHED', session('u1')), false);
+  assert.equal(reloads(null, 'SIGNED_IN', session('u1')), true, 'inicio de sesión desde el acceso');
+  assert.equal(reloads(loaded, 'SIGNED_IN', session('u2')), true, 'otra cuenta');
+  assert.equal(reloads(loaded, 'SIGNED_IN', session('u1', 'S2')), true, 'sesión nueva del mismo usuario');
+  assert.equal(reloads(loaded, 'SIGNED_OUT', null), true);
+  assert.equal(classifyAuthEvent(loaded, 'USER_UPDATED', session('u1')), SESSION_CHANGE.USER_UPDATED, 'relectura de identidad en segundo plano');
+  assert.equal(reloads(null, 'PASSWORD_RECOVERY', session('u1', 'S9')), true, 'enlace de recuperación: sesión nueva');
   for (const path of ['src/contexts/ThemeContext.jsx', 'src/contexts/LocaleContext.jsx']) {
-    const text = source(path);
-    assert.match(text, /onAuthStateChange\(\(event, session\) => \{\s*if \(!shouldReloadOnAuthEvent\(event, session\?\.user\?\.id, /, path);
+    assert.doesNotMatch(source(path), /onAuthStateChange\(/, `${path}: sin suscripción propia a Auth`);
   }
+  assert.equal((source('src/session/sessionStore.js').match(/onAuthStateChange\(/g) ?? []).length, 1);
   // Las recargas necesarias del tema siguen: foco, visibilidad, intervalo y cambio del tema del administrador en otra pestaña.
   const theme = source('src/contexts/ThemeContext.jsx');
   for (const hook of ["window.addEventListener('focus', refreshVisible)", "document.addEventListener('visibilitychange', refreshVisible)", 'window.setInterval(refreshVisible, 60000)', "window.addEventListener('storage', refreshStorage)"]) {
