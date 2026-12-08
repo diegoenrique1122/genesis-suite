@@ -21,6 +21,12 @@ La candidata de interfaz (árbol `src/` `57c1eba`, commit `e0d7eb0`) se aceptó 
 
 Integración, push y publicación quedan fuera de este encargo.
 
+**Actualización del 8 dic 2026: CE3.D.** El fallo intermitente de CE3.D en la aceptación alojada de F7.2 ya está
+diagnosticado.
+- **Causa:** el arnés leía el tablero antes de que volviera la relectura de «Hoy», que tardó 2,8 s en revisión.
+- **Corrección:** solo en el arnés. La interfaz no cambia.
+- **Dónde está:** sección J y rama `fix/f7-1-ce3d-aplazar`, sin integrar.
+
 | | Qué |
 |---|---|
 | **Implementado** | Solo interfaz y sus pruebas: marco compartido Coach/Super Admin, plazas del servidor, paleta Ctrl+K / Cmd+K, «Tablero de flujo» junto a «Decisiones de hoy», movimiento centralizado y accesible, tokens semánticos de marca blanca y deuda visual (ámbar 300, contraste del tema claro) |
@@ -413,12 +419,148 @@ F7.1 no cambia datos, contratos, banderas ni almacenamiento del navegador. Solo 
 | `be3aa59` F7.1.3b · `5fd396c` F7.1.3c | Línea base servida para el barrido antes/después |
 | `c082bc7` F7.1.4 | E2E: error de red accesible (CE3.E) |
 | `85810ee` F7.1.4b | Arnés F6: espera de los estados de la evidencia (C1.M0) |
-| F7.1.5 (este cierre) | Informe, checkpoint, mapa y evidencia saneada |
+| `f46e613` F7.1.5 | Informe, checkpoint, mapa y evidencia saneada |
+| `3705fa8` F7.1-CE3D.1 | Corrección posterior del arnés (sección J), rama `fix/f7-1-ce3d-aplazar` |
+| F7.1-CE3D.2 (el commit que añade la sección J) | Sección J, checkpoint, referencia desde F7.2 y evidencia saneada |
 
-Sin push ni upstream; `develop`, `main`, etiquetas y stashes sin cambios.
+Sin push ni upstream; `develop`, `main`, etiquetas y stashes sin cambios por la corrección de la sección J.
 
 ## I. Fuera del encargo y siguientes pasos
 
 - Integración en `develop`, push, PR y publicación: otro encargo.
 - Desplegar la candidata en el Worker de revisión, para verla en su dominio: requiere autorización.
 - F7.2 y cualquier encargo posterior se deciden por separado.
+
+## J. Corrección posterior: CE3.D («Aplazar» desde el Tablero de flujo), 8 dic 2026
+
+Encargo de Diego del 8 dic 2026: investigar y corregir el fallo intermitente de CE3.D visto en la aceptación alojada de F7.2.
+
+- **Rama:** `fix/f7-1-ce3d-aplazar`, creada desde `f7-2-closed` = `develop` = `bbc5a6f`, en la copia
+  `C:\Users\diego\genesis-f7-2`. Sin upstream.
+- **Alcance:** sin cambios en `src/`, SQL, contratos ni datos persistentes. Revisión solo recibió datos QA de cada corrida, que
+  se borraron.
+- **Evidencia saneada:** `docs/audits/f7-1-command-center/ce3d-aplazar/`.
+
+**Veredicto: corregido en el arnés.** La operación respondió bien y una sola vez. La prueba leyó el tablero antes de que
+volviera la relectura de «Hoy».
+
+### J.1 Qué falló
+
+- **Aceptación alojada de F7.2 (7 dic).** Se ejecutó el E2E de F7.1 contra revisión con la candidata de F7.2:
+  - corrida 1: 138/139. CE3.D falló con «envíos 1 · tono ok · ar SURVEY_DRAFT»;
+  - corrida 2: 139/139.
+- **Evidencia original, sin cambios:** `docs/audits/f7-2-commercial-analytics/review/f71-regression-run1-ce3d-intermitente.txt`
+  y `f71-regression-run2.{txt,json}`.
+- **Arnés anterior:** doble clic en «1 day» → espera del aviso → `sleep(1200)` → recuento de envíos y lectura del tablero.
+
+### J.2 Recorrido real en la interfaz (código sin cambios)
+
+`CoachTriagePanel.decide` sigue estos pasos:
+1. Envía la decisión (`genesis_coach_triage`, SNOOZE) con las acciones de la tarjeta bloqueadas.
+2. Al llegar la respuesta, muestra el aviso: éxito o advertencia, según `ok`.
+3. Ejecuta `await load()`, que relee «Hoy» (READ).
+4. `setCards` se aplica en el mismo render que el estado `ready`, y el tablero se recalcula.
+
+El tablero solo cambia cuando vuelve la relectura. Mientras tanto, «Actualizar» está deshabilitado y la tarjeta sigue
+bloqueada. Si la acción falla, se muestra el aviso de error y no hay relectura.
+
+### J.3 Diagnóstico de la corrida 1
+
+Fuente: registros de la pasarela del proyecto de revisión, en solo lectura
+(`ce3d-aplazar/review-api-logs-run1-run2.txt`, sin IP ni identificadores).
+
+| | Corrida 1 (falló) | Corrida 2 (pasó) |
+|---|---|---|
+| Aplazamientos que llegaron al servidor | 1 (HTTP 200, 729 ms) | 1 (HTTP 200, 615 ms) |
+| Relectura pedida tras la respuesta | 51 ms después | 40 ms después |
+| Relectura en el servidor | **2 825 ms** | 591 ms |
+
+- **Cronología de la corrida 1.** El arnés leyó el tablero unos 1,2 s después del aviso, y la relectura volvió unos 1,7 s más
+  tarde. Lo que leyó («ar SURVEY_DRAFT») era todavía la lectura anterior, como corresponde al recorrido de J.2.
+- **Conclusión.** No hay defecto de F7.1 que corregir:
+  - la operación se envió una vez y respondió 200;
+  - el aviso de éxito llegó después de la respuesta;
+  - la interfaz aplica la relectura en cuanto vuelve, como acreditan D3 y CE4.L2.
+- **No acreditado:**
+  - por qué el servidor de revisión tardó 2,3–2,8 s en las dos lecturas de «Hoy» de CE3 en esa corrida (las demás lecturas
+    de las dos corridas tardaron 86–591 ms);
+  - la persistencia de aquel aplazamiento concreto, porque los datos QA se borraron al terminar. El arnés corregido la
+    comprueba en cada corrida.
+
+### J.4 Cambio exacto (`3705fa8`, solo `tools/review/f71-command-center-browser.mjs`)
+
+- **CE3.D pasa a D1–D4, sin espera fija.** El arnés sigue esta cadena de eventos:
+  1. llega la respuesta de la acción;
+  2. llega la relectura que la interfaz pide después de esa respuesta;
+  3. la interfaz la aplica («Actualizar» vuelve a estar habilitado);
+  4. se lee el tablero;
+  5. se recarga la página.
+
+  Comprobaciones:
+  - **D1:** una sola petición pese al doble clic, dirigida a la tarjeta. Clave y atleta coinciden con los que devuelve el
+    servidor, y el plazo es 1 día.
+  - **D2:** HTTP 200, `ok`, `APPLIED`, estado `SNOOZED` de esa tarjeta, vuelta en unas 24 h y aviso de éxito.
+  - **D3:** la relectura ya no trae la tarjeta, y el tablero la aplica: el atleta pasa a «Activo».
+  - **D4:** tras recargar, el atleta sigue en «Activo». La lectura `SNOOZED` del servidor devuelve la tarjeta, y
+    `private.triage_decisions` guarda una única decisión `SNOOZED` con el mismo vencimiento que la respuesta.
+- **CE3.W1** (Women's revocado) usa la misma cadena. Se retira su espera fija de 1 s, que tenía el mismo patrón.
+- **CE4, nuevo.** Pruebas controladas sobre la tarjeta de objetivo ambiguo de otro atleta, que sigue en «Atención» por su
+  chat:
+  - **S5:** un error 500 inyectado, que no llega a la base. Muestra aviso de error y nunca de éxito; la tarjeta y sus
+    acciones quedan intactas; no hay relectura ni decisión guardada.
+  - **S4:** un rechazo real del servidor. La prueba solo cambia los días a 2 en el cuerpo, y la base responde
+    `GENESIS_TRIAGE_SNOOZE_INVALID` (HTTP 400). Muestra el aviso con su texto. Tras recargar, la tarjeta sigue abierta y no
+    hay decisión.
+  - **L1:** la prueba retiene la respuesta del aplazamiento. Mientras tanto no hay aviso, la tarjeta está bloqueada y se
+    envió una sola petición.
+  - **L2:** la prueba retiene la relectura 2,9 s, lo que tardó en la corrida 1. Con el aviso de éxito ya visible, el tablero
+    no cambia y «Actualizar» está ocupado. Al llegar la relectura, la tarjeta desaparece. Aviso→tablero 2,9 s: una lectura
+    fija a 1,2 s habría visto el tablero anterior, que es el fallo de la corrida 1 reproducido a voluntad.
+  - **L3:** una sola petición. Tras recargar, la tarjeta no vuelve y el servidor la guarda aplazada.
+- **CE3.HA y CE4.HA:** Mi Tribu, «Hoy», el tablero y la paleta hacen 0 llamadas a la analítica comercial de F7.2, ni a su
+  RPC ni al fragmento del panel.
+- **`--only snooze`:** ejecuta solo CE3 y CE4, con su preparación y su limpieza, para las corridas consecutivas.
+- **Sin reintentos ni tiempos ampliados.** Las esperas son eventos concretos. El límite de fallo sigue siendo el tiempo por
+  defecto del arnés (45 s).
+- **Recuento:** la regresión completa pasa de 139 a 150 comprobaciones:
+  - CE3.D se convierte en D1–D4 (+3);
+  - se añade CE3.HA (+1);
+  - se añade CE4 con S5, S4, L1–L3, HA y X (+7).
+
+### J.5 Pruebas (candidata `3705fa8`, en serie, nunca en paralelo)
+
+| Prueba | Resultado | Evidencia (`ce3d-aplazar/`) |
+|---|---|---|
+| Docker `genesis-f7`: 10 corridas consecutivas con `--only snooze` | 9 de 31/31. La corrida 1 no llegó a CE3 (ver nota debajo) | `docker/summary.txt`, `docker/runs.json`, `docker/run-*.txt`, `docker-run1-login.txt` |
+| Revisión: 5 corridas consecutivas con `--only snooze` | 5 de 31/31 | `review/summary.txt`, `review/runs.json`, `review/run-*.txt` |
+| Regresión completa de F7.1 en Docker | 149/150. Solo falla AL.X: la función Edge no se sirve en el espejo, como antes | `docker/full-regression.{txt,json}` |
+| Regresión completa de F7.1 en revisión | 150/150 | `review/full-regression.{txt,json}` |
+| Relectura tras «Aplazar» (D3) | Docker: 45–473 ms con `--only` y 24 ms en la regresión completa. Revisión: 144–182 ms con `--only` y 768 ms en la regresión completa | `*/summary.txt`, `*/full-regression.json` |
+| Respuesta lenta y errores (CE4.S5, S4, L1–L3) | Correctas en todas las corridas que llegaron a CE4. En L2, aviso→tablero de 2,905–2,927 s | `*/runs.json`, `*/full-regression.json` |
+| «Hoy» sin analítica de F7.2 (CE3.HA, CE4.HA) | 0 llamadas a la RPC y 0 al fragmento en todas las corridas que llegaron a CE3 | `*/run-*.txt` |
+| Limpieza | Idéntica en todas las corridas | `review/final-state.txt` |
+| `npm run verify` / `git diff --check` | Unitarias 230/230 / limpio | — |
+
+**Nota sobre la corrida 1 de Docker.** Falló al iniciar la sesión del coach, antes de cualquier paso de «Aplazar»:
+- la segunda lectura del rol, 70 ms después del token, recibió un 401 de 79 bytes, el tamaño exacto del rechazo PGRST303
+  («JWT issued at future»), el artefacto de reloj del laboratorio ya visto en D.2;
+- la interfaz se quedó en el acceso y el arnés agotó sus 60 s.
+
+Es un fallo de entorno del laboratorio: no ocurre en revisión, donde ningún error se clasifica como entorno.
+
+**Estado de revisión al terminar** (solo lectura):
+- huella f72, historial 105 y 0 cuentas QA;
+- las 68 tablas previas y el cron, idénticos a la instantánea tomada antes de instalar F7.2.
+
+### J.6 Lo que queda
+
+- CE3.D no deja nada pendiente.
+- **No acreditado:** la causa de la latencia puntual del servidor de revisión (2,3–2,8 s) en la corrida 1. La interfaz y el
+  arnés ya no dependen de ella.
+- **Sin tocar:** las demás esperas fijas del arnés (capturas, auditorías visuales, muestreo del movimiento y chat). No leen
+  decisiones del tablero.
+- **Fuera de este encargo:**
+  - integrar la rama en `develop`;
+  - push o PR;
+  - Worker;
+  - F7.3.

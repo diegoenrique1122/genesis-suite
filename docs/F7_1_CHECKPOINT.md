@@ -13,6 +13,9 @@
 - Validada en Docker `genesis-f6` y contra `genesis-f5-review` (`tmavvpogmyhecocmhrtz`) con servicios reales; datos QA limpios;
   0 peticiones a producción.
 - Sin push, sin PR, sin integración en `develop` ni `main`, sin publicación. El Worker de revisión no se desplegó.
+- **8 dic 2026 · CE3.D corregido en el arnés** (informe, sección J): la causa del fallo intermitente fue una lectura prematura
+  del tablero (relectura de «Hoy» de 2,8 s en revisión frente a una espera fija de 1,2 s). Rama `fix/f7-1-ce3d-aplazar` desde
+  `f7-2-closed` (`bbc5a6f`), sin integrar ni push; sin cambios en `src/`.
 
 Informe: `docs/CLOSING_REPORT_F7_1.md`. Inventario de partida: `docs/F7_1_UI_INVENTORY.md`. Evidencia saneada:
 `docs/audits/f7-1-command-center/`.
@@ -24,7 +27,8 @@ Informe: `docs/CLOSING_REPORT_F7_1.md`. Inventario de partida: `docs/F7_1_UI_INV
 | F7.1.2 | Arneses: E2E del Command Center y escala 105/149 antes/después | Hecho (5487517) |
 | F7.1.3 | Candidata de revisión servida en local para D9, D10 y barrido (sin desplegar) | Hecho (a966284, be3aa59, 5fd396c) |
 | F7.1.4 | E2E: error de red accesible (CE3.E); espera del arnés F6 (C1.M0) | Hecho (c082bc7, 85810ee) |
-| F7.1.5 | Cierre: informe, checkpoint, mapa y evidencia | Hecho |
+| F7.1.5 | Cierre: informe, checkpoint, mapa y evidencia | Hecho (f46e613) |
+| F7.1-CE3D | Corrección posterior del arnés: CE3.D sin espera fija (D1–D4), CE4 controlado, «Hoy» sin analítica | Hecho en `fix/f7-1-ce3d-aplazar` (3705fa8 y el commit documental); sin integrar |
 
 ## Base y entornos (verificado el 6 dic 2026, tras `git fetch`)
 
@@ -74,6 +78,7 @@ Informe: `docs/CLOSING_REPORT_F7_1.md`. Inventario de partida: `docs/F7_1_UI_INV
 | `npm run verify` / `git diff --check` | Correcto (unitarias 216/216) / limpio |
 | E2E Docker | 139/139 |
 | E2E revisión (candidata exacta) | 139/139 |
+| CE3.D tras la corrección (8 dic, arnés `3705fa8`) | Docker: 10 corridas `--only snooze`, 9 de 31/31 (la 1, fallo de entorno al iniciar sesión); regresión 149/150 (AL.X). Revisión: 5 de 31/31; regresión 150/150 |
 | Escala 105/149 (Docker) | 18/18 (peticiones iguales salvo plazas; paleta y tablero 0 peticiones; D11 sin duplicados; D13 media 113/132 ms, máximo 158 ms) |
 | D9 / D10 / barrido (paquete servido) | 17/17 / PASS (mínimo 8,79:1) / 36 pantallas sin fallos de contraste, foco ni nombres; lecturas iguales o menos que la base |
 | Tamaño | Total +1,50 %; JS inicial +0,29 % (gzip +0,42 %) |

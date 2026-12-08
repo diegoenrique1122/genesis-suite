@@ -7,7 +7,10 @@
 
 ## Estado
 
-**F7.2 · CERRADA EN REVISIÓN · SIN INTEGRAR NI PUBLICAR**
+**F7.2 · CERRADA EN REVISIÓN · INTEGRADA EN `develop` LOCAL · SIN PUSH NI PUBLICAR**
+
+- **Integración local (8 dic 2026):** `develop` = `f7-2-closed` = `bbc5a6f` (fast-forward desde `43a8582`; incluye la
+  aceptación visual `4654bc7` y F7.2.9, solo espacios finales de dos salidas de evidencia). Sin push.
 
 - **Aceptación visual:** Diego dio su visto bueno el 7 de diciembre de 2026 sobre el cierre alojado documentado en `fed2c3d`.
 - **Candidata:** commit `706898b`, árbol `src/` `77a37d8`, migración `20261207010000` (sha256 `00aaadcd…2c52`).
@@ -90,7 +93,7 @@ Informe: `docs/CLOSING_REPORT_F7_2.md`. Contrato de medición: `docs/F7_2_METRIC
 | Ciclo de migración (Docker) | 12/12 (huella base exacta al revertir) |
 | Rendimiento (Docker, 149 atletas) | 6/6. Analítica en serie: media ≤ 82,6 ms, máximo 98,3 ms. C8: 0 cancelaciones. «Hoy» sin degradación |
 | E2E de interfaz F7.2 | Docker 78/78; revisión 78/78 (con RL.1–RL.3, «Hoy» con 0 llamadas y limpieza QA) |
-| Regresión de F7.1 | Docker 138/139 (AL.X: función Edge no servida en el espejo). Revisión: 138/139 (CE3.D) y luego 139/139; CE3.D intermitente, causa no acreditada |
+| Regresión de F7.1 | Docker 138/139 (AL.X: función Edge no servida en el espejo). Revisión: 138/139 (CE3.D) y luego 139/139. CE3.D: causa acreditada (lectura prematura del arnés) y corregida en el arnés el 8 dic (informe de F7.1, sección J; rama `fix/f7-1-ce3d-aplazar`, sin integrar) |
 | Regresiones SQL (Docker) | F0 117, F1 30, F2 107, F3 74, F4 92, D13 12, EVAL 125, F6 60/60 con push. F5 93/119 y la evidencia de comidas de F6 fallan igual sin F7.2 (semillas del espejo) |
 | Regresiones SQL (revisión, con F7.2 instalada) | F5 119/119, F6 93/93, F0 117, F1 30, F2 107, F3 74, F4 92, D13 12, EVAL 125 |
 | Instalación (revisión) | Ensayo correcto; `apply --execute` y `register --execute` correctos; historial 104 → 105; datos idénticos a la instantánea previa |

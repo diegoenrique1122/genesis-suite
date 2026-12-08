@@ -7,9 +7,15 @@
 Contrato de medición: `docs/F7_2_METRICS_CONTRACT.md`. Checkpoint: `docs/F7_2_CHECKPOINT.md`. Evidencia:
 `docs/audits/f7-2-commercial-analytics/`.
 
-## Estado: F7.2 CERRADA EN REVISIÓN · SIN INTEGRAR NI PUBLICAR
+## Estado: F7.2 CERRADA EN REVISIÓN · INTEGRADA EN `develop` LOCAL · SIN PUSH NI PUBLICAR
 
 - **Aceptación visual:** Diego dio su visto bueno en el chat el 7 de diciembre de 2026, tras la aceptación alojada documentada en `fed2c3d`.
+- **Integración local (8 dic 2026):** `develop` avanzó por fast-forward `43a8582` → `bbc5a6f`, con la etiqueta anotada
+  `f7-2-closed` = `bbc5a6f`.
+  - Incluye la aceptación visual (`4654bc7`) y F7.2.9, que solo quita espacios finales de dos salidas de evidencia para que
+    `git diff --check` del rango integrado pase.
+  - `npm run verify` 230/230 y `git diff --check` limpio sobre el rango.
+  - Sin push.
 - **Candidata de interfaz:** árbol `src/` `77a37d8` (commit `706898b`; sin cambios en `src/` después).
 - **Migración `20261207010000`:** sha256 completo `00aaadcd6ad434d62271d35302eb5b762860583437fea76f6dcb70125fed2c52`.
 - **Instalada y registrada en revisión `tmavvpogmyhecocmhrtz`** con la aprobación de Diego (7 dic 2026, sección E.9):
@@ -19,7 +25,7 @@ Contrato de medición: `docs/F7_2_METRICS_CONTRACT.md`. Checkpoint: `docs/F7_2_C
 - **Aceptación alojada (en serie):**
   - suite F7 51/51;
   - E2E de F7.2 78/78: carga perezosa, «Hoy» con 0 llamadas y aislamiento por rol por interfaz y por API;
-  - F7.1 139/139: AL.X correcto en revisión y CE3.D intermitente, 1 de 2 corridas (E.9);
+  - F7.1 139/139: AL.X correcto en revisión y CE3.D intermitente, 1 de 2 corridas (E.9). El 8 dic se acreditó la causa, una lectura prematura del arnés, y se corrigió en el arnés (informe de F7.1, sección J);
   - F5 119/119 y F6 93/93, con evidencia de comidas y push;
   - F0 117, F1 30, F2 107, F3 74, F4 92, D13 12, EVAL 125;
   - datos QA limpios (0 cuentas).
@@ -51,7 +57,7 @@ Contrato de medición: `docs/F7_2_METRICS_CONTRACT.md`. Checkpoint: `docs/F7_2_C
 | §5 Commits locales, checkpoint e informe | Cumplido | I |
 | §5 Parar antes de instalar en revisión con el lote exacto | Cumplido: lote presentado y aprobado por Diego | G |
 | Aprobación: hash completo y estado ensayado antes de aplicar; historial 104 → 105, huella y conservación de datos | Cumplido | E.9 |
-| Aprobación: aceptación alojada en serie; F7.1, F5 y F6 pendientes de Docker; aislamiento por rol, 0 llamadas desde «Hoy» y limpieza QA | Cumplido (CE3.D de F7.1 intermitente, documentado) | E.9 |
+| Aprobación: aceptación alojada en serie; F7.1, F5 y F6 pendientes de Docker; aislamiento por rol, 0 llamadas desde «Hoy» y limpieza QA | Cumplido. CE3.D de F7.1: causa acreditada y corregida en el arnés el 8 dic (informe de F7.1, sección J) | E.9 |
 
 ## A. Base y alcance
 
@@ -474,6 +480,16 @@ esta sección quedan acreditados como artefactos del espejo.
 - **Causa probable, no acreditada:** la prueba relee el tablero con una espera fija de 1,2 s y en revisión la relectura de «Hoy» puede tardar más.
 - **Por qué no apunta a F7.2:** no cambia el triaje, el tablero ni la acción de aplazar. Además, ninguna función del servidor de «Hoy» llama a la analítica.
 - **Pendiente:** no se acredita la causa. Propuesta para otro encargo: que la prueba espere la respuesta de la relectura en lugar de un tiempo fijo.
+- **Actualización del 8 dic 2026: resuelto.** Detalle en `docs/CLOSING_REPORT_F7_1.md`, sección J; evidencia en
+  `docs/audits/f7-1-command-center/ce3d-aplazar/`.
+  - **Causa acreditada** con los registros de la API de revisión: «Aplazar» respondió 200 una sola vez (729 ms). La relectura
+    de «Hoy» tardó 2 825 ms en el servidor, y la prueba leyó el tablero a los 1,2 s del aviso.
+  - **Corregido en el arnés,** sin cambios en la interfaz. La prueba sigue ahora la cadena respuesta → relectura → tablero →
+    recarga y comprueba la persistencia en el servidor.
+  - **Pruebas nuevas:** respuesta lenta, error 500 y rechazo real del servidor.
+  - **Resultados en revisión:** 5 corridas consecutivas de 31/31 y regresión de F7.1 150/150. «Hoy» sigue con 0 llamadas a
+    la analítica.
+  - **Rama:** `fix/f7-1-ce3d-aplazar`, sin integrar.
 
 **No repetido en esta pasada:**
 - E2E alojados de interfaz F1–F6 y alta: F7.2 no toca esas pantallas y sus suites SQL están en verde.
@@ -530,7 +546,9 @@ Diego aprobó este lote el 7 dic 2026, limitado a Supabase de revisión. Se inst
 | `570413a` | F7.2.5 · ensayo en revisión, instalador y regresión de F7.1 |
 | `706898b` | F7.2.6 · fragmento compartido sin el módulo de la analítica |
 | `3c4760e` | F7.2.7 · informe, checkpoint, mapa y evidencia previos a la aprobación |
-| (este) | F7.2.8 · instalación y aceptación alojada en revisión: instantánea de datos en el instalador, E2E con `--target review` y RL.1–RL.3, informe |
+| `fed2c3d` | F7.2.8 · instalación y aceptación alojada en revisión: instantánea de datos en el instalador, E2E con `--target review` y RL.1–RL.3, informe |
+| `4654bc7` | Aceptación visual de Diego (documental) |
+| `bbc5a6f` | F7.2.9 · espacios finales de dos salidas literales del E2E (sin cambios de resultados), para el `git diff --check` del rango integrado. `develop` = `f7-2-closed` |
 
 ## J. Propuesta de captura (fuera de este lote)
 
@@ -554,8 +572,9 @@ La analítica ya acepta coberturas por fuente. Las fechas nuevas entrarían como
 
 ## L. Pendiente
 
-1. Criterio no acreditado: la causa del fallo intermitente de F7.1 CE3.D (E.9). Pasó en la repetición; la propuesta de la prueba queda para otro encargo.
+1. F7.1 CE3.D (E.9): causa acreditada y corregida en el arnés el 8 dic (informe de F7.1, sección J). La rama
+   `fix/f7-1-ce3d-aplazar` queda lista para revisión, sin integrar en `develop`.
 2. Fuera de este encargo:
-   - integrar en `develop`, push o PR, Worker de revisión y publicación;
+   - push o PR, Worker de revisión y publicación;
    - la captura de la sección J;
    - F7.3.

@@ -1,0 +1,7 @@
+F7.1 · E2E de interfaz en genesis-f7 (f71496fea)
+  ✓ K0         paquete compilado contra el destino (laboratorio), sin el ref de producción; candidata 3705fa8 · árbol limpio
+  ✓ SETUP      7 perfiles + atletas de apoyo con estados reales; Women's compartido y chat sin responder por la atleta · 17 cuentas · código del coach Élite sin asignar
+  ✗ X          ejecución del E2E · page.waitForURL: Timeout 60000ms exceeded.
+  ✓ CLEAN      limpieza: solo datos QA de la corrida; base idéntica a la de antes (todas las tablas, auth y storage) · sin diferencias
+  ✓ PROD       ninguna petición a producción (bloqueadas y contadas) · 0
+F7.1 · E2E de interfaz (--only snooze): 4/5 correctas · <repo>\.lab\f71\ui\f71-ui-snooze-f71496fea.json

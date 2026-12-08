@@ -1,8 +1,9 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
-Estado del 7 diciembre (F7.2 del lote de diciembre, Analítica comercial): **F7.2 · INSTALADA EN REVISIÓN · ACEPTACIÓN ALOJADA CORRECTA · SIN INTEGRAR NI PUBLICAR.**
+Estado del 8 diciembre (F7.2 del lote de diciembre, Analítica comercial): **F7.2 · CERRADA EN REVISIÓN · INTEGRADA EN `develop` LOCAL (`f7-2-closed` = `bbc5a6f`) · SIN PUSH NI PUBLICAR.**
 - «F7.2 de diciembre» = Analítica comercial (embudos y cohortes) de Coach Élite y Super Admin. La F7.2 histórica (Women's Performance: registros e historial) conserva su numeración; su avance está en F6.
-- Base: `develop` = `f7-1-closed` = `43a8582`. Rama local `feat/fase-7-2-analytics` (candidata `706898b`), sin push.
+- Base: `develop` = `f7-1-closed` = `43a8582`. Rama local `feat/fase-7-2-analytics` (candidata `706898b`), integrada por fast-forward el 8 dic: `develop` = `f7-2-closed` = `bbc5a6f`. Sin push.
+- **CE3.D de F7.1** (8 dic): causa acreditada y corregida en el arnés en la rama `fix/f7-1-ce3d-aplazar`, sin integrar (`docs/CLOSING_REPORT_F7_1.md`, sección J).
 - **Una migración aditiva:** 7 funciones de solo lectura; ninguna tabla, fila, política, Edge ni bandera. Validada en Docker `genesis-f7`, espejo de revisión.
 - **Revisión:** instalada y registrada con la aprobación de Diego (historial 104 → 105, huella = Docker, datos previos intactos); aceptación alojada en serie correcta. Producción no consultada.
 
@@ -567,7 +568,7 @@ permanencia y tracción medidas con hechos fechados.
 - **Revisión** (aprobación de Diego del 7 dic, limitada a Supabase de revisión):
   - instalada y registrada: historial 104 → 105, huella = estado f72 de Docker, las 68 tablas previas y el cron idénticos a la instantánea anterior;
   - aceptación alojada en serie: suite F7 51/51; E2E de F7.2 78/78 con aislamiento por rol, «Hoy» con 0 llamadas y limpieza QA;
-  - F7.1 139/139 en la repetición (CE3.D falló 1 de 2 corridas; causa no acreditada); AL.X correcto;
+  - F7.1 139/139 en la repetición (CE3.D falló 1 de 2 corridas); AL.X correcto. El 8 dic se acreditó la causa de CE3.D (lectura prematura del arnés) y se corrigió en el arnés (informe de F7.1, sección J);
   - F5 119/119 y F6 93/93 (los fallos de Docker eran semillas del espejo); F0, F1, F2, F3, F4, D13 y EVAL correctas.
 - **Cobertura parcial declarada:**
   - alta por código genérico, pausas y cancelaciones, plan del coach, reasignación y licencias por la API directa no tienen fecha;
@@ -576,5 +577,5 @@ permanencia y tracción medidas con hechos fechados.
   Detalle en el informe, sección C.
 - **Aceptación visual:** Diego dio su visto bueno al cierre de F7.2 en revisión el 7 de diciembre de 2026.
 - **Pendiente:**
-  - la causa de CE3.D sigue sin acreditarse (informe, sección L);
-  - en otro encargo: integración, push, Worker, publicación, F7.3 y la propuesta de captura de transiciones fechadas.
+  - integrar en `develop` la corrección de CE3.D (`fix/f7-1-ce3d-aplazar`), cuando Diego lo decida;
+  - en otro encargo: push, Worker, publicación, F7.3 y la propuesta de captura de transiciones fechadas.
