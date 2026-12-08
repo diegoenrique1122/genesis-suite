@@ -1,5 +1,11 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+Estado del 8 diciembre (F7.3 del lote de diciembre, Recorridos, Playbook y Modo Ejemplo): **F7.3 · EN CURSO · SIN PUSH NI PUBLICAR** en `feat/fase-7-3-guided-tours` desde `develop` = `f7-2b-closed` = `6de61e4`.
+- **Equivalencia:** «F7.3 diciembre = Recorridos, Playbook y Modo Ejemplo». Recorridos guiados por perfil y plan, Ayuda y Playbook en ES/EN, Modo Ejemplo del coach y la firma de la barra lateral sin tapar el idioma ni la salida. Solo interfaz, pruebas y documentación: sin SQL, RLS, Edge, dependencias ni banderas.
+- No renumera la F7 histórica (Women's Performance, F7.1–F7.4). La **F7.3 histórica** («Contexto de entrenamiento/nutrición y propuestas revisadas por coach») conserva su numeración; su avance está en F6. F7.4 del lote y el motor de correo se encargan por separado.
+
+Véase la sección «Lote de actualización F7.3».
+
 Estado del 8 diciembre (F7.2b del lote de diciembre, Sesión, salida e Instagram de marca): **F7.2b · CERRADA EN REVISIÓN · ACEPTADA POR DIEGO (candidata `6e8a7c1`) · SIN PUSH NI PUBLICAR** en `feat/fase-7-2b-session-brand` desde `develop` = `9d29feb`. El commit de la aceptación (F7.2b.5) es el cierre que avanza `develop` local por fast-forward y recibe la etiqueta `f7-2b-closed`.
 - «F7.2b de diciembre» = un solo indicador durante la entrada, salida por inactividad con «Mantener conectado», salida explícita en los tres roles e Instagram de la marca Élite en el portal del atleta y en los PDF. Solo interfaz, pruebas y documentación: sin migraciones, RLS, Edge ni dependencias.
 - No renumera la F7 histórica (Women's Performance, F7.1–F7.4), cuyo avance está en F6. F7.3, F7.4 y F8 del lote se encargan por separado.
@@ -612,3 +618,25 @@ F0–F11 de este mapa ni renumera la F7 histórica (Women's Performance). Corres
   limpieza comprobada (`docs/CLOSING_REPORT_F7_2B.md`, K).
 - Integración local: fast-forward de `develop` hasta F7.2b.5 en `C:\Users\diego\genesis-f1`, verify, diff --check del rango y
   etiqueta anotada `f7-2b-closed` (L). Push, Worker, publicación y F7.3 quedan fuera de este encargo.
+
+## Lote de actualización F7.3 · Recorridos, Playbook y Modo Ejemplo (8 dic 2026)
+
+Numeración propia del lote: **«F7.3 diciembre = Recorridos, Playbook y Modo Ejemplo»**. No sustituye F0–F11 de este mapa ni
+renumera la F7 histórica: la F7.3 histórica de Women's Performance («Contexto de entrenamiento/nutrición y propuestas revisadas
+por coach») conserva su número y su avance está en F6. Corresponde sobre todo a **F3.2** (tablero del coach), **F3.4**
+(accesibilidad e idioma) y **F10.2** (perfiles, escritorio y móvil).
+
+**Alcance:**
+- solo interfaz, pruebas y documentación; React y CSS nativo con los tokens y el movimiento de F7.1;
+- sin SQL, RLS, Edge Functions, dependencias ni banderas; presupuesto adicional $0;
+- `main`, producción, Workers, el worktree principal y los stashes quedan fuera. F7.4 y el motor de correo van aparte.
+
+**Bloques:**
+1. La firma «Tecnología GENESIS OS» convive con el selector ES/EN y la salida en la barra lateral del Command Center.
+2. Recorridos guiados por perfil y plan, voluntarios, sobre controles existentes; solo se guarda completado o saltado.
+3. Modo Ejemplo del coach con una cartera ficticia en memoria; ninguna interacción llega a datos reales.
+4. Ayuda y Playbook en ES/EN: repetir el recorrido, entrar o salir del Modo Ejemplo y guías de tres pasos por rol.
+
+**Estado:** **EN CURSO** en `feat/fase-7-3-guided-tours` desde `develop` = `f7-2b-closed` = `6de61e4` (worktree
+`C:\Users\diego\genesis-f7-3`). Sin push ni publicación; la integración en `develop`, `f7-3-closed`, el push, el despliegue y
+F7.4 esperan el visto bueno de Diego.
