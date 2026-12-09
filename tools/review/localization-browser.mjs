@@ -6,6 +6,8 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
 import { assertServedCandidate, servedApp } from './served-app.mjs';
+// F7.4.B · Respuestas válidas para la interfaz base y para el cuestionario de selección (solo cambia cómo se responde).
+import { choiceControl, choiceValue, choose, chosenLabel } from './questionnaire-ui.mjs';
 // GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite local; se verifica antes de crear cuentas QA.
 const SERVED = servedApp();
 if (SERVED) console.log(`paquete servido ${SERVED.host} · commit ${(await assertServedCandidate(SERVED)).commit}`);
@@ -69,7 +71,7 @@ try{
   if(value==='PENDING_AUDIT')await contains(pa,'Review pending');
   const complete=pa.getByRole('button',{name:value==='APPROVED'?/Complete day/:/Locked: awaiting coach review/});await complete.waitFor();assert.equal(await complete.isEnabled(),value==='APPROVED');
  }
- const requested=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'REQUEST',p_note:'QA English assessment'}));await pa.goto(app+'/client');await contains(pa,'Proposed new goal');await contains(pa,'Awaiting athlete response');await contains(pa,'Muscle gain');const goals=pa.getByRole('combobox',{name:'Proposed new goal',exact:true});await goals.selectOption('FAT_LOSS');assert.equal(await goals.inputValue(),'FAT_LOSS');assert.equal(await goals.locator('option:checked').innerText(),'Fat loss while preserving muscle');checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'CANCEL',p_request:requested.request.id,p_revision:requested.request.revision,p_note:'QA complete'}));
+ const requested=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'REQUEST',p_note:'QA English assessment'}));await pa.goto(app+'/client');await contains(pa,'Proposed new goal');await contains(pa,'Awaiting athlete response');await contains(pa,'Muscle gain');const goals=await choiceControl(pa,'goal','Proposed new goal',{exact:true});await choose(goals,'FAT_LOSS');assert.equal(await choiceValue(goals),'FAT_LOSS');assert.equal(await chosenLabel(goals),'Fat loss while preserving muscle');checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'CANCEL',p_request:requested.request.id,p_revision:requested.request.revision,p_note:'QA complete'}));
  assert.equal(checked(await coach.c.from('athletes_profile').select('goal').eq('id',ap.id).single()).goal,'Ganancia Muscular');pass('NEW/PENDING_AUDIT/APPROVED preserve canonical values and control recording correctly; goal unaffected');
  await pc.reload();await contains(pc,'Global protocol status');assert.equal(await pc.locator('html').getAttribute('lang'),'en');
  // Onboarding language selector now drives the whole questionnaire immediately.

@@ -6,7 +6,9 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { invokeAthleteBoundary } from '../services/athleteBoundaryService';
 import { clearStashedInviteCode, isCoachAthleteInvitationsEnabled, takeStashedInviteCode } from '../utils/invitationFlags';
-import { goalLabel, goalNeedsClarification, goalOptions, preselectableGoalCode } from '../utils/goalContract.js';
+import { goalLabel, goalNeedsClarification, preselectableGoalCode } from '../utils/goalContract.js';
+import { goalCards, questionnaireText } from '../utils/questionnaireChoices.js';
+import { ChoiceCards } from '../components/questionnaire/QuestionnaireControls.jsx';
 import { preparePhotoForUpload, storageAttributesFor } from '../services/photoCompressionService.js';
 import { PhotoCompressionError, compressionErrorMessage } from '../utils/imageCompression.js';
 import {
@@ -759,21 +761,15 @@ export default function ClientOnboarding() {
                 )}
               </div>
 
-              <div>
-                <label htmlFor="onboarding-goal" className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Objetivo Físico", locale)}</label>
-                <select
-                  id="onboarding-goal"
-                  data-testid="onboarding-goal"
-                  required
-                  value={goal}
-                  onChange={(event) => { setGoal(event.target.value); setDraftGoalToClarify(null); }}
-                  className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-sm text-white outline-none focus:border-amber-500"
-                >
-                  <option value="" disabled>{uiText("Selecciona un objetivo", locale)}</option>
-                  {goalOptions(locale).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
+              {/* F7.4.B · Objetivo con tarjetas: los cuatro códigos de siempre, con explicación (también de «Recomposición corporal»)
+                  y sin preselección para un atleta nuevo; un borrador guardado se restaura igual que antes (preselectableGoalCode). */}
+              <fieldset data-testid="onboarding-goal" data-q-value={goal} className="m-0 min-w-0 border-0 p-0">
+                <legend className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Objetivo Físico", locale)}</legend>
+                <p className="mb-2 text-xs text-neutral-400">{questionnaireText(locale).goalHint}</p>
+                <ChoiceCards name="onboarding-goal" options={goalCards(locale)} value={goal} required layout="grid"
+                  onChange={(value) => { setGoal(value); setDraftGoalToClarify(null); }} />
                 {draftGoalToClarify && <p role="note" className="mt-2 text-xs text-neutral-300">{uiText("Tu borrador anterior indicaba: ", locale)}«{goalLabel(draftGoalToClarify, locale)}»{uiText(". Elige el objetivo que mejor lo describe.", locale)}</p>}
-              </div>
+              </fieldset>
 
               <div>
                 <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Lesiones o Patologías (Opcional)", locale)}</label>
