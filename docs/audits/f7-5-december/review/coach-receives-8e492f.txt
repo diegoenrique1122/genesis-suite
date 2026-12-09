@@ -1,0 +1,350 @@
+PASS K0 | paquete de esta copia (e5af528): apunta a revisión y no a producción | esperado: true/false | observado: true/false
+PASS C1.0 | Ambos (Élite, coach Élite): atleta reiniciado y pendiente; su coach anterior (ELITE) sigue activo | esperado: false/null | observado: false/null
+PASS C1.1 | el coach crea una invitación nominal (PENDING) para el correo del atleta | esperado: PENDING/ELITE | observado: PENDING/ELITE
+PASS C1.2a | el atleta entra y llega al cuestionario inicial | esperado: /client/onboarding | observado: /client/onboarding
+PASS C1.2b | alta completada por la interfaz (200) → portal; mismo coach que antes del reinicio; plan de la invitación; invitación ACCEPTED | esperado: 200/true/true/true/ELITE/ACCEPTED | observado: 200/true/true/true/ELITE/ACCEPTED
+PASS C1.2c | sin reciclar: nombre y medidas nuevos, rutina NEW sin plan de entrenamiento, 0 sesiones, sin programas anteriores | esperado: QA F75 Ambos/78/178/NEW/null/0/0 | observado: QA F75 Ambos/78/178/NEW/null/0/0
+PASS C1.2d | repetir el alta (mismo código) se rechaza y no cambia nada | esperado: false/QA F75 Ambos/78 | observado: false/QA F75 Ambos/78
+PASS C1.3 | el coach activa el programa; una segunda activación se rechaza (un solo programa) | esperado: true/ELITE/BOTH/true/1 | observado: true/ELITE/BOTH/true/1
+PASS C1.4a | propuesta preparada al enviar la encuesta (navegador del atleta): READY; una sola propuesta y una sola revisión de la encuesta | esperado: READY/1/1/1 | observado: READY/1/1/1
+PASS C1.4b | borrador con cifras (kcal y macros), comidas y alimentos de la encuesta; sin aprobar (DRAFT) | esperado: true/DRAFT/true | observado: true/DRAFT/true
+PASS C1.4c | recargar El Arquitecto no duplica la propuesta ni la encuesta | esperado: 1/1 | observado: 1/1
+PASS C1.5 | Trainer Pro muestra una plantilla generada en el navegador; en el servidor no hay rutina (NEW, sin plan) | esperado: /client/entrenamiento/true/NEW/null | observado: /client/entrenamiento/true/NEW/null
+PASS C1.6 | Entreno del coach: «Atleta no ha generado su matriz base en Trainer Pro.» (no recibe rutina) | esperado: true | observado: true
+PASS C2.0 | Nutrición (Ignición, coach Élite): atleta reiniciado y pendiente; su coach anterior (ELITE) sigue activo | esperado: false/null | observado: false/null
+PASS C2.1 | el coach crea una invitación nominal (PENDING) para el correo del atleta | esperado: PENDING/IGNICION | observado: PENDING/IGNICION
+PASS C2.2a | el atleta entra y llega al cuestionario inicial | esperado: /client/onboarding | observado: /client/onboarding
+PASS C2.2b | alta completada por la interfaz (200) → portal; mismo coach que antes del reinicio; plan de la invitación; invitación ACCEPTED | esperado: 200/true/true/true/IGNICION/ACCEPTED | observado: 200/true/true/true/IGNICION/ACCEPTED
+PASS C2.2c | sin reciclar: nombre y medidas nuevos, rutina NEW sin plan de entrenamiento, 0 sesiones, sin programas anteriores | esperado: QA F75 Nutricion/78/178/NEW/null/0/0 | observado: QA F75 Nutricion/78/178/NEW/null/0/0
+PASS C2.2d | repetir el alta (mismo código) se rechaza y no cambia nada | esperado: false/QA F75 Nutricion/78 | observado: false/QA F75 Nutricion/78
+PASS C2.3 | el coach activa el programa; una segunda activación se rechaza (un solo programa) | esperado: true/IGNICION/NUTRITION/true/1 | observado: true/IGNICION/NUTRITION/true/1
+PASS C2.4a | propuesta preparada al enviar la encuesta (navegador del atleta): READY; una sola propuesta y una sola revisión de la encuesta | esperado: READY/1/1/1 | observado: READY/1/1/1
+PASS C2.4b | borrador con cifras (kcal y macros), comidas y alimentos de la encuesta; sin aprobar (DRAFT) | esperado: true/DRAFT/true | observado: true/DRAFT/true
+PASS C2.4c | recargar El Arquitecto no duplica la propuesta ni la encuesta | esperado: 1/1 | observado: 1/1
+PASS C2.6 | Entreno del coach: «Atleta no ha generado su matriz base en Trainer Pro.» (no recibe rutina) | esperado: true | observado: true
+PASS C3.0 | Entrenamiento (Ignición, coach Ignición): atleta reiniciado y pendiente; su coach anterior (IGNICION) sigue activo | esperado: false/null | observado: false/null
+PASS C3.1 | el coach crea una invitación nominal (PENDING) para el correo del atleta | esperado: PENDING/IGNICION | observado: PENDING/IGNICION
+PASS C3.2a | el atleta entra y llega al cuestionario inicial | esperado: /client/onboarding | observado: /client/onboarding
+PASS C3.2b | alta completada por la interfaz (200) → portal; mismo coach que antes del reinicio; plan de la invitación; invitación ACCEPTED | esperado: 200/true/true/true/IGNICION/ACCEPTED | observado: 200/true/true/true/IGNICION/ACCEPTED
+PASS C3.2c | sin reciclar: nombre y medidas nuevos, rutina NEW sin plan de entrenamiento, 0 sesiones, sin programas anteriores | esperado: QA F75 Entreno/78/178/NEW/null/0/0 | observado: QA F75 Entreno/78/178/NEW/null/0/0
+PASS C3.2d | repetir el alta (mismo código) se rechaza y no cambia nada | esperado: false/QA F75 Entreno/78 | observado: false/QA F75 Entreno/78
+PASS C3.3 | el coach activa el programa; una segunda activación se rechaza (un solo programa) | esperado: true/IGNICION/TRAINING/true/1 | observado: true/IGNICION/TRAINING/true/1
+PASS C3.5 | Trainer Pro muestra una plantilla generada en el navegador; en el servidor no hay rutina (NEW, sin plan) | esperado: /client/entrenamiento/true/NEW/null | observado: /client/entrenamiento/true/NEW/null
+PASS C3.6 | Entreno del coach: «Atleta no ha generado su matriz base en Trainer Pro.» (no recibe rutina) | esperado: true | observado: true
+PASS C4.0 | Ambos con alergia no reconocida (Élite, coach Élite): atleta reiniciado y pendiente; su coach anterior (ELITE) sigue activo | esperado: false/null | observado: false/null
+PASS C4.1 | el coach crea una invitación nominal (PENDING) para el correo del atleta | esperado: PENDING/ELITE | observado: PENDING/ELITE
+PASS C4.2a | el atleta entra y llega al cuestionario inicial | esperado: /client/onboarding | observado: /client/onboarding
+PASS C4.2b | alta completada por la interfaz (200) → portal; mismo coach que antes del reinicio; plan de la invitación; invitación ACCEPTED | esperado: 200/true/true/true/ELITE/ACCEPTED | observado: 200/true/true/true/ELITE/ACCEPTED
+PASS C4.2c | sin reciclar: nombre y medidas nuevos, rutina NEW sin plan de entrenamiento, 0 sesiones, sin programas anteriores | esperado: QA F75 Alergia/78/178/NEW/null/0/0 | observado: QA F75 Alergia/78/178/NEW/null/0/0
+PASS C4.2d | repetir el alta (mismo código) se rechaza y no cambia nada | esperado: false/QA F75 Alergia/78 | observado: false/QA F75 Alergia/78
+PASS C4.3 | el coach activa el programa; una segunda activación se rechaza (un solo programa) | esperado: true/ELITE/BOTH/true/1 | observado: true/ELITE/BOTH/true/1
+PASS C4.4a | propuesta preparada al enviar la encuesta (navegador del atleta): REVIEW_REQUIRED; una sola propuesta y una sola revisión de la encuesta | esperado: REVIEW_REQUIRED/1/1/1 | observado: REVIEW_REQUIRED/1/1/1
+PASS C4.4b | alergia no reconocida: ficha de revisión sin cifras (sin versión) hasta que el coach la aclare | esperado: REVIEW_REQUIRED/false | observado: REVIEW_REQUIRED/false
+PASS C4.4c | recargar El Arquitecto no duplica la propuesta ni la encuesta | esperado: 1/1 | observado: 1/1
+PASS C4.5 | Trainer Pro muestra una plantilla generada en el navegador; en el servidor no hay rutina (NEW, sin plan) | esperado: /client/entrenamiento/true/NEW/null | observado: /client/entrenamiento/true/NEW/null
+PASS C4.6 | Entreno del coach: «Atleta no ha generado su matriz base en Trainer Pro.» (no recibe rutina) | esperado: true | observado: true
+PASS C5.0 | Nutrición con coach Ignición (solo lectura): atleta reiniciado y pendiente; su coach anterior (IGNICION) sigue activo | esperado: false/null | observado: false/null
+PASS C5.1 | el coach crea una invitación nominal (PENDING) para el correo del atleta | esperado: PENDING/IGNICION | observado: PENDING/IGNICION
+PASS C5.2a | el atleta entra y llega al cuestionario inicial | esperado: /client/onboarding | observado: /client/onboarding
+PASS C5.2b | alta completada por la interfaz (200) → portal; mismo coach que antes del reinicio; plan de la invitación; invitación ACCEPTED | esperado: 200/true/true/true/IGNICION/ACCEPTED | observado: 200/true/true/true/IGNICION/ACCEPTED
+PASS C5.2c | sin reciclar: nombre y medidas nuevos, rutina NEW sin plan de entrenamiento, 0 sesiones, sin programas anteriores | esperado: QA F75 Coach Ignicion/78/178/NEW/null/0/0 | observado: QA F75 Coach Ignicion/78/178/NEW/null/0/0
+PASS C5.2d | repetir el alta (mismo código) se rechaza y no cambia nada | esperado: false/QA F75 Coach Ignicion/78 | observado: false/QA F75 Coach Ignicion/78
+PASS C5.3 | el coach activa el programa; una segunda activación se rechaza (un solo programa) | esperado: true/IGNICION/NUTRITION/true/1 | observado: true/IGNICION/NUTRITION/true/1
+PASS C5.4a | propuesta preparada al enviar la encuesta (navegador del atleta): BLOCKED; una sola propuesta y una sola revisión de la encuesta | esperado: BLOCKED/1/1/1 | observado: BLOCKED/1/1/1
+PASS C5.4b | coach Ignición: la propuesta queda bloqueada por plan del coach (solo lectura), sin cifras | esperado: COACH_READ_ONLY/null | observado: COACH_READ_ONLY/null
+PASS C5.4c | recargar El Arquitecto no duplica la propuesta ni la encuesta | esperado: 1/1 | observado: 1/1
+PASS C5.6 | Entreno del coach: «Atleta no ha generado su matriz base en Trainer Pro.» (no recibe rutina) | esperado: true | observado: true
+PASS N0 | red: 0 peticiones a producción y ningún otro host contactado | esperado: 0/ | observado: 0/
+[
+ {
+  "case": "C1",
+  "title": "Ambos (Élite, coach Élite)",
+  "athlete": "qa-recorrido-atleta-5d72dc-ee36",
+  "coachPlan": "ELITE",
+  "invite": "ELITE",
+  "tier": "ELITE",
+  "focus": "BOTH",
+  "onboarding": {
+   "status": 200,
+   "plan": "ELITE",
+   "sameCoach": true
+  },
+  "recycled": {
+   "previousName": false,
+   "previousRoutine": "APPROVED",
+   "previousPrograms": 1,
+   "sessionsNow": 0,
+   "factsNow": 0
+  },
+  "repeatOnboarding": {
+   "status": 409,
+   "code": "ONBOARDING_ALREADY_COMPLETED"
+  },
+  "program": {
+   "status": "ACTIVE",
+   "tier": "ELITE",
+   "focus": "BOTH",
+   "secondActivation": "GENESIS_PROGRAM_OPEN_PROGRAM_EXISTS"
+  },
+  "nutrition": {
+   "state": "READY",
+   "engineStatus": "READY",
+   "blockReason": null,
+   "surveyRevision": 1,
+   "proposals": 1,
+   "answers": 1,
+   "version": "DRAFT",
+   "origin": "ATHLETE_PROPOSAL",
+   "kcal": 2971,
+   "protein": 140,
+   "carbs": 463,
+   "fat": 62,
+   "meals": 21,
+   "foods": [
+    "Pechuga de pollo cocida",
+    "Avena seca",
+    "Banano crudo",
+    "Yogur griego natural sin grasa",
+    "Lentejas cocidas",
+    "Arroz blanco cocido"
+   ],
+   "missing": []
+  },
+  "trainer": {
+   "athleteSeesTemplate": true,
+   "routineStatus": "NEW",
+   "serverPlan": false
+  },
+  "coachSees": {
+   "nutrition": [
+    "Borrador listo para revisar"
+   ],
+   "training": [
+    "Atleta no ha generado su matriz base en Trainer Pro."
+   ]
+  },
+  "coachNotifications": [
+   "NUTRITION_PROPOSAL"
+  ]
+ },
+ {
+  "case": "C2",
+  "title": "Nutrición (Ignición, coach Élite)",
+  "athlete": "qa-nutrition-athlete-70ebe240",
+  "coachPlan": "ELITE",
+  "invite": "IGNICION",
+  "tier": "IGNICION",
+  "focus": "NUTRITION",
+  "onboarding": {
+   "status": 200,
+   "plan": "IGNICION",
+   "sameCoach": true
+  },
+  "recycled": {
+   "previousName": false,
+   "previousRoutine": "NEW",
+   "previousPrograms": 1,
+   "sessionsNow": 0,
+   "factsNow": 0
+  },
+  "repeatOnboarding": {
+   "status": 409,
+   "code": "ONBOARDING_ALREADY_COMPLETED"
+  },
+  "program": {
+   "status": "ACTIVE",
+   "tier": "IGNICION",
+   "focus": "NUTRITION",
+   "secondActivation": "GENESIS_PROGRAM_OPEN_PROGRAM_EXISTS"
+  },
+  "nutrition": {
+   "state": "READY",
+   "engineStatus": "READY",
+   "blockReason": null,
+   "surveyRevision": 1,
+   "proposals": 1,
+   "answers": 1,
+   "version": "DRAFT",
+   "origin": "ATHLETE_PROPOSAL",
+   "kcal": 2431,
+   "protein": 156,
+   "carbs": 312,
+   "fat": 62,
+   "meals": 21,
+   "foods": [
+    "Pechuga de pollo cocida",
+    "Avena seca",
+    "Banano crudo",
+    "Yogur griego natural sin grasa",
+    "Lentejas cocidas",
+    "Arroz blanco cocido"
+   ],
+   "missing": []
+  },
+  "coachSees": {
+   "nutrition": [
+    "Borrador listo para revisar"
+   ],
+   "training": [
+    "Atleta no ha generado su matriz base en Trainer Pro."
+   ]
+  },
+  "coachNotifications": [
+   "NUTRITION_PROPOSAL"
+  ]
+ },
+ {
+  "case": "C3",
+  "title": "Entrenamiento (Ignición, coach Ignición)",
+  "athlete": "qa-controles-atleta-ignicion-2849069c54",
+  "coachPlan": "IGNICION",
+  "invite": "IGNICION",
+  "tier": "IGNICION",
+  "focus": "TRAINING",
+  "onboarding": {
+   "status": 200,
+   "plan": "IGNICION",
+   "sameCoach": true
+  },
+  "recycled": {
+   "previousName": false,
+   "previousRoutine": "NEW",
+   "previousPrograms": 1,
+   "sessionsNow": 0,
+   "factsNow": 0
+  },
+  "repeatOnboarding": {
+   "status": 409,
+   "code": "ONBOARDING_ALREADY_COMPLETED"
+  },
+  "program": {
+   "status": "ACTIVE",
+   "tier": "IGNICION",
+   "focus": "TRAINING",
+   "secondActivation": "GENESIS_PROGRAM_OPEN_PROGRAM_EXISTS"
+  },
+  "trainer": {
+   "athleteSeesTemplate": true,
+   "routineStatus": "NEW",
+   "serverPlan": false
+  },
+  "coachSees": {
+   "nutrition": [
+    "kcal"
+   ],
+   "training": [
+    "Atleta no ha generado su matriz base en Trainer Pro."
+   ]
+  },
+  "coachNotifications": []
+ },
+ {
+  "case": "C4",
+  "title": "Ambos con alergia no reconocida (Élite, coach Élite)",
+  "athlete": "qa-controles-atleta-elite-2849069c54",
+  "coachPlan": "ELITE",
+  "invite": "ELITE",
+  "tier": "ELITE",
+  "focus": "BOTH",
+  "onboarding": {
+   "status": 200,
+   "plan": "ELITE",
+   "sameCoach": true
+  },
+  "recycled": {
+   "previousName": false,
+   "previousRoutine": "NEW",
+   "previousPrograms": 1,
+   "sessionsNow": 0,
+   "factsNow": 0
+  },
+  "repeatOnboarding": {
+   "status": 409,
+   "code": "ONBOARDING_ALREADY_COMPLETED"
+  },
+  "program": {
+   "status": "ACTIVE",
+   "tier": "ELITE",
+   "focus": "BOTH",
+   "secondActivation": "GENESIS_PROGRAM_OPEN_PROGRAM_EXISTS"
+  },
+  "nutrition": {
+   "state": "REVIEW_REQUIRED",
+   "engineStatus": "REVIEW_REQUIRED",
+   "blockReason": null,
+   "surveyRevision": 1,
+   "proposals": 1,
+   "answers": 1,
+   "missing": [
+    "allergyClarification"
+   ]
+  },
+  "trainer": {
+   "athleteSeesTemplate": true,
+   "routineStatus": "NEW",
+   "serverPlan": false
+  },
+  "coachSees": {
+   "nutrition": [
+    "Ficha de revisión (sin cifras)",
+    "Kiwano"
+   ],
+   "training": [
+    "Atleta no ha generado su matriz base en Trainer Pro."
+   ]
+  },
+  "coachNotifications": [
+   "NUTRITION_PROPOSAL"
+  ]
+ },
+ {
+  "case": "C5",
+  "title": "Nutrición con coach Ignición (solo lectura)",
+  "athlete": "qa-womens-ignicion-61f7a2935b",
+  "coachPlan": "IGNICION",
+  "invite": "IGNICION",
+  "tier": "IGNICION",
+  "focus": "NUTRITION",
+  "onboarding": {
+   "status": 200,
+   "plan": "IGNICION",
+   "sameCoach": true
+  },
+  "recycled": {
+   "previousName": false,
+   "previousRoutine": "NEW",
+   "previousPrograms": 0,
+   "sessionsNow": 0,
+   "factsNow": 0
+  },
+  "repeatOnboarding": {
+   "status": 409,
+   "code": "ONBOARDING_ALREADY_COMPLETED"
+  },
+  "program": {
+   "status": "ACTIVE",
+   "tier": "IGNICION",
+   "focus": "NUTRITION",
+   "secondActivation": "GENESIS_PROGRAM_OPEN_PROGRAM_EXISTS"
+  },
+  "nutrition": {
+   "state": "BLOCKED",
+   "engineStatus": null,
+   "blockReason": "COACH_READ_ONLY",
+   "surveyRevision": 1,
+   "proposals": 1,
+   "answers": 1
+  },
+  "coachSees": {
+   "nutrition": [
+    "Bloqueada",
+    "El plan del coach (Ignición) solo permite consultar la nutrición."
+   ],
+   "training": [
+    "Atleta no ha generado su matriz base en Trainer Pro."
+   ]
+  },
+  "coachNotifications": []
+ }
+]
+F7.5 qué recibe el coach · 57/57 PASS · C:\Users\diego\genesis-f7-5\.lab\f75\review\coach-8e492f

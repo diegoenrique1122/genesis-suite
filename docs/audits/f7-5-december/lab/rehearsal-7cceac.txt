@@ -1,0 +1,133 @@
+F7.5 · ensayo de reinicio en Docker genesis-f7 · corrida 7cceac · respaldos en C:\Users\diego\genesis-backups\docker-f75-20261209T1744-7cceac
+✓ A.01 a1 inicia sesión con su contraseña antes del reinicio
+✓ A.02.front a1 sube su objeto «front» a athlete_evidence
+✓ A.02.side a1 sube su objeto «side» a athlete_evidence
+✓ A.02.meal a1 sube su objeto «meal» a athlete_evidence
+✓ S.00 a1 registra una suscripción push (se conserva)
+✓ S.01 a1: alta (frontera del atleta) con el código Élite y 2 fotos
+✓ S.02 a2: alta (frontera del atleta) con el código Élite, sin fotos
+✓ S.03 a3: alta (frontera del atleta) con el código Ignición
+✓ S.04 coach activa a1 (Élite, BOTH)
+✓ S.05 coach activa a2 (Élite, BOTH)
+✓ S.06 coach activa a3 (Ignición, NUTRITION)
+✓ S.07 a1 responde la encuesta de nutrición (SAVE)
+✓ S.08 a3 responde la encuesta de nutrición (SAVE)
+✓ S.09 coach guarda un borrador de plan para a1
+✓ S.10 coach envía el borrador a revisión
+✓ S.11 coach aprueba la versión
+✓ S.12 a1 registra una sesión de entrenamiento
+✓ S.13 a1 declara el tipo de día en Disciplina
+✓ S.14 a2 activa Women's (permiso)
+✓ S.15 a2 registra un check-in de Women's
+✓ S.16 coach pide una reevaluación de entrenamiento a a1
+✓ S.17 coach abre un cambio de objetivo para a3
+✓ S.18 coach crea una insignia
+✓ S.19 coach otorga la insignia a a1
+✓ S.20 a1 registra una métrica piloto
+✓ S.21 a1 escribe al coach por chat (se conserva y se señala)
+✓ S.22 a1 lee sus preferencias de correo
+✓ S.23 coach crea una invitación nominal para a4 (se conserva y se señala)
+✓ S.24 Preferencia de cuenta de a1 y borrador del alta de a4
+✓ S.25 Ciclo de vida de una evidencia de comida (fila directa)
+    │ INVENTARIO docker (docker:genesis-f7) · 2026-12-09T17:44:17.194Z · cascada del perfil: 34 tablas + 5 del usuario
+    │   cuentas en el proyecto: 7 · atletas: 4 · protegidas (Super Admin, coach o con perfil de coach): 3 (Super Admin 1, coach 2)
+    │   ✓ f0-f75r7cceac-a1 · alta completada · ELITE/TRAINING · rutina APPROVED · coach f0-f75r7cceac-coach (ELITE; códigos genéricos 3)
+    │       se borra: programas 1 · nutrición 4 · encuestas y reevaluaciones 3 · propuestas 1 · sesiones 1 · progreso 1 · Disciplina 4 · insignias 1 · fotos y archivos 2 · notificaciones 6 · métricas piloto 1 · Storage 3 · sesiones 1
+    │       se conserva: user_preferences 1 · push_subscriptions 1 · señalado (no se borra): chat_messages 1 · coach_notifications 2
+    │   ✓ f0-f75r7cceac-a2 · alta completada · ELITE/TRAINING · rutina NEW · coach f0-f75r7cceac-coach (ELITE; códigos genéricos 3)
+    │       se borra: programas 1 · Women's 2 · fotos y archivos 1 · notificaciones 1 · Storage 0 · sesiones 1
+    │       se conserva: — · señalado (no se borra): coach_notifications 1
+    │   ✓ f0-f75r7cceac-a3 · alta completada · IGNICION/NUTRITION · rutina NEW · coach f0-f75r7cceac-coach (ELITE; códigos genéricos 3)
+    │       se borra: programas 1 · encuestas y reevaluaciones 3 · propuestas 1 · fotos y archivos 1 · notificaciones 2 · Storage 0 · sesiones 1
+    │       se conserva: — · señalado (no se borra): coach_notifications 2
+    │   ✓ f0-f75r7cceac-a4 · alta pendiente · IGNICION/TRAINING · rutina NEW · coach sin coach
+    │       se borra: borradores del alta 1 · Storage 0 · sesiones 1
+    │       se conserva: — · señalado (no se borra): invitations 1
+    │   ✗ f0-f75r7cceac-admin: EXCLUIDA (rol SUPER_ADMIN)
+    │   ✗ f0-f75r7cceac-coach: EXCLUIDA (rol COACH)
+    │   ✗ f0-f75r7cceac-coach2: EXCLUIDA (rol COACH)
+    │   objetivos reiniciables: 4 · huella del alcance c3ca0816 · selección: C:\Users\diego\genesis-backups\docker-f75-20261209T1744-7cceac\inv\selection.json
+    │   se conserva siempre: auth.users / auth.identities; public.users_master; public.user_preferences; private.email_preferences (+ events); public.push_subscriptions; public.audit_logs; public.account_lifecycle_operations; public.profiles (heredada)
+✓ B.01 Inventario: 4 atletas reiniciables; Super Admin y coaches excluidos por rol
+  tablas con filas de los objetivos antes del reinicio: 25 de 39 · private.athlete_discipline_snapshots, private.athlete_goal_changes, private.coach_badge_awards, private.discipline_day_contexts, private.discipline_day_events, private.meal_evidence_lifecycle, private.nutrition_proposals, private.nutrition_survey_answers, private.nutrition_survey_requests, private.pilot_metric_events, private.protocol_reassessment_requests, private.training_exercise_facts, private.womens_performance_checkins, private.womens_performance_permissions, public.athlete_nutrition_meal_items, public.athlete_nutrition_meals, public.athlete_nutrition_plan_versions, public.athlete_nutrition_plans, public.athlete_onboarding_drafts, public.athlete_photos, public.athlete_programs, public.athlete_training_sessions, public.daily_logs, public.push_delivery_jobs, public.system_notifications
+    │ RESPALDO docker · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4) · 39 filas + 4 perfiles en 40 tablas · 3 objetos (402 B)
+    │   verificación de ida y vuelta: 26 tablas con filas, todas idénticas a los datos vivos · objetos con tamaño y MD5 verificados: 3/3
+    │   manifiesto C:\Users\diego\genesis-backups\docker-f75-20261209T1744-7cceac\bk0\manifest.json · sha256 72c3a4593990a816… · huella del alcance c3ca0816
+✓ B.02 Respaldo verificado (ida y vuelta de cada tabla + bytes de Storage)
+    │ REINICIO docker · corrida f75-docker-7cceac-stale · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4)
+    │   base: ABORTADA sin cambios (F75_DATA_CHANGED_SINCE_BACKUP)
+✓ B.03 Respaldo desfasado: el servidor aborta (F75_DATA_CHANGED_SINCE_BACKUP) sin cambios
+    │ RESPALDO docker · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4) · 40 filas + 4 perfiles en 40 tablas · 3 objetos (402 B)
+    │   verificación de ida y vuelta: 26 tablas con filas, todas idénticas a los datos vivos · objetos con tamaño y MD5 verificados: 3/3
+    │   manifiesto C:\Users\diego\genesis-backups\docker-f75-20261209T1744-7cceac\bk1\manifest.json · sha256 898cb811771a449b… · huella del alcance c3ca0816
+✓ B.04 Nuevo respaldo verificado tras el cambio
+    │ REINICIO: confirma el alcance con --confirm c3ca0816 (4 atletas: f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4).
+✓ B.05 Sin confirmación correcta del alcance la herramienta no ejecuta nada
+    │ REINICIO docker · corrida f75-docker-7cceac-fail · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4)
+    │   base: ABORTADA sin cambios (F75_SIMULATED_FAILURE)
+    │ COMPROBACIÓN docker · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4)
+    │   credenciales (correo, contraseña, identidades, confirmación, rol): idénticas al respaldo · cuentas ATHLETE:ACTIVE 4/4
+    │   huella de datos = respaldo (filas + perfiles + Storage): sí
+✓ B.06 Interrupción A (fallo dentro de la transacción tras borrar): ABORTADA y la huella sigue siendo la del respaldo
+✓ B.07 Interrupción A: ninguna fila de auditoría quedó escrita
+✓ B.08.coach Alcance manipulado con la cuenta de coach: el servidor aborta (F75_TARGET_NOT_RESETTABLE) sin cambios
+✓ B.08.admin Alcance manipulado con la cuenta de Super Admin: el servidor aborta (F75_TARGET_NOT_RESETTABLE) sin cambios
+    │ COMPROBACIÓN docker · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4)
+    │   credenciales (correo, contraseña, identidades, confirmación, rol): idénticas al respaldo · cuentas ATHLETE:ACTIVE 4/4
+    │   huella de datos = respaldo (filas + perfiles + Storage): sí
+✓ B.09 Tras los intentos abortados la huella de los atletas sigue siendo la del respaldo
+    │ REINICIO docker · corrida f75-docker-7cceac-a · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4)
+    │   base: APLICADA · programas 3 · nutrición 4 · encuestas y reevaluaciones 6 · propuestas 2 · sesiones 1 · progreso 1 · Disciplina 4 · insignias 1 · Women's 2 · fotos y archivos 4 · borradores del alta 1 · notificaciones 9 · métricas piloto 2 · perfiles recreados 4 · sesiones revocadas 4 · objetos pendientes 3
+    │   Storage: NO tocado (--stop-before-storage: simulación de interrupción tras confirmar la base).
+    │ COMPROBACIÓN docker · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4)
+    │   credenciales (correo, contraseña, identidades, confirmación, rol): idénticas al respaldo · cuentas ATHLETE:ACTIVE 4/4
+    │   estado «recién dado de alta» (base + Storage): PROBLEMAS ["storage.objects: 3"] · sesiones abiertas ahora: 0
+    │   auditoría: ATHLETE_TEST_RESET:f75-docker-7cceac-a, ATHLETE_TEST_RESET:f75-docker-7cceac-a, ATHLETE_TEST_RESET:f75-docker-7cceac-a, ATHLETE_TEST_RESET:f75-docker-7cceac-a
+✓ B.10 Interrupción B (base confirmada, Storage sin tocar): la comprobación detecta los objetos pendientes
+    │ REINICIO docker · corrida f75-docker-7cceac-a · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4)
+    │   base: la corrida ya estaba aplicada (no se repite).
+    │   Storage: 3 objetos borrados ahora · del respaldo quedan 0
+    │   credenciales (correo, contraseña, identidades, confirmación, rol): idénticas al respaldo · cuentas ATHLETE:ACTIVE 4/4
+    │   estado «recién dado de alta» (base + Storage): limpio · sesiones abiertas ahora: 0
+✓ B.11 Reanudación con el mismo id: la base no se repite (ALREADY_APPLIED), Storage se completa y el estado queda limpio
+    │ REINICIO docker · corrida f75-docker-7cceac-a · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4)
+    │   base: la corrida ya estaba aplicada (no se repite).
+    │   Storage: 0 objetos borrados ahora · del respaldo quedan 0
+    │   credenciales (correo, contraseña, identidades, confirmación, rol): idénticas al respaldo · cuentas ATHLETE:ACTIVE 4/4
+    │   estado «recién dado de alta» (base + Storage): limpio · sesiones abiertas ahora: 0
+✓ B.12 Repetición: sin efecto y sin auditoría duplicada (una fila por atleta y paso)
+✓ C.01 La sesión anterior de a1 quedó revocada (su refresh token ya no sirve)
+✓ C.02 a1 inicia sesión con la MISMA contraseña tras el reinicio
+✓ C.03 Su perfil es el de un alta pendiente: mismo id, sin coach, sin rutina
+✓ C.04 Sin programas, ni planes, ni sesiones visibles para el atleta
+✓ C.05.coach La cuenta protegida (coach) inicia sesión igual que antes
+✓ C.05.admin La cuenta protegida (admin) inicia sesión igual que antes
+✓ C.06 Cuentas protegidas: Auth, maestras, perfiles de coach (plan y códigos), insignias, invitaciones y preferencias sin cambios
+✓ C.07 Se conservan preferencia de cuenta, suscripción push, chat e invitación (señalados)
+    │ RESTAURACIÓN docker · corrida f75-docker-7cceac-restore · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4)
+    │   base: RESTAURADA · programas 3 · nutrición 4 · encuestas y reevaluaciones 6 · propuestas 2 · sesiones 1 · progreso 1 · Disciplina 4 · insignias 1 · Women's 2 · fotos y archivos 4 · borradores del alta 1 · notificaciones 9 · métricas piloto 2 · perfiles 4
+    │   Storage: 3 objetos subidos ahora · propietario restaurado en 3/3
+    │   huella de datos = respaldo (filas + perfiles + Storage): sí · credenciales idénticas: sí
+✓ C.08 Restauración: filas, perfiles y Storage vuelven a la huella exacta del respaldo; credenciales idénticas
+✓ C.09 Ningún disparador quedó desactivado tras la restauración
+✓ C.10 Tras restaurar, a1 vuelve a ver su alta, su coach, su rutina aprobada y su programa
+    │ RESTAURACIÓN docker · corrida f75-docker-7cceac-restore · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4)
+    │   base: la restauración ya estaba aplicada.
+    │   Storage: 0 objetos subidos ahora · propietario restaurado en 3/3
+    │   huella de datos = respaldo (filas + perfiles + Storage): sí · credenciales idénticas: sí
+✓ C.11 Restauración repetida con el mismo id: sin efecto
+    │ RESPALDO docker · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4) · 40 filas + 4 perfiles en 40 tablas · 3 objetos (402 B)
+    │   verificación de ida y vuelta: 26 tablas con filas, todas idénticas a los datos vivos · objetos con tamaño y MD5 verificados: 3/3
+    │   manifiesto C:\Users\diego\genesis-backups\docker-f75-20261209T1744-7cceac\bk2\manifest.json · sha256 f9490902c2703ec1… · huella del alcance c3ca0816
+    │ REINICIO docker · corrida f75-docker-7cceac-b · 4 atletas (f0-f75r7cceac-a1, f0-f75r7cceac-a2, f0-f75r7cceac-a3, f0-f75r7cceac-a4)
+    │   base: APLICADA · programas 3 · nutrición 4 · encuestas y reevaluaciones 6 · propuestas 2 · sesiones 1 · progreso 1 · Disciplina 4 · insignias 1 · Women's 2 · fotos y archivos 4 · borradores del alta 1 · notificaciones 9 · métricas piloto 2 · perfiles recreados 4 · sesiones revocadas 2 · objetos pendientes 3
+    │   Storage: 3 objetos borrados ahora · del respaldo quedan 0
+    │   credenciales (correo, contraseña, identidades, confirmación, rol): idénticas al respaldo · cuentas ATHLETE:ACTIVE 4/4
+    │   estado «recién dado de alta» (base + Storage): limpio · sesiones abiertas ahora: 0
+✓ C.12 Segundo reinicio sobre los datos restaurados: limpio
+✓ C.13 Tras el reinicio a1 completa un alta NUEVA con el código de su coach (mismo coach, sesión nueva)
+✓ C.14 Repetir el envío no duplica: ONBOARDING_ALREADY_COMPLETED
+✓ C.15 Activación repetida del programa: la segunda se rechaza y queda un solo programa
+✓ C.16 Nada reciclado: sin respuestas, propuestas, planes ni sesiones anteriores; rutina NEW
+✓ D.01 Limpieza: el laboratorio vuelve a su instantánea inicial (todas las tablas, Auth y Storage)
+F7.5 ensayo Docker · 61/61 comprobaciones OK · evidencia C:\Users\diego\genesis-f7-5\.lab\f75\rehearsal-7cceac

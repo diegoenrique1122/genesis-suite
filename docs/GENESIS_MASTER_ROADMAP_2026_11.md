@@ -1,5 +1,16 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+Estado del 9 diciembre (F7.5 del lote de diciembre, Reinicio de atletas y prueba del alta completa): **F7.5 · CERRADA EN REVISIÓN · PENDIENTE DE LA REVISIÓN DE DIEGO · SIN INTEGRAR, PUSH NI PUBLICAR** en `feat/fase-7-5-athlete-reset` desde `develop` = `f7-4-closed` = `a535673` (worktree `C:\Users\diego\genesis-f7-5`; `src/` de la candidata = `e5af528`; herramienta y arneses = `0b7e8be`).
+- **Estado:**
+  - Herramienta administrativa de reinicio de atletas de prueba (solo Docker y revisión). Ensayo en Docker 61/61, con interrupciones y cuentas protegidas metidas a mano.
+  - En `genesis-f5-review`: 10 atletas QA en alta pendiente con su cuenta intacta; las 13 cuentas protegidas, idénticas. Recuperación exacta probada. Compuerta del alta pendiente (F7.5.2): 132/132 en el navegador.
+  - Alta nueva con 5 casos (57/57): el coach recibe un borrador nutricional en El Arquitecto, pero en Entrenamiento no recibe ninguna rutina.
+  - Producción no consultada.
+  - Informe: `docs/CLOSING_REPORT_F7_5.md`; decisiones D1–D4 en K.
+- **Equivalencia:** «F7.5 de diciembre = Reinicio de atletas y prueba del alta completa». Operación de QA sobre el alta (F1.2) y la recepción del coach (F3.2, El Arquitecto y Trainer Pro). No hay F7.5 histórica que renumerar.
+
+Véase la sección «Lote de actualización F7.5».
+
 Estado del 9 diciembre (F7.4 del lote de diciembre, Insignias personalizadas y cuestionario de selección): **F7.4 · CERRADA EN REVISIÓN · ACEPTADA POR DIEGO · SIN PUSH NI PUBLICAR** en `feat/fase-7-4-custom-badges` (`src/` de la candidata = `b4400af`; cierre aceptado F7.4.14) desde `develop` = `f7-3-closed` = `bbea90c`; integración local en `develop` con la etiqueta `f7-4-closed` (worktree `C:\Users\diego\genesis-f7-4`).
 - **Estado:**
   - Diego aprobó el lote G el 9 dic, solo para revisión. La migración `20261209010000` está instalada y registrada en `genesis-f5-review`: historial 105 → 106, huella f74 exacta, datos previos intactos y permisos 48/48.
@@ -704,3 +715,39 @@ ACTIVE, SCHEDULED o PAUSED vigente.
   revisión. Los datos de su revisión visual se borraron y revisión volvió a su estado previo (f74, historial 106; informe,
   M.2).
 - **Siguiente paso:** push, publicación (con su propio lote para producción) y F7.5, en otros encargos.
+
+## Lote de actualización F7.5 · Reinicio de atletas y prueba del alta completa (9 dic 2026)
+
+Numeración propia del lote: **«F7.5 de diciembre = Reinicio de atletas y prueba del alta completa»**. No sustituye F0–F11
+de este mapa. Es una operación de QA sobre el alta (**F1.2**) y sobre lo que recibe el coach (**F3.2**, El Arquitecto y
+Trainer Pro), con una corrección de interfaz: la compuerta del alta pendiente.
+
+**Alcance:**
+- Devolver atletas de prueba al alta pendiente y repetir el alta con el cuestionario de F7.4, conservando:
+  - en la cuenta: correo, contraseña, ID de Auth y rol;
+  - el vínculo necesario con su coach, mediante el contrato del alta.
+- Proteger desde el servidor las cuentas de Super Admin y coach, con su licencia, marca, preferencias y configuración.
+- Documentar qué recibe el coach en El Arquitecto y en Entrenamiento tras el alta nueva, separando la preparación
+  automática, la revisión del coach y la activación del plan.
+- Primero ensayo en Docker y revisión. Producción y publicación, en lotes aparte.
+
+**Estado (9 dic 2026, F7.5.4):** CERRADA EN REVISIÓN con el resultado real, pendiente de la revisión de Diego; sin
+integración, push ni publicación.
+- **Herramienta `tools/admin/athlete-reset.mjs`:**
+  - admite solo Docker y revisión;
+  - inventario y respaldo verificados;
+  - una transacción con salvaguardas en el servidor;
+  - auditoría por atleta, corridas de un solo uso y restauración exacta.
+
+  Ensayo en Docker 61/61 (F7.5.1, `73c2abd`).
+- **Revisión:** 10 atletas QA reiniciados (1 + lote de 9), 13 cuentas protegidas idénticas y recuperación probada con
+  estado exacto.
+- **Compuerta del alta pendiente (F7.5.2, `e5af528`):** 7 enlaces directos no llevaban al cuestionario (8/15) y ahora sí
+  (15/15). Lote completo en el navegador 132/132; cuentas protegidas 81/81.
+- **Qué recibe el coach (5 casos, 57/57):**
+  - en nutrición, un borrador DRAFT con kcal, macros, comidas y alimentos, que calcula el navegador del atleta tras la
+    encuesta. Queda REVIEW_REQUIRED con una alergia no reconocida, y BLOCKED con un coach Ignición;
+  - en entrenamiento, nada hasta que el atleta envía la plantilla genérica de Trainer Pro o el coach la prepara desde la
+    biblioteca.
+- **Decisiones identificadas:** D1 reinicio en producción, D2 publicación, D3 re-vincular al coach y D4 generación
+  automática de rutinas (`docs/CLOSING_REPORT_F7_5.md`, K).

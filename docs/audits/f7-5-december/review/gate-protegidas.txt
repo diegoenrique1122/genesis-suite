@@ -1,0 +1,82 @@
+PASS K0 | paquete de esta copia (e5af528): apunta a revisión y no a producción | esperado: true/false | observado: true/false
+PASS P0 | cuentas protegidas encontradas (Super Admin + coaches) y todas activas | esperado: 13/0 | observado: 13/0
+PASS P1.1 | SUPER_ADMIN (plan IGNICION): inicio de sesión → su panel (/super-admin), sin cuestionario | esperado: /super-admin/false/true/n/a | observado: /super-admin/false/true/n/a
+PASS P1.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P1.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P1.3 | rol y estado propios sin cambios (lectura con su token) | esperado: SUPER_ADMIN/ACTIVE | observado: SUPER_ADMIN/ACTIVE
+PASS P1.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: IGNICION | observado: IGNICION
+PASS P1.5 | ve todos los perfiles de atleta (Super Admin) | esperado: 10 | observado: 10
+PASS P2.1 | COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible | esperado: /coach/false/true/true | observado: /coach/false/true/true
+PASS P2.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P2.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P2.3 | rol y estado propios sin cambios (lectura con su token) | esperado: COACH/ACTIVE | observado: COACH/ACTIVE
+PASS P2.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: IGNICION | observado: IGNICION
+PASS P2.5 | solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código) | esperado: 0 | observado: 0
+PASS P3.1 | COACH (plan ELITE): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible | esperado: /coach/false/true/true | observado: /coach/false/true/true
+PASS P3.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P3.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P3.3 | rol y estado propios sin cambios (lectura con su token) | esperado: COACH/ACTIVE | observado: COACH/ACTIVE
+PASS P3.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: ELITE | observado: ELITE
+PASS P3.5 | solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código) | esperado: 0 | observado: 0
+PASS P4.1 | COACH (plan ELITE): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible | esperado: /coach/false/true/true | observado: /coach/false/true/true
+PASS P4.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P4.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P4.3 | rol y estado propios sin cambios (lectura con su token) | esperado: COACH/ACTIVE | observado: COACH/ACTIVE
+PASS P4.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: ELITE | observado: ELITE
+PASS P4.5 | solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código) | esperado: 0 | observado: 0
+PASS P5.1 | COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible | esperado: /coach/false/true/true | observado: /coach/false/true/true
+PASS P5.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P5.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P5.3 | rol y estado propios sin cambios (lectura con su token) | esperado: COACH/ACTIVE | observado: COACH/ACTIVE
+PASS P5.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: IGNICION | observado: IGNICION
+PASS P5.5 | solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código) | esperado: 0 | observado: 0
+PASS P6.1 | COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible | esperado: /coach/false/true/true | observado: /coach/false/true/true
+PASS P6.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P6.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P6.3 | rol y estado propios sin cambios (lectura con su token) | esperado: COACH/ACTIVE | observado: COACH/ACTIVE
+PASS P6.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: IGNICION | observado: IGNICION
+PASS P6.5 | solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código) | esperado: 0 | observado: 0
+PASS P7.1 | COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible | esperado: /coach/false/true/true | observado: /coach/false/true/true
+PASS P7.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P7.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P7.3 | rol y estado propios sin cambios (lectura con su token) | esperado: COACH/ACTIVE | observado: COACH/ACTIVE
+PASS P7.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: IGNICION | observado: IGNICION
+PASS P7.5 | solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código) | esperado: 0 | observado: 0
+PASS P8.1 | COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible | esperado: /coach/false/true/true | observado: /coach/false/true/true
+PASS P8.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P8.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P8.3 | rol y estado propios sin cambios (lectura con su token) | esperado: COACH/ACTIVE | observado: COACH/ACTIVE
+PASS P8.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: IGNICION | observado: IGNICION
+PASS P8.5 | solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código) | esperado: 0 | observado: 0
+PASS P9.1 | COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible | esperado: /coach/false/true/true | observado: /coach/false/true/true
+PASS P9.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P9.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P9.3 | rol y estado propios sin cambios (lectura con su token) | esperado: COACH/ACTIVE | observado: COACH/ACTIVE
+PASS P9.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: IGNICION | observado: IGNICION
+PASS P9.5 | solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código) | esperado: 0 | observado: 0
+PASS P10.1 | COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible | esperado: /coach/false/true/true | observado: /coach/false/true/true
+PASS P10.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P10.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P10.3 | rol y estado propios sin cambios (lectura con su token) | esperado: COACH/ACTIVE | observado: COACH/ACTIVE
+PASS P10.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: IGNICION | observado: IGNICION
+PASS P10.5 | solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código) | esperado: 0 | observado: 0
+PASS P11.1 | COACH (plan ELITE): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible | esperado: /coach/false/true/true | observado: /coach/false/true/true
+PASS P11.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P11.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P11.3 | rol y estado propios sin cambios (lectura con su token) | esperado: COACH/ACTIVE | observado: COACH/ACTIVE
+PASS P11.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: ELITE | observado: ELITE
+PASS P11.5 | solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código) | esperado: 0 | observado: 0
+PASS P12.1 | COACH (plan EVOLUCION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible | esperado: /coach/false/true/true | observado: /coach/false/true/true
+PASS P12.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P12.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P12.3 | rol y estado propios sin cambios (lectura con su token) | esperado: COACH/ACTIVE | observado: COACH/ACTIVE
+PASS P12.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: EVOLUCION | observado: EVOLUCION
+PASS P12.5 | solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código) | esperado: 0 | observado: 0
+PASS P13.1 | COACH (plan ELITE): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible | esperado: /coach/false/true/true | observado: /coach/false/true/true
+PASS P13.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS P13.2 | abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente) | esperado: false/false | observado: false/false
+PASS P13.3 | rol y estado propios sin cambios (lectura con su token) | esperado: COACH/ACTIVE | observado: COACH/ACTIVE
+PASS P13.4 | perfil de coach y plan de licencia legibles y sin cambios (con su token) | esperado: ELITE | observado: ELITE
+PASS P13.5 | solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código) | esperado: 0 | observado: 0
+PASS N0 | red: 0 peticiones a producción y ningún otro host contactado | esperado: 0/ | observado: 0/
+F7.5 cuestionario tras reinicio [protegidas] · 81/81 PASS · informe C:\Users\diego\genesis-f7-5\.lab\f75\review\gate-protegidas\report.json

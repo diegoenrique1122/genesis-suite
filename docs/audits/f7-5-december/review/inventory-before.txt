@@ -1,0 +1,49 @@
+Inventario de solo lectura · revisión tmavvpogmyhecocmhrtz · 2026-12-09T17:54:58.583Z · patrones %
+cuentas 23 · atletas 10 · protegidas 13 (Super Admin 1, coach 12, con perfil de coach 13)
+
+✓ genesis-qa-athlete-1191595a · alta pendiente · IGNICION/TRAINING · rutina NEW · coach genesis-qa-coach-1191595a (IGNICION; códigos genéricos 0)
+    se borra: nada · Storage 0 · sesiones de Auth abiertas 0
+    se conserva: user_preferences 0 · email_preferences 0 · push_subscriptions 0 · audit_logs 0 · señalado: chat_messages 0 · community_messages 0 · invitations 0 · coach_notifications 0
+✓ genesis-qa-athlete-fb060804 · alta pendiente · IGNICION/TRAINING · rutina NEW · coach genesis-qa-coach-fb060804 (IGNICION; códigos genéricos 0)
+    se borra: nada · Storage 0 · sesiones de Auth abiertas 1
+    se conserva: user_preferences 0 · email_preferences 0 · push_subscriptions 0 · audit_logs 0 · señalado: chat_messages 0 · community_messages 0 · invitations 0 · coach_notifications 0
+✗ genesis-qa-coach-1191595a: EXCLUIDA (rol COACH)
+✗ genesis-qa-coach-fb060804: EXCLUIDA (rol COACH)
+✗ qa-controles-admin-2849069c54: EXCLUIDA (rol SUPER_ADMIN)
+✓ qa-controles-atleta-elite-2849069c54 · alta completada · ELITE/TRAINING · rutina NEW · coach qa-controles-coach-elite-2849069c54 (ELITE; códigos genéricos 0)
+    se borra: programas 1 · Storage 0 · sesiones de Auth abiertas 1
+    se conserva: user_preferences 0 · email_preferences 0 · push_subscriptions 0 · audit_logs 0 · señalado: chat_messages 0 · community_messages 0 · invitations 0 · coach_notifications 0
+✓ qa-controles-atleta-evolucion-2849069c54 · alta completada · EVOLUCION/TRAINING · rutina NEW · coach qa-controles-coach-evolucion-2849069c54 (EVOLUCION; códigos genéricos 0)
+    se borra: programas 1 · Storage 0 · sesiones de Auth abiertas 1
+    se conserva: user_preferences 0 · email_preferences 0 · push_subscriptions 0 · audit_logs 0 · señalado: chat_messages 0 · community_messages 0 · invitations 0 · coach_notifications 0
+✓ qa-controles-atleta-ignicion-2849069c54 · alta completada · IGNICION/TRAINING · rutina NEW · coach qa-controles-coach-ignicion-2849069c54 (IGNICION; códigos genéricos 0)
+    se borra: programas 1 · Storage 0 · sesiones de Auth abiertas 1
+    se conserva: user_preferences 0 · email_preferences 0 · push_subscriptions 0 · audit_logs 0 · señalado: chat_messages 0 · community_messages 0 · invitations 0 · coach_notifications 0
+✗ qa-controles-coach-elite-2849069c54: EXCLUIDA (rol COACH)
+✗ qa-controles-coach-evolucion-2849069c54: EXCLUIDA (rol COACH)
+✗ qa-controles-coach-ignicion-2849069c54: EXCLUIDA (rol COACH)
+✓ qa-nutrition-athlete-70ebe240 · alta completada · ELITE/TRAINING · rutina NEW · coach qa-nutrition-coach-70ebe240 (ELITE; códigos genéricos 0)
+    se borra: programas 1 · notificaciones 1 · Storage 0 · sesiones de Auth abiertas 2
+    se conserva: user_preferences 0 · email_preferences 0 · push_subscriptions 0 · audit_logs 0 · señalado: chat_messages 0 · community_messages 0 · invitations 0 · coach_notifications 0
+✗ qa-nutrition-coach-70ebe240: EXCLUIDA (rol COACH)
+✗ qa-nutrition-other-70ebe240: EXCLUIDA (rol COACH)
+✗ qa-recorrido-ajeno-5d72dc: EXCLUIDA (rol COACH)
+✓ qa-recorrido-atleta-5d72dc-1e4e · alta pendiente · IGNICION/TRAINING · rutina NEW · coach sin coach
+    se borra: nada · Storage 0 · sesiones de Auth abiertas 1
+    se conserva: user_preferences 0 · email_preferences 0 · push_subscriptions 0 · audit_logs 0 · señalado: chat_messages 0 · community_messages 0 · invitations 0 · coach_notifications 0
+✓ qa-recorrido-atleta-5d72dc-ee36 · alta completada · ELITE/TRAINING · rutina APPROVED con plan · coach qa-recorrido-coach-5d72dc (ELITE; códigos genéricos 0)
+    se borra: fotos y archivos 1 · programas 1 · progreso 14 · sesiones 1 · Storage athlete_evidence 3 · sesiones de Auth abiertas 1
+    se conserva: user_preferences 1 · email_preferences 0 · push_subscriptions 0 · audit_logs 0 · señalado: chat_messages 0 · community_messages 0 · invitations 0 · coach_notifications 1
+✗ qa-recorrido-coach-5d72dc: EXCLUIDA (rol COACH)
+✗ qa-recorrido-coach-bd9207: EXCLUIDA (rol COACH)
+✓ qa-womens-atleta-61f7a2935b · alta completada · ELITE/TRAINING · rutina APPROVED con plan · coach qa-womens-coach-61f7a2935b (IGNICION; códigos genéricos 0)
+    se borra: Disciplina 1 · programas 1 · progreso 1 · sesiones 1 · Women's 2 · Storage 0 · sesiones de Auth abiertas 2
+    se conserva: user_preferences 0 · email_preferences 0 · push_subscriptions 0 · audit_logs 0 · señalado: chat_messages 0 · community_messages 0 · invitations 0 · coach_notifications 0
+✗ qa-womens-coach-61f7a2935b: EXCLUIDA (rol COACH)
+✓ qa-womens-ignicion-61f7a2935b · alta completada · IGNICION/TRAINING · rutina NEW · coach qa-womens-coach-61f7a2935b (IGNICION; códigos genéricos 0)
+    se borra: nada · Storage 0 · sesiones de Auth abiertas 1
+    se conserva: user_preferences 0 · email_preferences 0 · push_subscriptions 0 · audit_logs 0 · señalado: chat_messages 0 · community_messages 0 · invitations 0 · coach_notifications 0
+✗ qa-womens-otro-coach-61f7a2935b: EXCLUIDA (rol COACH)
+
+TOTAL a borrar por área (10 atletas): programas 6 · notificaciones 1 · fotos y archivos 1 · progreso 15 · sesiones 2 · Disciplina 1 · Women's 2
+Etiquetas de las cuentas protegidas: genesis-qa-coach-1191595a, genesis-qa-coach-fb060804, qa-controles-admin-2849069c54, qa-controles-coach-elite-2849069c54, qa-controles-coach-evolucion-2849069c54, qa-controles-coach-ignicion-2849069c54, qa-nutrition-coach-70ebe240, qa-nutrition-other-70ebe240, qa-recorrido-ajeno-5d72dc, qa-recorrido-coach-5d72dc, qa-recorrido-coach-bd9207, qa-womens-coach-61f7a2935b, qa-womens-otro-coach-61f7a2935b

@@ -1,0 +1,115 @@
+{
+  "at": "2026-12-09T18:06:18.001Z",
+  "label": "base",
+  "commit": "73c2abd2bc9ab290467b0613976e6ab0eba02c53",
+  "src_dirty": false,
+  "results": [
+    {
+      "id": "K0",
+      "desc": "paquete de esta copia (73c2abd): apunta a revisión y no a producción",
+      "expected": "true/false",
+      "observed": "true/false",
+      "pass": true
+    },
+    {
+      "id": "A1.0",
+      "desc": "qa-recorrido-atleta-5d72dc-ee36: perfil pendiente en el servidor (sin alta, sin coach, sin nombre)",
+      "expected": "false/null/null",
+      "observed": "false/null/null",
+      "pass": true
+    },
+    {
+      "id": "A1.1",
+      "desc": "inicio de sesión (enlace mágico) → cuestionario inicial, paso 1, sin respuestas anteriores (código y nombre vacíos)",
+      "expected": "/client/onboarding/true/0/0",
+      "observed": "/client/onboarding/true/0/0",
+      "pass": true
+    },
+    {
+      "id": "A1.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "A1.2",
+      "desc": "recarga → sigue en el cuestionario",
+      "expected": "/client/onboarding/true",
+      "observed": "/client/onboarding/true",
+      "pass": true
+    },
+    {
+      "id": "A1.3.1",
+      "desc": "panel antiguo o app abierta directamente (/client) → cuestionario",
+      "expected": "/client/onboarding/true",
+      "observed": "/client/onboarding/true",
+      "pass": true
+    },
+    {
+      "id": "A1.3.2",
+      "desc": "panel antiguo o app abierta directamente (/client/arquitecto) → cuestionario",
+      "expected": "/client/onboarding/true",
+      "observed": "/client/arquitecto/false",
+      "pass": false
+    },
+    {
+      "id": "A1.3.3",
+      "desc": "panel antiguo o app abierta directamente (/client/entrenamiento) → cuestionario",
+      "expected": "/client/onboarding/true",
+      "observed": "/client/entrenamiento/false",
+      "pass": false
+    },
+    {
+      "id": "A1.3.4",
+      "desc": "panel antiguo o app abierta directamente (/client/disciplina) → cuestionario",
+      "expected": "/client/onboarding/true",
+      "observed": "/client/disciplina/false",
+      "pass": false
+    },
+    {
+      "id": "A1.3.5",
+      "desc": "panel antiguo o app abierta directamente (/client/insignias) → cuestionario",
+      "expected": "/client/onboarding/true",
+      "observed": "/client/insignias/false",
+      "pass": false
+    },
+    {
+      "id": "A1.3.6",
+      "desc": "panel antiguo o app abierta directamente (/client/womens-performance) → cuestionario",
+      "expected": "/client/onboarding/true",
+      "observed": "/client/womens-performance/false",
+      "pass": false
+    },
+    {
+      "id": "A1.3.7",
+      "desc": "panel antiguo o app abierta directamente (/client/hormonal) → cuestionario",
+      "expected": "/client/onboarding/true",
+      "observed": "/client/womens-performance/false",
+      "pass": false
+    },
+    {
+      "id": "A1.3.8",
+      "desc": "panel antiguo o app abierta directamente (/chat) → cuestionario",
+      "expected": "/client/onboarding/true",
+      "observed": "/chat/false",
+      "pass": false
+    },
+    {
+      "id": "A1.4",
+      "desc": "sin cambios de estado por navegar: sigue pendiente, sin coach y sin programas",
+      "expected": "false/null/0",
+      "observed": "false/null/0",
+      "pass": true
+    },
+    {
+      "id": "N0",
+      "desc": "red: 0 peticiones a producción y ningún otro host contactado",
+      "expected": "0/",
+      "observed": "0/",
+      "pass": true
+    }
+  ],
+  "page_errors": [],
+  "fatal": null
+}
