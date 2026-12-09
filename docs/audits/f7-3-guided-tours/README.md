@@ -64,3 +64,4 @@ Los informes de cada corrida y los guiones de la batería quedan en `.lab/` (ign
 | `served-candidate.txt`, `served-ui-sweep.json`, `served-export.json` | `037569c` | Candidata servida (`cloudflare-build --target review`, `127.0.0.1:5297`) y sus 7 arneses |
 | `final-state-037569c.txt` | — | Tras la batería sobre `037569c`: instantánea sin cambios, historial 105, 0 cuentas `f0-*`, 19 cuentas QA previas |
 | `final-state.txt` | — | Tras la aceptación final: instantánea sin cambios (68 tablas; cron y huella del catálogo iguales), f72, historial 105, 0 cuentas `f0-*` y las mismas 19 cuentas QA previas |
+| `acceptance-cleanup.txt` | `90868f6` | Limpieza tras el visto bueno de Diego (informe, L.2): la misma comprobación, sin ningún dato QA de F7.3 que borrar |

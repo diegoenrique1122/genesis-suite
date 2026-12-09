@@ -3,12 +3,13 @@
 > **Numeración.** «F7.3 diciembre = Recorridos, Playbook y Modo Ejemplo» pertenece al lote de diciembre, después de F7.1,
 > F7.2 y F7.2b. La F7.3 histórica de Women's Performance conserva su número; su avance está en F6.
 
-Última actualización: 9 de diciembre de 2026, F7.3.8 (cierre técnico en revisión).
+Última actualización: 9 de diciembre de 2026, F7.3.9 (aceptación de Diego).
 
 ## Estado
 
-**CERRADA EN REVISIÓN (cierre técnico)** · pendiente de la revisión visual de Diego · sin integrar en `develop`, sin
-`f7-3-closed`, sin push ni publicación. Candidata `857ea6a` (F7.3.7); F7.3.8 solo añade documentos.
+**CERRADA EN REVISIÓN · ACEPTADA POR DIEGO** (9 dic 2026, UTC) · integración local en `develop` con `f7-3-closed` (informe,
+L) · sin push ni publicación. Candidata aceptada `857ea6a` (F7.3.7); F7.3.8 y F7.3.9 solo añaden documentos. Limpieza
+comprobada: no quedaba ningún dato QA de F7.3 en revisión (informe, L.2).
 
 Informe: `docs/CLOSING_REPORT_F7_3.md`. Evidencia saneada: `docs/audits/f7-3-guided-tours/`.
 
@@ -20,7 +21,8 @@ Informe: `docs/CLOSING_REPORT_F7_3.md`. Evidencia saneada: `docs/audits/f7-3-gui
 | F7.3.5 | Arnés: salida de la demo desde Ayuda (D.11), inactividad real durante la demo (D.16) y espera de la base en la escala de F7.1 | Hecho (037569c) |
 | F7.3.6 | Arnés: atribución en la página de la prueba de red de la demo | Hecho (3299f5b) |
 | F7.3.7 | Arnés: D.12 desglosado, vaciado del búfer del socket de la vista real y D.17 (socket retenido). Candidata probada | Hecho (857ea6a) |
-| F7.3.8 | Aceptación final en Docker y revisión, batería acumulada F0–F7.2b, tamaño, informe, checkpoint, evidencia, mapa y continuidad | Hecho (este commit) |
+| F7.3.8 | Aceptación final en Docker y revisión, batería acumulada F0–F7.2b, tamaño, informe, checkpoint, evidencia, mapa y continuidad | Hecho (90868f6) |
+| F7.3.9 | Aceptación visual de Diego, limpieza de los datos QA comprobada y paso a `f7-3-closed` (informe, L) | Hecho (este commit) |
 
 ## Base y entornos (verificado el 8 dic 2026)
 
@@ -42,12 +44,12 @@ Informe: `docs/CLOSING_REPORT_F7_3.md`. Evidencia saneada: `docs/audits/f7-3-gui
    - `node tools/review/with-review-keys.mjs tools/review/f73-guidance-browser.mjs --target review` → revisión, con cuentas
      QA propias y limpieza;
    - batería acumulada: `.lab/f73/regressions/run-chain.sh` (fuera de Git; lista de pasos en el informe, F.4).
-2. **Revisión visual de Diego:** candidata servida en `127.0.0.1:5297` con
-   `node tools/review/with-review-keys.mjs tools/review/f71-served-candidate.mjs .lab/f73/visual/hold.mjs` y cuentas QA
-   temporales preparadas para la revisión (informe, J).
+2. **Servir la candidata** (para volver a verla): `127.0.0.1:5297` con
+   `node tools/review/with-review-keys.mjs tools/review/f71-served-candidate.mjs .lab/f73/visual/hold.mjs` (informe, J).
 3. **Reversión de la interfaz:** `git revert --no-edit 857ea6a 3299f5b 037569c b96197c f00d3cf 37b6d36 69d6bdb`, en ese
    orden (informe, I). No hay datos, esquema ni banderas que deshacer.
-4. Integración en `develop`, `f7-3-closed`, push, despliegue y F7.4 esperan el visto bueno de Diego.
+4. **Integración local** (informe, L.3): fast-forward de `develop` hasta F7.3.9 en `C:\Users\diego\genesis-f1`, verify,
+   `git diff --check 6de61e4..develop` y etiqueta anotada `f7-3-closed`. Push, publicación y F7.4 van en otros encargos.
 
 ## Contrato (resumen)
 

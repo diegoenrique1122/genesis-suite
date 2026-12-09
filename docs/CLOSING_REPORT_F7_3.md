@@ -7,10 +7,11 @@
 
 Fecha: 8–9 de diciembre de 2026. Rama `feat/fase-7-3-guided-tours` en `C:\Users\diego\genesis-f7-3`.
 
-**Estado: CERRADA EN REVISIÓN (cierre técnico) · pendiente de la revisión visual de Diego · sin integrar en `develop`, sin
-`f7-3-closed`, sin push ni publicación.**
+**Estado: CERRADA EN REVISIÓN · ACEPTADA POR DIEGO (9 dic 2026, UTC) · integración local en `develop` con `f7-3-closed`
+(L) · sin push ni publicación.**
 
-- **Candidata:** `857ea6a` (F7.3.7). Este informe y la evidencia van en F7.3.8, que solo toca `docs/`.
+- **Candidata:** `857ea6a` (F7.3.7). Este informe y la evidencia van en F7.3.8 (`90868f6`), y la aceptación y la limpieza,
+  en F7.3.9. Los dos solo tocan `docs/`.
 - **E2E de F7.3:** 135/135 en Docker y 135/135 en revisión, en serie y desde localhost.
 - **Batería acumulada F0–F7.2b:** ninguna regresión atribuible a F7.3. Cada fallo queda clasificado como base o laboratorio
   (F.4); así se resuelve K.3 de F7.2b.
@@ -475,7 +476,7 @@ acumuladas que F7.2b no repitió sobre `6e8a7c1` (su K.3).
       clasificaron; D.17 lo reprodujo con 1 ms entre los dos mensajes.
     - En Docker no hay tiempo real: el socket retenido no abre y no sale nada (23/23 y 135/135).
   - **La app no cambia.** El servidor recibe la suscripción y su baja seguidas, y la demo no lee nada. Evitar el par exigiría
-    tocar el centro de avisos o la librería de tiempo real, fuera del alcance de F7.3 (K).
+    tocar el centro de avisos o la librería de tiempo real, fuera del alcance de F7.3 (M).
 
 ## H. Limitaciones
 
@@ -527,7 +528,7 @@ Recorrido sugerido:
 - Super Admin: recorrido;
 - barra lateral contraída y expandida, en claro y oscuro.
 
-## K. Commits locales y pendiente
+## K. Commits locales
 
 Rama `feat/fase-7-3-guided-tours`, sin upstream ni push:
 
@@ -538,15 +539,43 @@ Rama `feat/fase-7-3-guided-tours`, sin upstream ni push:
 | F7.3.2–F7.3.4 | `37b6d36`, `f00d3cf`, `b96197c` | Ajustes del arnés (G.8, G.9) |
 | F7.3.5 | `037569c` | Cobertura del E2E (D.11 desde Ayuda, D.16) y espera de la escala de F7.1 (G.10, G.11) |
 | F7.3.6 | `3299f5b` | Atribución en la página de la prueba de red (G.12) |
-| F7.3.7 | `857ea6a` | Vaciado del búfer del socket y D.17 (G.13). **Candidata probada** |
-| F7.3.8 | punta de la rama | Este informe, checkpoint, evidencia, mapa y continuidad |
+| F7.3.7 | `857ea6a` | Vaciado del búfer del socket y D.17 (G.13). **Candidata probada y aceptada** |
+| F7.3.8 | `90868f6` | Este informe, checkpoint, evidencia, mapa y continuidad |
+| F7.3.9 | punta de la rama | Aceptación visual de Diego y limpieza comprobada (L); informe, checkpoint, mapa y continuidad |
 
-**Pendiente, con el visto bueno de Diego:**
-1. Revisión visual de la candidata (J).
-2. Con su aprobación, integración local: en `C:\Users\diego\genesis-f1`, `git merge --ff-only feat/fase-7-3-guided-tours`
-   desde `6de61e4`, `npm run verify`, `git diff --check 6de61e4..develop` y etiqueta anotada `f7-3-closed` en la punta.
-3. Push, despliegue, Workers y F7.4 se encargan por separado.
+## L. Aceptación de Diego, limpieza e integración local
 
-**Recomendación fuera de F7.3 (requiere aprobación):** evitar la pareja `phx_join` + `phx_leave` de G.13 exige que el centro
-de avisos, o una versión posterior de realtime-js, descarte del búfer los mensajes de un canal que se da de baja antes de que
-abra el socket. Es inocuo (la demo no lee nada) y no bloquea F7.3; se anota para un lote futuro.
+### L.1 Aceptación
+
+- Visto bueno de Diego a F7.3, con su aceptación visual, el 9 dic 2026 hacia las 04:35 UTC (noche del 8 en hora local).
+  Cubre el cierre `90868f6` (F7.3.8): la candidata `857ea6a` y la evidencia de F.
+- El encargo de aceptación incluye registrarla, limpiar los datos QA de la revisión e integrar en `develop` por avance rápido.
+  Push, publicación y F7.4 quedan fuera.
+
+### L.2 Limpieza de los datos QA de esta revisión
+
+Comprobado en `tmavvpogmyhecocmhrtz` a las 04:35 UTC, solo con lecturas (`review/acceptance-cleanup.txt`). No quedaba
+ningún dato QA de F7.3 que borrar:
+- **Cuentas del E2E de F7.3** (`f0-f73…`): 0. Cada una de sus 10 corridas en revisión borró las suyas (CLEAN, F.5).
+- **Cuentas para la revisión visual** (`qa-f73v…`, J): no se crearon. Tampoco hay carpeta local de accesos.
+- **Instantánea frente a la de antes de F7.3** (01:19 UTC): sin cambios en las 68 tablas de public/private, en `auth.users`,
+  `auth.identities`, `storage.buckets` y `storage.objects`; cron y huella del catálogo iguales.
+- **Revisión:** catálogo f72 e historial 105; F7.3 no instaló nada.
+- **Cuentas QA de fases anteriores:** las mismas 19 (18 familias), sin tocar.
+
+### L.3 Integración local hacia `f7-3-closed`
+
+Sobre este commit (F7.3.9), tras el visto bueno de Diego:
+1. En `C:\Users\diego\genesis-f1`, la copia que tiene `develop` (`6de61e4`, ancestro de la rama), con el árbol limpio:
+   `git merge --ff-only feat/fase-7-3-guided-tours`.
+2. `npm run verify` y `git diff --check 6de61e4..develop`.
+3. Si pasan: `git tag -a f7-3-closed` sobre la punta integrada, con los resultados en el mensaje de la etiqueta.
+   `f7-2b-closed` sigue en `6de61e4` y `f7-2-closed` en `bbc5a6f`; se conservan los 2 stashes.
+4. Sin push ni publicación. F7.4 va en otro encargo.
+
+## M. Pendiente
+
+1. En otros encargos: push, publicación, F7.4 y el motor de correo.
+2. **Recomendación fuera de F7.3 (requiere aprobación):** evitar la pareja `phx_join` + `phx_leave` de G.13 exige que el
+   centro de avisos, o una versión posterior de realtime-js, descarte del búfer los mensajes de un canal que se da de baja
+   antes de que abra el socket. Es inocuo (la demo no lee nada) y no bloquea F7.3; se anota para un lote futuro.
