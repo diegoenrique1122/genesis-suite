@@ -1354,7 +1354,8 @@ dialog.genesis-tour::backdrop { background: transparent; }
 /* ============================================================================================================================
    F7.4 de diciembre (entregable B) · Cuestionario de selección. Mismos tokens semánticos que el resto (legibles en claro y
    oscuro, AA medido con themeTokens): objetivos de 44 px, foco visible, lo elegido se marca con borde, fondo y una marca
-   dibujada (no solo color) y no hay animación imprescindible.
+   dibujada (no solo color) y no hay animación imprescindible. Los campos de texto llevan el borde del texto atenuado (≥ 4,5:1
+   por construcción): su borde es lo que los identifica (WCAG 1.4.11).
    ============================================================================================================================ */
 .genesis-q { display: grid; gap: 0.55rem; min-width: 0; margin: 0; padding: 0.85rem; border: 1px solid var(--genesis-border); border-radius: 0.9rem; color: var(--genesis-text); background: color-mix(in srgb, var(--genesis-surface) 92%, transparent); }
 .genesis-q--invalid { border-color: var(--genesis-danger-text); }
@@ -1396,7 +1397,7 @@ dialog.genesis-tour::backdrop { background: transparent; }
 .genesis-q__input:disabled + :is(.genesis-q__pill-face, .genesis-q__chip-face, .genesis-q__card-face) { cursor: not-allowed; border-style: dashed; color: var(--genesis-text-muted); background: transparent; }
 .genesis-q__card.is-disabled, .genesis-q__chip:has(.genesis-q__input:disabled) { cursor: not-allowed; }
 .genesis-q__other { display: grid; gap: 0.3rem; color: var(--genesis-text-muted); font-size: 0.75rem; font-weight: 650; }
-.genesis-q__other input, .genesis-q__text { width: 100%; min-height: 2.75rem; padding: 0.55rem 0.75rem; border: 1px solid var(--genesis-border); border-radius: 0.7rem; background: var(--genesis-bg, var(--genesis-surface)); color: var(--genesis-text); font-size: 0.875rem; font-weight: 500; line-height: 1.45; }
+.genesis-q__other input, .genesis-q__text { width: 100%; min-height: 2.75rem; padding: 0.55rem 0.75rem; border: 1px solid var(--genesis-text-muted); border-radius: 0.7rem; background: var(--genesis-bg, var(--genesis-surface)); color: var(--genesis-text); font-size: 0.875rem; font-weight: 500; line-height: 1.45; }
 .genesis-q__other input:disabled { opacity: 0.6; cursor: not-allowed; }
 .genesis-q__text { resize: vertical; }
 .genesis-q__text::placeholder { color: var(--genesis-text-muted); opacity: 1; }
