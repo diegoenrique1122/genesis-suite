@@ -136,6 +136,7 @@ async function prepare() {
     Object.keys(U).length === KEYS.length && seats === '3', `programas activos ${seats}`);
 }
 const setCoachTheme = (themeId) => psql(`update public.coaches_profile set theme_id = '${themeId}' where id = '${U.ce.coach}';`);
+const resetLocalePreference = (key) => psql(`delete from public.user_preferences where user_id = '${U[key].user}';`);
 
 // --------------------------------------------------------------------------------------------- red
 // Tráfico de la app a la API del destino, por familias. «marca (fondo)» son exactamente las lecturas de ThemeContext (al
@@ -172,6 +173,18 @@ const ENV_FAILURE = (path, status, body) => (!REVIEW && path.startsWith('/functi
   || (!REVIEW && status === 401 && /PGRST303|JWT issued at future/i.test(body));
 const DESIGN_FAILURE = (path, status, body) => path === '/auth/v1/logout' && status === 403 && /session_not_found/i.test(body);
 
+/** Evento y tema de un mensaje de Realtime (protocolo 2.0.0: [join_ref, ref, topic, event, payload]; 1.0.0: objeto). */
+const realtimeFrame = (payload) => {
+  try {
+    const msg = JSON.parse(typeof payload === 'string' ? payload : Buffer.from(payload).toString('utf8'));
+    return Array.isArray(msg) ? { topic: msg[2] ?? null, event: msg[3] ?? null } : { topic: msg.topic ?? null, event: msg.event ?? null };
+  } catch {
+    return { topic: null, event: 'binario' };
+  }
+};
+// Mensajes de transporte (no suscriben ni piden datos): latido, salida de un canal ya existente y renovación del token.
+const REALTIME_TRANSPORT = new Set(['heartbeat', 'phx_leave', 'access_token']);
+
 function watch(page) {
   const errors = [];
   const requests = [];
@@ -186,7 +199,14 @@ function watch(page) {
     errors.push(m.text().slice(0, 200));
   });
   page.on('pageerror', (e) => errors.push(e.message.slice(0, 200)));
-  page.on('websocket', (ws) => { const url = new URL(ws.url()); sockets.push({ at: Date.now(), path: url.pathname }); });
+  // Tiempo real: cada socket con los mensajes que ENVÍA (evento y tema) y si llegó a recibir algo (conectado).
+  page.on('websocket', (ws) => {
+    const url = new URL(ws.url());
+    const entry = { at: Date.now(), path: url.pathname, sent: [], received: 0 };
+    sockets.push(entry);
+    ws.on('framesent', (frame) => entry.sent.push({ at: Date.now(), ...realtimeFrame(frame.payload) }));
+    ws.on('framereceived', () => { entry.received += 1; });
+  });
   page.on('request', (r) => {
     const url = new URL(r.url());
     if (url.host !== API_HOST) return;
@@ -496,6 +516,9 @@ async function sidebarBlock() {
   }
   report.sidebar = combos.map(({ themeId, viewport, state, g }) => ({ themeId, viewport: `${viewport.width}x${viewport.height}`, state, ...g }));
   setCoachTheme('dark');
+  // S.M1/S.M2 guardan el idioma en la cuenta (user_preferences): se vuelve al estado inicial de la cuenta QA (sin preferencia)
+  // para que los bloques siguientes abran en el idioma de su contexto.
+  resetLocalePreference('ce');
 
   // Móvil: salida en la barra superior (no tapada) e idioma en Ajustes → Preferencias (camino del coach en móvil).
   {
@@ -873,11 +896,18 @@ async function demoBlock() {
       const t1 = Date.now();
       const inDemo = windowOf(w, t0, t1);
       const data = inDemo.filter((r) => r.family === 'datos');
-      const sockets = w.sockets.length - socketsBefore;
-      report.demoNetwork = { families: familyCount(inDemo), data: data.map((r) => `${r.method} ${r.path}`), sockets };
-      check('D.5', 'prueba de red en la demo: 0 rutas de datos reales (RPC, tablas, Storage, funciones, chat) y 0 canales nuevos; aparte, auth y refresco de marca',
-        data.length === 0 && sockets === 0 && !inDemo.some((r) => /\/(storage|functions)\/v1\//.test(r.path)),
-        `${JSON.stringify(familyCount(inDemo))} · datos ${data.map((r) => r.path).slice(0, 4).join(', ') || 0} · canales ${sockets}`);
+      // Tiempo real: 0 suscripciones nuevas (phx_join) y 0 mensajes de datos en la ventana. Un socket abierto en la ventana sin
+      // mensajes de datos es el transporte del aviso de notificaciones montado antes de la demo (en Docker no hay servicio de
+      // tiempo real: el cliente reintenta con espera creciente hasta poder darlo de baja); se informa aparte.
+      const frames = w.sockets.flatMap((s) => s.sent).filter((f) => f.at >= t0 && f.at <= t1);
+      const joins = frames.filter((f) => f.event === 'phx_join');
+      const dataFrames = frames.filter((f) => !REALTIME_TRANSPORT.has(f.event));
+      const opened = w.sockets.slice(socketsBefore).filter((s) => s.at <= t1);
+      report.demoNetwork = { families: familyCount(inDemo), data: data.map((r) => `${r.method} ${r.path}`),
+        realtime: { socketsOpened: opened.length, connected: opened.filter((s) => s.received > 0).length, joins: joins.map((f) => f.topic), dataFrames: dataFrames.length, transportFrames: frames.length - dataFrames.length } };
+      check('D.5', 'prueba de red en la demo: 0 rutas de datos reales (RPC, tablas, Storage, funciones, chat) y 0 suscripciones o mensajes de tiempo real; aparte, auth, refresco de marca y transporte',
+        data.length === 0 && joins.length === 0 && dataFrames.length === 0 && !inDemo.some((r) => /\/(storage|functions)\/v1\//.test(r.path)),
+        `${JSON.stringify(familyCount(inDemo))} · datos ${data.map((r) => r.path).slice(0, 4).join(', ') || 0} · tiempo real: suscripciones ${joins.length}, mensajes de datos ${dataFrames.length}, transporte ${frames.length - dataFrames.length}, sockets abiertos ${opened.length} (conectados ${opened.filter((s) => s.received > 0).length})`);
       // Salida: aviso fuera, parámetros guardados y lectura real por su camino habitual.
       await page.getByTestId('demo-exit').click();
       await page.getByTestId('demo-banner').waitFor({ state: 'detached' });
