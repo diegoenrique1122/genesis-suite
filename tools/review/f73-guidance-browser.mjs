@@ -899,15 +899,15 @@ async function demoBlock() {
       // Tiempo real: 0 suscripciones nuevas (phx_join) y 0 mensajes de datos en la ventana. Un socket abierto en la ventana sin
       // mensajes de datos es el transporte del aviso de notificaciones montado antes de la demo (en Docker no hay servicio de
       // tiempo real: el cliente reintenta con espera creciente hasta poder darlo de baja); se informa aparte.
-      const frames = w.sockets.flatMap((s) => s.sent).filter((f) => f.at >= t0 && f.at <= t1);
-      const joins = frames.filter((f) => f.event === 'phx_join');
-      const dataFrames = frames.filter((f) => !REALTIME_TRANSPORT.has(f.event));
+      const rtSent = w.sockets.flatMap((s) => s.sent).filter((f) => f.at >= t0 && f.at <= t1);
+      const joins = rtSent.filter((f) => f.event === 'phx_join');
+      const dataFrames = rtSent.filter((f) => !REALTIME_TRANSPORT.has(f.event));
       const opened = w.sockets.slice(socketsBefore).filter((s) => s.at <= t1);
       report.demoNetwork = { families: familyCount(inDemo), data: data.map((r) => `${r.method} ${r.path}`),
-        realtime: { socketsOpened: opened.length, connected: opened.filter((s) => s.received > 0).length, joins: joins.map((f) => f.topic), dataFrames: dataFrames.length, transportFrames: frames.length - dataFrames.length } };
+        realtime: { socketsOpened: opened.length, connected: opened.filter((s) => s.received > 0).length, joins: joins.map((f) => f.topic), dataFrames: dataFrames.length, transportFrames: rtSent.length - dataFrames.length } };
       check('D.5', 'prueba de red en la demo: 0 rutas de datos reales (RPC, tablas, Storage, funciones, chat) y 0 suscripciones o mensajes de tiempo real; aparte, auth, refresco de marca y transporte',
         data.length === 0 && joins.length === 0 && dataFrames.length === 0 && !inDemo.some((r) => /\/(storage|functions)\/v1\//.test(r.path)),
-        `${JSON.stringify(familyCount(inDemo))} · datos ${data.map((r) => r.path).slice(0, 4).join(', ') || 0} · tiempo real: suscripciones ${joins.length}, mensajes de datos ${dataFrames.length}, transporte ${frames.length - dataFrames.length}, sockets abiertos ${opened.length} (conectados ${opened.filter((s) => s.received > 0).length})`);
+        `${JSON.stringify(familyCount(inDemo))} · datos ${data.map((r) => r.path).slice(0, 4).join(', ') || 0} · tiempo real: suscripciones ${joins.length}, mensajes de datos ${dataFrames.length}, transporte ${rtSent.length - dataFrames.length}, sockets abiertos ${opened.length} (conectados ${opened.filter((s) => s.received > 0).length})`);
       // Salida: aviso fuera, parámetros guardados y lectura real por su camino habitual.
       await page.getByTestId('demo-exit').click();
       await page.getByTestId('demo-banner').waitFor({ state: 'detached' });
