@@ -1232,8 +1232,11 @@ dialog.genesis-tour::backdrop { background: transparent; }
    F7.4 de diciembre · Insignias personalizadas (gestor del Coach Élite, «Otorgar insignia» y «Mis insignias» del atleta).
    Solo tokens del tema (texto, borde, superficie y acento): el texto nunca usa el color de la insignia; la medalla calcula sus
    colores con contraste (anillo ≥ 3:1 e icono ≥ 4,5:1, prueba unitaria). Objetivos táctiles ≥ 44 px y movimiento reducido.
+   Los campos de texto llevan el borde del texto atenuado (≥ 4,5:1 por construcción): su borde es lo que los identifica
+   (WCAG 1.4.11). Los botones de texto de F7.2 (.genesis-ca__link, 40 px) suben aquí a 44 px sin tocar la analítica.
    ============================================================================================================================ */
 .genesis-cb { display: grid; min-width: 0; gap: 1rem; }
+.genesis-cb .genesis-ca__link { min-height: 2.75rem; }
 .genesis-cb__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .genesis-cb__panel { display: grid; gap: 0.85rem; padding: 1.1rem; }
 .genesis-cb__panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
@@ -1284,7 +1287,7 @@ dialog.genesis-tour::backdrop { background: transparent; }
 .genesis-cb__footer--sticky { position: sticky; bottom: 0; padding: 0.75rem 1.1rem; border-top: 1px solid var(--genesis-border); background: var(--genesis-surface); }
 .genesis-cb__field { display: grid; gap: 0.35rem; }
 .genesis-cb__label { color: var(--genesis-text); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.02em; }
-.genesis-cb__field :is(input, textarea, select) { width: 100%; min-height: 2.75rem; padding: 0.55rem 0.75rem; border: 1px solid var(--genesis-border); border-radius: 0.7rem; background: var(--genesis-bg, var(--genesis-surface)); color: var(--genesis-text); font-size: 0.875rem; line-height: 1.45; }
+.genesis-cb__field :is(input, textarea, select) { width: 100%; min-height: 2.75rem; padding: 0.55rem 0.75rem; border: 1px solid var(--genesis-text-muted); border-radius: 0.7rem; background: var(--genesis-bg, var(--genesis-surface)); color: var(--genesis-text); font-size: 0.875rem; line-height: 1.45; }
 .genesis-cb__field textarea { resize: vertical; }
 .genesis-cb__field :is(input, textarea)::placeholder { color: var(--genesis-text-muted); opacity: 1; }
 .genesis-cb__field :is(input, textarea)[aria-invalid="true"] { border-color: var(--genesis-danger-text); }
@@ -1341,7 +1344,7 @@ dialog.genesis-tour::backdrop { background: transparent; }
 .genesis-cb__detail { display: grid; justify-items: center; gap: 0.65rem; text-align: center; }
 .genesis-cb__detail .genesis-cb__summary { width: 100%; text-align: left; }
 .genesis-cb__detail-title { margin: 0; color: var(--genesis-text); font-size: 1.25rem; font-weight: 900; overflow-wrap: anywhere; }
-.genesis-cb__link { color: var(--genesis-accent-text); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.genesis-cb__link { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--genesis-accent-text); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .genesis-cb__genesis-icon { display: grid; width: 2.25rem; height: 2.25rem; flex: 0 0 auto; place-items: center; border: 1px solid var(--genesis-border); border-radius: 999px; color: var(--genesis-warning-text); }
 @media (max-width: 639px) {
   .genesis-cb__dialog--sheet { width: 100vw; max-width: 100vw; max-height: 90vh; margin: auto 0 0; border-radius: 18px 18px 0 0; }

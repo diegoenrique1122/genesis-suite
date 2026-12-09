@@ -244,16 +244,33 @@ export async function tabWalk(page, selector, themeBg, profile, max = 160) {
   return { stops, exit, trapped: stops.length >= max };
 }
 
-/** Nombres accesibles calculados por Chromium dentro de la superficie. */
+/**
+ * Nombres accesibles calculados por Chromium dentro de la superficie. De cada grupo sin nombre se anota además la etiqueta
+ * HTML y, si es un <details>, el texto de su <summary> (ver unnamedControls).
+ */
 export async function axNames(page, selector) {
   const cdp = await page.context().newCDPSession(page);
   try {
     const { result } = await cdp.send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(selector)})` });
     if (!result?.objectId) return null;
+    await cdp.send('DOM.getDocument', { depth: 0 });
     const out = [];
     for (const role of ['radio', 'checkbox', 'textbox', 'spinbutton', 'button', 'link', 'group', 'combobox', 'dialog']) {
       const { nodes } = await cdp.send('Accessibility.queryAXTree', { objectId: result.objectId, role });
-      for (const node of nodes) if (!node.ignored) out.push({ role, name: String(node.name?.value ?? '').trim() });
+      for (const node of nodes) {
+        if (node.ignored) continue;
+        const entry = { role, name: String(node.name?.value ?? '').trim() };
+        if (role === 'group' && !entry.name && node.backendDOMNodeId) {
+          const { object } = await cdp.send('DOM.resolveNode', { backendNodeId: node.backendDOMNodeId });
+          const { result: info } = await cdp.send('Runtime.callFunctionOn', {
+            objectId: object.objectId, returnByValue: true,
+            functionDeclaration: 'function () { const s = this.tagName === "DETAILS" ? this.querySelector(":scope > summary") : null; '
+              + 'return { tag: this.tagName, summary: (s ? s.textContent : "").replace(/\\s+/g, " ").trim() }; }',
+          });
+          Object.assign(entry, info?.value ?? {});
+        }
+        out.push(entry);
+      }
     }
     return out;
   } finally {
@@ -261,7 +278,18 @@ export async function axNames(page, selector) {
   }
 }
 
-/** Lista de controles sin nombre y número total, sobre varias combinaciones. */
+/**
+ * Controles y grupos sin nombre accesible, sobre varias combinaciones. Un <details> sin etiqueta no cuenta si su <summary>
+ * tiene texto: el rol group no exige nombre y el resumen ya nombra el control desplegable (etiquetarlo lo leería dos veces).
+ */
 export function unnamedControls(entries) {
-  return entries.flatMap(([key, d]) => (d.names || []).filter((n) => !n.name).map((n) => `${n.role} (${key})`));
+  return entries.flatMap(([key, d]) => (d.names || [])
+    .filter((n) => !n.name && !(n.role === 'group' && n.tag === 'DETAILS' && n.summary))
+    .map((n) => `${n.role}${n.tag ? ` <${n.tag.toLowerCase()}>` : ''} (${key})`));
+}
+
+/** Grupos <details> sin etiqueta aceptados por unnamedControls, para informarlos aparte. */
+export function disclosureGroups(entries) {
+  return [...new Set(entries.flatMap(([, d]) => (d.names || []).filter((n) => n.role === 'group' && !n.name && n.tag === 'DETAILS' && n.summary)
+    .map((n) => n.summary)))];
 }
