@@ -511,8 +511,17 @@ begin
     not exists (select 1 from jsonb_array_elements(k -> 'cohorts') x where x ->> 'month' = m6)
     and exists (select 1 from jsonb_array_elements(j -> 'cohorts') x where x ->> 'month' = m6), null);
   c := pg_temp.f72_cell(j, m1, 'S12');
-  perform pg_temp.f0_record('CA.38', 'Celda con estados explícitos: S12 del mes de A1 sin unidades cumplidas = FUTURE en actividad',
-    c -> 'activity' ->> 'state' in ('FUTURE', 'MEASURED', 'NO_EVIDENCE') and (c -> 'activity' ->> 'future')::int >= 1, c::text);
+  -- Según el día del mes, el mes de A1 (inicio hace 78 días) incluye también a A6 (hace 99 días), cuya S12 ya se cumplió sin
+  -- programa vigente; la celda es entonces OUT_OF_FORCE por la regla de private.genesis_ca_cell_state (F7.4 H.2). La
+  -- comprobación no depende del calendario: A1 aún no cumple S12 y el estado de la celda es el que dictan sus recuentos.
+  perform pg_temp.f0_record('CA.38', 'Celda con estados explícitos: S12 del mes de A1 = FUTURE para A1 y estado de la celda según sus recuentos',
+    pg_temp.f72_find(ce, jsonb_build_object('view', 'COHORT', 'month', m1, 'column', 'S12', 'measure', 'ACTIVITY'), a1) = 'FUTURE'
+    and (c -> 'activity' ->> 'future')::int >= 1
+    and c -> 'activity' ->> 'state' = case
+      when (c -> 'activity' ->> 'eligible')::int + (c -> 'activity' ->> 'outOfForce')::int = 0 then 'FUTURE'
+      when (c -> 'activity' ->> 'eligible')::int = 0 then 'OUT_OF_FORCE'
+      when (c -> 'activity' ->> 'observable')::int = 0 then 'NO_EVIDENCE' else 'MEASURED' end,
+    c::text);
 
   -- Mejor cohorte (CB: 6 unidades del mismo mes; S2 observable 6 de 6 y activa 5).
   j := pg_temp.f72(cb, 'COHORT', '{"range":"90"}');

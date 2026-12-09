@@ -48,3 +48,18 @@ export const BATCH_F6_F76_SUITES = Object.freeze([
   ['f7', '10_commercial_analytics.sql'], ['f7', '20_custom_badges.sql'],
   ['f76', '10_program_drafts.sql'],
 ]);
+
+// Reversión con datos, por diseño de F6 (CLOSING_REPORT_F6; escenario B de scripts/lab/f6-migration-cycle.mjs): una tabla F6
+// con filas no se elimina; queda como private.f6_archive_<tabla> (mismo contenido, sin acceso de clientes) y reaplicar la
+// recupera. En la copia de producción ocurre con los permisos de Women's: F6.2 los rellena desde la solicitud que ya existe.
+// El ensayo compara el catálogo sin esos archivos, exige que cada uno sea byte a byte su tabla de origen y que no quede
+// ninguno tras reaplicar. Cualquier otro archivo (por ejemplo private.f76_archive_*) sigue contando como diferencia.
+// Filas semilla con su propia marca de tiempo: si la reversión elimina la tabla (sin datos de uso), reaplicar la siembra de
+// nuevo a otra hora. Se comparan sin esa columna; el resto de columnas debe ser idéntico.
+export const BATCH_F6_F76_REVERT = Object.freeze({
+  archives: Object.freeze({ schema: 'private', prefix: 'f6_archive_' }),
+  reseeded: Object.freeze({
+    'private.meal_evidence_policy': Object.freeze(['created_at']),
+    'private.program_draft_settings': Object.freeze(['updated_at']),
+  }),
+});

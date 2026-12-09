@@ -6,6 +6,11 @@
 // SQL acumuladas (F0, alta, F1–F4) en transacciones que se revierten; revierte el lote en orden inverso (cada paso debe volver
 // a la huella previa y, al final, a los datos del respaldo) y lo reaplica (mismas huellas). Escribe
 // <dir>/expected-fingerprint-f1-f4.json, ligado al commit y al manifiesto del respaldo, que exige el registro en producción.
+// Si el lote declara archivos de reversión (batch.revert.archives, p. ej. private.f6_archive_* de F6: una tabla con filas se
+// archiva en lugar de eliminarse y reaplicar la recupera), las huellas se comparan sin esos archivos (se eliminan dentro de una
+// transacción que se deshace), cada archivo debe ser byte a byte su tabla de origen y tras reaplicar no puede quedar ninguno.
+// Si declara filas semilla con marca de tiempo propia (batch.revert.reseeded), esas tablas se comparan al reaplicar sin esa
+// columna. Sin declaración, el ensayo es el de siempre.
 // Nunca escribe en un proyecto alojado. No imprime datos personales (solo nombres de tablas y recuentos).
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -20,6 +25,8 @@ const BATCH = selectedBatch();
 const BATCH_F1_F4 = BATCH.migrations;
 const BATCH_PREVIOUS = BATCH.previous;
 const BATCH_SUITES = BATCH.suites;
+const ARCHIVES = BATCH.revert?.archives ?? null;
+const RESEEDED = BATCH.revert?.reseeded ?? {};
 
 const LAB = Object.freeze({ id: 'genesis-restore', container: 'supabase_db_genesis-restore' });
 const backup = resolve(arg('--backup', { required: true }));
@@ -52,6 +59,28 @@ const phaseFp = () => {
 };
 const state = () => ({ phase: phaseFp(), catalog: json(FINGERPRINT_SQL) });
 const sameState = (a, b) => a.phase === b.phase && JSON.stringify(a.catalog) === JSON.stringify(b.catalog);
+// Archivos de reversión declarados por el lote que existen ahora (esquema.tabla).
+const archiveTables = () => (ARCHIVES ? json(`select json_build_object('t', coalesce(json_agg(n.nspname || '.' || c.relname order by c.relname), '[]'::json))::text
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = '${ARCHIVES.schema}' and c.relkind = 'r' and c.relname like '${ARCHIVES.prefix.replace(/_/g, '\\_')}%'`).t : []);
+// Huella sin los archivos: se eliminan dentro de una transacción que se deshace. Sin CASCADE: un archivo del que dependa otro
+// objeto hace fallar el ensayo en lugar de ocultarlo.
+const lastLine = (r) => r.stdout.trim().split('\n').filter(Boolean).pop();
+const stateWithoutArchives = () => {
+  const names = archiveTables();
+  if (!names.length) return state();
+  const wrap = (sql) => `begin;\ndrop table ${names.join(', ')};\n${sql};\nrollback;`;
+  return {
+    phase: lastLine(run(wrap(PHASE_FP_SQL), 'huella de fase sin archivos', { single: false, tuples: true })),
+    catalog: JSON.parse(lastLine(run(wrap(FINGERPRINT_SQL), 'huella de catálogo sin archivos', { single: false, tuples: true }))),
+  };
+};
+const without = (map, names) => Object.fromEntries(Object.entries(map).filter(([t]) => !names.includes(t)));
+// Filas semilla sin su marca de tiempo (recuento y hash de las filas sin las columnas declaradas).
+const reseededHash = () => Object.fromEntries(Object.entries(RESEEDED).map(([t, cols]) => {
+  const row = `(to_jsonb(x)${cols.map((c) => ` - '${c}'`).join('')})::text`;
+  return [t, json(`select json_build_object('n', count(*), 'h', md5(coalesce(string_agg(${row}, ',' order by ${row}), '')))::text from ${t} x`)];
+}));
 const text = (path, expected, what) => {
   const blob = gitBlob(commit, path);
   const hash = sha256(blob);
@@ -89,6 +118,7 @@ for (const m of migrations) {
 }
 const afterAll = previous;
 const snapshotAfter = snapshotPrev;
+const reseededAfter = reseededHash();
 
 // ---------- 2. Suites acumuladas ----------
 const harness = gitBlob(commit, 'supabase/tests/f0/00_harness.sql').toString('utf8');
@@ -118,33 +148,52 @@ const revertChecks = [];
 for (const step of [...steps].reverse()) {
   const m = migrations.find((x) => x.key === step.key);
   run(m.revertSql, `reversión de ${m.version}`);
-  const now = state();
+  const now = stateWithoutArchives();
   revertChecks.push({ version: m.version, equals_before: sameState(now, step.before) });
   if (!sameState(now, step.before)) console.log(`  ✗ reversión de ${m.version}: la huella no vuelve al estado previo`);
 }
-const reverted = state();
+const reverted = stateWithoutArchives();
 const snapshotReverted = json(SNAPSHOT_SQL);
-const revertDataDiffs = compareMaps('datos tras revertir', snapshotBase, snapshotReverted);
-console.log(`  ${revertChecks.every((c) => c.equals_before) && sameState(reverted, base) && !revertDataDiffs.length ? '✓' : '✗'} reversión completa: huella = base ${sameState(reverted, base)} · datos = respaldo ${!revertDataDiffs.length}`);
+// Cada archivo es su tabla de origen (que ya no existe) byte a byte, con los datos que tenía justo antes de revertir.
+const archived = archiveTables();
+const archiveChecks = archived.map((t) => {
+  const source = t.replace(`${ARCHIVES.schema}.${ARCHIVES.prefix}`, `${ARCHIVES.schema}.`);
+  const identical = source in afterSuites && !(source in snapshotReverted)
+    && JSON.stringify(snapshotReverted[t]) === JSON.stringify(afterSuites[source]);
+  if (!identical) console.log(`  ✗ archivo ${t}: no es la tabla ${source} tal como estaba antes de revertir`);
+  return { archive: t, source, rows: Number(snapshotReverted[t]?.n ?? -1), identical };
+});
+if (archived.length) console.log(`  ${archiveChecks.every((a) => a.identical) ? '✓' : '✗'} archivos de la reversión (diseño del lote): ${archiveChecks.map((a) => `${a.archive} (${a.rows} filas)`).join(', ')}`);
+const revertDataDiffs = compareMaps('datos tras revertir', snapshotBase, without(snapshotReverted, archived));
+console.log(`  ${revertChecks.every((c) => c.equals_before) && sameState(reverted, base) && !revertDataDiffs.length ? '✓' : '✗'} reversión completa: huella = base ${sameState(reverted, base)}${archived.length ? ' (sin los archivos)' : ''} · datos = respaldo ${!revertDataDiffs.length}`);
 
 // ---------- 4. Reaplicación ----------
 const reapplyChecks = [];
 for (const step of steps) {
   const m = migrations.find((x) => x.key === step.key);
   run(m.sql, `reaplicación de ${m.version}`);
-  const now = state();
+  const now = stateWithoutArchives();
   reapplyChecks.push({ version: m.version, equals_after: sameState(now, step.after) });
+  if (!sameState(now, step.after)) console.log(`  ✗ reaplicación de ${m.version}: la huella no es la de la primera aplicación`);
 }
+const leftover = archiveTables();
+if (leftover.length) console.log(`  ✗ archivos que quedan tras reaplicar: ${leftover.join(', ')}`);
 const snapshotReapplied = json(SNAPSHOT_SQL);
-const reapplyDataDiffs = compareMaps('datos tras reaplicar', snapshotAfter, snapshotReapplied);
-console.log(`  ${reapplyChecks.every((c) => c.equals_after) && !reapplyDataDiffs.length ? '✓' : '✗'} reaplicación: huellas por paso idénticas ${reapplyChecks.every((c) => c.equals_after)} · datos ${!reapplyDataDiffs.length ? 'idénticos' : 'DISTINTOS'}`);
+const reseededNames = Object.keys(RESEEDED);
+const reapplyDataDiffs = compareMaps('datos tras reaplicar', without(snapshotAfter, reseededNames), without(snapshotReapplied, reseededNames));
+const reseededReapplied = reseededHash();
+const reseededDiffs = compareMaps('filas semilla tras reaplicar (sin su marca de tiempo)', reseededAfter, reseededReapplied);
+const reapplyOk = reapplyChecks.every((c) => c.equals_after) && !leftover.length && !reapplyDataDiffs.length && !reseededDiffs.length;
+console.log(`  ${reapplyOk ? '✓' : '✗'} reaplicación: huellas por paso idénticas ${reapplyChecks.every((c) => c.equals_after)} · datos ${!reapplyDataDiffs.length && !reseededDiffs.length ? 'idénticos' : 'DISTINTOS'}${reseededNames.length ? ` (semillas sin ${Object.entries(RESEEDED).map(([t, c]) => `${t}.${c.join('/')}`).join(', ')})` : ''}${archived.length ? ` · archivos recuperados ${!leftover.length}` : ''}`);
 
 const cycle = {
   revert_each_step_equals_previous: revertChecks.every((c) => c.equals_before),
   revert_all_equals_base: sameState(reverted, base),
   data_after_revert_equals_backup: revertDataDiffs.length === 0,
+  revert_archives_identical_to_source: archiveChecks.every((a) => a.identical),
   reapply_each_step_equals_first_apply: reapplyChecks.every((c) => c.equals_after),
-  data_after_reapply_equals_first_apply: reapplyDataDiffs.length === 0,
+  reapply_leaves_no_archives: leftover.length === 0,
+  data_after_reapply_equals_first_apply: reapplyDataDiffs.length === 0 && reseededDiffs.length === 0,
   suites_left_no_data: suiteLeak.length === 0,
 };
 const pass = failedTotal === 0 && Number(residue) === 0 && Object.values(cycle).every(Boolean);
@@ -154,6 +203,8 @@ const result = {
   previous: BATCH_PREVIOUS, base, after_all: afterAll,
   steps: steps.map(({ key, version, name, sha256: hash, before, after, ms, data }) => ({ key, version, name, sha256: hash, before, after, ms, data })),
   suites, tests_total: totalTests, tests_failed: failedTotal, residue: Number(residue), cycle,
+  ...(ARCHIVES ? { revert_archives: { declared: ARCHIVES, found: archiveChecks } } : {}),
+  ...(reseededNames.length ? { reseeded: { columns_ignored: RESEEDED, after_apply: reseededAfter, after_reapply: reseededReapplied } } : {}),
 };
 const out = join(backup, `expected-fingerprint-${BATCH.name}.json`);
 writeJson(out, result);
