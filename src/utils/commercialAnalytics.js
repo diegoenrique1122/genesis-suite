@@ -120,6 +120,7 @@ const TEXT = {
     cohortMonth: 'Cohorte', cohortUnits: 'Unidades', cellAction: 'Ver unidades de la celda',
     best: 'Mejor cohorte con evidencia suficiente', bestNone: 'Ninguna cohorte tiene evidencia suficiente (≥ 5 medidas y ≥ 80 % de cobertura).',
     truncated: 'Se muestran las 24 cohortes más recientes.',
+    exampleNote: 'Modo ejemplo · Datos ficticios: no corresponde a ninguna cartera real.',
     legend: 'Leyenda', legendScale: 'Tasa medida (más intenso = mayor)', legendNoFill: 'Sin color: estado sin tasa o evidencia insuficiente',
     coverage: 'Cobertura de las fuentes', coverageNote: 'Primer registro de cada fuente en esta instancia: antes no hay evidencia histórica y no se reconstruye.',
     coverageNone: 'sin registros',
@@ -233,6 +234,7 @@ const TEXT = {
     cohortMonth: 'Cohort', cohortUnits: 'Units', cellAction: 'See the cell units',
     best: 'Best cohort with sufficient evidence', bestNone: 'No cohort has sufficient evidence (≥ 5 measured and ≥ 80 % coverage).',
     truncated: 'Showing the 24 most recent cohorts.',
+    exampleNote: 'Example mode · Fictional data: it does not belong to any real portfolio.',
     legend: 'Legend', legendScale: 'Measured rate (more intense = higher)', legendNoFill: 'No color: state without a rate or insufficient evidence',
     coverage: 'Source coverage', coverageNote: 'First record of each source in this instance: before it there is no historical evidence and nothing is rebuilt.',
     coverageNone: 'no records',
@@ -524,8 +526,11 @@ export const CSV_COLUMNS = Object.freeze([
   'numerator', 'denominator', 'rate_pct', 'rate_global_pct', 'future', 'unknown_or_uncovered', 'out_of_force', 'note',
 ]);
 
-/** CSV de agregados de una respuesta FUNNEL o COHORT (sin identificadores ni nombres). Líneas CRLF. */
-export function analyticsCsv(data, locale = 'es') {
+/**
+ * CSV de agregados de una respuesta FUNNEL o COHORT (sin identificadores ni nombres). Líneas CRLF.
+ * F7.3: `example` (Modo Ejemplo) añade una primera fila NOTE/EXAMPLE que lo declara como datos ficticios.
+ */
+export function analyticsCsv(data, locale = 'es', { example = false } = {}) {
   if (!data || !['FUNNEL', 'COHORT'].includes(data.view)) return `${CSV_COLUMNS.join(',')}\r\n`;
   const t = analyticsText(locale);
   const scope = data.scope === 'ADMIN' ? 'ADMIN' : 'COACH';
@@ -539,6 +544,7 @@ export function analyticsCsv(data, locale = 'es') {
   const rows = [];
   const add = (row) => rows.push({ ...base, ...row });
   const stageLabel = (id) => t.stages[scope][id] || id;
+  if (example) add({ section: 'NOTE', id: 'EXAMPLE', label: t.exampleNote, state: 'FICTIONAL' });
 
   if (data.view === 'FUNNEL') {
     for (const row of funnelRows(data)) {
@@ -619,8 +625,8 @@ export function analyticsCsv(data, locale = 'es') {
   return `${[CSV_COLUMNS.join(','), ...lines].join('\r\n')}\r\n`;
 }
 
-/** Nombre del archivo CSV (sin datos personales). */
-export function csvFileName(data) {
+/** Nombre del archivo CSV (sin datos personales). F7.3: `example` lo marca como datos ficticios. */
+export function csvFileName(data, { example = false } = {}) {
   const day = String(data?.cut || '').slice(0, 10) || 'sin-corte';
-  return `genesis-analitica-${String(data?.scope || 'coach').toLowerCase()}-${String(data?.view || 'funnel').toLowerCase()}-${String(data?.range || '').toLowerCase()}-${day}.csv`;
+  return `genesis-${example ? 'ejemplo-datos-ficticios' : 'analitica'}-${String(data?.scope || 'coach').toLowerCase()}-${String(data?.view || 'funnel').toLowerCase()}-${String(data?.range || '').toLowerCase()}-${day}.csv`;
 }

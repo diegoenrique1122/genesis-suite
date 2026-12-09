@@ -8,7 +8,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import {
   Users, Activity, ArrowRight, ShieldCheck,
   Settings, UserPlus, MessageSquare, Globe, Copy, Check, X, Lock,
-  ChartNoAxesCombined, Inbox, Funnel
+  ChartNoAxesCombined, Inbox, Funnel, Bell, FlaskConical, AlertTriangle, RotateCcw
 } from 'lucide-react';
 import CoachInvitations from '../components/CoachInvitations';
 import CoachTriagePanel from '../components/CoachTriagePanel';
@@ -30,9 +30,25 @@ import {
 } from '../components/ui/GenesisUi';
 import { BootTask } from '../components/session/BootIndicator.jsx';
 import { SignOutButton } from '../components/session/SessionUi.jsx';
+import HelpCenter, { DemoBanner, HelpButton, TourInvitation } from '../components/guidance/GuidanceUi.jsx';
+import { useGuidedTour } from '../components/guidance/useGuidedTour.jsx';
+import { coachTourProfile } from '../guidance/tours.js';
+import { selectGuides } from '../guidance/playbook.js';
+import { guidanceText } from '../guidance/guidanceText.js';
+import { buildDemoPortfolio } from '../guidance/demoPortfolio.js';
+import { createDemoClient } from '../guidance/demoClient.js';
+import { demoPaletteItems } from '../guidance/demoActions.js';
+import { isTrainerProV2WriteEnabled } from '../utils/trainerProFlags.js';
+import { useSessionState } from '../session/sessionStore.js';
 
 // F7.2 de diciembre: «Embudos y cohortes» se descarga solo al abrir su vista (Coach Élite); el resto del panel no la carga.
 const CommercialAnalyticsPanel = lazy(() => import('../components/CommercialAnalyticsPanel'));
+
+// F7.3 de diciembre · Modo Ejemplo: cartera ficticia en memoria con los mismos componentes («Hoy», «Tablero de flujo», paleta
+// y, en Élite, «Embudos y cohortes»). Los paneles reciben un cliente de memoria; lo que llevaría a datos reales (fichas, chat,
+// ajustes, notificaciones, códigos, invitaciones) avisa «Acción deshabilitada en modo ejemplo». Cerrar sesión y la
+// inactividad de F7.2b siguen siendo reales. Recargar o cambiar de cuenta descarta la demo (vive solo en el estado).
+const DEMO_PLANS = ['IGNICION', 'EVOLUCION', 'ELITE'];
 
 const formatRosterActivityDate = (dateKey, emptyLabel = 'Sin registro') => {
   if (!dateKey || typeof dateKey !== 'string') return emptyLabel;
@@ -50,10 +66,25 @@ export default function CoachDashboard() {
   const { locale } = useLocale();
   const copy = (es, en) => (locale === 'en' ? en : es);
 
+  const { userId } = useSessionState();
+  const g = guidanceText(locale);
+
   const [loading, setLoading] = useState(true);
+  // F7.3: si la carga real falla se muestra su error (con reintento), nunca un estado vacío engañoso.
+  const [loadError, setLoadError] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const [coachProfile, setCoachProfile] = useState(null);
   const [roster, setRoster] = useState([]);
   const [stats, setStats] = useState({ total: 0, pending: 0, active: 0, waiting: 0 });
+
+  // F7.3: Ayuda (Playbook) y Modo Ejemplo. La demo guarda los parámetros de la vista real para restaurarlos al salir.
+  const [helpOpen, setHelpOpen] = useState(false);
+  const closeHelp = useCallback(() => setHelpOpen(false), []);
+  const [demo, setDemo] = useState(null);
+  const [demoNotice, setDemoNotice] = useState(null);
+  const showDemoNotice = useCallback((label = '') => {
+    setDemoNotice((current) => ({ id: (current?.id || 0) + 1, label }));
+  }, []);
 
   // F7.1: la vista vive en la URL (?view=today&layout=board): recarga, enlaces directos y Atrás/Adelante la conservan.
   const [searchParams, setSearchParams] = useSearchParams();
@@ -184,7 +215,11 @@ const fetchDashboardData = useCallback(async () => {
           (athlete) => !athlete.program
         ).length,
       });
-    } catch (err) { console.error("Error:", err); } finally { setLoading(false); }
+      setLoadError(false);
+    } catch (err) {
+      console.error("Error:", err);
+      setLoadError(true);
+    } finally { setLoading(false); }
     }, [navigate]);
   useEffect(() => {
     let cancelled = false;
@@ -218,8 +253,58 @@ const fetchDashboardData = useCallback(async () => {
   };
 
 
+  const retryLoad = useCallback(async () => {
+    setRetrying(true);
+    try {
+      await fetchDashboardData();
+    } finally {
+      setRetrying(false);
+    }
+  }, [fetchDashboardData]);
+
+  // ------------------------------------------------------------------ F7.3 · Modo Ejemplo
+  const enterDemo = useCallback(() => {
+    const plan = theme?.role === 'SUPER_ADMIN' ? 'ELITE' : DEMO_PLANS.includes(coachProfile?.b2b_plan) ? coachProfile?.b2b_plan : 'IGNICION';
+    const now = new Date();
+    const portfolio = buildDemoPortfolio({ plan, now, v2Write: isTrainerProV2WriteEnabled() });
+    setDemo({ id: now.getTime(), portfolio, client: createDemoClient(portfolio), saved: searchParams.toString() });
+    setDemoNotice(null);
+    setHelpOpen(false);
+    selectView('TODAY', { layout: 'list' });
+  }, [theme?.role, coachProfile?.b2b_plan, searchParams, selectView]);
+
+  // Salir: se descarta la memoria de la demo y la vista real vuelve por su camino habitual (parámetros guardados y lectura).
+  const exitDemo = useCallback(() => {
+    const saved = demo?.saved ?? '';
+    setDemo(null);
+    setDemoNotice(null);
+    setHelpOpen(false);
+    setSearchParams(new URLSearchParams(saved), { replace: true });
+    void fetchDashboardData();
+  }, [demo, setSearchParams, fetchDashboardData]);
+
+  // ------------------------------------------------------------------ F7.3 · Recorrido y Playbook
+  const tourRole = theme?.role === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'COACH';
+  const tourProfile = coachTourProfile({ role: tourRole, coachPlan: coachProfile?.b2b_plan ?? null });
+  const v2Write = isTrainerProV2WriteEnabled();
+  const tourContext = useMemo(() => ({
+    role: tourRole,
+    analytics: analyticsAllowed,
+    // Misma compuerta que «Marca y apariencia · Élite» en Ajustes.
+    whiteLabel: coachProfile?.b2b_plan === 'ELITE',
+    v2Write,
+  }), [tourRole, analyticsAllowed, coachProfile?.b2b_plan, v2Write]);
+  const tour = useGuidedTour({ userId, profile: tourProfile, locale, context: tourContext });
+  const startTour = tour.start;
+  const guides = useMemo(() => selectGuides(tourProfile, tourContext, locale), [tourProfile, tourContext, locale]);
+  // Desde la Ayuda: primero se cierra su diálogo (el foco vuelve a «Ayuda», que será el origen) y después empieza el recorrido.
+  const startTourFromHelp = useCallback(() => {
+    setHelpOpen(false);
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => startTour(null)));
+  }, [startTour]);
+
   // Paleta: solo lo ya cargado (roster autorizado del coach); destinos filtrados por el plan del coach.
-  const paletteItems = useMemo(() => buildCoachPaletteItems({
+  const realPaletteItems = useMemo(() => buildCoachPaletteItems({
     locale,
     role: theme?.role === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'COACH',
     coachPlan: coachProfile?.b2b_plan ?? null,
@@ -227,10 +312,19 @@ const fetchDashboardData = useCallback(async () => {
     invitationsVisible: isCoachAthleteInvitationsEnabled() && canCoachSellAthletePlan(coachProfile?.b2b_plan, 'IGNICION'),
     analyticsVisible: analyticsAllowed,
   }), [locale, theme?.role, coachProfile?.b2b_plan, roster, analyticsAllowed]);
+  // En la demo las vistas siguen funcionando; el resto (y los atletas ficticios) solo avisa: no hay destino real.
+  const paletteItems = useMemo(
+    () => (demo ? demoPaletteItems(realPaletteItems, demo.portfolio.roster, locale) : realPaletteItems),
+    [demo, realPaletteItems, locale],
+  );
 
   const handlePaletteSelect = useCallback((item) => {
     const action = item?.action;
     if (!action) return;
+    if (demo && action.type !== 'view') {
+      showDemoNotice(action.label || item.label || '');
+      return;
+    }
     if (action.type === 'view') {
       selectView(action.view, { layout: action.view === 'TODAY' ? action.layout || 'list' : undefined });
     } else if (action.type === 'navigate') {
@@ -245,20 +339,46 @@ const fetchDashboardData = useCallback(async () => {
         target?.focus({ preventScroll: true });
       });
     }
-  }, [navigate, selectView]);
+  }, [navigate, selectView, demo, showDemoNotice]);
 
   // F7.2b: la carga del panel es una tarea de la capa de arranque (un solo indicador desde Login).
   if (loading) return <BootTask name="coach-dashboard" />;
 
+  // F7.3: en la demo, roster, recuentos y plazas salen de la cartera ficticia; los datos reales siguen en su estado.
+  const viewRoster = demo ? demo.portfolio.roster : roster;
+  const viewStats = demo ? demo.portfolio.stats : stats;
+  const showLoadError = loadError && !demo;
   const brand = theme?.brandColor || '#3b82f6';
-  const isElite = coachProfile?.b2b_plan === 'ELITE';
+  const isElite = (demo ? demo.portfolio.plan : coachProfile?.b2b_plan) === 'ELITE';
   // Venta de códigos y tope de atletas activos desde la fuente única de planes (F0). El servidor aplica lo mismo.
   const canSellEvo = canCoachSellAthletePlan(coachProfile?.b2b_plan, 'EVOLUCION');
   const canSellElite = canCoachSellAthletePlan(coachProfile?.b2b_plan, 'ELITE');
   // Plazas: SIEMPRE la respuesta del servidor (activos, programados y en pausa vigentes frente al tope del plan).
-  const seatState = capacity.state;
+  // En la demo, las de la cartera ficticia, rotuladas como ejemplo.
+  const seatState = demo ? demo.portfolio.capacity : capacity.state;
   const seatLimit = seatState ? (seatState.serverLimit ?? seatState.limit) : null;
-  const invitationsVisible = isCoachAthleteInvitationsEnabled() && canCoachSellAthletePlan(coachProfile?.b2b_plan, 'IGNICION');
+  const seatLabel = demo ? g.demoSeats : copy('Plazas del plan', 'Plan seats');
+  const invitationsVisible = !demo && isCoachAthleteInvitationsEnabled() && canCoachSellAthletePlan(coachProfile?.b2b_plan, 'IGNICION');
+  const demoEnterButton = (
+    <button type="button" className="genesis-demo-cta genesis-press" onClick={enterDemo} data-testid="demo-enter">
+      <FlaskConical size={16} aria-hidden="true" />
+      {g.demoEnter}
+    </button>
+  );
+  const loadErrorState = (
+    <GenesisEmptyState
+      icon={AlertTriangle}
+      title={g.loadErrorTitle}
+      description={g.loadErrorText}
+      className="genesis-load-error"
+      action={(
+        <button type="button" className="genesis-demo-cta genesis-press" onClick={() => void retryLoad()} disabled={retrying} data-testid="coach-load-retry">
+          <RotateCcw size={16} aria-hidden="true" />
+          {g.retry}
+        </button>
+      )}
+    />
+  );
 
   // Un código sin asignar no se puede copiar (en ES y en EN): se decide por el dato, no por el texto mostrado.
   const pendingCode = copy('Pendiente Súper Admin', 'Pending Super Admin');
@@ -293,8 +413,8 @@ const fetchDashboardData = useCallback(async () => {
 
   // Plazas en la barra lateral (escritorio). En «Mi Tribu» se repiten en el resumen (también en móvil).
   const seatIndicator = seatState ? (
-    <div className="genesis-cc__seat" data-testid="coach-seat-indicator" data-state={seatState.atLimit ? 'full' : 'available'}>
-      <span>{copy('Plazas del plan', 'Plan seats')}</span>
+    <div className="genesis-cc__seat" data-testid="coach-seat-indicator" data-state={seatState.atLimit ? 'full' : 'available'} data-demo={demo ? 'true' : undefined}>
+      <span>{seatLabel}</span>
       <strong>{seatState.active} / {seatLimit}</strong>
       {seatState.atLimit ? <span className="genesis-text-warning">{copy('Tope alcanzado', 'Limit reached')}</span> : null}
     </div>
@@ -305,22 +425,33 @@ const fetchDashboardData = useCallback(async () => {
     </div>
   ) : null;
 
+  const iconButtonClass = 'genesis-control genesis-press grid min-h-11 min-w-11 place-items-center text-neutral-400 transition-colors hover:bg-white/5 hover:text-white';
   const actions = (
     <>
+      <HelpButton locale={locale} onOpen={() => setHelpOpen(true)} />
+
       <button
         type="button"
-        onClick={() => navigate('/coach/settings')}
-        className="genesis-control genesis-press grid min-h-11 min-w-11 place-items-center text-neutral-400 transition-colors hover:bg-white/5 hover:text-white"
+        onClick={() => (demo ? showDemoNotice(g.demoSettings) : navigate('/coach/settings'))}
+        className={iconButtonClass}
         aria-label={copy('Ajustes', 'Settings')}
+        data-tour="settings"
       >
         <Settings size={18} />
       </button>
 
-      <NotificationCenter
-        panelClass="bg-[#111] text-white"
-        borderClass="border-neutral-800"
-        accentClass="text-blue-400"
-      />
+      {/* En la demo no se leen notificaciones reales (ni sondeo ni canal en tiempo real). */}
+      {demo ? (
+        <button type="button" onClick={() => showDemoNotice(g.demoNotifications)} className={iconButtonClass} aria-label={g.demoNotifications} data-testid="demo-notifications">
+          <Bell size={18} aria-hidden="true" />
+        </button>
+      ) : (
+        <NotificationCenter
+          panelClass="bg-[#111] text-white"
+          borderClass="border-neutral-800"
+          accentClass="text-blue-400"
+        />
+      )}
 
       <SignOutButton className="genesis-control genesis-press grid min-h-11 min-w-11 place-items-center text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-300" />
     </>
@@ -334,7 +465,12 @@ const fetchDashboardData = useCallback(async () => {
       currentLabel={currentLabel}
       sidebarExtra={seatIndicator}
       sidebarFooter={<LocaleToggle compact className="w-full justify-center" />}
-      palette={{ items: paletteItems, onSelect: handlePaletteSelect, coverage: copy(`${roster.length} atletas del roster`, `${roster.length} roster athletes`) }}
+      banner={demo ? <DemoBanner locale={locale} notice={demoNotice} onExit={exitDemo} /> : null}
+      palette={{
+        items: paletteItems,
+        onSelect: handlePaletteSelect,
+        coverage: demo ? g.demoCoverage(viewRoster.length) : copy(`${roster.length} atletas del roster`, `${roster.length} roster athletes`),
+      }}
       eyebrow={copy('Portal Coach', 'Coach Portal')}
       title={`${copy('Hola', 'Hello')}, ${coachFirstName}`}
       description={copy(
@@ -345,6 +481,9 @@ const fetchDashboardData = useCallback(async () => {
       navigation={navigation}
       actions={actions}
     >
+        {tour.invite && !demo && !showLoadError ? (
+          <TourInvitation locale={locale} onStart={(origin) => startTour(origin)} onDismiss={tour.dismissInvitation} />
+        ) : null}
 {/* ========================================================= */}
         {/* PESTAÑA 1: MI TRIBU (COMMAND CENTER ORIGINAL) */}
         {/* ========================================================= */}
@@ -356,36 +495,40 @@ const fetchDashboardData = useCallback(async () => {
                   {copy('Prioridad operativa', 'Operational priority')}
                 </p>
                 <h2 className="mt-2 text-xl font-black tracking-tight text-white">
-                  {stats.pending}{' '}
+                  {viewStats.pending}{' '}
                   {copy('auditorías pendientes', 'pending reviews')}
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-neutral-400">
-                  {stats.waiting}{' '}
+                  {viewStats.waiting}{' '}
                   {copy(
                     'atletas esperan activación.',
                     'athletes are waiting for activation.'
                   )}
                 </p>
-                {stats.total > 0 && (
+                {viewStats.total > 0 && (
                   <div className="mt-5">
                     <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
                       <span className="text-neutral-300">
                         {copy('Programas activos', 'Active programs')}
                       </span>
                       <span className="font-semibold tabular-nums text-white">
-                        {stats.active} / {stats.total}
+                        {viewStats.active} / {viewStats.total}
                       </span>
                     </div>
                     <meter
                       className="genesis-roster-meter"
                       min={0}
-                      max={stats.total}
-                      value={stats.active}
+                      max={viewStats.total}
+                      value={viewStats.active}
                       aria-label={copy('Atletas con programa activo', 'Athletes with an active program')}
                     />
                   </div>
                 )}
-                {seatState ? (
+                {seatState && demo ? (
+                  <p data-testid="coach-seat-usage" data-state={seatState.atLimit ? 'full' : 'available'} data-demo="true" className="mt-4 text-xs text-neutral-400">
+                    {seatLabel}: <span className="font-semibold tabular-nums text-white">{seatState.active} / {seatLimit}</span>
+                  </p>
+                ) : seatState ? (
                   <p data-testid="coach-seat-usage" data-state={seatState.atLimit ? 'full' : 'available'} className="mt-4 text-xs text-neutral-400">
                     {copy('Plazas del plan', 'Plan seats')}: <span className="font-semibold tabular-nums text-white">{seatState.active} / {seatLimit}</span>
                     <span className="mt-1 block text-[11px] text-neutral-400">
@@ -399,7 +542,7 @@ const fetchDashboardData = useCallback(async () => {
                       </span>
                     )}
                   </p>
-                ) : capacity.status === 'unavailable' ? (
+                ) : capacity.status === 'unavailable' && !demo ? (
                   <p data-testid="coach-seat-usage" data-state="unavailable" className="mt-4 text-xs text-neutral-400">
                     {copy('Plazas del plan: no se pudieron consultar ahora. El servidor aplica el tope igualmente al activar.', 'Plan seats: could not be read right now. The server still enforces the limit on activation.')}
                   </p>
@@ -409,21 +552,21 @@ const fetchDashboardData = useCallback(async () => {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:col-span-3">
                 <GenesisMetric
                   label={copy('Roster', 'Roster')}
-                  value={stats.total}
+                  value={viewStats.total}
                   icon={Users}
                   accent={brand}
                 />
 
                 <GenesisMetric
                   label={copy('Activos', 'Active')}
-                  value={stats.active}
+                  value={viewStats.active}
                   icon={ShieldCheck}
                   accent={brand}
                 />
 
                 <GenesisMetric
                   label={copy('Auditorías', 'Reviews')}
-                  value={stats.pending}
+                  value={viewStats.pending}
                   icon={Activity}
                   accent="#f59e0b"
                 />
@@ -434,7 +577,7 @@ const fetchDashboardData = useCallback(async () => {
               <GenesisSurface
                 as="button"
                 type="button"
-                onClick={() => navigate('/chat')}
+                onClick={() => (demo ? showDemoNotice(g.demoChat) : navigate('/chat'))}
                 className="genesis-lift group flex w-full items-center justify-between gap-4 p-5 text-left hover:border-neutral-600"
                 style={{ '--genesis-accent': brand }}
               >
@@ -482,8 +625,8 @@ const fetchDashboardData = useCallback(async () => {
               <GenesisSurface
                 as="button"
                 type="button"
-                onClick={() => setShowAcquisitionModal(true)}
-                aria-haspopup="dialog"
+                onClick={() => (demo ? showDemoNotice(g.demoCodes) : setShowAcquisitionModal(true))}
+                aria-haspopup={demo ? undefined : 'dialog'}
                 className="genesis-lift group flex w-full items-center justify-between gap-4 p-5 text-left hover:border-neutral-600"
                 style={{ '--genesis-accent': brand }}
               >
@@ -537,7 +680,9 @@ const fetchDashboardData = useCallback(async () => {
               />
 
               <div className="mt-5">
-                {roster.length === 0 ? (
+                {showLoadError ? (
+                  <div role="alert" data-testid="coach-load-error">{loadErrorState}</div>
+                ) : viewRoster.length === 0 ? (
                   <GenesisEmptyState
                     icon={Users}
                     title={copy(
@@ -548,12 +693,14 @@ const fetchDashboardData = useCallback(async () => {
                       'Cuando un atleta se vincule contigo aparecerá aquí con su actividad y estado.',
                       'When an athlete is linked to you, their activity and status will appear here.'
                     )}
+                    action={demo ? null : demoEnterButton}
                   />
                 ) : (
-                  <div className="space-y-3">                  {roster.map((athlete) => (
+                  <div className="space-y-3">                  {viewRoster.map((athlete) => (
                     <button
                       key={athlete.id}
-                      onClick={() => navigate(`/coach/client/${athlete.id}`)}
+                      type="button"
+                      onClick={() => (demo ? showDemoNotice(g.demoFile) : navigate(`/coach/client/${athlete.id}`))}
                       className="genesis-press w-full genesis-bg border genesis-border hover:border-neutral-600 rounded-2xl p-4 transition-colors group text-left"
                     >
                       <div className="flex flex-col lg:flex-row lg:items-center gap-4">
@@ -663,23 +810,41 @@ const fetchDashboardData = useCallback(async () => {
             </GenesisSurface>
           </div>
         )}
+        {/* F7.3: en la demo, los mismos paneles con el cliente de memoria (key distinta: nada se mezcla con la vista real). */}
         {activeTab === 'TODAY' && (
-          <CoachTriagePanel roster={roster} layout={todayLayout} onLayoutChange={(layout) => selectView('TODAY', { layout })} />
+          <CoachTriagePanel
+            key={demo ? `demo-${demo.id}` : 'real'}
+            client={demo ? demo.client : supabase}
+            demo={demo ? { onBlocked: showDemoNotice } : null}
+            roster={viewRoster}
+            layout={todayLayout}
+            onLayoutChange={(layout) => selectView('TODAY', { layout })}
+          />
         )}
         {activeTab === 'ANALYTICS' && analyticsAllowed && (
           <Suspense fallback={<div className="flex justify-center py-10" role="status"><GenesisLoading /></div>}>
-            <CommercialAnalyticsPanel scope="COACH" />
+            <CommercialAnalyticsPanel
+              key={demo ? `demo-${demo.id}` : 'real'}
+              scope="COACH"
+              client={demo ? demo.client : supabase}
+              demo={demo ? { onBlocked: showDemoNotice } : null}
+            />
           </Suspense>
         )}
         {activeTab === 'TRACKING' && (
           <section className="genesis-enter space-y-4">
             <GenesisSectionHeading title={copy('Seguimiento de atletas', 'Athlete tracking')} />
 
-            {roster.length === 0 ? (
+            {showLoadError ? (
+              <GenesisSurface className="p-5" role="alert" data-testid="coach-load-error">
+                {loadErrorState}
+              </GenesisSurface>
+            ) : viewRoster.length === 0 ? (
               <GenesisSurface className="p-5">
                 <GenesisEmptyState
                   icon={Users}
                   title={copy('Aún no tienes atletas asignados.', 'You have no athletes assigned yet.')}
+                  action={demo ? null : demoEnterButton}
                 />
               </GenesisSurface>
             ) : (
@@ -687,25 +852,25 @@ const fetchDashboardData = useCallback(async () => {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <GenesisMetric
                     label={copy('Atletas con autorreporte', 'Athletes with a self-report')}
-                    value={`${roster.filter((athlete) => athlete.activity?.last_manual_date).length} / ${stats.total}`}
+                    value={`${viewRoster.filter((athlete) => athlete.activity?.last_manual_date).length} / ${viewStats.total}`}
                     icon={Users}
                     accent={brand}
                   />
                   <GenesisMetric
                     label={copy('Atletas con datos de wearable', 'Athletes with wearable data')}
-                    value={`${roster.filter((athlete) => athlete.activity?.last_wearable_date).length} / ${stats.total}`}
+                    value={`${viewRoster.filter((athlete) => athlete.activity?.last_wearable_date).length} / ${viewStats.total}`}
                     icon={Activity}
                     accent={brand}
                   />
                 </div>
 
                 <ul className="space-y-3">
-                  {roster.map((athlete) => (
+                  {viewRoster.map((athlete) => (
                     <li key={athlete.id}>
                       <GenesisSurface
                         as="button"
                         type="button"
-                        onClick={() => navigate(`/coach/client/${athlete.id}?tab=overview`)}
+                        onClick={() => (demo ? showDemoNotice(g.demoFile) : navigate(`/coach/client/${athlete.id}?tab=overview`))}
                         className="genesis-press flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4 text-left"
                       >
                         <span className="min-w-0 break-words font-bold text-white">
@@ -863,6 +1028,17 @@ const fetchDashboardData = useCallback(async () => {
           </GenesisSurface>
         ) : null}
       </dialog>
+
+      {/* F7.3: Ayuda (recorrido, Modo Ejemplo y guías del plan) y el recorrido en curso. */}
+      <HelpCenter
+        open={helpOpen}
+        onClose={closeHelp}
+        locale={locale}
+        tour={{ available: Boolean(tour.profile), status: tour.record?.status ?? null, onStart: startTourFromHelp }}
+        demo={{ active: Boolean(demo), onEnter: enterDemo, onExit: exitDemo }}
+        guides={guides}
+      />
+      {tour.element}
     </CommandCenterShell>
   );
 }

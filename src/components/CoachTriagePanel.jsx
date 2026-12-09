@@ -4,6 +4,8 @@
 // Pedir información, felicitar y coordinar renovación abren el chat con un borrador editable que exige confirmación.
 // F7.1: misma lectura y mismas acciones en dos disposiciones, «Decisiones de hoy» (lista) y «Tablero de flujo» (columnas a
 // partir del roster ya cargado). Cambiar de disposición con los filtros por defecto no vuelve a leer.
+// F7.3: en Modo Ejemplo (`demo`) el cliente es el de memoria; «Revisar», las acciones de chat y «Abrir ficha» no navegan:
+// avisan «Acción deshabilitada en modo ejemplo». Aplazar, descartar y reabrir cambian solo la memoria de la demo.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Inbox, Loader2, RefreshCw, Search, X } from 'lucide-react';
@@ -101,7 +103,7 @@ function cardActions(card) {
   return [...nav, 'REOPEN', ...(card.state !== 'DISMISSED' && offered.includes('DISMISS') ? ['DISMISS'] : [])];
 }
 
-export default function CoachTriagePanel({ client = supabase, roster = null, layout = 'list', onLayoutChange = null }) {
+export default function CoachTriagePanel({ client = supabase, roster = null, layout = 'list', onLayoutChange = null, demo = null }) {
   const navigate = useNavigate();
   const { locale } = useLocale();
   const lang = locale === 'en' ? 'en' : 'es';
@@ -216,6 +218,10 @@ export default function CoachTriagePanel({ client = supabase, roster = null, lay
   };
 
   const onAction = (action, card) => {
+    if (demo && (action === 'REVIEW' || isChatAction(action))) {
+      demo.onBlocked?.(labels.actions[action]);
+      return;
+    }
     if (action === 'REVIEW') {
       const target = linkTarget(card);
       if (target) navigate(target.path);
@@ -297,7 +303,7 @@ export default function CoachTriagePanel({ client = supabase, roster = null, lay
         action={(
           <div className="flex flex-wrap items-center gap-2">
             {onLayoutChange ? (
-              <div className="genesis-layout-switch" role="group" aria-label={t.layout} style={{ '--index': board ? 1 : 0 }} data-testid="triage-layout">
+              <div className="genesis-layout-switch" role="group" aria-label={t.layout} style={{ '--index': board ? 1 : 0 }} data-testid="triage-layout" data-tour="today-layout">
                 <span className="genesis-layout-switch__pill" aria-hidden="true" />
                 <button type="button" aria-pressed={!board} onClick={() => onLayoutChange('list')} data-layout="list">{t.list}</button>
                 <button type="button" aria-pressed={board} onClick={() => onLayoutChange('board')} data-layout="board">{t.board}</button>
@@ -319,6 +325,7 @@ export default function CoachTriagePanel({ client = supabase, roster = null, lay
             return (
               <button key={item || 'ALL'} type="button" aria-pressed={queue === item} onClick={() => setQueue(item)}
                 data-testid={`triage-queue-${item || 'ALL'}`}
+                data-tour={`today-queue-${item || 'ALL'}`}
                 className={`genesis-control inline-flex items-center gap-2 border px-3 text-xs font-bold ${queue === item ? 'border-white bg-white text-black' : 'border-neutral-700 text-neutral-300 hover:bg-white/5'}`}>
                 {item ? labels.queues[item] : t.all}
                 {count != null ? <span className="tabular-nums">{count}</span> : null}
@@ -389,7 +396,8 @@ export default function CoachTriagePanel({ client = supabase, roster = null, lay
         </GenesisSurface>
       ) : board ? (
         <CoachFlowBoard roster={roster} cards={cards} envelope={envelope} cursor={cursor} loadingMore={loadingMore}
-          onLoadMore={() => void loadMore()} locale={lang} renderActions={renderActions} />
+          onLoadMore={() => void loadMore()} locale={lang} renderActions={renderActions}
+          onOpenFile={demo ? (label) => demo.onBlocked?.(label) : null} />
       ) : cards.length === 0 ? (
         <GenesisSurface className="p-5" data-testid="triage-empty">
           <GenesisEmptyState icon={Inbox} title={t.emptyTitle[state]} description={t.emptyText} />

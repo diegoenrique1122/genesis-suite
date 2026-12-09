@@ -66,7 +66,8 @@ const COPY = {
   },
 };
 
-export default function CoachFlowBoard({ roster, cards, envelope, cursor, loadingMore, onLoadMore, locale = 'es', renderActions }) {
+// F7.3: `onOpenFile` (Modo Ejemplo) sustituye la navegación a la ficha: los atletas ficticios no abren fichas reales.
+export default function CoachFlowBoard({ roster, cards, envelope, cursor, loadingMore, onLoadMore, locale = 'es', renderActions, onOpenFile = null }) {
   const navigate = useNavigate();
   const lang = locale === 'en' ? 'en' : 'es';
   const t = COPY[lang];
@@ -133,8 +134,8 @@ export default function CoachFlowBoard({ roster, cards, envelope, cursor, loadin
                             </div>
                           );
                         })}
-                        {item.cards.length === 0 && item.inRoster && UUID_RE.test(String(item.athleteId)) ? (
-                          <button type="button" onClick={() => navigate(`/coach/client/${item.athleteId}?tab=${fileTab}`)} aria-label={`${t.openFile}: ${item.name || '—'}`}
+                        {item.cards.length === 0 && item.inRoster && (onOpenFile || UUID_RE.test(String(item.athleteId))) ? (
+                          <button type="button" onClick={() => (onOpenFile ? onOpenFile(t.openFile) : navigate(`/coach/client/${item.athleteId}?tab=${fileTab}`))} aria-label={`${t.openFile}: ${item.name || '—'}`}
                             className="genesis-control genesis-press mt-2 inline-flex items-center gap-2 border border-[var(--genesis-border)] px-3 text-xs font-bold text-[var(--genesis-text)]">
                             {t.openFile}<ArrowRight size={14} aria-hidden="true" />
                           </button>

@@ -5,6 +5,8 @@
 //   su denominador y su estado (nunca solo color). Una línea de lectura describe la marca bajo el puntero o el foco.
 // - Detalle al pulsar una etapa o una celda: paginado (25), con los campos mínimos y enlaces autorizados (ficha y chat).
 // - CSV de agregados sin identificadores. Contrato: docs/F7_2_METRICS_CONTRACT.md.
+// - F7.3: `client` permite el cliente en memoria del Modo Ejemplo; con `demo` el CSV se declara de ejemplo (nombre y fila
+//   NOTE/EXAMPLE) y se construye solo con los datos ficticios. Los identificadores ficticios no generan enlaces.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -54,7 +56,7 @@ function Indicator({ locale, id, title, numerator, denominator, rate, notes = []
   );
 }
 
-export default function CommercialAnalyticsPanel({ scope = 'COACH', onOpenCoach = null }) {
+export default function CommercialAnalyticsPanel({ scope = 'COACH', onOpenCoach = null, client = supabase, demo = null }) {
   const { locale } = useLocale();
   const t = analyticsText(locale);
   const navigate = useNavigate();
@@ -64,7 +66,7 @@ export default function CommercialAnalyticsPanel({ scope = 'COACH', onOpenCoach 
   const filters = useMemo(() => analyticsStateFromParams(new URLSearchParams(query), scope), [query, scope]);
   const { tab, range, measure, plan } = filters;
   const [zone, setZone] = useState(browserTimeZone);
-  const [cache] = useState(() => createAnalyticsCache((request) => fetchCommercialAnalytics(supabase, request)));
+  const [cache] = useState(() => createAnalyticsCache((request) => fetchCommercialAnalytics(client, request)));
 
   const request = useMemo(() => aggregatePayload({ scope, tab: filters.tab, range: filters.range, plan: filters.plan, zone }), [scope, filters, zone]);
   const requestKey = cacheKey(request.action, request.payload);
@@ -152,11 +154,12 @@ export default function CommercialAnalyticsPanel({ scope = 'COACH', onOpenCoach 
 
   const exportCsv = () => {
     if (!data) return;
-    const blob = new Blob(['﻿', analyticsCsv(data, locale)], { type: 'text/csv;charset=utf-8' });
+    const example = Boolean(demo);
+    const blob = new Blob(['﻿', analyticsCsv(data, locale, { example })], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = csvFileName(data);
+    link.download = csvFileName(data, { example });
     link.hidden = true;
     document.body.append(link);
     link.click();

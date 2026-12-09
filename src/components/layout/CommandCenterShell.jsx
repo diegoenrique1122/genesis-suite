@@ -2,20 +2,42 @@
 // deslizante), plazas y pie con el idioma. Móvil: barra superior compacta y navegación horizontal fija bajo ella. Siempre:
 // ubicación actual, botón visible de búsqueda rápida (Ctrl+K / Cmd+K) y las acciones permitidas de la pantalla.
 // La marca (logo del coach Élite o del Super Admin, firma Génesis OS) sale de ThemeContext como en GenesisAppShell.
+// F7.3: la firma de la plataforma va acoplada al pie de la barra lateral (en el flujo: no tapa el idioma); la barra lateral se
+// puede contraer a un riel de iconos (preferencia del dispositivo); `banner` añade una segunda fila fija a la barra superior
+// (Modo Ejemplo) y los controles llevan `data-tour` para los recorridos guiados.
 import { useCallback, useEffect, useState } from 'react';
-import { Layers3, Search } from 'lucide-react';
+import { Layers3, PanelLeftClose, PanelLeftOpen, Search } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 import CommandPalette from '../CommandPalette.jsx';
+import PlatformSignature from '../PlatformSignature.jsx';
+import { registerSignatureDock } from './signatureDock.js';
 
 const COPY = {
-  es: { skip: 'Saltar al contenido', location: 'Ubicación actual', search: 'Búsqueda rápida', primary: 'Navegación principal', sections: 'Secciones', shortcut: 'Ctrl K' },
-  en: { skip: 'Skip to content', location: 'Current location', search: 'Quick search', primary: 'Primary navigation', sections: 'Sections', shortcut: 'Ctrl K' },
+  es: { skip: 'Saltar al contenido', location: 'Ubicación actual', search: 'Búsqueda rápida', primary: 'Navegación principal', sections: 'Secciones', shortcut: 'Ctrl K', collapse: 'Contraer barra lateral', expand: 'Expandir barra lateral' },
+  en: { skip: 'Skip to content', location: 'Current location', search: 'Quick search', primary: 'Primary navigation', sections: 'Sections', shortcut: 'Ctrl K', collapse: 'Collapse sidebar', expand: 'Expand sidebar' },
+};
+
+// Preferencia del dispositivo (no de la cuenta): barra lateral expandida o contraída en escritorio.
+const SIDEBAR_KEY = 'genesis.cc.sidebar.v1';
+const readSidebarCollapsed = () => {
+  try {
+    return window.localStorage.getItem(SIDEBAR_KEY) === 'collapsed';
+  } catch {
+    return false;
+  }
+};
+const writeSidebarCollapsed = (collapsed) => {
+  try {
+    window.localStorage.setItem(SIDEBAR_KEY, collapsed ? 'collapsed' : 'expanded');
+  } catch {
+    // Almacenamiento no disponible: la preferencia dura solo esta visita.
+  }
 };
 
 const joinClasses = (...classes) => classes.filter(Boolean).join(' ');
 
 /** Navegación con píldora deslizante: la posición es --index × (alto o ancho de un elemento), sin medir el DOM. */
-export function CommandCenterNav({ items, orientation = 'vertical', label }) {
+export function CommandCenterNav({ items, orientation = 'vertical', label, compact = false }) {
   const index = items.findIndex((item) => item.active);
   return (
     <nav className="genesis-cc-nav" data-orientation={orientation} aria-label={label}>
@@ -32,6 +54,8 @@ export function CommandCenterNav({ items, orientation = 'vertical', label }) {
               disabled={item.disabled}
               onClick={item.onSelect}
               data-view={item.id}
+              data-tour={`nav-${item.id}`}
+              title={compact ? item.label : undefined}
             >
               {Icon ? <Icon size={orientation === 'vertical' ? 17 : 16} aria-hidden="true" className="shrink-0" /> : null}
               <span>{item.label}</span>
@@ -67,6 +91,7 @@ export default function CommandCenterShell({
   sidebarExtra = null,
   sidebarFooter = null,
   palette = null,
+  banner = null,
   className = '',
   mainLabel = '',
   children,
@@ -79,6 +104,16 @@ export default function CommandCenterShell({
   const [paletteOpen, setPaletteOpen] = useState(false);
   const openPalette = useCallback(() => setPaletteOpen(true), []);
   const closePalette = useCallback(() => setPaletteOpen(false), []);
+  const [collapsed, setCollapsed] = useState(readSidebarCollapsed);
+  const toggleSidebar = useCallback(() => {
+    setCollapsed((current) => {
+      writeSidebarCollapsed(!current);
+      return !current;
+    });
+  }, []);
+
+  // Hueco de la firma en la barra lateral: mientras el Command Center está montado, la firma flotante cede su sitio.
+  useEffect(() => registerSignatureDock(), []);
 
   // Ctrl+K / Cmd+K abre la búsqueda rápida desde cualquier punto de la pantalla.
   useEffect(() => {
@@ -101,21 +136,45 @@ export default function CommandCenterShell({
   );
 
   return (
-    <div className={joinClasses('genesis-app-shell genesis-cc', className)} style={{ '--genesis-accent': accent }}>
+    <div
+      className={joinClasses('genesis-app-shell genesis-cc', className)}
+      style={{ '--genesis-accent': accent }}
+      data-sidebar={collapsed ? 'collapsed' : 'expanded'}
+      data-banner={banner ? 'true' : undefined}
+    >
       <a className="genesis-skip-link" href="#genesis-cc-main">{t.skip}</a>
       <div className="genesis-app-shell__ambient" aria-hidden="true" style={{ background: `radial-gradient(circle at 18% 0%, ${accent} 0%, transparent 58%)` }} />
 
-      <aside className="genesis-cc__sidebar" aria-label={workspaceLabel || name}>
-        <div className="genesis-cc__brand">
-          <BrandMark theme={theme} />
-          <div className="genesis-app-shell__brand-copy">
-            <p className="genesis-app-shell__brand-name">{name}</p>
-            {workspaceLabel ? <p className="genesis-app-shell__brand-context" style={{ display: 'block' }}>{workspaceLabel}</p> : null}
+      <aside id="genesis-cc-sidebar" className="genesis-cc__sidebar" aria-label={workspaceLabel || name} data-collapsed={collapsed} data-testid="cc-sidebar">
+        <div className="genesis-cc__sidebar-head">
+          <div className="genesis-cc__brand-row">
+            <div className="genesis-cc__brand">
+              <BrandMark theme={theme} />
+              <div className="genesis-app-shell__brand-copy">
+                <p className="genesis-app-shell__brand-name">{name}</p>
+                {workspaceLabel ? <p className="genesis-app-shell__brand-context" style={{ display: 'block' }}>{workspaceLabel}</p> : null}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="genesis-cc__rail-toggle"
+              onClick={toggleSidebar}
+              aria-controls="genesis-cc-sidebar"
+              aria-expanded={!collapsed}
+              aria-label={collapsed ? t.expand : t.collapse}
+              title={collapsed ? t.expand : t.collapse}
+              data-testid="cc-sidebar-toggle"
+            >
+              {collapsed ? <PanelLeftOpen size={16} aria-hidden="true" /> : <PanelLeftClose size={16} aria-hidden="true" />}
+            </button>
           </div>
         </div>
-        {navigation.length ? <CommandCenterNav items={navigation} orientation="vertical" label={t.primary} /> : null}
-        {sidebarExtra}
-        {sidebarFooter ? <div className="genesis-cc__sidebar-footer">{sidebarFooter}</div> : null}
+        {navigation.length ? <CommandCenterNav items={navigation} orientation="vertical" label={t.primary} compact={collapsed} /> : null}
+        {sidebarExtra ? <div className="genesis-cc__sidebar-extra">{sidebarExtra}</div> : null}
+        <div className="genesis-cc__sidebar-footer" data-testid="cc-sidebar-footer">
+          {sidebarFooter}
+          <PlatformSignature placement="sidebar" />
+        </div>
       </aside>
 
       <div className="genesis-cc__body">
@@ -139,6 +198,7 @@ export default function CommandCenterShell({
                 aria-keyshortcuts="Control+K Meta+K"
                 aria-label={t.search}
                 data-testid="command-palette-open"
+                data-tour="search"
               >
                 <Search size={16} aria-hidden="true" />
                 <span className="genesis-cc__search-label">{t.search}</span>
@@ -147,6 +207,7 @@ export default function CommandCenterShell({
             ) : null}
             {actions ? <div className="genesis-cc__actions">{actions}</div> : null}
           </div>
+          {banner ? <div className="genesis-cc__banner">{banner}</div> : null}
         </header>
         {navigation.length ? (
           <div className="genesis-cc__mobile-nav">

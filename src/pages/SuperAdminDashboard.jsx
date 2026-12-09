@@ -24,6 +24,9 @@ import { ADMIN_VIEWS, nextViewParams, viewFromParam } from '../utils/commandCent
 import { matchesSearch } from '../utils/searchText.js';
 import { BootTask } from '../components/session/BootIndicator.jsx';
 import { SignOutButton } from '../components/session/SessionUi.jsx';
+import HelpCenter, { HelpButton, TourInvitation } from '../components/guidance/GuidanceUi.jsx';
+import { useGuidedTour } from '../components/guidance/useGuidedTour.jsx';
+import { useSessionState } from '../session/sessionStore.js';
 
 // F7.2 de diciembre: «Embudos y cohortes» se descarga solo al abrir su vista; el resumen, los atletas y los ajustes no la cargan.
 const CommercialAnalyticsPanel = lazy(() => import('../components/CommercialAnalyticsPanel'));
@@ -38,6 +41,8 @@ const ADMIN_THEMES = [
 ];
 
 const LIFECYCLE_RECOVERY_STORAGE_KEY = 'genesis_lifecycle_recovery_v1';
+
+const ADMIN_TOUR_CONTEXT = Object.freeze({ role: 'SUPER_ADMIN' });
 
 export default function SuperAdminDashboard() {
   const navigate = useNavigate();
@@ -646,6 +651,18 @@ export default function SuperAdminDashboard() {
     }
   };
 
+  // F7.3 de diciembre · Ayuda y recorrido del Super Admin (panel operativo, licencias, analítica B2B, búsqueda y salida).
+  // Solo explica: no aprueba, suspende ni cambia nada.
+  const { userId } = useSessionState();
+  const [helpOpen, setHelpOpen] = useState(false);
+  const closeHelp = useCallback(() => setHelpOpen(false), []);
+  const tour = useGuidedTour({ userId, profile: 'SUPER_ADMIN', locale, context: ADMIN_TOUR_CONTEXT });
+  const startTour = tour.start;
+  const startTourFromHelp = useCallback(() => {
+    setHelpOpen(false);
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => startTour(null)));
+  }, [startTour]);
+
   // F7.2b: la carga del panel es una tarea de la capa de arranque (un solo indicador desde Login).
   if (loading) return <BootTask name="admin-dashboard" />;
 
@@ -692,6 +709,7 @@ export default function SuperAdminDashboard() {
       palette={{ items: paletteItems, onSelect: handlePaletteSelect, coverage: paletteCoverage }}
       actions={(
         <>
+          <HelpButton locale={locale} onOpen={() => setHelpOpen(true)} />
           <NotificationCenter
             showSystemActivity
             panelClass={activeTheme.card + " " + activeTheme.text}
@@ -701,11 +719,14 @@ export default function SuperAdminDashboard() {
             onNotificationOpen={handleNotificationOpen}
           />
           <LocaleToggle compact className="lg:hidden" />
-          <SignOutButton iconSize={20} className="genesis-control genesis-press grid min-h-11 min-w-11 place-items-center text-red-500 transition-colors hover:text-red-400" />
+          <SignOutButton iconSize={20} dataTour="signout" className="genesis-control genesis-press grid min-h-11 min-w-11 place-items-center text-red-500 transition-colors hover:text-red-400" />
         </>
       )}
     >
       <div className="relative z-10 space-y-10">
+        {tour.invite ? (
+          <TourInvitation locale={locale} onStart={(origin) => startTour(origin)} onDismiss={tour.dismissInvitation} />
+        ) : null}
 
         {lifecycleRecovery && (
           <section className={`${activeTheme.card} border ${activeTheme.border} rounded-2xl p-5 shadow-xl flex flex-col gap-4 md:flex-row md:items-center md:justify-between`}>
@@ -758,7 +779,7 @@ export default function SuperAdminDashboard() {
 
             <AdminAnalytics coaches={allCoaches} athletes={athletes} plan={analyticsPlan} onPlanChange={setAnalyticsPlan} onViewAthletes={viewAthletes} className={`${activeTheme.card} border ${activeTheme.border}`} />
 
-            <div id="genesis-admin-request-queue" tabIndex={-1} className="scroll-mt-28 outline-none flex items-center justify-between border-b border-neutral-800/60 pb-3">
+            <div id="genesis-admin-request-queue" tabIndex={-1} data-tour="admin-requests" className="scroll-mt-28 outline-none flex items-center justify-between border-b border-neutral-800/60 pb-3">
               <div>
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-500">{copy('Cola de solicitudes', 'Request queue')}</p>
                 <p className="mt-1 text-xs opacity-60">{copy('Revisa cambios de licencia y peticiones pendientes.', 'Review license changes and pending requests.')}</p>
@@ -1058,6 +1079,13 @@ export default function SuperAdminDashboard() {
         )}
       </div>
       <AdminChatDock />
+      <HelpCenter
+        open={helpOpen}
+        onClose={closeHelp}
+        locale={locale}
+        tour={{ available: true, status: tour.record?.status ?? null, onStart: startTourFromHelp }}
+      />
+      {tour.element}
     </CommandCenterShell>
   );
 }

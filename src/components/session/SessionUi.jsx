@@ -45,7 +45,7 @@ const useCopy = () => {
  * Salida explícita de los tres roles. Todas las instancias usan la misma operación: un doble clic, dos botones o dos pestañas
  * no lanzan dos salidas desde esta pestaña. `showLabel` pinta el texto junto al icono.
  */
-export function SignOutButton({ className = '', iconSize = 18, showLabel = false, labelClassName = '' }) {
+export function SignOutButton({ className = '', iconSize = 18, showLabel = false, labelClassName = '', dataTour = undefined }) {
   const text = useCopy();
   const session = useSessionState();
   const busy = session.signOut.status !== 'idle';
@@ -57,6 +57,7 @@ export function SignOutButton({ className = '', iconSize = 18, showLabel = false
       aria-label={showLabel ? undefined : text.signOut}
       className={className}
       data-testid="sign-out"
+      data-tour={dataTour}
     >
       <LogOut size={iconSize} aria-hidden="true" />
       {showLabel ? <span className={labelClassName}>{text.signOut}</span> : null}
