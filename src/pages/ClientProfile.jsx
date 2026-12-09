@@ -8,7 +8,7 @@ import GoalChangePanel from '../components/GoalChangePanel';
 import ProtocolReassessmentPanel from '../components/ProtocolReassessmentPanel';
 import { routineStatusOptions } from '../utils/evaluationContract.js';
 import AthleteStatisticsCard from '../components/AthleteStatisticsCard';
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { PROFILE_TABS, paramForView, viewFromParam } from '../utils/commandCenterViews.js';
 import { supabase } from '../supabaseClient';
@@ -17,7 +17,7 @@ import {
   Dumbbell, CheckCircle2, Lock, Plus, MessageSquareQuote, Utensils,
   Target, LayoutDashboard, Camera,
   Save, Calendar, FileText, FileSpreadsheet, Edit3, Bell,
-  X
+  X, Medal
 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { brandInstagramFor } from '../utils/instagramHandle.js';
@@ -46,6 +46,9 @@ import { goalLabel, goalNeedsClarification, goalReviewMessage } from '../utils/g
 import { legacyMacroTotals } from '../utils/legacyMacros.js';
 import ProgressZipButton from '../components/ProgressZipButton';
 import { BootTask } from '../components/session/BootIndicator.jsx';
+
+// F7.4 de diciembre: «Otorgar insignia» (Coach Élite) se descarga y lee datos solo al pulsarlo; abrir la ficha no lo carga.
+const AwardBadgeDialog = lazy(() => import('../components/badges/AwardBadgeDialog.jsx'));
 
 const roundToHalf = (num) => Math.round(num * 2) / 2;
 
@@ -151,6 +154,11 @@ function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = nul
   const canEditTraining = canCoachEditTraining({ coachPlan });
   const canUseDiscipline = canCoachUseEliteModule({ coachPlan, module: 'discipline' });
   const sellablePlans = getSellableAthletePlans(coachPlan);
+  // F7.4: misma acción que en «Insignias», con el atleta de la ficha preseleccionado. El servidor vuelve a comprobar plan,
+  // asignación y estado; el Super Admin no otorga insignias.
+  const canAwardBadges = theme?.role === 'COACH' && coachPlan === 'ELITE' && Boolean(coachProfileId) && athlete?.coach_id === coachProfileId;
+  const [badgeDialog, setBadgeDialog] = useState(null);
+  const closeBadgeDialog = useCallback(() => setBadgeDialog((state) => (state ? { ...state, open: false } : state)), []);
   const [allPhotos, setAllPhotos] = useState([]);
   const [photoLoadFailed, setPhotoLoadFailed] = useState(false);
   const [signedGalleryUrls, setSignedGalleryUrls] = useState({
@@ -806,6 +814,16 @@ function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = nul
                 <h1 className="text-2xl font-black uppercase tracking-tight">{uiText("Expediente 360°", locale)}</h1>
               </div>
               <p className="text-xs text-neutral-400 font-mono mt-0.5">{uiText("Atleta: ", locale)}<span className="font-bold text-white uppercase">{athlete.full_name || uiText("Sin Nombre", locale)}</span>{uiText(" | Plan: ", locale)}<span style={{ color: theme?.brandColor || '#f59e0b' }} className="font-bold">{programPlanLabel(athlete.b2c_plan, locale) || uiText("N/A", locale)}</span></p>
+              {canAwardBadges ? (
+                <button
+                  type="button"
+                  className="genesis-ca__button mt-3"
+                  onClick={() => setBadgeDialog((state) => ({ key: (state?.key ?? 0) + 1, open: true }))}
+                  data-testid="profile-award-badge"
+                >
+                  <Medal size={14} aria-hidden="true" /> {locale === 'en' ? 'Award badge' : 'Otorgar insignia'}
+                </button>
+              ) : null}
             </div>
 
             <div className="flex overflow-x-auto w-full sm:w-auto gap-2 pb-1 scrollbar-hide">
@@ -819,6 +837,18 @@ function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = nul
           </div>
         </div>
       </div>
+
+      {badgeDialog ? (
+        <Suspense fallback={<span role="status" className="sr-only">{locale === 'en' ? 'Loading…' : 'Cargando…'}</span>}>
+          <AwardBadgeDialog
+            key={badgeDialog.key}
+            client={supabase}
+            open={badgeDialog.open}
+            onClose={closeBadgeDialog}
+            athlete={{ id: athlete.id, name: athlete.full_name || '' }}
+          />
+        </Suspense>
+      ) : null}
 
       <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-8">
 

@@ -4,6 +4,7 @@
 // - Super Admin: vistas y acciones administrativas publicadas sobre lo ya cargado (coaches, atletas con nombre/plan/coach y
 //   solicitudes pendientes). Nunca diarios, mensajes ni datos de Women's Performance: no forman parte de lo cargado.
 // - F7.2 de diciembre: «Embudos y cohortes» para el Super Admin y, en el coach, solo si el panel lo autoriza (Coach Élite).
+// - F7.4 de diciembre: «Insignias» solo para el Coach Élite (el Super Admin no otorga insignias).
 // Las palabras clave incluyen el nombre del destino en ES y EN: la búsqueda funciona igual en los dos idiomas.
 import { canCoachManageNutrition, canCoachUseEliteModule } from '../core/entitlements/appEligibility.js';
 import { rankEntries } from './searchText.js';
@@ -24,6 +25,7 @@ const TEXT = {
     viewAthletes: 'Ver sus atletas', coachDetail: 'Ver detalle', pendingCoach: 'Licencia pendiente',
     athleteDirectory: 'Ver en el directorio de atletas', request: 'Abrir solicitud', unnamed: 'Sin nombre', unknownCoach: 'Coach',
     analytics: 'Embudos y cohortes', analyticsTerms: 'analítica embudo cohortes conversión retención renovación',
+    badges: 'Insignias', badgesTerms: 'insignias logros reconocimiento otorgar medalla',
   },
   en: {
     groups: { VIEWS: 'Views', ACTIONS: 'Actions', ATHLETES: 'Athletes', COACHES: 'Coaches', REQUESTS: 'Requests' },
@@ -35,6 +37,7 @@ const TEXT = {
     viewAthletes: 'View their athletes', coachDetail: 'View details', pendingCoach: 'Pending license',
     athleteDirectory: 'View in the athlete directory', request: 'Open request', unnamed: 'Unnamed', unknownCoach: 'Coach',
     analytics: 'Funnels and cohorts', analyticsTerms: 'analytics funnel cohorts conversion retention renewal',
+    badges: 'Badges', badgesTerms: 'badges achievements recognition award medal',
   },
 };
 
@@ -69,13 +72,20 @@ const analyticsItem = (t) => ({
   action: { type: 'view', view: 'ANALYTICS' },
 });
 
+const badgesItem = (t) => ({
+  id: 'view:badges', group: 'VIEWS', label: t.badges, keywords: [...both('badges'), ...both('badgesTerms')],
+  action: { type: 'view', view: 'BADGES' },
+});
+
 /**
  * Catálogo del coach. `roster`: atletas ya cargados por el panel ({ id, user_id, full_name }). `invitationsVisible`: la
  * compuerta de invitaciones está encendida y el plan puede venderlas (si no, no aparece). `analyticsVisible`: el panel
- * autoriza «Embudos y cohortes» (solo un COACH con plan Élite; se comprueba también aquí).
+ * autoriza «Embudos y cohortes» (solo un COACH con plan Élite; se comprueba también aquí). `badgesVisible`: ídem para
+ * «Insignias» (F7.4).
  */
 export function buildCoachPaletteItems({
   locale = 'es', role = 'COACH', coachPlan = null, roster = [], invitationsVisible = false, analyticsVisible = false,
+  badgesVisible = false,
 } = {}) {
   const t = TEXT[lang(locale)];
   const items = [
@@ -84,6 +94,7 @@ export function buildCoachPaletteItems({
     { id: 'view:board', group: 'VIEWS', label: t.board, keywords: both('board'), action: { type: 'view', view: 'TODAY', layout: 'board' } },
     { id: 'view:tracking', group: 'VIEWS', label: t.tracking, keywords: both('tracking'), action: { type: 'view', view: 'TRACKING' } },
     ...(analyticsVisible && role === 'COACH' && coachPlan === 'ELITE' ? [analyticsItem(t)] : []),
+    ...(badgesVisible && role === 'COACH' && coachPlan === 'ELITE' ? [badgesItem(t)] : []),
     { id: 'action:chat', group: 'ACTIONS', label: t.chat, keywords: both('chat'), action: { type: 'navigate', to: '/chat' } },
     { id: 'action:notifications', group: 'ACTIONS', label: t.notifications, keywords: both('notifications'), action: { type: 'navigate', to: '/coach/notifications' } },
     { id: 'action:settings', group: 'ACTIONS', label: t.settings, keywords: both('settings'), action: { type: 'navigate', to: '/coach/settings' } },

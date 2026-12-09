@@ -12,6 +12,7 @@ import {
   Dumbbell,
   Flame,
   HeartPulse,
+  Medal,
   MessageSquare,
   Settings,
   Utensils,
@@ -574,6 +575,21 @@ export default function ClientDashboard({ apps }) {
               availabilityLabel={text.open}
               openLabel={text.open}
             />
+            {/* F7.4 de diciembre: «Mis insignias» (todos los planes, política B). La tarjeta no llama al servidor: la vitrina
+                lee sus datos solo al abrirse, y sigue disponible aunque el programa haya terminado (los logros se conservan). */}
+            {theme?.role === 'ATHLETE' ? (
+              <ApplicationCard
+                icon={Medal}
+                title={locale === 'en' ? 'My badges' : 'Mis insignias'}
+                description={locale === 'en' ? 'Recognition from your coach and Genesis achievements' : 'Reconocimientos de tu coach y logros de Génesis'}
+                onClick={() => navigate('/client/insignias')}
+                enabled
+                tour="app-badges"
+                accent={accent}
+                availabilityLabel={text.open}
+                openLabel={text.open}
+              />
+            ) : null}
           </div>
         </section>
       </div>

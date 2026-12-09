@@ -60,6 +60,8 @@ const ElArquitecto = lazy(() => import('./pages/ElArquitecto'));
 const MonitoreoDisciplina = lazy(() => import('./pages/MonitoreoDisciplina'));
 const AppTrainerPro = lazy(() => import('./pages/AppTrainerPro'));
 const WomensPerformance = lazy(() => import('./pages/WomensPerformance'));
+// F7.4 de diciembre: vitrina «Mis insignias» del atleta (solo cuenta ATHLETE; lee sus datos al abrirse).
+const AthleteBadges = lazy(() => import('./pages/AthleteBadges'));
 import { WOMENS_PERFORMANCE_PATH } from './services/womensPerformanceService';
 import SignupEmailConsentSync from './components/SignupEmailConsentSync';
 const Chat = lazy(() => import('./pages/Chat'));
@@ -891,6 +893,26 @@ export default function App() {
               >
 
                 <MonitoreoDisciplina />
+
+              </ProtectedRoute>
+            }
+          />
+
+
+          {/* F7.4 · Mis insignias: solo el atleta (el coach y el Super Admin no tienen vitrina propia). */}
+          <Route
+            path="/client/insignias"
+            element={
+              <ProtectedRoute
+                allowedRoles={[
+                  'ATHLETE',
+                ]}
+                requiredMode={
+                  GENESIS_MODES.ATHLETE
+                }
+              >
+
+                <AthleteBadges />
 
               </ProtectedRoute>
             }

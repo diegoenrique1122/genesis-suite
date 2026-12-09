@@ -3,6 +3,7 @@
 // - genesis_coach_triage: lectura filtrada (cola, estado, búsqueda) y decisiones (aplazar, descartar, reabrir) en memoria.
 // - genesis_commercial_analytics: embudo, cohortes y detalle ficticios (solo cartera Élite).
 // - genesis_pilot_metric: se descarta (la demo no mide nada).
+// - genesis_coach_badges (F7.4): insignias en memoria de la cartera Élite (demoBadges.js, descargado al primer uso).
 // - Cualquier otra RPC devuelve GENESIS_DEMO_DISABLED; from(), storage y channel() lanzan error: ninguna ruta de datos real
 //   puede usarse por accidente. No hay red: todo ocurre en este objeto y se pierde al salir, recargar o cambiar de cuenta.
 import { TRIAGE_QUEUES, TRIAGE_STATES } from '../utils/coachTriage.js';
@@ -15,9 +16,10 @@ const disabled = () => {
 };
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
-export function createDemoClient(portfolio, { now = () => new Date() } = {}) {
+export function createDemoClient(portfolio, { now = () => new Date(), locale = 'es' } = {}) {
   const cards = new Map((portfolio?.cards || []).map((card) => [card.key, clone(card)]));
   const log = [];
+  let badgeStore = null;
 
   const visible = (state) => [...cards.values()].filter((card) => card.state === state);
 
@@ -100,6 +102,13 @@ export function createDemoClient(portfolio, { now = () => new Date() } = {}) {
     }
     if (name === 'genesis_commercial_analytics') return analytics(action, params.p_payload);
     if (name === 'genesis_pilot_metric') return { data: null, error: null };
+    if (name === 'genesis_coach_badges') {
+      if (!badgeStore) {
+        const { createDemoBadgeStore } = await import('./demoBadges.js');
+        badgeStore ??= createDemoBadgeStore(portfolio, { now, locale });
+      }
+      return badgeStore.call(action, params?.p_payload ?? {});
+    }
     return { data: null, error: { message: DEMO_DISABLED } };
   }
 

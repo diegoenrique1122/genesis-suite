@@ -8,7 +8,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import {
   Users, Activity, ArrowRight, ShieldCheck,
   Settings, UserPlus, MessageSquare, Globe, Copy, Check, X, Lock,
-  ChartNoAxesCombined, Inbox, Funnel, Bell, FlaskConical, AlertTriangle, RotateCcw
+  ChartNoAxesCombined, Inbox, Funnel, Bell, FlaskConical, AlertTriangle, RotateCcw, Medal
 } from 'lucide-react';
 import CoachInvitations from '../components/CoachInvitations';
 import CoachTriagePanel from '../components/CoachTriagePanel';
@@ -43,6 +43,9 @@ import { useSessionState } from '../session/sessionStore.js';
 
 // F7.2 de diciembre: «Embudos y cohortes» se descarga solo al abrir su vista (Coach Élite); el resto del panel no la carga.
 const CommercialAnalyticsPanel = lazy(() => import('../components/CommercialAnalyticsPanel'));
+// F7.4 de diciembre: «Insignias» (Coach Élite) también se descarga solo al abrir su vista; «Hoy», el tablero y la analítica
+// no la cargan ni llaman a su RPC.
+const CoachBadgesManager = lazy(() => import('../components/badges/CoachBadgesManager.jsx'));
 
 // F7.3 de diciembre · Modo Ejemplo: cartera ficticia en memoria con los mismos componentes («Hoy», «Tablero de flujo», paleta
 // y, en Élite, «Embudos y cohortes»). Los paneles reciben un cliente de memoria; lo que llevaría a datos reales (fichas, chat,
@@ -90,8 +93,12 @@ export default function CoachDashboard() {
   const [searchParams, setSearchParams] = useSearchParams();
   // F7.2: la vista de analítica solo existe para un COACH con plan Élite; cualquier otro perfil cae en «Mi Tribu».
   const analyticsAllowed = theme?.role !== 'SUPER_ADMIN' && coachProfile?.b2b_plan === 'ELITE';
+  // F7.4: «Insignias», con la misma compuerta (el Super Admin no otorga insignias; un coach degradado cae en «Mi Tribu»).
+  const badgesAllowed = analyticsAllowed;
   const requestedTab = viewFromParam(COACH_VIEWS, searchParams.get('view'));
-  const activeTab = requestedTab === 'ANALYTICS' && !analyticsAllowed ? 'ROSTER' : requestedTab;
+  const activeTab = (requestedTab === 'ANALYTICS' && !analyticsAllowed) || (requestedTab === 'BADGES' && !badgesAllowed)
+    ? 'ROSTER'
+    : requestedTab;
   const todayLayout = layoutFromParam(searchParams.get('layout'));
   const selectView = useCallback((view, options = {}) => {
     setSearchParams((current) => nextViewParams(current, COACH_VIEWS, view, options));
@@ -267,11 +274,11 @@ const fetchDashboardData = useCallback(async () => {
     const plan = theme?.role === 'SUPER_ADMIN' ? 'ELITE' : DEMO_PLANS.includes(coachProfile?.b2b_plan) ? coachProfile?.b2b_plan : 'IGNICION';
     const now = new Date();
     const portfolio = buildDemoPortfolio({ plan, now, v2Write: isTrainerProV2WriteEnabled() });
-    setDemo({ id: now.getTime(), portfolio, client: createDemoClient(portfolio), saved: searchParams.toString() });
+    setDemo({ id: now.getTime(), portfolio, client: createDemoClient(portfolio, { locale }), saved: searchParams.toString() });
     setDemoNotice(null);
     setHelpOpen(false);
     selectView('TODAY', { layout: 'list' });
-  }, [theme?.role, coachProfile?.b2b_plan, searchParams, selectView]);
+  }, [theme?.role, coachProfile?.b2b_plan, searchParams, selectView, locale]);
 
   // Salir: se descarta la memoria de la demo y la vista real vuelve por su camino habitual (parámetros guardados y lectura).
   const exitDemo = useCallback(() => {
@@ -311,7 +318,8 @@ const fetchDashboardData = useCallback(async () => {
     roster,
     invitationsVisible: isCoachAthleteInvitationsEnabled() && canCoachSellAthletePlan(coachProfile?.b2b_plan, 'IGNICION'),
     analyticsVisible: analyticsAllowed,
-  }), [locale, theme?.role, coachProfile?.b2b_plan, roster, analyticsAllowed]);
+    badgesVisible: badgesAllowed,
+  }), [locale, theme?.role, coachProfile?.b2b_plan, roster, analyticsAllowed, badgesAllowed]);
   // En la demo las vistas siguen funcionando; el resto (y los atletas ficticios) solo avisa: no hay destino real.
   const paletteItems = useMemo(
     () => (demo ? demoPaletteItems(realPaletteItems, demo.portfolio.roster, locale) : realPaletteItems),
@@ -395,12 +403,14 @@ const fetchDashboardData = useCallback(async () => {
     TODAY: copy('Hoy', 'Today'),
     TRACKING: copy('Seguimiento', 'Tracking'),
     ANALYTICS: copy('Embudos y cohortes', 'Funnels and cohorts'),
+    BADGES: copy('Insignias', 'Badges'),
   };
   const navigation = [
     { id: 'ROSTER', icon: Users },
     { id: 'TODAY', icon: Inbox },
     { id: 'TRACKING', icon: ChartNoAxesCombined },
     ...(analyticsAllowed ? [{ id: 'ANALYTICS', icon: Funnel }] : []),
+    ...(badgesAllowed ? [{ id: 'BADGES', icon: Medal }] : []),
   ].map((item) => ({
     ...item,
     label: viewLabels[item.id],
@@ -829,6 +839,11 @@ const fetchDashboardData = useCallback(async () => {
               client={demo ? demo.client : supabase}
               demo={demo ? { onBlocked: showDemoNotice } : null}
             />
+          </Suspense>
+        )}
+        {activeTab === 'BADGES' && badgesAllowed && (
+          <Suspense fallback={<div className="flex justify-center py-10" role="status"><GenesisLoading /></div>}>
+            <CoachBadgesManager key={demo ? `demo-${demo.id}` : 'real'} client={demo ? demo.client : supabase} />
           </Suspense>
         )}
         {activeTab === 'TRACKING' && (

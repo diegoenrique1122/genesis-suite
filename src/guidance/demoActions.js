@@ -14,6 +14,9 @@ export const DEMO_EXITS = Object.freeze({
   ANALYTICS_FILTERS: 'MEMORY',
   ANALYTICS_DETAIL: 'MEMORY',
   ANALYTICS_EXPORT: 'EXAMPLE_FILE',
+  // F7.4: «Insignias» (cartera Élite): crear, editar, archivar, restaurar y otorgar viven en la memoria de la demo.
+  BADGES_TEMPLATES: 'MEMORY',
+  BADGES_AWARD: 'MEMORY',
   TRIAGE_REVIEW: 'BLOCKED',
   TRIAGE_CHAT_ACTIONS: 'BLOCKED',
   BOARD_OPEN_FILE: 'BLOCKED',

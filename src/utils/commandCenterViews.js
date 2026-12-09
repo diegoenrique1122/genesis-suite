@@ -2,11 +2,14 @@
 // enlaces directos y Atrás/Adelante conserven la ubicación. Los valores desconocidos vuelven a la vista por defecto.
 // F7.2 de diciembre: vista «Embudos y cohortes» (analytics) para Coach Élite y Super Admin; sus filtros (?ca=, ?range=,
 // ?measure=, ?plan=) solo viven dentro de esa vista.
+// F7.4 de diciembre: vista «Insignias» (badges) solo para el Coach Élite; el Super Admin no otorga insignias.
 
 /** Parámetros de URL propios de «Embudos y cohortes»: se borran al salir de esa vista. Viven aquí (y no en
  * utils/commercialAnalytics.js) para que el módulo del panel no viaje en el fragmento compartido del Command Center. */
 export const ANALYTICS_URL_KEYS = Object.freeze(['ca', 'range', 'measure', 'plan']);
-export const COACH_VIEWS = Object.freeze({ roster: 'ROSTER', today: 'TODAY', tracking: 'TRACKING', analytics: 'ANALYTICS' });
+export const COACH_VIEWS = Object.freeze({
+  roster: 'ROSTER', today: 'TODAY', tracking: 'TRACKING', analytics: 'ANALYTICS', badges: 'BADGES',
+});
 export const ADMIN_VIEWS = Object.freeze({ overview: 'DASHBOARD', athletes: 'ATHLETES', settings: 'SETTINGS', metrics: 'METRICS', analytics: 'ANALYTICS' });
 export const PROFILE_TABS = Object.freeze({
   overview: 'OVERVIEW', training: 'TRAINING', nutrition: 'NUTRITION', discipline: 'DISCIPLINE', gallery: 'GALLERY', history: 'HISTORY',
