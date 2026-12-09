@@ -160,6 +160,36 @@ async function context({ viewport = DESKTOP, locale = 'es', motion = 'reduce', a
     window.localStorage.setItem('genesis.preferred-locale', loc);
     if (theme) window.localStorage.setItem('genesis_admin_theme', theme);
   }, [locale, adminTheme]);
+  // Registro en la página de cada llamada (fetch y envío por WebSocket) con el estado de la demo en ese instante. Sirve para
+  // atribuir las peticiones de la ventana de la demo (D.5, D.10, D.12): la vista real puede emitir una lectura justo antes de
+  // que la demo se monte (p. ej., el centro de avisos al quedar suscrito); con la demo montada no debe salir ninguna.
+  await ctx.addInitScript(() => {
+    const demoMounted = () => Boolean(document.querySelector('[data-testid="demo-banner"]'));
+    const calls = [];
+    Object.defineProperty(window, '__genesisCalls', { value: calls });
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      try {
+        const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input?.url;
+        const url = new URL(raw, window.location.href);
+        const method = String(init?.method ?? (typeof input === 'object' && input?.method) ?? 'GET').toUpperCase();
+        calls.push({ kind: 'fetch', at: Date.now(), method, host: url.host, path: url.pathname, search: url.search, demo: demoMounted() });
+      } catch { /* sin registro: la llamada sigue igual */ }
+      return originalFetch(input, init);
+    };
+    const originalSend = window.WebSocket.prototype.send;
+    window.WebSocket.prototype.send = function send(data) {
+      try {
+        let event = 'binario';
+        if (typeof data === 'string') {
+          const msg = JSON.parse(data);
+          event = Array.isArray(msg) ? msg[3] ?? null : msg.event ?? null;
+        }
+        calls.push({ kind: 'ws', at: Date.now(), event, demo: demoMounted() });
+      } catch { /* sin registro: el envío sigue igual */ }
+      return originalSend.call(this, data);
+    };
+  });
   await ctx.route('**/*', (route) => {
     if (route.request().url().includes(FORBIDDEN_REF)) { forbidden += 1; return route.abort(); }
     return route.continue();
@@ -212,7 +242,7 @@ function watch(page) {
     if (url.host !== API_HOST) return;
     let action = null;
     if (/\/rpc\//.test(url.pathname)) { try { action = JSON.parse(r.postData() || '{}').p_action ?? null; } catch { action = null; } }
-    requests.push({ at: Date.now(), method: r.method(), path: url.pathname, search: url.search, action, family: familyOf(url.pathname, url.search) });
+    requests.push({ at: Date.now(), method: r.method(), type: r.resourceType(), path: url.pathname, search: url.search, action, family: familyOf(url.pathname, url.search) });
   });
   page.on('response', async (r) => {
     const url = new URL(r.url());
@@ -825,6 +855,32 @@ async function toursBlock() {
 // ------------------------------------------------------------------------------------- bloque demo
 const windowOf = (w, from, to = Infinity) => w.requests.filter((r) => r.at >= from && r.at <= to);
 const familyCount = (list) => list.reduce((acc, r) => ({ ...acc, [r.family]: (acc[r.family] ?? 0) + 1 }), {});
+/**
+ * Atribución de la ventana de la demo [from, to] con el registro de la página (ver `context`). Cada petición de datos que vio
+ * la red debe tener su llamada en la página; solo se aceptan las que la vista real emitió ANTES de montar la demo, y con la demo
+ * montada no puede salir ninguna (ni petición de datos ni suscripción o mensaje de datos por el socket).
+ */
+async function demoAttribution(page, w, from, to = Date.now()) {
+  const log = await page.evaluate(() => window.__genesisCalls ?? []);
+  const span = (c) => c.at >= from - 2000 && c.at <= to;
+  const net = windowOf(w, from, to).filter((r) => r.family === 'datos');
+  const calls = log.filter((c) => c.kind === 'fetch' && c.host === API_HOST && span(c) && familyOf(c.path, c.search) === 'datos');
+  const inDemo = calls.filter((c) => c.demo);
+  const pool = calls.filter((c) => !c.demo);
+  const before = [];
+  const unexplained = net.filter((r) => {
+    const i = pool.findIndex((c) => c.path === r.path && c.method === r.method);
+    if (i < 0) return true;
+    before.push(...pool.splice(i, 1));
+    return false;
+  });
+  const sends = log.filter((c) => c.kind === 'ws' && span(c) && !REALTIME_TRANSPORT.has(c.event));
+  // Cobertura del registro en toda la sesión de la página: si no recogiera las llamadas de la app, la atribución no valdría.
+  const coverage = { net: w.requests.filter((r) => r.family === 'datos' && r.type === 'fetch').length,
+    page: log.filter((c) => c.kind === 'fetch' && c.host === API_HOST && familyOf(c.path, c.search) === 'datos').length };
+  return { net, inDemo, before, unexplained, wsInDemo: sends.filter((c) => c.demo), wsBefore: sends.filter((c) => !c.demo), coverage };
+}
+const callList = (list) => list.map((c) => `${c.method} ${c.path}`).join(', ') || '0';
 /** Ejecuta una acción en la demo y comprueba que produce un aviso NUEVO de acción deshabilitada, sin navegar. */
 async function noticeAfter(page, action, label) {
   const noticeId = () => page.evaluate(() => document.querySelector('[data-testid="demo-notice"] [data-notice-id]')?.dataset.noticeId ?? '0');
@@ -906,19 +962,30 @@ async function demoBlock() {
         `roster ${rosterRows} · «${seats}» · paleta «${paletteHint.slice(0, 60)}» · tarjetas ${cards.length}→${afterSnooze} («${snoozedName.slice(0, 30)}»)`);
       const t1 = Date.now();
       const inDemo = windowOf(w, t0, t1);
-      const data = inDemo.filter((r) => r.family === 'datos');
-      // Tiempo real: 0 suscripciones nuevas (phx_join) y 0 mensajes de datos en la ventana. Un socket abierto en la ventana sin
-      // mensajes de datos es el transporte del aviso de notificaciones montado antes de la demo (en Docker no hay servicio de
-      // tiempo real: el cliente reintenta con espera creciente hasta poder darlo de baja); se informa aparte.
+      // La ventana empieza antes del clic, así que puede recoger lo último que emite la vista real (p. ej., la lectura del centro
+      // de avisos al quedar suscrito). Se atribuye con el registro de la página: solo vale lo emitido antes de montar la demo.
+      const attr = await demoAttribution(page, w, t0, t1);
+      // Tiempo real visto por la red: suscripciones (phx_join) y mensajes de datos. El latido, la salida de un canal ya existente
+      // y el token son transporte (en Docker no hay servicio de tiempo real: el cliente reintenta con espera creciente). Lo que no
+      // es transporte debe venir de la vista real antes de montar la demo; con la demo montada, nada.
       const rtSent = w.sockets.flatMap((s) => s.sent).filter((f) => f.at >= t0 && f.at <= t1);
       const joins = rtSent.filter((f) => f.event === 'phx_join');
       const dataFrames = rtSent.filter((f) => !REALTIME_TRANSPORT.has(f.event));
       const opened = w.sockets.slice(socketsBefore).filter((s) => s.at <= t1);
-      report.demoNetwork = { families: familyCount(inDemo), data: data.map((r) => `${r.method} ${r.path}`),
-        realtime: { socketsOpened: opened.length, connected: opened.filter((s) => s.received > 0).length, joins: joins.map((f) => f.topic), dataFrames: dataFrames.length, transportFrames: rtSent.length - dataFrames.length } };
-      check('D.5', 'prueba de red en la demo: 0 rutas de datos reales (RPC, tablas, Storage, funciones, chat) y 0 suscripciones o mensajes de tiempo real; aparte, auth, refresco de marca y transporte',
-        data.length === 0 && joins.length === 0 && dataFrames.length === 0 && !inDemo.some((r) => /\/(storage|functions)\/v1\//.test(r.path)),
-        `${JSON.stringify(familyCount(inDemo))} · datos ${data.map((r) => r.path).slice(0, 4).join(', ') || 0} · tiempo real: suscripciones ${joins.length}, mensajes de datos ${dataFrames.length}, transporte ${rtSent.length - dataFrames.length}, sockets abiertos ${opened.length} (conectados ${opened.filter((s) => s.received > 0).length})`);
+      report.demoNetwork = {
+        families: familyCount(inDemo),
+        data: attr.net.map((r) => `${r.method} ${r.path}`),
+        issuedWithDemo: attr.inDemo.map((c) => `${c.method} ${c.path}`),
+        issuedBeforeDemo: attr.before.map((c) => `${c.method} ${c.path}`),
+        unexplained: attr.unexplained.map((r) => `${r.method} ${r.path}`),
+        realtime: { socketsOpened: opened.length, connected: opened.filter((s) => s.received > 0).length, joins: joins.map((f) => f.topic),
+          dataFrames: dataFrames.length, transportFrames: rtSent.length - dataFrames.length,
+          sentWithDemo: attr.wsInDemo.map((c) => c.event), sentBeforeDemo: attr.wsBefore.map((c) => c.event) },
+      };
+      check('D.5', 'prueba de red en la demo: con la demo montada, 0 llamadas a rutas de datos reales (RPC, tablas, Storage, funciones, chat) y 0 suscripciones o mensajes de tiempo real; aparte, auth, refresco de marca, transporte y lo que la vista real emitió antes de montarla',
+        attr.inDemo.length === 0 && attr.unexplained.length === 0 && attr.wsInDemo.length === 0 && dataFrames.length <= attr.wsBefore.length
+          && !inDemo.some((r) => /\/(storage|functions)\/v1\//.test(r.path)) && attr.coverage.net > 0 && attr.coverage.page >= attr.coverage.net,
+        `registro de la página ${attr.coverage.page} de ${attr.coverage.net} peticiones de datos de la sesión · ${JSON.stringify(familyCount(inDemo))} · datos con la demo montada ${callList(attr.inDemo)} · de la vista real antes de montarla ${callList(attr.before)} · sin explicar ${callList(attr.unexplained)} · tiempo real: con la demo montada ${attr.wsInDemo.length}, suscripciones ${joins.length}, mensajes de datos ${dataFrames.length}, transporte ${rtSent.length - dataFrames.length}, sockets abiertos ${opened.length} (conectados ${opened.filter((s) => s.received > 0).length})`);
       // Salida: aviso fuera, parámetros guardados y lectura real por su camino habitual.
       await page.getByTestId('demo-exit').click();
       await page.getByTestId('demo-banner').waitFor({ state: 'detached' });
@@ -976,10 +1043,11 @@ async function demoBlock() {
       await page.locator('#genesis-cc-main button').filter({ hasText: 'Ana Demo' }).first().waitFor({ timeout: 15000 });
       const rosterRows = await page.locator('#genesis-cc-main button').filter({ hasText: 'Demo' }).count();
       const analyticsNav = await page.locator('[data-tour="nav-ANALYTICS"]').count();
-      const inDemo = windowOf(w, t1).filter((r) => r.family === 'datos');
-      check('D.10', 'demo Evolución desde Ayuda: 9 atletas, sin Women’s/inactividad/cobertura ni dolor (v2 apagada), sin analítica y 0 rutas de datos',
-        rosterRows === 9 && cards.length > 0 && !cards.some((c) => ['WOMENS', 'INACTIVITY', 'COVERAGE', 'PAIN_SIGNAL'].includes(c)) && analyticsNav === 0 && inDemo.length === 0,
-        `roster ${rosterRows} · ${[...new Set(cards)].join(',')} · analítica ${analyticsNav} · datos ${inDemo.map((r) => r.path).slice(0, 3).join(', ') || 0}`);
+      const attr = await demoAttribution(page, w, t1);
+      check('D.10', 'demo Evolución desde Ayuda: 9 atletas, sin Women’s/inactividad/cobertura ni dolor (v2 apagada), sin analítica y 0 rutas de datos con la demo montada',
+        rosterRows === 9 && cards.length > 0 && !cards.some((c) => ['WOMENS', 'INACTIVITY', 'COVERAGE', 'PAIN_SIGNAL'].includes(c)) && analyticsNav === 0
+          && attr.inDemo.length === 0 && attr.unexplained.length === 0 && attr.wsInDemo.length === 0,
+        `roster ${rosterRows} · ${[...new Set(cards)].join(',')} · analítica ${analyticsNav} · datos con la demo montada ${callList(attr.inDemo)} · de la vista real antes de montarla ${callList(attr.before)} · sin explicar ${callList(attr.unexplained)}`);
       // Salida desde Ayuda (la del aviso se prueba en D.6): el botón indica la demo activa, Ayuda se cierra y vuelve la vista real.
       await openHelp(page);
       const helpDemo = page.getByTestId('help-demo');
@@ -1023,11 +1091,11 @@ async function demoBlock() {
         const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('ca-export').click()]);
         const name = download.suggestedFilename();
         const csv = readFileSync(await download.path(), 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
-        const inDemo = windowOf(w, t0).filter((r) => r.family === 'datos');
+        const attr = await demoAttribution(page, w, t0);
         check('D.12', 'demo Élite: 10 atletas con señales Élite (Women’s, inactividad, cobertura); Embudos y cohortes de ejemplo sin red; CSV rotulado y nombre propio',
           cards.some((c) => ['WOMENS', 'INACTIVITY', 'COVERAGE'].includes(c)) && /ejemplo-datos-ficticios/.test(meta) && /^genesis-ejemplo-datos-ficticios-coach-funnel-/.test(name)
-            && /,NOTE,EXAMPLE,/.test(csv[1] ?? '') && inDemo.length === 0,
-          `${[...new Set(cards)].join(',')} · «${name}» · fila 1 «${(csv[1] ?? '').slice(0, 90)}» · datos ${inDemo.map((r) => r.path).slice(0, 3).join(', ') || 0}`);
+            && /,NOTE,EXAMPLE,/.test(csv[1] ?? '') && attr.inDemo.length === 0 && attr.unexplained.length === 0 && attr.wsInDemo.length === 0,
+          `${[...new Set(cards)].join(',')} · «${name}» · fila 1 «${(csv[1] ?? '').slice(0, 90)}» · datos con la demo montada ${callList(attr.inDemo)} · de la vista real antes de montarla ${callList(attr.before)} · sin explicar ${callList(attr.unexplained)}`);
       }
       check(`D.13${mobile ? 'm' : 'd'}`, `aviso del Modo Ejemplo visible y con salida operable (${mobile ? 'móvil' : 'escritorio'})`, Boolean(bannerBox && bannerBox.y >= 0 && bannerBox.y < 220) && exitHit,
         `aviso y=${Math.round(bannerBox?.y ?? -1)} · salida ${exitHit}`);
