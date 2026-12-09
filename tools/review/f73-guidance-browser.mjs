@@ -980,11 +980,19 @@ async function demoBlock() {
       check('D.10', 'demo Evolución desde Ayuda: 9 atletas, sin Women’s/inactividad/cobertura ni dolor (v2 apagada), sin analítica y 0 rutas de datos',
         rosterRows === 9 && cards.length > 0 && !cards.some((c) => ['WOMENS', 'INACTIVITY', 'COVERAGE', 'PAIN_SIGNAL'].includes(c)) && analyticsNav === 0 && inDemo.length === 0,
         `roster ${rosterRows} · ${[...new Set(cards)].join(',')} · analítica ${analyticsNav} · datos ${inDemo.map((r) => r.path).slice(0, 3).join(', ') || 0}`);
-      await page.getByTestId('demo-exit').click();
+      // Salida desde Ayuda (la del aviso se prueba en D.6): el botón indica la demo activa, Ayuda se cierra y vuelve la vista real.
+      await openHelp(page);
+      const helpDemo = page.getByTestId('help-demo');
+      const helpState = await helpDemo.getAttribute('data-state');
+      const helpLabel = (await helpDemo.innerText()).trim();
+      await helpDemo.click();
       await page.getByTestId('demo-banner').waitFor({ state: 'detached' });
+      await page.locator('[data-testid="help-dialog"][open]').waitFor({ state: 'detached', timeout: 10000 }).catch(() => {});
+      const helpClosed = (await page.locator('[data-testid="help-dialog"][open]').count()) === 0;
       const back = new URL(page.url());
-      check('D.11', 'salir de la demo abierta desde «Hoy»: vuelve a la vista real guardada', back.searchParams.get('view') === 'today' && w.errors.length === 0,
-        `«${back.search}» · ${w.errors.slice(0, 2).join(' | ')}`);
+      check('D.11', 'salir desde Ayuda de la demo abierta desde «Hoy»: el botón indica la demo activa, Ayuda se cierra y vuelve la vista real guardada',
+        helpState === 'active' && helpClosed && back.searchParams.get('view') === 'today' && w.errors.length === 0,
+        `botón «${helpLabel}» (${helpState}) · Ayuda ${helpClosed ? 'cerrada' : 'abierta'} · «${back.search}» · ${w.errors.slice(0, 2).join(' | ')}`);
     } finally { await ctx.close(); }
   }
 
@@ -1052,6 +1060,36 @@ async function demoBlock() {
       const rows = await page.locator('#genesis-cc-main button').filter({ hasText: 'QA' }).count();
       check('D.15', 'error de la carga real: «No se pudo cargar tu roster.» con Reintentar, sin estado vacío ni demo; el reintento muestra el roster real',
         text.includes(L.es.loadError) && empty === 0 && cta === 0 && rows === 2 && w.errors.length === 0, `vacío ${empty} · CTA ${cta} · filas ${rows} · ${w.errors.slice(0, 2).join(' | ')}`);
+    } finally { await ctx.close(); }
+  }
+
+  // D16 · Inactividad durante la demo: es la real de F7.2b (coach sin «Mantener conectado»: aviso a los 29 min, salida a los
+  // 30), con el reloj de Playwright. La salida lleva al acceso con su aviso y la demo deja de existir.
+  {
+    const MIN = 60 * 1000;
+    const { ctx, page, w } = await openAs('ci', {
+      beforeLogin: async (p, watcher) => {
+        // Como en F7.2b: con el reloj adelantado, un tic de renovación del token puede coincidir con la revocación de la salida
+        // (400 refresh_token_not_found). Es inocuo y se registra aparte.
+        watcher.expect.push({ http: (path, status, body) => path === '/auth/v1/token' && status === 400 && /refresh_token_not_found/.test(body),
+          kind: 'reloj simulado' });
+        await p.clock.install();
+      },
+    });
+    try {
+      await page.getByTestId('tour-invitation-dismiss').click();
+      await page.getByTestId('demo-enter').click();
+      await page.getByTestId('demo-banner').waitFor();
+      await page.clock.fastForward(29 * MIN + 1000);
+      const warned = await page.locator('[data-testid="inactivity-warning"][open]').waitFor({ timeout: 10000 }).then(() => true, () => false);
+      const bannerWhileWarned = await page.getByTestId('demo-banner').count();
+      await page.clock.fastForward(61 * 1000);
+      const out = await page.locator('input[type="email"]').first().waitFor({ timeout: 45000 }).then(() => true, () => false);
+      const notice = await page.locator('[data-testid="signed-out-notice"]').first().textContent({ timeout: 5000 }).catch(() => '');
+      const banner = await page.getByTestId('demo-banner').count();
+      check('D.16', 'inactividad durante la demo: la real de F7.2b (aviso a los 29 min, salida a los 30) cierra la sesión, avisa en el acceso y descarta la demo',
+        warned && bannerWhileWarned === 1 && out && /inactividad/i.test(notice) && banner === 0 && w.errors.length === 0,
+        `aviso ${warned} (demo ${bannerWhileWarned}) · acceso ${out} · «${notice.trim()}» · demo ${banner} · ${w.errors.slice(0, 2).join(' | ')}`);
     } finally { await ctx.close(); }
   }
 }

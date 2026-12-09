@@ -277,11 +277,12 @@ async function measure(app, variant, run) {
 
     // Recarga con la sesión ya abierta (el caso de D11: «cada carga»): cada lectura de rol, marca e idioma una sola vez.
     m = mark();
-    // La base vuelve a la vista por defecto (Mi Tribu); la candidata conserva ?view=today y vuelve a «Hoy» (lee la bandeja).
+    // Una base anterior a F7.1 vuelve a la vista por defecto (Mi Tribu); la candidata conserva ?view=today y vuelve a «Hoy» (lee
+    // la bandeja). F7.3: una base posterior a F7.1 (--base 6de61e4) también conserva la vista, así que en la base vale cualquiera.
     await page.reload();
     await page.locator('nav').getByRole('button', { name: /^\s*Hoy\s*$/ }).first().waitFor();
     if (variant === 'candidata') await page.locator('[data-testid="triage-card"]').first().waitFor();
-    else await page.locator('[data-testid="coach-seat-usage"]').waitFor();
+    else await page.locator('[data-testid="coach-seat-usage"], [data-testid="triage-card"]').first().waitFor();
     await page.waitForLoadState('networkidle').catch(() => {});
     out.reload = { ...(await phaseSummary(requests.slice(m))), url: new URL(page.url()).search };
     if (variant === 'candidata') {
