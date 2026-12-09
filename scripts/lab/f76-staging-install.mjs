@@ -85,13 +85,22 @@ $n$;
 create function pg_temp.f76_other_jobs() returns text language sql as $c$
   select coalesce(md5(string_agg(jobname || ':' || schedule || ':' || command || ':' || active::text, ',' order by jobname)), '-') || ':' || count(*)
   from cron.job where jobname is distinct from '${JOB}';
-$c$;`;
-// Tablas de F7.6 sin filas (la de ajustes: su única fila, apagada), si existen.
-const F76_EMPTY = `(to_regclass('private.program_draft_tasks') is null or (
-      not exists (select 1 from private.program_draft_tasks) and not exists (select 1 from private.training_plan_drafts)
+$c$;
+-- Tablas de F7.6 sin filas (la de ajustes: su única fila, apagada), si existen. Consulta dinámica: PL/pgSQL planifica la
+-- expresión entera y una referencia estática a una tabla que todavía no existe (base) o ya no existe (tras revertir) falla
+-- aunque to_regclass(...) is null la descarte.
+create function pg_temp.f76_rows_clear() returns boolean language plpgsql as $e$
+declare v boolean;
+begin
+  if to_regclass('private.program_draft_tasks') is null then return true; end if;
+  execute 'select not exists (select 1 from private.program_draft_tasks) and not exists (select 1 from private.training_plan_drafts)
       and not exists (select 1 from private.program_draft_approvals) and not exists (select 1 from private.athlete_reported_time_zones)
       and (select count(*) from private.program_draft_settings) = 1
-      and not (select processing_enabled from private.program_draft_settings where id)))`;
+      and not (select processing_enabled from private.program_draft_settings where id)' into v;
+  return coalesce(v, false);
+end
+$e$;`;
+const F76_EMPTY = 'pg_temp.f76_rows_clear()';
 const JOBS_F76 = `(select count(*) from cron.job where jobname = '${JOB}')`;
 
 function gitText(path) {
