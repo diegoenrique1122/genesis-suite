@@ -1,6 +1,7 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
-Estado del 9 diciembre (F7.4 del lote de diciembre, Insignias personalizadas y cuestionario de selección): **F7.4 · EN CURSO** en `feat/fase-7-4-custom-badges` desde `develop` = `f7-3-closed` = `bbea90c` (worktree `C:\Users\diego\genesis-f7-4`).
+Estado del 9 diciembre (F7.4 del lote de diciembre, Insignias personalizadas y cuestionario de selección): **F7.4 · EN REVISIÓN · LA MIGRACIÓN DE A ESPERA LA APROBACIÓN DEL LOTE · SIN PUSH NI PUBLICAR** en `feat/fase-7-4-custom-badges` (`src/` de la candidata = `a9075f8`; cierre documental F7.4.11) desde `develop` = `f7-3-closed` = `bbea90c` (worktree `C:\Users\diego\genesis-f7-4`).
+- **Estado:** B aceptado en Docker y en revisión (fase B, sin F7.4 instalada). A probada en Docker (SQL 82/82, ciclo 19/19, concurrencia 16/16, E2E 108/108, escala con 149 atletas 30/30) y ensayada en revisión sin instalar (suites F0–F7 con F7.4 antepuesta 901/902; CA.38, de base). Revisión sigue en f72, historial 105. Informe: `docs/CLOSING_REPORT_F7_4.md` (lote en G).
 - **Equivalencia:** «F7.4 de diciembre = Insignias personalizadas». Insignias del Coach Élite y vitrina «Mis insignias» del atleta (entregable A) y, como mejora del alta y de la continuidad de evaluación, el cuestionario de selección (entregable B). Cada entregable lleva su propia evidencia.
 - No renumera la F7 histórica: la **F7.4 histórica** de Women's Performance («Integración, seguridad y pruebas por elegibilidad») conserva su número; su avance está en F6.
 - **Política de receptor (decisión de Diego, 9 dic 2026): B.** Puede recibir insignias cualquier atleta activo y asignado al Coach Élite, sea Ignición, Evolución o Élite.
@@ -684,4 +685,10 @@ de selección es una mejora del **alta (F1.2)** y de la **continuidad de evaluac
 Élite, también los de Ignición y Evolución. «Activo y asignado» sigue la definición vigente de F0: cuenta activa y un programa
 ACTIVE, SCHEDULED o PAUSED vigente.
 
-**Estado:** EN CURSO.
+**Estado (9 dic 2026, F7.4.11):** EN REVISIÓN, sin integrar en `develop`, sin `f7-4-closed`, sin push ni publicación.
+- **B:** aceptado en Docker (paridad 48/48, accesibilidad 89/89) y en revisión (fase B: F1, F2, alta, continuidad, idioma y
+  candidata servida, todo correcto; instantánea de revisión sin cambios).
+- **A:** probada en Docker y ensayada en revisión sin instalar. La migración `20261209010000` (sha256 `b2db1543…3f0ab8`) espera
+  la aprobación de Diego del lote de revisión (informe, G); después, la fase A alojada.
+- **Regresiones F0–F7.3:** ninguna atribuible a F7.4 (informe, C). Tres arneses puestos al día: F7.1, F1 e idioma.
+- **Siguiente paso:** decisión de Diego sobre el lote G. Integración, push, publicación y F8 van en otros encargos.

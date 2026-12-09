@@ -1,0 +1,160 @@
+F0 SQL/RLS · destino: Docker local genesis-f7 (puerto 54542)
+
+▶ 10_execution_contract.sql (1.3 s)
+  ✓ E.00   Fixture: coach Élite, atleta Élite con programa activo y rutina aprobada de 12 días; migración F5.1 instalada
+  ✓ E.01   v1 sin revisión: se guarda EXACTAMENTE como en D4 (sin contract_revision ni claves nuevas)
+  ✓ E.02   v2 sin revisión: sustitución sin motivo y omisión sin motivo aceptadas y guardadas como en D4
+  ✓ E.03   v2 sin revisión con «omission»: rechazado como en D4 (EXERCISE_INVALID)
+  ✓ E.04   v2 sin revisión con motivo en la sustitución: rechazado como en D4 (SUBSTITUTION_INVALID)
+  ✓ E.05   Revisión F5 con schema_version 1: CONTRACT_UNSUPPORTED
+  ✓ E.06   Revisión desconocida (f5-execution-2): CONTRACT_UNSUPPORTED
+  ✓ E.07   F5: sustitución sin motivo → SUBSTITUTION_INVALID
+  ✓ E.08   F5: motivo fuera de la lista → SUBSTITUTION_INVALID
+  ✓ E.09   F5: autor u hora enviados por el cliente → SUBSTITUTION_INVALID (no se pueden falsificar)
+  ✓ E.10   F5: ejercicio de catálogo inexistente → SUBSTITUTION_INVALID
+  ✓ E.11   F5: el nombre no corresponde a la entrada del catálogo → SUBSTITUTION_INVALID
+  ✓ E.12   F5: la misma entrada de catálogo que el prescrito no es una sustitución → SUBSTITUTION_INVALID
+  ✓ E.13   F5: nota de 201 caracteres → SUBSTITUTION_INVALID
+  ✓ E.14   F5: serie omitida sin «omission» → OMISSION_INVALID
+  ✓ E.15   F5: «omission» sin ninguna serie omitida → OMISSION_INVALID
+  ✓ E.16   F5: omisión con autor enviado por el cliente → OMISSION_INVALID
+  ✓ E.17   F5: nota de omisión con carácter de control → OMISSION_INVALID
+  ✗ E.18   F5 válida: raíz con schema_version 2 y contract_revision f5-execution-1
+           → ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_SUBSTITUTION_INVALID
+  ✗ E.19   Omisión guardada con motivo, nota normalizada, autor ATHLETE y hora del servidor (= completed_at)
+           → ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_SUBSTITUTION_INVALID
+  ✗ E.20   Sustitución con catálogo: nombre normalizado, entrada, versión, grupo y equipo del servidor; prescrito intacto
+           → ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_SUBSTITUTION_INVALID
+  ✗ E.21   Nombre en inglés de la entrada del catálogo aceptado; ejercicio personalizado sustituido sin series
+           → ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_SUBSTITUTION_INVALID
+  ✓ E.22   La sustitución no modifica la rutina aprobada (training_plan idéntico)
+  ✗ E.23   Mismo día y fecha: already_completed y se conserva la ejecución original (sin sobrescribir)
+           → OK:{"ok": true, "coach_id": "<uuid>", "time_zone": "America/Bogota", "athlete_id": "<uuid>", "local_date": "2026-12-09", "program_id": "458e
+  ✓ E.24   El atleta no puede modificar una sesión guardada (UPDATE denegado)
+  ✓ E.25   El atleta no puede borrar una sesión guardada (DELETE denegado)
+  ✓ E.26   El coach asignado tampoco puede modificarla
+  ✓ E.27   El coach asignado lee la auditoría F5 por RLS
+  ✓ E.28   Otro coach no ve las sesiones del atleta
+  ✓ E.29   El catálogo versionado no es legible por clientes autenticados
+  ✓ E.30   Los parámetros de F5 no son ejecutables por clientes autenticados
+  ✓ E.31   Un coach no puede registrar sesiones (solo el atleta, desde su token)
+  ✓ E.32   Solo se guardaron las sesiones válidas (días 1, 2 y 4)
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 20_training_insights.sql (1.2 s)
+  ✓ I.00   Fixture: 6 atletas sintéticos con sesiones de 3 semanas; migración F5.2 instalada
+  ✗ I.01   Coach Élite: «tendencia de rendimiento a la baja» de Press de Banca en la cola real (RECORDS), con salvaguarda por pérdida de grasa
+           → [{"key": "pain_signal:<uuid>", "kind": "REPORTED", "link": {"tab": "history", "path": "/coach/client/<uuid>", "athlete_user_id": "<uuid>"}, "queue": "CONTACT", "stamp": "<uuid>", "state": "OPEN", "actions": ["REVIEW", "SNOOZE", "DISMISS"], "athlete": {"id": "cb4037e1-f88d-45e8-9e
+  ✓ I.02   Señal de dolor (omisión) en Contacto, sin la nota libre del atleta en la tarjeta
+  ✗ I.03   Sin referencia configurada: no hay tarjeta de volumen (sin valores predeterminados)
+           → [{"key": "pain_signal:<uuid>", "kind": "REPORTED", "link": {"tab": "history", "path": "/coach/client/<uuid>", "athlete_user_id": "<uuid>"}, "queue": "CONTACT", "stamp": "<uuid>", "
+  ✓ I.04   A2: sustitución que interrumpe y cambio de equipo no generan tendencia; el dolor de una sustitución antigua (> 14 días) no genera tarjeta
+  ✗ I.05   Coach Evolución: tendencia (en libras convertidas) y señal de dolor de su atleta
+           → [{"key": "pain_signal:<uuid>", "kind": "REPORTED", "link": {"tab": "history", "path": "/coach/client/<uuid>", "athlete_user_id": "<uuid>"}, "queue": "CONTACT", "stamp": "<uuid>", "state": "OPEN", "actions": ["REVIEW", "SNOOZE", "DISMISS"], "athlete": {"id": "<uuid>", "name": "F0 f5i-a3", "plan": "EVOLUCION"}, "category": "PAIN_SIGNAL", "evidence": {"items": [{"exercise": "Elevaciones Laterales", "substitution": {"executed_name": "Pájaros"}, "exercise_index": 1}], "exercises": 1, "local_date": "2026-12-09", "session_id": "<uuid>"}, "priority": 15, "revision": 0, "program_id": "<uuid>", "occurred_at": "2026-12-09T12:27:15.831746+00:00"}]
+  ✓ I.06   Coach Ignición: ve la señal de dolor pero no la tendencia (no puede editar la rutina)
+  ✓ I.07   Programa en pausa: sin tarjetas F5
+  ✓ I.08   Cuenta del atleta suspendida: sin tarjetas F5
+  ✓ I.09   Otro coach no ve tarjetas de un atleta que no es suyo
+  ✓ I.10   Super Admin no tiene cola (regla de F4)
+  ✗ I.11   Descartar la tendencia: APPLIED y deja de estar abierta; aparece en Descartadas
+           → ERR:22023:GENESIS_TRIAGE_PAYLOAD_INVALID
+  ✓ I.12   Pedir información no está disponible para estas categorías (solo revisar, aplazar o descartar)
+  ✓ I.13   Una señal de dolor no se descarta en lote (se atiende una a una)
+  ✗ I.14   Evidencia nueva relevante: la misma tarjeta (misma clave) se reabre con otro sello y sin duplicarse
+           → [{"key": "pain_signal:<uuid>", "kind": "REPORTED", "link": {"tab": "history", "path": "/coach/client/<uuid>", "athlete_user_id": "<uuid>"}, "queue": "CONTACT", "stamp": "<uuid>", "state": "OPEN", "actions": ["REVIEW", "SNOOZE", "DISMISS"], "athlete": {"id": "<uuid>", "name": "F0 f5i-a1", "plan": "ELITE"}, "category": "PAIN_SIGNAL", "evidence": {"items": [{"exercise": "Mi ejercicio", "omission": {"skipped_sets": 1}, "exercise_index": 2}], "exercises": 1, "local_date": "2026-12-09", "session_id": "<uuid>"}, "priority": 15, "revision": 0, "program_id": "<uuid>", "occurred_at": "2026-12-09T12:27:15.831746+00:00"}]
+  ✗ I.15   Aplazar 3 días: queda en Aplazadas hasta su fecha
+           → ERR:22023:GENESIS_TRIAGE_PAYLOAD_INVALID
+  ✓ I.20   READ del coach asignado: reglas versionadas, ventana de 8 semanas y puede editar referencias (Élite)
+  ✗ I.21   Volumen de la semana (Pecho): solo series completadas con repeticiones; RIR 0–4 = 4, RIR 5 = 2, > 5 = 1, sin RIR = 1 (no cuentan 0 reps ni omitidas)
+           → [{"group": "SHOULDERS", "rir_5": 0, "total": 2, "rir_0_4": 2, "rir_gt_5": 0, "unrecorded": 0, "week_start": "2026-12-07"}, {"group": "UNCLASSIFIED", "rir_5": 2, "total": 9, "rir_0_4": 4, "rir_gt_5": 1, "unrecorded": 2, "week_start": "2026-12-07"}, {"group": "UNCLASSIFIED", "rir_5": 0, "total": 3, "rir_0_4": 3, "rir_gt_5": 0, "unrecorded": 0, "week_start": "2026-11-30"}, {"group": "UNCLASSIFIED", "rir_5": 0, "total": 3, "rir_0_4": 3, "rir_gt_5": 0, "unrecorded": 0, "week_start": "2026-11-23"}]
+  ✗ I.22   La sustitución con catálogo cuenta en el grupo del ejercicio ejecutado (Hombros) y el personalizado queda sin clasificar
+           → [{"group": "SHOULDERS", "rir_5": 0, "total": 2, "rir_0_4": 2, "rir_gt_5": 0, "unrecorded": 0, "week_start": "2026-12-07"}, {"group": "UNCLASSIFIED", "rir_5": 2, "total": 9, "rir_0_4": 4, "rir_gt_5": 1, "unrecorded": 2, "week_start": "2026-12-07"}, {"group": "UNCLASSIFIED", "rir_5": 0, "total": 3, "rir_0_4": 3, "rir_gt_5": 0, "unrecorded": 0, "week_start": "2026-11-30"}, {"group": "UNCLASSIFIED", "rir_5": 0, "total": 3, "rir_0_4": 3, "rir_gt_5": 0, "unrecorded": 0, "week_start": "2026-11-23"}]
+  ✗ I.23   Semana anterior: la sustitución D4 sin catálogo queda sin clasificar (no se asigna en silencio)
+           → [{"group": "SHOULDERS", "rir_5": 0, "total": 2, "rir_0_4": 2, "rir_gt_5": 0, "unrecorded": 0, "week_start": "2026-12-07"}, {"group": "UNCLASSIFIED", "rir_5": 2, "total": 9, "rir_0_4": 4, "rir_gt_5": 1, "unrecorded": 2, "week_start": "2026-12-07"}, {"group": "UNCLASSIFIED", "rir_5": 0, "total": 3, "rir_0_4": 3, "rir_gt_5": 0, "unrecorded": 0, "week_start": "2026-11-30"}, {"group": "UNCLASSIFIED", "rir_5": 0, "total": 3, "rir_0_4": 3, "rir_gt_5": 0, "unrecorded": 0, "week_start": "2026-11-23"}]
+  ✗ I.24   Tendencia: tres observaciones comparables A > B > C con la serie de mayor e1RM de cada sesión (sin elegir a posteriori)
+           → []
+  ✗ I.25   Identificado por nombre exacto (marcado) y la sustitución interrumpe su serie
+           → []
+  ✗ I.26   El sustituto con catálogo tiene su propia serie (1 aparición: insuficiente)
+           → []
+  ✓ I.27   Personalizado y sustitución sin catálogo: «no comparables», nunca asignados a una entrada del catálogo
+  ✓ I.28   Señales de dolor en la lectura del coach: con la nota del atleta y fecha
+  ✓ I.29   Contexto energético sin plan: objetivo FAT_LOSS (salvaguarda), kcal desconocidas, consumo desconocido
+  ✗ I.30   Sin referencias: «Sin referencia configurada» en todos los grupos (ninguna cifra inventada)
+           → []
+  ✓ I.31   Contexto energético con plan efectivo hoy (2100) y mantenimiento estimado F2 (2500): déficit planificado de 400 kcal; consumo desconocido
+  ✗ I.32   Sustitución que interrumpe la comparación del prescrito y cambio de equipo que la impide
+           → []
+  ✗ I.33   Libras convertidas a kg (0,45359237) y empate de e1RM resuelto por la serie de menor número
+           → []
+  ✓ I.34   Coach Evolución puede editar referencias; Ignición no
+  ✓ I.35   Super Admin: lectura sí, edición de referencias no
+  ✓ I.36   Otro coach no lee al atleta
+  ✓ I.37   El propio atleta no usa esta lectura del coach
+  ✓ I.38   Sin sesión: AUTH_REQUIRED
+  ✓ I.39   Claves desconocidas: PAYLOAD_INVALID
+  ✓ I.40   Coach Élite fija una referencia del atleta (Pecho 1/2/2): revisión 1 con autor COACH y fecha del servidor
+  ✓ I.41   Misma petición repetida: mismo resultado (replayed), sin revisión nueva
+  ✓ I.42   Reutilizar el id de petición para otra cosa: REQUEST_REUSED
+  ✓ I.43   Revisión esperada obsoleta: CONFLICT con la revisión vigente (no se sobrescribe)
+  ✓ I.44   Incoherente (MV > MEV): REFERENCE_INCOHERENT
+  ✓ I.45   Fuera de rango (101) o decimal: REFERENCE_INVALID
+  ✓ I.46   Decimal: REFERENCE_INVALID
+  ✓ I.47   Grupo inexistente o vacío: REFERENCE_INVALID
+  ✓ I.48   Coach Ignición no configura referencias: PLAN_REQUIRED
+  ✓ I.49   Otro coach no configura referencias de un atleta ajeno
+  ✓ I.50   Super Admin no configura referencias
+  ✗ I.51   Con MRV configurado y 4 series RIR 0–4 > 2: tarjeta de volumen en Registros, enlazada a Entreno, con salvaguarda
+           → [{"key": "pain_signal:<uuid>", "kind": "REPORTED", "link": {"tab": "history", "path": "/coach/client/<uuid>", "athlete_user_id": "<uuid>"}, "queue": "CONTACT", "stamp": "<uuid>", "state": "OPEN", "actions": ["REVIEW", "SNOOZE", "DISMISS"], "athlete": {"id": "<uuid>", "name": "F0 f5i-a1", "plan": "ELITE"}, "category": "PAIN_SIGNAL", "evidence": {"items": [{"exercise": "Mi ejercicio", "omission": {"skipped_sets": 1}, "exercise_index": 2}], "exercises": 1, "local_date": "2026-12-09", "session_id": "<uuid>"}, "priority": 15, "revision": 0, "program_id": "<uuid>", "occurred_at": "2026-12-09T12:27:15.831746+00:00"}]
+  ✗ I.52   Referencia general del coach aplicada al atleta (Hombros) y estado por debajo de MEV en la semana
+           → []
+  ✓ I.53   Borrar = revisión nueva vacía (se conserva la anterior); la tarjeta de volumen desaparece
+  ✓ I.54   Borrar algo ya vacío: UNCHANGED (sin revisión nueva)
+  ✓ I.55   service_role no puede modificar referencias (sin permisos sobre la tabla)
+  ✓ I.56   UPDATE directo como propietario bloqueado por el disparador
+  ✓ I.57   La tabla de referencias no es legible por clientes autenticados
+  ✓ I.58   Las filas de hechos no son ejecutables por clientes autenticados
+  ✗ I.60   Reasignación: el coach nuevo empieza en limpio (tarjetas abiertas, sin decisiones ni referencias del anterior)
+           → [{"key": "pain_signal:<uuid>", "kind": "REPORTED", "link": {"tab": "history", "path": "/coach/client/<uuid>", "athlete_user_id": "<uuid>"}, "queue": "CONTACT", "stamp": "<uuid>", "state": "OPEN", "actions": ["REVIEW", "SNOOZE", "DISMISS"], "athlete": {"id": "<uuid>", "name": "F0 f5i-a1", "plan": "ELITE"}, "category": "PAIN_SIGNAL", "evidence": {"items": [{"exercise": "Mi ejercicio", "omission": {"skipped_sets": 1}, "exercise_index": 2}], "exercises": 1, "local_date": "2026-12-09", "session_id": "<uuid>"}, "priority": 15, "revision": 0, "program_id": "<uuid>", "occurred_at": "2026-12-09T12:27:15.831746+00:00"}]
+  ✓ I.61   El coach anterior ya no lee al atleta
+  ✓ I.62   Leer, decidir y configurar no cambia sesiones, rutinas ni nutrición (solo la sesión añadida por la prueba)
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 30_training_facts.sql (0.7 s)
+  ✓ H.00   Fixture: coach Élite y atleta con rutina aprobada de 12 días; migración F5.2b instalada
+  ✓ H.01   Dos tablas derivadas privadas con RLS y dos disparadores por sentencia (INSERT y UPDATE) habilitados
+  ✓ H.02   La captura es SECURITY DEFINER con search_path vacío; las funciones de derivación no son de clientes
+  ✓ H.03   v1 por la RPC: una fila de hechos por ejercicio prescrito (3) con la serie en libras pasada a kg
+  ✓ H.04   v2 sin revisión (sustitución sin catálogo, serie omitida): hechos con la sustitución y 1 hecha / 1 omitida
+  ✗ H.05   Revisión F5: la omisión por dolor y la sustitución de catálogo quedan en los hechos; la sustitución crea una aparición SUBSTITUTE de la identidad ejecutada y el prescrito una PRESCRIBED marcada SUBSTITUTED
+           → ERR:P0001:GENESIS_TRAINING_SESSION_PERFORMANCE_SUBSTITUTION_INVALID
+  ✓ H.06   Sin detalle ('{}'): la RPC lo acepta como antes y los hechos quedan sin detalle ni series (no se inventan cargas)
+  ✓ H.07   Lo guardado por el disparador es EXACTAMENTE la derivación (hechos y apariciones) de las cuatro sesiones
+  ✓ H.08   Las filas llevan las versiones de reglas y catálogo vigentes (f5-insights-1, f5-catalog-1)
+  ✗ H.09   Doble envío del mismo día: already_completed y los hechos no se duplican ni cambian
+           → OK:{"ok": true, "coach_id": "<uuid>", "time_zone": "America/Bogota", "athlete_id": "<uuid>", "local_date": "2026-12-09", "program_id": "93fb
+  ✓ H.10   Envío inválido (sustitución F5 sin motivo): rechazado por la RPC
+  ✗ H.11   El rechazo no deja hechos ni sesión
+           → quedaron filas
+  ✓ H.12   El atleta no puede leer los hechos (privado)
+  ✓ H.13   El coach no puede leer las apariciones (privado)
+  ✓ H.14   service_role tampoco (sin permisos sobre las tablas derivadas)
+  ✓ H.15   Un cliente no puede ejecutar la derivación
+  ✓ H.16   El atleta sigue leyendo sus sesiones por RLS (sin cambios en la tabla pública)
+  ✓ H.17   Una sentencia con tres sesiones: el disparador por sentencia deriva las tres (9 hechos) igual que la función
+  ✓ H.18   Cambio administrativo (SQL, no clientes) de una sesión: sus hechos se rehacen y siguen siendo la derivación
+  ✓ H.19   Borrar una sesión (cuenta eliminada, por ejemplo) arrastra sus hechos y apariciones; las demás quedan
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 40_triage_coverage_plan.sql (0.7 s)
+  ✓ C.01   La cobertura por día es PL/pgSQL (plan guardado en la sesión) con el texto generado de F5.7
+  ✓ C.02   Dentro, la consulta es EXACTAMENTE la de F4 (md5 9edf4dd6…), envuelta solo en return query con #variable_conflict use_column
+  ✓ C.03   Mismo contrato: columnas, stable, search_path vacío, sin SECURITY DEFINER, dueño postgres; sin ejecución para anon, authenticated ni public
+  ✓ C.04   Salida idéntica a la consulta de F4 (copia SQL de referencia): 3 atletas × 7 ventanas (semanas cerradas, 60 y 80 días, cruce con hoy, un día, rango vacío, sin datos)
+  ✓ C.05   El fixture no es trivial: aparecen los 7 estados de nutrición, los 4 de entrenamiento y registros 0..3
+  ✓ C.06   Tendencia de cobertura idéntica a la de referencia (3 atletas × 4 instantes), con la caída de comidas de X detectada
+  ✓ C.07   «Hoy» del coach (RPC real, rol authenticated): las tarjetas de cobertura son exactamente las de la tendencia de referencia
+  ✓ C.08   30 llamadas seguidas (el plan guardado pasa de personalizado a genérico): misma salida en todas
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · local: 93/119 comprobaciones correctas, 26 fallos.

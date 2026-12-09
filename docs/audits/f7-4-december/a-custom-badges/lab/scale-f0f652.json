@@ -1,0 +1,1177 @@
+{
+  "at": "2026-12-09T12:24:35.530Z",
+  "lab": "genesis-f7",
+  "base": "bbea90c",
+  "run": "f0f652",
+  "runs": 3,
+  "httpRuns": 20,
+  "data": {
+    "athletes": 149,
+    "activeTemplates": 24,
+    "archivedTemplates": 30,
+    "awards": 760,
+    "heavyAthleteAwards": 168
+  },
+  "head": "b3c036dbe13719536954033451f7b63ef2b617ba",
+  "dirty": true,
+  "seeded": {
+    "athletes": 149,
+    "active": 24,
+    "archived": 30,
+    "awards": 760,
+    "heavy": 168,
+    "heavyUnseen": 84
+  },
+  "http": {
+    "overview": {
+      "action": "COACH_OVERVIEW",
+      "payload": {},
+      "n": 20,
+      "mean": 22.1,
+      "p50": 21,
+      "p95": 40.2,
+      "max": 49.5,
+      "errors": 0,
+      "timeouts": 0,
+      "bytes": 22750
+    },
+    "recipients": {
+      "action": "COACH_RECIPIENTS",
+      "payload": {},
+      "n": 20,
+      "mean": 34,
+      "p50": 32.8,
+      "p95": 45.9,
+      "max": 51.5,
+      "errors": 0,
+      "timeouts": 0,
+      "bytes": 19471
+    },
+    "awards0": {
+      "action": "COACH_AWARDS",
+      "payload": {
+        "page": 0
+      },
+      "n": 20,
+      "mean": 26.6,
+      "p50": 25.8,
+      "p95": 36.9,
+      "max": 41.7,
+      "errors": 0,
+      "timeouts": 0,
+      "bytes": 11043
+    },
+    "awardsLast": {
+      "action": "COACH_AWARDS",
+      "payload": {
+        "page": 30
+      },
+      "n": 20,
+      "mean": 31.2,
+      "p50": 32.4,
+      "p95": 39.2,
+      "max": 41.1,
+      "errors": 0,
+      "timeouts": 0,
+      "bytes": 4450
+    },
+    "mine": {
+      "action": "MY_BADGES",
+      "payload": {},
+      "n": 20,
+      "mean": 39.4,
+      "p50": 33.2,
+      "p95": 67.2,
+      "max": 85,
+      "errors": 0,
+      "timeouts": 0,
+      "bytes": 72187
+    }
+  },
+  "browser": "158.0.8127.108",
+  "coach": {
+    "base": [
+      {
+        "variant": "base",
+        "run": 0,
+        "load": {
+          "requests": 13,
+          "bytes": 90080,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "athlete_programs",
+            "athletes_profile",
+            "auth:token",
+            "coaches_profile",
+            "rpc/genesis_coach_athlete_capacity",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_platform_signature",
+            "rpc/get_coach_roster_activity",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "today": {
+          "requests": 2,
+          "bytes": 15058,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_triage",
+            "rpc/genesis_pilot_metric"
+          ]
+        },
+        "board": {
+          "requests": 0,
+          "bytes": 0,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": []
+        },
+        "analytics": {
+          "requests": 1,
+          "bytes": 2075,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_commercial_analytics"
+          ]
+        },
+        "roster": {
+          "requests": 0,
+          "bytes": 0,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": []
+        },
+        "reload": {
+          "requests": 12,
+          "bytes": 88502,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "athlete_programs",
+            "athletes_profile",
+            "coaches_profile",
+            "rpc/genesis_coach_athlete_capacity",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_platform_signature",
+            "rpc/get_coach_roster_activity",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "pageErrors": []
+      },
+      {
+        "variant": "base",
+        "run": 1,
+        "load": {
+          "requests": 13,
+          "bytes": 90081,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "athlete_programs",
+            "athletes_profile",
+            "auth:token",
+            "coaches_profile",
+            "rpc/genesis_coach_athlete_capacity",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_platform_signature",
+            "rpc/get_coach_roster_activity",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "today": {
+          "requests": 2,
+          "bytes": 15058,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_triage",
+            "rpc/genesis_pilot_metric"
+          ]
+        },
+        "board": {
+          "requests": 0,
+          "bytes": 0,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": []
+        },
+        "analytics": {
+          "requests": 1,
+          "bytes": 2075,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_commercial_analytics"
+          ]
+        },
+        "roster": {
+          "requests": 0,
+          "bytes": 0,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": []
+        },
+        "reload": {
+          "requests": 12,
+          "bytes": 88502,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "athlete_programs",
+            "athletes_profile",
+            "coaches_profile",
+            "rpc/genesis_coach_athlete_capacity",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_platform_signature",
+            "rpc/get_coach_roster_activity",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "pageErrors": []
+      },
+      {
+        "variant": "base",
+        "run": 2,
+        "load": {
+          "requests": 13,
+          "bytes": 90080,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "athlete_programs",
+            "athletes_profile",
+            "auth:token",
+            "coaches_profile",
+            "rpc/genesis_coach_athlete_capacity",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_platform_signature",
+            "rpc/get_coach_roster_activity",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "today": {
+          "requests": 2,
+          "bytes": 15058,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_triage",
+            "rpc/genesis_pilot_metric"
+          ]
+        },
+        "board": {
+          "requests": 0,
+          "bytes": 0,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": []
+        },
+        "analytics": {
+          "requests": 1,
+          "bytes": 2075,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_commercial_analytics"
+          ]
+        },
+        "roster": {
+          "requests": 0,
+          "bytes": 0,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": []
+        },
+        "reload": {
+          "requests": 12,
+          "bytes": 88502,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "athlete_programs",
+            "athletes_profile",
+            "coaches_profile",
+            "rpc/genesis_coach_athlete_capacity",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_platform_signature",
+            "rpc/get_coach_roster_activity",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "pageErrors": []
+      }
+    ],
+    "candidate": [
+      {
+        "variant": "candidata",
+        "run": 0,
+        "load": {
+          "requests": 13,
+          "bytes": 90081,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "athlete_programs",
+            "athletes_profile",
+            "auth:token",
+            "coaches_profile",
+            "rpc/genesis_coach_athlete_capacity",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_platform_signature",
+            "rpc/get_coach_roster_activity",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "today": {
+          "requests": 2,
+          "bytes": 15058,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_triage",
+            "rpc/genesis_pilot_metric"
+          ]
+        },
+        "board": {
+          "requests": 0,
+          "bytes": 0,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": []
+        },
+        "analytics": {
+          "requests": 1,
+          "bytes": 2075,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_commercial_analytics"
+          ]
+        },
+        "roster": {
+          "requests": 0,
+          "bytes": 0,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": []
+        },
+        "reload": {
+          "requests": 12,
+          "bytes": 88502,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "athlete_programs",
+            "athletes_profile",
+            "coaches_profile",
+            "rpc/genesis_coach_athlete_capacity",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_platform_signature",
+            "rpc/get_coach_roster_activity",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "badges": {
+          "requests": 1,
+          "bytes": 22750,
+          "badgeCalls": [
+            "COACH_OVERVIEW"
+          ],
+          "badgeChunks": [
+            "CoachBadgesManager",
+            "AwardBadgeDialog"
+          ],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_badges"
+          ],
+          "totalMs": 419,
+          "serverMs": 371,
+          "uiMs": 48,
+          "templates": 24
+        },
+        "recipients": {
+          "requests": 1,
+          "bytes": 19471,
+          "badgeCalls": [
+            "COACH_RECIPIENTS"
+          ],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_badges"
+          ],
+          "totalMs": 141,
+          "serverMs": 115,
+          "uiMs": 26,
+          "total": 149,
+          "eligible": 149
+        },
+        "pageErrors": []
+      },
+      {
+        "variant": "candidata",
+        "run": 1,
+        "load": {
+          "requests": 13,
+          "bytes": 90081,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "athlete_programs",
+            "athletes_profile",
+            "auth:token",
+            "coaches_profile",
+            "rpc/genesis_coach_athlete_capacity",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_platform_signature",
+            "rpc/get_coach_roster_activity",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "today": {
+          "requests": 2,
+          "bytes": 15058,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_triage",
+            "rpc/genesis_pilot_metric"
+          ]
+        },
+        "board": {
+          "requests": 0,
+          "bytes": 0,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": []
+        },
+        "analytics": {
+          "requests": 1,
+          "bytes": 2075,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_commercial_analytics"
+          ]
+        },
+        "roster": {
+          "requests": 0,
+          "bytes": 0,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": []
+        },
+        "reload": {
+          "requests": 12,
+          "bytes": 88502,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "athlete_programs",
+            "athletes_profile",
+            "coaches_profile",
+            "rpc/genesis_coach_athlete_capacity",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_platform_signature",
+            "rpc/get_coach_roster_activity",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "badges": {
+          "requests": 1,
+          "bytes": 22750,
+          "badgeCalls": [
+            "COACH_OVERVIEW"
+          ],
+          "badgeChunks": [
+            "CoachBadgesManager",
+            "AwardBadgeDialog"
+          ],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_badges"
+          ],
+          "totalMs": 415,
+          "serverMs": 375,
+          "uiMs": 40,
+          "templates": 24
+        },
+        "recipients": {
+          "requests": 1,
+          "bytes": 19471,
+          "badgeCalls": [
+            "COACH_RECIPIENTS"
+          ],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_badges"
+          ],
+          "totalMs": 108,
+          "serverMs": 72,
+          "uiMs": 36,
+          "total": 149,
+          "eligible": 149
+        },
+        "pageErrors": []
+      },
+      {
+        "variant": "candidata",
+        "run": 2,
+        "load": {
+          "requests": 13,
+          "bytes": 90081,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "athlete_programs",
+            "athletes_profile",
+            "auth:token",
+            "coaches_profile",
+            "rpc/genesis_coach_athlete_capacity",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_platform_signature",
+            "rpc/get_coach_roster_activity",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "today": {
+          "requests": 2,
+          "bytes": 15058,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_triage",
+            "rpc/genesis_pilot_metric"
+          ]
+        },
+        "board": {
+          "requests": 0,
+          "bytes": 0,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": []
+        },
+        "analytics": {
+          "requests": 1,
+          "bytes": 2075,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_commercial_analytics"
+          ]
+        },
+        "roster": {
+          "requests": 0,
+          "bytes": 0,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": []
+        },
+        "reload": {
+          "requests": 12,
+          "bytes": 88502,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "athlete_programs",
+            "athletes_profile",
+            "coaches_profile",
+            "rpc/genesis_coach_athlete_capacity",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_platform_signature",
+            "rpc/get_coach_roster_activity",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "badges": {
+          "requests": 1,
+          "bytes": 22750,
+          "badgeCalls": [
+            "COACH_OVERVIEW"
+          ],
+          "badgeChunks": [
+            "CoachBadgesManager",
+            "AwardBadgeDialog"
+          ],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_badges"
+          ],
+          "totalMs": 406,
+          "serverMs": 368,
+          "uiMs": 38,
+          "templates": 24
+        },
+        "recipients": {
+          "requests": 1,
+          "bytes": 19471,
+          "badgeCalls": [
+            "COACH_RECIPIENTS"
+          ],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_badges"
+          ],
+          "totalMs": 86,
+          "serverMs": 65,
+          "uiMs": 21,
+          "total": 149,
+          "eligible": 149
+        },
+        "pageErrors": []
+      }
+    ]
+  },
+  "athlete": {
+    "base": [
+      {
+        "variant": "base",
+        "run": 0,
+        "portal": {
+          "requests": 16,
+          "bytes": 4866,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "/functions/v1/genesis-athlete-boundary",
+            "athlete_programs",
+            "athletes_profile",
+            "auth:token",
+            "coaches_profile",
+            "rpc/genesis_athlete_reminders",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_goal_change",
+            "rpc/genesis_nutrition_proposal",
+            "rpc/genesis_platform_signature",
+            "rpc/genesis_protocol_reevaluation",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "pageErrors": []
+      },
+      {
+        "variant": "base",
+        "run": 1,
+        "portal": {
+          "requests": 16,
+          "bytes": 4866,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "/functions/v1/genesis-athlete-boundary",
+            "athlete_programs",
+            "athletes_profile",
+            "auth:token",
+            "coaches_profile",
+            "rpc/genesis_athlete_reminders",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_goal_change",
+            "rpc/genesis_nutrition_proposal",
+            "rpc/genesis_platform_signature",
+            "rpc/genesis_protocol_reevaluation",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "pageErrors": []
+      },
+      {
+        "variant": "base",
+        "run": 2,
+        "portal": {
+          "requests": 16,
+          "bytes": 4865,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "/functions/v1/genesis-athlete-boundary",
+            "athlete_programs",
+            "athletes_profile",
+            "auth:token",
+            "coaches_profile",
+            "rpc/genesis_athlete_reminders",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_goal_change",
+            "rpc/genesis_nutrition_proposal",
+            "rpc/genesis_platform_signature",
+            "rpc/genesis_protocol_reevaluation",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "pageErrors": []
+      }
+    ],
+    "candidate": [
+      {
+        "variant": "candidata",
+        "run": 0,
+        "portal": {
+          "requests": 16,
+          "bytes": 4866,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "/functions/v1/genesis-athlete-boundary",
+            "athlete_programs",
+            "athletes_profile",
+            "auth:token",
+            "coaches_profile",
+            "rpc/genesis_athlete_reminders",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_goal_change",
+            "rpc/genesis_nutrition_proposal",
+            "rpc/genesis_platform_signature",
+            "rpc/genesis_protocol_reevaluation",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "showcase": {
+          "requests": 1,
+          "bytes": 72187,
+          "badgeCalls": [
+            "MY_BADGES"
+          ],
+          "badgeChunks": [
+            "AthleteBadges"
+          ],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_badges"
+          ],
+          "totalMs": 168,
+          "serverMs": 100,
+          "uiMs": 68,
+          "badges": 168,
+          "unseen": 84
+        },
+        "pageErrors": []
+      },
+      {
+        "variant": "candidata",
+        "run": 1,
+        "portal": {
+          "requests": 16,
+          "bytes": 4866,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "/functions/v1/genesis-athlete-boundary",
+            "athlete_programs",
+            "athletes_profile",
+            "auth:token",
+            "coaches_profile",
+            "rpc/genesis_athlete_reminders",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_goal_change",
+            "rpc/genesis_nutrition_proposal",
+            "rpc/genesis_platform_signature",
+            "rpc/genesis_protocol_reevaluation",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "showcase": {
+          "requests": 1,
+          "bytes": 72187,
+          "badgeCalls": [
+            "MY_BADGES"
+          ],
+          "badgeChunks": [
+            "AthleteBadges"
+          ],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_badges"
+          ],
+          "totalMs": 175,
+          "serverMs": 104,
+          "uiMs": 71,
+          "badges": 168,
+          "unseen": 84
+        },
+        "pageErrors": []
+      },
+      {
+        "variant": "candidata",
+        "run": 2,
+        "portal": {
+          "requests": 16,
+          "bytes": 4866,
+          "badgeCalls": [],
+          "badgeChunks": [],
+          "duplicates": [],
+          "endpoints": [
+            "/functions/v1/genesis-athlete-boundary",
+            "athlete_programs",
+            "athletes_profile",
+            "auth:token",
+            "coaches_profile",
+            "rpc/genesis_athlete_reminders",
+            "rpc/genesis_coach_shortcut",
+            "rpc/genesis_goal_change",
+            "rpc/genesis_nutrition_proposal",
+            "rpc/genesis_platform_signature",
+            "rpc/genesis_protocol_reevaluation",
+            "system_notifications",
+            "user_preferences",
+            "users_master"
+          ]
+        },
+        "showcase": {
+          "requests": 1,
+          "bytes": 72187,
+          "badgeCalls": [
+            "MY_BADGES"
+          ],
+          "badgeChunks": [
+            "AthleteBadges"
+          ],
+          "duplicates": [],
+          "endpoints": [
+            "rpc/genesis_coach_badges"
+          ],
+          "totalMs": 162,
+          "serverMs": 84,
+          "uiMs": 78,
+          "badges": 168,
+          "unseen": 84
+        },
+        "pageErrors": []
+      }
+    ]
+  },
+  "ui": {
+    "badges": {
+      "ui": {
+        "n": 3,
+        "mean": 42,
+        "p50": 40,
+        "p95": 48,
+        "max": 48
+      },
+      "total": {
+        "n": 3,
+        "mean": 413.3,
+        "p50": 415,
+        "p95": 419,
+        "max": 419
+      },
+      "server": {
+        "n": 3,
+        "mean": 371.3,
+        "p50": 371,
+        "p95": 375,
+        "max": 375
+      }
+    },
+    "recipients": {
+      "ui": {
+        "n": 3,
+        "mean": 27.7,
+        "p50": 26,
+        "p95": 36,
+        "max": 36
+      },
+      "total": {
+        "n": 3,
+        "mean": 111.7,
+        "p50": 108,
+        "p95": 141,
+        "max": 141
+      },
+      "server": {
+        "n": 3,
+        "mean": 84,
+        "p50": 72,
+        "p95": 115,
+        "max": 115
+      }
+    },
+    "showcase": {
+      "ui": {
+        "n": 3,
+        "mean": 72.3,
+        "p50": 71,
+        "p95": 78,
+        "max": 78
+      },
+      "total": {
+        "n": 3,
+        "mean": 168.3,
+        "p50": 168,
+        "p95": 175,
+        "max": 175
+      },
+      "server": {
+        "n": 3,
+        "mean": 96,
+        "p50": 100,
+        "p95": 104,
+        "max": 104
+      }
+    }
+  },
+  "checks": [
+    {
+      "id": "DEPS",
+      "description": "sin dependencias nuevas (package.json y package-lock.json iguales a la base)",
+      "ok": true,
+      "detail": "sin cambios"
+    },
+    {
+      "id": "SEED",
+      "description": "datos de escala: 149 atletas, 24 activas y 30 archivadas, 760 entregas (168 de la atleta del caso extremo)",
+      "ok": true,
+      "detail": "{\"athletes\":149,\"active\":24,\"archived\":30,\"awards\":760,\"heavy\":168,\"heavyUnseen\":84} en 2.5 s"
+    },
+    {
+      "id": "D13.overview",
+      "description": "HTTP directo COACH_OVERVIEW (24 activas, 30 archivadas, 10 recientes): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados",
+      "ok": true,
+      "detail": "media 22.1 · p95 40.2 · máx 49.5 ms · 22750 B · errores 0 · agotados 0"
+    },
+    {
+      "id": "D13.recipients",
+      "description": "HTTP directo COACH_RECIPIENTS (149 atletas, todos elegibles): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados",
+      "ok": true,
+      "detail": "media 34 · p95 45.9 · máx 51.5 ms · 19471 B · errores 0 · agotados 0"
+    },
+    {
+      "id": "D13.awards0",
+      "description": "HTTP directo COACH_AWARDS página 0 (25 de 760): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados",
+      "ok": true,
+      "detail": "media 26.6 · p95 36.9 · máx 41.7 ms · 11043 B · errores 0 · agotados 0"
+    },
+    {
+      "id": "D13.awardsLast",
+      "description": "HTTP directo COACH_AWARDS última página (30): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados",
+      "ok": true,
+      "detail": "media 31.2 · p95 39.2 · máx 41.1 ms · 4450 B · errores 0 · agotados 0"
+    },
+    {
+      "id": "D13.mine",
+      "description": "HTTP directo MY_BADGES (168 entregas de una atleta): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados",
+      "ok": true,
+      "detail": "media 39.4 · p95 67.2 · máx 85 ms · 72187 B · errores 0 · agotados 0"
+    },
+    {
+      "id": "RUN",
+      "description": "3 recorridos por variante (coach y atleta) sin excepciones ni errores de página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "REQ.load",
+      "description": "inicio de sesión («Mi Tribu») con 149 atletas: la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos",
+      "ok": true,
+      "detail": "peticiones base 13/13/13 → candidata 13/13/13"
+    },
+    {
+      "id": "D11.load",
+      "description": "inicio de sesión («Mi Tribu»): la candidata no añade lecturas duplicadas",
+      "ok": true,
+      "detail": "base ninguna · candidata ninguna"
+    },
+    {
+      "id": "REQ.today",
+      "description": "«Hoy» con 149 atletas: la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos",
+      "ok": true,
+      "detail": "peticiones base 2/2/2 → candidata 2/2/2"
+    },
+    {
+      "id": "D11.today",
+      "description": "«Hoy»: la candidata no añade lecturas duplicadas",
+      "ok": true,
+      "detail": "base ninguna · candidata ninguna"
+    },
+    {
+      "id": "REQ.board",
+      "description": "tablero de flujo con 149 atletas: la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos",
+      "ok": true,
+      "detail": "peticiones base 0/0/0 → candidata 0/0/0"
+    },
+    {
+      "id": "D11.board",
+      "description": "tablero de flujo: la candidata no añade lecturas duplicadas",
+      "ok": true,
+      "detail": "base ninguna · candidata ninguna"
+    },
+    {
+      "id": "REQ.analytics",
+      "description": "analítica con 149 atletas: la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos",
+      "ok": true,
+      "detail": "peticiones base 1/1/1 → candidata 1/1/1"
+    },
+    {
+      "id": "D11.analytics",
+      "description": "analítica: la candidata no añade lecturas duplicadas",
+      "ok": true,
+      "detail": "base ninguna · candidata ninguna"
+    },
+    {
+      "id": "REQ.roster",
+      "description": "«Mi Tribu» con 149 atletas: la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos",
+      "ok": true,
+      "detail": "peticiones base 0/0/0 → candidata 0/0/0"
+    },
+    {
+      "id": "D11.roster",
+      "description": "«Mi Tribu»: la candidata no añade lecturas duplicadas",
+      "ok": true,
+      "detail": "base ninguna · candidata ninguna"
+    },
+    {
+      "id": "REQ.reload",
+      "description": "recarga con 149 atletas: la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos",
+      "ok": true,
+      "detail": "peticiones base 12/12/12 → candidata 12/12/12"
+    },
+    {
+      "id": "D11.reload",
+      "description": "recarga: la candidata no añade lecturas duplicadas",
+      "ok": true,
+      "detail": "base ninguna · candidata ninguna"
+    },
+    {
+      "id": "REQ.portal",
+      "description": "portal de la atleta (168 entregas): la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos",
+      "ok": true,
+      "detail": "peticiones base 16/16/16 → candidata 16/16/16"
+    },
+    {
+      "id": "D11.portal",
+      "description": "portal de la atleta: la candidata no añade lecturas duplicadas",
+      "ok": true,
+      "detail": "base ninguna · candidata ninguna"
+    },
+    {
+      "id": "OPEN.badges",
+      "description": "«Insignias» con 149 atletas: una sola lectura (COACH_OVERVIEW), su fragmento y las 24 activas pintadas",
+      "ok": true,
+      "detail": "COACH_OVERVIEW · 24 · 1 peticiones | COACH_OVERVIEW · 24 · 1 peticiones | COACH_OVERVIEW · 24 · 1 peticiones"
+    },
+    {
+      "id": "OPEN.recipients",
+      "description": "«Otorgar»: una sola lectura (COACH_RECIPIENTS) y los 149 atletas en la lista, todos elegibles (política B)",
+      "ok": true,
+      "detail": "COACH_RECIPIENTS · 149/149 | COACH_RECIPIENTS · 149/149 | COACH_RECIPIENTS · 149/149"
+    },
+    {
+      "id": "OPEN.showcase",
+      "description": "«Mis insignias»: una sola lectura (MY_BADGES) y las 168 medallas pintadas, con las no vistas marcadas",
+      "ok": true,
+      "detail": "MY_BADGES · 168 · nuevas 84 | MY_BADGES · 168 · nuevas 84 | MY_BADGES · 168 · nuevas 84"
+    },
+    {
+      "id": "UI.badges",
+      "description": "«Insignias»: tiempo de interfaz (respuesta → pintado) < 2 s, informado aparte del servidor",
+      "ok": true,
+      "detail": "interfaz media 42 ms (máx 48) · servidor media 371.3 ms · clic → listo media 413.3 ms (máx 419)"
+    },
+    {
+      "id": "UI.recipients",
+      "description": "«Otorgar»: tiempo de interfaz (respuesta → pintado) < 2 s, informado aparte del servidor",
+      "ok": true,
+      "detail": "interfaz media 27.7 ms (máx 36) · servidor media 84 ms · clic → listo media 111.7 ms (máx 141)"
+    },
+    {
+      "id": "UI.showcase",
+      "description": "«Mis insignias»: tiempo de interfaz (respuesta → pintado) < 2 s, informado aparte del servidor",
+      "ok": true,
+      "detail": "interfaz media 72.3 ms (máx 78) · servidor media 96 ms · clic → listo media 168.3 ms (máx 175)"
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage)",
+      "ok": true,
+      "detail": "sin diferencias"
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción ni a revisión",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": true
+}

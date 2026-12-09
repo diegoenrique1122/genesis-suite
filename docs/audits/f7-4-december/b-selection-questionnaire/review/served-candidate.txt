@@ -1,0 +1,269 @@
+F7.1 · candidata de revisión servida en local (a9e5ff9) · sin despliegue
+CLOUDFLARE BUILD review · genesis-os-review · commit a9e5ff9c4caa · rama feat/fase-7-4-custom-badges
+  79 archivos, 3336 KiB en dist-cloudflare/review · Supabase tmavvpogmyhecocmhrtz
+  compuertas: VITE_TRAINER_PRO_V2_WRITE=false, VITE_COACH_ATHLETE_INVITATIONS=false · push VAPID: no · clave pública: publishable
+  variables incrustadas: VITE_COACH_ATHLETE_INVITATIONS, VITE_SUPABASE_ANON_KEY, VITE_SUPABASE_URL, VITE_TRAINER_PRO_V2_WRITE
+
+=== tools/review/nutrition-survey-browser.mjs · http://127.0.0.1:5297
+paquete servido 127.0.0.1:5297 · commit a9e5ff9c4caa39f3de8b307eb4bf46896b21f3c4
+PASS encuesta, acceso cruzado, borrador, revisión, aprobación, selección, plan efectivo y reinicio conservando el plan
+PASS interfaz del atleta, plan efectivo, prellenado y «Actualizar evaluación» sin reiniciar la encuesta ni el plan
+PASS cuentas sintéticas eliminadas
+
+=== tools/review/localization-browser.mjs · http://127.0.0.1:5297
+paquete servido 127.0.0.1:5297 · commit a9e5ff9c4caa39f3de8b307eb4bf46896b21f3c4
+PASS coach and athlete settings save English to the real account; document language updates
+PASS English /coach
+PASS English /coach/client/<uuid>
+DEBUG route http://127.0.0.1:5297/coach/client/<uuid>?tab=history BACK TO ROSTER
+GLOBAL PROTOCOL STATUS
+
+Controls review and access to workout logging. It does not reset assessments, delete plans or change the goal: to ask for new information use “Update assessment”, and to change the goal use “Goal change”, both in Overview.
+
+How to use these statuses
+🔒 Locked (under review)
+✅ Approved (unlocked)
+360° ATHLETE RECORD
+
+Athlete: ATLETA SIN TRADUCIR | Plan: Elite 360 plan
+
+Award badge
+OVERVIEW
+TRAINING
+NUTRITION AND DISPLAY
+TRACKING
+GALLERY
+HISTORY
+Statistics and history
+Athlete weight, training, nutrition and recovery.
+Hide
+Athlete statistics and history
+
+Up to 50 recent sessions saved with the assigned coach, including past programs.
+
+No sessions saved wit
+DEBUG route http://127.0.0.1:5297/client QA COACH
+
+Team QA
+
+2
+
+ACTIVE PLAN
+
+Hello, Atleta
+ELITE
+
+Access the tools that are active for your program.
+
+A quick tour?
+
+We show you where each tool of your plan is. You can skip it at any time.
+
+Start tour
+Not now
+Update assessment
+
+Complete your nutrition survey in The Architect so your coach can prepare your proposal.
+
+Open The Architect
+
+PROGRAM PROGRESS
+
+Week 1/5
+
+Access the tools that are active for your program.
+
+20%
+Your workspace
+
+Access the tools that are active for your program.
+
+TrainerPro
+
+Workout, execution and progress
+
+OPEN
+→
+Nutrition Architect
+
+Nutrition plan and follow-up
+
+OPEN
+→
+Discipline
+
+Check-in, habits and evidence
+
+OPEN
+→
+Women’s Performance
+
+Private check-ins and
+DEBUG route http://127.0.0.1:5297/client/onboarding GENESIS OS
+Cerrar sesión
+CONFIGURACIÓN INICIAL
+
+Paso 1 de 4: Tu Invitación
+
+Progreso guardado.
+
+CÓDIGO DE INVITACIÓN DEL COACH
+NOMBRE COMPLETO REAL
+EDAD
+GÉNERO BIOLÓGICO
+Masculino
+Femenino
+IDIOMA / LANGUAGE
+Español
+English
+MEDIDAS / UNITS
+Métrico (kg / cm)
+American (lb / ft)
+SIGUIENTE
+Tecnología GENESIS OS
+DEBUG route http://127.0.0.1:5297/super-admin Saltar al contenido
+
+GENESIS OS
+
+Súper Administrador
+
+Resumen
+Atletas
+Ajustes
+Métricas del piloto
+Embudos y cohortes
+ES
+EN
+Tecnología GENESIS OS
+
+Ubicación actual:
+Súper Administrador/Resumen
+
+Búsqueda rápida
+Ctrl K
+Súper Administrador · Resumen
+
+¿Un recorrido rápido?
+
+Te mostramos dónde está cada herramienta de tu plan. Puedes saltarlo en cualquier momento.
+
+Empezar recorrido
+Ahora no
+
+CENTRO DE OPERACIONES
+
+VISIÓN GENERAL DEL ECOSISTEMA
+
+Supervisa actividad, solicitudes y crecimiento de tus coaches desde un solo lugar.
+
+Actualizar
+Actualizado: 8:07:15
+
+COACHES ACTIVOS
+
+13
+
+TOTAL ATLETAS
+
+13
+
+COACHES PENDIENTES
+
+0
+
+PETICIONES LICENCIA
+
+0
+Atletas y capacidad de la red
+
+Corte actual de coache
+PASS isolated fixtures removed
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 20000ms exceeded.
+    at contains (<repo>\tools\review\localization-browser.mjs:28:47)
+    at <repo>\tools\review\localization-browser.mjs:53:307 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.18.0
+
+=== tools/review/statistics-notifications-browser.mjs · http://127.0.0.1:5297
+paquete servido 127.0.0.1:5297 · commit a9e5ff9c4caa39f3de8b307eb4bf46896b21f3c4 · VAPID pública no
+PASS program event generated once; unchanged status does not duplicate
+PASS Elite shortcut inherited by athlete, safe Instagram URL, owner/foreign isolation
+PASS statistics closed by default, compact height and full profile width, report lazy-loaded
+PASS keyboard expands report inline with matching width
+PASS coach bell opens unclipped portal; without a public VAPID key push stays disabled with the pending-configuration notice (push NOT accepted here)
+PASS routine review reaches assigned coach only, opens Entreno and persists read state
+PASS athlete sees approval and opens training
+PASS legacy survey renders food names in Spanish, with no raw JSON block
+PASS private chat creates safe alert; foreign coach cannot read or mutate it
+PASS approved selected nutrition creates athlete alert; self-review alert suppressed
+PASS nutrition notification opens El Arquitecto
+PASS network failure retains last inbox and retry recovers
+PASS mobile panel remains inside viewport, outside click closes, no JavaScript exceptions
+PASS coach requests, athlete reevaluates, coach approves through UI; goal changes only on approval, baseline/selected diet preserved, snapshots and notifications retained
+PASS foreign/self-approval/direct-goal/duplicate requests rejected; decline and cancellation preserve goal and history
+PASS reopening existing nutrition survey also notifies athlete without replacing selected diet
+PASS all six palettes: muscle label and kg/lb foreground/background, selected unit accessibility
+PASS isolated synthetic accounts and their chat messages removed
+
+=== tools/review/acceptance-gaps-e2e.mjs · http://127.0.0.1:5297
+PASS G0 | claves y URL corresponden solo a genesis-f5-review | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+PASS K0.S | paquete servido por 127.0.0.1:5297: version.json de revisión, commit esperado, árbol limpio y compuertas apagadas | esperado: a9e5ff9c4caa39f3de8b307eb4bf46896b21f3c4 | observado: a9e5ff9c4caa39f3de8b307eb4bf46896b21f3c4
+PASS S0 | datos QA: 4 coaches (Ignición, 3 Evolución) y 17 atletas | esperado: 4/17 | observado: 4/17
+PASS CAP.1 | servidor: capacidad inicial del coach Ignición = IGNICION 5, 0 activos, 5 libres | esperado: IGNICION/5/0/5 | observado: IGNICION/5/0/5
+PASS CAP.2 | navegador (coach Ignición): capacidad «0 / 5», sin Evolución ni Élite a la venta, doble clic → 1 llamada, RPC 200 y 1 programa Ignición activo | esperado: true/0/0/1/200/1/IGNICION | observado: true/0/0/1/200/1/IGNICION
+PASS CAP.2b | diálogo de confirmación de activación sin códigos internos (plan y unidad legibles) | esperado: sin códigos | observado: ¿Activar Plan Ignición durante 4 semanas?
+PASS CAP.3 | servidor: dos activaciones más por RPC → 3 de 5 activos | esperado: ok/ok/3 | observado: ok/ok/3
+PASS CAP.4 | servidor: 4 activaciones SIMULTÁNEAS por los 2 últimos cupos → 2 aceptadas, 2 rechazadas por tope, 5 activos (nunca 6) | esperado: 2/2/0/5 | observado: 2/2/0/5
+PASS CAP.5 | servidor: capacidad tras la carrera = 5 / 5, 0 libres | esperado: 5/5/0 | observado: 5/5/0
+PASS CAP.6 | navegador al tope: «5 / 5», estado full, aviso de tope con salida a Ajustes, botón desactivado y ninguna llamada | esperado: full/true/true/true/0 | observado: full/true/true/true/0
+PASS CAP.7 | servidor: activar el 6.º con la interfaz eludida → GENESIS_COACH_ATHLETE_LIMIT_REACHED (plan, tope y activos en el detalle) | esperado: true/IGNICION/5/5 | observado: true/IGNICION/5/5
+PASS CAP.8 | servidor: un coach Ignición no puede vender Evolución (GENESIS_PROGRAM_PACKAGE_NOT_AUTHORIZED) | esperado: true | observado: true
+PASS INV.1 | navegador: código inexistente rechazado por la Edge, aviso visible, sigue en el paso 1 y sin alta ni coach | esperado: true/true/true/false/null | observado: true/true/true/false/null
+  aviso mostrado: ❌ Error: El código de invitación no existe o ya no está disponible.
+PASS INV.2 | Edge real: invitación nominal EXPIRADA rechazada (404 INVALID_OR_UNAUTHORIZED_INVITE_CODE), sin alta; el coach la ve EXPIRED | esperado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false/EXPIRED | observado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false/EXPIRED
+PASS INV.3 | Edge real: invitación REVOCADA rechazada con el mismo código genérico, sin alta | esperado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false | observado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false
+PASS INV.4 | Edge real: invitación nominal usada por OTRO correo rechazada, sin alta y la invitación sigue PENDING | esperado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false/PENDING | observado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false/PENDING
+PASS INV.5 | alta interrumpida en el paso de fotos: tras recargar vuelve al mismo paso, 1 borrador con código, edad, peso, estatura y objetivo, y aún sin alta ni coach | esperado: true/1/34/81/176/FAT_LOSS/false/null | observado: true/1/34/81/176/FAT_LOSS/false/null
+PASS R.1 | sin sesión: /coach/notifications muestra el acceso, sin datos ni bucle de navegación (≤ 3 navegaciones) | esperado: true/true | observado: true/true
+  navegaciones: /coach/notifications → /coach/notifications → /
+PASS R.2 | atleta: /coach, /coach/settings, /coach/client/:id y /super-admin redirigen a /client, sin datos de otro atleta | esperado: true/0 | observado: true/0
+  /coach→/client · /coach/settings→/client · /coach/client/:id→/client · /super-admin→/client
+PASS R.3 | coach: /client, /client/disciplina, /client/arquitecto y /super-admin → acceso denegado o redirección a /coach, sin pantalla de atleta | esperado: true | observado: true
+  /client→/client (denegado) · /client/disciplina→/client/disciplina (denegado) · /client/arquitecto→/client/arquitecto (denegado) · /super-admin→/coach
+PASS R.4 | coach: la ficha de un atleta de otro coach por URL directa no muestra su nombre ni sus datos | esperado: 0 | observado: 0
+  pantalla mostrada: Atleta no encontrado Tecnología GENESIS OS
+PASS R.5 | atleta: «Cerrar sesión» vuelve al acceso, borra la sesión local y una ruta protegida posterior pide acceso sin datos | esperado: null/true/0 | observado: null/true/0
+PASS R.6 | sesión caducada sin renovación posible: vuelve al acceso, sin bucle (≤ 4 navegaciones) ni recarga de recuperación de módulos | esperado: true/true/null | observado: true/true/null
+  navegaciones: /client/disciplina → /client/disciplina → /
+PASS R.7 | cuenta suspendida: pantalla «Cuenta suspendida» también en rutas profundas; no ocupa plaza del coach (2 activos de 3 programas) | esperado: true/true/2 | observado: true/true/2
+PASS M.1 | atleta: cambiar su rol a SUPER_ADMIN o reactivarse a sí mismo no surte efecto | esperado: ATHLETE/SUSPENDED | observado: ATHLETE/SUSPENDED
+  respuestas: rol 0 filas · estado 0 filas
+PASS M.2 | coach Ignición no se sube a Élite; atleta no cambia su plan ni su coach ni se crea un programa Élite | esperado: IGNICION/IGNICION/EVOLUCION/true/true/1:EVOLUCION | observado: IGNICION/IGNICION/EVOLUCION/true/true/1:EVOLUCION
+  respuestas: coach GENESIS_AUTH: protected coach authority field P0001 · atleta GENESIS_AUTH: protected athlete authority field P0001
+PASS M.3 | lecturas ajenas: atleta → perfiles y programas de otros 0; coach ajeno → perfiles, programas y diarios de atletas de otro coach 0 | esperado: 0/0/0/0/0 | observado: 0/0/0/0/0
+PASS M.4 | RPC de coach con sesión de atleta → GENESIS_PROGRAM_ACTOR_FORBIDDEN; coach ajeno → COACH_NOT_ASSIGNED; bandeja del coach con sesión de atleta → rechazo | esperado: true/true/true | observado: true/true/true
+PASS T.1 | atleta (móvil): lb por defecto; 100 lb × 8 @RIR 2 en la serie 1 y la 2 vacía; doble clic → 1 llamada y 1 sesión; se guarda LB/100 sin convertir ni inventar la serie 2 | esperado: true/1/200/1/LB/100/8/2/true | observado: true/1/200/1/LB/100/8/2/true
+  diálogos: ✅ Día 1 completado y guardado en tu historial.
+PASS T.2 | tras cambiar la rutina: la sesión conserva su instantánea; el historial del coach muestra 1 sesión con el título registrado y, al abrirla, Sentadilla con 100 lb (nunca 100 kg) y la serie 2 sin registro | esperado: true/1/true/true/true/false/true | observado: true/1/true/true/true/false/true
+  tarjeta: 09/12/2026 · 08:10 · Día 1 · Acc D1 acce3b22f Con series registradas · detalle: Rutina guardada en esta sesión: no cambia si después se edita el plan vigente. Unidad de peso registrada: LB. Formato anterior: no distingue series omitidas. Las series sin dato se muestran como «Sin registro» y no se sa
+PASS CH.1 | Realtime sin recargar: coach → atleta (móvil) y atleta → coach | esperado: true/true | observado: true/true
+  latencia observada coach→atleta: 372 ms
+PASS CH.2 | sin duplicados: cada mensaje aparece una vez en cada pantalla y hay 3 filas en la base | esperado: 11,11,11/3 | observado: 11,11,11/3
+PASS CH.3 | reconexión: el mensaje enviado durante el corte llega al volver la red sin recargar | esperado: true | observado: true
+PASS CH.4 | aislamiento: un coach ajeno lee 0 mensajes, no ve a la atleta en su directorio y no puede enviar en nombre de otro | esperado: 0/0/true | observado: 0/0/true
+PASS EN.1 | coach en inglés: el diálogo de confirmación de activación está en inglés y sin códigos internos | esperado: inglés sin códigos | observado: Activate Ignition plan for 4 weeks?
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, mensajes, avisos, programas, invitaciones y audit_logs QA | esperado: sin restos | observado: sin restos
+
+RESULTADO acceptance-gaps (acce3b22f): 38/38
+
+F7.1 · arneses servidos: nutrition-survey-browser.mjs OK · localization-browser.mjs salida 1 · statistics-notifications-browser.mjs OK · acceptance-gaps-e2e.mjs OK
+exit=1

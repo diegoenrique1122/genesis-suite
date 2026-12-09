@@ -1,0 +1,86 @@
+== 2026-12-09T12:32:25Z suite SQL f3 con F7.4 antepuesta (transacción revertida)
+F0 SQL/RLS · destino: genesis-f5-review (tmavvpogmyhecocmhrtz)
+F0 SQL/RLS · ensayo transaccional con supabase/migrations/20261209010000_genesis_f7_4_custom_badges.sql (se revierte con cada suite; no se persiste)
+
+▶ 10_discipline_today.sql (5.2 s)
+  ✓ D.01   Atleta Élite: lee su día abierto (zona del plan, fecha local, escribible)
+  ✓ D.02   Coach Élite asignado: lee el día del atleta, sin escribir
+  ✓ D.03   Super Admin: lectura (contrato vigente), sin escritura
+  ✓ D.04   Coach Evolución asignado: sin acceso a Disciplina
+  ✓ D.05   Coach Ignición asignado: sin acceso a Disciplina
+  ✓ D.06   Coach Élite ajeno: sin acceso
+  ✓ D.07   Atleta Evolución: Disciplina no elegible (rechazo del servidor)
+  ✓ D.08   Atleta: no lee a otro atleta
+  ✓ D.09   Coach y Super Admin no declaran por el atleta; atleta y Super Admin no fijan calendario
+  ✓ D.10   Sin identidad: rechazado
+  ✓ D.11   Sin calendario: tipo de día DESCONOCIDO (no se infiere de «día 1» ni de la fecha)
+  ✓ D.12   Sin variantes: EVERY_DAY genérico con las 3 comidas prescritas de la versión vigente
+  ✓ D.13   Leer otra vez sin cambios no duplica el contexto previsto (1 instantánea)
+  ✓ D.14   Leer no crea un registro diario ni declara nada
+  ✓ D.15   Calendario retroactivo rechazado
+  ✓ D.16   Calendario del coach Élite: creado con autor y zona; repetir la petición no lo duplica
+  ✓ D.17   Calendario con revisión obsoleta: conflicto
+  ✓ D.18   Con calendario: HOY entreno (fuente SCHEDULE); nuevo contexto; sin variantes cae a EVERY_DAY (precedencia de F2)
+  ✓ D.19   El atleta no declara el tipo de un día que el calendario ya define
+  ✓ D.20   Solo variantes y tipo desconocido: DAY_TYPE_REQUIRED (se pide el dato), sin comidas vacías como descanso
+  ✓ D.21   Sin variante resuelta no se declara ninguna comida
+  ✓ D.22   Tipo declarado por el atleta (ATHLETE_DECLARED): variante TRAINING_DAY con sus 2 comidas
+  ✓ D.23   Cambiar la declaración a descanso: variante REST_DAY (1 comida); la declaración anterior se conserva
+  ✓ D.24   Una comida de la variante ya no vigente no se vuelve a declarar (superada, no remapeada)
+  ✓ D.25   Variante y genérico conviven: descanso sin variante REST_DAY → EVERY_DAY (2 comidas, EVERY_DAY_FALLBACK)
+  ✓ D.26   Plan sin comidas para el día de hoy: NO_MEALS (ausencia conocida), no un error
+  ✓ D.27   Comida declarada sin foto: REALIZADO, revisión 1, versión e identidad conservadas, registro schema 5
+  ✓ D.28   Doble clic / reintento (mismo request_id): se devuelve sin aplicar otra vez
+  ✓ D.29   Edición obsoleta (revisión esperada 0 con el ítem ya en 1): conflicto visible, nada cambia
+  ✓ D.30   Segundo cambio legítimo (revisión 1): PARCIAL, revisión 2
+  ✓ D.31   Mismo request_id para otro ítem: rechazado (no es un reintento)
+  ✓ D.32   Estados persistidos solo canónicos (YES u otra etiqueta rechazados) y comida ajena al plan rechazada
+  ✓ D.33   Ninguna comida sin respuesta queda como realizada: solo 1 de 3 declarada
+  ✓ D.34   Fecha operativa: ayer escribible; anteayer y mañana rechazados; sin request_id rechazado
+  ✓ D.35   Ayer sin contexto previsto capturado: no se declaran comidas (no se reconstruye con el plan de hoy)
+  ✓ D.36   Foto: ajena, inexistente o fuera de daily_meals rechazadas
+  ✓ D.37   Foto propia opcional adjunta como contexto; el estado sigue siendo el declarado (NO_REALIZADO con foto)
+  ✓ D.38   Limpieza de fotos: solo un objeto propio, reciente y NO referenciado se puede borrar
+  ✓ D.39   Hábitos vacíos se guardan como null (nunca 0)
+  ✓ D.40   Hábitos con valores: 2,5 L y 8000 pasos; sueño sin dato sigue null; rangos validados
+  ✓ D.41   Sin sesión de Trainer Pro: autorreporte explícito de entrenamiento
+  ✓ D.42   Con sesión de Trainer Pro registrada no se acepta otra declaración equivalente
+  ✓ D.43   Dos sesiones del mismo día: ambas con su identidad; el autorreporte anterior se conserva como histórico
+  ✓ D.44   Cambio de plan el mismo día: nuevo contexto con la versión 2 (2 comidas); los registros de la versión 1 se conservan
+  ✓ D.45   Una comida de la versión anterior no se puede volver a declarar tras el cambio
+  ✓ D.46   Comida de la versión vigente: se declara con su versión (2); las de la versión 1 siguen en el registro
+  ✓ D.47   Versión aprobada para mañana: queda programada; HOY sigue la versión 2 (aprobada ≠ vigente)
+  ✓ D.48   Registro anterior a F3 se lee tal cual (sin convertir YES en hecho verificado) y con su zona original
+  ✓ D.49   Escribir en un día anterior a F3 lo pasa a schema 5 conservando el registro antiguo intacto en «legacy»
+  ✓ D.50   El RPC anterior (retirado en F3.1) no sobrescribe un día F3; el registro F3 queda intacto
+  ✓ D.51   El RPC anterior tampoco escribe en un día sin registro F3 (F3.1: ningún camino eludiría la ventana, la revisión ni la elegibilidad)
+  ✓ D.52   Escritura directa del navegador sobre un registro F3: rechazada (sin permiso de UPDATE) y registro intacto
+  ✓ D.53   Cambio de coach (contrato vigente): el nuevo coach Élite asignado lee el histórico; el anterior pierde el acceso
+  ✓ D.54   El coach deja de ser Élite: sin acceso; el atleta Élite sigue leyendo su registro intacto
+  ✓ D.55   El atleta deja de ser Élite: Disciplina no elegible, sin borrar su histórico
+  ✓ D.56   Fecha local en la zona: medianoche de Bogotá y cambios de horario de Nueva York (marzo y noviembre)
+  ✓ D.57   Sin plan: zona del dispositivo explícita; viajar después no cambia la fecha ni la zona del día guardado
+  ✓ D.58   Programa con nutrición pero sin plan: NO_PLAN (sin comidas previstas, no un descanso); la zona sigue la del último registro
+  ✓ D.58b  Programa pendiente de activación: nutrición y entrenamiento «no aplican» (elegibilidad, fuera de las métricas)
+  ✓ D.59   Rango de 7 días: fechas consecutivas, hoy ABIERTO y pasados CERRADOS, sin contexto inventado para días sin captura
+  ✓ D.60   Tablas de F3 sin acceso directo; RPC solo para authenticated; guarda y política DELETE presentes
+  ✓ D.61   Cada escritura aplicada deja un evento con antes/después y revisión; conflictos y repeticiones no
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 20_legacy_paths.sql (4.0 s)
+  ✓ L.01   daily_logs: authenticated y service_role sin INSERT ni UPDATE; lectura intacta
+  ✓ L.02   Atleta no Élite: INSERT, UPDATE y RPC antiguo rechazados; su histórico intacto
+  ✓ L.03   Atleta ajeno: INSERT con user_id de otro y UPDATE de su día rechazados; ninguna fila nueva, el día F3 ajeno intacto
+  ✓ L.04   Élite con formato antiguo fuera de la ventana: fecha directa y RPC con zona elegida rechazados, sin filas
+  ✓ L.05   Día F3: el RPC antiguo y los UPDATE directos (antiguo o F3 falseado) no lo sobrescriben
+  ✓ L.06   Registro directo con forma F3 falsificada (schema 5.0, «YES», agua 99, foto ajena): rechazado
+  ✓ L.07   service_role tampoco escribe el registro diario; mantenimiento sin marca bloqueado por la guarda estricta
+  ✓ L.08   Mantenimiento (postgres) sin la marca: INSERT y UPDATE rechazados por la guarda (cualquier versión de esquema)
+  ✓ L.08b  Mantenimiento sin marca: UPDATE de un registro antiguo rechazado
+  ✓ L.09   El atleta no falsea el resumen privado escribiendo athletes_profile.discipline_metrics; el resumen sigue siendo el F3
+  ✓ L.10   F3 sigue escribiendo (revisión 2) y la lectura del coach Élite ve solo lo escrito por F3
+  ✓ L.11   Borrar registros (cuentas, Super Admin) no lo bloquea la guarda
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · staging: 74/74 comprobaciones correctas, 0 fallos.
+exit=0

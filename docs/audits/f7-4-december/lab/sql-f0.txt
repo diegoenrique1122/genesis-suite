@@ -1,0 +1,126 @@
+F0 SQL/RLS · destino: Docker local genesis-f7 (puerto 54542)
+
+▶ 10_characterization.sql (1.0 s)
+  ✓ C1.1   Super Admin: rol SUPER_ADMIN desde el token
+  ✓ C1.2   Coach Ignición: rol y plan propios
+  ✓ C1.3   Coach Evolución: rol y plan propios
+  ✓ C1.4   Coach Élite: rol y plan propios
+  ✓ C1.5   Atleta Ignición: rol y plan propios
+  ✓ C1.6   Atleta Evolución: rol y plan propios
+  ✓ C1.7   Atleta Élite: rol y plan propios
+  ✓ C1.8   Sesión sin identidad: sin rol
+  ✓ C2.1   Coach Élite selecciona la versión aprobada v1
+  ✓ C2.2   Atleta: el plan vigente es v1 (aprobada y seleccionada), no el borrador v2
+  ✓ C2.3   Seleccionar un borrador se rechaza
+  ✓ C2.4   El borrador v2 sigue como borrador para el coach
+  ✓ C3.1   Disciplina acepta comidas de la versión vigente v1 (vía F3) y el camino antiguo está retirado
+  ✓ C3.2   El registro diario guarda la versión vigente v1
+  ✓ C3.3   Disciplina rechaza comidas de un borrador (v2)
+  ✓ C4.1   Atleta lee su sesión guardada
+  ✓ C4.2   Atleta no puede editar la sesión
+  ✓ C4.3   Atleta no puede borrar la sesión
+  ✓ C4.4   Atleta no puede insertar sesiones directamente
+  ✓ C4.5   Coach asignado lee la sesión
+  ✓ C4.6   Coach asignado no puede editarla
+  ✓ C4.7   Coach ajeno no ve la sesión
+  ✓ C4.8   La sesión conserva su contenido original
+  ✓ C5.1   Atleta registra su diario privado
+  ✓ C5.2   Atleta lee su diario
+  ✓ C5.3   Coach asignado sin consentimiento: no disponible
+  ✓ C5.4   Atleta comparte un tema con su coach
+  ✓ C5.5   Coach asignado ve solo lo compartido (sin diario completo)
+  ✓ C5.6   Super Admin no lee el diario
+  ✓ C5.7   Coach ajeno no lee el diario
+  ✓ C5.8   Tabla privada inaccesible para el coach
+  ✓ C5.9   Tabla privada inaccesible para Super Admin
+  ✓ C6.1   Coach asignado ve el perfil
+  ✓ C6.2   Coach ajeno no ve el perfil
+  ✓ C6.3   Coach ajeno no ve el programa
+  ✓ C6.4   Coach ajeno no ve los registros diarios
+  ✓ C6.5   Coach ajeno no puede editar el perfil
+  ✓ C6.6   Coach ajeno no puede activar un programa
+  ✓ C6.7   Coach ajeno no puede crear nutrición
+  ✓ C6.8   Coach Élite asignado lee los registros diarios
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 20_plan_caps_permissions.sql (0.8 s)
+  ✓ a.1    Capacidad informada por el servidor: tope 5, 4 activos
+  ✓ a.2    Activar el atleta n.º 5 se permite
+  ✓ a.3    Activar el atleta n.º 6 se bloquea en servidor
+  ✓ a.4    El bloqueo no dejó un programa a medias para el n.º 6
+  ✓ a.5    Ignición no emite invitaciones Evolución
+  ✓ a.6    Ignición sí emite invitaciones Ignición
+  ✓ a.7    Ignición no edita el entrenamiento (gestión básica)
+  ✓ a.8    Ignición no crea versiones nutricionales (solo lectura)
+  ✓ b.1    Activar el atleta n.º 15 se permite
+  ✓ b.2    Activar el atleta n.º 16 se bloquea en servidor
+  ✓ b.3    Capacidad: tope 15, 15 activos, 0 disponibles
+  ✓ b.4    Evolución edita y aprueba la rutina en TrainerPro
+  ✓ b.5    Evolución crea un borrador nutricional
+  ✓ b.6    Evolución envía y aprueba la versión
+  ✓ b.7    Evolución selecciona la versión aprobada como vigente
+  ✓ b.8    Evolución no emite invitaciones Élite
+  ✓ b.9    Evolución sí emite invitaciones Evolución
+  ✓ b.10   Evolución no activa programas Élite
+  ✓ b.11   Evolución no puede subir a un atleta a Élite
+  ✓ b.12   El código Élite de un coach Evolución no se resuelve
+  ✓ b.13   El alta con código Élite de un coach Evolución se rechaza
+  ✓ b.14   El código Evolución del mismo coach sí da de alta (control positivo)
+  ✓ b.15   Evolución no lee Disciplina (daily_logs) ni de su propio atleta
+  ✓ b.16   La atleta no puede compartir Women's con un coach Evolución
+  ✓ b.17   Evolución no lee Women's aunque exista un consentimiento previo
+  ✓ b.18   Evolución no responde en Women's
+  ✓ b.19   Evolución no cambia la identidad visual (marca blanca)
+  ✓ b.20   Evolución no oculta la firma de plataforma
+  ✓ b.21   Evolución sí actualiza su nombre (no es marca blanca)
+  ✓ c.1    Activar el atleta n.º 149 se permite
+  ✓ c.2    Activar el atleta n.º 150 se bloquea en servidor
+  ✓ c.3    Capacidad: 149/149 y requiere estudio de plan a medida
+  ✓ c.4    El rechazo n.º 150 indica estudio de plan a medida (Estudio)
+  ✓ c.5    Élite emite invitaciones Élite
+  ✓ c.6    Élite lee Disciplina de su atleta
+  ✓ c.7    Élite cambia su identidad visual
+  ✓ d.1    Ajeno: no lee el perfil
+  ✓ d.2    Ajeno: no edita la rutina
+  ✓ d.3    Ajeno: no lee programas
+  ✓ d.4    Ajeno: no lee sesiones de entrenamiento
+  ✓ d.5    Ajeno: no lee Disciplina
+  ✓ d.6    Ajeno: no crea dietas
+  ✓ d.7    Ajeno: no lee el plan nutricional vigente
+  ✓ d.8    Ajeno: no lee fotos del atleta
+  ✓ d.9    Ajeno: no activa ni renueva programas
+  ✓ d.10   Ajeno: no lee Women's
+  ✓ e.1    Super Admin: lectura de Women's de la atleta no disponible
+  ✓ e.2    Super Admin: tabla privada de diarios denegada
+  ✓ e.3    Super Admin: tabla privada de consentimientos denegada
+  ✓ e.4    Super Admin: no responde en nombre del coach
+  ✓ e.5    Coach ajeno: lectura no disponible
+  ✓ e.6    Coach asignado Élite: solo lo compartido, sin diario completo
+  ✓ f.1    Consentimiento activo: el coach A lee lo compartido
+  ✓ f.2    Tras revocar, el coach A deja de leer al instante
+  ✓ f.3    Super Admin reasigna la atleta al coach B
+  ✓ f.4    Coach anterior: sin Women's
+  ✓ f.5    Coach anterior: sin perfil
+  ✓ f.6    Coach anterior: sin programas
+  ✓ f.7    Coach nuevo: Women's exige un consentimiento nuevo
+  ✓ f.8    Reasignar un atleta activo a un coach sin plazas se bloquea
+  ✓ f.9    Renovar un programa vencido sin plazas libres se bloquea
+  ✓ g.1    Atleta (coach Evolución) guarda su registro diario (vía F3; el camino antiguo, retirado)
+  ✓ g.2    Atleta (coach Élite) guarda su registro diario (vía F3; el camino antiguo, retirado)
+  ✓ g.3    El perfil ya no expone el resumen de Disciplina (columna vacía)
+  ✓ g.4    La atleta lee su propio resumen de Disciplina
+  ✓ g.5    Coach Evolución: resumen de Disciplina denegado
+  ✓ g.6    Coach Élite: lee el resumen de su atleta
+  ✓ g.7    Coach Élite: no lee el resumen de un atleta ajeno
+  ✓ g.8    Atleta: ve su foto de comida
+  ✓ g.9    Coach Evolución: no ve la foto de comida de su atleta
+  ✓ g.10   Coach Evolución: sigue viendo las fotos del alta (no son Disciplina)
+  ✓ g.11   Coach Élite: ve la foto de comida de su atleta
+  ✓ g.12   Atleta: lee su telemetría
+  ✓ g.13   Coach Evolución: no lee la telemetría
+  ✓ g.14   Coach Élite: lee la telemetría de su atleta
+  ✓ g.15   Roster de Evolución: sin fechas ni cumplimiento de Disciplina
+  ✓ g.16   Roster de Élite: con fechas de Disciplina y telemetría
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · local: 117/117 comprobaciones correctas, 0 fallos.

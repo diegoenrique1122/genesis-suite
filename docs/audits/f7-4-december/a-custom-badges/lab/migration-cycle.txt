@@ -1,0 +1,21 @@
+F7.4 · ciclo de migración en Docker genesis-f7
+  ✓ C.1   Base sin F7.4 ni archivos y huella del catálogo tomada
+  ✓ C.2   Aplicar F7.4: correcto (aserciones internas), cambia el catálogo y no cambia datos
+  ✓ C.3   Aplicar otra vez: se niega (GENESIS_F74_ALREADY_APPLIED) sin cambios
+  ✓ C.4   Revertir sin entregas: huella EXACTA de la base, sin archivos y sin cambios de datos
+  ✓ C.5   Revertir otra vez: se niega (GENESIS_F74_NOT_APPLIED) sin cambios
+  ✓ C.6   Archivo a medias (solo una de las dos tablas): aplicar se niega (GENESIS_F74_ARCHIVE_INCOMPLETE) sin cambios
+  ✓ C.7   Reaplicar: misma huella que la primera aplicación
+  ✓ B.1   Con datos: 3 plantillas (1 archivada) y 2 entregas (1 vista) a atletas Élite e Ignición
+  ✓ B.2   Revertir con entregas: las dos tablas quedan archivadas e idénticas (mismas filas); ninguna activa; ningún logro borrado
+  ✓ B.3   Revertir con entregas: la RPC desaparece para el cliente (42883), sin auxiliares genesis_cb_* ni disparador de guarda
+  ✓ B.4   El archivo no es accesible para clientes (42501): RLS activada y sin permisos para anon, authenticated ni service_role
+  ✓ B.5   Revertir con entregas: cuentas, perfiles, programas, Fénix, zonas, avisos y auditoría intactos
+  ✓ B.6   Reaplicar recupera exactamente lo archivado (las dos tablas, mismas filas) y no deja archivos
+  ✓ B.7   Reaplicar: la vitrina de los dos atletas y la vista del coach responden exactamente igual que antes de revertir
+  ✓ B.8   Tras recuperar: la regla diaria sigue (ALREADY_AWARDED con la entrega recuperada) y «vista» sigue siendo idempotente
+  ✓ B.9   Tras recuperar: la guarda de inmutabilidad vuelve a estar activa
+  ✓ B.10  Tras recuperar: el catálogo es idéntico al de una aplicación limpia (misma huella)
+  ✓ B.11  Tras recuperar: el resto de los datos sigue intacto
+  ✓ C.8   Tras el escenario B: huella igual a la aplicada, sin filas F7.4 ni archivos, datos sin cambios y sin cuentas f0-*
+F7.4 · ciclo de migración: 19/19 comprobaciones correctas, 0 fallos.

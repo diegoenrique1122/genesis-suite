@@ -1,0 +1,85 @@
+# F7.4 · Historial de corridas
+
+Horas de inicio en UTC del 9 de diciembre de 2026 (campo `at` de cada informe). Los informes completos están fuera de Git
+(`.lab/f74/`, `.lab/f7/`). Aquí van, saneados y compactos, los de aceptación: carpetas `a-custom-badges/` y
+`b-selection-questionnaire/`, y regresiones en `lab/`. Índice en el `README.md`.
+
+- **Columna «Commit».** Es el `HEAD` de la corrida. «+ cambios» indica que la app (`src/`) tenía cambios sin commit: los
+  del commit siguiente, antes de hacerlo.
+- **Arnés sin commit.** La marca de cambios no cubre `tools/`. Las corridas que precedieron a un commit de arnés llevaban ya
+  ese ajuste del arnés.
+- **Candidata.** `src/` no cambia desde `a9075f8` (F7.4.5). F7.4.6–F7.4.10 solo tocan `scripts/lab/` y `tools/review/`.
+
+## A · Insignias personalizadas
+
+### Servidor (Docker `genesis-f7`)
+
+| Hora | Prueba | Commit | Resultado | Nota |
+|---|---|---|---|---|
+| antes de 05:44 | Suite SQL `supabase/tests/f7/20_custom_badges.sql` | contenido de `8e31b2b` (antes del commit) | **82/82** | Ambos lados de cada permiso, política B, reasignación, bajada de plan, archivado y Fénix sin cambios |
+| 05:39 | Ciclo de migración `scripts/lab/f74-migration-cycle.mjs` | contenido de `8e31b2b` (antes del commit) | **19/19** | Sin entregas, huella exacta de la base; con entregas, archivo privado idéntico y recuperación exacta |
+| antes de 05:44 | Concurrencia real `scripts/lab/f74-concurrency.mjs` | contenido de `8e31b2b` (antes del commit) | **16/16** | 10 rondas: tope de 24, regla diaria, doble clic, revisión y «vista» |
+| 12:28 | Suite SQL de F7 (incluye la de F7.4) | `d95272f` | 132/133 | CA.38 de F7.2: *base*, depende del calendario (C.1) |
+| 12:43 | Concurrencia real, repetida en la batería | `d95272f` | **16/16** | `a-custom-badges/lab/concurrency.*` |
+| 12:57 | Ciclo de migración, repetido en la batería | `e145cac` | **19/19** | `a-custom-badges/lab/migration-cycle.*`. La migración y su reversión no cambian desde `8e31b2b` |
+
+### E2E en el navegador (`tools/review/f74-badges-browser.mjs`)
+
+| Hora | Entorno | Commit | Resultado | Fallos | Causa | Corrección |
+|---|---|---|---|---|---|---|
+| 12:11 | Docker | `b3c036d` | 99/106 | N.manager, G.manager, B.editor, B.award-form, B.profile-award, G.detail, A.create | N: un `<details>` sin etiqueta contaba como grupo sin nombre, aunque su `<summary>` lo nombra y el rol `group` no exige nombre. G.manager: botones de texto de F7.2 de 40 px. B.*: borde de los campos a 1,25:1 en oscuro. G.detail: enlace de Instagram de 19 px de alto. A.create: el arnés esperaba solo la escritura y la relectura del gestor también se contaba | App (F7.4.5): borde de los campos con el texto atenuado, botones de 44 px dentro de `.genesis-cb` y enlace de 44 px. Arnés: exención del `<details>` con resumen y A.create cuenta solo escrituras |
+| 12:18 | Docker | `b3c036d` + cambios | **107/107** | — | | Commit `a9075f8` |
+| 12:28 | Docker | `d95272f` | **107/107** | — | Paso de la batería, corrida `e72347` (`a-custom-badges/lab/badges-e2e-e72347.*`) | |
+| 13:32 | Docker | `c073345` | **108/108** | — | Arnés de F7.4.7 (modo revisión y K0) en el laboratorio, corrida `97b430` (`a-custom-badges/lab/badges-e2e.*`) | |
+
+### Escala con 149 atletas frente a `bbea90c` (`tools/review/f74-scale.mjs`)
+
+| Hora | Commit | Resultado | Fallos | Causa | Corrección |
+|---|---|---|---|---|---|
+| 12:23 | `b3c036d` + cambios | 9/10 | X | `vite preview` no arrancó la segunda vista previa: «Found another Vite preview process for this project … Pass --bypass-lock» | Arnés: `--bypass-lock` en las dos vistas previas |
+| 12:24 | `b3c036d` + cambios | **30/30** | — | Commit `a9075f8` | |
+| 12:55 | `e145cac` | **30/30** | — | Paso de la batería; coincidió con el inicio de la fase B en revisión (navegador en la misma máquina). `a-custom-badges/lab/scale-2cfab4.*` | |
+| 13:36 | `c073345` | **30/30** | — | Repetida sin otra corrida en marcha (`scale-cdf3e3.*`). Tiempos unas tres veces mayores con la misma app (informe, D.1) | |
+| 13:45 | `b631e37` | **30/30** | — | Igual (`scale.*`, corrida `28295d`). A las 13:48 el portátil funcionaba con batería, al 15 % | |
+
+## B · Cuestionario de selección
+
+### Paridad base ↔ candidata (`tools/review/f74-questionnaire-parity.mjs`)
+
+| Hora | Commit | Resultado | Fallos | Causa | Corrección |
+|---|---|---|---|---|---|
+| 06:43 | `ccebb29` + cambios | 18/19 | C.S3.cards | Arnés: la atleta del caso S3 no tenía objetivo en el perfil y la comprobación suponía «Recomposición» como objetivo vigente | Arnés: objetivo `MUSCLE_GAIN` en la preparación y solo esa tarjeta deshabilitada |
+| 06:44 | `ccebb29` + cambios | 37/40 | P.S2.prop, P.S3.prop, P.S3.actprop | Arnés: la normalización no cubría las horas del servidor dentro de la propuesta (`answeredAt` con microsegundos y la hora en el texto de `plan_note`). Lo guardado y el estado final eran idénticos en los dos lados | Arnés: esas horas se normalizan |
+| 06:49 | `ccebb29` + cambios | **40/40** | — | | |
+| 07:09 | `ccebb29` + cambios | **48/48** | — | Con S6 (auxiliar común de los arneses de regresión) | Commit `5d2bce2` |
+| 12:34 | `d95272f` | **48/48** | — | Paso de la batería (`b-selection-questionnaire/lab/parity.*`) | |
+
+### Accesibilidad (`tools/review/f74-questionnaire-browser.mjs`)
+
+| Hora | Commit | Resultado | Fallos | Causa | Corrección |
+|---|---|---|---|---|---|
+| 11:52 | `5d2bce2` | 72/91 | B.*, F.*, M.* de seis superficies y W.boundary | Primera corrida. B: borde de los campos de texto a 1,25:1 en oscuro (real) y bordes de opciones sin elegir (informativos: su texto las identifica). F: el anillo se leía en mitad de la transición de 0,01 ms que deja «reducir movimiento». M: animaciones de 0,01 ms contadas como movimiento. W.boundary: una acción de la función Edge que no se simula (`EVALUATE_BADGES`) se contaba como simulada | Arnés: dos fotogramas antes de medir el foco, `color-mix` normalizado, bordes de opciones solo informativos, umbral de 1 ms y acciones no simuladas rotuladas |
+| 11:58 | `5d2bce2` | 78/89 | B.* (campos), F.* | Bordes de campos a 1,25:1; el anillo seguía leyéndose antes de pintarse | — |
+| 12:01 | `5d2bce2` | 78/89 | B.* (campos), F.* | Igual | — |
+| 12:02 | `5d2bce2` + cambios | **89/89** | — | | App (F7.4.4): borde de los campos con el texto atenuado; arnés: espera de dos fotogramas |
+| 12:03 | `5d2bce2` + cambios | **89/89** | — | Repetición antes del commit | Commit `b3c036d` |
+| 12:31 | `d95272f` | **89/89** | — | Paso de la batería (`b-selection-questionnaire/lab/a11y.*`) | |
+
+## Revisión (`tmavvpogmyhecocmhrtz`)
+
+| Hora | Prueba | Commit | Resultado | Nota |
+|---|---|---|---|---|
+| 12:28 | Estado y instantánea antes de F7.4 | `d95272f` | base, historial 105 | `a-custom-badges/review/state-before.txt` |
+| 12:29 | Ensayo `rehearse`, `apply` sin `--execute` y guardas | `d95272f` | Correcto | Aplicar → registrar → revertir en una transacción revertida; el ensayo de `apply` llega a la huella f74; `register` y `revert` se niegan en base |
+| 12:30–12:34 | Suites SQL F0–F7 con F7.4 antepuesta (transacción revertida) | `d95272f` | **901/902** | CA.38: *base* (informe, H.2). Sin F7.4, la suite de F7.2 da 50/51 a las 12:30 |
+| 12:35 | Estado tras el ensayo | `d95272f` | base, historial 105 | Instantánea sin cambios |
+| 12:54 | Fase B: estado e instantánea «review-b» | `e145cac` | base, historial 105, 19 cuentas QA previas | `b-selection-questionnaire/review/state-before.txt` |
+| 12:55 | F1 alojada | `e145cac` | 19/19 y error fatal en D | La sección D aún usaba los controles antiguos (informe, H.6). Corrección: F7.4.8 `a9e5ff9` |
+| 12:57 | F2 alojada | `e145cac` | **41/41** | |
+| 13:01 | Alta alojada | `e145cac` | **27/27** | |
+| 13:02 | Continuidad de la evaluación | `a9e5ff9` | **66/66** | |
+| 13:06 | Candidata servida y 4 arneses | `a9e5ff9` | Encuesta nutricional correcta, estadísticas y avisos **18/18**, huecos de aceptación **38/38**; idioma detenido | Idioma: «Distribución del estímulo», retirada en F5.3 (informe, H.8). Corrección: F7.4.9 `c073345` |
+| 13:11 | Fase B: estado final | `a9e5ff9` | base, historial 105; instantánea sin cambios | `b-selection-questionnaire/review/state-after.txt` |
+| 13:17 | F1 alojada, repetida | `c073345` | **32/32** | Instantánea sin cambios a las 13:22 |
+| 13:24 | Candidata servida y arnés de idioma | `c073345` | 10 correctas y detenido | Bucle de estados con «Nuevo», que EVAL.2 retiró (informe, H.8). Corrección: F7.4.10 `b631e37`. Instantánea sin cambios a las 13:26 |
+| 13:42 | Candidata servida y arnés de idioma | `b631e37` | **15/15** | Instantánea sin cambios a las 13:43 |

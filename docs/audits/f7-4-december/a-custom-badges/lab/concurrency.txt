@@ -1,0 +1,39 @@
+F7.4 · concurrencia de las insignias personalizadas · Docker local genesis-f7 · 10 rondas
+
+▶ 1. Tope de 24 con la transacción retenida (dos dispositivos del mismo coach, 23 activas)
+  ✓ 1.1   A crea la 24.ª con la transacción abierta · {"outcome": "CREATED", "template": {"id": "<uuid>", "icon": "STAR", "title": "Nueva A", "a
+  ✓ 1.2   B espera el bloqueo del coach que retiene A
+  ✓ 1.3   al confirmar A, B recibe TEMPLATE_LIMIT; quedan exactamente 24 activas · GENESIS_BADGES_TEMPLATE_LIMIT · activas=24
+
+▶ 2. Carrera libre del tope: crear frente a crear con 23 activas, 10 rondas
+  ✓ 2.1   en cada ronda exactamente una se crea y la otra recibe TEMPLATE_LIMIT; nunca 25 activas · 10/10 · CREATED/GENESIS_BADGES_TEMPLATE_LIMIT
+
+▶ 3. Carrera libre: restaurar una archivada frente a crear, con 23 activas, 10 rondas
+  ✓ 3.1   en cada ronda exactamente una (restaurar o crear) y la otra TEMPLATE_LIMIT; nunca 25 activas · 10/10 · CREATED/GENESIS_BADGES_TEMPLATE_LIMIT GENESIS_BADGES_TEMPLATE_LIMIT/RESTORED
+
+▶ 4. El bloqueo del tope es por coach
+  ✓ 4.1   mientras X retiene su alta, otro Coach Élite crea al momento (sin esperar) · CREATED en 196 ms
+
+▶ 5. Misma plantilla, atleta y día con solicitudes distintas (A retiene la transacción)
+  ✓ 5.1   A entrega con la transacción abierta · {"award": {"id": "<uuid>", "icon": "TROPHY", "note": "Desde el móvil", "title": "Constanci
+  ✓ 5.2   B espera a que A confirme (misma clave diaria)
+  ✓ 5.3   B recibe ALREADY_AWARDED (otra solicitud) con la entrega de A y su nota; una sola fila · {"award": {"id": "<uuid>", "icon": "TROPHY", "note": "Desde el móvil", "title": "Constancia", "accent": "EMERALD", "awardDay": "20 · filas=1
+
+▶ 6. Doble clic / reintento simultáneo con la misma solicitud
+  ✓ 6.1   una AWARDED y la otra ALREADY_AWARDED (misma solicitud); una sola fila · ALREADY_AWARDED:same AWARDED · filas=1
+
+▶ 7. Carrera libre de entregas con solicitudes distintas, 10 rondas
+  ✓ 7.1   en cada ronda exactamente una AWARDED y la otra recibe la misma entrega; sin interbloqueos ni filas dobles · 10/10 · ALREADY_AWARDED:other/AWARDED
+
+▶ 8. Edición con la misma revisión desde dos dispositivos
+  ✓ 8.1   una UPDATED y la otra TEMPLATE_STALE; queda la versión ganadora con revisión 2 · UPDATED GENESIS_BADGES_TEMPLATE_STALE · Compromiso total/2
+
+▶ 9. «Vista» desde dos dispositivos del atleta
+  ✓ 9.1   una MARKED y la otra ALREADY_SEEN con la misma fecha; la fecha se fija una vez · MARKED ALREADY_SEEN
+
+▶ 10. Las lecturas no esperan a una entrega en curso
+  ✓ 10.1  durante la entrega, la vista del coach y la vitrina responden al momento con el estado confirmado (0 entregas) · 148 ms
+  ✓ 10.2  al confirmar, ambas la reflejan (1 reciente, 1 en la vitrina como «Nueva») · {"coach": {"id": "<uuid>", "name": "Coach F74 t10" {"coach": [{"id": "<uuid>", "icon": "TROPHY", "not
+  ✓ Z     limpieza: misma huella de filas que antes (public, private y cuentas) y 0 cuentas f0-* · a1f22ac0ab235ad4ca2613d6f9685164 → a1f22ac0ab235ad4ca2613d6f9685164
+
+F7.4 · concurrencia: 16/16 correctas.

@@ -1,0 +1,178 @@
+F7.1 · candidata de revisión servida en local (c073345) · sin despliegue
+CLOUDFLARE BUILD review · genesis-os-review · commit c0733455acf8 · rama feat/fase-7-4-custom-badges
+  79 archivos, 3336 KiB en dist-cloudflare/review · Supabase tmavvpogmyhecocmhrtz
+  compuertas: VITE_TRAINER_PRO_V2_WRITE=false, VITE_COACH_ATHLETE_INVITATIONS=false · push VAPID: no · clave pública: publishable
+  variables incrustadas: VITE_COACH_ATHLETE_INVITATIONS, VITE_SUPABASE_ANON_KEY, VITE_SUPABASE_URL, VITE_TRAINER_PRO_V2_WRITE
+
+=== tools/review/localization-browser.mjs · http://127.0.0.1:5297
+paquete servido 127.0.0.1:5297 · commit c0733455acf864d3b00f1c46878083feab1bb5ed
+PASS coach and athlete settings save English to the real account; document language updates
+PASS English /coach
+PASS English /coach/client/<uuid>
+PASS nutrition editor labels/validation translate while canonical day types remain unchanged
+PASS English weekday labels preserve canonical Monday calendar filtering and coach-written food text
+PASS English /client/entrenamiento
+PASS English /client/arquitecto
+PASS English /client/disciplina
+PASS English /client/womens-performance
+PASS English /chat
+DEBUG route http://127.0.0.1:5297/coach/client/<uuid> BACK TO ROSTER
+GLOBAL PROTOCOL STATUS
+
+Controls review and access to workout logging. It does not reset assessments, delete plans or change the goal: to ask for new information use “Update assessment”, and to change the goal use “Goal change”, both in Overview.
+
+How to use these statuses
+🔒 Locked (under review)
+✅ Approved (unlocked)
+360° ATHLETE RECORD
+
+Athlete: ATLETA SIN TRADUCIR | Plan: Elite 360 plan
+
+Award badge
+OVERVIEW
+TRAINING
+NUTRITION AND DISPLAY
+TRACKING
+GALLERY
+HISTORY
+Update assessment
+
+The nutrition survey is waiting for the athlete’s answer (in The Architect). No further request is needed.
+
+Nutrition survey not answered.
+Program: Active · Nutrition + training · ends 1/5/2027
+
+DEBUG route http://127.0.0.1:5297/chat BACK
+QA COACH
+GLOBAL WALL
+DIRECT 1 TO 1
+
+CHANNEL IS QUIET
+
+Powered by GENESIS OS
+DEBUG route http://127.0.0.1:5297/client/onboarding GENESIS OS
+Cerrar sesión
+CONFIGURACIÓN INICIAL
+
+Paso 1 de 4: Tu Invitación
+
+Progreso guardado.
+
+CÓDIGO DE INVITACIÓN DEL COACH
+NOMBRE COMPLETO REAL
+EDAD
+GÉNERO BIOLÓGICO
+Masculino
+Femenino
+IDIOMA / LANGUAGE
+Español
+English
+MEDIDAS / UNITS
+Métrico (kg / cm)
+American (lb / ft)
+SIGUIENTE
+Tecnología GENESIS OS
+DEBUG route http://127.0.0.1:5297/super-admin Saltar al contenido
+
+GENESIS OS
+
+Súper Administrador
+
+Resumen
+Atletas
+Ajustes
+Métricas del piloto
+Embudos y cohortes
+ES
+EN
+Tecnología GENESIS OS
+
+Ubicación actual:
+Súper Administrador/Resumen
+
+Búsqueda rápida
+Ctrl K
+Súper Administrador · Resumen
+
+¿Un recorrido rápido?
+
+Te mostramos dónde está cada herramienta de tu plan. Puedes saltarlo en cualquier momento.
+
+Empezar recorrido
+Ahora no
+
+CENTRO DE OPERACIONES
+
+VISIÓN GENERAL DEL ECOSISTEMA
+
+Supervisa actividad, solicitudes y crecimiento de tus coaches desde un solo lugar.
+
+Actualizar
+Actualizado: 8:25:37
+
+COACHES ACTIVOS
+
+13
+
+TOTAL ATLETAS
+
+13
+
+COACHES PENDIENTES
+
+0
+
+PETICIONES LICENCIA
+
+0
+Atletas y capacidad de la red
+
+Corte actual de coache
+PASS isolated fixtures removed
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.selectOption: Timeout 20000ms exceeded.
+Call log:
+  - waiting for getByRole('combobox', { name: 'Global protocol status', exact: true })
+    - locator resolved to <select aria-label="Global protocol status" class="w-full md:w-auto text-xs font-black uppercase tracking-widest p-3 rounded-xl outline-none appearance-none cursor-pointer transition-colors bg-green-500/10 text-green-500 border border-green-500/30">…</select>
+  - attempting select option action
+    2 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+    - waiting 20ms
+    2 × waiting for element to be visible and enabled
+      - did not find some options
+    - retrying select option action
+      - waiting 100ms
+    39 × waiting for element to be visible and enabled
+       - did not find some options
+     - retrying select option action
+       - waiting 500ms
+
+    at <repo>\tools\review\localization-browser.mjs:68:16 {
+  log: [
+    "  - waiting for getByRole('combobox', { name: 'Global protocol status', exact: true })",
+    '    - locator resolved to <select aria-label="Global protocol status" class="w-full md:w-auto text-xs font-black uppercase tracking-widest p-3 rounded-xl outline-none appearance-none cursor-pointer transition-colors bg-green-500/10 text-green-500 border border-green-500/30">…</select>',
+    '  - attempting select option action',
+    '    2 × waiting for element to be visible and enabled',
+    '      - did not find some options',
+    '    - retrying select option action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible and enabled',
+    '      - did not find some options',
+    '    - retrying select option action',
+    '      - waiting 100ms',
+    '    39 × waiting for element to be visible and enabled',
+    '       - did not find some options',
+    '     - retrying select option action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.18.0
+
+F7.1 · arneses servidos: localization-browser.mjs salida 1
+exit=1
