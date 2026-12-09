@@ -9,7 +9,8 @@
 //      interfaz y cierra el navegador (su página no calcula ni envía FULFILL); el coach aprueba sus respuestas de
 //      entrenamiento (reevaluación). En «Hoy»: una tarjeta con «Revisar nutrición» y «Revisar entrenamiento»; cada botón abre
 //      su borrador exacto con el detalle; aprobar = 3 clics por plan; entrenamiento editado y guardado antes de aprobar; la
-//      tarjeta desaparece; el atleta ve su rutina aprobada y su plan de nutrición.
+//      tarjeta desaparece; el atleta ve su rutina aprobada y su plan de nutrición. «Pedir aclaración» abre el chat con un
+//      borrador editable y no envía nada.
 //   R2 (EN, móvil, coach Evolución): encuesta antes del programa; respuestas de entrenamiento con una limitación →
 //      «Requiere revisión»; textos en inglés; aprobación en el móvil; el atleta (EN, móvil) ve su rutina.
 //   R3 (coach Élite que baja a Ignición): borradores listos → el coach baja de plan → solo lectura (sin Editar ni Aprobar).
@@ -82,7 +83,10 @@ function build() {
   const r = spawnSync(process.execPath, [resolve(REPO, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', outDir, '--emptyOutDir'], { cwd: REPO, env: childEnv(), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (r.status !== 0) throw new Error(`compilación falló: ${redact(`${r.stdout}${r.stderr}`).slice(-400)}`);
   const js = readdirSync(join(outDir, 'assets')).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(outDir, 'assets', f), 'utf8')).join('\n');
-  return { outDir, hasReview: js.includes(REF), hasForbidden: js.includes(FORBIDDEN_REF), secretLike: /sb_secret_|service_role/.test(js) };
+  // Patrones de tools/review/public-secret-scan.mjs: una clave secreta real o un JWT de service_role. El texto «sb_secret_»
+  // a secas aparece en supabase-js (comprobación del formato de la clave) y no es ninguna clave.
+  const secretLike = /sb_secret_[A-Za-z0-9_-]{10,}/.test(js) || /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]*cm9sZSI6InNlcnZpY2Vfcm9sZS/.test(js);
+  return { outDir, hasReview: js.includes(REF), hasForbidden: js.includes(FORBIDDEN_REF), secretLike };
 }
 async function preview(outDir) {
   const child = spawn(process.execPath, [resolve(REPO, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort', '--outDir', outDir], { cwd: REPO, env: childEnv(), stdio: 'ignore' });
@@ -270,6 +274,8 @@ async function cleanup() {
   const report = {};
   if (created.athleteProfiles.length) checked(await admin.from('system_notifications').delete().in('resource_id', created.athleteProfiles), 'avisos sobre atletas QA');
   if (created.users.length) {
+    checked(await admin.from('chat_messages').delete().in('sender_id', created.users), 'mensajes QA');
+    checked(await admin.from('chat_messages').delete().in('recipient_id', created.users), 'mensajes a QA');
     checked(await admin.from('system_notifications').delete().in('recipient_id', created.users), 'avisos QA');
     checked(await admin.from('audit_logs').delete().in('user_id', created.users), 'audit_logs QA');
     checked(await admin.from('daily_logs').delete().in('user_id', created.users), 'diarios QA');
@@ -287,6 +293,7 @@ async function cleanup() {
   report.programs = await countOf('athlete_programs', 'athlete_id', created.athleteProfiles);
   report.plans = await countOf('athlete_nutrition_plans', 'athlete_id', created.athleteProfiles);
   report.notifications = (await countOf('system_notifications', 'recipient_id', created.users)) + (await countOf('system_notifications', 'resource_id', created.athleteProfiles));
+  report.messages = (await countOf('chat_messages', 'sender_id', created.users)) + (await countOf('chat_messages', 'recipient_id', created.users));
   const ids = created.athleteProfiles.map((id) => `'${id}'`).join(',') || 'null';
   Object.assign(report, privateCount(`select
     (select count(*) from private.program_draft_tasks where athlete_id in (${ids})) as tasks,
@@ -415,6 +422,22 @@ try {
   ok('R1.7', '«Revisar entrenamiento» abre el borrador exacto: semana con descansos, datos usados, por qué este reparto y frente a la rutina actual',
     'READY/7/3/true/true', `${await tPanel.getAttribute('data-state')}/${await c1.page.locator('[data-testid="training-draft-week"] li[data-rest]').count()}/${await c1.page.locator('[data-testid="training-draft-week"] li[data-rest="true"]').count()}/${tText.includes('Por qué este reparto')}/${tText.includes('Frente a la rutina actual')}`);
   await measure(c1.page, '[data-testid="training-draft-panel"]', 'entrenamiento-oscuro', 'dark');
+  // «Pedir aclaración»: abre la conversación directa con el atleta con un borrador EDITABLE en el campo; nunca envía nada.
+  // No cuenta como clic de aprobación.
+  const sentBy = async () => (await admin.from('chat_messages').select('id', { count: 'exact', head: true })
+    .eq('sender_id', ce.id).eq('recipient_id', a1.id)).count ?? -1;
+  const sentBefore = await sentBy();
+  await c1.page.getByTestId('training-draft-clarify').click();
+  const toChat = await c1.page.waitForURL(/\/chat\?con=[^&]+&aclarar=training/, { timeout: 30000 }).then(() => true, () => false);
+  const prefilled = await c1.page.waitForFunction((t) => [...document.querySelectorAll('input[aria-label="Mensaje"]')].some((el) => el.value.includes(t)),
+    'Estoy revisando tu plan de entrenamiento antes de aprobarlo', { timeout: 30000 }).then(() => true, () => false);
+  await shot(c1.page, 'R1-4b-pedir-aclaracion');
+  await c1.page.waitForTimeout(2000);
+  const sentAfter = await sentBy();
+  ok('R1.7b', '«Pedir aclaración» abre la conversación con el atleta y deja un borrador editable en el campo, sin enviar nada',
+    'true/true/0', `${toChat}/${prefilled}/${sentAfter - sentBefore}`);
+  await c1.page.goBack();
+  await c1.page.getByTestId('training-draft-week').waitFor({ timeout: 60000 });
   // Editar: repeticiones del primer ejercicio y guardar (sin aprobar).
   await click('entrenamiento-editado', c1.page.getByTestId('training-draft-edit'));
   await c1.page.getByTestId('training-draft-editor').waitFor();
@@ -450,15 +473,26 @@ try {
   await shot(s1b.page, 'R1-6-atleta-rutina');
   ok('R1.12', 'el atleta ve en Trainer Pro la rutina aprobada (APPROVED): el día y la serie 1 del primer ejercicio; la edición del coach (6-8) es la que rige',
     'APPROVED/6-8/true', `${routine.routine_status}/${routine.training_plan?.[0]?.exercises?.[0]?.reps}/${seesRoutine}`);
+  // Vigencia: F2 empieza la propuesta el día local siguiente (localDatePlus(zona, 1)). Si la fecha de inicio es posterior a hoy
+  // en la zona del atleta, hoy no rige: el plan efectivo dice VERSION_SCHEDULED y El Arquitecto avisa de que está programado;
+  // si ya rige, el plan efectivo es esa versión y el atleta ve «Versión N».
   const effective = await a1.client.rpc('genesis_get_effective_nutrition_plan', { p_program_id: p1.program_id, p_day_type: 'EVERY_DAY' });
   const versionNumber = approvedN?.versionNumber;
+  const todayLocal = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
+  const startsLater = Boolean(approvedN?.effectiveFrom) && approvedN.effectiveFrom > todayLocal;
   await s1b.page.goto(`${APP}/client/arquitecto`);
   await s1b.page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
-  const seesVersion = versionNumber ? await s1b.page.getByText(`Versión ${versionNumber}`, { exact: false }).first().isVisible({ timeout: 15000 }).catch(() => false) : false;
+  const visible = (text) => s1b.page.getByText(text, { exact: false }).first().isVisible({ timeout: 15000 }).catch(() => false);
+  const seesScheduled = await visible('Tu plan está programado y aparecerá cuando comience su vigencia.');
+  const seesVersion = versionNumber ? await visible(`Versión ${versionNumber}`) : false;
   await shot(s1b.page, 'R1-7-atleta-nutricion');
-  const effectiveNow = JSON.stringify(effective.data ?? {}).includes(approvedN?.versionId ?? '-');
-  ok('R1.13', `el atleta recibe la nutrición según su vigencia (${approvedN?.effectiveMode ?? '—'} desde ${approvedN?.effectiveFrom ?? '—'}): vigente hoy = la ve en El Arquitecto`,
-    'true', String(effectiveNow ? seesVersion : approvedN?.effectiveMode === 'SCHEDULED' && !seesVersion));
+  // La lectura semanal siempre nombra la versión seleccionada (selected_version_id), también mientras está programada; la
+  // versión que rige hoy es la de effective_plan (null salvo en EFFECTIVE).
+  const inForce = Boolean(approvedN?.versionId) && effective.data?.effective_plan?.version_id === approvedN.versionId;
+  ok('R1.13', `el atleta recibe la nutrición según su vigencia (${approvedN?.effectiveMode ?? '—'} desde ${approvedN?.effectiveFrom ?? '—'}, hoy ${todayLocal} en su zona): `
+    + (startsLater ? 'aún no rige, plan efectivo «programado» y aviso en El Arquitecto' : 'ya rige y la ve en El Arquitecto'),
+    startsLater ? 'false/VERSION_SCHEDULED/true' : 'true/true',
+    startsLater ? `${inForce}/${effective.data?.state ?? null}/${seesScheduled}` : `${inForce}/${seesVersion}`);
   await s1b.close();
 
   // --- R2: EN y móvil (coach Evolución)
@@ -553,7 +587,7 @@ try {
   server?.kill();
   try {
     cleaned = await cleanup();
-    ok('L.1', 'limpieza: cuentas, perfiles, programas, planes, avisos, tareas, borradores, aprobaciones, zonas, decisiones y propuestas de la corrida = 0',
+    ok('L.1', 'limpieza: cuentas, perfiles, programas, planes, avisos, mensajes, tareas, borradores, aprobaciones, zonas, decisiones y propuestas de la corrida = 0',
       '0', String(Object.values(cleaned).reduce((n, v) => n + Number(v), 0)));
   } catch (error) {
     log('ERROR limpieza', error.message);

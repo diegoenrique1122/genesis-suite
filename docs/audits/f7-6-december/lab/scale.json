@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-09T22:24:47.151Z",
+  "sizes": {
+    "105": {
+      "sqlMedian": 198.489,
+      "sqlP95": 245.545,
+      "httpMedian": 212.00820000000022,
+      "httpP95": 336.20310000000245,
+      "firstPageBytes": 17389,
+      "firstPageCards": 25,
+      "totalsOpen": 288,
+      "notEvaluable": 5,
+      "pagesRequests": 12,
+      "pagedCards": 288,
+      "uniqueCards": 288,
+      "explainMs": 241.322,
+      "explainBuffers": "Buffers: shared hit=33620 dirtied=6",
+      "programDraftCards": 105,
+      "f5SqlMedian": 174.64,
+      "f5SqlP95": 203.227,
+      "f5ExplainMs": 236.843
+    },
+    "149": {
+      "sqlMedian": 183.018,
+      "sqlP95": 199.012,
+      "httpMedian": 195.89650000000256,
+      "httpP95": 280.8281999999963,
+      "firstPageBytes": 17394,
+      "firstPageCards": 25,
+      "totalsOpen": 415,
+      "notEvaluable": 49,
+      "pagesRequests": 17,
+      "pagedCards": 415,
+      "uniqueCards": 415,
+      "explainMs": 309.498,
+      "explainBuffers": "Buffers: shared hit=38590",
+      "programDraftCards": 149,
+      "f5SqlMedian": 174.487,
+      "f5SqlP95": 266.347,
+      "f5ExplainMs": 200.449
+    }
+  },
+  "withoutIndexes": {
+    "exec": 246.03,
+    "buffers": "Buffers: shared hit=39809"
+  }
+}

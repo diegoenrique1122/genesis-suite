@@ -1,0 +1,42 @@
+# Laboratorio genesis-f7 SIN F7.6 (base, 9 dic 2026 ~21:45 UTC): suites con fallos de entorno, para separarlos de F7.6.
+# Comparación con la batería CON F7.6 (texto final, regressions-summary.log): mismas líneas ✗ y mismo resumen.
+=== f1 (base) ===
+F0 SQL/RLS · local: 30/30 comprobaciones correctas, 0 fallos.
+  con F7.6: mismas comprobaciones fallidas y mismo resumen
+=== f5 (base) ===
+  ✗ E.18   F5 válida: raíz con schema_version 2 y contract_revision f5-execution-1
+  ✗ E.19   Omisión guardada con motivo, nota normalizada, autor ATHLETE y hora del servidor (= completed_at)
+  ✗ E.20   Sustitución con catálogo: nombre normalizado, entrada, versión, grupo y equipo del servidor; prescrito intacto
+  ✗ E.21   Nombre en inglés de la entrada del catálogo aceptado; ejercicio personalizado sustituido sin series
+  ✗ E.23   Mismo día y fecha: already_completed y se conserva la ejecución original (sin sobrescribir)
+  ✗ I.01   Coach Élite: «tendencia de rendimiento a la baja» de Press de Banca en la cola real (RECORDS), con salvaguarda por pérdida de grasa
+  ✗ I.03   Sin referencia configurada: no hay tarjeta de volumen (sin valores predeterminados)
+  ✗ I.05   Coach Evolución: tendencia (en libras convertidas) y señal de dolor de su atleta
+  ✗ I.11   Descartar la tendencia: APPLIED y deja de estar abierta; aparece en Descartadas
+  ✗ I.14   Evidencia nueva relevante: la misma tarjeta (misma clave) se reabre con otro sello y sin duplicarse
+  ✗ I.15   Aplazar 3 días: queda en Aplazadas hasta su fecha
+  ✗ I.21   Volumen de la semana (Pecho): solo series completadas con repeticiones; RIR 0–4 = 4, RIR 5 = 2, > 5 = 1, sin RIR = 1 (no cuentan 0 reps ni omitidas)
+  ✗ I.22   La sustitución con catálogo cuenta en el grupo del ejercicio ejecutado (Hombros) y el personalizado queda sin clasificar
+  ✗ I.23   Semana anterior: la sustitución D4 sin catálogo queda sin clasificar (no se asigna en silencio)
+  ✗ I.24   Tendencia: tres observaciones comparables A > B > C con la serie de mayor e1RM de cada sesión (sin elegir a posteriori)
+  ✗ I.25   Identificado por nombre exacto (marcado) y la sustitución interrumpe su serie
+  ✗ I.26   El sustituto con catálogo tiene su propia serie (1 aparición: insuficiente)
+  ✗ I.30   Sin referencias: «Sin referencia configurada» en todos los grupos (ninguna cifra inventada)
+  ✗ I.32   Sustitución que interrumpe la comparación del prescrito y cambio de equipo que la impide
+  ✗ I.33   Libras convertidas a kg (0,45359237) y empate de e1RM resuelto por la serie de menor número
+  ✗ I.51   Con MRV configurado y 4 series RIR 0–4 > 2: tarjeta de volumen en Registros, enlazada a Entreno, con salvaguarda
+  ✗ I.52   Referencia general del coach aplicada al atleta (Hombros) y estado por debajo de MEV en la semana
+  ✗ I.60   Reasignación: el coach nuevo empieza en limpio (tarjetas abiertas, sin decisiones ni referencias del anterior)
+  ✗ H.05   Revisión F5: la omisión por dolor y la sustitución de catálogo quedan en los hechos; la sustitución crea una aparición SUBSTITUTE de la identidad ejecutada y el prescrito una PRESCRIBED marcada SUBSTITUTED
+  ✗ H.09   Doble envío del mismo día: already_completed y los hechos no se duplican ni cambian
+  ✗ H.11   El rechazo no deja hechos ni sesión
+F0 SQL/RLS · local: 93/119 comprobaciones correctas, 26 fallos.
+  con F7.6: mismas comprobaciones fallidas y mismo resumen
+=== f6 (base) ===
+  ✗ la suite no devolvió resultados: ERROR:  invalid input syntax for type json
+F0 SQL/RLS · local: 60/60 comprobaciones correctas, 1 fallos.
+  con F7.6: mismas comprobaciones fallidas y mismo resumen
+=== f7 (base) ===
+  ✗ CA.38  Celda con estados explícitos: S12 del mes de A1 sin unidades cumplidas = FUTURE en actividad
+F0 SQL/RLS · local: 132/133 comprobaciones correctas, 1 fallos.
+  con F7.6: mismas comprobaciones fallidas y mismo resumen

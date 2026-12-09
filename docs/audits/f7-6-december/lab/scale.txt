@@ -1,0 +1,25 @@
+F4 · escala en Docker genesis-f7 (15 lecturas por medida)
+  · 105 atletas sembrados en 6.6 s
+  ✓ S.105a 105 atletas activos según el conteo canónico de F0 (tope 149 intacto) · 105
+    SQL mediana 198.5 ms · p95 245.5 ms · HTTP mediana 212.0 ms · p95 336.2 ms
+    1.ª página 25 tarjetas · 17389 B · abiertas 288 en 12 peticiones · no evaluables 5
+    EXPLAIN ANALYZE 241.322 ms · Buffers: shared hit=33620 dirtied=6
+  ✓ S.105b Primera página ≤ 25 tarjetas y ≤ 32 KiB de JSON · 17389 B
+  ✓ S.105c Respuesta < 2 s (p95 HTTP) y recorrido completo sin duplicados (una petición por página, sin N+1) · 288/288 en 12
+    F5 (sin PROGRAM_DRAFT): SQL mediana 174.6 ms · p95 203.2 ms · EXPLAIN 236.843 ms · tarjetas PROGRAM_DRAFT con F7.6: 105
+  ✓ S.105d F7.6: una tarjeta PROGRAM_DRAFT por atleta con tareas (105) y «Hoy» por debajo del mismo límite (p95 HTTP < 2 s) · 105 tarjetas
+  · 149 atletas sembrados en 1.2 s · volumen: 12816 eventos F3, 3204 contextos, 1346 sesiones, 5961 mensajes
+  ✓ S.149a 149 atletas activos según el conteo canónico de F0 (tope 149 intacto) · 149
+    SQL mediana 183.0 ms · p95 199.0 ms · HTTP mediana 195.9 ms · p95 280.8 ms
+    1.ª página 25 tarjetas · 17394 B · abiertas 415 en 17 peticiones · no evaluables 49
+    EXPLAIN ANALYZE 309.498 ms · Buffers: shared hit=38590
+  ✓ S.149b Primera página ≤ 25 tarjetas y ≤ 32 KiB de JSON · 17394 B
+  ✓ S.149c Respuesta < 2 s (p95 HTTP) y recorrido completo sin duplicados (una petición por página, sin N+1) · 415/415 en 17
+    F5 (sin PROGRAM_DRAFT): SQL mediana 174.5 ms · p95 266.3 ms · EXPLAIN 200.449 ms · tarjetas PROGRAM_DRAFT con F7.6: 149
+  ✓ S.149d F7.6: una tarjeta PROGRAM_DRAFT por atleta con tareas (149) y «Hoy» por debajo del mismo límite (p95 HTTP < 2 s) · 149 tarjetas
+  ✓ S.150 Atleta 150: rechazado por el tope de F0 (GENESIS_COACH_ATHLETE_LIMIT_REACHED); siguen 149 · ERROR:  GENESIS_COACH_ATHLETE_LIMIT_REACHED
+    sin índices de F4: EXPLAIN ANALYZE 246.03 ms · Buffers: shared hit=39809
+  ✓ S.idx Índices de F4 justificados: sin ellos el cálculo lee más bloques (y tarda más) · con Buffers: shared hit=38590 · sin Buffers: shared hit=39809
+  ✓ S.clean Limpieza: 0 cuentas de escala y las filas de prueba como antes de empezar (eventos, contextos, sesiones, mensajes, decisiones: 0/0/0/0/1/0) · 0/0/0/0/1/0
+F4 · escala: 11/11 correctas
+exit=0

@@ -1,6 +1,17 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
-Estado del 9 diciembre (F7.5 del lote de diciembre, Reinicio de atletas y prueba del alta completa): **F7.5 · CERRADA EN REVISIÓN · PENDIENTE DE LA REVISIÓN DE DIEGO · SIN INTEGRAR, PUSH NI PUBLICAR** en `feat/fase-7-5-athlete-reset` desde `develop` = `f7-4-closed` = `a535673` (worktree `C:\Users\diego\genesis-f7-5`; `src/` de la candidata = `e5af528`; herramienta y arneses = `0b7e8be`).
+Estado del 9 diciembre (F7.6 del lote de diciembre, Borradores automáticos y publicación de la Fase 7): **F7.6 · INSTALADA Y VALIDADA EN REVISIÓN · INTEGRACIÓN Y PUBLICACIÓN F6–F7.6 EN CURSO** en `feat/fase-7-6-program-drafts` desde `develop` = `f7-5-closed` = `29c2a82` (worktree `C:\Users\diego\genesis-f7-6`; código de la candidata = `04617d7`).
+- **Estado:**
+  - El servidor prepara solo, con el navegador cerrado, un borrador de nutrición (F2, 7 días) y uno de entrenamiento (reglas `training-rules/2026-12-v1`) por cada servicio del programa. El coach los revisa en «Hoy» y aprueba cada plan por separado (3 clics), con registro de quién, qué versión y cuándo.
+  - Docker: suite 50/50, ciclo de migración 21/21, E2E 25/25, paridad 84/84 y escala 11/11.
+  - Revisión: historial 106 → 108, suite 50/50, regresiones F0–F7.4 en verde (CA.38 de base), navegador 31/31 y datos previos intactos.
+  - Informe: `docs/CLOSING_REPORT_F7_6.md`; integración y publicación en su apartado L.
+- **Equivalencia:** «F7.6 de diciembre = Borradores automáticos del programa y publicación de la Fase 7». Cierra el hueco D4 de F7.5 (sin rutina hasta que el atleta la envía) y el de F2 (propuesta pendiente si el atleta cierra antes de calcular). Publica el lote acumulado F6–F7.6.
+- No renumera la F7 histórica de Women's Performance.
+
+Véase la sección «Lote de actualización F7.6».
+
+Estado del 9 diciembre (F7.5 del lote de diciembre, Reinicio de atletas y prueba del alta completa): **F7.5 · CERRADA EN REVISIÓN · ACEPTADA POR DIEGO E INTEGRADA en `develop` = `f7-5-closed` = `29c2a82` (etiqueta anotada del 9 dic) · SIN PUBLICAR HASTA EL LOTE F6–F7.6** en `feat/fase-7-5-athlete-reset` desde `develop` = `f7-4-closed` = `a535673` (worktree `C:\Users\diego\genesis-f7-5`; `src/` de la candidata = `e5af528`; herramienta y arneses = `0b7e8be`).
 - **Estado:**
   - Herramienta administrativa de reinicio de atletas de prueba (solo Docker y revisión). Ensayo en Docker 61/61, con interrupciones y cuentas protegidas metidas a mano.
   - En `genesis-f5-review`: 10 atletas QA en alta pendiente con su cuenta intacta; las 13 cuentas protegidas, idénticas. Recuperación exacta probada. Compuerta del alta pendiente (F7.5.2): 132/132 en el navegador.
@@ -751,3 +762,32 @@ integración, push ni publicación.
     biblioteca.
 - **Decisiones identificadas:** D1 reinicio en producción, D2 publicación, D3 re-vincular al coach y D4 generación
   automática de rutinas (`docs/CLOSING_REPORT_F7_5.md`, K).
+- **Aceptación e integración (9 dic 2026):** visto bueno de Diego; `develop` = `f7-5-closed` = `29c2a82` (etiqueta anotada).
+  La herramienta de reinicio no se ejecuta en producción (D1 sigue abierta). D2 se resuelve con la publicación del lote
+  F6–F7.6 y D4 con F7.6.
+
+## Lote de actualización F7.6 · Borradores automáticos del programa y publicación de la Fase 7 (9 dic 2026)
+
+Numeración propia del lote: **«F7.6 de diciembre = Borradores automáticos del programa y publicación de la Fase 7»**. No
+sustituye F0–F11 de este mapa. Completa el recorrido del alta (**F1.2**) hasta la revisión del coach en El Arquitecto y en
+Trainer Pro (**F3.2**), con la bandeja «Hoy» de F4 como punto de entrada.
+
+**Alcance:**
+- Una tarea persistente por servicio del programa (nutrición, entrenamiento o ambos), en cualquier orden, que el servidor
+  procesa con el navegador cerrado.
+- Nutrición: la propuesta de F2 (7 días, mismo motor y mismas validaciones), calculada en el servidor en nombre del atleta.
+- Entrenamiento: una semana editable con reglas deterministas versionadas y explicación; la carga inicial la decide el coach.
+- «Hoy»: una tarjeta por atleta con el estado de cada servicio y un botón por borrador; detalle, Editar, Pedir aclaración y
+  Aprobar; aprobación explícita y separada por plan, con registro.
+- Publicación del lote acumulado F6–F7.6 (F6, F7.1–F7.6) si pasan el ensayo de producción y la CI.
+
+**Estado (9 dic 2026, F7.6.5):** instalada y validada en revisión; integración y publicación en curso.
+- **Servidor:** dos migraciones aditivas con reversión (`20261209200000`, `20261209200100`), función
+  `genesis-program-drafts` y disparo cada minuto con `pg_cron` + `http` + Vault. El procesador nunca aprueba, activa, envía
+  ni borra. Instalar o activar no crea tareas.
+- **Docker:** suite 50/50, ciclo 21/21, E2E 25/25, paridad 84/84, escala 11/11 y regresiones F0–F4, D13 y EVAL en verde.
+- **Revisión:** historial 108, suite 50/50, regresiones F0–F7 en verde (CA.38 de base), navegador 31/31 (3 clics por
+  plan, contraste ≥ 5,68:1, 0 peticiones a producción) y 70/70 tablas previas intactas.
+- **Observación O1 (F5):** «Plan vigente hoy» muestra una versión aún no vigente durante un día; queda para un ajuste
+  aparte.
+- Informe: `docs/CLOSING_REPORT_F7_6.md`; checkpoint: `docs/F7_6_CHECKPOINT.md`.

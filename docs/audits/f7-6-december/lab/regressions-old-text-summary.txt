@@ -1,0 +1,46 @@
+=== f0 ===
+exit=0
+F0 SQL/RLS · local: 117/117 comprobaciones correctas, 0 fallos.
+=== f1 ===
+exit=1
+  ✗ la suite no devolvió resultados: ERROR:  cannot get array length of a non-array
+F0 SQL/RLS · local: 6/6 comprobaciones correctas, 1 fallos.
+=== f2 ===
+exit=0
+F0 SQL/RLS · local: 107/107 comprobaciones correctas, 0 fallos.
+=== f3 ===
+exit=0
+F0 SQL/RLS · local: 74/74 comprobaciones correctas, 0 fallos.
+=== f4 ===
+exit=0
+F0 SQL/RLS · local: 92/92 comprobaciones correctas, 0 fallos.
+=== f5 ===
+exit=1
+  ✗ I.52   Referencia general del coach aplicada al atleta (Hombros) y estado por debajo de MEV en la semana
+  ✗ I.60   Reasignación: el coach nuevo empieza en limpio (tarjetas abiertas, sin decisiones ni referencias del anterior)
+  ✗ H.05   Revisión F5: la omisión por dolor y la sustitución de catálogo quedan en los hechos; la sustitución crea una aparición SUBSTITUTE de la identidad ejecutada y el prescrito una PRESCRIBED marcada SUBSTITUTED
+  ✗ H.09   Doble envío del mismo día: already_completed y los hechos no se duplican ni cambian
+  ✗ H.11   El rechazo no deja hechos ni sesión
+F0 SQL/RLS · local: 93/119 comprobaciones correctas, 26 fallos.
+=== f6 ===
+exit=1
+  ✗ la suite no devolvió resultados: ERROR:  invalid input syntax for type json
+F0 SQL/RLS · local: 60/60 comprobaciones correctas, 1 fallos.
+=== f7 ===
+exit=1
+  ✗ CA.38  Celda con estados explícitos: S12 del mes de A1 sin unidades cumplidas = FUTURE en actividad
+F0 SQL/RLS · local: 132/133 comprobaciones correctas, 1 fallos.
+=== d13 ===
+exit=0
+F0 SQL/RLS · local: 12/12 comprobaciones correctas, 0 fallos.
+=== evaluation ===
+exit=0
+  ✓ A.12b  Reproducción de EV-15 (función IMMUTABLE en rama CASE no tomada con vacíos): ya no falla
+F0 SQL/RLS · local: 125/125 comprobaciones correctas, 0 fallos.
+=== onboarding ===
+exit=1
+=== f76 ===
+exit=0
+  ✓ B.11   Tras el máximo de intentos: FAILED, visible como «Requiere revisión» (fallo de preparación)
+F0 SQL/RLS · local: 49/49 comprobaciones correctas, 0 fallos.
+done
