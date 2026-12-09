@@ -461,14 +461,17 @@ try {
     await panel.waitFor();
     // EVAL: el atleta abre el formulario con «Revisar mi evaluación» (acción recomendada del aviso).
     await panel.getByTestId('reevaluation-review-own').click();
-    const goalInput = panel.getByLabel('Objetivo que quieres trabajar');
-    const prefilled = await goalInput.inputValue();
-    const inputs = panel.locator('textarea[required], input[required]:not([type=checkbox]):not([type=radio])');
-    for (let i = 0; i < await inputs.count(); i += 1) { const el = inputs.nth(i); if (!(await el.inputValue())) await el.fill('Ninguna'); }
-    const required = panel.locator('select[required]');
-    for (let i = 0; i < await required.count(); i += 1) { const el = required.nth(i); if (!(await el.inputValue())) await el.selectOption({ index: 1 }); }
+    // F7.4.B: el objetivo se lee igual en las dos interfaces. En la base se rellenan los obligatorios vacíos; en el cuestionario
+    // de selección cada respuesta anterior aparece como «Sigue igual» y se envía tal cual, por el resumen.
+    const prefilled = await readAnswer(panel, 'goal', 'Objetivo que quieres trabajar');
+    if (!(await panel.locator('[data-q-field]').count())) {
+      const inputs = panel.locator('textarea[required], input[required]:not([type=checkbox]):not([type=radio])');
+      for (let i = 0; i < await inputs.count(); i += 1) { const el = inputs.nth(i); if (!(await el.inputValue())) await el.fill('Ninguna'); }
+      const required = panel.locator('select[required]');
+      for (let i = 0; i < await required.count(); i += 1) { const el = required.nth(i); if (!(await el.inputValue())) await el.selectOption({ index: 1 }); }
+    }
     const sent = expectResponse(a.page, (r) => r.url().includes('/rpc/genesis_protocol_reevaluation') && r.request().postDataJSON()?.p_action === 'SUBMIT');
-    await panel.getByRole('button', { name: 'Enviar evaluación al coach', exact: true }).click();
+    await send(panel, { testId: 'reevaluation-submit' });
     const sentResponse = await sent;
     const sentBody = await sentResponse.json();
     if (!sentBody?.request?.id) {
