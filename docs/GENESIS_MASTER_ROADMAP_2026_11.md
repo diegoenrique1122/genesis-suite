@@ -1,12 +1,12 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
-Estado del 9 diciembre (F7.4 del lote de diciembre, Insignias personalizadas y cuestionario de selección): **F7.4 · EN REVISIÓN · A INSTALADA Y ACEPTADA EN REVISIÓN · FALTA LA REVISIÓN VISUAL DE DIEGO · SIN PUSH NI PUBLICAR** en `feat/fase-7-4-custom-badges` (`src/` de la candidata = `b4400af`; cierre documental F7.4.13) desde `develop` = `f7-3-closed` = `bbea90c` (worktree `C:\Users\diego\genesis-f7-4`).
+Estado del 9 diciembre (F7.4 del lote de diciembre, Insignias personalizadas y cuestionario de selección): **F7.4 · CERRADA EN REVISIÓN · ACEPTADA POR DIEGO · SIN PUSH NI PUBLICAR** en `feat/fase-7-4-custom-badges` (`src/` de la candidata = `b4400af`; cierre aceptado F7.4.14) desde `develop` = `f7-3-closed` = `bbea90c`; integración local en `develop` con la etiqueta `f7-4-closed` (worktree `C:\Users\diego\genesis-f7-4`).
 - **Estado:**
   - Diego aprobó el lote G el 9 dic, solo para revisión. La migración `20261209010000` está instalada y registrada en `genesis-f5-review`: historial 105 → 106, huella f74 exacta, datos previos intactos y permisos 48/48.
   - La fase A encontró un defecto en «Otorgar insignia», corregido en F7.4.12 (`b4400af`). Después, el E2E de insignias en revisión dio 109/109. Sin regresiones de F7.4 en F0–F7.3; CA.38 es de base.
   - B, aceptado en Docker y en revisión.
-  - Datos QA de F7.4 limpios.
-  - Informe: `docs/CLOSING_REPORT_F7_4.md` (A.6; revisión visual en K).
+  - Visto bueno visual de Diego sobre `a4ea8ef` (9 dic). Los datos de su revisión visual se borraron; revisión sigue en f74, historial 106, sin cambios frente a su estado previo.
+  - Informe: `docs/CLOSING_REPORT_F7_4.md` (A.6; aceptación e integración en M).
 - **Equivalencia:** «F7.4 de diciembre = Insignias personalizadas». Insignias del Coach Élite y vitrina «Mis insignias» del atleta (entregable A) y, como mejora del alta y de la continuidad de evaluación, el cuestionario de selección (entregable B). Cada entregable lleva su propia evidencia.
 - No renumera la F7 histórica: la **F7.4 histórica** de Women's Performance («Integración, seguridad y pruebas por elegibilidad») conserva su número; su avance está en F6.
 - **Política de receptor (decisión de Diego, 9 dic 2026): B.** Puede recibir insignias cualquier atleta activo y asignado al Coach Élite, sea Ignición, Evolución o Élite.
@@ -690,7 +690,8 @@ de selección es una mejora del **alta (F1.2)** y de la **continuidad de evaluac
 Élite, también los de Ignición y Evolución. «Activo y asignado» sigue la definición vigente de F0: cuenta activa y un programa
 ACTIVE, SCHEDULED o PAUSED vigente.
 
-**Estado (9 dic 2026, F7.4.13):** EN REVISIÓN, sin integrar en `develop`, sin `f7-4-closed`, sin push ni publicación.
+**Estado (9 dic 2026, F7.4.14):** CERRADA EN REVISIÓN y ACEPTADA POR DIEGO; integración local en `develop` con la etiqueta
+`f7-4-closed` (informe, M.3); sin push ni publicación.
 - **B:** aceptado en Docker (paridad 48/48, accesibilidad 89/89) y en revisión (fase B sin F7.4 y fase A con F7.4: F1, F2,
   alta, continuidad, idioma y candidata servida, todo correcto; instantánea de revisión sin cambios).
 - **A:** instalada y registrada en revisión con el lote G, aprobado por Diego el 9 dic (`genesis-f5-review`; migración
@@ -699,4 +700,7 @@ ACTIVE, SCHEDULED o PAUSED vigente.
   - La fase A encontró un defecto en «Otorgar insignia», corregido en F7.4.12 (`b4400af`). Con la corrección, el E2E de
     insignias en revisión dio 109/109 (informe, A.6 y H.9).
 - **Regresiones F0–F7.3:** ninguna atribuible a F7.4 (informe, C). Tres arneses puestos al día: F7.1, F1 e idioma.
-- **Siguiente paso:** la revisión visual de Diego (informe, K). Integración, push, publicación y F8 van en otros encargos.
+- **Aceptación visual:** visto bueno de Diego el 9 dic sobre `a4ea8ef`, tras revisar la candidata servida en local contra
+  revisión. Los datos de su revisión visual se borraron y revisión volvió a su estado previo (f74, historial 106; informe,
+  M.2).
+- **Siguiente paso:** push, publicación (con su propio lote para producción) y F7.5, en otros encargos.

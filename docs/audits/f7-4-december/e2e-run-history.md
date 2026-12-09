@@ -106,3 +106,6 @@ Horas de inicio en UTC del 9 de diciembre de 2026 (campo `at` de cada informe). 
 | 15:45 | Tamaño y estado final | `b4400af` | Informe, D.2; sin cambios frente a «review-a» | `phase-a/state-after-repeat.txt` |
 | 15:46 | Auxiliar de la revisión visual: preparar, estado y limpiar | `b4400af` | V.1–V.3 correctas; limpieza correcta | Sin cambios frente a «review-a» a las 15:48 (`review/visual-accounts-rehearsal-1.txt`) |
 | 15:49 | Auxiliar de la revisión visual: preparar, ejercicio de datos y limpiar | `b4400af` | V.1–V.3 correctas; limpieza correcta | Sin cambios frente a «review-a» a las 15:51 (`review/visual-accounts-rehearsal-2.txt`) |
+| 16:23 | Revisión visual de Diego: preparar (corrida `f74v99e6e4`) | `a4ea8ef` | 11 cuentas QA; V.1–V.3 correctas | `review/visual-review-acceptance.txt` |
+| 16:24–16:31 | Candidata servida en `127.0.0.1:5297` contra revisión | `a4ea8ef` | Árbol limpio, destino revisión, sin el ref de producción, compuertas apagadas | **Visto bueno visual de Diego** (informe, M.1) |
+| 16:32 | Limpieza de la revisión visual y estado | `a4ea8ef` | Limpieza correcta; f74, historial 106 | Sin objetos en Storage; sin cambios frente a «review-a»; 0 cuentas `f0-*`; 19 QA previas |

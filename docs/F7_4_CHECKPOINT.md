@@ -4,17 +4,20 @@
 > F7.2b y F7.3. La F7.4 histórica de Women's Performance («Integración, seguridad y pruebas por elegibilidad») conserva su
 > número; su avance está en F6.
 
-Última actualización: 9 de diciembre de 2026, F7.4.13 (instalación y aceptación de A en revisión).
+Última actualización: 9 de diciembre de 2026, F7.4.14 (aceptación visual de Diego).
 
 ## Estado
 
-**EN REVISIÓN, CON A INSTALADA Y ACEPTADA EN REVISIÓN.**
+**CERRADA EN REVISIÓN · ACEPTADA POR DIEGO (9 dic 2026, UTC) · integración local en `develop` con `f7-4-closed` (informe,
+M) · sin push ni publicación.**
 - **A:** Diego aprobó el lote G el 9 dic, solo para revisión. La migración está instalada y registrada (historial 105 →
   106, huella f74 exacta, datos previos intactos). Permisos 48/48. La fase A encontró un defecto en «Otorgar insignia»,
   corregido en F7.4.12; después, E2E de insignias en revisión 109/109 (informe, A.6 y H.9).
 - **B:** aceptado en Docker y en revisión (fases B y A).
-- **Pendiente:** la revisión visual de Diego (informe, K).
-- Sin integrar en `develop`, sin `f7-4-closed`, sin push ni publicación.
+- **Aceptación visual:** Diego dio el visto bueno a F7.4 sobre `a4ea8ef`. Los datos de su revisión visual se borraron y
+  revisión volvió al estado previo (informe, M.1 y M.2).
+- **Siguiente, en este encargo:** avance rápido de `develop` hasta F7.4.14, `npm run verify`, `git diff --check` y la
+  etiqueta local `f7-4-closed` (informe, M.3). Push, publicación y F7.5 van aparte.
 
 Informe: `docs/CLOSING_REPORT_F7_4.md`. Evidencia saneada: `docs/audits/f7-4-december/` (`a-custom-badges/`,
 `b-selection-questionnaire/`).
@@ -35,23 +38,25 @@ Informe: `docs/CLOSING_REPORT_F7_4.md`. Evidencia saneada: `docs/audits/f7-4-dec
 | F7.4.11 | Batería Docker y fase B en revisión, informe, checkpoint, evidencia, mapa y continuidad | Hecho (`fb918ed`) |
 | — | Lote G aprobado por Diego (9 dic): instalar y registrar F7.4 en revisión, permisos y fase A | Hecho, 14:22–15:46 UTC (informe, A.6) |
 | F7.4.12 | «Otorgar insignia» con la última lista del gestor (defecto de la fase A), unitaria y A.fresh. **`src/` de la candidata** | Hecho (`b4400af`) |
-| F7.4.13 | Informe, checkpoint, evidencia, mapa y continuidad tras la instalación y la aceptación en revisión | Hecho (este commit) |
-| — | Revisión visual de Diego | **Pendiente** (informe, K) |
+| F7.4.13 | Informe, checkpoint, evidencia, mapa y continuidad tras la instalación y la aceptación en revisión | Hecho (`a4ea8ef`) |
+| — | Revisión visual de Diego (corrida `f74v99e6e4`) y limpieza de sus datos | Hecho, 16:23–16:32 UTC: **visto bueno de Diego** (informe, M) |
+| F7.4.14 | Aceptación visual registrada; informe, checkpoint, evidencia, mapa y continuidad | Hecho (este commit) |
+| — | Integración local: avance rápido de `develop`, verify, `git diff --check` y `f7-4-closed` | Tras este commit (informe, M.3) |
 
 ## Base y entornos (9 dic 2026)
 
 | | |
 |---|---|
-| `develop` | `bbea90c` = `f7-3-closed` (sin mover) |
+| `develop` | `bbea90c` = `f7-3-closed` en la copia `C:\Users\diego\genesis-f1`, hasta el avance rápido a F7.4.14 (informe, M.3) |
 | Rama | `feat/fase-7-4-custom-badges` desde `bbea90c`, sin upstream |
 | Copia | `C:\Users\diego\genesis-f7-4`; CLI enlazado a `tmavvpogmyhecocmhrtz`; sin `.env*`; `supabase/.temp` y `.lab/` ignorados |
 | Laboratorios | Docker `genesis-f7` (espejo de revisión, F7.4 aplicada sin filas); `genesis-f4`, `genesis-f5` y `genesis-f6` para la concurrencia y F6 (carpetas `.lab/f{4,5,6}lab` creadas en esta copia, fuera de Git) |
-| Revisión | `tmavvpogmyhecocmhrtz`: **F7.4 instalada y registrada**, huella f74, historial 106 (última `20261209010000`), tablas de F7.4 vacías, 0 cuentas `f0-*` y las 19 cuentas QA de encargos anteriores. Comprobado a las 15:51 UTC: instantánea sin cambios frente a «review-a» (tomada al empezar la fase A) |
+| Revisión | `tmavvpogmyhecocmhrtz`: **F7.4 instalada y registrada**, huella f74, historial 106 (última `20261209010000`), tablas de F7.4 vacías, 0 cuentas `f0-*` y las 19 cuentas QA de encargos anteriores. Comprobado a las 16:32 UTC, tras limpiar la revisión visual de Diego: instantánea sin cambios frente a «review-a» (tomada al empezar la fase A) |
 | Otras copias y stashes | Sin tocar (solo se copiaron, idénticas, las fotos locales de F1 desde la copia de F7.3); 2 stashes |
 
 ## Cómo retomar
 
-1. **Revisión visual de Diego** (informe, K), en serie y desde `C:\Users\diego\genesis-f7-4`:
+1. **Revisión visual** (hecha y aceptada; para repetirla, informe K), en serie y desde `C:\Users\diego\genesis-f7-4`:
    - `node tools/review/with-review-keys.mjs .lab/f74/visual/accounts.mjs prepare`. Las credenciales quedan en
      `.lab\f74\visual\credentials.local.txt`;
    - `node tools/review/with-review-keys.mjs tools/review/f71-served-candidate.mjs .lab/f74/visual/hold.mjs`, en otra
@@ -71,7 +76,10 @@ Informe: `docs/CLOSING_REPORT_F7_4.md`. Evidencia saneada: `docs/audits/f7-4-dec
    - migración en revisión: cerrar antes cualquier corrida visual (`… accounts.mjs cleanup`); después,
      `node scripts/lab/f74-staging-install.mjs revert --execute`, que se niega si hay filas de F7.4;
    - interfaz: no integrar, o `git revert` de F7.4.12 … F7.4.1.
-5. **Integración local, push, publicación y F8:** en otros encargos.
+5. **Integración local** (en este encargo, tras F7.4.14; informe, M.3): en `C:\Users\diego\genesis-f1`,
+   `git merge --ff-only feat/fase-7-4-custom-badges`, `npm run verify`, `git diff --check bbea90c..develop` y, si pasan,
+   `git tag -a f7-4-closed`.
+6. **Push, publicación y F7.5:** en otros encargos.
 
 ## Contrato (resumen)
 

@@ -6,6 +6,8 @@
   - F7.4.12 solo corrige el diálogo «Otorgar insignia» (informe, H.9).
 - **Revisión:** F7.4 instalada y registrada el 9 dic con el lote G aprobado por Diego (`a-custom-badges/review/install/`). La
   aceptación alojada con F7.4 instalada está en `a-custom-badges/review/phase-a/`.
+- **Aceptación visual de Diego** (9 dic, sobre `a4ea8ef`) y limpieza de su revisión visual:
+  `a-custom-badges/review/visual-review-acceptance.txt`.
 - **Informe:** `docs/CLOSING_REPORT_F7_4.md`. **Checkpoint:** `docs/F7_4_CHECKPOINT.md`.
 - **Dos entregables, evidencia separada:**
   - `a-custom-badges/`: A, insignias (servidor, interfaz, escala, ensayo, instalación y fase A en revisión);

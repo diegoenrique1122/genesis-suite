@@ -8,17 +8,19 @@
 Fecha: 9 de diciembre de 2026. Rama `feat/fase-7-4-custom-badges` en `C:\Users\diego\genesis-f7-4`, desde `develop` =
 `f7-3-closed` = `bbea90c`.
 
-**Estado: EN REVISIÓN, CON A INSTALADA Y ACEPTADA EN REVISIÓN.**
+**Estado: CERRADA EN REVISIÓN · ACEPTADA POR DIEGO (9 dic 2026, UTC) · integración local en `develop` con `f7-4-closed`
+(M) · sin push ni publicación.**
 - Diego aprobó el lote G el 9 de diciembre, solo para `genesis-f5-review`. La migración quedó instalada y registrada
   (historial 105 → 106, huella f74 exacta, datos previos intactos) y la aceptación alojada de A pasó (A.6).
 - La aceptación alojada encontró un defecto de A en «Otorgar insignia» (H.9), corregido en F7.4.12 y verificado.
 - B está aceptado en Docker y en revisión.
-- Falta la revisión visual de Diego (K). Sin integrar en `develop`, sin `f7-4-closed`, sin push ni publicación.
+- Diego dio el visto bueno visual a F7.4 sobre `a4ea8ef` (M.1). Los datos de su revisión visual se borraron y revisión
+  volvió al estado previo: f74, historial 106 (M.2). F7.4.14 registra la aceptación.
 
 **Resumen**
 - **Candidata:** `src/` = `b4400af` (F7.4.12). Desde `a9075f8` (F7.4.5) solo cambia «Otorgar insignia»: el diálogo
   toma la última lista del gestor (H.9). F7.4.6–F7.4.11 tocan solo `scripts/lab/`, `tools/review/` y `docs/`;
-  F7.4.13 (este informe) solo `docs/`.
+  F7.4.13 y F7.4.14 (aceptación), solo `docs/`.
 - **A · Insignias**
   - Docker: servidor 82/82, ciclo de migración 19/19 y concurrencia 16/16; E2E 109/109 en nueve superficies, claro y
     oscuro, ES/EN, 390 y 1280 px (incluye A.fresh, la prueba del defecto de H.9).
@@ -71,6 +73,7 @@ Fecha: 9 de diciembre de 2026. Rama `feat/fase-7-4-custom-badges` en `C:\Users\d
 | E | verify, `git diff --check` y tamaño | F, D.2 | Cumple |
 | E | Limpiar solo los datos QA de este encargo | CLEAN de cada corrida; E | Cumple |
 | E | Commits locales, informe, checkpoint, mapa, continuidad y evidencia separada por entregable | L; `docs/audits/f7-4-december/` (`a-custom-badges/`, `b-selection-questionnaire/`) | Cumple |
+| E | Aceptación visual de Diego y limpieza de los datos de su revisión | M.1, M.2; `a-custom-badges/review/visual-review-acceptance.txt` | Cumple: visto bueno el 9 dic sobre `a4ea8ef` |
 
 ## A0. Base y alcance
 
@@ -80,7 +83,8 @@ Fecha: 9 de diciembre de 2026. Rama `feat/fase-7-4-custom-badges` en `C:\Users\d
   tamaño), F7.4.6 `d95272f` (instalador del lote), F7.4.7 `e145cac` (modo revisión del arnés de A y expectativa de F7.1),
   F7.4.8 `a9e5ff9` (sección D del arnés de F1 alojada), F7.4.9 `c073345` y F7.4.10 `b631e37` (expectativas del arnés
   de idioma, H.8), F7.4.11 `fb918ed` (informe y evidencia hasta la presentación del lote), F7.4.12 `b4400af` (corrección
-  de «Otorgar insignia», H.9) y F7.4.13 (este informe tras la instalación y la aceptación en revisión).
+  de «Otorgar insignia», H.9), F7.4.13 `a4ea8ef` (informe tras la instalación y la aceptación en revisión) y F7.4.14
+  (aceptación visual de Diego, M).
 - **Diff** (`git diff --stat bbea90c..b631e37`): 55 archivos (30 nuevos y 25 modificados, ninguno borrado), +9139/−215.
   F7.4.12 añade 4 archivos modificados (+80/−14): el diálogo, `coachBadges.js`, su unitaria y el arnés de insignias.
   - `src/`: 29 archivos (15 nuevos), +3100/−107.
@@ -551,7 +555,7 @@ familias, del 27 al 29 de noviembre), iguales antes y después; este encargo no 
 
 **Con F7.4 instalada** (A.6). La última columna es el estado actual de revisión.
 
-| | Antes de instalar (14:22 UTC) | Tras instalar (14:24) | Fase A, antes (14:26) | Fase A, después (15:23) | Tras las repeticiones (15:46) | Tras los ensayos visuales (15:48 y 15:51) |
+| | Antes de instalar (14:22 UTC) | Tras instalar (14:24) | Fase A, antes (14:26) | Fase A, después (15:23) | Tras las repeticiones (15:46) | Tras los ensayos y la revisión visual de Diego (15:48, 15:51 y 16:32) |
 |---|---|---|---|---|---|---|
 | Catálogo | base (= f72) | f74 | f74 | f74 | f74 | f74 |
 | Historial de migraciones | 105 (última `20261207010000`) | 106 (última `20261209010000`) | 106 | 106 | 106 | 106 |
@@ -572,7 +576,8 @@ familias, del 27 al 29 de noviembre), iguales antes y después; este encargo no 
 
 - **`npm run verify`** sobre `b4400af` (= `src/` de la candidata): lint, 21 scripts de verificación, 320/320 unitarias (282
   de la base, 25 de A y 13 de B) y compilación. Antes de F7.4.12, sobre `a9075f8`: 319/319 (24 de A).
-- **`git diff --check bbea90c..HEAD`:** sin avisos, también con este informe (F7.4.13).
+- **`git diff --check bbea90c..HEAD`:** sin avisos, también con F7.4.13 y F7.4.14.
+- **Tras integrar:** `npm run verify` y `git diff --check bbea90c..develop` en `develop` (M.3).
 
 ## G. Lote para aprobación: instalación persistente en revisión
 
@@ -694,7 +699,6 @@ comparación de solo lectura con «review-b» antes de `snapshot save`.
 - Tras F7.4.12 solo se repitieron en revisión el E2E de insignias y el de F7.2b. Las demás regresiones de la fase A
   corrieron sobre `fb918ed`. Su `src/` solo difiere de la candidata en el diálogo «Otorgar insignia» y en dos funciones
   nuevas de `coachBadges.js` (C.2).
-- Falta la revisión visual de Diego (K).
 
 ## J. Reversión
 
@@ -709,6 +713,8 @@ comparación de solo lectura con «review-b» antes de `snapshot save`.
 - **Producción:** no hay nada que revertir; no se tocó.
 
 ## K. Revisión visual de Diego
+
+Hecha el 9 dic con la corrida `f74v99e6e4` sobre `a4ea8ef` y aceptada (M). Los pasos siguen sirviendo para repetirla.
 
 En revisión, con F7.4 instalada. Todo desde `C:\Users\diego\genesis-f7-4`, con el árbol limpio y sin otro arnés alojado en
 marcha. Los dos scripts de `.lab/f74/visual/` están fuera de Git.
@@ -781,11 +787,56 @@ marcha. Los dos scripts de `.lab/f74/visual/` están fuera de Git.
 | `b631e37` | F7.4.10 | Arnés de idioma: el bucle de estados sin «Nuevo», que EVAL.2 retiró (H.8) |
 | `fb918ed` | F7.4.11 | Informe, checkpoint, evidencia, mapa y continuidad hasta la presentación del lote (solo `docs/`) |
 | `b4400af` | F7.4.12 | «Otorgar insignia» con la última lista del gestor, su unitaria y A.fresh en el arnés (H.9). **`src/` de la candidata** |
-| este | F7.4.13 | Este informe tras la instalación y la aceptación en revisión, el checkpoint, la evidencia, el mapa y la continuidad (solo `docs/`) |
+| `a4ea8ef` | F7.4.13 | Informe tras la instalación y la aceptación en revisión, checkpoint, evidencia, mapa y continuidad (solo `docs/`). **Cierre revisado por Diego** |
+| este | F7.4.14 | Aceptación visual de Diego y limpieza de su revisión visual (M); informe, checkpoint, evidencia, mapa y continuidad (solo `docs/`). **Punta que se integra** |
 
-## M. Pendiente
+## M. Aceptación de Diego, limpieza e integración local
 
-1. **Diego:** la revisión visual (K) y la aceptación de A y B.
-2. **Revisión queda con F7.4 instalada** (f74, historial 106, tablas vacías). Si A no se acepta, J explica cómo revertir.
-3. **En otros encargos:** integrar en `develop`, crear `f7-4-closed`, hacer push, publicar y F8. Publicar incluye su
-   propio lote para producción.
+### M.1 Aceptación
+
+- Visto bueno visual de Diego a F7.4 el 9 dic 2026, hacia las 16:31 UTC, sobre `a4ea8ef` (F7.4.13): la candidata
+  `b4400af` y la evidencia de este informe.
+- Revisó la candidata servida en `http://127.0.0.1:5297`, conectada solo a revisión, con las 11 cuentas QA de la corrida
+  `f74v99e6e4` (K).
+  - Preparación (16:23–16:24 UTC): V.1–V.3 correctas.
+  - Servida de 16:24 a 16:31 UTC desde `a4ea8ef` con el árbol limpio: destino revisión, sin el ref de producción y con las
+    compuertas apagadas.
+- El encargo de aceptación incluye:
+  - registrarla;
+  - limpiar solo los datos de esta revisión visual;
+  - comprobar que revisión vuelve a su estado previo;
+  - integrar en `develop` por avance rápido, con `npm run verify`, `git diff --check` y la etiqueta local `f7-4-closed`.
+- Publicar y F7.5 quedan fuera.
+
+### M.2 Limpieza de la revisión visual
+
+Evidencia: `a-custom-badges/review/visual-review-acceptance.txt`.
+- **Servidor local:** detenido con `STOP` a las 16:31:57 UTC; el puerto 5297 quedó cerrado.
+- **`accounts.mjs cleanup`** (16:32 UTC): se borraron las 11 cuentas de `f74v99e6e4` y todo lo creado con ellas, sin objetos
+  en Storage.
+  - Ninguna tabla difiere de la instantánea tomada justo antes de preparar. La instantánea cubre `public` y `private` fila a
+    fila, y `auth` y `storage` por identidad.
+  - Se borraron las credenciales locales.
+- **Revisión después** (16:32:44 UTC, solo lecturas):
+  - catálogo f74, con la huella exacta;
+  - historial 106 (última `20261209010000`);
+  - tablas y RPC de F7.4 presentes, sin `private.f74_archive_*`;
+  - 0 cuentas `f0-*`;
+  - sin cambios frente a «review-a» (70 tablas, cron y huella iguales);
+  - las mismas 19 cuentas QA de encargos anteriores (18 familias).
+
+### M.3 Integración local hacia `f7-4-closed`
+
+Sobre este commit (F7.4.14), tras el visto bueno de Diego:
+1. En `C:\Users\diego\genesis-f1`, la copia que tiene `develop` (`bbea90c`, ancestro de la rama), con el árbol limpio:
+   `git merge --ff-only feat/fase-7-4-custom-badges`.
+2. `npm run verify` y `git diff --check bbea90c..develop`.
+3. Si pasan: `git tag -a f7-4-closed` sobre la punta integrada, con los resultados en el mensaje de la etiqueta.
+   `f7-3-closed` sigue en `bbea90c`; se conservan los 2 stashes.
+4. Sin push ni publicación. F7.5 va en otro encargo.
+
+## N. Pendiente
+
+1. **En otros encargos:** push y publicación, y F7.5. Publicar incluye su propio lote para producción, con la migración de
+   insignias.
+2. **Revisión queda con F7.4 instalada** (f74, historial 106, tablas de F7.4 vacías). J explica cómo revertir.

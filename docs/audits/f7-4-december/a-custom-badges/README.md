@@ -74,9 +74,10 @@ Guion `.lab/f74/battery/run-review.sh a` (14:26–15:23 UTC, `fb918ed`) y repeti
 | `f72b-review-repeat.{txt,json}` | `b4400af` | E2E de F7.2b repetido: 102/102 |
 | `state-after-repeat.txt` | `b4400af` | 15:46: sin cambios frente a «review-a» |
 
-## `review/` · ensayos del auxiliar de la revisión visual
+## `review/` · revisión visual: ensayos y revisión de Diego
 
 | Archivo | Commit | Resultado |
 |---|---|---|
 | `visual-accounts-rehearsal-1.txt` | `b4400af` | 15:46–15:47 UTC: 11 cuentas QA preparadas, V.1–V.3 correctas y limpieza correcta; sin cambios frente a «review-a» |
 | `visual-accounts-rehearsal-2.txt` | `b4400af` | 15:49–15:51 UTC: igual, con una plantilla, una entrega, su «vista» y una solicitud de reevaluación antes de limpiar; sin cambios frente a «review-a» |
+| `visual-review-acceptance.txt` | `a4ea8ef` | Revisión visual de Diego, corrida `f74v99e6e4` (informe, M). 16:23: 11 cuentas QA, V.1–V.3 correctas. 16:24–16:31: candidata servida contra revisión. 16:32: limpieza correcta, sin objetos en Storage. Después: f74, historial 106, sin cambios frente a «review-a», 0 cuentas `f0-*` y las 19 QA previas |
