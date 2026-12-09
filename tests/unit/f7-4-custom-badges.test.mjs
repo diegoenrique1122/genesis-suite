@@ -7,10 +7,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  ACCENT_BASE, BADGE_ACCENTS, BADGE_ICONS, BADGE_LIMITS, BADGE_RPC, RECIPIENT_POLICY, applySeen, archivePayload, awardOutcome,
-  awardPayload, badgeColors, badgeContentHint, badgeErrorCode, badgeErrorMessage, badgeExamples, badgeText, canManageBadges, charCount,
-  draftMatchesTemplate, fieldErrorText, formatAwardDay, issuerHandle, meetsContrast, newRequestId, showcaseModel, singleLine,
-  templateOutcome, templatePayload, trimSpaces, updatePayload, validateNote, validateTemplateDraft,
+  ACCENT_BASE, BADGE_ACCENTS, BADGE_ICONS, BADGE_LIMITS, BADGE_RPC, RECIPIENT_POLICY, activeAwardTemplates, applySeen, archivePayload,
+  awardOutcome, awardPayload, badgeColors, badgeContentHint, badgeErrorCode, badgeErrorMessage, badgeExamples, badgeText,
+  canManageBadges, charCount, draftMatchesTemplate, fieldErrorText, formatAwardDay, issuerHandle, keepTemplateChoice, meetsContrast,
+  newRequestId, showcaseModel, singleLine, templateOutcome, templatePayload, trimSpaces, updatePayload, validateNote,
+  validateTemplateDraft,
 } from '../../src/utils/coachBadges.js';
 import {
   awardBadge, callCoachBadges, loadBadgeRecipients, loadCoachBadges, markBadgeSeen,
@@ -453,6 +454,28 @@ test('demo: fuera de Élite no hay insignias; la vitrina es del atleta; el clien
   assert.equal(DEMO_EXITS.BADGES_TEMPLATES, 'MEMORY');
   assert.equal(DEMO_EXITS.BADGES_AWARD, 'MEMORY');
   assert.equal(DEMO_EXITS.ROSTER_OPEN_FILE, 'BLOCKED', 'la ficha (y su «Otorgar insignia») sigue bloqueada en la demo');
+});
+
+// ------------------------------------------------------------------------------------------------ otorgar con la lista del gestor
+test('otorgar: solo plantillas activas; con la relectura tardía del gestor la nueva aparece y se conserva la elección', () => {
+  const es = { id: 't-es', title: 'QA es', archived: false };
+  const en = { id: 't-en', title: 'QA en', archived: false };
+  const old = { id: 't-old', title: 'Archivada', archived: true };
+  assert.deepEqual(activeAwardTemplates([es, old, null]), [es]);
+  assert.deepEqual(activeAwardTemplates(null), []);
+  // Diálogo abierto con la lista anterior (una sola: queda elegida) y el gestor relee con la recién creada.
+  assert.equal(keepTemplateChoice([es], ''), 't-es');
+  assert.equal(keepTemplateChoice([es, en], 't-es'), 't-es', 'la elección en curso se conserva');
+  assert.equal(keepTemplateChoice([es, en], 't-en'), 't-en');
+  // Con varias y sin elección válida no se elige ninguna (tampoco si la elegida se archivó).
+  assert.equal(keepTemplateChoice([es, en], ''), '');
+  assert.equal(keepTemplateChoice([es, en], 't-old'), '');
+  assert.equal(keepTemplateChoice([], 't-es'), '');
+  // El diálogo toma la última lista del gestor (no una copia fijada al abrirse) y no la vuelve a leer.
+  const dialog = read('src/components/badges/AwardBadgeDialog.jsx');
+  assert.ok(!/useState\(\(\) => providedTemplates\)/.test(dialog), 'la lista del gestor ya no se fija al abrir');
+  assert.match(dialog, /providedRef\.current = providedTemplates;/);
+  assert.match(dialog, /fromManager && reloadKey === 0 \? Promise\.resolve\(null\) : loadCoachBadges\(client\)/);
 });
 
 // ------------------------------------------------------------------------------------------------ estilos

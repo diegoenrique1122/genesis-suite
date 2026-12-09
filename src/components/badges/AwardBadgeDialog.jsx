@@ -2,6 +2,8 @@
 // Pasos: elegir (atleta, insignia y nota) → confirmar (resumen) → resultado SOLO con la respuesta del servidor.
 // - Se monta al abrirse: hasta entonces no hay ninguna lectura. Lee las plantillas activas (si el gestor no las pasa) y los
 //   destinatarios (todos o el atleta de la ficha) con su elegibilidad según el servidor (política B).
+// - Si el gestor las pasa, usa siempre su última lista: si el gestor termina de releer después de abrirse el diálogo (p. ej.
+//   «Otorgar» justo tras crear una insignia), la nueva aparece sin otra lectura, sin reiniciar el paso y sin cambiar la elección.
 // - Un identificador de solicitud por confirmación: el doble clic se bloquea y un reintento reutiliza el mismo (el servidor
 //   devuelve la entrega existente). Volver a editar genera otro al confirmar de nuevo.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -11,8 +13,8 @@ import { useNativeDialog } from '../ui/useNativeDialog.js';
 import BadgeMedallion from './BadgeMedallion.jsx';
 import { awardBadge, loadBadgeRecipients, loadCoachBadges } from '../../services/coachBadgesService.js';
 import {
-  BADGE_LIMITS, awardOutcome, badgeErrorCode, badgeErrorMessage, badgeText, charCount, fieldErrorText, newRequestId, singleLine,
-  validateNote,
+  BADGE_LIMITS, activeAwardTemplates, awardOutcome, badgeErrorCode, badgeErrorMessage, badgeText, charCount, fieldErrorText,
+  keepTemplateChoice, newRequestId, singleLine, validateNote,
 } from '../../utils/coachBadges.js';
 import { programTierLabel } from '../../utils/programActivationText.js';
 
@@ -25,8 +27,10 @@ export default function AwardBadgeDialog({
   const t = badgeText(locale);
   const { ref, onBackdropClick } = useNativeDialog(open, onClose);
   const [reloadKey, setReloadKey] = useState(0);
-  // Las plantillas que pasa el gestor se fijan al abrir: recargar el gestor detrás del diálogo no reinicia el paso en curso.
-  const [snapshot] = useState(() => providedTemplates);
+  // Plantillas del gestor: el diálogo no las vuelve a leer y toma siempre la última lista (providedRef y el efecto de abajo);
+  // recargar el gestor detrás del diálogo no reinicia el paso en curso.
+  const fromManager = providedTemplates !== null;
+  const providedRef = useRef(providedTemplates);
   const [load, setLoad] = useState({ status: 'loading', templates: [], recipients: [], error: null });
   const [step, setStep] = useState('form');
   const [athleteId, setAthleteId] = useState(athlete?.id ?? '');
@@ -45,19 +49,20 @@ export default function AwardBadgeDialog({
       if (cancelled) return;
       setLoad((current) => ({ ...current, status: 'loading', error: null }));
       const [overview, recipients] = await Promise.all([
-        snapshot && reloadKey === 0 ? Promise.resolve({ data: { templates: snapshot } }) : loadCoachBadges(client),
+        fromManager && reloadKey === 0 ? Promise.resolve(null) : loadCoachBadges(client),
         loadBadgeRecipients(client, athlete?.id ?? null),
       ]);
       if (cancelled) return;
-      const error = overview.error || recipients.error;
+      const error = overview?.error || recipients.error;
       if (error) {
         setLoad({ status: 'error', templates: [], recipients: [], error: badgeErrorCode(error) });
         return;
       }
-      const activeTemplates = (overview.data?.templates || []).filter((item) => !item.archived);
+      // Sin lectura propia, la lista es la del gestor en este momento (no la de cuando se abrió el diálogo).
+      const activeTemplates = activeAwardTemplates(overview ? overview.data?.templates : providedRef.current);
       const items = recipients.data?.items || [];
       setLoad({ status: 'ready', templates: activeTemplates, recipients: items, error: null });
-      setTemplateId((current) => (activeTemplates.some((item) => item.id === current) ? current : activeTemplates.length === 1 ? activeTemplates[0].id : ''));
+      setTemplateId((current) => keepTemplateChoice(activeTemplates, current));
       setAthleteId((current) => {
         if (athlete?.id) return athlete.id;
         const eligible = items.filter((item) => item.eligible);
@@ -65,7 +70,21 @@ export default function AwardBadgeDialog({
       });
     });
     return () => { cancelled = true; };
-  }, [client, athlete?.id, snapshot, reloadKey]);
+  }, [client, athlete?.id, fromManager, reloadKey]);
+
+  // El gestor terminó de releer: el formulario muestra su lista nueva sin otra lectura y conserva la elección si sigue en ella.
+  useEffect(() => {
+    providedRef.current = providedTemplates;
+    if (!providedTemplates || step !== 'form' || load.status !== 'ready') return undefined;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const active = activeAwardTemplates(providedTemplates);
+      setLoad((current) => (current.status === 'ready' ? { ...current, templates: active } : current));
+      setTemplateId((current) => keepTemplateChoice(active, current));
+    });
+    return () => { cancelled = true; };
+  }, [providedTemplates, step, load.status]);
 
   // Cada paso nuevo lleva el foco a su encabezado (lector de pantalla y teclado).
   useEffect(() => {

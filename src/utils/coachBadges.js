@@ -390,6 +390,12 @@ export function awardPayload({ templateId, athleteId, note = null, requestId }) 
   return payload;
 }
 
+/** Plantillas que ofrece «Otorgar insignia»: solo las activas (una archivada no se otorga). */
+export const activeAwardTemplates = (templates) => (Array.isArray(templates) ? templates.filter((item) => item && !item.archived) : []);
+/** Conserva la insignia elegida si sigue en la lista; si no, elige la única que haya o ninguna. */
+export const keepTemplateChoice = (templates, current) => (
+  templates.some((item) => item.id === current) ? current : templates.length === 1 ? templates[0].id : '');
+
 /** Identificador de solicitud: uno por intento de entrega confirmado; un reintento reutiliza el mismo (no duplica). */
 export function newRequestId() {
   return globalThis.crypto.randomUUID();

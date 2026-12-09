@@ -248,6 +248,16 @@ async function coachRun(page, seen, appUrl, combo, U, flow) {
   await page.keyboard.press('ArrowRight');
   const iconAfter = await icons.evaluateAll((els) => els.find((el) => el.checked)?.value ?? '');
   flow.iconKeys = `${iconBefore}>${iconAfter}`;
+  // La relectura del gestor tras crear llega tarde (latencia real de revisión): «Otorgar» se abre antes de que llegue y la
+  // insignia nueva debe aparecer igualmente, sin otra lectura del diálogo (A.fresh).
+  const slow = { delayed: 0 };
+  const slowReload = async (route) => {
+    let body = null;
+    try { body = route.request().postDataJSON(); } catch { body = null; }
+    if (body?.p_action === 'COACH_OVERVIEW' && slow.delayed === 0) { slow.delayed += 1; await sleep(1500); }
+    return route.fallback();
+  };
+  await page.route(`**/rest/v1/rpc/${BADGE_RPC}`, slowReload);
   rpc = seen.rpc.length;
   await editor.getByTestId('badge-save').click();
   await editor.waitFor({ state: 'hidden' });
@@ -257,6 +267,7 @@ async function coachRun(page, seen, appUrl, combo, U, flow) {
   flow.editorReturn = (await focusInfo(page)).testid;
 
   // Otorgar desde el gestor: política B en la lista, resumen antes de confirmar y resultado del servidor.
+  const openAt = seen.rpc.length;
   await page.getByTestId('badges-award-open').click();
   const dialog = page.locator(SELECTORS['award-form']);
   const select = dialog.getByTestId('award-recipient');
@@ -265,9 +276,14 @@ async function coachRun(page, seen, appUrl, combo, U, flow) {
   flow.openFocus.award = (await focusInfo(page)).dialog;
   await dialog.locator('[data-testid="award-recipient"] option:not([value=""])').first().waitFor({ state: 'attached' });
   flow.recipients = await select.locator('option').evaluateAll((els) => els.filter((el) => el.value).map((el) => ({ value: el.value, disabled: el.disabled, text: el.textContent })));
+  // La insignia recién creada aparece cuando llega la relectura retrasada del gestor; se mide el formulario ya completo.
+  const freshLabel = dialog.locator('label', { hasText: title });
+  await freshLabel.waitFor();
+  await page.unroute(`**/rest/v1/rpc/${BADGE_RPC}`, slowReload);
+  flow.fresh = { delayed: slow.delayed, dialogRpc: seen.rpc.slice(openAt) };
   await both(page, 'award-form', combo);
   await select.selectOption(U.ae.athlete);
-  await dialog.locator('label', { hasText: title }).click();
+  await freshLabel.click();
   await dialog.getByTestId('award-note').fill('Gran semana de entrenamiento');
   await dialog.getByTestId('award-review').click();
   await dialog.getByTestId('award-confirm').waitFor();
@@ -509,6 +525,8 @@ try {
   const READS = ['COACH_OVERVIEW', 'COACH_RECIPIENTS', 'COACH_AWARDS', 'MY_BADGES'];
   check('A.create', 'crear desde un ejemplo: una sola escritura (TEMPLATE_CREATE), el gestor se relee y avisa del éxito del servidor',
     every((f) => f.create.filter((a) => !READS.includes(a)).join(',') === 'TEMPLATE_CREATE'), show((f) => f.create));
+  check('A.fresh', '«Otorgar» abierto antes de que llegue la relectura del gestor (retrasada 1,5 s): la insignia recién creada aparece sin otra lectura del diálogo',
+    every((f) => f.fresh?.delayed === 1 && f.fresh.dialogRpc.join(',') === 'COACH_RECIPIENTS'), show((f) => f.fresh));
   check('A.openFocus', 'al abrirse, el foco entra en cada diálogo (editor, otorgar, archivar, otorgar desde la ficha y detalle del atleta)',
     every((f) => f.openFocus.editor === 'badge-editor' && f.openFocus.award === 'award-dialog' && f.openFocus.archive === 'badge-archive-dialog'
       && f.openFocus.profile === 'award-dialog' && f.detailFocus === 'my-badge-detail'), show((f) => [f.openFocus, f.detailFocus]));
