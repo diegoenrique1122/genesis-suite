@@ -1,5 +1,12 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+Estado del 9 diciembre (F7.4 del lote de diciembre, Insignias personalizadas y cuestionario de selección): **F7.4 · EN CURSO** en `feat/fase-7-4-custom-badges` desde `develop` = `f7-3-closed` = `bbea90c` (worktree `C:\Users\diego\genesis-f7-4`).
+- **Equivalencia:** «F7.4 de diciembre = Insignias personalizadas». Insignias del Coach Élite y vitrina «Mis insignias» del atleta (entregable A) y, como mejora del alta y de la continuidad de evaluación, el cuestionario de selección (entregable B). Cada entregable lleva su propia evidencia.
+- No renumera la F7 histórica: la **F7.4 histórica** de Women's Performance («Integración, seguridad y pruebas por elegibilidad») conserva su número; su avance está en F6.
+- **Política de receptor (decisión de Diego, 9 dic 2026): B.** Puede recibir insignias cualquier atleta activo y asignado al Coach Élite, sea Ignición, Evolución o Élite.
+
+Véase la sección «Lote de actualización F7.4».
+
 Estado del 9 diciembre (F7.3 del lote de diciembre, Recorridos, Playbook y Modo Ejemplo): **F7.3 · CERRADA EN REVISIÓN · ACEPTADA POR DIEGO · SIN PUSH NI PUBLICAR** en `feat/fase-7-3-guided-tours` (candidata `857ea6a`) desde `develop` = `f7-2b-closed` = `6de61e4`; integración local en `develop` con la etiqueta `f7-3-closed`.
 - **Equivalencia:** «F7.3 diciembre = Recorridos, Playbook y Modo Ejemplo». Recorridos guiados por perfil y plan, Ayuda y Playbook en ES/EN, Modo Ejemplo del coach y la firma de la barra lateral sin tapar el idioma ni la salida. Solo interfaz, pruebas y documentación: sin SQL, RLS, Edge, dependencias ni banderas.
 - No renumera la F7 histórica (Women's Performance, F7.1–F7.4). La **F7.3 histórica** («Contexto de entrenamiento/nutrición y propuestas revisadas por coach») conserva su numeración; su avance está en F6. F7.4 del lote y el motor de correo se encargan por separado.
@@ -649,3 +656,32 @@ por coach») conserva su número y su avance está en F6. Corresponde sobre todo
   de F7.3 en revisión (informe, L.2).
 - Integración local: fast-forward de `develop` hasta F7.3.9 en `C:\Users\diego\genesis-f1`, verify, diff --check del rango y
   etiqueta anotada `f7-3-closed` (L.3). Push, publicación y F7.4 quedan fuera de este encargo.
+
+## Lote de actualización F7.4 · Insignias personalizadas y cuestionario de selección (9 dic 2026)
+
+Numeración propia del lote: **«F7.4 de diciembre = Insignias personalizadas»**. No sustituye F0–F11 de este mapa ni renumera la
+F7 histórica: la F7.4 histórica de Women's Performance («Integración, seguridad y pruebas por elegibilidad») conserva su número y
+su avance está en F6. Las insignias corresponden sobre todo a **F3.2** (tablero del coach) y al portal del atleta; el cuestionario
+de selección es una mejora del **alta (F1.2)** y de la **continuidad de evaluación (EVAL)**, sin cambiar el contrato de respuestas.
+
+**Alcance:**
+- Entregable A, insignias:
+  - plantillas del Coach Élite: crear, previsualizar, editar y archivar, con un máximo de 24 activas;
+  - entrega a atletas activos y asignados (política B);
+  - vitrina «Mis insignias» del atleta, con «Nueva» y marcado como vista;
+  - migración aditiva `20261209010000_genesis_f7_4_custom_badges` (dos tablas privadas y una RPC); Fénix y las demás
+    insignias de Génesis no cambian.
+- Entregable B, cuestionario de selección:
+  - tarjetas y opciones rápidas en el alta, la encuesta nutricional, «Completar datos» y la reevaluación;
+  - solo interfaz, con las mismas claves, validaciones, códigos y reglas del motor (prueba de paridad entre base y candidata).
+- Restricciones:
+  - presupuesto adicional $0; sin dependencias nuevas ni imágenes en Storage; sin colas, correos, cron ni avisos;
+  - `main`, producción, Workers, el worktree principal y los stashes quedan fuera;
+  - banderas de V2 e invitaciones, purga desactivada y permisos de F0–F7.3 intactos;
+  - instalar la migración de forma persistente en revisión requiere que Diego apruebe el lote.
+
+**Decisión de Diego (9 dic 2026):** política de receptor **B**. Son elegibles todos los atletas activos y asignados del Coach
+Élite, también los de Ignición y Evolución. «Activo y asignado» sigue la definición vigente de F0: cuenta activa y un programa
+ACTIVE, SCHEDULED o PAUSED vigente.
+
+**Estado:** EN CURSO.
