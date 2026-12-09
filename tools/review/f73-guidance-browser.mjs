@@ -16,7 +16,8 @@
 //   demo     Modo Ejemplo del coach por plan: entrada desde el estado vacío y desde Ayuda, aviso permanente, acciones
 //            bloqueadas, memoria, exportación de ejemplo, salida por el camino habitual, recarga, salida de sesión real,
 //            error de carga real (nunca un vacío engañoso) y prueba de red (0 rutas de datos reales en la demo) separada del
-//            tráfico de autenticación y del refresco de marca; «Hoy» real con su patrón de lectura y 0 llamadas a analítica.
+//            tráfico de autenticación y del refresco de marca; «Hoy» real con su patrón de lectura y 0 llamadas a analítica;
+//            inactividad real durante la demo y vaciado del búfer del socket de la vista real con el socket retenido (D.17).
 //   help     guías por rol, plan, apps y compuertas (atleta no elegible para Women's, escritura v2 apagada), foco y contraste.
 // Cuentas sintéticas f0-f73<corrida>-*@example.test con contraseña aleatoria en memoria. Limpieza en `finally`: la base debe
 // quedar idéntica a la instantánea inicial (todas las tablas de public/private, auth y storage).
@@ -181,11 +182,14 @@ async function context({ viewport = DESKTOP, locale = 'es', motion = 'reduce', a
     window.WebSocket.prototype.send = function send(data) {
       try {
         let event = 'binario';
+        let topic = null;
+        let joinRef = null;
+        let ref = null;
         if (typeof data === 'string') {
           const msg = JSON.parse(data);
-          event = Array.isArray(msg) ? msg[3] ?? null : msg.event ?? null;
+          [joinRef, ref, topic, event] = Array.isArray(msg) ? msg : [msg.join_ref ?? null, msg.ref ?? null, msg.topic ?? null, msg.event ?? null];
         }
-        calls.push({ kind: 'ws', at: Date.now(), event, demo: demoMounted() });
+        calls.push({ kind: 'ws', at: Date.now(), event, topic, joinRef, ref, demo: demoMounted() });
       } catch { /* sin registro: el envío sigue igual */ }
       return originalSend.call(this, data);
     };
@@ -874,11 +878,22 @@ async function demoAttribution(page, w, from, to = Date.now()) {
     before.push(...pool.splice(i, 1));
     return false;
   });
-  const sends = log.filter((c) => c.kind === 'ws' && span(c) && !REALTIME_TRANSPORT.has(c.event));
+  // Vaciado del búfer del socket: si la vista real se desmonta antes de que abra el socket, Phoenix guarda el `phx_join` y el
+  // `phx_leave` de su canal y los envía seguidos al abrir (realtime-js 2.112.2 aplaza la desconexión y no vacía el búfer). Esa
+  // pareja (mismo tema y mismo join_ref, consecutiva) es la baja de un canal de la vista real, no una suscripción de la demo.
+  const wsAll = log.filter((c) => c.kind === 'ws' && span(c));
+  const flushed = new Set();
+  wsAll.forEach((c, i) => {
+    const next = wsAll[i + 1];
+    if (c.demo && c.event === 'phx_join' && next && next.event === 'phx_leave' && next.topic === c.topic
+      && c.joinRef != null && next.joinRef === c.joinRef && next.at - c.at <= 50) flushed.add(c);
+  });
+  const sends = wsAll.filter((c) => !REALTIME_TRANSPORT.has(c.event));
   // Cobertura del registro en toda la sesión de la página: si no recogiera las llamadas de la app, la atribución no valdría.
   const coverage = { net: w.requests.filter((r) => r.family === 'datos' && r.type === 'fetch').length,
     page: log.filter((c) => c.kind === 'fetch' && c.host === API_HOST && familyOf(c.path, c.search) === 'datos').length };
-  return { net, inDemo, before, unexplained, wsInDemo: sends.filter((c) => c.demo), wsBefore: sends.filter((c) => !c.demo), coverage };
+  return { net, inDemo, before, unexplained, wsInDemo: sends.filter((c) => c.demo && !flushed.has(c)), wsFlushed: [...flushed],
+    wsBefore: sends.filter((c) => !c.demo), coverage };
 }
 const callList = (list) => list.map((c) => `${c.method} ${c.path}`).join(', ') || '0';
 /** Ejecuta una acción en la demo y comprueba que produce un aviso NUEVO de acción deshabilitada, sin navegar. */
@@ -980,12 +995,13 @@ async function demoBlock() {
         unexplained: attr.unexplained.map((r) => `${r.method} ${r.path}`),
         realtime: { socketsOpened: opened.length, connected: opened.filter((s) => s.received > 0).length, joins: joins.map((f) => f.topic),
           dataFrames: dataFrames.length, transportFrames: rtSent.length - dataFrames.length,
-          sentWithDemo: attr.wsInDemo.map((c) => c.event), sentBeforeDemo: attr.wsBefore.map((c) => c.event) },
+          sentWithDemo: attr.wsInDemo.map((c) => c.event), sentBeforeDemo: attr.wsBefore.map((c) => c.event),
+          flushedLeftChannels: attr.wsFlushed.map((c) => String(c.topic ?? '').replace(/:[0-9a-f-]{36}$/, ':<usuario>')) },
       };
-      check('D.5', 'prueba de red en la demo: con la demo montada, 0 llamadas a rutas de datos reales (RPC, tablas, Storage, funciones, chat) y 0 suscripciones o mensajes de tiempo real; aparte, auth, refresco de marca, transporte y lo que la vista real emitió antes de montarla',
-        attr.inDemo.length === 0 && attr.unexplained.length === 0 && attr.wsInDemo.length === 0 && dataFrames.length <= attr.wsBefore.length
+      check('D.5', 'prueba de red en la demo: con la demo montada, 0 llamadas a rutas de datos reales (RPC, tablas, Storage, funciones, chat) y 0 suscripciones o mensajes de tiempo real; aparte, auth, refresco de marca, transporte y lo que la vista real emitió antes de montarla o dejó en el búfer del socket al darse de baja',
+        attr.inDemo.length === 0 && attr.unexplained.length === 0 && attr.wsInDemo.length === 0 && dataFrames.length <= attr.wsBefore.length + attr.wsFlushed.length
           && !inDemo.some((r) => /\/(storage|functions)\/v1\//.test(r.path)) && attr.coverage.net > 0 && attr.coverage.page >= attr.coverage.net,
-        `registro de la página ${attr.coverage.page} de ${attr.coverage.net} peticiones de datos de la sesión · ${JSON.stringify(familyCount(inDemo))} · datos con la demo montada ${callList(attr.inDemo)} · de la vista real antes de montarla ${callList(attr.before)} · sin explicar ${callList(attr.unexplained)} · tiempo real: con la demo montada ${attr.wsInDemo.length}, suscripciones ${joins.length}, mensajes de datos ${dataFrames.length}, transporte ${rtSent.length - dataFrames.length}, sockets abiertos ${opened.length} (conectados ${opened.filter((s) => s.received > 0).length})`);
+        `registro de la página ${attr.coverage.page} de ${attr.coverage.net} peticiones de datos de la sesión · ${JSON.stringify(familyCount(inDemo))} · datos con la demo montada ${callList(attr.inDemo)} · de la vista real antes de montarla ${callList(attr.before)} · sin explicar ${callList(attr.unexplained)} · tiempo real: con la demo montada ${attr.wsInDemo.length}, vaciado del búfer de la vista real ${attr.wsFlushed.map((c) => String(c.topic ?? '').replace(/:[0-9a-f-]{36}$/, ':<usuario>')).join(', ') || 0}, suscripciones ${joins.length}, mensajes de datos ${dataFrames.length}, transporte ${rtSent.length - dataFrames.length}, sockets abiertos ${opened.length} (conectados ${opened.filter((s) => s.received > 0).length})`);
       // Salida: aviso fuera, parámetros guardados y lectura real por su camino habitual.
       await page.getByTestId('demo-exit').click();
       await page.getByTestId('demo-banner').waitFor({ state: 'detached' });
@@ -1047,7 +1063,7 @@ async function demoBlock() {
       check('D.10', 'demo Evolución desde Ayuda: 9 atletas, sin Women’s/inactividad/cobertura ni dolor (v2 apagada), sin analítica y 0 rutas de datos con la demo montada',
         rosterRows === 9 && cards.length > 0 && !cards.some((c) => ['WOMENS', 'INACTIVITY', 'COVERAGE', 'PAIN_SIGNAL'].includes(c)) && analyticsNav === 0
           && attr.inDemo.length === 0 && attr.unexplained.length === 0 && attr.wsInDemo.length === 0,
-        `roster ${rosterRows} · ${[...new Set(cards)].join(',')} · analítica ${analyticsNav} · datos con la demo montada ${callList(attr.inDemo)} · de la vista real antes de montarla ${callList(attr.before)} · sin explicar ${callList(attr.unexplained)}`);
+        `roster ${rosterRows} · ${[...new Set(cards)].join(',')} · analítica ${analyticsNav} · datos con la demo montada ${callList(attr.inDemo)} · de la vista real antes de montarla ${callList(attr.before)} · sin explicar ${callList(attr.unexplained)} · socket con la demo montada ${attr.wsInDemo.map((c) => `${c.event} ${String(c.topic ?? '').replace(/:[0-9a-f-]{36}$/, ':<usuario>')}`).join(', ') || 0}, vaciado del búfer de la vista real ${attr.wsFlushed.map((c) => String(c.topic ?? '').replace(/:[0-9a-f-]{36}$/, ':<usuario>')).join(', ') || 0}, antes ${attr.wsBefore.map((c) => c.event).join(', ') || 0}`);
       // Salida desde Ayuda (la del aviso se prueba en D.6): el botón indica la demo activa, Ayuda se cierra y vuelve la vista real.
       await openHelp(page);
       const helpDemo = page.getByTestId('help-demo');
@@ -1092,10 +1108,17 @@ async function demoBlock() {
         const name = download.suggestedFilename();
         const csv = readFileSync(await download.path(), 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
         const attr = await demoAttribution(page, w, t0);
+        const parts = {
+          señales: cards.some((c) => ['WOMENS', 'INACTIVITY', 'COVERAGE'].includes(c)),
+          rótulo: /ejemplo-datos-ficticios/.test(meta),
+          nombre: /^genesis-ejemplo-datos-ficticios-coach-funnel-/.test(name),
+          fila: /,NOTE,EXAMPLE,/.test(csv[1] ?? ''),
+          red: attr.inDemo.length === 0 && attr.unexplained.length === 0,
+          socket: attr.wsInDemo.length === 0,
+        };
         check('D.12', 'demo Élite: 10 atletas con señales Élite (Women’s, inactividad, cobertura); Embudos y cohortes de ejemplo sin red; CSV rotulado y nombre propio',
-          cards.some((c) => ['WOMENS', 'INACTIVITY', 'COVERAGE'].includes(c)) && /ejemplo-datos-ficticios/.test(meta) && /^genesis-ejemplo-datos-ficticios-coach-funnel-/.test(name)
-            && /,NOTE,EXAMPLE,/.test(csv[1] ?? '') && attr.inDemo.length === 0 && attr.unexplained.length === 0 && attr.wsInDemo.length === 0,
-          `${[...new Set(cards)].join(',')} · «${name}» · fila 1 «${(csv[1] ?? '').slice(0, 90)}» · datos con la demo montada ${callList(attr.inDemo)} · de la vista real antes de montarla ${callList(attr.before)} · sin explicar ${callList(attr.unexplained)}`);
+          Object.values(parts).every(Boolean),
+          `${Object.entries(parts).filter(([, ok]) => !ok).map(([k2]) => `falla ${k2}`).join(' · ') || 'todo correcto'} · ${[...new Set(cards)].join(',')} · «${name}» · fila 1 «${(csv[1] ?? '').slice(0, 140)}» · datos con la demo montada ${callList(attr.inDemo)} · de la vista real antes de montarla ${callList(attr.before)} · sin explicar ${callList(attr.unexplained)} · socket con la demo montada ${attr.wsInDemo.map((c) => `${c.event} ${String(c.topic ?? '').replace(/:[0-9a-f-]{36}$/, ':<usuario>')}`).join(', ') || 0}, vaciado del búfer de la vista real ${attr.wsFlushed.map((c) => String(c.topic ?? '').replace(/:[0-9a-f-]{36}$/, ':<usuario>')).join(', ') || 0}, antes ${attr.wsBefore.map((c) => c.event).join(', ') || 0}`);
       }
       check(`D.13${mobile ? 'm' : 'd'}`, `aviso del Modo Ejemplo visible y con salida operable (${mobile ? 'móvil' : 'escritorio'})`, Boolean(bannerBox && bannerBox.y >= 0 && bannerBox.y < 220) && exitHit,
         `aviso y=${Math.round(bannerBox?.y ?? -1)} · salida ${exitHit}`);
@@ -1159,6 +1182,56 @@ async function demoBlock() {
         warned && bannerWhileWarned === 1 && out && /inactividad/i.test(notice) && banner === 0 && w.errors.length === 0,
         `aviso ${warned} (demo ${bannerWhileWarned}) · acceso ${out} · «${notice.trim()}» · demo ${banner} · ${w.errors.slice(0, 2).join(' | ')}`);
     } finally { await ctx.close(); }
+  }
+
+  // D17 · Vaciado del búfer del socket, de forma determinista. La ruta de Playwright retiene la apertura del socket de tiempo
+  // real hasta que la demo está montada: el centro de avisos de la vista real se suscribe y se da de baja sin socket abierto, y
+  // Phoenix guarda su `phx_join` y su `phx_leave`. Al liberar el socket, en revisión los envía seguidos con la demo ya montada:
+  // la atribución los clasifica como vaciado del búfer de la vista real y no admite ningún otro envío ni llamada de datos. En
+  // Docker no hay servicio de tiempo real: el socket no llega a abrir y no se envía nada.
+  {
+    let release = () => {};
+    const gate = new Promise((done) => { release = done; });
+    const { ctx, page, w } = await openAs('ci', {
+      beforeLogin: (p) => p.routeWebSocket(/\/realtime\/v1\/websocket/, async (ws) => {
+        await gate;
+        ws.connectToServer();
+      }),
+    });
+    try {
+      await page.getByTestId('tour-invitation-dismiss').click();
+      const t0 = Date.now();
+      await page.getByTestId('demo-enter').click();
+      await page.getByTestId('demo-banner').waitFor();
+      await frames(page, 2);
+      const held = await page.evaluate(() => window.__genesisCalls.filter((c) => c.kind === 'ws').length);
+      const tRelease = Date.now();
+      release();
+      if (REVIEW) {
+        await page.waitForFunction(() => window.__genesisCalls.some((c) => c.kind === 'ws' && c.event === 'phx_leave' && c.demo), null, { timeout: 20000 })
+          .catch(() => {});
+      }
+      await sleep(REVIEW ? 1500 : 4000);
+      const attr = await demoAttribution(page, w, t0);
+      const topic = (c) => String(c.topic ?? '').replace(/:[0-9a-f-]{36}$/, ':<usuario>');
+      const flushed = attr.wsFlushed.map(topic);
+      const pairOf = attr.wsFlushed[0];
+      const log = await page.evaluate(() => window.__genesisCalls.filter((c) => c.kind === 'ws'));
+      const pair = pairOf ? log.filter((c) => c.topic === pairOf.topic && c.joinRef === pairOf.joinRef) : [];
+      const gap = pair.length === 2 ? pair[1].at - pair[0].at : null;
+      const network = w.sockets.flatMap((s) => s.sent).filter((f) => f.at >= tRelease).map((f) => `${f.event} ${topic(f)}`);
+      const clean = attr.inDemo.length === 0 && attr.unexplained.length === 0 && attr.wsInDemo.length === 0 && w.errors.length === 0;
+      report.realtimeFlush = { heldSendsBeforeRelease: held, flushedLeftChannels: flushed, joinLeaveGapMs: gap, socketFramesAfterRelease: network,
+        otherSendsWithDemo: attr.wsInDemo.map((c) => `${c.event} ${topic(c)}`), dataWithDemo: attr.inDemo.map((c) => `${c.method} ${c.path}`) };
+      check('D.17', REVIEW
+        ? 'socket de tiempo real retenido hasta montar la demo: al abrir, el join y el leave guardados del centro de avisos salen seguidos y se clasifican como vaciado del búfer de la vista real; con la demo montada, ningún otro envío ni llamada de datos'
+        : 'socket de tiempo real retenido hasta montar la demo (Docker, sin servicio de tiempo real): no llega a abrir y con la demo montada no sale ninguna suscripción, mensaje ni llamada de datos',
+      held === 0 && (REVIEW ? flushed.some((t) => /genesis-notifications/.test(t)) : attr.wsFlushed.length === 0) && clean,
+      `envíos antes de liberar ${held} · vaciado ${flushed.join(', ') || 0}${gap === null ? '' : ` (${gap} ms entre join y leave)`} · red del socket tras liberar ${network.join(', ') || 0} · otros envíos con la demo montada ${report.realtimeFlush.otherSendsWithDemo.join(', ') || 0} · datos con la demo montada ${callList(attr.inDemo)} · sin explicar ${callList(attr.unexplained)}${w.errors.length ? ` · errores ${w.errors.slice(0, 2).join(' | ')}` : ''}`);
+    } finally {
+      release();
+      await ctx.close();
+    }
   }
 }
 
