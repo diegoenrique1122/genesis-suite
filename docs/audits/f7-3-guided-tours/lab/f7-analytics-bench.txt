@@ -1,0 +1,23 @@
+F7.2 · rendimiento en Docker genesis-f7 · corrida c61f71
+  datos: {"seedSeconds":14.8,"coachAthletes":149,"coachPrograms":198,"coachSessions":5560,"disciplineEvents":23776,"coaches":61,"programsTotal":404,"sessionsTotal":5560,"licenseEvents":59}
+  ✓ D.1    Cartera de 149 atletas (tope Élite) con historial y red de 60 coaches · 149 atletas · 61 coaches
+  «Hoy» antes  C1 media 287.9 ms · p50 280.6 · p95 333.3 · máx 383.3 (n=30) · C8 media 773.7 ms · p50 744.7 · p95 1097.8 · máx 1153.9 (n=80)
+  «Hoy» después C1 media 273.2 ms · p50 269.7 · p95 319.2 · máx 332.1 (n=30) · C8 media 734.3 ms · p50 726.9 · p95 858.8 · máx 882.7 (n=80)
+  coachFunnel90      C1 media 84.3 ms · p50 80.4 · p95 97.9 · máx 112.3 (n=30) · 2224 B · memoria +1 MB
+  coachFunnelAll     C1 media 81.2 ms · p50 79 · p95 98.9 · máx 100.6 (n=30) · 2223 B · memoria +0.1 MB
+  coachCohortAll     C1 media 75.5 ms · p50 75.9 · p95 86 · máx 90.3 (n=30) · 9678 B · memoria +0.2 MB
+  coachDetailFunnel  C1 media 25.2 ms · p50 25.7 · p95 32.7 · máx 33.1 (n=30) · 8950 B · memoria +3.6 MB
+  coachDetailCohort  C1 media 69.9 ms · p50 66.9 · p95 85.2 · máx 86.9 (n=30) · 5548 B · memoria +0 MB
+  adminFunnelAll     C1 media 28.3 ms · p50 30.3 · p95 35.1 · máx 35.9 (n=30) · 1303 B · memoria +0.3 MB
+  adminCohortAll     C1 media 31.9 ms · p50 30.9 · p95 37.2 · máx 49 (n=30) · 18999 B · memoria +0.1 MB
+  adminDetailFunnel  C1 media 28.9 ms · p50 29.9 · p95 36.1 · máx 36.5 (n=30) · 8255 B · memoria +3.8 MB
+  coach mezcla C8 media 133.4 ms · p50 152.4 · p95 190.7 · máx 219.9 (n=80) · ronda media 181.7 ms · p50 174.6 · p95 219.9 · máx 219.9 (n=10) · memoria +3.3 MB
+  admin mezcla C8 media 48.1 ms · p50 48.3 · p95 62.5 · máx 69.8 (n=80) · ronda media 55.8 ms · p50 57.4 · p95 71.4 · máx 71.4 (n=10) · memoria +0 MB
+  un backend nuevo: {"hoy":{"P0":{"vmHwmMb":20.6,"rssAnonMb":3.3},"P1":{"vmHwmMb":126.7,"rssAnonMb":23.3},"contextsMb":6.3,"status":0},"coachFunnel":{"P0":{"vmHwmMb":20.5,"rssAnonMb":3.3},"P1":{"vmHwmMb":95.8,"rssAnonMb":11.6},"contextsMb":5.1,"status":0},"coachCohort":{"P0":{"vmHwmMb":20.6,"rssAnonMb":3.3},"P1":{"vmHwmMb":94.5,"rssAnonMb":10.9},"contextsMb":4.9,"status":0},"adminCohort":{"P0":{"vmHwmMb":20.5,"rssAnonMb":3.3},"P1":{"vmHwmMb":64.2,"rssAnonMb":9.2},"contextsMb":4.9,"status":0}}
+  ✓ P.1    Analítica en serie: media < 500 ms en cada consulta (coach y Super Admin) · coachFunnel90 84.3 · coachFunnelAll 81.2 · coachCohortAll 75.5 · coachDetailFunnel 25.2 · coachDetailCohort 69.9 · adminFunnelAll 28.3 · adminCohortAll 31.9 · adminDetailFunnel 28.9
+  ✓ P.2    Concurrencia 8: 0 cancelaciones (57014) y 0 errores en coach y Super Admin · 0/0 cancelaciones · 0/0 errores
+  ✓ P.3    Sin errores en ninguna lectura en serie · []
+  ✓ P.4    «Hoy» con F7.2 aplicada sin degradación reproducible (media en serie dentro de ±20 % o ±15 ms; 0 cancelaciones con C8) · antes 287.9 → después 273.2 ms
+  ✓ Z      Limpieza: la base queda idéntica a la instantánea inicial (todas las tablas de public, private, auth y Storage)
+F7.2 · rendimiento: 6/6 correctas
+exit=0

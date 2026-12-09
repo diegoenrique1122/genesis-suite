@@ -1,0 +1,12 @@
+file:///<repo>/tools/review/f1-hosted-e2e.mjs:49
+for (const f of ['food-nci.jpg', 'body-Discobolusi.jpg', 'body-DavidvonMi.jpg']) if (!existsSync(join(PHOTOS, f))) throw new Error(`Falta la foto de prueba ${f} (ver la cabecera)`);
+                                                                                                                         ^
+
+Error: Falta la foto de prueba food-nci.jpg (ver la cabecera)
+    at file:///<repo>/tools/review/f1-hosted-e2e.mjs:49:122
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.18.0
+exit=1

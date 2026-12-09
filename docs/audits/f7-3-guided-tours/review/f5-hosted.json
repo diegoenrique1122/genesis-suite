@@ -1,0 +1,289 @@
+{
+  "run": "f5e02e78",
+  "at": "2026-12-09T03:11:30.614Z",
+  "app": "vite preview local (V2 encendida y sin compuerta)",
+  "target": "tmavvpogmyhecocmhrtz",
+  "fatal": null,
+  "results": [
+    {
+      "id": "G0",
+      "desc": "destino: genesis-f5-review (nunca producción)",
+      "expected": "tmavvpogmyhecocmhrtz",
+      "observed": "tmavvpogmyhecocmhrtz",
+      "pass": true
+    },
+    {
+      "id": "K0",
+      "desc": "paquetes: ambos apuntan al destino, sin el ref de producción ni archivos .env; candidata identificada por commit sin cambios locales en src",
+      "expected": "true/false/true/false/0/false",
+      "observed": "true/false/true/false/0/false",
+      "pass": true
+    },
+    {
+      "id": "S0",
+      "desc": "datos QA: Super Admin, 3 coaches y 3 atletas con programa activo y rutina aprobada; 3 sesiones anteriores de la atleta Élite",
+      "expected": "4/3",
+      "observed": "4/3",
+      "pass": true
+    },
+    {
+      "id": "T.0",
+      "desc": "candidata V2 encendida: Trainer Pro ofrece «Hice otro ejercicio» y omitir serie",
+      "expected": "true/true",
+      "observed": "true/true",
+      "pass": true
+    },
+    {
+      "id": "T.1",
+      "desc": "series omitidas sin motivo: aviso claro y no se guarda nada",
+      "expected": "true/0",
+      "observed": "true/0",
+      "pass": true
+    },
+    {
+      "id": "T.2",
+      "desc": "sustitución sin motivo: aviso claro y no se guarda nada; el catálogo no ofrece el propio prescrito y rellena el nombre",
+      "expected": "true/0/0/Jalón al Pecho",
+      "observed": "true/0/0/Jalón al Pecho",
+      "pass": true
+    },
+    {
+      "id": "T.3",
+      "desc": "se guarda una sesión con la revisión f5-execution-1; aviso de dolor visible al elegir ese motivo",
+      "expected": "true/1/f5-execution-1/1",
+      "observed": "true/1/f5-execution-1/1",
+      "pass": true
+    },
+    {
+      "id": "T.4",
+      "desc": "sustitución auditada: catálogo, versión, grupo y equipo del servidor, motivo, autor ATHLETE y hora del servidor",
+      "expected": "Jalón al Pecho/exercise-jalon-al-pecho/f5-catalog-1/BACK/CABLE/EQUIPMENT_UNAVAILABLE/ATHLETE/true",
+      "observed": "Jalón al Pecho/exercise-jalon-al-pecho/f5-catalog-1/BACK/CABLE/EQUIPMENT_UNAVAILABLE/ATHLETE/true",
+      "pass": true
+    },
+    {
+      "id": "T.5",
+      "desc": "omisión auditada: motivo de dolor, nota normalizada, autor y hora del servidor; series 2 completadas y 1 omitida",
+      "expected": "PAIN_OR_DISCOMFORT/QA molestia en el hombro/ATHLETE/true/COMPLETED,COMPLETED,SKIPPED",
+      "observed": "PAIN_OR_DISCOMFORT/QA molestia en el hombro/ATHLETE/true/COMPLETED,COMPLETED,SKIPPED",
+      "pass": true
+    },
+    {
+      "id": "T.6",
+      "desc": "la rutina aprobada no cambia por la sustitución (comparación profunda; jsonb no conserva el orden de las claves)",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "T.6b",
+      "desc": "F5.2b: la sesión guardada desde el navegador queda derivada por el disparador (igual que la derivación), con la aparición del sustituto",
+      "expected": "true/1",
+      "observed": "true/1",
+      "pass": true
+    },
+    {
+      "id": "D.1",
+      "desc": "Disciplina muestra la sesión auditada como parcial (7 completadas y 1 omitida de 8) sin volver a preguntar por el entrenamiento",
+      "expected": "true/0",
+      "observed": "true/0",
+      "pass": true
+    },
+    {
+      "id": "D.2",
+      "desc": "el servidor rechaza una declaración manual del entrenamiento de un día con sesión registrada",
+      "expected": "GENESIS_DISCIPLINE_TRAINING_SESSION_RECORDED",
+      "observed": "GENESIS_DISCIPLINE_TRAINING_SESSION_RECORDED",
+      "pass": true
+    },
+    {
+      "id": "T.7",
+      "desc": "la atleta no puede leer el análisis de entrenamiento del coach (ACCESS_DENIED)",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "T.8",
+      "desc": "atleta Ignición: sustituto escrito a mano con motivo; aviso de que no se compara; sin catálogo no se inventa ninguno",
+      "expected": "true/1/Press en máquina QA/TIME/false",
+      "observed": "true/1/Press en máquina QA/TIME/false",
+      "pass": true
+    },
+    {
+      "id": "T.9",
+      "desc": "paquete SIN compuerta: sin sustituciones ni omisiones y se guarda en el formato 1, sin revisión del contrato",
+      "expected": "0/true/1/false",
+      "observed": "0/true/1/false",
+      "pass": true
+    },
+    {
+      "id": "P.1",
+      "desc": "Super Admin lee sin poder configurar; Ignición no configura; un coach no asignado y los atletas no leen",
+      "expected": "OK/false/denegado/PLAN_REQUIRED/ACCESS_DENIED/ACCESS_DENIED,ACCESS_DENIED",
+      "observed": "OK/false/denegado/PLAN_REQUIRED/ACCESS_DENIED/ACCESS_DENIED,ACCESS_DENIED",
+      "pass": true
+    },
+    {
+      "id": "P.2",
+      "desc": "Super Admin entra a su panel (no a la ficha de un atleta)",
+      "expected": "/super-admin",
+      "observed": "/super-admin",
+      "pass": true
+    },
+    {
+      "id": "E.1",
+      "desc": "Entreno: ventana, contexto energético (consumo real desconocido, salvaguarda sin déficit demostrado), tendencia a la baja, dolor reciente y editor",
+      "expected": "true/true/true/1/true/1",
+      "observed": "true/true/true/1/true/1",
+      "pass": true
+    },
+    {
+      "id": "E.2",
+      "desc": "leer Entreno no escribe: 0 referencias del coach",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "E.3",
+      "desc": "guardar Pecho (MEV 1, MRV 1) en este atleta: revisión 1; la semana actual queda «Por encima del MRV» con 2 series RIR 0–4",
+      "expected": "APPLIED/1/true/1",
+      "observed": "APPLIED/1/true/1",
+      "pass": true
+    },
+    {
+      "id": "E.4",
+      "desc": "MV > MEV: aviso de incoherencia antes de enviar y ninguna fila nueva",
+      "expected": "true/1",
+      "observed": "true/1",
+      "pass": true
+    },
+    {
+      "id": "E.5",
+      "desc": "guardar los mismos valores: UNCHANGED con aviso «Sin cambios» y sin fila nueva",
+      "expected": "UNCHANGED/true/1",
+      "observed": "UNCHANGED/true/1",
+      "pass": true
+    },
+    {
+      "id": "E.6",
+      "desc": "dos sesiones del coach: la segunda recibe CONFLICT con aviso, se recarga con el valor vigente y al volver a guardar obtiene la revisión 2; sin desbordes en móvil",
+      "expected": "APPLIED/CONFLICT/true/APPLIED/2/0",
+      "observed": "APPLIED/CONFLICT/true/APPLIED/2/0",
+      "pass": true
+    },
+    {
+      "id": "E.7",
+      "desc": "referencia general del coach (Cuádriceps): se guarda y se quita como nueva revisión; después «Sin referencia en este ámbito»",
+      "expected": "APPLIED/APPLIED/2/true",
+      "observed": "APPLIED/APPLIED/2/true",
+      "pass": true
+    },
+    {
+      "id": "E.8",
+      "desc": "«Ver detalle en Historial» abre la pestaña Historial de la misma ficha",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "H.1",
+      "desc": "Historial: tendencia del Press (123,5 → 120,3 → 76 kg) con limitaciones, dolor con la nota del atleta, no comparables (personalizado y sustituto a mano)",
+      "expected": "true/true/true/true/true",
+      "observed": "true/true/true/true/true",
+      "pass": true
+    },
+    {
+      "id": "H.2",
+      "desc": "Historial ya no calcula en el navegador la distribución ni la fuerza estimada (secciones retiradas); método documentado",
+      "expected": "0/0/true",
+      "observed": "0/0/true",
+      "pass": true
+    },
+    {
+      "id": "H.3",
+      "desc": "informe de la sesión: revisión del contrato, motivo y autor de la sustitución, omisión por dolor con aviso sin diagnóstico",
+      "expected": "1/true/true/true/1",
+      "observed": "1/true/true/true/1",
+      "pass": true
+    },
+    {
+      "id": "H.4",
+      "desc": "Excel: hojas de la misma fuente (Volumen, Patrones, Referencias, Tendencias, No comparables, Dolor) y la tendencia con los mismos valores",
+      "expected": "true/Tendencia de rendimiento a la baja/123.5/120.3/76",
+      "observed": "true/Tendencia de rendimiento a la baja/123.5/120.3/76",
+      "pass": true
+    },
+    {
+      "id": "H.5",
+      "desc": "PDF generado con las secciones del servidor",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "Q.1",
+      "desc": "«Hoy» del coach Élite: una tarjeta por evidencia (tendencia; volumen de Pecho en la semana actual y en la anterior, con salvaguarda energética; dolor), sin UUID",
+      "expected": "1:DECLINING_ENERGY_SAFEGUARD/2:ABOVE_MRV_ENERGY_SAFEGUARD/1:REPORTED/false/true/true/true",
+      "observed": "1:DECLINING_ENERGY_SAFEGUARD/2:ABOVE_MRV_ENERGY_SAFEGUARD/1:REPORTED/false/true/true/true",
+      "pass": true
+    },
+    {
+      "id": "Q.2",
+      "desc": "«Revisar»: dolor abre Historial y volumen abre Entreno de la misma atleta",
+      "expected": "<uuid>/history/<uuid>/training",
+      "observed": "<uuid>/history/<uuid>/training",
+      "pass": true
+    },
+    {
+      "id": "Q.3",
+      "desc": "descartar la tendencia y aplazar el dolor persisten tras recargar (el volumen sigue pendiente); la tendencia aparece en «Descartadas»",
+      "expected": "APPLIED/APPLIED/0/0/2/1",
+      "observed": "APPLIED/APPLIED/0/0/2/1",
+      "pass": true
+    },
+    {
+      "id": "L.1",
+      "desc": "Entreno en inglés y móvil: etiquetas EN (sin español residual de F5) y sin desbordes",
+      "expected": "true/true/true/false/0",
+      "observed": "true/true/true/false/0",
+      "pass": true
+    },
+    {
+      "id": "C.1",
+      "desc": "coach Evolución con el paquete SIN compuerta: la lectura no depende de la compuerta, cuenta la sesión v1 y ofrece el editor",
+      "expected": "true/1/true",
+      "observed": "true/1/true",
+      "pass": true
+    },
+    {
+      "id": "C.2",
+      "desc": "coach Ignición: solo lectura (sin editor), el sustituto escrito a mano figura como no comparable y sin tarjetas de tendencia ni volumen",
+      "expected": "1/0/true/0",
+      "observed": "1/0/true/0",
+      "pass": true
+    },
+    {
+      "id": "N0",
+      "desc": "red: 0 peticiones al proyecto de producción",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N1",
+      "desc": "sin errores de página",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "Z",
+      "desc": "limpieza: 0 cuentas, perfiles, programas, sesiones, avisos y filas privadas de F5 y de la cola de la corrida",
+      "expected": "0/0/0/0/0/0/0",
+      "observed": "0/0/0/0/0/0/0",
+      "pass": true
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
-Estado del 8 diciembre (F7.3 del lote de diciembre, Recorridos, Playbook y Modo Ejemplo): **F7.3 · EN CURSO · SIN PUSH NI PUBLICAR** en `feat/fase-7-3-guided-tours` desde `develop` = `f7-2b-closed` = `6de61e4`.
+Estado del 9 diciembre (F7.3 del lote de diciembre, Recorridos, Playbook y Modo Ejemplo): **F7.3 · CERRADA EN REVISIÓN (CIERRE TÉCNICO) · PENDIENTE DE LA REVISIÓN VISUAL DE DIEGO · SIN PUSH NI PUBLICAR** en `feat/fase-7-3-guided-tours` (candidata `857ea6a`) desde `develop` = `f7-2b-closed` = `6de61e4`.
 - **Equivalencia:** «F7.3 diciembre = Recorridos, Playbook y Modo Ejemplo». Recorridos guiados por perfil y plan, Ayuda y Playbook en ES/EN, Modo Ejemplo del coach y la firma de la barra lateral sin tapar el idioma ni la salida. Solo interfaz, pruebas y documentación: sin SQL, RLS, Edge, dependencias ni banderas.
 - No renumera la F7 histórica (Women's Performance, F7.1–F7.4). La **F7.3 histórica** («Contexto de entrenamiento/nutrición y propuestas revisadas por coach») conserva su numeración; su avance está en F6. F7.4 del lote y el motor de correo se encargan por separado.
 
@@ -637,6 +637,13 @@ por coach») conserva su número y su avance está en F6. Corresponde sobre todo
 3. Modo Ejemplo del coach con una cartera ficticia en memoria; ninguna interacción llega a datos reales.
 4. Ayuda y Playbook en ES/EN: repetir el recorrido, entrar o salir del Modo Ejemplo y guías de tres pasos por rol.
 
-**Estado:** **EN CURSO** en `feat/fase-7-3-guided-tours` desde `develop` = `f7-2b-closed` = `6de61e4` (worktree
-`C:\Users\diego\genesis-f7-3`). Sin push ni publicación; la integración en `develop`, `f7-3-closed`, el push, el despliegue y
-F7.4 esperan el visto bueno de Diego.
+**Estado:** **CERRADA EN REVISIÓN (cierre técnico) · PENDIENTE DE LA REVISIÓN VISUAL DE DIEGO · SIN PUSH NI PUBLICAR**
+(9 dic 2026).
+- Rama local `feat/fase-7-3-guided-tours` desde `develop` = `f7-2b-closed` = `6de61e4` (worktree
+  `C:\Users\diego\genesis-f7-3`): F7.3.0 `ff14cd2` (mapa), F7.3.1 `69d6bdb` (cuatro bloques, unitarias y arnés), F7.3.2–F7.3.7
+  (`37b6d36`, `f00d3cf`, `b96197c`, `037569c`, `3299f5b`, `857ea6a`; solo arnés) y F7.3.8 (informe, checkpoint y evidencia).
+  Candidata: `857ea6a`.
+- Aceptación: unitarias 282/282; E2E de F7.3 135/135 en Docker y 135/135 en revisión desde localhost; batería acumulada
+  F0–F7.2b sin regresiones atribuibles a F7.3 (resuelve K.3 de F7.2b); revisión intacta (f72, historial 105). Informe:
+  `docs/CLOSING_REPORT_F7_3.md`.
+- La integración en `develop`, `f7-3-closed`, el push, el despliegue y F7.4 esperan el visto bueno de Diego.

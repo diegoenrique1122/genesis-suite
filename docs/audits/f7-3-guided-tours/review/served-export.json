@@ -1,0 +1,117 @@
+{
+  "run": "5214e0d4",
+  "at": "2026-12-09T03:31:19.721Z",
+  "app": "http://127.0.0.1:5297",
+  "target": "tmavvpogmyhecocmhrtz",
+  "fatal": null,
+  "results": [
+    {
+      "id": "K0.S",
+      "desc": "paquete servido por 127.0.0.1:5297: commit esperado y paquete apto",
+      "pass": true,
+      "observed": "037569cf4f3e412b19ac285da7f0cfdd5e8de04d"
+    },
+    {
+      "id": "escritorio.1",
+      "desc": "calendario semanal → PDF",
+      "pass": true,
+      "observed": "Calendario_VIP_QA_export_<corrida>.pdf · 6212 B"
+    },
+    {
+      "id": "escritorio.2",
+      "desc": "calendario semanal → Excel",
+      "pass": true,
+      "observed": "Calendario_VIP_QA_export_<corrida>.xlsx · 16686 B"
+    },
+    {
+      "id": "escritorio.3",
+      "desc": "historial → PDF",
+      "pass": true,
+      "observed": "historial-atleta-<uuid>.pdf · 13267 B"
+    },
+    {
+      "id": "escritorio.4",
+      "desc": "historial → Excel",
+      "pass": true,
+      "observed": "historial-atleta-<uuid>.xlsx · 19792 B"
+    },
+    {
+      "id": "escritorio.5",
+      "desc": "módulos JS (incluidos los diferidos de exportación) del mismo origen, 200 y tipo JavaScript",
+      "pass": true,
+      "observed": "71 módulos (10 diferidos al exportar) · ajenos 0 · fallidos 0"
+    },
+    {
+      "id": "escritorio.6",
+      "desc": "sin errores de página",
+      "pass": true,
+      "observed": "0"
+    },
+    {
+      "id": "movil.1",
+      "desc": "calendario semanal → PDF",
+      "pass": true,
+      "observed": "Calendario_VIP_QA_export_<corrida>.pdf · 6212 B"
+    },
+    {
+      "id": "movil.2",
+      "desc": "calendario semanal → Excel",
+      "pass": true,
+      "observed": "Calendario_VIP_QA_export_<corrida>.xlsx · 16686 B"
+    },
+    {
+      "id": "movil.3",
+      "desc": "historial → PDF",
+      "pass": true,
+      "observed": "historial-atleta-<uuid>.pdf · 13267 B"
+    },
+    {
+      "id": "movil.4",
+      "desc": "historial → Excel",
+      "pass": true,
+      "observed": "historial-atleta-<uuid>.xlsx · 19792 B"
+    },
+    {
+      "id": "movil.5",
+      "desc": "módulos JS (incluidos los diferidos de exportación) del mismo origen, 200 y tipo JavaScript",
+      "pass": true,
+      "observed": "71 módulos (10 diferidos al exportar) · ajenos 0 · fallidos 0"
+    },
+    {
+      "id": "movil.6",
+      "desc": "sin errores de página",
+      "pass": true,
+      "observed": "0"
+    },
+    {
+      "id": "S.1",
+      "desc": "módulo de una publicación anterior → una sola recarga con marca anti-bucle",
+      "pass": true,
+      "observed": "módulo sustituido document-export-DGNh4T8w.js · recarga true · marca sí"
+    },
+    {
+      "id": "S.2",
+      "desc": "tras la recarga sigue en la ruta profunda",
+      "pass": true,
+      "observed": "http://127.0.0.1:5297/coach/client/<uuid>?tab=history"
+    },
+    {
+      "id": "S.3",
+      "desc": "tras la recarga la exportación PDF funciona",
+      "pass": true,
+      "observed": "13267 B"
+    },
+    {
+      "id": "S.4",
+      "desc": "sin errores de página no gestionados",
+      "pass": true,
+      "observed": "0"
+    },
+    {
+      "id": "Z",
+      "desc": "limpieza: cuentas, users_master y perfiles de la corrida",
+      "pass": true,
+      "observed": "{\"auth\":0,\"users_master\":0,\"athletes\":0,\"coaches\":0}"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+«Hoy» concurrencia 1 y 8 · genesis-f6 (F6) · f73 · corrida hoycba33e6
+PASS S.0 | Cuentas sintéticas: 2 coaches Élite y 3 atletas Élite; plan nutricional aprobado y seleccionado | 5 cuentas
+PASS S.1 | Tarjeta de inactividad de arranque del atleta (igual que en revisión) | STARTUP/CONTACT
+  referencia de red (RPC trivial) n=30 mediana 10.7 ms · p95 21.9 · p99 24.1 · máx 24.1
+  L.1 concurrencia 1 (100)     n=100 mediana 28.6 ms · p95 39.9 · p99 50.3 · máx 51.2
+      servidor 100 llamadas, media 16.4 ms · backends 2 (nuevos 0) · activos máx 1 · espera {"CPU":1} · memoria privada pico +12 MB (proceso máx 30.9 MB)
+  L.2 revalidación             n=30 mediana 23.6 ms · p95 37.9 · p99 39.5 · máx 39.5 · REQUEST_INFO n=30 mediana 24.1 ms · p95 34.1 · p99 43.3 · máx 43.3 · REOPEN n=30 mediana 26.8 ms · p95 33.9 · p99 38 · máx 38
+  L.3 concurrencia 8 (10 × 8)  n=80 mediana 67.7 ms · p95 226.8 · p99 259.1 · máx 259.1 · ronda n=10 mediana 82.1 ms · p95 259.3 · p99 259.3 · máx 259.3
+      servidor 80 llamadas, media 62.2 ms · backends 9 (nuevos 7) · activos máx 8 · espera {"CPU":1} · memoria privada pico +166.4 MB (proceso máx 31.4 MB)
+  C.1 concurrencia 1 tras L.3  n=80 mediana 27.1 ms · p95 36.2 · p99 44.8 · máx 44.8
+      servidor 80 llamadas, media 14.8 ms · backends 9 (nuevos 0) · activos máx 1 · espera {"CPU":1} · memoria privada pico +161.8 MB (proceso máx 31.4 MB)
+  L.4 recordatorios n=50 mediana 13.8 ms · p95 23.6 · p99 40.5 · máx 40.5 · Disciplina n=50 mediana 15.7 ms · p95 22.7 · p99 23.8 · máx 23.8
+  SQL sesión nueva: lecturas 1:54.73 · 2:27.81 · 3:18.32 · 4:14.27 · 5:14.15 · 6:14.4 ms · memoria del backend {"total":5.6,"cache":3.6} MB
+  un backend (SQL, sin PostgREST): {"P0":{"vmHwmMb":20,"rssAnonMb":3.3},"P1":{"vmHwmMb":47.5,"rssAnonMb":17.3},"P6":{"vmHwmMb":50.4,"rssAnonMb":21.2}}
+  funciones (tiempo propio, 6 lecturas): private.genesis_triage_cards 32.45 ms/6 · private.genesis_triage_coverage_days 30.67 ms/18 · private.genesis_training_insight_rows 25.73 ms/6 · public.genesis_coach_triage 10.79 ms/6 · private.genesis_triage_zones 10.45 ms/12 · private.genesis_triage_inactivity 4.97 ms/18
+  planes anidados: 107 sentencias; exterior 72.329 ms; temp escrito 0 bloques
+PASS H.1 | Concurrencia 1: 100 lecturas sin errores | 0 errores
+PASS H.2 | L.2: 60 decisiones APPLIED | 60/60
+PASS H.3 | Concurrencia 8: 80 lecturas, cancelaciones por statement_timeout | 0 cancelaciones · 0 errores
+PASS H.4 | Aislamiento: el coach ajeno lee 0 tarjetas y no ve al atleta | 0/0
+PASS Z | Limpieza: 0 cuentas, perfiles, programas, decisiones, eventos, contextos y planes de la corrida | {"authUsers":0,"usersMaster":0,"athleteProfiles":0,"programs":0,"triageDecisions":0,"triageEvents":0,"disciplineContexts":0,"nutritionPlans":0,"anyQaHoyc":0}
+«Hoy» concurrencia · genesis-f6 f73: 7/7 PASS
+exit=0

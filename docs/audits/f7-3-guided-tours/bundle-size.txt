@@ -1,0 +1,20 @@
+F7.3 · Tamaño compilado: base 6de61e4 frente a candidata 69d6bdb (src/ = f00d3cf = b96197c)
+Método (igual en las dos): compilación de npm run verify (vite build, sin variables VITE_*) en dist/; script de medida:
+  JS inicial = script de entrada + modulepreload de index.html; total = todos los .js de dist/assets; CSS = todos los .css;
+  gzip nivel 9 por archivo y suma.
+
+| Medida | Base 6de61e4 | Candidata | Diferencia |
+|---|---|---|---|
+| JS inicial (sin comprimir) | 755565 B (737,9 KiB) | 757188 B (739,4 KiB) | +1623 B (0,21 %) |
+| JS inicial (gzip) | 233800 B (228,3 KiB) | 235383 B (229,9 KiB) | +1583 B (0,68 %) |
+| JS total (sin comprimir) | 3105037 B (3032,3 KiB) | 3165567 B (3091,4 KiB) | +60530 B (1,95 %) |
+| JS total (gzip) | 969550 B (946,8 KiB) | 990651 B (967,4 KiB) | +21101 B (2,18 %) |
+| CSS (sin comprimir) | 113460 B (110,8 KiB) | 123494 B (120,6 KiB) | +10034 B (8,84 %) |
+| CSS (gzip) | 20624 B (20,1 KiB) | 21887 B (21,4 KiB) | +1263 B (6,12 %) |
+
+Archivos iniciales: base 6 (index.js, rolldown-runtime.js, react-vendor.js, vendor.js, supabase-vendor.js, document-export.js); candidata 7 (index.js, rolldown-runtime.js, react-vendor.js, vendor.js, supabase-vendor.js, LocaleContext.js, document-export.js).
+Archivos JS: base 58, candidata 60.
+Dónde va lo nuevo (candidata): useGuidedTour-*.js 51 758 B (17 397 B gzip), fragmento perezoso compartido por los tres paneles
+(recorridos, textos ES/EN, Ayuda y guías); playbook-*.js 680 B; la cartera ficticia y el cliente en memoria solo en
+CoachDashboard-*.js (76 137 B, 23 562 B gzip). La precarga inicial incluye ahora LocaleContext-*.js (22 327 B), separado por el
+empaquetador; la suma inicial solo crece 1 623 B.

@@ -1,0 +1,227 @@
+{
+  "at": "2026-12-09T04:05:03.947Z",
+  "lab": "genesis-f5-review (tmavvpogmyhecocmhrtz)",
+  "tag": "f73b2e023",
+  "label": "candidate",
+  "only": "demo",
+  "commit": "3299f5bf2aa31ea92b367de47458d7f68425365a",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "demoNetwork": {
+    "families": {},
+    "data": [],
+    "issuedWithDemo": [],
+    "issuedBeforeDemo": [],
+    "unexplained": [],
+    "realtime": {
+      "socketsOpened": 0,
+      "connected": 0,
+      "joins": [
+        "realtime:genesis-notifications:<uuid>"
+      ],
+      "dataFrames": 1,
+      "transportFrames": 1,
+      "sentWithDemo": [],
+      "sentBeforeDemo": [],
+      "flushedLeftChannels": [
+        "realtime:genesis-notifications:<usuario>"
+      ]
+    }
+  },
+  "contrast": {
+    "D.Cd": {
+      "count": 3,
+      "inactive": 0,
+      "min": 6.35,
+      "worst": [
+        {
+          "text": "Nada se lee ni se guarda en tu cuenta.",
+          "ratio": 6.35
+        },
+        {
+          "text": "Modo demostración · Datos ficticios",
+          "ratio": 15.63
+        },
+        {
+          "text": "Salir",
+          "ratio": 18.88
+        }
+      ]
+    },
+    "D.Cm": {
+      "count": 2,
+      "inactive": 0,
+      "min": 16.59,
+      "worst": [
+        {
+          "text": "Modo demostración · Datos ficticios",
+          "ratio": 16.59
+        },
+        {
+          "text": "Salir",
+          "ratio": 17.93
+        }
+      ]
+    }
+  },
+  "realtimeFlush": {
+    "heldSendsBeforeRelease": 0,
+    "flushedLeftChannels": [
+      "realtime:genesis-notifications:<usuario>"
+    ],
+    "joinLeaveGapMs": 0,
+    "socketFramesAfterRelease": [
+      "phx_join realtime:genesis-notifications:<usuario>",
+      "phx_leave realtime:genesis-notifications:<usuario>"
+    ],
+    "otherSendsWithDemo": [],
+    "dataWithDemo": []
+  },
+  "cleanup": {
+    "ok": true,
+    "changedTables": [],
+    "accountsLeft": "0",
+    "errors": []
+  },
+  "checks": [
+    {
+      "id": "K0",
+      "description": "paquete compilado contra revisión, sin el ref de producción; candidata 3299f5b",
+      "ok": true,
+      "detail": "62 archivos"
+    },
+    {
+      "id": "SETUP",
+      "description": "Super Admin, coaches Ignición (sin atletas), Evolución y Élite, y cuatro atletas (Ignición sin programa; Evolución, Élite mujer y Élite hombre con programa)",
+      "ok": true,
+      "detail": "programas activos 3"
+    },
+    {
+      "id": "D.1",
+      "description": "coach sin atletas: estado vacío real con «Explorar con cartera de ejemplo» (sin estado de error)",
+      "ok": true,
+      "detail": "vacío 1 · error 0"
+    },
+    {
+      "id": "D.2",
+      "description": "entrar: aviso «Modo demostración · Datos ficticios» con salida, vista «Hoy» y tarjetas solo de categorías Ignición",
+      "ok": true,
+      "detail": "8 tarjetas: CHAT,GOAL_CHANGE,ROUTINE,REASSESSMENT,EXPIRED,RENEWAL,GOAL_AMBIGUOUS,MILESTONE · vista ?view=today"
+    },
+    {
+      "id": "D.3",
+      "description": "bloqueadas con «Acción deshabilitada en modo ejemplo» y sin navegar: Revisar, Responder, Abrir ficha, Ajustes, avisos, fila del roster, Comunicaciones, códigos, Seguimiento y paleta",
+      "ok": true,
+      "detail": "todas · invitaciones ocultas true"
+    },
+    {
+      "id": "D.4",
+      "description": "cartera ficticia Ignición: 5 atletas, plazas rotuladas «(ejemplo)», paleta con atletas «Ficha de ejemplo (no disponible)», aplazar en memoria",
+      "ok": true,
+      "detail": "roster 5 · «Plazas del plan (ejemplo): 4 / 5» · paleta «Ana DemoFicha de ejemplo (no disponible)» · tarjetas 8→7 («Cambio de objetivo pendiente d»)"
+    },
+    {
+      "id": "D.5",
+      "description": "prueba de red en la demo: con la demo montada, 0 llamadas a rutas de datos reales (RPC, tablas, Storage, funciones, chat) y 0 suscripciones o mensajes de tiempo real; aparte, auth, refresco de marca, transporte y lo que la vista real emitió antes de montarla o dejó en el búfer del socket al darse de baja",
+      "ok": true,
+      "detail": "registro de la página 9 de 9 peticiones de datos de la sesión · {} · datos con la demo montada 0 · de la vista real antes de montarla 0 · sin explicar 0 · tiempo real: con la demo montada 0, vaciado del búfer de la vista real realtime:genesis-notifications:<usuario>, suscripciones 1, mensajes de datos 1, transporte 1, sockets abiertos 0 (conectados 0)"
+    },
+    {
+      "id": "D.6",
+      "description": "salir: sin aviso, vista real restaurada (parámetros previos) y datos reales releídos por su camino habitual",
+      "ok": true,
+      "detail": "url «» · lecturas /rest/v1/coaches_profile, /rest/v1/system_notifications, /rest/v1/athletes_profile, /rest/v1/rpc/get_coach_roster_activity, /rest/v1/rpc/genesis_coach_athlete_capacity"
+    },
+    {
+      "id": "D.7",
+      "description": "recargar con la demo activa la descarta (vive solo en memoria)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D.8",
+      "description": "«Cerrar sesión» durante la demo cierra la sesión real; al volver a entrar no hay demo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D.9",
+      "description": "«Hoy» real: su patrón de lectura (1 lectura READ y la métrica TRIAGE_VIEW) y 0 llamadas a Embudos y cohortes",
+      "ok": true,
+      "detail": "lecturas READ · métrica 1 · analítica 0"
+    },
+    {
+      "id": "D.10",
+      "description": "demo Evolución desde Ayuda: 9 atletas, sin Women’s/inactividad/cobertura ni dolor (v2 apagada), sin analítica y 0 rutas de datos con la demo montada",
+      "ok": true,
+      "detail": "roster 9 · CHAT,PROPOSAL,GOAL_CHANGE,ROUTINE,REASSESSMENT,EXPIRED,RENEWAL,NUTRITION_END,PERFORMANCE_TREND,VOLUME_REFERENCE,GOAL_AMBIGUOUS,MILESTONE · analítica 0 · datos con la demo montada 0 · de la vista real antes de montarla 0 · sin explicar 0 · socket con la demo montada 0, vaciado del búfer de la vista real 0, antes phx_join"
+    },
+    {
+      "id": "D.11",
+      "description": "salir desde Ayuda de la demo abierta desde «Hoy»: el botón indica la demo activa, Ayuda se cierra y vuelve la vista real guardada",
+      "ok": true,
+      "detail": "botón «Salir del modo ejemplo» (active) · Ayuda cerrada · «?view=today» · "
+    },
+    {
+      "id": "D.Cd",
+      "description": "aviso del Modo Ejemplo (oscuro, escritorio): contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "3 textos · mínimo 6.35 · «Nada se lee ni se guarda en tu cuenta.» 6.35, «Modo demostración · Datos ficticios» 15.63, «Salir» 18.88"
+    },
+    {
+      "id": "D.12",
+      "description": "demo Élite: 10 atletas con señales Élite (Women’s, inactividad, cobertura); Embudos y cohortes de ejemplo sin red; CSV rotulado y nombre propio",
+      "ok": true,
+      "detail": "todo correcto · CHAT,WOMENS,PROPOSAL,GOAL_CHANGE,ROUTINE,REASSESSMENT,INACTIVITY,EXPIRED,RENEWAL,NUTRITION_END,PERFORMANCE_TREND,VOLUME_REFERENCE,COVERAGE,GOAL_AMBIGUOUS,MILESTONE · «genesis-ejemplo-datos-ficticios-coach-funnel-90-2026-12-09.csv» · fila 1 «COACH,FUNNEL,90,2026-09-10T04:05:47.895Z,2026-12-09T04:05:47.895Z,2026-12-09T04:05:47.895Z,America/Mexico_City,,ejemplo-datos-ficticios,NOTE» · datos con la demo montada 0 · de la vista real antes de montarla 0 · sin explicar 0 · socket con la demo montada 0, vaciado del búfer de la vista real realtime:genesis-notifications:<usuario>, antes 0"
+    },
+    {
+      "id": "D.13d",
+      "description": "aviso del Modo Ejemplo visible y con salida operable (escritorio)",
+      "ok": true,
+      "detail": "aviso y=61 · salida true"
+    },
+    {
+      "id": "D.Cm",
+      "description": "aviso del Modo Ejemplo (claro, móvil): contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "2 textos · mínimo 16.59 · «Modo demostración · Datos ficticios» 16.59, «Salir» 17.93"
+    },
+    {
+      "id": "D.13m",
+      "description": "aviso del Modo Ejemplo visible y con salida operable (móvil)",
+      "ok": true,
+      "detail": "aviso y=72 · salida true"
+    },
+    {
+      "id": "D.15",
+      "description": "error de la carga real: «No se pudo cargar tu roster.» con Reintentar, sin estado vacío ni demo; el reintento muestra el roster real",
+      "ok": true,
+      "detail": "vacío 0 · CTA 0 · filas 2 · "
+    },
+    {
+      "id": "D.16",
+      "description": "inactividad durante la demo: la real de F7.2b (aviso a los 29 min, salida a los 30) cierra la sesión, avisa en el acceso y descarta la demo",
+      "ok": true,
+      "detail": "aviso true (demo 1) · acceso true · «Cerramos tu sesión por inactividad. Inicia sesión de nuevo para continuar.» · demo 0 · "
+    },
+    {
+      "id": "D.17",
+      "description": "socket de tiempo real retenido hasta montar la demo: al abrir, el join y el leave guardados del centro de avisos salen seguidos y se clasifican como vaciado del búfer de la vista real; con la demo montada, ningún otro envío ni llamada de datos",
+      "ok": true,
+      "detail": "envíos antes de liberar 0 · vaciado realtime:genesis-notifications:<usuario> (0 ms entre join y leave) · red del socket tras liberar phx_join realtime:genesis-notifications:<usuario>, phx_leave realtime:genesis-notifications:<usuario> · otros envíos con la demo montada 0 · datos con la demo montada 0 · sin explicar 0"
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage) y 0 cuentas QA",
+      "ok": true,
+      "detail": "sin diferencias · cuentas 0"
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": true
+}

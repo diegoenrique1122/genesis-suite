@@ -1,0 +1,38 @@
+F4 · concurrencia de la bandeja «Hoy» · Docker local genesis-f4
+
+▶ 1. Dos sesiones del mismo coach, misma tarjeta y misma revisión esperada
+  ✓ 1.1   A (móvil) aplaza 3 días con la transacción abierta
+  ✓ 1.2   B (escritorio) espera el bloqueo de la tarjeta que retiene A
+  ✓ 1.3   al confirmar A, B recibe CONFLICT con la revisión actual (1); no pisa · CONFLICT|false|1
+  ✓ 1.4   una sola decisión: la de A (SNOOZED, revisión 1); dos eventos auditados (aplicada y conflicto) · SNOOZED/1/2
+
+▶ 2. Doble clic / reintento simultáneo con el mismo request_id
+  ✓ 2.1   una petición se aplica y la otra se devuelve como repetición (mismo resultado) · APPLIED|true|1 APPLIED|false|1
+  ✓ 2.2   un solo evento y revisión 1 · eventos=1 SNOOZED/1
+
+▶ 3. Tarjetas distintas a la vez (dos atletas, revisión 0)
+  ✓ 3.1   ambas se aplican sin conflicto ni interbloqueo · APPLIED|false|1 APPLIED|false|1
+  ✓ 3.2   dos decisiones independientes
+
+▶ 4. Petición retrasada que llega después de un cambio más nuevo
+  ✓ 4.1   el reintento retrasado se reconoce como repetición y no sustituye el estado más reciente (OPEN, revisión 2) · [["{\"sub\":\"<uuid>\",\"role\":\"authenticated\",\"aal\":\"aal1\",\"session_id\":\"<uuid>\"}"],["RESULT","APPLIED","true","1"]] OPEN/2
+
+▶ 5. request_id reutilizado con otro contenido o por otro coach
+  ✓ 5.1   mismo request_id con otro contenido: GENESIS_TRIAGE_REQUEST_REUSED · GENESIS_TRIAGE_REQUEST_REUSED
+  ✓ 5.2   mismo request_id desde otro coach: GENESIS_TRIAGE_REQUEST_REUSED, sin decisión para ese coach · GENESIS_TRIAGE_REQUEST_REUSED
+  ✓ 5.3   la decisión original no cambia (SNOOZED, revisión 1, un evento)
+
+▶ 6. La lectura no espera a una decisión en curso ni escribe
+  ✓ 6.1   durante la decisión, otra sesión lee al momento el estado confirmado (OPEN, revisión 0) · OPEN:0 en 173 ms
+  ✓ 6.2   tras confirmar: la tarjeta sale de «Pendientes» y aparece en «Descartadas» (revisión 1); las lecturas no crean eventos · none/DISMISSED:1/1
+
+▶ 7. Recordatorio del atleta: doble clic y dos pestañas
+  ✓ 7.1   doble clic (mismo request_id): una se aplica y la otra es repetición · APPLIED|true APPLIED|false
+  ✓ 7.2   dos pestañas (request_id distintos): un descarte aplicado y el otro ALREADY_DISMISSED; revisión 1 · APPLIED|false ALREADY_DISMISSED|false
+
+▶ 8. Carrera libre: aplazar frente a descartar con la misma revisión, 10 rondas
+  ✓ 8.1   en cada ronda exactamente una gana y la otra recibe CONFLICT; sin interbloqueos · 10/10 · CONFLICT/APPLIED APPLIED/CONFLICT
+  ✗ Z     limpieza: 0 filas de prueba en public/private (solo el catálogo de referencia) · private.genesis_time_zone_names=1196
+
+F4 · concurrencia: 17/18 correctas.
+exit=1
