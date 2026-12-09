@@ -137,7 +137,10 @@ test('F7.5 conservado y señalado: cuenta, rol, preferencias y auditoría se con
     'public.community_messages', 'public.coach_athlete_invitations', 'public.push_subscriptions', 'private.email_preferences']) {
     assert.ok(!touched.has(t), `${t} no debe estar entre las tablas borradas`);
   }
-  assert.deepEqual(FLAGGED.map((f) => f.key), ['chat_messages', 'community_messages', 'invitations', 'coach_notifications']);
+  assert.deepEqual(FLAGGED.map((f) => f.key), ['chat_messages', 'community_messages', 'invitations', 'coach_notifications', 'coach_new_athlete_notices']);
+  // Señalar es solo contar: ninguna consulta señalada modifica datos.
+  for (const f of FLAGGED) assert.match(f.sql, /^select count\(\*\) from /, f.key);
+  for (const f of FLAGGED) assert.doesNotMatch(f.sql, /\b(insert|update|delete|truncate)\b/i, f.key);
   assert.deepEqual([...PROFILE_KEEP], ['id', 'user_id', 'created_at']);
   assert.deepEqual([...ATHLETE_BUCKETS], ['athlete_evidence', 'progress_photos', 'evidencia']);
   for (const t of RESET_TABLES.filter((x) => x.shared)) assert.match(t.shared, /atleta/i, `${t.t}: el motivo compartido debe nombrar al atleta`);

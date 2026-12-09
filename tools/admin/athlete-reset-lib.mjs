@@ -109,6 +109,9 @@ export const FLAGGED = Object.freeze([
   { key: 'community_messages', label: 'mensajes de comunidad', sql: `select count(*) from public.community_messages x where x.sender_id = $UID` },
   { key: 'invitations', label: 'invitaciones nominales del coach', sql: `select count(*) from public.coach_athlete_invitations x where x.accepted_user_id = $UID or x.accepted_athlete_id = $AID or x.invited_email = $EMAIL` },
   { key: 'coach_notifications', label: 'notificaciones a otras cuentas sobre el atleta', sql: `select count(*) from public.system_notifications x where (x.resource_id = $AID or x.resource_id = $UID) and x.recipient_id is distinct from $UID` },
+  // El aviso «¡Nuevo Atleta en Sala de Espera!» que el alta envía al coach no lleva resource_id: solo nombra al atleta en el
+  // mensaje. Se cuenta (aproximado) por el coach actual y el nombre actual del perfil; queda en el historial del coach.
+  { key: 'coach_new_athlete_notices', label: 'avisos «nuevo atleta» al coach (sin id de recurso; por nombre, aproximado)', sql: `select count(*) from public.system_notifications x join public.athletes_profile ap on ap.id = $AID join public.coaches_profile cp on cp.id = ap.coach_id where x.type = 'NEW_ATHLETE' and x.resource_id is null and x.recipient_id = cp.user_id and nullif(btrim(ap.full_name), '') is not null and strpos(x.message, btrim(ap.full_name)) > 0` },
 ]);
 
 // ---------------------------------------------------------------------------------------------------------------------------
