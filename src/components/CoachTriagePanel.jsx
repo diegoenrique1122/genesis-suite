@@ -16,7 +16,7 @@ import { GenesisEmptyState, GenesisSectionHeading, GenesisSurface } from './ui/G
 import CoachFlowBoard from './CoachFlowBoard.jsx';
 import {
   SEARCH_MAX, SNOOZE_DAYS, TRIAGE_QUEUES, TRIAGE_STATES, buildChatTriageState, describeMutationResult, describeNotEvaluable,
-  describeTriageCard, describeTriageState, formatInstant, isChatAction, triageLabels,
+  describeTriageCard, describeTriageState, formatInstant, isChatAction, programDraftServices, triageLabels,
 } from '../utils/coachTriage.js';
 import { createTriageService, newRequestId, toTriageError, triageErrorMessage } from '../services/triageService.js';
 
@@ -53,6 +53,7 @@ const COPY = {
     layout: 'Disposición de «Hoy»',
     list: 'Decisiones de hoy',
     board: 'Tablero de flujo',
+    reviewService: (name) => `Revisar ${name.toLowerCase()}`,
   },
   en: {
     title: 'Today',
@@ -83,6 +84,7 @@ const COPY = {
     layout: '“Today” layout',
     list: 'Today’s decisions',
     board: 'Flow board',
+    reviewService: (name) => `Review ${name.toLowerCase()}`,
   },
 };
 
@@ -239,6 +241,15 @@ export default function CoachTriagePanel({ client = supabase, roster = null, lay
     if (action === 'REOPEN') void decide('REOPEN', card);
   };
 
+  // F7.6: cada servicio de un borrador del programa abre su punto exacto de la ficha (pestaña y borrador).
+  const openDraft = (entry) => {
+    if (demo) {
+      demo.onBlocked?.(t.reviewService(entry.serviceLabel));
+      return;
+    }
+    if (entry.link) navigate(entry.link);
+  };
+
   const submitSearch = (event) => {
     event.preventDefault();
     setSearch(searchInput.trim().slice(0, SEARCH_MAX));
@@ -253,10 +264,17 @@ export default function CoachTriagePanel({ client = supabase, roster = null, lay
     const busy = busyKey === card.key;
     const menuOpen = menu?.key === card.key ? menu.kind : null;
     const dismissReasons = card.category === 'CHAT' ? ['ACKNOWLEDGED', 'HANDLED'] : ['HANDLED', 'NOT_RELEVANT'];
+    const drafts = programDraftServices(card, lang).filter((entry) => entry.link);
     return (
       <>
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t.actionsFor(title)}>
-          {cardActions(card).map((action) => (
+          {cardActions(card).map((action) => (action === 'REVIEW' && drafts.length ? drafts.map((entry) => (
+            <button key={`REVIEW:${entry.service}`} type="button" disabled={busy} onClick={() => openDraft(entry)}
+              data-action="REVIEW" data-service={entry.service}
+              className="genesis-control genesis-press inline-flex items-center gap-2 border border-white bg-white px-3 text-xs font-bold text-black disabled:opacity-50">
+              {t.reviewService(entry.serviceLabel)}
+            </button>
+          )) : (
             <button key={action} type="button" disabled={busy} onClick={() => onAction(action, card)}
               aria-expanded={action === 'SNOOZE' || action === 'DISMISS' ? menuOpen === action : undefined}
               title={isChatAction(action) && action !== 'REPLY' ? t.chatHint : undefined}
@@ -265,7 +283,7 @@ export default function CoachTriagePanel({ client = supabase, roster = null, lay
               {busy && menuOpen == null && action === 'REOPEN' ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : null}
               {labels.actions[action]}
             </button>
-          ))}
+          )))}
         </div>
         {menuOpen === 'SNOOZE' ? (
           <div role="group" aria-label={t.snoozeFor} className="genesis-enter mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-300">

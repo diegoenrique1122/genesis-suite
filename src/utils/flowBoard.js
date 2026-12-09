@@ -26,6 +26,8 @@ const ACTIVATED = new Set(['SCHEDULED', 'ACTIVE', 'PAUSED']);
 export function flowColumnForCard(card) {
   const category = card?.category;
   if (category === 'PROPOSAL') return card?.kind === 'IN_REVIEW' ? 'ATTENTION' : 'SURVEY_DRAFT';
+  // F7.6: borradores automáticos del programa (preparación, datos que faltan o listos para revisar).
+  if (category === 'PROGRAM_DRAFT') return 'SURVEY_DRAFT';
   if (category === 'GOAL_AMBIGUOUS') return 'SURVEY_DRAFT';
   if (MILESTONE_RENEWAL.has(category)) return 'MILESTONE_RENEWAL';
   if (ATTENTION.has(category)) return 'ATTENTION';

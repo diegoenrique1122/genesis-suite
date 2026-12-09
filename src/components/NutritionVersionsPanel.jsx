@@ -8,6 +8,7 @@ import { createNutritionPlanService, describeSelection, programWritable, schedul
 import { createNutritionProposalService, localDatePlus } from '../services/nutritionProposalService';
 import NutritionDraftEditor from './NutritionDraftEditor';
 import NutritionProposalPanel from './NutritionProposalPanel';
+import NutritionDraftReview from './NutritionDraftReview';
 import { createActiveTimer, recordPilotMetric } from '../services/pilotMetricsService.js';
 
 const SCHEDULE_LABELS = { SCHEDULE: 'Programar', UNSCHEDULE: 'Cancelar programación', REPEAT: 'Repetir semana' };
@@ -45,7 +46,7 @@ const ACTION_LABELS = { EDIT: 'Editar borrador', SUBMIT: 'Enviar a revisión', A
 
 // Panel del coach para crear y editar borradores, enviarlos, revisarlos y seleccionarlos. Toda decisión de
 // autoridad la toma el servidor; aquí solo se decide qué mostrar.
-export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation }) {
+export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation, athleteUserId = null, focusDraft = null }) {
   const { locale } = useLocale();
   const service = useMemo(() => createNutritionPlanService(supabase), []);
   const proposalService = useMemo(() => createNutritionProposalService(supabase), []);
@@ -141,6 +142,17 @@ export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation 
     setBusy(false);
   };
 
+  // F7.6: «Editar» desde el borrador automático abre el mismo editor, con la propuesta de esa versión (comidas fijadas).
+  const openDraftEditor = async (versionId) => {
+    if (editor !== null || busy) return;
+    const read = await proposalService.read(athleteId);
+    const proposal = read.ok ? read.data?.proposal ?? null : null;
+    setNotice(null);
+    setPending(null);
+    setSurveyForm(null);
+    setEditor({ versionId, proposal: proposal?.versionId === versionId ? proposal : null });
+  };
+
   const onDraftSaved = async (saved, { created }) => {
     await load({ silent: true });
     setEditor(null);
@@ -198,6 +210,10 @@ export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation 
         ) : null}
       </div>
       <p className="mt-2 text-[11px] text-neutral-500">{uiText("El atleta ve la versión seleccionada solo mientras esté dentro de su vigencia y el programa esté efectivo (lo decide el servidor). Para cambiarla: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo.", locale)}</p>
+
+      <NutritionDraftReview athleteId={athleteId} athleteUserId={athleteUserId} focusDraft={focusDraft} data={data} planService={service}
+        onEdit={(versionId) => void openDraftEditor(versionId)} onRequestEvaluation={onRequestEvaluation}
+        onChanged={() => { setProposalTick((n) => n + 1); void load({ silent: true }); }} />
 
       <NutritionProposalPanel athleteId={athleteId} data={data} canManage={canManage} writable={writable} planService={service}
         proposalService={proposalService} onChanged={() => { setProposalTick((n) => n + 1); void load({ silent: true }); }}

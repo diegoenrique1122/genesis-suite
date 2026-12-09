@@ -24,6 +24,7 @@ import { useLocale } from '../contexts/LocaleContext';
 import { WOMENS_PERFORMANCE_PATH } from '../services/womensPerformanceService';
 import { evaluateBadges } from '../services/badgeService';
 import { recoverPendingProposal } from '../services/nutritionProposalService';
+import { reportDeviceTimeZone } from '../services/programDraftsService.js';
 import AthletePreferences from '../components/AthletePreferences';
 import AthleteReminders from '../components/AthleteReminders';
 import NotificationCenter from '../components/NotificationCenter';
@@ -224,7 +225,11 @@ export default function ClientDashboard({ apps }) {
 
       setAthlete(athleteData);
       // F2: si una propuesta nutricional quedó pendiente (la app se cerró tras guardar la encuesta), se recupera aquí una vez.
-      void recoverPendingProposal(supabase, athleteData.id);
+      // F7.6: antes se informa la zona del dispositivo (el servidor la usa para fechar la propuesta); con el procesador activo
+      // la prepara el servidor y aquí no se recalcula.
+      void reportDeviceTimeZone(supabase).then((report) => {
+        if (!report.serverDrafts) void recoverPendingProposal(supabase, athleteData.id);
+      });
 
       const { data: coachData } = await supabase
         .from('coaches_profile')

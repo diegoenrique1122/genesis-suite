@@ -5,7 +5,7 @@ import { supabase } from '../supabaseClient';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import { uiText } from '../i18n/interfaceText.js';
 import { goalLabel } from '../utils/goalContract.js';
-import { generateAfterRevision } from '../services/nutritionProposalService.js';
+import { prepareProposalAfterRevision } from '../services/programDraftsService.js';
 import { questionErrors, questionnaireText, summaryBlocks } from '../utils/questionnaireChoices.js';
 import QuestionnaireForm from './questionnaire/QuestionnaireForm.jsx';
 import { QuestionSet } from './questionnaire/QuestionSet.jsx';
@@ -181,7 +181,11 @@ export default function ProtocolReassessmentPanel({ athleteId, coach = false, at
         }[action] || 'Decisión guardada y notificada.');
         // F2: aprobar con nutrición inserta una revisión de la encuesta; se prepara su propuesta en este mismo paso (no en un efecto).
         // Después se vuelve a leer para que el siguiente paso refleje la propuesta ya preparada.
-        if (action === 'APPROVE' && coach && athleteId && (request?.scopes || []).includes('NUTRITION')) { await generateAfterRevision(supabase, athleteId); reload = {}; }
+        // F7.6: con el procesador activo la prepara el servidor (aparece en «Hoy» como borrador del programa).
+        if (action === 'APPROVE' && coach && athleteId && (request?.scopes || []).includes('NUTRITION')) {
+          if (await prepareProposalAfterRevision(supabase, athleteId) === 'SERVER') setMessage('Evaluación aprobada. Se guardó como nueva revisión; las anteriores se conservan. La propuesta se prepara automáticamente y aparecerá en Hoy para revisarla.');
+          reload = {};
+        }
       }
     } finally {
       mutating.current = false;

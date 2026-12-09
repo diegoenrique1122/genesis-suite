@@ -7,6 +7,7 @@ import { legacyFoodPreferences } from '../utils/legacyFoodPreferences';
 import { readNutritionCatalog } from '../services/nutritionCatalogService';
 import { goalLabel } from '../utils/goalContract.js';
 import { createNutritionProposalService, recoverPendingProposal } from '../services/nutritionProposalService';
+import { reportDeviceTimeZone } from '../services/programDraftsService.js';
 import { Link } from 'react-router-dom';
 import { evaluationError, missingAnswersComplete, missingAnswersPayload, missingNutritionFields, originLabel } from '../utils/evaluationContract.js';
 import { questionErrors, questionnaireText, summaryBlocks } from '../utils/questionnaireChoices.js';
@@ -31,9 +32,13 @@ const ATHLETE_BLOCK_TEXT = {
   NO_NUTRITION_PROGRAM: 'Tu programa actual no incluye nutrición; tu entrenador decidirá los siguientes pasos.',
   PROGRAM_NOT_WRITABLE: 'Tu programa no está activo ahora; la propuesta se preparará cuando lo esté.',
 };
-const athleteProposalText = (proposal) => (proposal?.state === 'BLOCKED'
+// F7.6 · Con el procesador activo la propuesta la prepara el servidor (aunque se cierre la app): el navegador no la calcula.
+const SERVER_PREPARES = Object.freeze({ serverPrepares: true });
+const SERVER_SAVED_TEXT = 'Respuestas enviadas al entrenador. Tu propuesta semanal se prepara automáticamente: puedes cerrar la app.';
+const SERVER_PENDING_TEXT = 'Tu propuesta semanal se prepara automáticamente: no hace falta que mantengas la app abierta. Tu entrenador la revisará antes de aprobarla.';
+const athleteProposalText = (proposal, serverDrafts = false) => (proposal?.state === 'BLOCKED'
   ? ATHLETE_BLOCK_TEXT[proposal.blockReason] || 'Tu entrenador revisará tus respuestas.'
-  : ATHLETE_PROPOSAL_TEXT[proposal?.state] || '');
+  : serverDrafts && proposal?.state === 'PENDING' ? SERVER_PENDING_TEXT : ATHLETE_PROPOSAL_TEXT[proposal?.state] || '');
 
 const fields = [
  ['goal','¿Qué objetivo quieres acordar con tu entrenador?',250],
@@ -125,6 +130,7 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill, o
   const [catalogError,setCatalogError]=useState('');
   const [ownProposal,setOwnProposal]=useState(null);
   const [changingActivity,setChangingActivity]=useState(false);
+  const [serverDrafts,setServerDrafts]=useState(false);
   // Una sola recuperación automática por apertura de la pantalla (nunca en bucle).
   const recoveryTried=useRef(false);
   const proposals=useMemo(()=>createNutritionProposalService(supabase),[]);
@@ -144,6 +150,9 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill, o
       // Recuperación tras una interrupción: la encuesta se guardó, pero la propuesta de esa revisión quedó pendiente.
       if (own?.state==='PENDING' && own.surveyRevision===data?.latest?.revision && !data.pending && !recoveryTried.current) {
         recoveryTried.current=true;
+        // F7.6: con el procesador activo no se recupera aquí: la prepara el servidor (la zona del dispositivo queda informada).
+        const report = await reportDeviceTimeZone(supabase);
+        if (report.serverDrafts) { setServerDrafts(true); setMessage(SERVER_PENDING_TEXT); return; }
         setMessage('Tu última encuesta quedó guardada y su propuesta estaba pendiente: la estamos preparando ahora…');
         const recovered = await recoverPendingProposal(supabase, athleteId);
         if (recovered.proposal) setOwnProposal(recovered.proposal);
@@ -159,6 +168,10 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill, o
   // del coach ya existe (la creó el servidor al guardar la revisión): si esto falla, el coach puede prepararla desde la ficha.
   async function generateOwnProposal(saved) {
     if (coach || !athleteId) return null;
+    // F7.6: la zona del dispositivo se informa siempre (el servidor la necesita para fechar la propuesta). Con el procesador
+    // activo la propuesta la prepara el servidor aunque se cierre la app; apagado, este navegador la prepara como en F2.
+    const report = await reportDeviceTimeZone(supabase, { force: true });
+    if (report.serverDrafts) { setServerDrafts(true); return SERVER_PREPARES; }
     try {
       const ownCatalog = await readNutritionCatalog().catch(() => []);
       const result = await proposals.generate({ athleteId, survey: saved, catalog: ownCatalog, foodGroups: legacyFoodPreferences(saved?.legacyPreferences) });
@@ -181,7 +194,7 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill, o
       setSurvey(data); setDraft(null); setMessage(kind==='RESET'?'Se solicitó una nueva encuesta.':'Respuestas enviadas al entrenador.');
       if (kind==='SAVE') {
         const proposal = await generateOwnProposal(data);
-        if (!coach) setMessage(proposal ? athleteProposalText(proposal) || 'Respuestas enviadas al entrenador.'
+        if (!coach) setMessage(proposal===SERVER_PREPARES ? SERVER_SAVED_TEXT : proposal ? athleteProposalText(proposal) || 'Respuestas enviadas al entrenador.'
           : 'Respuestas enviadas al entrenador. La propuesta automática no se pudo preparar ahora; tu entrenador puede prepararla desde tu ficha.');
       }
     } catch (failure) { setError(evaluationError(failure, 'No se pudo guardar. Recarga la encuesta y revisa si cambió en otra sesión.')); if (/REASSESSMENT_OPEN|GOAL_CHANGE_OPEN|STALE/.test(failure?.message || '')) void load(); }
@@ -192,7 +205,7 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill, o
     if(busy||!survey) return;
     setBusy(true); setError('');
     const proposal = await generateOwnProposal(survey);
-    setMessage(proposal && proposal.state!=='PENDING' ? athleteProposalText(proposal) : 'No pudimos preparar tu propuesta ahora. Tu entrenador puede prepararla desde tu ficha.');
+    setMessage(proposal===SERVER_PREPARES ? SERVER_PENDING_TEXT : proposal && proposal.state!=='PENDING' ? athleteProposalText(proposal) : 'No pudimos preparar tu propuesta ahora. Tu entrenador puede prepararla desde tu ficha.');
     setBusy(false);
   }
   // Actividad heredada de otra revisión: el atleta la confirma (queda registrada en la propuesta) o la cambia.
@@ -212,7 +225,7 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill, o
     if (!result.ok) { setError(evaluationError(result.code || result.message, 'No se pudo guardar tu actividad. Recarga la encuesta y revisa si cambió en otra sesión.')); setBusy(false); return; }
     setSurvey(result.data); setChangingActivity(false);
     const proposal = await generateOwnProposal(result.data);
-    setMessage(proposal && proposal.state!=='PENDING' ? ['Actividad actualizada.', athleteProposalText(proposal)]
+    setMessage(proposal===SERVER_PREPARES ? ['Actividad actualizada.', SERVER_PENDING_TEXT] : proposal && proposal.state!=='PENDING' ? ['Actividad actualizada.', athleteProposalText(proposal)]
       : 'Actividad actualizada. La propuesta quedó pendiente; tu entrenador puede prepararla desde tu ficha.');
     setBusy(false);
   }
@@ -229,7 +242,7 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill, o
     }
     setSurvey(result.data);
     const proposal = await generateOwnProposal(result.data);
-    setMessage(proposal && proposal.state!=='PENDING' ? ['Datos guardados. Tus demás respuestas y tu plan vigente se conservan.', athleteProposalText(proposal)]
+    setMessage(proposal===SERVER_PREPARES ? ['Datos guardados. Tus demás respuestas y tu plan vigente se conservan.', SERVER_PENDING_TEXT] : proposal && proposal.state!=='PENDING' ? ['Datos guardados. Tus demás respuestas y tu plan vigente se conservan.', athleteProposalText(proposal)]
       : 'Datos guardados. La propuesta quedó pendiente; tu entrenador puede prepararla desde tu ficha.');
     setBusy(false);
   }
@@ -272,8 +285,8 @@ export default function NutritionSurvey({ athleteId, coach = false, onPrefill, o
       <p className="text-sm text-neutral-300">{survey.pending?uiText("Pendiente de respuesta · revisión ", locale)+survey.revision:uiText("Respondida · revisión ", locale)+survey.latest?.revision}{coach && answers ? ` · ${uiText('cuestionario', locale)} v${answeredVersion} · ${uiText(originLabel(answers.origin), locale)}` : ''}</p>
       {coach && survey.missing?.length ? <p data-testid="survey-missing" className="text-xs text-amber-200">{uiText('Falta en la respuesta vigente:', locale)} {survey.missing.map((field)=>uiText(MISSING_LABELS[field]||field, locale)).join(' · ')}. {uiText('El atleta lo ve en El Arquitecto y puede completar solo esos datos (sus demás respuestas y el plan se conservan). Para revisar otras respuestas, usa «Actualizar evaluación».', locale)}</p> : null}
       {!coach && reassessmentOpen ? <p data-testid="survey-reassessment-open" className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-3 text-sm text-cyan-100">{uiText('Tu entrenador solicita actualizar tu evaluación. Respóndela desde tu panel principal: tus respuestas anteriores estarán precargadas.', locale)} <Link to="/client" className="font-bold underline">{uiText('Revisar mi evaluación', locale)}</Link></p> : null}
-      {!coach && ownProposal && !message ? <p data-testid="own-proposal" data-state={ownProposal.state} className="text-sm text-sky-200">{uiText(athleteProposalText(ownProposal), locale)}</p> : null}
-      {!coach && ownCurrent && ownProposal.state==='PENDING' && !survey.pending ? <button type="button" data-testid="own-proposal-retry" disabled={busy} onClick={()=>void retryOwnProposal()} className="rounded-lg border border-sky-400/40 px-3 py-2 text-xs font-bold text-sky-100 disabled:opacity-50">{uiText("Preparar mi propuesta", locale)}</button> : null}
+      {!coach && ownProposal && !message ? <p data-testid="own-proposal" data-state={ownProposal.state} className="text-sm text-sky-200">{uiText(athleteProposalText(ownProposal, serverDrafts), locale)}</p> : null}
+      {!coach && !serverDrafts && ownCurrent && ownProposal.state==='PENDING' && !survey.pending ? <button type="button" data-testid="own-proposal-retry" disabled={busy} onClick={()=>void retryOwnProposal()} className="rounded-lg border border-sky-400/40 px-3 py-2 text-xs font-bold text-sky-100 disabled:opacity-50">{uiText("Preparar mi propuesta", locale)}</button> : null}
       {!coach && !reassessmentOpen && activitySource && ownCurrent && !survey.pending ? <div data-testid="own-activity-inherited" className="space-y-2 rounded-xl border border-sky-500/30 p-3 text-sm text-sky-100">
         <p>{uiText("Tu actividad se tomó de tu encuesta del ", locale)}{formatDate(activitySource.answeredAt)}{" · "}{uiText("revisión ", locale)}{activitySource.revision}{": "}{uiText(activityLevels.find(([id])=>id===answers.activityLevel)?.[1]||answers.activityLevel, locale)}{answers.trainingSessions?` · ${answers.trainingSessions} ${uiText("sesiones por semana", locale)}`:''}.</p>
         {ownProposal.activityConfirmation ? <p data-testid="own-activity-confirmed" className="text-emerald-200">{uiText("Confirmada el ", locale)}{formatDate(ownProposal.activityConfirmation.at)}.</p>

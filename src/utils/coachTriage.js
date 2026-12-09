@@ -8,6 +8,7 @@
 //     diagnóstico y la salvaguarda energética nunca se presenta como un déficit demostrado.
 import { e1rmIn, muscleGroupName, referenceScopeLabel } from './trainingInsights.js';
 import { executionReasonLabel } from './trainingExecutionReasons.js';
+import { DRAFT_SERVICES, describeDraftService, draftLink } from './programDrafts.js';
 
 export const TRIAGE_QUEUES = Object.freeze(['CONTACT', 'REVIEWS', 'CONTINUITY', 'RECORDS']);
 export const TRIAGE_STATES = Object.freeze(['OPEN', 'SNOOZED', 'INFO_REQUESTED', 'DISMISSED']);
@@ -178,6 +179,20 @@ export function describeTriageCard(card, locale = 'es') {
       lines.push(es ? 'Resolver o descartar esta tarjeta no aprueba ni rechaza nada.' : 'Resolving or dismissing this card does not approve or reject anything.');
       break;
     }
+    case 'PROGRAM_DRAFT': {
+      // F7.6: una tarjeta por atleta con el estado de cada servicio del programa (sin duplicar la de la propuesta).
+      const kinds = {
+        READY: es ? 'Borrador del programa listo para revisar' : 'Program draft ready to review',
+        REVIEW_REQUIRED: es ? 'Borrador del programa: requiere revisión' : 'Program draft: needs review',
+        MISSING_DATA: es ? 'Borrador del programa: faltan datos' : 'Program draft: information missing',
+        PREPARING: es ? 'Borrador del programa en preparación' : 'Program draft being prepared',
+      };
+      title = kinds[card.kind] || (es ? 'Borrador del programa' : 'Program draft');
+      for (const entry of programDraftServices(card, l)) lines.push(entry.text);
+      if (card.occurred_at) lines.push(`${es ? 'Actualizado' : 'Updated'}: ${at(card.occurred_at)}`);
+      lines.push(es ? 'Revisar no aprueba nada: cada plan se aprueba por separado en la ficha.' : 'Reviewing does not approve anything: each plan is approved separately in the athlete file.');
+      break;
+    }
     case 'ROUTINE':
       title = es ? 'Rutina pendiente de auditoría' : 'Routine pending review';
       if (card.occurred_at) lines.push(`${es ? 'Aviso recibido' : 'Notice received'}: ${at(card.occurred_at)}`);
@@ -275,6 +290,24 @@ export function describeTriageCard(card, locale = 'es') {
       title = es ? 'Aviso de la bandeja' : 'Inbox notice';
   }
   return { title, lines: lines.filter(Boolean), unknowns };
+}
+
+/**
+ * F7.6 · Servicios de una tarjeta PROGRAM_DRAFT (nutrición primero), cada uno con su texto y la ruta exacta de la ficha
+ * (pestaña del servicio y borrador). Entradas desconocidas o mal formadas se ignoran; un enlace inválido queda en null.
+ */
+export function programDraftServices(card, locale = 'es') {
+  if (card?.category !== 'PROGRAM_DRAFT') return [];
+  const entries = Array.isArray(card.evidence?.services) ? card.evidence.services : [];
+  const pathId = /^\/coach\/client\/([0-9a-f-]{36})$/i.exec(String(card.link?.path || ''))?.[1] || null;
+  const athleteId = UUID_RE.test(String(card.athlete?.id || '')) ? card.athlete.id : pathId;
+  return DRAFT_SERVICES.flatMap((service) => {
+    const entry = entries.find((item) => item?.service === service);
+    if (!entry) return [];
+    const described = describeDraftService(entry, locale);
+    if (!described.state) return [];
+    return [{ ...described, link: draftLink(athleteId, service, described.ref) }];
+  });
 }
 
 /** Contexto energético de una tarjeta F5: la salvaguarda informa, no demuestra un déficit real (el consumo es desconocido). */

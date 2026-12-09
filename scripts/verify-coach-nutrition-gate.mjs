@@ -192,7 +192,8 @@ for (const [name, gate] of [['error de lectura', { data: null, error: { message:
 }
 
 // 9. Estáticos: el panel se vuelve a montar con la clave, la carga inicial usa el mismo helper y la bandera solo se escribe donde corresponde.
-assert.match(raw, /<NutritionVersionsPanel key=\{nutritionPanelKey\} athleteId=\{athlete\.id\}(?: onRequestEvaluation=\{[^\n]*?\})? \/>/, 'el panel usa la clave');
+// F7.6 añade athleteUserId y focusDraft (borrador abierto desde «Hoy»); la clave sigue siendo la que vuelve a montar el panel.
+assert.match(raw, /<NutritionVersionsPanel key=\{nutritionPanelKey\} athleteId=\{athlete\.id\}(?: athleteUserId=\{athlete\.user_id\} focusDraft=\{focusDraft\})?(?: onRequestEvaluation=\{[^\n]*?\})? \/>/, 'el panel usa la clave');
 assert.match(raw, /const gate = await queryNutritionGate\(profileData\.id\);\s+setUsesVersionedNutrition\(gate\.error \? null : gate\.has\);/, 'la carga inicial usa el mismo helper');
 assert.equal((raw.match(/setUsesVersionedNutrition\(/g) || []).length, 2, 'la bandera solo se escribe en la carga y en refreshNutritionGate');
 assert.ok(!/setTimeout|setInterval/.test(SOURCES.save + SOURCES.refresh + SOURCES.activate), 'ningún reintento automático');

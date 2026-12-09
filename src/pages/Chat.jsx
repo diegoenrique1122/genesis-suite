@@ -9,6 +9,7 @@ import {
   Loader2, User, Users, Trash2, Ban, AlertTriangle, X
 } from 'lucide-react';
 import { describeMutationResult, parseChatTriageState } from '../utils/coachTriage.js';
+import { clarificationPrefill } from '../utils/programDrafts.js';
 import { createTriageService, newRequestId, toTriageError, triageErrorMessage } from '../services/triageService.js';
 import { BootTask } from '../components/session/BootIndicator.jsx';
 
@@ -60,6 +61,13 @@ export default function Chat({ embedded = false }) {
     if (embedded) return null;
     const value = new URLSearchParams(location.search).get('con');
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || '')) ? value : null;
+  });
+  // F7.6 · «Pedir aclaración» desde un borrador del programa (/chat?con=<user_id>&aclarar=nutrition|training): misma
+  // conversación directa con un borrador EDITABLE en el campo de texto. Nunca se envía solo.
+  const [incomingClarify] = useState(() => {
+    if (embedded) return null;
+    const value = new URLSearchParams(location.search).get('aclarar');
+    return value === 'nutrition' || value === 'training' ? { service: value === 'nutrition' ? 'NUTRITION' : 'TRAINING', locale } : null;
   });
   const [triageDraft, setTriageDraft] = useState(null);
   const [triageNotice, setTriageNotice] = useState(null);
@@ -243,6 +251,9 @@ export default function Chat({ embedded = false }) {
         if (triageTarget?.mutation) {
           setTriageDraft(triageTarget);
           setNewMessage(triageTarget.prefill);
+        } else if (directContact && incomingClarify) {
+          const contact = mapped.find((item) => item.id === directContact);
+          setNewMessage(clarificationPrefill(incomingClarify.service, contact?.name || '', incomingClarify.locale));
         }
       } else {
         throw new Error('Rol no autorizado para Genesis Network.');
@@ -255,7 +266,7 @@ export default function Chat({ embedded = false }) {
     } finally {
       setLoading(false);
     }
-  }, [navigate, incomingTriage, incomingContact]);
+  }, [navigate, incomingTriage, incomingContact, incomingClarify]);
 
   // El borrador se consume una vez: recargar la página no lo vuelve a preparar.
   useEffect(() => {

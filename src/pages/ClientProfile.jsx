@@ -23,6 +23,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { brandInstagramFor } from '../utils/instagramHandle.js';
 import { drawPdfBrandFooter } from '../utils/pdfBrandFooter.js';
 import NutritionVersionsPanel from '../components/NutritionVersionsPanel';
+import TrainingDraftPanel from '../components/TrainingDraftPanel';
 import {
   centimetersToFeetInches,
   formatMeasurementInput,
@@ -118,6 +119,8 @@ const FROZEN_MESSAGE_UNCONFIRMED = `${FROZEN_NOT_SAVED}No se pudo confirmar la c
 // por lo que no puede reintroducir datos ni acciones de otro atleta.
 // F7.1: la pestaña vive en la URL (?tab=): cambiar de pestaña la actualiza, y recargar o usar Atrás/Adelante la conserva sin
 // volver a montar la ficha (la clave ya no incluye la pestaña; sigue incluyendo el atleta y el alcance de ?evaluar=).
+// F7.6: identificador de borrador aceptado en ?borrador= (cualquier otro valor se ignora).
+const DRAFT_PARAM_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default function ClientProfile() {
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -132,10 +135,12 @@ export default function ClientProfile() {
   }, [setSearchParams]);
   // EVAL: ?evaluar=nutrition|training abre «Actualizar evaluación» con ese alcance preseleccionado.
   const initialEvaluation = ['nutrition', 'training'].includes(searchParams.get('evaluar')) ? searchParams.get('evaluar') : null;
-  return <ClientProfileContent key={`${id}:${initialEvaluation || ''}`} activeTab={activeTab} setActiveTab={selectTab} initialEvaluation={initialEvaluation} />;
+  // F7.6: ?borrador=<id> (desde «Hoy») lleva al borrador automático exacto de la pestaña; no vuelve a montar la ficha.
+  const focusDraft = DRAFT_PARAM_RE.test(searchParams.get('borrador') || '') ? searchParams.get('borrador') : null;
+  return <ClientProfileContent key={`${id}:${initialEvaluation || ''}`} activeTab={activeTab} setActiveTab={selectTab} initialEvaluation={initialEvaluation} focusDraft={focusDraft} />;
 }
 
-function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = null }) {
+function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = null, focusDraft = null }) {
   const { locale } = useLocale();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -733,6 +738,15 @@ function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = nul
     setExerciseLibraryTarget({dayNumber:next,replaceIndex:null});
   };
 
+  // F7.6: el servidor ya aprobó el borrador (y guardó la rutina anterior); aquí solo se refleja en el editor de la ficha, sin
+  // recargar el resto (no se pisan cambios sin guardar de otras pestañas).
+  const handleDraftApproved = (plan) => {
+    if (!Array.isArray(plan)) return;
+    setEditablePlan(plan);
+    setRoutineStatus('APPROVED');
+    setAthlete((current) => (current ? { ...current, training_plan: plan, routine_status: 'APPROVED' } : current));
+  };
+
   const handleApproveRoutine = async () => {
     const issue=routineDraftIssue(editablePlan);
     if(issue){alert(uiText(issue,locale));return;}
@@ -1044,7 +1058,7 @@ function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = nul
         {/* =================================================================================== */}
         {activeTab === 'NUTRITION' && (
           <div className="space-y-6 genesis-fade">
-            {athlete?.id ? <NutritionVersionsPanel key={nutritionPanelKey} athleteId={athlete.id} onRequestEvaluation={() => requestEvaluation('nutrition')} /> : null}
+            {athlete?.id ? <NutritionVersionsPanel key={nutritionPanelKey} athleteId={athlete.id} athleteUserId={athlete.user_id} focusDraft={focusDraft} onRequestEvaluation={() => requestEvaluation('nutrition')} /> : null}
             <div role="note" className="rounded-2xl border border-neutral-700 bg-black/40 p-4 text-xs leading-relaxed text-neutral-300">
               {usesVersionedNutrition === true ? (
                 <>
@@ -1303,6 +1317,7 @@ function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = nul
         {/* =================================================================================== */}
         {activeTab === 'TRAINING' && (
           <div className="space-y-6 genesis-enter">
+            {athlete?.id ? <TrainingDraftPanel athleteId={athlete.id} athleteUserId={athlete.user_id} focusDraft={focusDraft} onApproved={handleDraftApproved} onRequestEvaluation={() => requestEvaluation('training')} /> : null}
             <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl relative overflow-hidden max-w-4xl mx-auto">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <div className="flex items-center gap-3">
