@@ -767,4 +767,3 @@ F0 SQL/RLS · destino: genesis-f5-review (tmavvpogmyhecocmhrtz)
   ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
 
 F0 SQL/RLS · staging: 125/125 comprobaciones correctas, 0 fallos.
-
