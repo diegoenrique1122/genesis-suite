@@ -1,0 +1,8 @@
+F7.4.A · insignias en el navegador en genesis-f5-review (tmavvpogmyhecocmhrtz) · fb918ed (0c3ce9)
+  ✓ K0               paquete compilado contra revisión, sin el ref de producción; candidata fb918ed · 70 archivos
+  · dark/es recorrido
+  ✗ X                ejecución del arnés · locator.click: Timeout 30000ms exceeded. · Call log: ·   - waiting for locator('[data-testid="award-dialog"]').locator('label').filter({ hasText: 'QA dark en 0c3ce9' }) · at coachRun (<repo>\tools\review\f74-badges-browser.mjs:270
+  ✓ CLEAN            limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage) y 0 cuentas QA · sin diferencias · cuentas 0
+  ✓ PROD             ninguna petición a producción · 0
+F7.4.A · insignias en el navegador: 3/4 correctas · <repo>\.lab\f74\badges-review\0c3ce9\f74-badges-review-0c3ce9.json
+exit=1

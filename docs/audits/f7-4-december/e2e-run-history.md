@@ -8,7 +8,8 @@ Horas de inicio en UTC del 9 de diciembre de 2026 (campo `at` de cada informe). 
   del commit siguiente, antes de hacerlo.
 - **Arnés sin commit.** La marca de cambios no cubre `tools/`. Las corridas que precedieron a un commit de arnés llevaban ya
   ese ajuste del arnés.
-- **Candidata.** `src/` no cambia desde `a9075f8` (F7.4.5). F7.4.6–F7.4.10 solo tocan `scripts/lab/` y `tools/review/`.
+- **Candidata.** `src/` no cambia entre `a9075f8` (F7.4.5) y F7.4.12 (`b4400af`), que corrige el diálogo «Otorgar
+  insignia» (informe, H.9). F7.4.6–F7.4.11 solo tocan `scripts/lab/`, `tools/review/` y `docs/`.
 
 ## A · Insignias personalizadas
 
@@ -31,6 +32,10 @@ Horas de inicio en UTC del 9 de diciembre de 2026 (campo `at` de cada informe). 
 | 12:18 | Docker | `b3c036d` + cambios | **107/107** | — | | Commit `a9075f8` |
 | 12:28 | Docker | `d95272f` | **107/107** | — | Paso de la batería, corrida `e72347` (`a-custom-badges/lab/badges-e2e-e72347.*`) | |
 | 13:32 | Docker | `c073345` | **108/108** | — | Arnés de F7.4.7 (modo revisión y K0) en el laboratorio, corrida `97b430` (`a-custom-badges/lab/badges-e2e.*`) | |
+| 14:30 | Revisión, F7.4 instalada | `fb918ed` | 3/4 | X | Corrida `0c3ce9`, segunda combinación (oscuro/EN). La insignia recién creada no aparecía en «Otorgar» abierto desde el gestor: el diálogo fijaba al abrirse la lista del gestor, y la relectura del gestor terminó después. Defecto de la app (informe, H.9). CLEAN y PROD correctas | App: F7.4.12. Arnés: A.fresh |
+| 15:29 | Docker | app de `fb918ed`, arnés con A.fresh | 3/4 | X | Reproducción con la relectura del gestor retrasada 1,5 s: la nueva no aparece (primera combinación). Corrida `66bb9f` (`a-custom-badges/lab/badges-e2e-repro-66bb9f.*`) | — |
+| 15:31 | Docker | `fb918ed` + cambios | **109/109** | — | Con la corrección y A.fresh, corrida `6fb606` (`a-custom-badges/lab/badges-e2e-6fb606.*`) | Commit `b4400af` |
+| 15:36 | Revisión, F7.4 instalada | `b4400af` | **109/109** | — | Repetición, corrida `062973` (`a-custom-badges/review/phase-a/badges-e2e-062973.*`) | |
 
 ### Escala con 149 atletas frente a `bbea90c` (`tools/review/f74-scale.mjs`)
 
@@ -83,3 +88,21 @@ Horas de inicio en UTC del 9 de diciembre de 2026 (campo `at` de cada informe). 
 | 13:17 | F1 alojada, repetida | `c073345` | **32/32** | Instantánea sin cambios a las 13:22 |
 | 13:24 | Candidata servida y arnés de idioma | `c073345` | 10 correctas y detenido | Bucle de estados con «Nuevo», que EVAL.2 retiró (informe, H.8). Corrección: F7.4.10 `b631e37`. Instantánea sin cambios a las 13:26 |
 | 13:42 | Candidata servida y arnés de idioma | `b631e37` | **15/15** | Instantánea sin cambios a las 13:43 |
+| 14:22 | Lote G aprobado por Diego: `status`, comparación con «review-b» y `snapshot save` | `fb918ed` | base, historial 105; sin cambios | `a-custom-badges/review/install/01-status.txt` y `02-snapshot-save.txt` |
+| 14:23 | `rehearse`, `apply --execute` y `register --execute` | `fb918ed` | Correcto; huella f74; historial 106 | `install/03-rehearse.txt`, `04-apply-execute.txt` y `05-register-execute.txt` |
+| 14:23–14:24 | `status` y `snapshot compare` | `fb918ed` | f74, historial 106 | 68 tablas previas sin cambios; solo las 2 nuevas, vacías; cron igual (`install/06-07-status-compare.txt`) |
+| 14:25 | Permisos (un SELECT de solo lectura) | `fb918ed` | 46/48 → **48/48** | El primer intento falló por un error del script al reconocer la RPC (informe, H.11) |
+| 14:26 | Fase A: estado e instantánea «review-a» | `fb918ed` | f74, historial 106, 19 cuentas QA previas | `a-custom-badges/review/phase-a/state-before.txt` |
+| 14:27–14:30 | Suites SQL F0–F7 sin antepuesta | `fb918ed` | **901/902** | CA.38: *base* (informe, H.2) |
+| 14:30 | E2E de insignias | `fb918ed` | 3/4 | Defecto de la app (arriba, y en el informe, H.9) |
+| 14:33 | E2E de F7.3 | `fb918ed` | **135/135** | |
+| 14:37 | E2E de F7.2b | `fb918ed` | 101/102 | I.CL2: medición tomada con «Save Instagram» aún cambiando de estado (informe, H.10) |
+| 14:41–14:47 | E2E de F7.1, F7.2 y F6 | `fb918ed` | **150/150**, **78/78** y **167/167** | |
+| 14:50–15:09 | F5, F4, F3, F2 y F1 alojadas, alta y continuidad | `fb918ed` | **40/40**, **23/23**, **24/24**, **41/41**, **32/32**, **27/27** y **66/66** | |
+| 15:13 | Candidata servida y 9 arneses | `fb918ed` | Todos correctos | Informe, C.2 |
+| 15:23 | Fase A: estado final | `fb918ed` | f74, historial 106; instantánea sin cambios | 19 cuentas QA, las mismas (`phase-a/state-after.txt`) |
+| 15:36 | Repeticiones: estado | `b4400af` | Sin cambios frente a «review-a» | `phase-a/state-before-repeat.txt` |
+| 15:41 | E2E de F7.2b, repetido | `b4400af` | **102/102** | `phase-a/f72b-review-repeat.*` |
+| 15:45 | Tamaño y estado final | `b4400af` | Informe, D.2; sin cambios frente a «review-a» | `phase-a/state-after-repeat.txt` |
+| 15:46 | Auxiliar de la revisión visual: preparar, estado y limpiar | `b4400af` | V.1–V.3 correctas; limpieza correcta | Sin cambios frente a «review-a» a las 15:48 (`review/visual-accounts-rehearsal-1.txt`) |
+| 15:49 | Auxiliar de la revisión visual: preparar, ejercicio de datos y limpiar | `b4400af` | V.1–V.3 correctas; limpieza correcta | Sin cambios frente a «review-a» a las 15:51 (`review/visual-accounts-rehearsal-2.txt`) |

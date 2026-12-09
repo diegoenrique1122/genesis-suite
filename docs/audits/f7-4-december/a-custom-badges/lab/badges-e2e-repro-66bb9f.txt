@@ -1,0 +1,6 @@
+F7.4.A · insignias en el navegador en genesis-f7 · fb918ed (66bb9f)
+  ✓ K0               paquete compilado contra el laboratorio, sin el ref de producción ni el de revisión; candidata fb918ed · 70 archivos
+  ✗ X                ejecución del arnés · locator.waitFor: Timeout 30000ms exceeded. · Call log: ·   - waiting for locator('[data-testid="award-dialog"]').locator('label').filter({ hasText: 'QA dark es 66bb9f' }) to be visible · at coachRun (<repo>\tools\review\f74-badges
+  ✓ CLEAN            limpieza: base del laboratorio idéntica a la instantánea inicial (todas las tablas, auth y storage)
+  ✓ PROD             ninguna petición a producción ni a revisión · 0
+F7.4.A · insignias en el navegador: 3/4 correctas · <repo>\.lab\f74\badges\66bb9f\f74-badges-66bb9f.json

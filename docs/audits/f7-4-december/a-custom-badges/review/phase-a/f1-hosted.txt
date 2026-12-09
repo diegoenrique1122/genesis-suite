@@ -1,0 +1,35 @@
+PASS G0 | claves y URL corresponden solo a genesis-f5-review | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+PASS K0 | paquete de F1: apunta a revisión, sin el ref de producción, sin compuertas en el entorno ni archivos .env | esperado: true/false/0/0 | observado: true/false/0/0
+PASS S0 | datos QA: Super Admin, 3 coaches (Ignición, Evolución, Élite) y 5 atletas | esperado: 4/5 | observado: 4/5
+PASS A.1 | selector de objetivo: los 4 códigos como valor, etiquetas en español y sin preselección | esperado: MAINTENANCE,MUSCLE_GAIN,RECOMPOSITION,FAT_LOSS|Equilibrio / mantenimiento| | observado: MAINTENANCE,MUSCLE_GAIN,RECOMPOSITION,FAT_LOSS|Equilibrio / mantenimiento|
+PASS A.2 | alta sin fotos completada por la Edge real enviando el código MAINTENANCE | esperado: 200/MAINTENANCE | observado: 200/MAINTENANCE
+PASS A.3 | perfil guardado con el código (sin traducir) y sin rutas de fotos | esperado: MAINTENANCE/true/0 | observado: MAINTENANCE/true/0
+PASS B.1 | selector en inglés con los mismos códigos | esperado: Fat loss while preserving muscle|FAT_LOSS | observado: Fat loss while preserving muscle|FAT_LOSS
+PASS B.2 | Storage recibió la foto comprimida: tipo de contenido, extensión y bytes coherentes | esperado: true | observado: true
+PASS B.3 | objeto ≤ 1080 px de lado mayor, proporción conservada y mucho menor que el original (5,3 MB) | esperado: true | observado: true
+PASS B.4 | alta completada con la foto declarada y el objetivo FAT_LOSS | esperado: 200/FAT_LOSS/true | observado: 200/FAT_LOSS/true
+PASS C.1 | el coach ve el objetivo vigente legible y solicita la revisión | esperado: Equilibrio / mantenimiento/200 | observado: Equilibrio / mantenimiento/200
+PASS C.2 | el atleta no puede proponer su mismo objetivo y envía MUSCLE_GAIN como código | esperado: MAINTENANCE/MUSCLE_GAIN | observado: MAINTENANCE/MUSCLE_GAIN
+PASS C.3 | mientras se revisa, el objetivo vigente se conserva | esperado: MAINTENANCE | observado: MAINTENANCE
+PASS C.4 | aprobación del coach: objetivo MUSCLE_GAIN, historial con el anterior y etiqueta legible en la ficha | esperado: MUSCLE_GAIN/MAINTENANCE→MUSCLE_GAIN/Ganancia muscular | observado: MUSCLE_GAIN/MAINTENANCE→MUSCLE_GAIN/Ganancia muscular
+PASS C.5 | el coach reabre la encuesta (RPC; en la interfaz el único canal es «Actualizar evaluación») sin tocar el objetivo | esperado: 0/true | observado: 0/true
+PASS C.5b | recalibración heredada: objetivo legible de solo lectura y sin reescribirlo al guardar | esperado: Ganancia muscular/MUSCLE_GAIN→MUSCLE_GAIN | observado: Ganancia muscular/MUSCLE_GAIN→MUSCLE_GAIN
+PASS C.6 | encuesta reabierta: el objetivo aparece legible (no MUSCLE_GAIN) y la respuesta se guarda | esperado: Ganancia muscular/200 | observado: Ganancia muscular/200
+PASS C.7 | responder la encuesta no cambia el objetivo vigente | esperado: MUSCLE_GAIN | observado: MUSCLE_GAIN
+PASS D.1 | reevaluación desde la interfaz con el objetivo legible precargado | esperado: Ganancia muscular/PENDING_ATHLETE | observado: Ganancia muscular/PENDING_ATHLETE
+PASS D.2 | tras aprobarla: nueva revisión de encuesta, historial de objetivos intacto y objetivo sin cambios | esperado: 4/1/MUSCLE_GAIN | observado: 4/1/MUSCLE_GAIN
+PASS E.1 | la interfaz anterior (texto heredado) sigue pudiendo dar de alta: Edge 200 y el texto se guarda tal cual | esperado: 200/Recomposición | observado: 200/Recomposición
+PASS E.2 | El Arquitecto muestra el plan aprobado (2050 kcal) sin recalcular ni pedir revisión | esperado: 2050/0 | observado: 2050/0
+PASS E.3 | el coach ve el valor heredado legible, la marca «por aclarar» y cómo aclararlo | esperado: true | observado: true
+PASS E.4 | tras abrir app, ficha y nutrición: objetivo y plan aprobados intactos | esperado: true | observado: true
+PASS F.1 | foto de comida: comprimida (≤ 720 px), en Storage y visible de nuevo por URL firmada | esperado: true | observado: true
+PASS F.2 | informe de progreso: 3 fotos comprimidas (≤ 1080 px), tipo coherente y peso guardado | esperado: true | observado: true
+PASS F.3 | el coach Élite recupera desde Storage privado la foto del alta y las 3 de progreso | esperado: true | observado: true
+PASS G.escritorio | 7 perfiles × 4 apps (escritorio): acceso solo donde corresponde y bloqueo esperado en el resto | esperado: 0 | observado: 0
+PASS G.movil | 7 perfiles × 4 apps (movil): acceso solo donde corresponde y bloqueo esperado en el resto | esperado: 0 | observado: 0
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, avisos, programas, fotos, diarios, audit_logs y objetos QA | esperado: 0/0/0/0/0/0/0/0/0 | observado: 0/0/0/0/0/0/0/0/0
+  limpieza: 5 objetos QA borrados por la API de Storage
+RESUMEN F1 E2E ALOJADA f16f52d7: 32 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f1-hosted-f16f52d7.json
+exit=0

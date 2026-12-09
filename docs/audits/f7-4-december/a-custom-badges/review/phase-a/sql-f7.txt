@@ -1,0 +1,144 @@
+F0 SQL/RLS · destino: genesis-f5-review (tmavvpogmyhecocmhrtz)
+
+▶ 10_commercial_analytics.sql (5.0 s)
+  ✓ CA.00  Línea base: Super Admin lee el embudo antes de crear datos de prueba
+  ✓ CA.01  Sin identidad: 42501 GENESIS_ANALYTICS_AUTH_REQUIRED; anon no tiene EXECUTE
+  ✓ CA.02  Coach Evolución e Ignición: 42501 GENESIS_ANALYTICS_PLAN_REQUIRED en agregado y detalle
+  ✓ CA.03  Atleta: 42501 GENESIS_ANALYTICS_ACCESS_DENIED
+  ✓ CA.04  Coach Élite suspendido: 42501 GENESIS_ANALYTICS_ACCESS_DENIED (cuenta activa en cada llamada)
+  ✓ CA.05  Funciones privadas sin EXECUTE para authenticated; un Coach Élite no puede llamarlas
+  ✓ CA.06  El coach no puede usar el filtro de plan de Super Admin; Super Admin sí
+  ✓ CA.07  Parámetros inválidos: 22023 con código propio, validados como texto antes de convertir
+  ✓ CA.10  Embudo CE 90 d: altas atribuibles 9 (A6 fuera de ventana) y 1 omitida por atribución (A5 reasignado)
+  ✓ CA.11  PROGRAMA 8 de 9: tasa global 88.9 y respecto a la etapa anterior 88.9
+  ✓ CA.12  PLAN verificable 4 (aprobación nutricional o primera sesión): 44.4 global, 50.0 sobre PROGRAMA
+  ✓ CA.13  S4 = 3 de 3 cumplidos; A8 en PAUSED cuenta como desconocido y oculta la tasa global
+  ✓ CA.14  S8 = 2 (A11 futuro); S10 = 1 (A2 futuro): hitos de tiempo transcurrido, no de actividad
+  ✓ CA.15  Renovación ≠ S10: 2 renovadas de 3 debidas (una con interrupción de 23 d), 5 aún no debidas; 66.7
+  ✓ CA.16  Encuesta como indicador propio: 1 de 8 con programa que incluye nutrición
+  ✓ CA.17  Invitaciones: 5 emitidas, 4 resueltas, 1 aceptada que sigue en cartera (la del atleta reasignado no), 1 pendiente
+  ✓ CA.18  Actividad en la semana previa a cada hito: S4 2 de 4 observables; S8 2 de 2 (2 futuros); S10 1 de 1 (3 futuros)
+  ✓ CA.19  Comparación de CE oculta por muestra insuficiente (periodo anterior < 5 altas) con motivo explícito
+  ✓ CA.20  Los agregados no llevan identificadores ni nombres (ni de atletas ni de usuarios)
+  ✓ CA.21  Detalle por etapa y estado: A1 S10 alcanzado, A2 S10 futuro, A8 S4 desconocido, A3 PLAN no alcanzado, A5 ENTRY desconocido
+  ✓ CA.22  Detalle con campos operativos mínimos (sin correo, diario, síntomas, fotos ni Women's)
+  ✓ CA.23  Un coach nunca ve atletas ajenos: A7 no aparece en el detalle de CE
+  ✓ CA.24  Paginación de 25: 27 altas = 25 + 2 + 0, sin repetidos entre páginas
+  ✓ CA.25  Comparación 30 d equivalente: mismo corte desplazado; el programa creado tras el corte anterior no cuenta
+  ✓ CA.26  «Todo» nunca compara (ALL_RANGE) y la ventana no tiene inicio
+  ✓ CA.27  Cobertura: la comparación solo se ofrece si el periodo anterior empieza después del primer registro de cada fuente
+  ✓ CA.30  Cohortes por mes de inicio: 10 unidades (renovación enlazada = 1 unidad; interrupción > 14 d = otra unidad; A5 omitido)
+  ✓ CA.31  Frontera de semana en la zona del atleta (America/Mexico_City): la sesión del día local 7 es S1, no S0
+  ✓ CA.32  A1: continuidad comprobada hasta S10; S12 futura en actividad y vigencia
+  ✓ CA.33  A2: en S4 la vigencia es NO (cae en la interrupción) y la continuidad SÍ (renovación enlazada ≤ 14 d)
+  ✓ CA.34  Legado PAUSED: vigencia y continuidad desconocidas; la actividad sí se mide
+  ✓ CA.35  Sin fuente elegible (Ignición solo nutrición): sin cobertura, nunca 0 %; Disciplina Élite mide 1 y 0 con cobertura
+  ✓ CA.36  Renovación con interrupción > 14 d: dos unidades de A13 en meses distintos; A5 en ninguna
+  ✓ CA.37  Filtro de periodo en cohortes: con 30 días no aparece el mes de A6 (inicio hace 99 días)
+  ✗ CA.38  Celda con estados explícitos: S12 del mes de A1 sin unidades cumplidas = FUTURE en actividad
+           → {"vigency": {"rate": 0.0, "known": 3, "state": "MEASURED", "future": 1, "vigent": 0, "unknown": 0, "eligible": 3}, "activity": {"rate": null, "state": "OUT_OF_FORCE", "active": 0, "future": 3, "eligible": 0, "uncovered": 0, "observable": 0, "outOfForce": 1}, "continuity": {"rate": 0.0, "known": 1, "state": "MEASURED", "future": 3, "unknown": 0, "eligible": 1, "continuous": 0}}
+  ✓ CA.39  Mejor cohorte solo con muestra >= 5 y cobertura >= 80 %: S2 de CB = 83.3; S4 futura no compite
+  ✓ CA.44  Unidad sin programa vigente en la semana: OUT_OF_FORCE (no «sin cobertura» ni inactiva); vigencia NO y continuidad rota; 9 = 6 vigentes + 2 fuera + 1 futura
+  ✓ CA.40  Cartera vacía: cohortes vacías, sin indicadores ni mejor cohorte
+  ✓ CA.41  Sin denominador no hay tasa (nulo); con denominador y numerador medido 0 sí hay 0 %
+  ✓ CA.42  Reasignación: el coach anterior deja de ver al atleta en la siguiente consulta; el nuevo lo ve omitido (hechos de otro coach)
+  ✓ CA.43  Coach ajeno: el detalle de A1 no existe para él (ni agregado ni detalle cruzan carteras)
+  ✓ CA.50  Super Admin «Todo»: altas +17, licencias +3, licencias desconocidas +13 respecto a la línea base
+  ✓ CA.51  Embudo de coaches: KA llega a tracción 5; KD a primer atleta; KB licencia desconocida; KC pendiente
+  ✓ CA.52  Filtro «Plan actual»: Ignición incluye a KC y excluye a KA
+  ✓ CA.53  Cohorte de KA: actividad M0 y M1 sí, M2 no; vigencia M1 no (suspendido al cierre) y M2 sí; continuidad rota desde M1
+  ✓ CA.54  Estados desconocidos se conservan: KB sin historial = UNKNOWN; KC con M0 sin cumplir = FUTURE
+  ✓ CA.55  Comparación de Super Admin 30 d disponible con >= 5 altas en ambos periodos
+  ✓ CA.56  Agregados de Super Admin sin identificadores; columnas M0..M6 de 30 días
+  ✓ CA.57  Detalle de Super Admin con campos mínimos del coach
+  ✓ CA.60  Catálogo: 7 funciones nuevas; la RPC es STABLE, SECURITY DEFINER, search_path vacío y sin DML
+  ✓ CA.61  Fuentes excluidas: ninguna función nueva lee diarios, fotos, Women's, síntomas ni chat
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 20_custom_badges.sql (3.5 s)
+  ✓ CB.00  Sin identidad: rechazo 42501 GENESIS_BADGES_AUTH_REQUIRED
+  ✓ CB.01a Super Admin: sin acciones de coach (COACH_REQUIRED)
+  ✓ CB.01b Super Admin: no entrega en nombre de un coach (AWARD → COACH_REQUIRED)
+  ✓ CB.01c Super Admin: sin vitrina (MY_BADGES → ATHLETE_REQUIRED)
+  ✓ CB.02a Coach Evolución: ELITE_REQUIRED (vista)
+  ✓ CB.02b Coach Ignición: ELITE_REQUIRED (crear)
+  ✓ CB.02c Coach Élite: autorizado (vista con parámetros: tope 24, política B)
+  ✓ CB.03  Coach Élite con la cuenta suspendida: AUTH_REQUIRED
+  ✓ CB.04  Atleta: sin acciones de coach (COACH_REQUIRED)
+  ✓ CB.05a Cliente autenticado: sin lectura directa de las plantillas
+  ✓ CB.05b Cliente autenticado: sin escritura directa de entregas
+  ✓ CB.05c Cliente autenticado: sin EXECUTE en las auxiliares privadas
+  ✓ CB.05d anon sin EXECUTE en la RPC; authenticated con EXECUTE
+  ✓ CB.06a Payload que no es objeto: INVALID_INPUT:payload
+  ✓ CB.06b Título de 2 caracteres: INVALID_INPUT:title
+  ✓ CB.06c Título de 49 caracteres: INVALID_INPUT:title
+  ✓ CB.06d Título con salto de línea (carácter de control): INVALID_INPUT:title
+  ✓ CB.06e Icono fuera del catálogo: INVALID_INPUT:icon
+  ✓ CB.06f Acento fuera del catálogo: INVALID_INPUT:accent
+  ✓ CB.06g Descripción de 141 caracteres: INVALID_INPUT:description
+  ✓ CB.06h Título numérico (tipo inválido antes de convertir): INVALID_INPUT:title
+  ✓ CB.06i Identificador que no es UUID: INVALID_INPUT:templateId (sin intentar convertirlo)
+  ✓ CB.07  Acción desconocida: ACTION_INVALID
+  ✓ CB.10  Crear: correcto, recorta espacios, revisión 1 y activas = 1
+  ✓ CB.11  Título activo repetido (sin distinguir mayúsculas): TITLE_TAKEN
+  ✓ CB.11b Otro coach puede usar el mismo título (unicidad por coach)
+  ✓ CB.12a Con 24 activas, la 25.ª se rechaza (TEMPLATE_LIMIT)
+  ✓ CB.12b Archivar libera un hueco: la 25.ª se crea
+  ✓ CB.12c Restaurar con 24 activas: TEMPLATE_LIMIT (archivado intacto)
+  ✓ CB.12d La vista separa 24 activas y 1 archivada
+  ✓ CB.14a Editar con una revisión antigua: TEMPLATE_STALE
+  ✓ CB.14b Editar sin cambios: UNCHANGED y la revisión no sube
+  ✓ CB.14c Coach ajeno: no puede editar la plantilla (NOT_FOUND)
+  ✓ CB.14d Coach ajeno: no ve las plantillas de otro coach
+  ✓ CB.20  Entregar a un atleta Élite activo y asignado: AWARDED con copia visible y nota recortada
+  ✓ CB.21a Política B: un atleta Evolución activo y asignado la recibe
+  ✓ CB.21b Política B: un atleta Ignición activo y asignado la recibe
+  ✓ CB.21c Programa PAUSED vigente (ocupa plaza en F0): la recibe
+  ✓ CB.21d Programa SCHEDULED vigente (ocupa plaza en F0): la recibe
+  ✓ CB.20b Cinco entregas no escriben nada fuera de F7.4 (sin avisos, correos, colas ni cambios de cuentas, perfiles o programas)
+  ✓ CB.22a Excluido: atleta de otro coach (NOT_ASSIGNED)
+  ✓ CB.22b Excluido: atleta asignado sin programa (NO_ACTIVE_PROGRAM)
+  ✓ CB.22c Excluido: atleta con el programa vencido (NO_ACTIVE_PROGRAM)
+  ✓ CB.22d Excluido: atleta con la cuenta suspendida (ACCOUNT_INACTIVE)
+  ✓ CB.22e Excluido: plantilla de otro coach (NOT_FOUND)
+  ✓ CB.22f Excluido: plantilla archivada (TEMPLATE_ARCHIVED)
+  ✓ CB.22g Nota de 181 caracteres: INVALID_INPUT:note
+  ✓ CB.22h Destinatarios: 5 elegibles (Élite, Evolución, Ignición, PAUSED, SCHEDULED) y 3 excluidos con motivo; nunca los de otro coach
+  ✓ CB.22i Destinatario concreto de otro coach: NOT_ASSIGNED sin revelar el nombre
+  ✓ CB.23a Reintento con la misma solicitud: ALREADY_AWARDED, sameRequest y sin fila nueva
+  ✓ CB.23b Otra solicitud el mismo día local: ALREADY_AWARDED (no sameRequest) con la entrega existente
+  ✓ CB.23c Solicitud reutilizada para otro atleta: INVALID_INPUT:requestId
+  ✓ CB.24  Regla diaria: la entrega de ayer convive con la de hoy (2 de la misma plantilla y atleta)
+  ✓ CB.25  Día local en la zona del atleta (F4) y la zona guardada con la entrega
+  ✓ CB.26a Editar la plantilla no cambia lo recibido (título, icono y acento de la copia)
+  ✓ CB.26b Archivar la plantilla no retira lo recibido
+  ✓ CB.26c Archivar otra vez: ALREADY_ARCHIVED; editar archivada: TEMPLATE_ARCHIVED
+  ✓ CB.27a La nota de una entrega no se puede cambiar (ni desde el servidor)
+  ✓ CB.27b El receptor de una entrega no se puede cambiar
+  ✓ CB.27c La fecha de una entrega no se puede cambiar
+  ✓ CB.40  Vitrina: solo las entregas propias (2 de ae), con nombre del emisor y @usuario válido del Coach Élite activo
+  ✓ CB.41a Marcar como vista: MARKED y persiste
+  ✓ CB.41b Marcar otra vez: ALREADY_SEEN sin cambiar la fecha (idempotente)
+  ✓ CB.41c Otro atleta no puede marcar una entrega ajena (AWARD_NOT_FOUND)
+  ✓ CB.41d El coach no marca como vista por el atleta (ATHLETE_REQUIRED)
+  ✓ CB.27d «Vista» solo cambia una vez
+  ✓ CB.40b Otro atleta no ve las entregas de ae
+  ✓ CB.42a La evaluación automática (Fénix a los 84 días) sigue igual: concede FENIX_12W
+  ✓ CB.42b La vitrina distingue la insignia de Génesis (source GENESIS) de las del entrenador
+  ✓ CB.28a Antes de reasignar: el coach ve sus entregas al atleta
+  ✓ CB.28b Tras reasignar: el coach anterior pierde el acceso a esas entregas (0) y a la vista reciente
+  ✓ CB.28c Tras reasignar: el coach anterior ya no puede entregarle (NOT_ASSIGNED)
+  ✓ CB.28d Tras reasignar: el coach nuevo no ve las entregas del anterior
+  ✓ CB.28e Tras reasignar: el atleta conserva sus logros, con el emisor original y no atribuidos al coach actual
+  ✓ CB.29a Downgrade: el coach ya no puede entregar (ELITE_REQUIRED)
+  ✓ CB.29b Downgrade: los logros del atleta siguen y el @usuario del emisor deja de mostrarse (ya no es Élite)
+  ✓ CB.30a @usuario inválido guardado (bad..handle): se omite
+  ✓ CB.30b Emisor suspendido: su @usuario no se muestra
+  ✓ CB.27e Borrar la plantilla (servidor) deja la entrega intacta con template_id nulo
+  ✓ CB.60  RPC SECURITY DEFINER, VOLATILE y search_path vacío; tablas con RLS y sin permisos para clientes; disparador de guarda
+  ✓ CB.61  La RPC no lee Women's, diarios, fotos, chat ni notificaciones (no amplía accesos)
+  ✓ CB.62  badges_dictionary y athlete_earned_badges sin cambios de definición (políticas de 002B4.B.2A)
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · staging: 132/133 comprobaciones correctas, 1 fallos.
+exit=1

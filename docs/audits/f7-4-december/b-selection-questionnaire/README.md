@@ -1,7 +1,10 @@
 # Evidencia · F7.4 · Entregable B: cuestionario de selección (solo interfaz)
 
-Informe: `docs/CLOSING_REPORT_F7_4.md` (B). Candidata: `src/` = `a9075f8`. Sin migraciones ni cambios de servidor: B no
-depende del lote de revisión de A. Saneado con `.lab/f74/sanitize.mjs`.
+Informe: `docs/CLOSING_REPORT_F7_4.md` (B). Las corridas de esta carpeta usan `src/` = `a9075f8`. La candidata final
+(`b4400af`, F7.4.12) solo cambia el diálogo «Otorgar insignia» de A. Sin migraciones ni cambios de servidor: B no depende del
+lote de revisión de A. Saneado con `.lab/f74/sanitize.mjs`.
+- Con F7.4 instalada (fase A) volvieron a pasar F1, alta, continuidad, la encuesta nutricional y el arnés de idioma (evidencia
+  en `../a-custom-badges/review/phase-a/`).
 - JSON de accesibilidad compacto: todas las comprobaciones y el recorrido de teclado, sin las mediciones elemento a elemento.
 - JSON de paridad compacto: lo que envía el atleta y las respuestas guardadas, completos; las propuestas del motor,
   resumidas en estado, revisión, traza y sha256.

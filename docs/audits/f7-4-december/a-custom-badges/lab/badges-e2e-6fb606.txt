@@ -1,0 +1,115 @@
+F7.4.A · insignias en el navegador en genesis-f7 · fb918ed + cambios (6fb606)
+  ✓ K0               paquete compilado contra el laboratorio, sin el ref de producción ni el de revisión; candidata fb918ed + cambios sin commit · 70 archivos
+  · dark/es recorrido
+  · dark/en recorrido
+  · light/es recorrido
+  · light/en recorrido
+  ✓ N.manager        manager: cada control y grupo tiene nombre accesible (árbol de Chromium) · 3 controles y grupos (desplegable <details> nombrado por su resumen: Archivadas (0), Archived (0))
+  ✓ T.manager        manager: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.17:1 «Otorgar insignia» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)
+  ✓ F.manager        manager: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 3/6/9/12 paradas; anillo mínimo 5.34:1
+  ✓ G.manager        manager: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.manager        manager: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.manager        manager: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.manager        manager: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.manager        manager: el tema aplicado es el del coach en cada combinación
+  ✓ N.editor         editor: cada control y grupo tiene nombre accesible (árbol de Chromium) · 32 controles y grupos con nombre
+  ✓ T.editor         editor: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.17:1 «Guardar» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)
+  ✓ I.editor         editor: iconos de controles sin texto ≥ 3:1 · mínimo 14.11:1 «Medalla» (dark-es-desktop)
+  ✓ S.editor         editor: la opción elegida se distingue con un borde ≥ 3:1 · mínimo 5.83:1 «Medalla» (light-es-desktop)
+  ✓ B.editor         editor: cada campo de texto se identifica por su borde o su relleno ≥ 3:1 · mínimo 5.66:1 «Título0/48» (light-es-desktop)
+  ✓ F.editor         editor: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 11 paradas; anillo mínimo 5.83:1
+  ✓ G.editor         editor: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.editor         editor: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.editor         editor: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.editor         editor: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.editor         editor: el tema aplicado es el del coach en cada combinación
+  ✓ N.award-form     award-form: cada control y grupo tiene nombre accesible (árbol de Chromium) · 8 controles y grupos con nombre
+  ✓ T.award-form     award-form: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.19:1 «Por ejemplo: «Cuatro semanas seguidas si» textarea::placeholder (light-es-desktop)
+  ✓ I.award-form     award-form: iconos de controles sin texto ≥ 3:1 · mínimo 17.93:1 «Cerrar» (light-es-desktop)
+  ✓ S.award-form     award-form: la opción elegida se distingue con un borde ≥ 3:1 · mínimo 16.58:1 «QA dark es 6fb606Cuatro » (dark-es-desktop)
+  ✓ B.award-form     award-form: cada campo de texto se identifica por su borde o su relleno ≥ 3:1 · mínimo 5.66:1 «AtletaElige un atletaAtl» (light-es-desktop)
+  ✓ F.award-form     award-form: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 5 paradas; anillo mínimo 5.83:1
+  ✓ G.award-form     award-form: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.award-form     award-form: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.award-form     award-form: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.award-form     award-form: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.award-form     award-form: el tema aplicado es el del coach en cada combinación
+  ✓ N.award-summary  award-summary: cada control y grupo tiene nombre accesible (árbol de Chromium) · 4 controles y grupos con nombre
+  ✓ T.award-summary  award-summary: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.17:1 «Confirmar entrega» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)
+  ✓ I.award-summary  award-summary: iconos de controles sin texto ≥ 3:1 · mínimo 17.93:1 «Cerrar» (light-es-desktop)
+  ✓ F.award-summary  award-summary: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 3 paradas; anillo mínimo 5.83:1
+  ✓ G.award-summary  award-summary: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.award-summary  award-summary: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.award-summary  award-summary: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.award-summary  award-summary: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.award-summary  award-summary: el tema aplicado es el del coach en cada combinación
+  ✓ N.award-result   award-result: cada control y grupo tiene nombre accesible (árbol de Chromium) · 4 controles y grupos con nombre
+  ✓ T.award-result   award-result: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.17:1 «Cerrar» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)
+  ✓ I.award-result   award-result: iconos de controles sin texto ≥ 3:1 · mínimo 17.93:1 «Cerrar» (light-es-desktop)
+  ✓ F.award-result   award-result: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 3 paradas; anillo mínimo 5.83:1
+  ✓ G.award-result   award-result: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.award-result   award-result: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.award-result   award-result: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.award-result   award-result: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.award-result   award-result: el tema aplicado es el del coach en cada combinación
+  ✓ N.archive        archive: cada control y grupo tiene nombre accesible (árbol de Chromium) · 4 controles y grupos con nombre
+  ✓ T.archive        archive: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.17:1 «Archivar» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)
+  ✓ I.archive        archive: iconos de controles sin texto ≥ 3:1 · mínimo 17.93:1 «Cerrar» (light-es-desktop)
+  ✓ F.archive        archive: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 3 paradas; anillo mínimo 5.83:1
+  ✓ G.archive        archive: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.archive        archive: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.archive        archive: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.archive        archive: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.archive        archive: el tema aplicado es el del coach en cada combinación
+  ✓ N.profile-award  profile-award: cada control y grupo tiene nombre accesible (árbol de Chromium) · 7 controles y grupos con nombre
+  ✓ T.profile-award  profile-award: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.19:1 «Por ejemplo: «Cuatro semanas seguidas si» textarea::placeholder (light-es-desktop)
+  ✓ I.profile-award  profile-award: iconos de controles sin texto ≥ 3:1 · mínimo 17.93:1 «Cerrar» (light-es-desktop)
+  ✓ S.profile-award  profile-award: la opción elegida se distingue con un borde ≥ 3:1 · mínimo 16.58:1 «QA dark es 6fb606Cuatro » (dark-es-desktop)
+  ✓ B.profile-award  profile-award: cada campo de texto se identifica por su borde o su relleno ≥ 3:1 · mínimo 5.66:1 «Nota para el atleta (opc» (light-es-desktop)
+  ✓ F.profile-award  profile-award: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 5/4 paradas; anillo mínimo 5.83:1
+  ✓ G.profile-award  profile-award: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.profile-award  profile-award: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.profile-award  profile-award: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.profile-award  profile-award: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.profile-award  profile-award: el tema aplicado es el del coach en cada combinación
+  ✓ N.showcase       showcase: cada control y grupo tiene nombre accesible (árbol de Chromium) · 1 controles y grupos con nombre
+  ✓ T.showcase       showcase: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 4.93:1 «1 nueva» span.genesis-cb__pill (light-es-desktop)
+  ✓ F.showcase       showcase: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 1/2/3/4 paradas; anillo mínimo 5.81:1
+  ✓ G.showcase       showcase: objetivos táctiles ≥ 44 px · mínimo 86.6 px
+  ✓ O.showcase       showcase: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.showcase       showcase: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.showcase       showcase: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.showcase       showcase: el tema aplicado es el del coach en cada combinación
+  ✓ N.detail         detail: cada control y grupo tiene nombre accesible (árbol de Chromium) · 3 controles y grupos con nombre
+  ✓ T.detail         detail: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.66:1 «Nota de tu coach» dt (light-es-desktop)
+  ✓ I.detail         detail: iconos de controles sin texto ≥ 3:1 · mínimo 17.93:1 «Cerrar» (light-es-desktop)
+  ✓ F.detail         detail: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 2 paradas; anillo mínimo 5.83:1
+  ✓ G.detail         detail: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.detail         detail: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.detail         detail: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.detail         detail: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.detail         detail: el tema aplicado es el del coach en cada combinación
+  ✓ Z.roster         «Mi Tribu»: cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado · {"rpc":[],"chunks":[]}
+  ✓ Z.today          «Hoy»: cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado · {"rpc":[],"chunks":[]}
+  ✓ Z.board          tablero de flujo: cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado · {"rpc":[],"chunks":[]}
+  ✓ Z.analytics      analítica: cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado · {"rpc":[],"chunks":[]}
+  ✓ Z.profile        ficha (Élite): cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado · {"rpc":[],"chunks":[]}
+  ✓ Z.profileAv      ficha (Evolución): cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado · {"rpc":[],"chunks":[]}
+  ✓ Z.portal         portal del atleta: cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado · {"rpc":[],"chunks":[]}
+  ✓ Z.open           la vista «Insignias» descarga su fragmento al abrirse y hace una sola lectura (COACH_OVERVIEW) · {"rpc":["COACH_OVERVIEW"],"chunks":["CoachBadgesManager","AwardBadgeDialog"]}
+  ✓ P.recipients     política B: Élite, Evolución e Ignición con plaza se pueden elegir; el atleta de otro coach no aparece · ["Atleta Élite QA · Élite","Atleta Evolución QA · Evolución","Atleta Ignición QA · Ignición","Atleta sin plaza QA · Élite · Sin programa vigente (no elegible)"] | ["Atleta Élite QA · Elite","Atleta Evolución QA · Evolution","Atleta Ignición QA · Ignition","Atl
+  ✓ A.create         crear desde un ejemplo: una sola escritura (TEMPLATE_CREATE), el gestor se relee y avisa del éxito del servidor · ["TEMPLATE_CREATE","COACH_OVERVIEW"]
+  ✓ A.fresh          «Otorgar» abierto antes de que llegue la relectura del gestor (retrasada 1,5 s): la insignia recién creada aparece sin otra lectura del diálogo · {"delayed":1,"dialogRpc":["COACH_RECIPIENTS"]}
+  ✓ A.openFocus      al abrirse, el foco entra en cada diálogo (editor, otorgar, archivar, otorgar desde la ficha y detalle del atleta) · [{"editor":"badge-editor","award":"award-dialog","archive":"badge-archive-dialog","profile":"award-dialog"},"my-badge-detail"]
+  ✓ K.icons          iconos con teclado: la flecha cambia el icono elegido · "CALENDAR_CHECK>TARGET"
+  ✓ A.award          otorgar desde el gestor: resumen, confirmación y resultado AWARDED del servidor (una sola llamada AWARD) · {"outcome":"AWARDED","rpc":["AWARD","COACH_OVERVIEW"]}
+  ✓ A.profile        otorgar desde la ficha (atleta fijo): resultado AWARDED · {"outcome":"AWARDED","rpc":["AWARD"]}
+  ✓ A.focus          al cerrar los diálogos el foco vuelve al botón que los abrió (gestor, otorgar y ficha) · ["badges-create","badges-award-open","profile-award-badge"]
+  ✓ A.archive        «Archivar» se abre y Escape lo cancela sin cambiar nada · true
+  ✓ V.open           vitrina: el portal no llama; «Mis insignias» lee al abrirse (MY_BADGES) · ["MY_BADGES"]
+  ✓ V.seen           la nueva se abre con Enter, se marca vista en el servidor (MARK_SEEN), Escape devuelve el foco y tras recargar sigue vista · [["MARK_SEEN"],200,"idle","my-badge",1,0,0]
+  ✓ V.detail         detalle: nota del coach y emisor con su Instagram validado (sin «@» duplicada, enlace fijo) · {"note":"“Gran semana de entrenamiento”","issuer":"Coach Elite Insignias QA · @qa.insignias\n(Instagram de tu coach)","instagram":"https://instagram.com/qa.insignias"} | {"note":"“Gran semana de entrenamiento”","issuer":"Coach Elite Insignias QA · @qa.insignia
+  ✓ W.writes         escrituras: solo las del recorrido (una creación y dos entregas por combinación, una marca de vista); nada archivado · 16: TEMPLATE_CREATE×4, AWARD×8, MARK_SEEN×4
+  ✓ CLEAN            limpieza: base del laboratorio idéntica a la instantánea inicial (todas las tablas, auth y storage)
+  ✓ PROD             ninguna petición a producción ni a revisión · 0
+F7.4.A · insignias en el navegador: 109/109 correctas · <repo>\.lab\f74\badges\6fb606\f74-badges-6fb606.json

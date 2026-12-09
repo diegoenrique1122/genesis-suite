@@ -1,0 +1,4 @@
+== 14:23:23 4 apply --execute
+F7.4 · aplicada en revisión (sha256 b2db1543f399…). Catálogo idéntico al estado f74 probado en Docker; filas previas sin cambios.
+  huella 257|82|47|67|32e3e2e7f8180d678a3b0e524f08424e|e0995e2c01eea2db2a1e02e48b615382|5f72238015d93312b4eb4e34d46b75a7|7f9fb3ee301cab6d042932913af64371|994287aa7c68d6e1441d489952782e4e|2bbb1c887947d7f91bc21da96ae602cb
+exit=0

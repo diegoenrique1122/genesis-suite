@@ -433,3 +433,187 @@ F7.4 · escala: 30/30 correctas · <repo>\.lab\f74\scale\28295d\f74-scale-28295d
 exit=0
 json: .lab/f74/scale/28295d/f74-scale-28295d.json
 == 13:47:27 fin (extra)
+
+######## review-a-20261209T142615Z
+== 14:26:15 inicio (revisión, fase a) · HEAD fb918ed · cambios en archivos con seguimiento: 0
+== 14:26:15 estado de revisión (antes)
+F7.4 revisión · estado del catálogo: f74
+  huella 257|82|47|67|32e3e2e7f8180d678a3b0e524f08424e|e0995e2c01eea2db2a1e02e48b615382|5f72238015d93312b4eb4e34d46b75a7|7f9fb3ee301cab6d042932913af64371|994287aa7c68d6e1441d489952782e4e|2bbb1c887947d7f91bc21da96ae602cb
+  versiones previa/F7.4 registradas: 20261207010000,20261209010000 · historial: 106 (última 20261209010000) · cuentas f0-* residuales: 0
+  tablas F7.4: sí · RPC F7.4: sí · archivo private.f74_archive_*: no
+exit=0
+F7.4 · instantánea «review-a» guardada: 70 tablas · cron 3af3af69057dfb40d03baab2297866b3:1 · huella f74 (257|82|47|67|32e3e2e7f8180d678a3b0e524f0…)
+exit=0
+cuentas QA sintéticas (f0-*@example.test, qa-*@example.com/.test): 19
+exit=0
+qa-controles-admin · 1 · 2026-11-27
+qa-controles-atleta-elite · 1 · 2026-11-27
+qa-controles-atleta-evolucion · 1 · 2026-11-27
+qa-controles-atleta-ignicion · 1 · 2026-11-27
+qa-controles-coach-elite · 1 · 2026-11-27
+qa-controles-coach-evolucion · 1 · 2026-11-27
+qa-controles-coach-ignicion · 1 · 2026-11-27
+qa-nutrition-athlete · 1 · 2026-11-29
+qa-nutrition-coach · 1 · 2026-11-29
+qa-nutrition-other · 1 · 2026-11-29
+qa-recorrido-ajeno · 1 · 2026-11-28
+qa-recorrido-atleta-5d72dc-1e4e · 1 · 2026-11-28
+qa-recorrido-atleta-5d72dc-ee36 · 1 · 2026-11-28
+qa-recorrido-coach · 2 · 2026-11-28
+qa-womens-atleta · 1 · 2026-11-27
+qa-womens-coach · 1 · 2026-11-27
+qa-womens-ignicion · 1 · 2026-11-27
+qa-womens-otro-coach · 1 · 2026-11-27
+exit=0
+== 14:27:10 sql-f0
+F0 SQL/RLS · staging: 117/117 comprobaciones correctas, 0 fallos.
+exit=0
+== 14:27:30 sql-f1
+F0 SQL/RLS · staging: 30/30 comprobaciones correctas, 0 fallos.
+exit=0
+== 14:27:47 sql-f2
+F0 SQL/RLS · staging: 107/107 comprobaciones correctas, 0 fallos.
+exit=0
+== 14:28:14 sql-f3
+F0 SQL/RLS · staging: 74/74 comprobaciones correctas, 0 fallos.
+exit=0
+== 14:28:32 sql-f4
+F0 SQL/RLS · staging: 92/92 comprobaciones correctas, 0 fallos.
+exit=0
+== 14:28:50 sql-f5
+F0 SQL/RLS · staging: 119/119 comprobaciones correctas, 0 fallos.
+exit=0
+== 14:29:21 sql-f6
+F0 SQL/RLS · staging: 93/93 comprobaciones correctas, 0 fallos.
+exit=0
+== 14:29:52 sql-d13
+F0 SQL/RLS · staging: 12/12 comprobaciones correctas, 0 fallos.
+exit=0
+== 14:30:05 sql-evaluation
+F0 SQL/RLS · staging: 125/125 comprobaciones correctas, 0 fallos.
+exit=0
+== 14:30:22 sql-f7
+  ✗ CA.38  Celda con estados explícitos: S12 del mes de A1 sin unidades cumplidas = FUTURE en actividad
+F0 SQL/RLS · staging: 132/133 comprobaciones correctas, 1 fallos.
+exit=1
+== 14:30:40 f74-badges
+  ✗ X                ejecución del arnés · locator.click: Timeout 30000ms exceeded. · Call log: ·   - waiting for locator('[data-testid="award-dialog"]').locator('label').filter({ hasText: 'QA dark en 0c3ce9' }) · at coachRun (<repo>\tools\review\f74-badges-browser.mjs:270
+F7.4.A · insignias en el navegador: 3/4 correctas · <repo>\.lab\f74\badges-review\0c3ce9\f74-badges-review-0c3ce9.json
+exit=1
+== 14:33:38 f73-review
+F7.3 · E2E de interfaz: 135/135 correctas · <repo>\.lab\f73\ui-review\f73-ui-all-candidate-f73790fd8.json
+exit=0
+== 14:37:49 f72b-review
+  ✗ I.CL2    editor de Instagram (tema claro, valor válido: «Save Instagram» activo y vista previa): contraste del texto normal ≥ 4,5:1 · 9 textos · mínimo 2.42 · «Save Instagram» 2.42, «Save shortcut» 5.17, «Shown as @username on your brand card in» 5.66
+F7.2b · E2E de interfaz: 101/102 correctas · <repo>\.lab\f72b\ui-review\f72b-ui-all-candidate-f72bff7202.json
+exit=1
+== 14:41:35 f71-review
+F7.1 · E2E de interfaz: 150/150 correctas · <repo>\.lab\f71\ui-review\f71-ui.json
+exit=0
+== 14:45:17 f72-review
+F7.2 · E2E de interfaz: 78/78 correctas · <repo>\.lab\f72\ui-review\f72-ui.json
+exit=0
+== 14:47:13 f6ui-review
+F6 · E2E de interfaz: 167/167 correctas · <repo>\.lab\f6\ui-review\f6-ui.json
+exit=0
+== 14:50:48 f5
+RESUMEN F5 E2E REVIEW f5cda6b5: 40 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f5-review-f5cda6b5.json
+exit=0
+== 14:52:32 f4
+RESUMEN F4 E2E REVIEW f4108877: 23 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f4-review-f4108877.json
+exit=0
+== 14:54:19 f3
+RESUMEN F3 E2E REVIEW f36f0070: 24 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f3-review-f36f0070.json
+exit=0
+== 14:58:43 f2
+RESUMEN F2 E2E ALOJADA f29341eb: 41 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f2-hosted-f29341eb.json
+exit=0
+== 15:04:05 f1
+RESUMEN F1 E2E ALOJADA f16f52d7: 32 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f1-hosted-f16f52d7.json
+exit=0
+== 15:08:29 onboarding
+RESUMEN ALTA E2E ALOJADA alt83203d: 27 PASS, 0 FAIL. Evidencia: .lab/review-evidence/onboarding-hosted-alt83203d.json
+exit=0
+== 15:09:34 evaluation
+RESUMEN EVAL E2E ALOJADA ev6286d0: 66 PASS, 0 FAIL. Evidencia: <repo>\.lab\review-evidence\eval-hosted-ev6286d0.json
+exit=0
+== 15:13:26 served
+RESUMEN D9 SUPER ADMIN adl85230c: 17 PASS, 0 FAIL
+RESUMEN EXPORTACIÓN 881b4ecc: 18 PASS, 0 FAIL. Evidencia: <repo>\.lab\review-evidence\export-881b4ecc.json
+exit=0
+== 15:23:01 estado de revisión (despues)
+F7.4 revisión · estado del catálogo: f74
+  huella 257|82|47|67|32e3e2e7f8180d678a3b0e524f08424e|e0995e2c01eea2db2a1e02e48b615382|5f72238015d93312b4eb4e34d46b75a7|7f9fb3ee301cab6d042932913af64371|994287aa7c68d6e1441d489952782e4e|2bbb1c887947d7f91bc21da96ae602cb
+  versiones previa/F7.4 registradas: 20261207010000,20261209010000 · historial: 106 (última 20261209010000) · cuentas f0-* residuales: 0
+  tablas F7.4: sí · RPC F7.4: sí · archivo private.f74_archive_*: no
+exit=0
+F7.4 · instantánea comparada con la de 2026-12-09T14:26:39.325Z:
+  tablas previas: 70 · con cambios: ninguna
+  tablas nuevas: ninguna
+  cron: igual
+  huella del catálogo: igual (f74)
+exit=0
+cuentas QA sintéticas (f0-*@example.test, qa-*@example.com/.test): 19
+exit=0
+qa-controles-admin · 1 · 2026-11-27
+qa-controles-atleta-elite · 1 · 2026-11-27
+qa-controles-atleta-evolucion · 1 · 2026-11-27
+qa-controles-atleta-ignicion · 1 · 2026-11-27
+qa-controles-coach-elite · 1 · 2026-11-27
+qa-controles-coach-evolucion · 1 · 2026-11-27
+qa-controles-coach-ignicion · 1 · 2026-11-27
+qa-nutrition-athlete · 1 · 2026-11-29
+qa-nutrition-coach · 1 · 2026-11-29
+qa-nutrition-other · 1 · 2026-11-29
+qa-recorrido-ajeno · 1 · 2026-11-28
+qa-recorrido-atleta-5d72dc-1e4e · 1 · 2026-11-28
+qa-recorrido-atleta-5d72dc-ee36 · 1 · 2026-11-28
+qa-recorrido-coach · 2 · 2026-11-28
+qa-womens-atleta · 1 · 2026-11-27
+qa-womens-coach · 1 · 2026-11-27
+qa-womens-ignicion · 1 · 2026-11-27
+qa-womens-otro-coach · 1 · 2026-11-27
+exit=0
+== 15:23:45 fin (revisión, fase a)
+
+######## fix-20261209T153616Z
+== 15:36:16 inicio · HEAD b4400af · cambios con seguimiento: 0 · pasos: f74-badges-review f72b-review bundle-size
+== 15:36:17 estado de revisión (antes)
+F7.4 revisión · estado del catálogo: f74
+  huella 257|82|47|67|32e3e2e7f8180d678a3b0e524f08424e|e0995e2c01eea2db2a1e02e48b615382|5f72238015d93312b4eb4e34d46b75a7|7f9fb3ee301cab6d042932913af64371|994287aa7c68d6e1441d489952782e4e|2bbb1c887947d7f91bc21da96ae602cb
+  versiones previa/F7.4 registradas: 20261207010000,20261209010000 · historial: 106 (última 20261209010000) · cuentas f0-* residuales: 0
+  tablas F7.4: sí · RPC F7.4: sí · archivo private.f74_archive_*: no
+exit=0
+F7.4 · instantánea comparada con la de 2026-12-09T14:26:39.325Z:
+  tablas previas: 70 · con cambios: ninguna
+  tablas nuevas: ninguna
+  cron: igual
+  huella del catálogo: igual (f74)
+exit=0
+cuentas QA sintéticas (f0-*@example.test, qa-*@example.com/.test): 19
+exit=0
+== 15:36:54 f74-badges-review
+F7.4.A · insignias en el navegador: 109/109 correctas · <repo>\.lab\f74\badges-review\062973\f74-badges-review-062973.json
+exit=0
+json: .lab/f74/badges-review/062973/f74-badges-review-062973.json
+== 15:41:09 f72b-review
+F7.2b · E2E de interfaz: 102/102 correctas · <repo>\.lab\f72b\ui-review\f72b-ui-all-candidate-f72bcfa001.json
+exit=0
+json: .lab/f72b/ui-review/f72b-ui-all-candidate-f72bcfa001.json
+== 15:45:25 bundle-size
+exit=0
+== 15:45:37 estado de revisión (despues)
+F7.4 revisión · estado del catálogo: f74
+  huella 257|82|47|67|32e3e2e7f8180d678a3b0e524f08424e|e0995e2c01eea2db2a1e02e48b615382|5f72238015d93312b4eb4e34d46b75a7|7f9fb3ee301cab6d042932913af64371|994287aa7c68d6e1441d489952782e4e|2bbb1c887947d7f91bc21da96ae602cb
+  versiones previa/F7.4 registradas: 20261207010000,20261209010000 · historial: 106 (última 20261209010000) · cuentas f0-* residuales: 0
+  tablas F7.4: sí · RPC F7.4: sí · archivo private.f74_archive_*: no
+exit=0
+F7.4 · instantánea comparada con la de 2026-12-09T14:26:39.325Z:
+  tablas previas: 70 · con cambios: ninguna
+  tablas nuevas: ninguna
+  cron: igual
+  huella del catálogo: igual (f74)
+exit=0
+cuentas QA sintéticas (f0-*@example.test, qa-*@example.com/.test): 19
+exit=0
+== 15:46:17 fin

@@ -1,0 +1,10 @@
+== 14:22:33 2a snapshot compare --as review-b (solo lectura)
+F7.4 · instantánea comparada con la de 2026-12-09T12:55:05.524Z:
+  tablas previas: 68 · con cambios: ninguna
+  tablas nuevas: ninguna
+  cron: igual
+  huella del catálogo: igual (base)
+exit=0
+== 14:22:45 2 snapshot save
+F7.4 · instantánea «before» guardada: 68 tablas · cron 3af3af69057dfb40d03baab2297866b3:1 · huella base (245|82|46|65|6924d181ba9da364e8d5ff10152…)
+exit=0

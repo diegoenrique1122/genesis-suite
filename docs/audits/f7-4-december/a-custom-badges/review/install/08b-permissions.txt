@@ -1,0 +1,55 @@
+== 14:25:56 8b permisos (solo lectura; identificación de la RPC corregida en el script)
+PASS P.1 existen las 2 tablas de F7.4 (private.coach_badge_awards, private.coach_badge_templates)
+PASS P.2 private.coach_badge_awards: RLS activada (forzada: false)
+PASS P.3 private.coach_badge_awards: 0 políticas (0)
+PASS P.4 private.coach_badge_awards: sin privilegios para anon, authenticated ni service_role (anon «», authenticated «», service_role «»)
+PASS P.5 private.coach_badge_awards: sin entradas para PUBLIC
+PASS P.2 private.coach_badge_templates: RLS activada (forzada: false)
+PASS P.3 private.coach_badge_templates: 0 políticas (0)
+PASS P.4 private.coach_badge_templates: sin privilegios para anon, authenticated ni service_role (anon «», authenticated «», service_role «»)
+PASS P.5 private.coach_badge_templates: sin entradas para PUBLIC
+PASS P.6 12 funciones de F7.4 (11 privadas + RPC): 12
+PASS P.7 private.genesis_cb_athlete_award_json(private.coach_badge_awards,uuid): search_path vacío (["search_path=\"\""])
+PASS P.8 private.genesis_cb_athlete_award_json(private.coach_badge_awards,uuid): sin EXECUTE para PUBLIC ni anon
+PASS P.9 private.genesis_cb_athlete_award_json(private.coach_badge_awards,uuid): EXECUTE de authenticated = false (esperado false)
+PASS P.7 private.genesis_cb_choice(jsonb,text,text): search_path vacío (["search_path=\"\""])
+PASS P.8 private.genesis_cb_choice(jsonb,text,text): sin EXECUTE para PUBLIC ni anon
+PASS P.9 private.genesis_cb_choice(jsonb,text,text): EXECUTE de authenticated = false (esperado false)
+PASS P.7 private.genesis_cb_coach_award_json(private.coach_badge_awards,text): search_path vacío (["search_path=\"\""])
+PASS P.8 private.genesis_cb_coach_award_json(private.coach_badge_awards,text): sin EXECUTE para PUBLIC ni anon
+PASS P.9 private.genesis_cb_coach_award_json(private.coach_badge_awards,text): EXECUTE de authenticated = false (esperado false)
+PASS P.7 private.genesis_cb_guard_award(): search_path vacío (["search_path=\"\""])
+PASS P.8 private.genesis_cb_guard_award(): sin EXECUTE para PUBLIC ni anon
+PASS P.9 private.genesis_cb_guard_award(): EXECUTE de authenticated = false (esperado false)
+PASS P.7 private.genesis_cb_ineligible_reason(uuid,uuid): search_path vacío (["search_path=\"\""])
+PASS P.8 private.genesis_cb_ineligible_reason(uuid,uuid): sin EXECUTE para PUBLIC ni anon
+PASS P.9 private.genesis_cb_ineligible_reason(uuid,uuid): EXECUTE de authenticated = false (esperado false)
+PASS P.7 private.genesis_cb_instagram(text): search_path vacío (["search_path=\"\""])
+PASS P.8 private.genesis_cb_instagram(text): sin EXECUTE para PUBLIC ni anon
+PASS P.9 private.genesis_cb_instagram(text): EXECUTE de authenticated = false (esperado false)
+PASS P.7 private.genesis_cb_int(jsonb,text,integer,integer,integer): search_path vacío (["search_path=\"\""])
+PASS P.8 private.genesis_cb_int(jsonb,text,integer,integer,integer): sin EXECUTE para PUBLIC ni anon
+PASS P.9 private.genesis_cb_int(jsonb,text,integer,integer,integer): EXECUTE de authenticated = false (esperado false)
+PASS P.7 private.genesis_cb_params(): search_path vacío (["search_path=\"\""])
+PASS P.8 private.genesis_cb_params(): sin EXECUTE para PUBLIC ni anon
+PASS P.9 private.genesis_cb_params(): EXECUTE de authenticated = false (esperado false)
+PASS P.7 private.genesis_cb_template_json(private.coach_badge_templates,bigint): search_path vacío (["search_path=\"\""])
+PASS P.8 private.genesis_cb_template_json(private.coach_badge_templates,bigint): sin EXECUTE para PUBLIC ni anon
+PASS P.9 private.genesis_cb_template_json(private.coach_badge_templates,bigint): EXECUTE de authenticated = false (esperado false)
+PASS P.7 private.genesis_cb_text(jsonb,text,integer,integer,boolean): search_path vacío (["search_path=\"\""])
+PASS P.8 private.genesis_cb_text(jsonb,text,integer,integer,boolean): sin EXECUTE para PUBLIC ni anon
+PASS P.9 private.genesis_cb_text(jsonb,text,integer,integer,boolean): EXECUTE de authenticated = false (esperado false)
+PASS P.7 private.genesis_cb_uuid(jsonb,text,boolean): search_path vacío (["search_path=\"\""])
+PASS P.8 private.genesis_cb_uuid(jsonb,text,boolean): sin EXECUTE para PUBLIC ni anon
+PASS P.9 private.genesis_cb_uuid(jsonb,text,boolean): EXECUTE de authenticated = false (esperado false)
+PASS P.7 public.genesis_coach_badges(text,jsonb): search_path vacío (["search_path=\"\""])
+PASS P.8 public.genesis_coach_badges(text,jsonb): sin EXECUTE para PUBLIC ni anon
+PASS P.9 public.genesis_coach_badges(text,jsonb): EXECUTE de authenticated = true (esperado true)
+PASS P.10 public.genesis_coach_badges(text,jsonb): SECURITY DEFINER
+PASS P.11 la RPC public.genesis_coach_badges(text,jsonb) existe
+INFO esquema private (la migración no lo toca): USAGE anon false · authenticated true
+INFO SECURITY DEFINER: private.genesis_cb_athlete_award_json(private.coach_badge_awards,uuid), private.genesis_cb_ineligible_reason(uuid,uuid), public.genesis_coach_badges(text,jsonb)
+INFO service_role con EXECUTE (rol del servidor, sin acceso de cliente): public.genesis_coach_badges(text,jsonb)
+INFO filas en las tablas de F7.4: plantillas 0 · otorgamientos 0
+RESUMEN permisos F7.4 en revisión: 48 correctas, 0 fallidas
+exit=0

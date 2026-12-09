@@ -1,11 +1,14 @@
 # Evidencia · F7.4 de diciembre (Insignias personalizadas y cuestionario de selección)
 
-- **Candidata:** `src/` = `a9075f8` (F7.4.5). Base: `bbea90c` (`f7-3-closed`). F7.4.6–F7.4.10 solo cambian `scripts/lab/` y
-  `tools/review/`, así que las corridas sobre `d95272f`, `e145cac`, `a9e5ff9`, `c073345` y `b631e37` prueban la misma
-  app.
+- **Candidata:** `src/` = `b4400af` (F7.4.12). Base: `bbea90c` (`f7-3-closed`).
+  - Hasta F7.4.11, `src/` = `a9075f8`. F7.4.6–F7.4.11 solo cambian `scripts/lab/`, `tools/review/` y `docs/`, así que las
+    corridas sobre `d95272f`, `e145cac`, `a9e5ff9`, `c073345`, `b631e37` y `fb918ed` prueban la misma app.
+  - F7.4.12 solo corrige el diálogo «Otorgar insignia» (informe, H.9).
+- **Revisión:** F7.4 instalada y registrada el 9 dic con el lote G aprobado por Diego (`a-custom-badges/review/install/`). La
+  aceptación alojada con F7.4 instalada está en `a-custom-badges/review/phase-a/`.
 - **Informe:** `docs/CLOSING_REPORT_F7_4.md`. **Checkpoint:** `docs/F7_4_CHECKPOINT.md`.
 - **Dos entregables, evidencia separada:**
-  - `a-custom-badges/`: A, insignias (servidor, interfaz, escala y ensayo en revisión);
+  - `a-custom-badges/`: A, insignias (servidor, interfaz, escala, ensayo, instalación y fase A en revisión);
   - `b-selection-questionnaire/`: B, cuestionario (paridad, accesibilidad y fase B en revisión).
 - **Saneado** con `.lab/f74/sanitize.mjs` (fuera de Git):
   - rutas locales → `<repo>` y `<home>`; colores de terminal retirados;
@@ -21,8 +24,8 @@
 | Archivo | Qué es |
 |---|---|
 | `e2e-run-history.md` | Todas las corridas de F7.4 (Docker y revisión), con fallos, causa y corrección |
-| `bundle-size.txt` | JS inicial y total, y CSS, de la base frente a la candidata (método de F7.3) |
-| `regressions-summary.txt` | Resúmenes de las baterías en el orden en que corrieron (horas UTC): Docker, fase B en revisión y pasos extra |
+| `bundle-size.txt` | JS inicial y total, y CSS, de la base frente a la candidata `b4400af` (método de F7.3) |
+| `regressions-summary.txt` | Resúmenes de las baterías en el orden en que corrieron (horas UTC): Docker, fase B en revisión, pasos extra, fase A con F7.4 instalada y repeticiones tras F7.4.12 |
 
 ## `lab/` · regresiones F0–F7.3 en Docker
 

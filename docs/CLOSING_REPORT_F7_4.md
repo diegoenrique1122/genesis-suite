@@ -8,30 +8,35 @@
 Fecha: 9 de diciembre de 2026. Rama `feat/fase-7-4-custom-badges` en `C:\Users\diego\genesis-f7-4`, desde `develop` =
 `f7-3-closed` = `bbea90c`.
 
-**Estado: EN REVISIÓN.**
-- A espera la aprobación del lote (G) para instalar su migración en revisión.
+**Estado: EN REVISIÓN, CON A INSTALADA Y ACEPTADA EN REVISIÓN.**
+- Diego aprobó el lote G el 9 de diciembre, solo para `genesis-f5-review`. La migración quedó instalada y registrada
+  (historial 105 → 106, huella f74 exacta, datos previos intactos) y la aceptación alojada de A pasó (A.6).
+- La aceptación alojada encontró un defecto de A en «Otorgar insignia» (H.9), corregido en F7.4.12 y verificado.
 - B está aceptado en Docker y en revisión.
-- Sin integrar en `develop`, sin `f7-4-closed`, sin push ni publicación.
+- Falta la revisión visual de Diego (K). Sin integrar en `develop`, sin `f7-4-closed`, sin push ni publicación.
 
 **Resumen**
-- **Candidata:** `src/` = `a9075f8` (F7.4.5). F7.4.6–F7.4.10 solo tocan `scripts/lab/` y `tools/review/`; F7.4.11 (este
-  informe) solo `docs/`.
+- **Candidata:** `src/` = `b4400af` (F7.4.12). Desde `a9075f8` (F7.4.5) solo cambia «Otorgar insignia»: el diálogo
+  toma la última lista del gestor (H.9). F7.4.6–F7.4.11 tocan solo `scripts/lab/`, `tools/review/` y `docs/`;
+  F7.4.13 (este informe) solo `docs/`.
 - **A · Insignias**
-  - Docker: servidor 82/82, ciclo de migración 19/19 y concurrencia 16/16; E2E 107/107 en nueve superficies, claro y
-    oscuro, ES/EN, 390 y 1280 px.
+  - Docker: servidor 82/82, ciclo de migración 19/19 y concurrencia 16/16; E2E 109/109 en nueve superficies, claro y
+    oscuro, ES/EN, 390 y 1280 px (incluye A.fresh, la prueba del defecto de H.9).
   - Escala: 149 atletas, 30/30 frente a la base.
-  - Revisión, sin instalar nada: ensayo correcto y suites SQL F0–F7 con F7.4 antepuesta 901/902 (CA.38, de base).
-  - **Pendiente:** la instalación (lote G, con la aprobación de Diego) y la aceptación alojada (fase A).
+  - Revisión, con F7.4 instalada (A.6): permisos 48/48, suites SQL F0–F7 sin antepuesta 901/902 (CA.38, de base) y E2E
+    de insignias 109/109 sobre `b4400af`.
 - **B · Cuestionario**
   - Docker: 13 unitarias, paridad base↔candidata 48/48 y accesibilidad 89/89.
   - Revisión, fase B (sin F7.4 instalada): F2 41/41, alta 27/27, continuidad 66/66 y la candidata servida (encuesta
     nutricional, estadísticas y avisos 18/18, huecos de aceptación 38/38). F1 32/32 e idioma 15/15 tras adaptar sus
     arneses (H.6 y H.8).
-- **Regresiones F0–F7.3:** ninguna regresión de F7.4. En Docker, los fallos son de base o de laboratorio (C.3); en
-  revisión, la fase B pasa entera. El resto se repite en revisión con F7.4 instalada (fase A).
-- **verify y espacios:** lint, 21 scripts, 319/319 unitarias y compilación. `git diff --check bbea90c..HEAD` sin avisos.
-- **Revisión:** base (= f72), historial 105, 0 cuentas `f0-*` y la instantánea sin cambios después de cada corrida (E). F7.4
-  no está instalada.
+  - Con F7.4 instalada (fase A) vuelven a pasar F1, alta, continuidad e idioma.
+- **Regresiones F0–F7.3:** ninguna regresión de F7.4. En Docker, los fallos son de base o de laboratorio (C.3). En
+  revisión, con F7.4 instalada, pasan F7.3, F7.2b, F7.1 (150/150), F7.2, F6, F5–F1, alta, continuidad y los 9 arneses de
+  la candidata servida (C.2).
+- **verify y espacios:** lint, 21 scripts, 320/320 unitarias y compilación. `git diff --check bbea90c..HEAD` sin avisos.
+- **Revisión:** f74, historial 106, 0 cuentas `f0-*`, las mismas 19 cuentas QA de encargos anteriores y la instantánea sin
+  cambios después de cada corrida (E). Ningún dato QA de F7.4.
 
 ## Criterios del encargo
 
@@ -40,19 +45,19 @@ Fecha: 9 de diciembre de 2026. Rama `feat/fase-7-4-custom-badges` en `C:\Users\d
 | 0 | Base `develop` = `f7-3-closed` = `bbea90c`; copia y rama aisladas | A0 | Cumple |
 | 0 | $0, sin dependencias nuevas ni imágenes de insignias en Storage | `package.json` y `package-lock.json` sin cambios; medalla SVG propia; sin Storage (A.3) | Cumple |
 | 0 | `main`, producción, Workers, worktree principal y stashes fuera | PROD (0 peticiones a producción en cada corrida); sin push; 2 stashes intactos | Cumple |
-| 0 | Banderas de V2 e invitaciones, purga desactivada y permisos F0–F7.3 conservados | K0 de los E2E que lo comprueban y candidata servida (compuertas apagadas); la migración solo añade objetos (huella, A.2); suites SQL F0–F7 | Cumple |
+| 0 | Banderas de V2 e invitaciones, purga desactivada y permisos F0–F7.3 conservados | K0 de los E2E que lo comprueban y candidata servida (compuertas apagadas); la migración solo añade objetos (huella, A.2); en revisión, huella f74 exacta (incluye las ACL de `public` y `private`), las 68 tablas previas y el cron sin cambios, permisos 48/48 y suites SQL F0–F7 (A.6) | Cumple |
 | 0 | No elegir la política comercial en silencio | Política B decidida por Diego el 9 dic (A.1) | Cumple |
 | 0 | No ampliar el acceso a datos de Women's | CB.61 (la RPC no lee Women's); B no cambia lecturas (paridad) | Cumple |
 | 0 | Una mejora visual no abre encuestas ni genera avisos | CB.20b (las entregas no escriben avisos, correos ni colas); W.none (B); paridad: mismas llamadas | Cumple |
 | A | Plantillas del Coach Élite: crear con vista previa, editar, archivar y restaurar; máximo 24 activas | CB.10–CB.14d, concurrencia (tope 24); E2E A.create, A.archive, K.icons | Cumple |
-| A | Entregar a atletas activos y asignados de cualquier plan, con resumen previo y resultado del servidor | CB.20–CB.25, P.recipients, A.award, A.profile | Cumple |
+| A | Entregar a atletas activos y asignados de cualquier plan, con resumen previo y resultado del servidor | CB.20–CB.25, P.recipients, A.award, A.profile; A.fresh (la recién creada aparece en «Otorgar», H.9) | Cumple (tras F7.4.12) |
 | A | Repetición: una por plantilla, atleta y día local; doble clic y reintento sin duplicar | CB.23a–CB.25; concurrencia | Cumple |
 | A | Inmutable lo recibido; la reasignación y la bajada de plan no borran logros | CB.26a–CB.29b | Cumple |
 | A | Vitrina del atleta: «Nueva», marcar vista, Génesis aparte, @usuario solo válido | CB.40–CB.42b, CB.30a–b; V.open, V.seen, V.detail | Cumple |
 | A | Cero llamadas de insignias desde «Hoy», el tablero y la analítica | Z.today, Z.board, Z.analytics (también «Mi Tribu», fichas y portal); escala: peticiones idénticas a la base | Cumple |
 | A | Rendimiento con 149 atletas frente a la base | D.1: 30/30 | Cumple |
 | A | Migración: ciclo, reversión y concurrencia | 19/19 y 16/16 (A.4) | Cumple |
-| A | Lote exacto antes de instalar en revisión | G | **Presentado; espera la aprobación** |
+| A | Lote exacto antes de instalar en revisión | G | Cumple: aprobado por Diego e instalado (A.6) |
 | B | Objetivo en tarjetas: 4 códigos, «Recomposición corporal» explicada, sin preselección | K.onboarding; unitarias; paridad | Cumple |
 | B | Actividad habitual separada de las sesiones; el límite 3 compartido entre Ligera y Moderada, explicado | K.quick (nota SHARED_LIMIT); unitarias | Cumple |
 | B | Alimentos en multiselección con «Otro»; «Ninguna» explícita; una alergia desconocida nunca es «ninguna» | K.space, K.none; unitarias; paridad | Cumple |
@@ -60,9 +65,9 @@ Fecha: 9 de diciembre de 2026. Rama `feat/fase-7-4-custom-badges` en `C:\Users\d
 | B | Resumen editable por bloque | K.enter, K.edit, K.back | Cumple |
 | B | Reevaluación solo con los módulos pedidos; «Completar datos» solo con lo que falta; historial intacto | Paridad (S3, S4, P.hist); superficies `reassessment` y `missing` | Cumple |
 | B | No inventar datos; paridad base↔candidata | Paridad 48/48; diferencias intencionadas en B.3 | Cumple |
-| E | Unitarias, SQL, ciclo de migración y concurrencia | 319/319; 82/82; 19/19; 16/16 | Cumple |
-| E | Móvil/escritorio, ES/EN, teclado, claro/oscuro, contraste AA, nombres accesibles, movimiento reducido | A: 107/107; B: 89/89 | Cumple (sin lector de pantalla real, I) |
-| E | Regresiones F0–F7.3 en serie, también en revisión | C | Docker y fase B: sin regresiones de F7.4 (C.3). Fase A con F7.4 instalada: pendiente de la aprobación |
+| E | Unitarias, SQL, ciclo de migración y concurrencia | 320/320; 82/82; 19/19; 16/16 | Cumple |
+| E | Móvil/escritorio, ES/EN, teclado, claro/oscuro, contraste AA, nombres accesibles, movimiento reducido | A: 109/109 (Docker y revisión); B: 89/89 | Cumple (sin lector de pantalla real, I) |
+| E | Regresiones F0–F7.3 en serie, también en revisión | C | Cumple: sin regresiones de F7.4 en Docker, en la fase B ni en la fase A con F7.4 instalada (C.2, C.3) |
 | E | verify, `git diff --check` y tamaño | F, D.2 | Cumple |
 | E | Limpiar solo los datos QA de este encargo | CLEAN de cada corrida; E | Cumple |
 | E | Commits locales, informe, checkpoint, mapa, continuidad y evidencia separada por entregable | L; `docs/audits/f7-4-december/` (`a-custom-badges/`, `b-selection-questionnaire/`) | Cumple |
@@ -74,10 +79,12 @@ Fecha: 9 de diciembre de 2026. Rama `feat/fase-7-4-custom-badges` en `C:\Users\d
   F7.4.3 `5d2bce2` (B), F7.4.4 `b3c036d` (accesibilidad de B), F7.4.5 `a9075f8` (accesibilidad y E2E de A, escala y
   tamaño), F7.4.6 `d95272f` (instalador del lote), F7.4.7 `e145cac` (modo revisión del arnés de A y expectativa de F7.1),
   F7.4.8 `a9e5ff9` (sección D del arnés de F1 alojada), F7.4.9 `c073345` y F7.4.10 `b631e37` (expectativas del arnés
-  de idioma, H.8) y F7.4.11 (este informe y la evidencia).
+  de idioma, H.8), F7.4.11 `fb918ed` (informe y evidencia hasta la presentación del lote), F7.4.12 `b4400af` (corrección
+  de «Otorgar insignia», H.9) y F7.4.13 (este informe tras la instalación y la aceptación en revisión).
 - **Diff** (`git diff --stat bbea90c..b631e37`): 55 archivos (30 nuevos y 25 modificados, ninguno borrado), +9139/−215.
+  F7.4.12 añade 4 archivos modificados (+80/−14): el diálogo, `coachBadges.js`, su unitaria y el arnés de insignias.
   - `src/`: 29 archivos (15 nuevos), +3100/−107.
-  - `tests/unit/`: `f7-4-custom-badges.test.mjs` (24) y `f7-4-questionnaire.test.mjs` (13).
+  - `tests/unit/`: `f7-4-custom-badges.test.mjs` (24; 25 desde F7.4.12) y `f7-4-questionnaire.test.mjs` (13).
   - `supabase/`: la migración, su reversión y la suite `tests/f7/20_custom_badges.sql`.
   - `scripts/lab/`: ciclo de migración, concurrencia e instalador del lote.
   - `tools/review/`: arneses de F7.4, mediciones de accesibilidad compartidas, el auxiliar `questionnaire-ui.mjs` y los
@@ -186,6 +193,10 @@ SCHEDULED o PAUSED con `ends_at > now()`. `planDefinitions` muestra la vitrina e
   - Escrituras: solo las del recorrido (4 creaciones, 8 entregas y 4 «vista»). CLEAN: base idéntica. PROD: 0.
   - Arnés de F7.4.7 en Docker: 108/108 sobre `c073345` (corrida `97b430`). Añade K0: el paquete servido se compiló contra el
     laboratorio y no contiene el ref de producción ni el de revisión.
+  - Arnés de F7.4.12 (A.fresh, H.9): retrasa 1,5 s la relectura del gestor tras crear y comprueba que la insignia nueva
+    aparece en «Otorgar» sin otra lectura del diálogo. Sin la corrección falla también en Docker (corrida `66bb9f`, 15:29
+    UTC); con ella, 109/109 (corrida `6fb606`, 15:31 UTC, el contenido de `b4400af` antes del commit).
+- **Unitarias:** 25 desde F7.4.12 (`activeAwardTemplates`, `keepTemplateChoice` y el diálogo sin la lista fijada).
 - **Escala:** D.1.
 
 ### A.5 Revisión sin instalar nada (`tmavvpogmyhecocmhrtz`)
@@ -200,6 +211,51 @@ SCHEDULED o PAUSED con `ends_at > now()`. `planDefinitions` muestra la vitrina e
   - F0 117, F1 30, F2 107, F3 74, F4 92, F5 119, F6 93, D13 12 y EVAL 125: todas correctas.
   - F7: 132/133. Falla CA.38, que es de base (C.3); la suite de F7.2 sin F7.4 da 50/51 en el mismo momento.
 - **Después** (12:35): sin cambios. Mismas 68 tablas, ninguna nueva, cron y huella iguales.
+
+### A.6 Instalación y aceptación en revisión (lote G, aprobado por Diego el 9 dic)
+
+Diego aprobó el lote G solo para `genesis-f5-review` (`tmavvpogmyhecocmhrtz`): instalar y registrar la migración
+`20261209010000` desde `fb918ed` con la secuencia ensayada, aceptar Insignias en serie, comprobar los permisos y limpiar solo
+los datos QA de la corrida. Salida de cada paso en `a-custom-badges/review/install/`.
+
+- **Instalación** (`scripts/lab/f74-staging-install.mjs`, desde `fb918ed`, árbol limpio):
+
+| Hora (UTC) | Paso | Resultado |
+|---|---|---|
+| 14:22 | `status` | Base (= f72), historial 105 (última `20261207010000`), 0 cuentas `f0-*`, sin objetos ni archivo de F7.4 |
+| 14:22 | `snapshot compare --as review-b` (solo lectura) | Sin cambios desde la fase B: 68 tablas, cron y huella iguales |
+| 14:22 | `snapshot save` | Instantánea «before»: 68 tablas y cron |
+| 14:23 | `rehearse` | Aplicar → registrar → revertir en una transacción revertida: correcto; después, base e historial 105 |
+| 14:23 | `apply --execute` | Aplicada (sha256 `b2db1543f399…`). Huella = estado f74 de Docker; filas previas sin cambios dentro de la transacción |
+| 14:23 | `register --execute` | Versión `20261209010000` registrada: 1 sentencia con el mismo sha256; historial 106 |
+| 14:23 | `status` | f74, historial 106 (última `20261209010000`), 0 cuentas `f0-*`, tablas y RPC de F7.4 presentes, sin archivo |
+| 14:24 | `snapshot compare` | 68 tablas previas sin cambios; nuevas solo `private.coach_badge_awards` y `private.coach_badge_templates`, vacías; cron igual; huella base → f74 |
+
+- **Permisos** (`.lab/f74/perm-check.mjs`, un único SELECT de solo lectura, 14:25 UTC): **48/48**.
+  - Las dos tablas: RLS activada, 0 políticas y ningún privilegio para `anon`, `authenticated`, `service_role` ni PUBLIC.
+  - Las 12 funciones tienen `search_path` vacío y ninguna da EXECUTE a PUBLIC ni a `anon`. `authenticated` solo puede
+    ejecutar la RPC, que es SECURITY DEFINER (también lo son `genesis_cb_ineligible_reason` y
+    `genesis_cb_athlete_award_json`, sin EXECUTE para clientes). `service_role` solo tiene EXECUTE sobre la RPC.
+  - El esquema `private` no cambia: USAGE para `authenticated` (ya lo tenía) y no para `anon`.
+  - La huella f74 exacta incluye las ACL de todas las tablas y funciones de `public` y `private`: los permisos de F0–F7.3
+    son los de antes.
+  - El primer intento dio 46/48 por un error del propio script (H.11).
+- **Aceptación alojada** (`bash .lab/f74/battery/run-review.sh a`, en serie, 14:26–15:23 UTC, `fb918ed`): suites SQL
+  F0–F7 sin antepuesta 901/902 (CA.38, de base), regresiones en C.2 y estado en E.
+  - El E2E de insignias se detuvo en la segunda combinación (corrida `0c3ce9`): la insignia recién creada no aparecía en
+    «Otorgar». Era un defecto de la app (H.9), corregido en F7.4.12 (`b4400af`).
+  - F7.2b dio 101/102 por una medición de contraste tomada a mitad del cambio de estado de un botón (H.10); repetida, 102/102.
+- **Repeticiones sobre `b4400af`** (`.lab/f74/battery/run-fix.sh`, en serie, 15:36–15:46 UTC): E2E de insignias en
+  revisión **109/109** (corrida `062973`, con A.fresh, CLEAN y PROD), F7.2b **102/102** y el tamaño (D.2).
+- **Datos QA:** cada corrida borró los suyos (CLEAN). Antes y después de las repeticiones, revisión es idéntica a la
+  instantánea «review-a» (70 tablas, tomada al empezar la fase A).
+- **Auxiliar de la revisión visual** (`.lab/f74/visual/accounts.mjs`, K): dos ensayos en revisión sobre `b4400af`
+  (`review/visual-accounts-rehearsal-1.txt` y `-2.txt`).
+  - Cada ensayo prepara 11 cuentas QA y comprueba de solo lectura la política B (V.1), la encuesta pendiente y los dos
+    «Completar datos» (V.2) y el atleta nuevo sin alta (V.3).
+  - El primero (15:46–15:47 UTC) solo preparó y limpió. El segundo (15:49–15:50 UTC) creó además una plantilla, una
+    entrega, su «vista» y una solicitud de reevaluación con esas cuentas.
+  - En los dos, la limpieza dejó revisión idéntica a «review-a» y borró las credenciales locales.
 
 ## B. Entregable B · Cuestionario de selección (solo interfaz)
 
@@ -331,8 +387,37 @@ seis pasaron a la primera; F1 y el de idioma necesitaron ajustes de su arnés (H
 
 ### C.2 Revisión
 
-En serie, desde localhost, sin F7.4 instalada. El resto de la batería alojada (suites SQL sin antepuesta, E2E de A y
-regresiones F7.3–F6, F5–F3 y la candidata servida con 9 arneses) es la fase A, que espera la aprobación del lote (G).
+En serie, desde localhost. La fase B corrió sin F7.4 instalada (12:54–13:43 UTC) y la fase A con F7.4 instalada
+(14:26–15:46 UTC, A.6).
+
+**Fase A, con F7.4 instalada** (`.lab/f74/battery/run-review.sh a`; repeticiones con `run-fix.sh`; evidencia en
+`a-custom-badges/review/phase-a/`)
+
+| Arnés | Commit | Resultado | Clasificación |
+|---|---|---|---|
+| Suites SQL F0, F1, F2, F3, F4, F5, F6, D13 y EVAL, sin antepuesta | `fb918ed` | 117/117, 30/30, 107/107, 74/74, 92/92, 119/119, 93/93, 12/12 y 125/125 | — |
+| Suites SQL F7 (F7.1, F7.2 y F7.4), sin antepuesta | `fb918ed` | 132/133 | CA.38: *base* (H.2) |
+| E2E de insignias en revisión (`--target review`) | `fb918ed` | 3/4 y detenido en la segunda combinación (corrida `0c3ce9`) | **Defecto de A** (H.9), corregido en F7.4.12 |
+| E2E de F7.3 | `fb918ed` | 135/135 | — |
+| E2E de F7.2b | `fb918ed` | 101/102 | I.CL2: medición tomada mientras el botón cambiaba de estado (H.10); repetida abajo |
+| E2E de F7.1 | `fb918ed` | 150/150 | — |
+| E2E de F7.2 | `fb918ed` | 78/78 | — |
+| E2E de interfaz de F6 | `fb918ed` | 167/167 | — |
+| F5, F4 y F3 alojadas | `fb918ed` | 40/40, 23/23 y 24/24 | — |
+| F2 y F1 alojadas | `fb918ed` | 41/41 y 32/32 | — |
+| Alta alojada y continuidad de la evaluación | `fb918ed` | 27/27 y 66/66 | — |
+| Candidata servida y 9 arneses | `fb918ed` | Contraste del registro (52 textos, mínimo 8,79:1); etiquetas del Super Admin 17/17; barrido de 36 pantallas sin restos; huecos de aceptación 38/38; estadísticas y avisos 18/18; tema y marca 18/18; exportación 18/18; encuesta nutricional 3/3; idioma 15/15 | — |
+| E2E de insignias en revisión, repetido | `b4400af` | 109/109 (corrida `062973`, incluye A.fresh) | — |
+| E2E de F7.2b, repetido | `b4400af` | 102/102 | — |
+
+- **Candidata servida:** compilada con `--target review` desde `fb918ed` con el árbol limpio, compuertas apagadas y sin el
+  ref de producción (K0.S). Los 3 códigos que el barrido cuenta en `/super-admin` aparecen igual en los barridos de
+  la base de F7.1 (`981e8e8`) y de F7.2b (`9d29feb`).
+- **Qué cubre cada commit:** `b4400af` solo cambia el diálogo «Otorgar insignia» y añade dos funciones a
+  `coachBadges.js` sin tocar las existentes. Solo los arneses de F7.4 (E2E y escala) abren ese diálogo. Por eso, tras la
+  corrección se repitieron el E2E de insignias y el de F7.2b, que era el pendiente.
+
+**Fase B, sin F7.4 instalada**
 
 | Arnés | Commit | Resultado | Clasificación |
 |---|---|---|---|
@@ -416,6 +501,8 @@ Ninguno es una regresión de F7.4.
     atribuirlo con certeza. A las 13:48 UTC el portátil funcionaba con batería, al 15 %, lo que es compatible con una CPU
     limitada; las dos primeras corrieron antes.
   - Los tamaños son los de la primera corrida; varían menos de 300 B entre corridas por las fechas de los datos.
+  - F7.4.12 no se midió aparte. No cambia las peticiones: A.fresh comprueba que el diálogo abierto desde el gestor solo
+    pide COACH_RECIPIENTS, como antes. Solo añade un efecto que actualiza la lista en memoria.
 
 ### D.2 Tamaño (`tools/review/f74-bundle-size.mjs`, método de F7.3)
 
@@ -424,28 +511,34 @@ Compilación sin variables `VITE_*`. JS inicial = el de entrada y sus `modulepre
 | Medida | Base `bbea90c` | Candidata | Diferencia |
 |---|---|---|---|
 | JS inicial | 757 188 B | 760 721 B | +3 533 B (+0,47 %) |
-| JS inicial, gzip | 235 378 B | 236 529 B | +1 151 B |
-| JS total | | | +92 537 B (+2,92 %) |
-| JS total, gzip | | | +34 085 B (+3,44 %) |
-| CSS | | | +20 419 B (+16,53 %) |
-| CSS, gzip | | | +2 664 B (+12,17 %) |
+| JS inicial, gzip | 235 378 B | 236 546 B | +1 168 B (+0,50 %) |
+| JS total | 3 165 567 B | 3 258 436 B | +92 869 B (+2,93 %) |
+| JS total, gzip | 990 674 B | 1 024 944 B | +34 270 B (+3,46 %) |
+| CSS | 123 494 B | 143 913 B | +20 419 B (+16,53 %) |
+| CSS, gzip | 21 887 B | 24 551 B | +2 664 B (+12,17 %) |
 
+- **Candidata medida:** `b4400af` (15:45 UTC, `run-fix.sh`). Frente a la medición anterior (`c073345`), el JS inicial sin
+  comprimir es el mismo y el total crece 332 B: `AwardBadgeDialog` (9 361 → 9 552 B) y `coachBadges` (20 158 →
+  20 299 B). En gzip, el JS inicial cambia +17 B: `index` tiene el mismo tamaño, pero nombra el fragmento `coachBadges`
+  con su nuevo hash.
 - **JS inicial:**
   - `vendor` +3 037 B: 12 iconos de lucide, por la regla existente que lleva `node_modules` a `vendor`;
   - `themeTokens`: fragmento inicial nuevo, +1 869 B;
   - `index`: −1 373 B.
 - **Fragmentos perezosos nuevos:**
-  - insignias, unos 61,7 KB;
+  - insignias, unos 62,0 KB;
   - `QuestionnaireControls`, 32 396 B.
 - **Renombre:** `nutritionProposalService` (60 945 B) es el antiguo `evaluationContract` (64 358 B) con otro nombre.
 - **Base:** coincide byte a byte con la candidata de F7.3; el gzip difiere en ≤ 23 B por el compresor.
 
 ## E. Estado de revisión antes y después
 
-Proyecto `tmavvpogmyhecocmhrtz`. «Instantánea» = hash del contenido de las 68 tablas, del cron y de la huella del catálogo
-(`f74-staging-install.mjs snapshot`). Las 19 cuentas QA son de encargos anteriores (18 familias, del 27 al 29 de noviembre),
-iguales antes y después; este encargo no deja ninguna. La última columna es el estado actual de revisión: después de cada
-repetición (F1 a las 13:22 y el arnés de idioma a las 13:26 y a las 13:43) la comparación con «review-b» no encontró cambios.
+Proyecto `tmavvpogmyhecocmhrtz`. «Instantánea» = hash del contenido de cada tabla (68 antes de instalar y 70 después), del
+cron y de la huella del catálogo (`f74-staging-install.mjs snapshot`). Las 19 cuentas QA son de encargos anteriores (18
+familias, del 27 al 29 de noviembre), iguales antes y después; este encargo no deja ninguna.
+
+**Sin F7.4 instalada** (A.5 y fase B). Después de cada repetición (F1 a las 13:22 y el arnés de idioma a las 13:26 y a las
+13:43), la comparación con «review-b» no encontró cambios.
 
 | | Antes de F7.4 (12:28 UTC) | Tras el ensayo (12:35) | Fase B, antes (12:54) | Fase B, después (13:11) | Tras F1 y el arnés de idioma (13:43) |
 |---|---|---|---|---|---|
@@ -456,6 +549,20 @@ repetición (F1 a las 13:22 y el arnés de idioma a las 13:26 y a las 13:43) la 
 | Cuentas QA (`qa-*`) | — | — | 19 | 19, las mismas | 19, las mismas |
 | Instantánea | guardada (68 tablas) | sin cambios | guardada como «review-b» | sin cambios frente a «review-b» | sin cambios frente a «review-b» |
 
+**Con F7.4 instalada** (A.6). La última columna es el estado actual de revisión.
+
+| | Antes de instalar (14:22 UTC) | Tras instalar (14:24) | Fase A, antes (14:26) | Fase A, después (15:23) | Tras las repeticiones (15:46) | Tras los ensayos visuales (15:48 y 15:51) |
+|---|---|---|---|---|---|---|
+| Catálogo | base (= f72) | f74 | f74 | f74 | f74 | f74 |
+| Historial de migraciones | 105 (última `20261207010000`) | 106 (última `20261209010000`) | 106 | 106 | 106 | 106 |
+| Tablas de F7.4 | no | sí, vacías | sí, vacías | sí, vacías | sí, vacías | sí, vacías |
+| `private.f74_archive_*` | no | no | no | no | no | no |
+| Cuentas `f0-*` residuales | 0 | 0 | 0 | 0 | 0 | 0 |
+| Cuentas QA (`qa-*`) | — | — | 19 | 19, las mismas | 19 | 19 |
+| Instantánea | sin cambios frente a «review-b»; guardada como «before» | 68 tablas previas sin cambios y 2 nuevas vacías frente a «before» | guardada como «review-a» (70 tablas) | sin cambios frente a «review-a» | sin cambios frente a «review-a» | sin cambios frente a «review-a» |
+
+- **Tablas de F7.4 vacías** después de instalar: «review-a» se guardó con ellas recién creadas, y ninguna comparación posterior
+  encuentra cambios.
 - **Datos QA de F7.4:** cada arnés crea sus cuentas con un identificador de corrida y las borra al terminar (Z o CLEAN en cada
   informe). La comparación de la instantánea confirma que no queda nada: ninguna tabla cambia.
 - **Producción:** no se consultó. Los arneses de F7.4 (PROD), la candidata servida (K0.S) y los huecos de aceptación (N0)
@@ -463,13 +570,15 @@ repetición (F1 a las 13:22 y el arnés de idioma a las 13:26 y a las 13:43) la 
 
 ## F. verify y espacios
 
-- **`npm run verify`** sobre `a9075f8` (= `src/` de la candidata): lint, 21 scripts de verificación, 319/319 unitarias (282
-  de la base, 24 de A y 13 de B) y compilación.
-- **`git diff --check bbea90c..HEAD`:** sin avisos.
+- **`npm run verify`** sobre `b4400af` (= `src/` de la candidata): lint, 21 scripts de verificación, 320/320 unitarias (282
+  de la base, 25 de A y 13 de B) y compilación. Antes de F7.4.12, sobre `a9075f8`: 319/319 (24 de A).
+- **`git diff --check bbea90c..HEAD`:** sin avisos, también con este informe (F7.4.13).
 
 ## G. Lote para aprobación: instalación persistente en revisión
 
-**Nada de esto se ha ejecutado.** Requiere la aprobación expresa de Diego.
+**Ejecutado el 9 de diciembre, con la aprobación de Diego y solo en `genesis-f5-review`** (A.6). La tabla es el lote tal como
+se presentó en F7.4.11. Se cumplieron los estados previo y posterior exigidos, y los comandos corrieron en ese orden, más una
+comparación de solo lectura con «review-b» antes de `snapshot save`.
 
 | | |
 |---|---|
@@ -485,12 +594,14 @@ repetición (F1 a las 13:22 y el arnés de idioma a las 13:26 y a las 13:43) la 
 | Reversión | `node scripts/lab/f74-staging-install.mjs revert --execute`, con `supabase/rollbacks/20261209010000_genesis_f7_4_custom_badges.revert.sql` (72 líneas, sha256 `ed8267a84086bb570870e7e6be46dd356797de9e62b4efb0b79f49cf45d5a8b0`) y la retirada del registro. Se niega si hay filas de F7.4. Sin filas, vuelve a la huella exacta de la base y al historial 105 (probado en Docker, 19/19) |
 | Aceptación alojada | `bash .lab/f74/battery/run-review.sh a`, en serie. Exige la huella f74. Suites SQL F0–F7 sin antepuesta, E2E de A en revisión (`--target review`), regresiones F7.3/F7.2b/F7.1/F7.2/F6, F1–F5 alojadas, alta, continuidad y candidata servida con 9 arneses. Después, el estado final y la comprobación de 0 datos QA de F7.4 |
 
-**Qué depende de la aprobación y qué no**
-- **Depende:** solo la evidencia alojada de A (E2E de insignias en revisión y regresiones con F7.4 instalada) y la
-  aceptación visual de A sobre revisión.
-- **No depende:** B. Su fase alojada ya corrió sin F7.4 (B.4) y no necesita la migración. Todo lo demás también está listo:
-  arneses, instalador, guion de la fase A, receta visual (K) e informe.
-- **Si no se aprueba:** revisión queda como está (base, historial 105). A se puede aprobar más tarde sin repetir nada de B.
+**Resultado**
+- **Estado previo** (14:22 UTC): el exigido. Base (= f72), historial 105, 0 cuentas `f0-*`, sin objetos de F7.4 ni archivo.
+- **Estado posterior** (14:23–14:24 UTC): el exigido.
+  - Huella f74 exacta y una sola versión nueva registrada, con el mismo sha256. Historial 106.
+  - Las 68 tablas previas, sin cambios. Solo hay 2 tablas nuevas, vacías.
+- **Aceptación alojada:** A.6 y C.2. Encontró un defecto de A (H.9), corregido en F7.4.12; las repeticiones pasaron.
+- **Sin cambios por el lote:** producción, Workers, `develop` y `main`. La candidata solo se sirvió en local
+  (`127.0.0.1:5297`); no se desplegó en ningún Worker.
 
 ## H. Incidentes y decisiones
 
@@ -543,6 +654,34 @@ repetición (F1 a las 13:22 y el arnés de idioma a las 13:26 y a las 13:43) la 
   - Lo demás del arnés no cambia, incluido el cambio de objetivo en inglés con las tarjetas de B, adaptado en F7.4.3.
   - Sobre la candidata servida `b631e37` (13:42 UTC): las 15 comprobaciones correctas, incluida la limpieza; instantánea de
     revisión sin cambios.
+- **H.9 «Otorgar insignia» no mostraba una insignia recién creada: *defecto de A*, corregido en F7.4.12.**
+  - **Qué pasó.** En la fase A (corrida `0c3ce9`, 14:30 UTC), la primera combinación del E2E de insignias en revisión pasó.
+    En la segunda (oscuro, EN), el coach creó una insignia, abrió «Otorgar» desde el gestor y la nueva no estaba en la lista.
+    El arnés esperó 30 s y se detuvo (3/4 correctas); limpió sus datos.
+  - **Causa.** Al abrirse, el diálogo fijaba las plantillas que le pasaba el gestor. Tras crear, el gestor relee en segundo
+    plano. Si el coach abría «Otorgar» antes de que esa relectura terminara, la nueva no aparecía hasta cerrar y reabrir. En
+    Docker la relectura es casi inmediata y no se veía; en revisión, con latencia real, sí.
+  - **Corrección** (`b4400af`): el diálogo usa siempre la última lista del gestor. No hace otra lectura, no reinicia el paso
+    en curso y conserva la elección (`activeAwardTemplates` y `keepTemplateChoice` en `src/utils/coachBadges.js`). La
+    migración, la RPC, las lecturas y las escrituras no cambian.
+  - **Prueba.**
+    - Unitaria nueva.
+    - A.fresh en el E2E: retrasa 1,5 s la relectura del gestor y comprueba que la nueva aparece y que el diálogo solo pide
+      COACH_RECIPIENTS.
+    - Sin la corrección, A.fresh falla también en Docker (`66bb9f`).
+    - Con ella: 109/109 en Docker (`6fb606`) y en revisión (`062973`).
+- **H.10 F7.2b I.CL2 en la fase A: *medición inestable del arnés*, no de F7.4.**
+  - **Qué midió.** I.CL2 mide el contraste del editor de Instagram justo después de escribir un valor válido. Midió «Save
+    Instagram» a 2,42:1, un valor compatible con el botón aún desactivado (opacidad 0,5 en `.genesis-workflow-panel`).
+  - **Por qué no es de F7.4.**
+    - F7.4 no cambia ese formulario ni sus estilos: todo su CSS nuevo cuelga de `.genesis-cb*` y `.genesis-q*`.
+    - La misma comprobación dio 102/102 en Docker (C.1) y en la repetición en revisión (15:41 UTC, `b4400af`).
+- **H.11 Primer intento de la comprobación de permisos: 46/48 por un error de mi script.**
+  - `regprocedure` escribe sin `public.` las funciones de `public`, así que el script no reconoció la RPC: P.9 la trató como
+    privada (esperaba que `authenticated` no tuviera EXECUTE) y P.11 no la encontró.
+  - Corregí el script para usar siempre el nombre con esquema y repetí la comprobación (14:25:56 UTC): 48/48.
+  - Las dos salidas están en `install/08-permissions.txt` y `08b-permissions.txt`. El catálogo no cambió entre ambas: las
+    dos consultas son de solo lectura.
 
 ## I. Limitaciones
 
@@ -551,34 +690,79 @@ repetición (F1 a las 13:22 y el arnés de idioma a las 13:26 y a las 13:43) la 
   alojados la usan de verdad en revisión.
 - La concurrencia y la escala se miden en Docker local, como en F7.1–F7.3. En revisión se miden la corrección y la ausencia
   de llamadas, no la latencia.
-- La evidencia alojada de A (E2E en revisión y regresiones con F7.4 instalada) depende de la aprobación del lote (G).
+- La escala corrió antes de F7.4.12 (D.1). La corrección no cambia las peticiones (A.fresh).
+- Tras F7.4.12 solo se repitieron en revisión el E2E de insignias y el de F7.2b. Las demás regresiones de la fase A
+  corrieron sobre `fb918ed`. Su `src/` solo difiere de la candidata en el diálogo «Otorgar insignia» y en dos funciones
+  nuevas de `coachBadges.js` (C.2).
+- Falta la revisión visual de Diego (K).
 
 ## J. Reversión
 
-- **Interfaz y pruebas:** no integrar la rama, o `git revert` de F7.4.10 … F7.4.1 en orden inverso. Las claves locales nuevas
+- **Interfaz y pruebas:** no integrar la rama, o `git revert` de F7.4.12 … F7.4.1 en orden inverso. Las claves locales nuevas
   no existen: la vitrina y el gestor no guardan nada en el navegador.
-- **Migración, si se instala en revisión:** primero se limpian los datos QA de F7.4. Después,
-  `node scripts/lab/f74-staging-install.mjs revert --execute` (G) devuelve la huella exacta de la base y el historial 105.
+- **Migración en revisión (instalada, A.6).** Hoy las tablas de F7.4 están vacías: ninguna corrida dejó filas (E).
+  - Primero, si hay una corrida visual abierta: `node tools/review/with-review-keys.mjs .lab/f74/visual/accounts.mjs cleanup`.
+  - Después: `node scripts/lab/f74-staging-install.mjs revert --execute` (G). Devuelve la huella exacta de la base y el
+    historial 105, y se niega si quedan filas de F7.4.
+  - Con filas, el instalador se niega. El SQL de reversión las archivaría en `private.f74_archive_*` (A.2); hacerlo así
+    necesitaría una aprobación aparte.
 - **Producción:** no hay nada que revertir; no se tocó.
 
-## K. Cómo servir la candidata para la revisión visual
+## K. Revisión visual de Diego
 
-Solo tiene sentido para A después de instalar F7.4 en revisión. Para B sirve ya. Desde `C:\Users\diego\genesis-f7-4`, con el
-árbol limpio:
+En revisión, con F7.4 instalada. Todo desde `C:\Users\diego\genesis-f7-4`, con el árbol limpio y sin otro arnés alojado en
+marcha. Los dos scripts de `.lab/f74/visual/` están fuera de Git.
 
-```
-node tools/review/with-review-keys.mjs tools/review/f71-served-candidate.mjs .lab/f74/visual/hold.mjs
-```
-
-- `f71-served-candidate.mjs` compila con `cloudflare-build --target review` (commit exacto, árbol limpio, compuertas
-  apagadas) y sirve en `http://127.0.0.1:5297`.
-- `hold.mjs` (en `.lab/`, fuera de Git) comprueba lo servido y mantiene el servidor hasta que exista `.lab/f74/visual/STOP`.
-- Las cuentas QA temporales se preparan cuando Diego vaya a revisar y se borran al terminar.
-- Recorrido sugerido:
-  - Coach Élite: «Insignias», crear desde un ejemplo, otorgar desde el gestor y desde la ficha, archivar y restaurar;
-  - atleta: tarjeta del portal, «Mis insignias», abrir la nueva y recargar;
-  - atleta nuevo: alta con las tarjetas de objetivo y la encuesta con «Ninguna» y «Otro»;
-  - atleta con reevaluación: «Sigue igual» y «Cambiar respuesta».
+1. **Preparar las cuentas QA:**
+   ```
+   node tools/review/with-review-keys.mjs .lab/f74/visual/accounts.mjs prepare
+   ```
+   - Crea 11 cuentas QA temporales en revisión, del tipo `f0-f74v<corrida>-<papel>@example.test` y sin correo real, y
+     comprueba V.1–V.3 de solo lectura.
+   - Los usuarios, la contraseña común, el código de invitación y el uso de cada cuenta quedan en
+     `.lab\f74\visual\credentials.local.txt`. No se imprimen ni van a Git.
+   - Si algo falla, borra lo creado.
+2. **Servir la candidata** en otra terminal, que debe quedar abierta:
+   ```
+   node tools/review/with-review-keys.mjs tools/review/f71-served-candidate.mjs .lab/f74/visual/hold.mjs
+   ```
+   - Compila con `cloudflare-build --target review`: el commit exacto, el árbol limpio y las compuertas apagadas.
+   - Sirve en `http://127.0.0.1:5297`. `hold.mjs` comprueba lo servido y espera. Cuando escriba «esperando STOP», ya se
+     puede abrir.
+3. **Recorrido.** Cada cuenta, en una ventana privada distinta o cerrando sesión entre una y otra.
+   - **A · Coach Élite Visual QA**
+     - Ir a «Insignias» en el Command Center; también se llega con Cmd+K / Ctrl+K.
+     - Crear una insignia desde un ejemplo, con vista previa. Después, editarla, archivarla y restaurarla.
+     - «Otorgar» desde el gestor:
+       - Élite, Evolución e Ignición con plaza son elegibles.
+       - «Atleta sin plaza QA» aparece como no elegible.
+       - «Atleta de otro coach QA» no aparece.
+       - Una insignia recién creada aparece sin cerrar el diálogo (H.9).
+       - Antes de confirmar se ve el resumen; después, el resultado del servidor.
+     - «Otorgar» también desde la ficha de «Atleta Élite QA».
+     - Tema e idioma desde Ajustes, en móvil y en escritorio.
+   - **A · Atleta Élite QA:** la tarjeta del portal y «Mis insignias», donde la recibida aparece como «Nueva». Abrir el
+     detalle (nota y @qa.insignias) y recargar: ya no es nueva.
+   - **B · Atleta nuevo (sin alta):** el alta con el código de invitación. Los objetivos se ven en tarjetas, ninguno marcado y
+     con «Recomposición corporal» explicada.
+   - **B · Atleta Encuesta QA:** la encuesta en «El Arquitecto».
+     - Alimentos con «Otro» y alergias con «Ninguna».
+     - Opciones rápidas.
+     - Resumen por bloque, con «Editar».
+   - **B · Atleta Completar datos QA:** «Completar datos» pide solo lo que falta: horario, comidas, actividad y sesiones.
+   - **B · Reevaluación**
+     - Con el Coach Élite, pedir «Actualizar evaluación» para «Atleta Reevaluación QA».
+     - Con esa atleta, responder con «Sigue igual» y con «Cambiar respuesta». Solo aparecen los módulos pedidos.
+4. **Terminar**
+   - Crear el archivo vacío `.lab\f74\visual\STOP`. El servidor se detiene en unos 2 s.
+   - Borrar todo lo de la corrida:
+     ```
+     node tools/review/with-review-keys.mjs .lab/f74/visual/accounts.mjs cleanup
+     ```
+     Borra las cuentas y lo que se haya creado con ellas: insignias, solicitudes, respuestas, programas y Storage. Después
+     compara revisión con la instantánea tomada antes de preparar y borra las credenciales locales. Si algo no cuadra, lo
+     dice y conserva lo necesario para repetir `cleanup`.
+   - `… accounts.mjs status` confirma que no queda ninguna corrida abierta.
 
 ## L. Commits locales
 
@@ -589,21 +773,19 @@ node tools/review/with-review-keys.mjs tools/review/f71-served-candidate.mjs .la
 | `ccebb29` | F7.4.2 | Interfaz de A y 24 unitarias |
 | `5d2bce2` | F7.4.3 | B: cuestionario de selección, 13 unitarias, paridad y auxiliar de los arneses de regresión |
 | `b3c036d` | F7.4.4 | Accesibilidad de B (borde de los campos) y mediciones compartidas |
-| `a9075f8` | F7.4.5 | Accesibilidad y E2E de A, escala y tamaño. **`src/` de la candidata** |
+| `a9075f8` | F7.4.5 | Accesibilidad y E2E de A, escala y tamaño. `src/` de la candidata hasta F7.4.11 |
 | `d95272f` | F7.4.6 | Instalador del lote de revisión |
 | `e145cac` | F7.4.7 | Modo revisión del arnés de A, recuento de funciones corregido, instantánea con nombre y expectativa de F7.1 |
 | `a9e5ff9` | F7.4.8 | Arnés de F1 alojada: sección D (reevaluación) adaptada al cuestionario |
 | `c073345` | F7.4.9 | Arnés de idioma: dos expectativas que la base había dejado atrás (H.8) |
 | `b631e37` | F7.4.10 | Arnés de idioma: el bucle de estados sin «Nuevo», que EVAL.2 retiró (H.8) |
-| este | F7.4.11 | Este informe, el checkpoint, la evidencia, el mapa y la continuidad (solo `docs/`) |
+| `fb918ed` | F7.4.11 | Informe, checkpoint, evidencia, mapa y continuidad hasta la presentación del lote (solo `docs/`) |
+| `b4400af` | F7.4.12 | «Otorgar insignia» con la última lista del gestor, su unitaria y A.fresh en el arnés (H.9). **`src/` de la candidata** |
+| este | F7.4.13 | Este informe tras la instalación y la aceptación en revisión, el checkpoint, la evidencia, el mapa y la continuidad (solo `docs/`) |
 
 ## M. Pendiente
 
-1. **Diego:** aprobar, o no, el lote G.
-2. **Tras la aprobación:**
-   - instalar con los comandos de G;
-   - ejecutar `run-review.sh a`;
-   - limpiar los datos QA de F7.4 y comprobarlo;
-   - actualizar este informe, E y el checkpoint.
-3. **Aceptación visual de Diego** (K).
-4. **En otros encargos:** integrar en `develop`, crear `f7-4-closed`, hacer push, publicar y F8.
+1. **Diego:** la revisión visual (K) y la aceptación de A y B.
+2. **Revisión queda con F7.4 instalada** (f74, historial 106, tablas vacías). Si A no se acepta, J explica cómo revertir.
+3. **En otros encargos:** integrar en `develop`, crear `f7-4-closed`, hacer push, publicar y F8. Publicar incluye su
+   propio lote para producción.
