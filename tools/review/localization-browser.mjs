@@ -50,7 +50,7 @@ try{
  await route(pc,'/coach/client/'+ap.id,'Global protocol status');await contains(pc,'Female');await contains(pc,'Muscle gain');
  assert.equal(await pc.getByRole('combobox',{name:'Global protocol status',exact:true}).inputValue(),'APPROVED');
  const help=pc.getByTestId('protocol-status-help');await help.locator('summary').click();await contains(pc,'Versioned nutrition requires its own');
- await pc.goto(app+'/coach/client/'+ap.id+'?tab=history');await pc.waitForFunction(()=>document.documentElement.lang==='en');await contains(pc,'Statistics and history');await pc.getByTestId('athlete-statistics').locator(':scope > summary').click();await contains(pc,'Athlete statistics and history');await contains(pc,'Stimulus distribution');
+ await pc.goto(app+'/coach/client/'+ap.id+'?tab=history');await pc.waitForFunction(()=>document.documentElement.lang==='en');await contains(pc,'Statistics and history');await pc.getByTestId('athlete-statistics').locator(':scope > summary').click();await contains(pc,'Athlete statistics and history');/* F5.3 (0cd4a21) retiró «Distribución del estímulo» del historial: la atleta sin sesiones ve el aviso, en inglés */await contains(pc,'No sessions saved with this coach.');
  assert.ok(!(await pc.locator('body').innerText()).includes('Estado Global del Protocolo'));
  await pc.getByRole('button',{name:'Nutrition and display',exact:true}).click();await contains(pc,'Nutrition plan versions');await contains(pc,'Nutrition survey');
  await pc.getByRole('button',{name:'New draft',exact:true}).click();await contains(pc,'Plan title');await pc.getByRole('button',{name:'Save draft',exact:true}).click();await contains(pc,'Title is required');
@@ -60,7 +60,7 @@ try{
  await route(pa,'/client/arquitecto','Approved nutrition plan');await contains(pa,'Nutrition survey');await contains(pa,'Which goal would you like to agree on with your coach?');await pa.getByText('Previous survey preferences',{exact:true}).click();await contains(pa,'Chicken breast');
  // Desde F3 (Disciplina · Hoy) el formulario antiguo de hábitos ya no existe: se comprueba la pantalla nueva en inglés.
  await route(pa,'/client/disciplina','Discipline · Today');await contains(pa,'What is planned');await contains(pa,'Habits (optional)');
- await route(pa,'/client/womens-performance','Personal check-in');await contains(pa,'Perceived energy');await contains(pa,'Cramps');await contains(pa,'Consult my coach');
+ await route(pa,'/client/womens-performance','Personal check-in');await contains(pa,'Perceived energy');await contains(pa,'Cramps');/* F6.2–F6.4 (2a5c54b) retiró «Consultar a mi entrenador»; «Historial privado» sigue en la página */await contains(pa,'Private history');
  await route(pa,'/chat','Global wall');
  // Verify the three status values through the assigned coach's real control.
  await pc.goto(app+'/coach/client/'+ap.id);const status=pc.getByRole('combobox',{name:'Global protocol status',exact:true});await status.waitFor();
