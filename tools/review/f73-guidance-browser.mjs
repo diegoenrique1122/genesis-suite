@@ -442,6 +442,14 @@ const SIDEBAR_GEOMETRY = () => {
   };
 };
 
+// El selector ES/EN queda «aria-disabled» mientras guarda el idioma en la cuenta (la pulsación se ignora hasta terminar). El
+// clic de Playwright ya espera a que esté habilitado; antes de cada pulsación de teclado se espera lo mismo (en revisión el
+// guardado tarda más que en Docker).
+const localeIdle = (page) => page.waitForFunction(
+  () => ![...document.querySelectorAll('.genesis-locale-toggle button')].some((b) => b.getAttribute('aria-disabled') === 'true'),
+  null, { timeout: 15000 },
+);
+
 async function sidebarBlock() {
   const t = L.es;
   const combos = [];
@@ -491,6 +499,7 @@ async function sidebarBlock() {
           const en = await page.getByTestId('cc-location').textContent();
           await page.getByRole('button', { name: 'Language: ES' }).click();
           await page.getByRole('button', { name: `${t.language}: EN` }).waitFor({ timeout: 15000 });
+          await localeIdle(page);
           check('S.M1', 'ratón: ES/EN cambia el idioma desde el pie de la barra lateral', /Command Center/.test(en), `«${en}»`);
           // Teclado: Tab desde ES hasta EN (foco de teclado), Espacio cambia a inglés; Mayús+Tab a ES y Enter vuelve; foco visible.
           await page.getByRole('button', { name: `${t.language}: ES` }).focus();
@@ -499,10 +508,12 @@ async function sidebarBlock() {
           const ring = await focusRing(page);
           await page.keyboard.press('Space');
           await page.getByRole('button', { name: 'Language: ES' }).waitFor({ timeout: 15000 });
+          await localeIdle(page);
           await page.keyboard.press('Shift+Tab');
           const onEs = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
           await page.keyboard.press('Enter');
           await page.getByRole('button', { name: `${t.language}: EN` }).waitFor({ timeout: 15000 });
+          await localeIdle(page);
           check('S.M2', 'teclado: Tab llega a ES/EN, Espacio y Enter cambian el idioma y el foco es visible',
             ring.ok && onEn === `${t.language}: EN` && onEs === 'Language: ES', `${ring.label} · foco ${onEn} → ${onEs}`);
           // Salida con el ratón: llega al acceso.
