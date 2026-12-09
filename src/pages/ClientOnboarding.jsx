@@ -28,6 +28,8 @@ import {
 } from '../core/measurementUnits';
 import { BootTask } from '../components/session/BootIndicator.jsx';
 import { SignOutButton } from '../components/session/SessionUi.jsx';
+import { refreshIdentity } from '../session/sessionStore.js';
+import { enterPortalAfterOnboarding } from '../session/onboardingGate.js';
 
 const DRAFT_SAVE_DELAY_MS = 800;
 
@@ -529,7 +531,7 @@ export default function ClientOnboarding() {
         uiText("✅ Contrato firmado y datos registrados con éxito. Redirigiendo a tu Portal...", locale)
       );
 
-      navigate('/client');
+      await enterPortalAfterOnboarding(navigate, { refresh: refreshIdentity });
     } catch (err) {
       console.error('Client onboarding error:', err);
       alert(uiText("❌ Error: ", locale) + err.message);

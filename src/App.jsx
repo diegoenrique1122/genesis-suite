@@ -17,6 +17,7 @@ import {
 import { ShieldAlert } from 'lucide-react';
 import { useSessionState } from './session/sessionStore.js';
 import { getHomeForRole } from './session/identityLoader.js';
+import { pendingOnboardingRedirect } from './session/onboardingGate.js';
 import { BootProvider, BootTask } from './components/session/BootIndicator.jsx';
 import { InactivityWarning, SessionGate, SignOutButton } from './components/session/SessionUi.jsx';
 
@@ -198,6 +199,9 @@ const ProtectedRoute = ({
   requiredMode = null,
 
   requiredApp = null,
+
+  // F7.5: solo el cuestionario inicial admite a un atleta con el alta pendiente.
+  allowPendingOnboarding = false,
 
 }) => {
 
@@ -529,6 +533,31 @@ const ProtectedRoute = ({
 
 
   // ====================================================
+  // PENDING ONBOARDING GATE (F7.5)
+  // ====================================================
+  //
+  // Un atleta sin el alta completada (cuenta nueva o reiniciada) va al cuestionario inicial desde cualquier ruta del
+  // atleta: inicio de sesión, recarga, panel antiguo o enlace directo a una app. Antes de las compuertas de plan, para que
+  // un enlace a una app fuera de su plan tampoco muestre otra pantalla.
+
+  const onboardingRedirect = pendingOnboardingRedirect({
+    role,
+    athleteProfile: authData.athleteProfile,
+    allowPendingOnboarding,
+  });
+
+  if (onboardingRedirect) {
+
+    return (
+      <Navigate
+        to={onboardingRedirect}
+        replace
+      />
+    );
+  }
+
+
+  // ====================================================
   // MODE GATE
   // ====================================================
 
@@ -812,6 +841,7 @@ export default function App() {
                 requiredMode={
                   GENESIS_MODES.ATHLETE
                 }
+                allowPendingOnboarding
               >
 
                 <ClientOnboarding />
