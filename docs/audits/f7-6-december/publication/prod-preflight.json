@@ -1,0 +1,137 @@
+{
+  "ref": "kfcprkjhlcimdfcxputm",
+  "commit": "63f51845ace06a04fd1186b6f23ed70c83e3f7ef",
+  "at": "2026-12-09T22:47:19.933Z",
+  "pass": true,
+  "checks": [
+    {
+      "what": "historial = previa del lote",
+      "got": "95/20261205040000",
+      "want": "95/20261205040000",
+      "ok": true
+    },
+    {
+      "what": "ninguna versión del lote ni posterior registrada",
+      "got": "0/0",
+      "want": "0/0",
+      "ok": true
+    },
+    {
+      "what": "huella de fase = after_all de la ventana de F5",
+      "got": "true",
+      "want": "true",
+      "ok": true
+    },
+    {
+      "what": "ninguna tabla del lote presente",
+      "got": "(ninguna)",
+      "want": "(ninguna)",
+      "ok": true
+    },
+    {
+      "what": "pg_cron, http y Vault disponibles",
+      "got": "true/true/true",
+      "want": "true/true/true",
+      "ok": true
+    },
+    {
+      "what": "sin trabajos de cron de F7.6 ni de retención",
+      "got": "false",
+      "want": "false",
+      "ok": true
+    },
+    {
+      "what": "sin secretos de Vault de F7.6",
+      "got": "false",
+      "want": "false",
+      "ok": true
+    },
+    {
+      "what": "funciones del lote sin desplegar",
+      "got": "(ninguna)",
+      "want": "(ninguna)",
+      "ok": true
+    },
+    {
+      "what": "clave secreta (sb_secret_) y publicable disponibles",
+      "got": "true/true",
+      "want": "true/true",
+      "ok": true
+    }
+  ],
+  "history": {
+    "after_previous": 0,
+    "batch_registered": 0,
+    "last": "20261205040000",
+    "total": 95
+  },
+  "phase": "220|82|44|56|20df93cc14397e8827075727bb10df68|e0995e2c01eea2db2a1e02e48b615382|4b304fa0cdada6b81e7505dd05d24ade|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2",
+  "catalog": {
+    "functions": 220,
+    "policies": 82,
+    "triggers": 44,
+    "tables": 56,
+    "fn_hash": "20df93cc14397e8827075727bb10df68",
+    "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+    "acl_hash": "4b304fa0cdada6b81e7505dd05d24ade",
+    "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+    "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+    "requires_three_photos": false
+  },
+  "extensions": "http 1.6, pg_cron 1.6.4, supabase_vault 0.3.1",
+  "cron_jobs": [
+    {
+      "active": true,
+      "job": "genesis-push-delivery-every-minute",
+      "schedule": "* * * * *"
+    }
+  ],
+  "vault_secret_names": [
+    "genesis_push_dispatch_key",
+    "genesis_push_dispatch_url"
+  ],
+  "statement_timeouts": {
+    "anon": "3s",
+    "authenticated": "8s",
+    "authenticator": "8s",
+    "service_role": "(sin valor propio)"
+  },
+  "functions": [
+    {
+      "slug": "genesis-push-delivery",
+      "version": 3,
+      "status": "ACTIVE",
+      "verify_jwt": false
+    },
+    {
+      "slug": "genesis-account-lifecycle",
+      "version": 9,
+      "status": "ACTIVE",
+      "verify_jwt": true
+    },
+    {
+      "slug": "genesis-athlete-boundary",
+      "version": 7,
+      "status": "ACTIVE",
+      "verify_jwt": true
+    }
+  ],
+  "key_types": [
+    "legacy:anon",
+    "legacy:service_role",
+    "publishable:default",
+    "secret:default"
+  ],
+  "counts": {
+    "athletes": 14,
+    "auth_users": 14,
+    "coaches": 2,
+    "nutrition_plans": 0,
+    "programs": 5,
+    "proposals_by_state": {
+      "REVIEW_REQUIRED": 1
+    },
+    "storage_objects": 74,
+    "survey_answers": 2
+  }
+}

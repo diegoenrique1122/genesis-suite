@@ -1,15 +1,16 @@
 # Reporte de cierre · F7.6 de diciembre: borradores automáticos del programa y publicación de la Fase 7
 
-**Estado (9 dic 2026, UTC): INSTALADA Y VALIDADA EN REVISIÓN.**
-- Integración local en `develop` (etiqueta `f7-6-closed`) y publicación del lote F6–F7.6: apartado L. Se actualiza en cada
-  paso.
-- Producción no se consultó durante la implementación ni la validación de F7.6.
+**Estado (9 dic 2026, UTC): INSTALADA Y VALIDADA EN REVISIÓN · INTEGRADA (`f7-6-closed` = `63f5184`) · PUBLICACIÓN EN
+PREPARACIÓN.**
+- Publicación del lote F6–F7.6: apartado L. Se actualiza en cada paso.
+- Producción no se consultó durante la implementación ni la validación de F7.6. Solo la preparación de la publicación la leyó:
+  preflight y respaldo (L).
 
 | | |
 |---|---|
 | Base | `develop` = `f7-5-closed` = `29c2a8292caa4b9dc198815c725a2d9495aa99de`. Última publicación: `main` = `1063cd0` (F5), antecesor sin divergencias |
 | Rama y copia | `feat/fase-7-6-program-drafts` en `C:\Users\diego\genesis-f7-6`, sin upstream hasta la publicación |
-| Código probado | `src/` y `supabase/` = `04617d7` (F7.6.2), sin cambios después. El paquete del navegador se compiló en `0f97ee0` con `src/` limpio (`src_dirty: false`) |
+| Código probado | `src/` y `supabase/` = `04617d7` (F7.6.2), sin cambios de producto después. El paquete del navegador se compiló en `0f97ee0` con `src/` limpio (`src_dirty: false`). F7.6.6 solo cambia una prueba de F7.2 (CA.38, H.8) |
 | Herramientas | `7be0c40` (F7.6.3), `0f97ee0` (F7.6.4) y F7.6.5 (arnés, lote de publicación y activación controlada) |
 | Revisión | `genesis-f5-review` = `tmavvpogmyhecocmhrtz`: historial 106 → **108**, catálogo `f74` → `f76` |
 | Laboratorio | Docker `genesis-f7`: espejo del catálogo de revisión, con Edge Runtime, `pg_cron 1.6.4`, `http 1.6` y Vault |
@@ -143,7 +144,7 @@ lote de publicación (`rehearse-batch`).
 | `f76` (con el procesamiento apagado para A.0 y vuelto a activar) | 50/50 |
 | F0 · F1 · F2 · F3 · F4 | 117/117 · 30/30 · 107/107 · 74/74 · 92/92 |
 | F5 · F6 · D13 · EVAL | 119/119 · 93/93 · 12/12 · 125/125 |
-| F7 | 132/133: CA.38 es el fallo de calendario de base documentado en F7.4 (H.2), igual sin F7.6 |
+| F7 | 132/133: CA.38 es el fallo de calendario de base documentado en F7.4 (H.2), igual sin F7.6; la prueba se corrige en F7.6.6 (H.8) |
 
 **Estado final de revisión** (22:37 UTC, `review/final-state.txt`):
 - catálogo `f76` e historial 108;
@@ -214,6 +215,30 @@ Peor caso: una tarjeta `PROGRAM_DRAFT` por atleta.
    - Propuesta: un ajuste de F5 en un lote aparte.
 7. **Marca flotante en móvil.** La firma «Powered by GENESIS OS» (F7.2b) es fija abajo a la izquierda y tapa lo que pasa por
    debajo al desplazarse. F7.6 no la cambió.
+8. **CA.38 (F7.2) ya no depende del calendario (corregido en F7.6.6).**
+   - Desde el 9 dic, el mes de A1 (inicio hace 78 días) incluye también a A6 (hace 99 días). La S12 de A6 ya se cumplió sin
+     programa vigente, así que la celda da OUT_OF_FORCE por la regla de `private.genesis_ca_cell_state` (F7.4 H.2). Por eso
+     CA.38 aparecía «de base» en E.
+   - Ahora comprueba que A1 está en FUTURE en el detalle de S12 y que el estado de la celda es el que dictan sus recuentos.
+   - Sin cambios de producto. En Docker, hoy: 51/51 (antes, 50/51).
+9. **Ensayo del lote sobre la copia de producción (F7.6.6).** Tres expectativas no encajaban con el lote; ninguna era un
+   defecto de las migraciones:
+   - **Extensiones.** La copia restaurada no tenía `pg_cron`, `http` ni el trabajo del push, porque el respaldo solo recoge
+     `public`/`private`. El disparo de F7.6 se negó (ensayo 1). La alineación de la copia los instala ahora, como en
+     producción (paso 3 de `scripts/lab/restore-lab-align.mjs`).
+   - **Archivos de F6.** La reversión de F6 archiva por diseño las tablas con filas como `private.f6_archive_*`, y reaplicar
+     las recupera (escenario B de `scripts/lab/f6-migration-cycle.mjs`). En la copia ocurre con el permiso de Women's que F6.2
+     crea desde la solicitud existente. El ensayo exigía el catálogo exacto (ensayo 2).
+   - **Semillas.** Dos filas semilla reciben hora nueva al reaplicar: `meal_evidence_policy.created_at` y
+     `program_draft_settings.updated_at`.
+
+   `tools/release/rehearse-batch.mjs` acepta ahora lo que el lote declara (`BATCH_F6_F76_REVERT`):
+   - compara el catálogo sin los archivos;
+   - exige que cada archivo sea byte a byte su tabla de origen y que no quede ninguno tras reaplicar;
+   - compara las semillas sin su hora.
+
+   Cualquier otro archivo sigue contando como diferencia. Los lotes sin declaración se ensayan igual que antes. Ensayo 3:
+   superado.
 
 ## I. Operación
 
@@ -259,18 +284,81 @@ Peor caso: una tarjeta `PROGRAM_DRAFT` por atleta.
 
 ## L. Integración y publicación F6–F7.6
 
-Pendiente al escribir este apartado. Se completa con:
-- la integración en `develop` y la etiqueta `f7-6-closed`;
-- el inventario del rango;
-- el preflight de solo lectura en producción;
-- el respaldo fresco y su restauración;
-- el ensayo sobre la copia;
-- el PR y la CI;
-- la ventana (migraciones, funciones, secretos y activación controlada);
-- el merge;
-- la verificación de Cloudflare y la prueba de humo.
+Evidencia: `docs/audits/f7-6-december/publication/` (índice en su `README.md`). Horas en UTC.
 
-Herramientas preparadas:
+**L.1 Integración (hecha).** `develop` avanzó por fast-forward a `63f5184` (F7.6.5) y lleva la etiqueta anotada
+`f7-6-closed`. Sin push. La publicación sale de la rama `release/fase-7-20261209`, creada desde `63f5184` en la copia
+`C:\Users\diego\genesis-f76-prod` (CLI enlazado a producción).
+
+**L.2 Inventario del rango** `main` (`1063cd0`) → `release/fase-7-20261209`:
+- Cierres incluidos: `f6-closed`, `f7-1-closed`, `f7-2-closed`, `f7-2b-closed`, `f7-3-closed`, `f7-4-closed`, `f7-5-closed` y
+  `f7-6-closed`.
+- Servidor: las siete migraciones del lote con sus reversiones (`tools/release/batch-f6-f76.mjs`).
+- Funciones Edge: dos nuevas, `genesis-meal-evidence-retention` y `genesis-program-drafts`, y la copia del motor en
+  `_shared/genesis-engine`, que solo importa `genesis-program-drafts`. Las tres funciones ya desplegadas no cambian.
+- Interfaz: 119 archivos de `src/`. Banderas sin cambios: `VITE_TRAINER_PRO_V2_WRITE` y `VITE_COACH_ATHLETE_INVITATIONS`
+  siguen en `false` (`scripts/hosting/cloudflare-targets.mjs`).
+- F7.5: la compuerta del alta pendiente (interfaz) se publica. La herramienta `tools/admin/athlete-reset.mjs` viaja en el
+  rango y no se ejecuta: no tiene el destino de producción habilitado.
+
+**L.3 Preflight de solo lectura** (`tools/release/preflight-f6-f76.mjs`, 22:47:19, commit `63f5184`): **APTO**
+(`prod-preflight.json`).
+
+| Comprobación | Producción |
+|---|---|
+| Historial | 95 versiones, la última `20261205040000`; ninguna del lote |
+| Catálogo | Huella de fase = estado final de la ventana de F5 (`220|82|44|56`, `fn_hash` `20df93cc…`); ninguna de las 16 tablas del lote |
+| Extensiones y cron | `http` 1.6, `pg_cron` 1.6.4, `supabase_vault` 0.3.1; un trabajo: `genesis-push-delivery-every-minute` |
+| Vault (solo nombres) | `genesis_push_dispatch_key`, `genesis_push_dispatch_url` |
+| Funciones | `genesis-push-delivery` v3 (sin verify_jwt), `genesis-account-lifecycle` v9, `genesis-athlete-boundary` v7 |
+| Claves (solo tipos) | heredadas `anon` y `service_role`, `publishable` y `secret` |
+| Recuentos | 14 cuentas, 14 atletas, 2 coaches, 5 programas, 1 propuesta en REVIEW_REQUIRED, 0 planes de nutrición, 74 objetos de Storage |
+| `statement_timeout` | `anon` 3 s; `authenticated` y `authenticator` 8 s |
+
+**L.4 Respaldo fresco y restauración.**
+- Respaldo `prod-f76-20261209` (22:47:29–22:48:22): seis archivos íntegros. sha256 del manifiesto `6f38e6ff…4198`
+  (`prod-backup-manifest.json`).
+- Restauración en `genesis-restore`: 60/60 tablas idénticas (1 051 filas) y catálogo idéntico (`copy-restore.txt`).
+- Alineación con producción (`copy-align.txt`): bloqueo de Netlify, zonas horarias D13, `pg_cron` + `http` y el trabajo del push.
+
+**L.5 Ensayo sobre la copia.**
+- Ensayos 1 y 2 (`63f5184`): no superados por expectativas de la copia y de la herramienta (H.8 y H.9).
+- Ensayo 3 (`4678d6c`, 23:04–23:05), **superado** (`copy-rehearsal-f6-f76.txt`):
+  - siete migraciones aplicadas; estado final `280|82|52|72`, `fn_hash` `1aebe5b3…`;
+  - suites 965/965: F0 117, alta 13, F1 30, F2 107, F3 74, F4 92, EVAL 125, D13 12, F5 119, F6 93, F7 133 y F7.6 50;
+  - sin residuos, y las suites no dejan datos;
+  - reversión paso a paso hasta la huella base y los datos del respaldo. Quedan dos archivos de diseño, idénticos a su
+    origen: `f6_archive_womens_performance_permissions` (1 fila) y `f6_archive_womens_performance_clinical` (0 filas);
+  - reaplicación con huellas idénticas: recupera los archivos y no deja ninguno.
+- Procedimiento de producción sobre una copia recién restaurada (`apply-batch --target local`; `copy-local-procedure.txt`):
+  - carga del historial del respaldo (95);
+  - preflight y ensayo de la primera migración;
+  - `run --execute`: las siete versiones aplicadas y registradas una a una con sus guardas, historial 102, catálogo = estado
+    ensayado;
+  - segunda ejecución sin cambios.
+- Datos frente al respaldo: 59/60 tablas idénticas. Cambia `private.womens_performance_shares` (1 → 1 fila: las dos columnas
+  de F6.2). Hay 16 tablas nuevas; tienen fila `meal_evidence_policy`, `program_draft_settings` y
+  `womens_performance_permissions` (1 cada una).
+
+**L.6 Interfaz servida durante la ventana** (`window-compat-served-ui.md`, análisis estático de `1063cd0`):
+- Ninguna llamada falla con el servidor nuevo.
+- Women's: `read` y `reply` conservan su firma, y `share` acepta la llamada anterior.
+- Una tarjeta `PROGRAM_DRAFT` se ve como aviso genérico, con acciones conocidas.
+- El lote no toca políticas de Storage.
+
+**L.7 Pendiente.**
+- **PR y CI.** `gh` no está instalado y las credenciales de Git no se extraen, así que Diego abre el PR con
+  `publication/pr-body.md`. La CI (`npm run verify`) se lee en la API pública.
+- **Ventana**, con la punta del PR:
+  - respaldo fresco → restauración → alineación → ensayo;
+  - `apply-batch --batch f6-f76 … run --execute`;
+  - despliegue de las dos funciones (`--no-verify-jwt --use-api`);
+  - `f76-activate.mjs`: `probe`, `secrets --execute` y `processing on --execute --watch 130`.
+- **Merge commit** conservando la rama.
+- **Verificación en Cloudflare:** SHA servido, destino Supabase, banderas en `false` y paquete sin secretos. Después, la
+  prueba de humo.
+
+Herramientas de la ventana:
 - lote `tools/release/batch-f6-f76.mjs` (`--batch f6-f76`): siete migraciones fijadas por sha256, previa
   `20261205040000` con historial 95;
 - `tools/release/f76-activate.mjs`: activación controlada, ensayada en revisión el 9 dic a las 22:33 UTC
@@ -287,4 +375,6 @@ Herramientas preparadas:
 | `04617d7` F7.6.2 | Interfaz: «Hoy», revisión de nutrición y de entrenamiento en la ficha, «Pedir aclaración», encuesta con preparación en el servidor y textos ES/EN |
 | `7be0c40` F7.6.3 | Herramientas: ciclo de migración, E2E, paridad, triage compilado, instalador de revisión y arnés de navegador |
 | `0f97ee0` F7.6.4 | Instalador: guarda «sin filas de F7.6» con consulta dinámica |
-| F7.6.5 | Arnés (K0, R1.13 y R1.7b), lote `f6-f76`, `f76-activate.mjs`, documentos y evidencia |
+| `63f5184` F7.6.5 | Arnés (K0, R1.13 y R1.7b), lote `f6-f76`, `f76-activate.mjs`, documentos y evidencia (= `f7-6-closed`) |
+| `4678d6c` F7.6.6 | Rama de publicación: preflight de solo lectura, alineación de la copia con `pg_cron`/`http`, ensayo con archivos y semillas declarados (H.9) y CA.38 independiente del calendario (H.8) |
+| F7.6.7 | Evidencia de la preparación de la publicación, texto del PR e informe (L) |

@@ -163,7 +163,7 @@ Ignición solo lee. Un coach ajeno no tiene acceso (42501).
 | Docker | Regresiones con F7.6 | F0 117, F1 30, F2 107, F3 74, F4 92, D13 12, EVAL 125. F5, F6 y F7 dan los mismos fallos que sin F7.6 (entorno del laboratorio; en revisión pasan) |
 | Revisión | Ensayo, aplicación y registro | Huella f76 = Docker; filas previas intactas; historial 108 |
 | Revisión | Suite `f76` | 50/50 |
-| Revisión | Regresiones con F7.6 | F0 117, F1 30, F2 107, F3 74, F4 92, F5 119, F6 93, D13 12, EVAL 125; F7 132/133 (CA.38: fallo de calendario documentado en F7.4 H.2) |
+| Revisión | Regresiones con F7.6 | F0 117, F1 30, F2 107, F3 74, F4 92, F5 119, F6 93, D13 12, EVAL 125; F7 132/133 (CA.38: fallo de calendario documentado en F7.4 H.2; prueba corregida en F7.6.6, informe H.8) |
 | Docker | Escala de «Hoy» a 105/149 atletas (texto final) | 11/11; p95 HTTP 336/281 ms |
 | Revisión | Recorrido en el navegador (R1–R5, contraste, red y limpieza) | 31/31 (corrida `f7693769c`); 3 clics por plan |
 | Revisión | Ensayo de la activación de la ventana (`f76-activate.mjs`) | Apagar → sonda 200 sin reclamar → secretos → activar con 130 s de observación: 2 disparos correctos, 0 tareas y 0 borradores |

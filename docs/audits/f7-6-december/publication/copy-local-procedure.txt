@@ -1,0 +1,111 @@
+RESTAURACIÓN · respaldo de kfcprkjhlcimdfcxputm (2026-12-09T22:48:22.616Z) · 6 archivos íntegros
+  · roles de plataforma ausentes en el laboratorio, líneas omitidas: supabase_realtime_admin
+  · auth.custom_oauth_providers: columnas sin equivalente local omitidas: client_auth_method, client_assertion_audience (0 filas)
+  · auth.mfa_recovery_code_sets: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.mfa_recovery_codes: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.one_time_tokens: columnas sin equivalente local omitidas: expires_at, link_token_hash (0 filas)
+  · auth.saml_providers: columnas sin equivalente local omitidas: dedicated_scope (0 filas)
+  · auth.scim_tokens: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.scim_users: tabla ausente en el laboratorio, omitida (0 filas)
+  · storage.buckets: columnas sin equivalente local omitidas: lifecycle_configuration, lifecycle_configuration_generation (7 filas)
+  · storage.bucket_lifecycle_states: tabla ausente en el laboratorio, omitida (0 filas)
+  · storage.lifecycle_abandoned_artifacts: tabla ausente en el laboratorio, omitida (0 filas)
+  ✓ cargado: roles, esquema public/private, disparadores de Auth, políticas de Storage y datos
+RESTAURACIÓN: 60/60 tablas idénticas (1051 filas) · catálogo idéntico
+  ✓ bloqueo de Netlify en la copia: función md5 56a1ac6dbb8ed8e9cb4c7778850b991a; origen de Netlify → 503
+  ✓ zonas horarias: pg_timezone_names = copia D13 (598 nombres, 0 posix/)
+  ✓ programador como en producción: http 1.6, pg_cron 1.6.4; trabajo genesis-push-delivery-every-minute (* * * * *)
+### history-load
+HISTORIAL del respaldo cargado en el laboratorio: 95 versiones
+### preflight
+PREFLIGHT laboratorio genesis-restore · historial 95 · lote registrado 0/7 · próximo 20261206010000 genesis_f6_meal_evidence_lifecycle
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+### apply f6-meal-evidence (ensayo)
+PREFLIGHT laboratorio genesis-restore · historial 95 · lote registrado 0/7 · próximo 20261206010000 genesis_f6_meal_evidence_lifecycle
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+  ✓ ensayo 20261206010000 genesis_f6_meal_evidence_lifecycle: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+### run --execute
+PREFLIGHT laboratorio genesis-restore · historial 95 · lote registrado 0/7 · próximo 20261206010000 genesis_f6_meal_evidence_lifecycle
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+PREFLIGHT laboratorio genesis-restore · historial 95 · lote registrado 0/7 · próximo 20261206010000 genesis_f6_meal_evidence_lifecycle
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+  ✓ ensayo 20261206010000 genesis_f6_meal_evidence_lifecycle: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 95 · lote registrado 0/7 · próximo 20261206010000 genesis_f6_meal_evidence_lifecycle
+  huella de fase actual 220|82|44|56… · esperada 220|82|44|56…
+  ✓ aplicada 20261206010000 genesis_f6_meal_evidence_lifecycle · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261206010000: guardas cumplidas; revertido
+  ✓ registrada 20261206010000 · 1 sentencia · sha256 d5dc13a9e402… · historial 96
+PREFLIGHT laboratorio genesis-restore · historial 96 · lote registrado 1/7 · próximo 20261206020000 genesis_f6_womens_route
+  huella de fase actual 226|82|44|59… · esperada 226|82|44|59…
+PREFLIGHT laboratorio genesis-restore · historial 96 · lote registrado 1/7 · próximo 20261206020000 genesis_f6_womens_route
+  huella de fase actual 226|82|44|59… · esperada 226|82|44|59…
+  ✓ ensayo 20261206020000 genesis_f6_womens_route: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 96 · lote registrado 1/7 · próximo 20261206020000 genesis_f6_womens_route
+  huella de fase actual 226|82|44|59… · esperada 226|82|44|59…
+  ✓ aplicada 20261206020000 genesis_f6_womens_route · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261206020000: guardas cumplidas; revertido
+  ✓ registrada 20261206020000 · 1 sentencia · sha256 3e6457cb5e0e… · historial 97
+PREFLIGHT laboratorio genesis-restore · historial 97 · lote registrado 2/7 · próximo 20261206030000 genesis_f6_preferences_metrics
+  huella de fase actual 233|82|45|61… · esperada 233|82|45|61…
+PREFLIGHT laboratorio genesis-restore · historial 97 · lote registrado 2/7 · próximo 20261206030000 genesis_f6_preferences_metrics
+  huella de fase actual 233|82|45|61… · esperada 233|82|45|61…
+  ✓ ensayo 20261206030000 genesis_f6_preferences_metrics: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 97 · lote registrado 2/7 · próximo 20261206030000 genesis_f6_preferences_metrics
+  huella de fase actual 233|82|45|61… · esperada 233|82|45|61…
+  ✓ aplicada 20261206030000 genesis_f6_preferences_metrics · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261206030000: guardas cumplidas; revertido
+  ✓ registrada 20261206030000 · 1 sentencia · sha256 26a2dc4c65cb… · historial 98
+PREFLIGHT laboratorio genesis-restore · historial 98 · lote registrado 3/7 · próximo 20261207010000 genesis_f7_2_commercial_analytics
+  huella de fase actual 237|82|46|65… · esperada 237|82|46|65…
+PREFLIGHT laboratorio genesis-restore · historial 98 · lote registrado 3/7 · próximo 20261207010000 genesis_f7_2_commercial_analytics
+  huella de fase actual 237|82|46|65… · esperada 237|82|46|65…
+  ✓ ensayo 20261207010000 genesis_f7_2_commercial_analytics: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 98 · lote registrado 3/7 · próximo 20261207010000 genesis_f7_2_commercial_analytics
+  huella de fase actual 237|82|46|65… · esperada 237|82|46|65…
+  ✓ aplicada 20261207010000 genesis_f7_2_commercial_analytics · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261207010000: guardas cumplidas; revertido
+  ✓ registrada 20261207010000 · 1 sentencia · sha256 00aaadcd6ad4… · historial 99
+PREFLIGHT laboratorio genesis-restore · historial 99 · lote registrado 4/7 · próximo 20261209010000 genesis_f7_4_custom_badges
+  huella de fase actual 244|82|46|65… · esperada 244|82|46|65…
+PREFLIGHT laboratorio genesis-restore · historial 99 · lote registrado 4/7 · próximo 20261209010000 genesis_f7_4_custom_badges
+  huella de fase actual 244|82|46|65… · esperada 244|82|46|65…
+  ✓ ensayo 20261209010000 genesis_f7_4_custom_badges: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 99 · lote registrado 4/7 · próximo 20261209010000 genesis_f7_4_custom_badges
+  huella de fase actual 244|82|46|65… · esperada 244|82|46|65…
+  ✓ aplicada 20261209010000 genesis_f7_4_custom_badges · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261209010000: guardas cumplidas; revertido
+  ✓ registrada 20261209010000 · 1 sentencia · sha256 b2db1543f399… · historial 100
+PREFLIGHT laboratorio genesis-restore · historial 100 · lote registrado 5/7 · próximo 20261209200000 genesis_f7_6_program_drafts
+  huella de fase actual 256|82|47|67… · esperada 256|82|47|67…
+PREFLIGHT laboratorio genesis-restore · historial 100 · lote registrado 5/7 · próximo 20261209200000 genesis_f7_6_program_drafts
+  huella de fase actual 256|82|47|67… · esperada 256|82|47|67…
+  ✓ ensayo 20261209200000 genesis_f7_6_program_drafts: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 100 · lote registrado 5/7 · próximo 20261209200000 genesis_f7_6_program_drafts
+  huella de fase actual 256|82|47|67… · esperada 256|82|47|67…
+  ✓ aplicada 20261209200000 genesis_f7_6_program_drafts · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261209200000: guardas cumplidas; revertido
+  ✓ registrada 20261209200000 · 1 sentencia · sha256 dd2dd191f8f8… · historial 101
+PREFLIGHT laboratorio genesis-restore · historial 101 · lote registrado 6/7 · próximo 20261209200100 genesis_f7_6_program_drafts_dispatch
+  huella de fase actual 279|82|52|72… · esperada 279|82|52|72…
+PREFLIGHT laboratorio genesis-restore · historial 101 · lote registrado 6/7 · próximo 20261209200100 genesis_f7_6_program_drafts_dispatch
+  huella de fase actual 279|82|52|72… · esperada 279|82|52|72…
+  ✓ ensayo 20261209200100 genesis_f7_6_program_drafts_dispatch: revertido · huella dentro del ensayo IDÉNTICA al ensayo sobre el respaldo
+PREFLIGHT laboratorio genesis-restore · historial 101 · lote registrado 6/7 · próximo 20261209200100 genesis_f7_6_program_drafts_dispatch
+  huella de fase actual 279|82|52|72… · esperada 279|82|52|72…
+  ✓ aplicada 20261209200100 genesis_f7_6_program_drafts_dispatch · catálogo = estado ensayado
+  ✓ registro (ensayo) 20261209200100: guardas cumplidas; revertido
+  ✓ registrada 20261209200100 · 1 sentencia · sha256 525517084feb… · historial 102
+PREFLIGHT laboratorio genesis-restore · historial 102 · lote registrado 7/7 · lote completo
+  huella de fase actual 280|82|52|72… · esperada 280|82|52|72…
+LOTE F6–F7.6 en laboratorio genesis-restore: COMPLETO · catálogo = estado final ensayado · historial 102
+### status
+PREFLIGHT laboratorio genesis-restore · historial 102 · lote registrado 7/7 · lote completo
+  huella de fase actual 280|82|52|72… · esperada 280|82|52|72…
+### run --execute (otra vez: no debe reaplicar nada)
+PREFLIGHT laboratorio genesis-restore · historial 102 · lote registrado 7/7 · lote completo
+  huella de fase actual 280|82|52|72… · esperada 280|82|52|72…
+LOTE F6–F7.6 en laboratorio genesis-restore: COMPLETO · catálogo = estado final ensayado · historial 102
+### datos frente al respaldo
+tablas del respaldo 60 · idénticas 59 · cambiadas 1 (private.womens_performance_shares 1→1) · retiradas 0 · nuevas private.athlete_reported_time_zones:0, private.coach_badge_awards:0, private.coach_badge_templates:0, private.email_preference_events:0, private.email_preferences:0, private.meal_evidence_lifecycle:0, private.meal_evidence_policy:1, private.meal_evidence_purge_runs:0, private.pilot_metric_events:0, private.pilot_nutrition_baselines:0, private.program_draft_approvals:0, private.program_draft_settings:1, private.program_draft_tasks:0, private.training_plan_drafts:0, private.womens_performance_clinical:0, private.womens_performance_permissions:1
+FIN
+exit=0

@@ -27,3 +27,7 @@ Código probado: `src/` y `supabase/` = `04617d7`. El paquete del navegador se c
 | `review/entrenamiento-borrador.png` | Borrador de entrenamiento: «Por qué este reparto», frente a la rutina actual y acciones | — |
 | `review/pedir-aclaracion.png` | «Pedir aclaración»: chat con el borrador en el campo, sin enviar | — |
 | `review/today-en-mobile.png` | «Today» en inglés y en el móvil | — |
+
+`publication/`: preparación de la publicación del lote F6–F7.6 (preflight, respaldo, copia restaurada, ensayo, procedimiento
+de la ventana, compatibilidad de la interfaz servida y texto del PR). A diferencia de lo anterior, nombra el proyecto de
+producción, que también figura en el paquete público. No contiene claves ni datos personales. Índice en `publication/README.md`.

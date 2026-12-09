@@ -1,0 +1,14 @@
+ENSAYO F6–F7.6 · respaldo kfcprkjhlcimdfcxputm (2026-12-09T22:48:22.616Z) · commit 4678d6c2a3a7 · laboratorio = respaldo (60 tablas)
+  ✓ 20261206010000 genesis_f6_meal_evidence_lifecycle · 789 ms · tablas nuevas 3 (1 filas) · tablas con datos cambiados 0
+  ✓ 20261206020000 genesis_f6_womens_route · 756 ms · tablas nuevas 2 (1 filas) · tablas con datos cambiados 1 (private.womens_performance_shares 1→1)
+  ✓ 20261206030000 genesis_f6_preferences_metrics · 651 ms · tablas nuevas 4 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261207010000 genesis_f7_2_commercial_analytics · 721 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261209010000 genesis_f7_4_custom_badges · 707 ms · tablas nuevas 2 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261209200000 genesis_f7_6_program_drafts · 742 ms · tablas nuevas 5 (1 filas) · tablas con datos cambiados 0
+  ✓ 20261209200100 genesis_f7_6_program_drafts_dispatch · 704 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ suites: 965/965 · residuos 0 · datos tras suites idénticos
+  ✓ archivos de la reversión (diseño del lote): private.f6_archive_womens_performance_clinical (0 filas), private.f6_archive_womens_performance_permissions (1 filas)
+  ✓ reversión completa: huella = base true (sin los archivos) · datos = respaldo true
+  ✓ reaplicación: huellas por paso idénticas true · datos idénticos (semillas sin private.meal_evidence_policy.created_at, private.program_draft_settings.updated_at) · archivos recuperados true
+ENSAYO F6–F7.6 SUPERADO · huellas esperadas: C:\Users\diego\genesis-backups\prod-f76-20261209\expected-fingerprint-f6-f76.json
+exit=0
