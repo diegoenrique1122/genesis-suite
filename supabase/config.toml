@@ -38,3 +38,11 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/genesis-meal-evidence-retention/deno.json"
 entrypoint = "./functions/genesis-meal-evidence-retention/index.ts"
+
+[functions.genesis-program-drafts]
+enabled = true
+# F7.6: interna (clave secreta, withSupabase auth "secret"); la llama pg_cron (private.genesis_dispatch_program_drafts) solo
+# con el procesamiento activado. Importa la copia idéntica del motor en functions/_shared/genesis-engine.
+verify_jwt = false
+import_map = "./functions/genesis-program-drafts/deno.json"
+entrypoint = "./functions/genesis-program-drafts/index.ts"
