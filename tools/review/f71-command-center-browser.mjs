@@ -540,8 +540,9 @@ async function coachEliteDesktop() {
       locale: !!document.querySelector('.genesis-cc__sidebar [aria-label^="Idioma"], .genesis-cc__sidebar [aria-label^="Language"]'),
     }));
     const navNames = await visibleNav(page).locator('button').allInnerTexts();
+    // Coach Élite: F7.2 añadió «Embudos y cohortes» y F7.4 de diciembre «Insignias» (vista solo del Coach Élite).
     check(`${id}.S`, 'marco de escritorio: barra lateral, navegación con ubicación actual, búsqueda visible con atajo e idioma',
-      shell.sidebar === 'flex' && shell.mobileNav === 'none' && JSON.stringify(navNames.map((n) => n.trim())) === '["Mi Tribu","Hoy","Seguimiento","Embudos y cohortes"]'
+      shell.sidebar === 'flex' && shell.mobileNav === 'none' && JSON.stringify(navNames.map((n) => n.trim())) === '["Mi Tribu","Hoy","Seguimiento","Embudos y cohortes","Insignias"]'
         && (await activeView(page)) === 'ROSTER' && /Centro de Control/.test(shell.location) && /Mi Tribu/.test(shell.location)
         && shell.search === 'Búsqueda rápida' && /Control\+K/.test(shell.shortcut) && shell.locale,
       `${JSON.stringify(shell)} · ${navNames.join('/')}`);
@@ -744,7 +745,7 @@ async function coachEliteMobile() {
     const navNames = await visibleNav(page).locator('button').allInnerTexts();
     const usage = await page.locator('[data-testid="coach-seat-usage"]').innerText();
     check(`${id}.S`, 'marco móvil EN (marca Élite «light»): navegación compacta, búsqueda visible, plazas, sin desbordamiento',
-      shell.sidebar === 'none' && shell.mobileNav !== 'none' && shell.searchVisible && shell.overflow <= 0 && JSON.stringify(navNames.map((n) => n.trim())) === '["My Roster","Today","Tracking","Funnels and cohorts"]'
+      shell.sidebar === 'none' && shell.mobileNav !== 'none' && shell.searchVisible && shell.overflow <= 0 && JSON.stringify(navNames.map((n) => n.trim())) === '["My Roster","Today","Tracking","Funnels and cohorts","Badges"]'
         && /4 \/ 149/.test(usage) && shell.accent.toLowerCase() === '#2563eb', `${JSON.stringify(shell)} · ${navNames.join('/')}`);
     await shot(page, 'ce2-roster');
     assess(`${id}.R`, 'móvil EN claro · My Roster', await audit(page, ['.genesis-cc']));

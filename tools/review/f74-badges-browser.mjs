@@ -1,7 +1,9 @@
-// F7.4 de diciembre (entregable A) · Insignias personalizadas en el navegador, SOLO en el laboratorio Docker genesis-f7 (nunca
-// producción ni revisión):
-//   GENESIS_LAB=genesis-f7 node tools/review/f74-badges-browser.mjs
-// Compila esta copia con las claves del laboratorio y recorre la matriz tema (oscuro/claro: preajuste del Coach Élite) × idioma
+// F7.4 de diciembre (entregable A) · Insignias personalizadas en el navegador. Nunca producción.
+//   GENESIS_LAB=genesis-f7 node tools/review/f74-badges-browser.mjs                       → laboratorio Docker genesis-f7
+//   GENESIS_LAB=genesis-f7 node tools/review/with-review-keys.mjs tools/review/f74-badges-browser.mjs --target review
+//     → revisión (genesis-f5-review), SOLO con F7.4 ya instalada (lote aprobado por Diego): si la RPC no existe, se detiene
+//       antes de crear nada. Cuentas QA por la API de Auth (f0-f74b<corrida>-<papel>@example.test) y limpieza propia.
+// Compila esta copia contra el destino y recorre la matriz tema (oscuro/claro: preajuste del Coach Élite) × idioma
 // (ES/EN: preferencia de la cuenta) × pantalla (escritorio 1280 px / móvil 390 px), con movimiento reducido.
 // Cuentas sintéticas f0-f74b<corrida>-*@example.test: Coach Élite con atletas Élite, Evolución e Ignición con plaza (política B
 // de Diego, 9 dic 2026), uno sin plaza y otro de un segundo coach (no debe aparecer).
@@ -13,10 +15,11 @@
 // Accesibilidad en cada superficie (gestor, editor, otorgar: formulario, resumen y resultado, archivar, otorgar desde la ficha,
 // vitrina y detalle): nombres accesibles (árbol de Chromium), contraste del texto ≥ 4,5:1, iconos de controles sin texto y
 // estado elegido ≥ 3:1, campos de texto ≥ 3:1, foco visible con Tab, objetivos ≥ 44 px, sin desbordamiento, sin textos del
-// otro idioma y sin movimiento con «reducir». Capturas en .lab/f74/badges/<corrida>/. Limpieza: base idéntica a la instantánea.
+// otro idioma y sin movimiento con «reducir». Capturas en .lab/f74/badges[-review]/<corrida>/. Limpieza: base idéntica a la
+// instantánea (todas las tablas, auth y storage) y, en revisión, 0 cuentas QA de la corrida.
 import { randomBytes } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { SNAPSHOT_SQL } from '../release/release-common.mjs';
@@ -25,14 +28,22 @@ import { BADGES_PROFILE as PROFILE, axNames, disclosureGroups, measureSurface, t
 const REPO = resolve(import.meta.dirname, '../..');
 const lab = await import('../../scripts/lab/f0-lib.mjs');
 if (lab.F0_LAB.id !== 'genesis-f7') throw new Error('usa GENESIS_LAB=genesis-f7');
-const k = lab.localKeys();
+const arg = (name) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : null; };
+const REVIEW = arg('--target') === 'review';
+if (arg('--target') && !REVIEW) throw new Error('--target solo admite «review»');
+const rv = REVIEW ? await import('./f6-review-common.mjs') : null;
+const rk = REVIEW ? rv.reviewKeys() : null;
+const k = REVIEW ? { apiUrl: rv.API, anonKey: rk.publicKey, serviceKey: rk.adminKey } : lab.localKeys();
 const API = k.apiUrl;
-const FORBIDDEN = ['kfcprkjhlcimdfcxputm', 'tmavvpogmyhecocmhrtz'];
+const API_HOST = new URL(API).host;
+const PRODUCTION_REF = 'kfcprkjhlcimdfcxputm';
+// En el laboratorio no se habla ni con producción ni con revisión; en revisión, solo producción está prohibida.
+const FORBIDDEN = REVIEW ? [PRODUCTION_REF] : [PRODUCTION_REF, 'tmavvpogmyhecocmhrtz'];
 const RUN = randomBytes(3).toString('hex');
 const TAG = `f74b${RUN}`;
-const OUT = resolve(REPO, '.lab/f74/badges', RUN);
+const OUT = resolve(REPO, REVIEW ? '.lab/f74/badges-review' : '.lab/f74/badges', RUN);
 mkdirSync(OUT, { recursive: true });
-const PORT = 5321;
+const PORT = REVIEW ? 5324 : 5321;
 const THEMES = { dark: '#0a0a0a', light: '#f5f5f5' };
 const LOCALES = ['es', 'en'];
 const ONLY = process.env.F74_A11Y_ONLY ? process.env.F74_A11Y_ONLY.split(',') : null;
@@ -41,12 +52,19 @@ const VIEWPORTS = [{ id: 'desktop', size: { width: 1280, height: 900 } }, { id: 
 const BADGE_RPC = 'genesis_coach_badges';
 const CHUNKS = /\/assets\/(CoachBadgesManager|AwardBadgeDialog|AthleteBadges|BadgeTemplateEditor|demoBadges)-[\w-]+\.js$/;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const one = (sql) => lab.queryLocal(sql.replace(/\s+/g, ' '))[0]?.[0] ?? '';
+const one = REVIEW ? (sql) => rv.one(sql) : (sql) => lab.queryLocal(sql.replace(/\s+/g, ' '))[0]?.[0] ?? '';
 const psql = (sql) => {
+  if (REVIEW) return rv.exec(`begin;\n${sql}\ncommit;`);
   const r = lab.psqlLocal(sql, { single: true, tuples: true });
   if (r.status !== 0) throw new Error(`SQL: ${r.stderr.slice(0, 600)}`);
   return r.stdout;
 };
+// ce: Coach Élite · ce2: otro Coach Élite · ae/av/ai: atletas Élite, Evolución e Ignición con plaza · anop: sin plaza ·
+// be: atleta del otro coach.
+const KEYS = ['ce', 'ce2', 'ae', 'av', 'ai', 'anop', 'be'];
+const COACH_KEYS = ['ce', 'ce2'];
+const created = [];
+const password = `${randomBytes(18).toString('base64url')}A9!`;
 const checks = [];
 const check = (id, description, ok, detail = '') => {
   checks.push({ id, description, ok: Boolean(ok), detail: String(detail ?? '').slice(0, 900) });
@@ -55,7 +73,7 @@ const check = (id, description, ok, detail = '') => {
 
 // ------------------------------------------------------------------------------------------------ datos
 function setupSql() {
-  const harness = readFileSync(resolve(REPO, 'supabase/tests/f0/00_harness.sql'), 'utf8');
+  const harness = REVIEW ? rv.reviewHarness : readFileSync(resolve(REPO, 'supabase/tests/f0/00_harness.sql'), 'utf8');
   return `${harness}
 do $setup$
 declare ce uuid; ce2 uuid; ae uuid; av uuid; ai uuid; anop uuid; be uuid;
@@ -82,11 +100,13 @@ end $setup$;`;
 }
 function ids() {
   const json = one(`select json_object_agg(x.k, json_build_object('user', u.id, 'email', u.email, 'athlete', ap.id, 'coach', cp.id))::text
-    from (values ('ce'), ('ce2'), ('ae'), ('av'), ('ai'), ('anop'), ('be')) x(k)
-    join auth.users u on u.email like 'f0-${TAG}-' || x.k || '-________@example.test'
+    from (values ${KEYS.map((key) => `('${key}')`).join(', ')}) x(k)
+    join auth.users u on u.email ${REVIEW ? `= 'f0-${TAG}-' || x.k || '@example.test'` : `like 'f0-${TAG}-' || x.k || '-________@example.test'`}
     left join public.athletes_profile ap on ap.user_id = u.id
     left join public.coaches_profile cp on cp.user_id = u.id`);
-  return JSON.parse(json);
+  const parsed = JSON.parse(json);
+  for (const key of KEYS) if (!parsed?.[key]?.user) throw new Error(`no se encontró la cuenta QA ${key}`);
+  return parsed;
 }
 function buildBundle(outDir) {
   const env = { ...process.env };
@@ -134,7 +154,7 @@ async function login(page, email, password, appUrl, landing) {
     await page.locator('input[type="email"]').first().fill(email);
     await page.locator('input[type="password"]').first().fill(password);
     await page.locator('button[type="submit"]').first().click();
-    try { await page.waitForURL(landing, { timeout: 25000 }); await dismissInvite(page); return; } catch { /* reloj del contenedor (PGRST303): reintento */ }
+    try { await page.waitForURL(landing, { timeout: REVIEW ? 60000 : 25000 }); await dismissInvite(page); return; } catch { /* reloj del contenedor (PGRST303): reintento */ }
     await sleep(1500);
   }
   throw new Error(`no se pudo iniciar sesión como ${email.slice(0, 18)}…`);
@@ -348,25 +368,39 @@ const ES_UI = ['Nueva insignia', 'Otorgar insignia', 'Archivar', 'Restaurar', 'C
   'Partir de un ejemplo', 'Título', 'Icono', 'Vista previa', 'Nota para el atleta', 'Revisar', 'Confirmar entrega', 'Nota de tu coach', 'Mis insignias'];
 const EN_UI = ['New badge', 'Award badge', 'Archive', 'Restore', 'Close', 'Cancel', 'Save', 'Active', 'Archived', 'Recent awards',
   'Start from an example', 'Title', 'Icon', 'Preview', 'Note for the athlete', 'Review', 'Confirm award', 'Note from your coach', 'My badges'];
-const report = { at: new Date().toISOString(), lab: lab.F0_LAB.id, run: RUN };
+const report = { at: new Date().toISOString(), lab: REVIEW ? `genesis-f5-review (${lab.STAGING.ref})` : lab.F0_LAB.id, run: RUN };
 let exit = 1;
 let server = null;
 let before = null;
+let U = {};
 const flows = {};
 try {
   report.head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).stdout.trim();
-  report.dirty = Boolean(spawnSync('git', ['status', '--porcelain', '--', 'src'], { cwd: REPO, encoding: 'utf8' }).stdout.trim());
-  console.log(`F7.4.A · insignias en el navegador en ${lab.F0_LAB.id} · ${report.head.slice(0, 7)}${report.dirty ? ' + cambios' : ''} (${RUN})`);
-  const outDir = resolve(REPO, '.lab/review-dist', 'f74-badges');
+  report.dirty = Boolean(spawnSync('git', ['status', '--porcelain', '--', 'src', 'index.html', 'public', 'package.json', 'vite.config.js'], { cwd: REPO, encoding: 'utf8' }).stdout.trim());
+  console.log(`F7.4.A · insignias en el navegador en ${report.lab} · ${report.head.slice(0, 7)}${report.dirty ? ' + cambios' : ''} (${RUN})`);
+  const outDir = resolve(REPO, '.lab/review-dist', REVIEW ? 'f74-badges-review' : 'f74-badges');
   const env = buildBundle(outDir);
+  const assets = readdirSync(resolve(outDir, 'assets'));
+  const js = assets.filter((f) => f.endsWith('.js')).map((f) => readFileSync(resolve(outDir, 'assets', f), 'utf8')).join('\n');
+  check('K0', `paquete compilado contra ${REVIEW ? 'revisión' : 'el laboratorio'}, sin el ref de producción${REVIEW ? '' : ' ni el de revisión'}; candidata ${report.head.slice(0, 7)}${report.dirty ? ' + cambios sin commit' : ''}`,
+    js.includes(API_HOST) && FORBIDDEN.every((ref) => !js.includes(ref)), `${assets.length} archivos`);
+  // F7.4 debe estar instalada en el destino (en revisión, solo tras el lote aprobado): si no, se detiene antes de crear nada.
+  if (one(`select (to_regprocedure('public.genesis_coach_badges(text,jsonb)') is not null and to_regclass('private.coach_badge_awards') is not null)::text`) !== 'true') {
+    throw new Error(`F7.4 no está instalada en ${report.lab}: no se crea ninguna cuenta`);
+  }
   if (Number(one(`select count(*) from auth.users where email like 'f0-%@example.test'`)) !== 0) throw new Error('hay cuentas f0-* de otra corrida');
   before = JSON.parse(one(SNAPSHOT_SQL));
+  if (REVIEW) {
+    await rv.createAccounts(rv.adminClient(k.serviceKey), TAG, KEYS.map((key) => ({ key, type: COACH_KEYS.includes(key) ? 'COACH' : 'ATHLETE' })), created, password);
+  }
   psql(setupSql());
-  const U = ids();
-  const password = `${randomBytes(18).toString('base64url')}A9!`;
-  psql(`update auth.users set encrypted_password = extensions.crypt('${password}', extensions.gen_salt('bf')), confirmation_token = '',
-    recovery_token = '', email_change_token_new = '', email_change = '', email_change_token_current = '', phone_change = '',
-    phone_change_token = '', reauthentication_token = '' where email like 'f0-${TAG}-%';`);
+  U = ids();
+  for (const u of Object.values(U)) if (!created.includes(u.user)) created.push(u.user);
+  if (!REVIEW) {
+    psql(`update auth.users set encrypted_password = extensions.crypt('${password}', extensions.gen_salt('bf')), confirmation_token = '',
+      recovery_token = '', email_change_token_new = '', email_change = '', email_change_token_current = '', phone_change = '',
+      phone_change_token = '', reauthentication_token = '' where email like 'f0-${TAG}-%';`);
+  }
   const appUrl = `http://127.0.0.1:${PORT}`;
   server = spawn(process.execPath, [resolve(REPO, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort', '--outDir', outDir], { cwd: REPO, env, stdio: 'ignore' });
   for (let i = 0; i < 80; i += 1) { try { if ((await fetch(appUrl)).ok) break; } catch { /* arrancando */ } await sleep(300); }
@@ -509,7 +543,27 @@ try {
 } finally {
   await browser?.close().catch(() => {});
   server?.kill();
-  if (before) {
+  if (before && REVIEW) {
+    // Primero las filas de F7.4 y las plazas de la corrida (por correo QA: sirve aunque la preparación fallara a medias);
+    // después, el resto de filas y las cuentas con la utilidad común de revisión (API de administración de Auth).
+    let failures = [];
+    try {
+      rv.exec(`begin;
+delete from private.coach_badge_awards where athlete_id in (select id from public.athletes_profile where user_id in (select id from auth.users where email like 'f0-${TAG}-%'))
+  or issuer_coach_id in (select id from public.coaches_profile where user_id in (select id from auth.users where email like 'f0-${TAG}-%'));
+delete from private.coach_badge_templates where coach_id in (select id from public.coaches_profile where user_id in (select id from auth.users where email like 'f0-${TAG}-%'));
+delete from public.athlete_programs where athlete_id in (select id from public.athletes_profile where user_id in (select id from auth.users where email like 'f0-${TAG}-%'));
+commit;`);
+      const userIds = [...new Set([...created, ...rv.rows(`select id::text as c1 from auth.users where email like 'f0-${TAG}-%'`).map(([id]) => id)])];
+      const athleteIds = Object.values(U).map((u) => u.athlete).filter(Boolean);
+      failures = await rv.cleanupRun(rv.adminClient(k.serviceKey), { userIds, athleteIds });
+    } catch (error) { failures.push(error.message); }
+    const diffs = rv.diffSnapshots(before, rv.snapshot());
+    const left = one(`select count(*) from auth.users where email like 'f0-${TAG}%'`);
+    report.cleanup = { ok: failures.length === 0 && diffs.length === 0 && left === '0', changedTables: diffs, accountsLeft: left, errors: failures.slice(0, 3) };
+    check('CLEAN', 'limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage) y 0 cuentas QA',
+      report.cleanup.ok, diffs.length ? diffs.join(', ') : `sin diferencias · cuentas ${left}${failures.length ? ` · ${failures.join(' | ')}` : ''}`);
+  } else if (before) {
     const r = lab.psqlLocal(`begin;
 delete from private.coach_badge_awards where athlete_id in (select id from public.athletes_profile where user_id in (select id from auth.users where email like 'f0-${TAG}-%'));
 delete from private.coach_badge_templates where coach_id in (select id from public.coaches_profile where user_id in (select id from auth.users where email like 'f0-${TAG}-%'));
@@ -527,10 +581,10 @@ commit;`, { single: false, tuples: true });
     check('CLEAN', 'limpieza: base del laboratorio idéntica a la instantánea inicial (todas las tablas, auth y storage)',
       r.status === 0 && diffs.length === 0, diffs.join(', ') || (r.status === 0 ? '' : String(r.stderr).slice(0, 300)));
   }
-  check('PROD', 'ninguna petición a producción ni a revisión', forbidden === 0, `${forbidden}`);
+  check('PROD', REVIEW ? 'ninguna petición a producción' : 'ninguna petición a producción ni a revisión', forbidden === 0, `${forbidden}`);
   report.checks = checks;
   report.pass = exit === 0 && checks.every((c) => c.ok);
-  const file = resolve(OUT, `f74-badges-${RUN}.json`);
+  const file = resolve(OUT, `f74-badges-${REVIEW ? 'review-' : ''}${RUN}.json`);
   writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`);
   console.log(`F7.4.A · insignias en el navegador: ${checks.filter((c) => c.ok).length}/${checks.length} correctas · ${file}`);
   process.exit(report.pass ? 0 : 1);

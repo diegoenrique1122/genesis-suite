@@ -1,14 +1,14 @@
 // F7.4 de diciembre · Instalación persistente, registro y reversión verificables en el proyecto de REVISIÓN
 // (genesis-f5-review, tmavvpogmyhecocmhrtz). Nunca producción.
 //   node scripts/lab/f74-staging-install.mjs status
-//   node scripts/lab/f74-staging-install.mjs snapshot save|compare   -> instantánea externa de los datos (solo lectura)
+//   node scripts/lab/f74-staging-install.mjs snapshot save|compare [--as <nombre>] -> instantánea externa (solo lectura)
 //   node scripts/lab/f74-staging-install.mjs rehearse                -> aplicar → registrar → revertir en UNA transacción revertida
 //   node scripts/lab/f74-staging-install.mjs apply                   -> ensayo en revisión (se revierte siempre)
 //   node scripts/lab/f74-staging-install.mjs apply --execute         -> aplica SOLO con la aprobación de Diego
 //   node scripts/lab/f74-staging-install.mjs register [--execute]
 //   node scripts/lab/f74-staging-install.mjs revert [--execute]      -> reversión exacta y retirada del historial (ensayo sin --execute)
 // Migración: 20261209010000_genesis_f7_4_custom_badges. CREA private.coach_badge_templates y private.coach_badge_awards (vacías,
-// RLS sin permisos de cliente), 4 índices, 1 disparador de guarda y 14 funciones (13 privadas sin EXECUTE para clientes y la RPC
+// RLS sin permisos de cliente), 4 índices, 1 disparador de guarda y 12 funciones (11 privadas sin EXECUTE para clientes y la RPC
 // public.genesis_coach_badges, EXECUTE solo authenticated). No cambia ninguna fila ni tabla existente; las claves foráneas de
 // las tablas nuevas hacia coaches_profile y athletes_profile añaden los disparadores internos de integridad de PostgreSQL.
 // Reversión: supabase/rollbacks/20261209010000_genesis_f7_4_custom_badges.revert.sql.
@@ -152,18 +152,22 @@ if (action === 'snapshot') {
   //   snapshot save     -> .lab/f74/snapshot-before.json
   //   snapshot compare  -> compara con la guardada; las dos tablas de F7.4 solo se aceptan como nuevas si el catálogo es f74 y
   //                        están vacías
+  //   --as <nombre>     -> otra instantánea (.lab/f74/snapshot-<nombre>.json), p. ej. para una batería alojada sin tocar la
+  //                        de la instalación
   const mode = process.argv[3];
-  if (!['save', 'compare'].includes(mode)) fail('uso: f74-staging-install.mjs snapshot save|compare');
+  if (!['save', 'compare'].includes(mode)) fail('uso: f74-staging-install.mjs snapshot save|compare [--as <nombre>]');
+  const name = process.argv[4] === '--as' ? process.argv[5] : 'before';
+  if (!/^[a-z0-9-]{1,40}$/.test(name ?? '')) fail('--as admite solo minúsculas, dígitos y guiones');
   const rows = rowsStaging(`select s.t, (xpath('/row/h/text()', query_to_xml(format('select coalesce(md5(string_agg(x::text, %L order by x::text)), %L) || %L || count(*) as h from %s x', ',', '-', ':', s.t), false, true, '')))[1]::text as h
     from (select format('%I.%I', schemaname, tablename) as t from pg_catalog.pg_tables where schemaname in ('public', 'private')
           union all select 'auth.users' union all select 'auth.identities' union all select 'storage.objects') s order by s.t`);
   const cron = rowsStaging(`select case when to_regclass('cron.job') is null then 'sin cron' else (xpath('/row/h/text()', query_to_xml('select coalesce(md5(string_agg(jobname || '':'' || schedule || '':'' || command || '':'' || active::text, '','' order by jobname)), ''-'') || '':'' || count(*) as h from cron.job', false, true, '')))[1]::text end as h`)[0].h;
   const snap = { at: new Date().toISOString(), fingerprint: fingerprint(), cron, tables: Object.fromEntries(rows.map((r) => [r.t, r.h])) };
-  const file = resolve(REPO, '.lab/f74/snapshot-before.json');
+  const file = resolve(REPO, `.lab/f74/snapshot-${name}.json`);
   if (mode === 'save') {
     mkdirSync(resolve(REPO, '.lab/f74'), { recursive: true });
     writeFileSync(file, `${JSON.stringify(snap, null, 2)}\n`);
-    console.log(`F7.4 · instantánea guardada: ${rows.length} tablas · cron ${cron} · huella ${stateOf(snap.fingerprint)} (${snap.fingerprint.slice(0, 40)}…)`);
+    console.log(`F7.4 · instantánea «${name}» guardada: ${rows.length} tablas · cron ${cron} · huella ${stateOf(snap.fingerprint)} (${snap.fingerprint.slice(0, 40)}…)`);
     process.exit(0);
   }
   const before = JSON.parse(readFileSync(file, 'utf8'));
