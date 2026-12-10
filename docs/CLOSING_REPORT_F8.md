@@ -1,14 +1,15 @@
 # Informe de cierre · F8 de diciembre · Motor de correos y campañas
 
-**Estado (10 dic 2026, UTC):** **F8 CERRADA EN REVISIÓN · SANDBOX.** Diego aprobó el lote D solo para `genesis-f5-review`.
+**Estado (10 dic 2026, UTC):** **F8 CERRADA EN REVISIÓN · SANDBOX · ACEPTADA POR DIEGO.** El lote D se aprobó solo para `genesis-f5-review`.
 - Instalada y aceptada en revisión (K), con el procesamiento **apagado**, sin secretos temporales y sin datos QA.
-- Sin `develop`, sin push, sin publicar y sin envíos reales. Falta la revisión visual de Diego (G).
+- Aceptación visual de Diego el 10 dic 2026 sobre `94b277f` (L).
+- Sin `develop`, sin push, sin publicar y sin envíos reales.
 
 | | |
 |---|---|
 | Rama | `feat/fase-8-email-lifecycle` desde `origin/main` = `d6c3bbd` (worktree `C:\Users\diego\genesis-f8`) |
 | Candidata | `07a937e` (F8.1 `29b5917` servidor · F8.2 `9ea33f2` interfaz · F8.3 `c27caad` herramientas · F8.4 `07a937e` oclusión en el arnés del navegador). Servidor, funciones e interfaz no cambian desde `c27caad` |
-| Después de la aprobación | F8.6 `adcf751` (arnés de aceptación), F8.7 `c7b0417` (herramienta de revisión visual) y F8.8 (documentos y evidencia). Servidor, funciones e interfaz no cambian desde `c27caad` |
+| Después de la aprobación | F8.6 `adcf751` (arnés de aceptación), F8.7 `c7b0417` (herramienta de revisión visual), F8.8 `94b277f` (documentos y evidencia) y F8.9 (aceptación visual). Servidor, funciones e interfaz no cambian desde `c27caad` |
 | Laboratorio | Docker `genesis-f8` (API 54551, base 54552). Esquema espejo de revisión: volcado de solo esquema, historial 108 |
 | Revisión | `genesis-f5-review` (`tmavvpogmyhecocmhrtz`): F8 instalada, catálogo `f8` e historial 110 (antes, base y 108) |
 | Coste adicional | 0 $. No se contrató ni configuró ningún proveedor; no se cambió DNS |
@@ -376,7 +377,6 @@ Con el procesador apagado, una campaña programada se queda en «Programada»: e
 - La entrega real, los rebotes y las quejas reales no se han probado: solo simulación y webhooks firmados con un secreto de
   prueba.
 - No hay historial de asignaciones. La categoría de F6 sin ámbito no autoriza a ningún coach (decisión conservadora).
-- La aceptación visual del coach y del Super Admin queda para Diego, como en lotes anteriores.
 
 ## I. Reversión
 
@@ -395,7 +395,8 @@ Con el procesador apagado, una campaña programada se queda en «Programada»: e
 | `0d6fd82` F8.5 | Documentos y evidencia del lote presentado |
 | `adcf751` F8.6 | Arnés de aceptación alojada: mínimo de E.13, huella de preferencias en E.04/E.05 y E.14 (ningún proveedor) |
 | `c7b0417` F8.7 | Herramienta de revisión visual de «Campañas» |
-| F8.8 | Resultado en revisión: informe, checkpoint, evidencia, mapa y continuidad |
+| `94b277f` F8.8 | Resultado en revisión: informe, checkpoint, evidencia, mapa y continuidad |
+| F8.9 | Aceptación visual de Diego y comprobación del estado de revisión |
 
 ## K. Resultado en revisión (10 dic 2026, 09:56–10:50 UTC)
 
@@ -435,3 +436,17 @@ Evidencia en `docs/audits/f8-december/review/`.
 **Estado final:** procesamiento de F8 apagado, sin pausa y en simulación; cola, campañas, reglas, permisos, supresiones y tokens a
 0; secretos temporales `EMAIL_WEBHOOK_SECRET` y `EMAIL_DELIVERY_MODE` retirados; 0 cuentas `f0-*`; las 19 cuentas QA previas
 y el procesador de F7.6, como estaban.
+
+## L. Aceptación visual (10 dic 2026)
+
+Diego aprobó visualmente F8 en `94b277f`. La aceptación no autoriza `develop`, push, publicación ni envíos reales.
+
+Comprobación de revisión al registrarla (15:17 UTC, solo lectura; `docs/audits/f8-december/review/accepted-state.txt`):
+
+| Punto | Resultado |
+|---|---|
+| Datos temporales | no quedaba nada por borrar: ninguna corrida visual abierta (la última, `f8v8e1b39`, ya se había limpiado), 0 cuentas `f0-*`, 0 campañas, 0 reglas, 0 permisos, 0 envíos en cola y 0 tokens de baja |
+| Copia local | sin archivo de accesos y con el puerto 5334 libre |
+| Procesador de F8 | **apagado**, sin pausa global y en `sandbox`. El cron sigue programado y sale sin hacer nada (320 ejecuciones, 0 fallidas) |
+| Datos previos | 75 tablas iguales a la instantánea anterior a la instalación; las 19 cuentas QA previas, intactas |
+| Catálogo | `f8` exacto, historial 110 |

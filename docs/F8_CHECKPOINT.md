@@ -2,18 +2,18 @@
 
 ## Dónde estamos
 
-**F8 CERRADA EN REVISIÓN · SANDBOX.** Diego aprobó el lote solo para revisión; está instalado y aceptado allí. Sin `develop`,
-push, publicación ni envíos reales.
+**F8 CERRADA EN REVISIÓN · SANDBOX · ACEPTADA POR DIEGO** (aceptación visual del 10 dic 2026 sobre `94b277f`). El lote se aprobó
+solo para revisión y está instalado allí. Sin `develop`, push, publicación ni envíos reales.
 
 | | |
 |---|---|
 | Worktree y rama | `C:\Users\diego\genesis-f8`, `feat/fase-8-email-lifecycle` desde `origin/main` = `d6c3bbd` |
-| Commits locales | `29b5917` (F8.1 servidor), `9ea33f2` (F8.2 interfaz), `c27caad` (F8.3 herramientas), `07a937e` (F8.4 = candidata de código), `0d6fd82` (F8.5 lote), `adcf751` (F8.6 arnés de aceptación), `c7b0417` (F8.7 revisión visual), F8.8 (documentos) |
+| Commits locales | `29b5917` (F8.1 servidor), `9ea33f2` (F8.2 interfaz), `c27caad` (F8.3 herramientas), `07a937e` (F8.4 = candidata de código), `0d6fd82` (F8.5 lote), `adcf751` (F8.6 arnés de aceptación), `c7b0417` (F8.7 revisión visual), `94b277f` (F8.8 documentos), F8.9 (aceptación visual) |
 | Revisión | `tmavvpogmyhecocmhrtz`: catálogo `f8`, historial 110. **No reinstalar.** Procesamiento de F8 apagado, 0 filas de F8, 0 cuentas `f0-*` |
 | Secretos en revisión | Vault `genesis_email_url` y `genesis_email_key`, y `GENESIS_APP_ORIGIN` (persistentes). Ninguno temporal |
 | Laboratorio | Docker `genesis-f8` en marcha, con F8 aplicada y el procesamiento apagado |
 
-Informe: `docs/CLOSING_REPORT_F8.md` (resultado en revisión: K; revisión visual: G). Evidencia: `docs/audits/f8-december/`.
+Informe: `docs/CLOSING_REPORT_F8.md` (resultado en revisión: K; revisión visual: G; aceptación: L). Evidencia: `docs/audits/f8-december/`.
 
 ## Resultados
 
@@ -30,15 +30,7 @@ Informe: `docs/CLOSING_REPORT_F8.md` (resultado en revisión: K; revisión visua
 
 ## Siguiente paso
 
-Revisión visual de Diego (informe, G):
-
-```sh
-cd C:\Users\diego\genesis-f8
-node tools/review/with-review-keys.mjs tools/review/f8-visual-review.mjs start     # cuentas QA + http://127.0.0.1:5334
-node tools/review/with-review-keys.mjs tools/review/f8-visual-review.mjs cleanup   # al terminar
-```
-
-Después, cada cosa con su propia aprobación: integrar en `develop`, push, publicar y el primer envío real a un buzón autorizado
+Cada cosa con su propia aprobación: integrar en `develop`, push, publicar y el primer envío real a un buzón autorizado
 (`docs/EMAIL_DELIVERABILITY_CLOUDFLARE_CHECKLIST.md`).
 
 ## Para repetir pruebas
@@ -49,6 +41,8 @@ node scripts/lab/f8-staging-install.mjs status
 node tools/review/with-review-keys.mjs --with-secret scripts/lab/f8-review-acceptance.mjs
 #   si se interrumpe: … f8-review-acceptance.mjs --cleanup <corrida>
 GENESIS_LAB=genesis-f8 node tools/review/with-review-keys.mjs tools/review/f8-email-browser.mjs --target review
+node tools/review/with-review-keys.mjs tools/review/f8-visual-review.mjs start     # cuentas QA + http://127.0.0.1:5334
+node tools/review/with-review-keys.mjs tools/review/f8-visual-review.mjs cleanup   # al terminar
 
 # Docker
 GENESIS_LAB=genesis-f8 npm run lab:f0:up            # si el laboratorio no está en marcha (volcado de solo esquema de revisión)
@@ -62,7 +56,7 @@ GENESIS_LAB=genesis-f8 node scripts/lab/f8-scale.mjs
 
 ## Pendiente de Diego
 
-- Revisión visual de «Campañas» como Coach Élite y Super Admin.
+- Decidir la integración de F8 en `develop` y su publicación.
 - Del encargo anterior (F7.6):
   - push de `b255328`;
   - limpieza de `genesis-compat-1063cd0`, `genesis-merge-f7`, `genesis-restore` y procesos 10812 / 2424;

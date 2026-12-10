@@ -39,6 +39,7 @@ recogen los mensajes de los commits F8.3 y F8.4.
 | `function-logs.txt` | Recuentos de los registros de revisión: sin direcciones ni secretos; tokens solo en la URL de la pasarela |
 | `visual-tool.txt` | Prueba de la herramienta de revisión visual y su limpieza |
 | `final-state.txt` | Estado final y comparación con la instantánea previa |
+| `accepted-state.txt` | El mismo estado, leído al registrar la aceptación visual de Diego (15:17 UTC) |
 
 Búsqueda automática en estos archivos antes del commit: 0 tokens de baja, 0 enlaces con token, 0 claves o secretos, 0 direcciones
 reales y 0 UUID. La huella de la fila de la clave de tokens se sustituyó por `<huella>`.
