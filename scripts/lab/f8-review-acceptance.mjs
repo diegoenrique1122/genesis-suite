@@ -275,8 +275,10 @@ async function main() {
   let live = null;
   let opened = null;
   let okLive = false;
+  let polls = 0;
   const waitStarted = Date.now();
   while (!okLive && Date.now() - waitStarted < 180000) {
+    polls += 1;
     live = await dispatch();
     opened = await call('genesis-email-webhook', { headers: { 'Content-Type': 'application/json' }, body: '{"type":"email.delivered"}' });
     okLive = live.json?.liveBlocked === true && opened.status === 400;
@@ -369,14 +371,23 @@ end`);
     and coach_id = ${lit(ids.cep)}::uuid and purpose = 'COACH_FOLLOW_UP'`);
   const used = () => one(`select (used_at is not null)::text as c1 from private.email_unsubscribe_tokens t join private.email_outbox o on o.id = t.outbox_id
     where o.send_id = ${lit(send2)}::uuid`);
+  // Huella de TODAS las preferencias de correo de esa persona (F6 y por coach, con su historial) y de su supresión.
+  const preferences = () => one(`select md5(concat_ws('#',
+    (select coalesce(string_agg(x::text, ',' order by x::text), '-') from private.email_preferences x where x.user_id = ${lit(ids.u2)}::uuid),
+    (select coalesce(string_agg(x::text, ',' order by x::text), '-') from private.email_preference_events x where x.user_id = ${lit(ids.u2)}::uuid),
+    (select coalesce(string_agg(x::text, ',' order by x::text), '-') from private.email_coach_consents x where x.athlete_user_id = ${lit(ids.u2)}::uuid),
+    (select coalesce(string_agg(x::text, ',' order by x::text), '-') from private.email_coach_consent_events x where x.athlete_user_id = ${lit(ids.u2)}::uuid),
+    (select count(*) from private.email_suppressions s where s.email_hash = (select private.genesis_email_hash(u.email) from auth.users u where u.id = ${lit(ids.u2)}::uuid)))) as c1`);
+  const preferencesBefore = preferences();
   const g = await call('genesis-email-unsubscribe', { method: 'GET', query: `?t=${token}` });
   const describe = await call('genesis-email-unsubscribe', { headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'DESCRIBE', token }) });
-  const beforeApply = { consent: consent(), used: used(), pending: outbox(pending2)?.[0] };
-  check('E.04', 'Baja: GET y la página (DESCRIBE) no cambian nada; muestran propósito y remitente sin direcciones',
+  const beforeApply = { consent: consent(), used: used(), pending: outbox(pending2)?.[0], samePreferences: preferences() === preferencesBefore };
+  check('E.04', 'Baja: abrir el enlace (GET) y la página (DESCRIBE) no cambian nada: preferencias, historial y supresión idénticos; muestran propósito y remitente sin direcciones',
     Boolean(token) && g.status === 200 && !g.headers.get('location') && describe.status === 200 && describe.json?.ok === true
       && describe.json?.purpose === 'COACH_FOLLOW_UP' && describe.json?.sender === 'Marca QA F8' && describe.json?.alreadyApplied === false
-      && beforeApply.consent === 'true' && beforeApply.used === 'false' && beforeApply.pending === 'queued',
+      && beforeApply.consent === 'true' && beforeApply.used === 'false' && beforeApply.pending === 'queued'
+      && /^[0-9a-f]{32}$/.test(preferencesBefore) && beforeApply.samePreferences,
     `${g.status} ${JSON.stringify(describe.json)} ${JSON.stringify(beforeApply)}`);
   const oneClick = await call('genesis-email-unsubscribe', { query: `?t=${token}`,
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'List-Unsubscribe=One-Click' });
@@ -387,7 +398,7 @@ end`);
     body: JSON.stringify({ action: 'APPLY', token }) });
   const pendingAfter = outbox(pending2);
   check('E.05', 'Baja de un clic (POST sin sesión): retira el seguimiento de ESE coach, omite lo pendiente (CONSENT_REVOKED) y es idempotente',
-    oneClick.status === 200 && !oneClick.headers.get('location') && consent() === 'false' && used() === 'true'
+    oneClick.status === 200 && !oneClick.headers.get('location') && consent() === 'false' && used() === 'true' && preferences() !== preferencesBefore
       && pendingAfter?.[0] === 'skipped' && pendingAfter?.[1] === 'CONSENT_REVOKED'
       && again.status === 200 && page.json?.ok === true && page.json?.applied === false
       && one(`select count(*) as c1 from private.email_coach_consent_events where athlete_user_id = ${lit(ids.u2)}::uuid`) === eventsAfter,
@@ -514,8 +525,22 @@ end`);
   const addresses = rv.rows(`select email as c1 from auth.users where email like ${lit(`f0-${TAG}-%@example.test`)}`).map((r) => r[0]);
   const leaks = seen.bodies.filter((b) => addresses.some((a) => b.includes(a)) || [...seen.tokens].some((t) => b.includes(t))
     || b.includes(WEBHOOK_SECRET) || /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]/.test(b));
+  // El recorrido completo hace 28 llamadas más 2 por cada sondeo de P.05 (depende de lo que tarden en llegar los secretos).
   check('E.13', 'Respuestas de las tres funciones sin direcciones, tokens ni el secreto del webhook',
-    leaks.length === 0 && seen.bodies.length > 30, `respuestas con fugas: ${leaks.length} de ${seen.bodies.length}`);
+    leaks.length === 0 && seen.bodies.length >= 28 + 2 * polls, `respuestas con fugas: ${leaks.length} de ${seen.bodies.length} (mínimo ${28 + 2 * polls})`);
+  report.responsesChecked = seen.bodies.length;
+
+  // --------------------------------------------------------------------------------------------- E.14 ningún proveedor
+  const transports = one(`select concat_ws('|', count(*) filter (where e.kind = 'SANDBOX_LOGGED'),
+      count(*) filter (where e.kind = 'SANDBOX_LOGGED' and e.detail ->> 'transport' is distinct from 'sandbox'),
+      count(*) filter (where coalesce(e.detail ->> 'transport', 'sandbox') <> 'sandbox' or e.kind in ('ACCEPTED', 'SENT')),
+      (select count(*) from private.email_outbox x where x.recipient_id in ${MINE} and x.mode <> 'sandbox')) as c1
+    from private.email_events e join private.email_outbox o on o.id = e.outbox_id where o.recipient_id in ${MINE}`).split('|').map(Number);
+  const secretNames = functionSecretNames();
+  report.transports = { simulated: transports[0], otherTransport: transports[2], liveRows: transports[3] };
+  check('E.14', 'Cero llamadas a proveedores: todos los envíos de la corrida salieron por el transporte de simulación (sin red), ninguna fila en live y sin clave de proveedor en las funciones',
+    transports[0] >= 8 && transports[1] === 0 && transports[2] === 0 && transports[3] === 0
+      && Array.isArray(secretNames) && !secretNames.includes('EMAIL_PROVIDER_API_KEY'), transports.join('|'));
   report.dispatchSummaries = [p1.json, p2.json, paused.json, nodeSummary].map((s) => (s ? { claimed: s.claimed, outcomes: s.outcomes,
     stopped: s.stopped, mode: s.mode, liveBlocked: s.liveBlocked, liveBlockedReason: s.liveBlockedReason } : null));
   report.addressesForLogCheck = addresses.length;
