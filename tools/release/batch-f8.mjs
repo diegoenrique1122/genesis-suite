@@ -25,6 +25,9 @@ export const BATCH_F8_PREVIOUS = Object.freeze({ version: '20261209200100', hist
 // Regresión acumulada completa y la suite de F8. La de F7.6 presupone su procesador APAGADO y en producción está encendido
 // desde la ventana de la Fase 7 (CLOSING_REPORT_F8, F.8): se apaga solo dentro de su transacción, que siempre se revierte.
 const F76_STARTS_OFF = 'update private.program_draft_settings set processing_enabled = false where id;';
+// Las métricas de F6 suman TODA la plataforma entre ayer y hoy, y producción ya tiene uso real de «Hoy» desde la Fase 7: P.23
+// contaba sus 7 tarjetas más las reales (falla igual en la copia SIN F8). Se apartan solo dentro de la transacción revertida.
+const F6_METRICS_ALONE = 'delete from private.pilot_metric_events; delete from private.triage_decisions; delete from private.pilot_nutrition_baselines;';
 export const BATCH_F8_SUITES = Object.freeze([
   ['f0', '10_characterization.sql'], ['f0', '20_plan_caps_permissions.sql'], ['onboarding', 'optional_photos_restore.sql'],
   ['f1', '10_goal_contract.sql'], ['f1', '20_notification_index.sql'],
@@ -34,7 +37,7 @@ export const BATCH_F8_SUITES = Object.freeze([
   ['evaluation', '10_evaluation_continuity.sql'], ['evaluation', '20_answers_contract.sql'],
   ['d13', '10_time_zone_catalog.sql'],
   ['f5', '10_execution_contract.sql'], ['f5', '20_training_insights.sql'], ['f5', '30_training_facts.sql'], ['f5', '40_triage_coverage_plan.sql'],
-  ['f6', '10_meal_evidence.sql'], ['f6', '20_womens_route.sql'], ['f6', '30_permissions_preferences_metrics.sql'], ['f6', '40_push_regression.sql'],
+  ['f6', '10_meal_evidence.sql'], ['f6', '20_womens_route.sql'], ['f6', '30_permissions_preferences_metrics.sql', F6_METRICS_ALONE], ['f6', '40_push_regression.sql'],
   ['f7', '10_commercial_analytics.sql'], ['f7', '20_custom_badges.sql'],
   ['f76', '10_program_drafts.sql', F76_STARTS_OFF],
   ['f8', '10_email_engine.sql'],
