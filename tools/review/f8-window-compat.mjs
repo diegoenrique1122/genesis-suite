@@ -186,7 +186,12 @@ async function waitFor(c, a, wanted) {
 }
 
 // ------------------------------------------------------------------------------------------------------- navegador
-const sink = { forbidden: 0, blocked: new Set(), errors: [], http: [], f8: { old: 0, new: 0 } };
+// La copia conserva direcciones absolutas de producción en DATOS (marca de agua de la plataforma y logo de un coach). El navegador
+// las pediría como imagen: se abortan igual que todo lo demás, pero se cuentan aparte solo si la dirección es exactamente una de
+// las guardadas. Cualquier otra petición a producción es un fallo.
+const storedImages = new Set(JSON.parse(sql(`select coalesce(json_agg(split_part(u, '?', 1)), '[]'::json)::text from (
+  select watermark_url as u from public.super_admin_settings union select brand_logo_url from public.coaches_profile) x where u like '%${FORBIDDEN_REF}%'`)));
+const sink = { forbidden: 0, forbiddenPaths: new Set(), dataImages: {}, blocked: new Set(), errors: [], http: [], f8: { old: 0, new: 0 } };
 let browser;
 const bodyOf = (request) => { try { return request.postDataJSON(); } catch { return null; } };
 const isRpc = (name, action) => (r) => r.url().includes(`/rpc/${name}`) && bodyOf(r.request())?.p_action === action;
@@ -198,7 +203,17 @@ async function session(ui, who, { vp = 'escritorio' } = {}) {
   await context.route('**/*', (route) => {
     const url = new URL(route.request().url());
     if (!/^(https?|wss?):$/.test(url.protocol)) return route.continue();
-    if (url.hostname.includes(FORBIDDEN_REF)) { sink.forbidden += 1; return route.abort(); }
+    if (url.hostname.includes(FORBIDDEN_REF)) {
+      const request = route.request();
+      if (request.method() === 'GET' && request.resourceType() === 'image' && storedImages.has(`${url.origin}${url.pathname}`)) {
+        const key = `${UIS[ui].name}:${who.label}`;
+        sink.dataImages[key] = (sink.dataImages[key] ?? 0) + 1;
+      } else {
+        sink.forbidden += 1;
+        sink.forbiddenPaths.add(`${UIS[ui].name}:${who.label}:${request.method()}:${request.resourceType()}:${redact(url.pathname).slice(0, 80)}`);
+      }
+      return route.abort();
+    }
     if ((url.hostname === '127.0.0.1' && url.port === port) || url.host === API_HOST.host) return route.continue();
     sink.blocked.add(`${UIS[ui].name}:${url.hostname}`);
     return route.abort();
@@ -515,7 +530,7 @@ try {
   fatal = error;
   log('ERROR', error.stack ?? error.message);
 } finally {
-  ok('Z.1', 'red: 0 peticiones a producción y sin errores de página en las dos interfaces', '0/0', `${sink.forbidden}/${sink.errors.length}`);
+  ok('Z.1', `red: 0 peticiones a producción y sin errores de página en las dos interfaces (aparte, imágenes guardadas en los datos copiados, abortadas: ${JSON.stringify(sink.dataImages)})${sink.forbidden ? ` → ${[...sink.forbiddenPaths].slice(0, 6).join(' | ')}` : ''}`, '0/0', `${sink.forbidden}/${sink.errors.length}`);
   await browser?.close().catch(() => {});
   for (const server of servers) server?.kill();
   try {
@@ -537,7 +552,7 @@ try {
 }
 const failed = results.filter((r) => !r.pass);
 writeFileSync(join(OUT, 'report.json'), `${JSON.stringify({ at: new Date().toISOString(), lab: `${lab.F0_LAB.id} (Docker, copia restaurada de producción)`,
-  old_ui_commit: OLD_COMMIT, candidate_commit: CANDIDATE, run: RUN, results, timings, cleanup: cleaned, blocked_hosts: [...sink.blocked],
+  old_ui_commit: OLD_COMMIT, candidate_commit: CANDIDATE, run: RUN, results, timings, cleanup: cleaned, blocked_hosts: [...sink.blocked], data_images_aborted: sink.dataImages,
   http_errors: sink.http, page_errors: sink.errors.slice(0, 10), fatal: fatal ? redact(fatal.message) : null }, null, 2)}\n`);
 log(`F8 ventana en la copia · ${results.length - failed.length}/${results.length} PASS · ${OUT.replace(REPO, '.')}`);
 process.exit(fatal || failed.length ? 1 : 0);
