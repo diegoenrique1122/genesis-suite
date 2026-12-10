@@ -13,7 +13,7 @@ import {
   Users, ShieldAlert, CheckCircle2,
   Trash2, PauseCircle, PlayCircle, Loader2,
   Eye, Palette, UserCheck, RefreshCcw, Settings,
-  Upload, AtSign, LayoutDashboard, Globe, Edit3, BarChart3, Funnel
+  Upload, AtSign, LayoutDashboard, Globe, Edit3, BarChart3, Funnel, Mail
 } from 'lucide-react';
 import LocaleToggle from '../components/LocaleToggle';
 import { useLocale } from '../contexts/LocaleContext';
@@ -30,6 +30,8 @@ import { useSessionState } from '../session/sessionStore.js';
 
 // F7.2 de diciembre: «Embudos y cohortes» se descarga solo al abrir su vista; el resumen, los atletas y los ajustes no la cargan.
 const CommercialAnalyticsPanel = lazy(() => import('../components/CommercialAnalyticsPanel'));
+// F8 de diciembre: «Campañas» (plataforma → coaches con permiso) también se descarga solo al abrir su vista.
+const EmailCampaignsPanel = lazy(() => import('../components/email/EmailCampaignsPanel.jsx'));
 
 const ADMIN_THEMES = [
   { id: 'dark', name: 'Dark Genesis', bg: 'bg-[#0a0a0a]', card: 'bg-[#111111]', border: 'border-neutral-800', text: 'text-white', accent: 'text-[#dfff00]' },
@@ -678,6 +680,7 @@ export default function SuperAdminDashboard() {
     SETTINGS: copy('Ajustes', 'Settings'),
     METRICS: copy('Métricas del piloto', 'Pilot metrics'),
     ANALYTICS: copy('Embudos y cohortes', 'Funnels and cohorts'),
+    CAMPAIGNS: copy('Campañas', 'Campaigns'),
   };
   const navigation = [
     { id: 'DASHBOARD', icon: LayoutDashboard },
@@ -685,6 +688,7 @@ export default function SuperAdminDashboard() {
     { id: 'SETTINGS', icon: Settings },
     { id: 'METRICS', icon: BarChart3 },
     { id: 'ANALYTICS', icon: Funnel },
+    { id: 'CAMPAIGNS', icon: Mail },
   ].map((item) => ({ ...item, label: viewLabels[item.id], active: activeTab === item.id, onSelect: () => setActiveTab(item.id) }));
   // Cobertura de la paleta: lo cargado por las lecturas del panel (sin paginar: acotado por el máximo de filas de la API).
   const paletteCoverage = copy(`${athletes.length} atletas y ${allCoaches.length} coaches cargados`, `${athletes.length} athletes and ${allCoaches.length} coaches loaded`);
@@ -998,6 +1002,11 @@ export default function SuperAdminDashboard() {
         {activeTab === 'ANALYTICS' && (
           <Suspense fallback={<div className="flex justify-center py-10" role="status"><GenesisLoading /></div>}>
             <CommercialAnalyticsPanel scope="ADMIN" onOpenCoach={openCoachDetail} />
+          </Suspense>
+        )}
+        {activeTab === 'CAMPAIGNS' && (
+          <Suspense fallback={<div className="flex justify-center py-10" role="status"><GenesisLoading /></div>}>
+            <EmailCampaignsPanel scope="PLATFORM" />
           </Suspense>
         )}
 

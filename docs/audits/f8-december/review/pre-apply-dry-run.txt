@@ -1,0 +1,2 @@
+F8 · ensayo de aplicación en revisión: correcto y revertido (8de5e838b599 y dd2e5377adb0…).
+  dentro del ensayo: huella = estado f8 probado en Docker; filas previas sin cambios; solo las 15 tablas de F8 (ajustes apagados y clave de tokens) y 1 trabajo de cron; catálogo de revisión sin cambios después

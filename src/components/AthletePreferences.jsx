@@ -1,10 +1,12 @@
 import { uiText } from '../i18n/interfaceText.js';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Check, Globe2, Loader2, Ruler, X } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { useLocale } from '../contexts/LocaleContext';
 import { useTheme } from '../contexts/ThemeContext';
-import EmailPreferencesPanel from './EmailPreferencesPanel';
+
+// F8 de diciembre: las preferencias de correo (con los permisos por coach) se descargan al abrir este panel, no con el portal.
+const EmailPreferencesPanel = lazy(() => import('./EmailPreferencesPanel'));
 
 const COPY = {
   es: {
@@ -161,7 +163,13 @@ export default function AthletePreferences({ onClose }) {
             </button>
 
             <div className="border-t border-neutral-800 pt-6">
-              <EmailPreferencesPanel brandColor={brandColor} />
+              <Suspense fallback={(
+                <p className="flex items-center gap-2 text-xs text-neutral-400" role="status">
+                  <Loader2 size={14} className="animate-spin" aria-hidden="true" />{uiText('Cargando preferencias de correo…', locale)}
+                </p>
+              )}>
+                <EmailPreferencesPanel brandColor={brandColor} />
+              </Suspense>
             </div>
           </div>
         )}

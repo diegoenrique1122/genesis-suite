@@ -14,6 +14,7 @@
 //    lectura del 9 dic 2026, pg_cron 1.6.4, http 1.6 y el trabajo genesis-push-delivery-every-minute. Se crea igual que en
 //    la migración, con los mismos esquemas, nombre, horario y orden. Sin secretos de Vault en la copia, el disparo del push
 //    sale sin llamar a nadie (GENESIS_PUSH_DISPATCH_NOT_CONFIGURED). No cambia datos ni el catálogo de public/private.
+//    Si el historial incluye también 20261209200100 (disparo de F7.6), se crea su trabajo igual que en esa migración.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -69,18 +70,23 @@ console.log(`  ✓ zonas horarias: pg_timezone_names = copia D13 (${live} nombre
 
 // 3. pg_cron, http y el trabajo del push
 const PUSH_SCHEDULE = '20261128051632';
+const DRAFTS_SCHEDULE = '20261209200100';
 const history = JSON.parse(readFileSync(join(backupDir, 'history.json'), 'utf8'));
 if (history.some((row) => String(row.version) === PUSH_SCHEDULE)) {
+  const drafts = history.some((row) => String(row.version) === DRAFTS_SCHEDULE);
   const r = docker(['exec', '-i', F0_LAB.container, 'psql', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-q'], [
     'create extension if not exists pg_cron with schema pg_catalog;',
     'create extension if not exists http with schema extensions;',
     "select cron.schedule('genesis-push-delivery-every-minute','* * * * *','select private.genesis_dispatch_push_queue();')",
     "  where not exists (select 1 from cron.job where jobname = 'genesis-push-delivery-every-minute');",
+    ...(drafts ? ["select cron.schedule('genesis-program-drafts-every-minute','* * * * *','select private.genesis_dispatch_program_drafts();')",
+      "  where not exists (select 1 from cron.job where jobname = 'genesis-program-drafts-every-minute');"] : []),
   ].join('\n'));
   if (r.status !== 0) fail(`no se pudieron crear pg_cron, http o el trabajo del push: ${r.stderr.slice(0, 400)}`);
   const [ext, jobs] = queryLocal(`select (select string_agg(extname || ' ' || extversion, ', ' order by extname) from pg_extension where extname in ('pg_cron', 'http')),
     (select string_agg(jobname || ' (' || schedule || ')', ', ' order by jobname) from cron.job)`.replace(/\s+/g, ' '))[0];
-  if (ext !== 'http 1.6, pg_cron 1.6.4' || jobs !== 'genesis-push-delivery-every-minute (* * * * *)') fail(`programador distinto de producción: ${ext} · ${jobs}`);
+  const expectedJobs = `${drafts ? 'genesis-program-drafts-every-minute (* * * * *), ' : ''}genesis-push-delivery-every-minute (* * * * *)`;
+  if (ext !== 'http 1.6, pg_cron 1.6.4' || jobs !== expectedJobs) fail(`programador distinto de producción: ${ext} · ${jobs}`);
   console.log(`  ✓ programador como en producción: ${ext}; trabajo ${jobs}`);
 } else {
   console.log(`  · el historial del respaldo no incluye ${PUSH_SCHEDULE}: sin pg_cron ni http, como en el origen`);

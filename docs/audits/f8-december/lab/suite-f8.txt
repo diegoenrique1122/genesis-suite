@@ -1,0 +1,75 @@
+F0 SQL/RLS · destino: Docker local genesis-f8 (puerto 54552)
+
+▶ 10_email_engine.sql (1.3 s)
+  ✓ F8-01  Instalación en reposo: procesamiento apagado, sin pausa, modo sandbox, cuotas 100/3000/100, frecuencia 2/6, cron registrado
+  ✓ F8-02  El modo «live» no puede activarse en este lote (CHECK email_settings_sandbox_only)
+  ✓ F8-03  Sin acceso de cliente: tablas privadas (ni service_role), procesador, baja y webhook solo service_role; estudio solo authenticated; anon nada
+  ✓ F8-10  Ignición y Evolución sin módulo en el servidor (también al escribir); un atleta tampoco entra
+  ✓ F8-11  Coach Élite: propietario COACH con su marca saneada, modo SANDBOX, 6 reglas apagadas, segmentos propios y sin ajustes globales
+  ✓ F8-12  Super Admin: plataforma (Genesis) con la bienvenida apagada, segmentos de coaches y ajustes sin el modo de entrega
+  ✓ F8-13  Cada dueño solo gobierna sus reglas; los ajustes globales son solo del Super Admin y se validan
+  ✓ F8-20  El seguimiento con ámbito exige antes la categoría COACH_FOLLOW_UP de F6
+  ✓ F8-21  La pantalla nombra a un coach concreto: si no es el actual, no se aplica (COACH_CHANGED)
+  ✓ F8-22  Atleta de un coach Evolución: no elegible en la lectura y el servidor rechaza la concesión
+  ✓ F8-23  Concesión con ámbito del coach actual: versión del texto, origen SETTINGS e historial
+  ✓ F8-24  Ajustes: el coach no tiene consentimientos con ámbito; el Super Admin no aplica; propósito e idioma validados
+  ✓ F8-25  «Artículos y ofertas» de Genesis nunca autoriza a un coach; la plataforma no escribe a atletas; F6 sin ámbito no basta
+  ✓ F8-30  Con el procesamiento apagado el escaneo no hace nada
+  ✓ F8-31  Activar reglas NUNCA encola la cartera antigua (programa, insignia, hito e inactividad anteriores a la activación)
+  ✓ F8-32  Auditoría mínima de reglas: quién activó cada una, sin datos personales
+  ✓ F8-33  Hechos nuevos: programa activado e insignia se encolan con consentimiento; sin ámbito o sin consentimiento quedan omitidos con su motivo (y sin la nota privada)
+  ✓ F8-34  Deduplicación: reescanear no repite (propietario, hecho, destinatario y propósito)
+  ✓ F8-35  Hito S4: un envío por programa cuando el día 28 local llega tras la activación; el hito antiguo no entra
+  ✓ F8-36  Inactividad de F4 (72 h): un episodio por ancla cuando el umbral se cruza tras la activación; la cartera ya inactiva no entra
+  ✓ F8-37  Al reclamar se revalida el hecho: una inactividad que aún no ocurre se omite (EVENT_NO_LONGER_VALID)
+  ✓ F8-40  Reclamo: id de envío estable, modo sandbox, destinatario verificado, marca del coach, nombre de pila y token de baja (43) en lo no operativo
+  ✓ F8-41  SANDBOX_LOGGED cierra el envío simulado sin conservar el mensaje; un «aceptado» real sobre un envío simulado se rechaza; el detalle se sanea
+  ✓ F8-42  Una liquidación con otro arriendo no toca un envío en curso (LEASE_LOST)
+  ✓ F8-43  Error transitorio: vuelve a la cola con espera, conserva id y entradas congeladas y libera su unidad de cuota
+  ✓ F8-44  Reintento: mismo id de envío, mismo destinatario y mismo token (HMAC del id); intento 2
+  ✓ F8-45  Resultado incierto dentro de la ventana de idempotencia: se reconcilia reintentando con el MISMO id (UNCERTAIN_RECONCILE)
+  ✓ F8-46  Cambio de correo entre intentos: un reintento nunca cambia de dirección; si el anterior pudo llegar queda «uncertain» (EMAIL_CHANGED)
+  ✓ F8-47  Incierto fuera de la ventana de idempotencia (23 h): no se reintenta; queda «uncertain» sin copia del mensaje
+  ✓ F8-48  Caída entre el envío y su registro: el arriendo vencido se recupera y se reintenta con el MISMO id; la respuesta tardía del proceso caído no pisa el intento nuevo
+  ✓ F8-49  Respuesta tardía con el envío ya devuelto a la cola: se aplica (no se repite lo que el transporte ya registró)
+  ✓ F8-50  Fallos definitivos: agotar intentos (MAX_ATTEMPTS), rechazo del proveedor y plantilla inválida; todos liberan su cuota
+  ✓ F8-51  Cuota del proveedor: espera al siguiente día UTC sin gastar intento; conflicto de idempotencia: «uncertain» (no se reenvía a ciegas)
+  ✓ F8-52  Procesador: arriendo obligatorio, acciones y resultados validados, envío inexistente sin efecto
+  ✓ F8-53  Pausa global y procesamiento apagado: nada se reclama ni se escanea; lo pendiente espera intacto
+  ✓ F8-54  Baja entre encolar y enviar: la revocación en F6 se detecta al reclamar (NO_CONSENT); la de Ajustes de F8 omite lo pendiente al instante
+  ✓ F8-55  Correo sin verificar: se omite con su motivo antes de encolar (EMAIL_UNVERIFIED)
+  ✓ F8-56  Frecuencia por destinatario: lo que excede se aplaza con motivo visible; si caducaría antes, se omite (FREQUENCY_LIMIT)
+  ✓ F8-57  Cuotas: la global diaria detiene los envíos y aplaza al día siguiente TODO lo revisado en la vuelta, con motivo; la del propietario solo frena a ese coach (otro sigue)
+  ✓ F8-100 Motivos de espera: el Centro de mando cuenta por motivo lo que sigue en cola (cuota del remitente) aparte de lo omitido, en automatizaciones y campañas
+  ✓ F8-101 Más hechos que el límite por vuelta (510 insignias en la ventana, límite 500): la primera vuelta toma 500 y la segunda los 10 restantes; ninguno se pierde ni se duplica
+  ✓ F8-60  Contenido validado al guardar: solo HTTPS (sin http, javascript: ni usuario en el enlace), límites, campos e idiomas cerrados; segmento propio
+  ✓ F8-61  Borrador versionado: guardar con la versión vigente avanza; una versión vieja no pisa (CONFLICT)
+  ✓ F8-62  Audiencia agregada antes de confirmar: total, elegibles y exclusiones por motivo, con límites y marca de simulación, sin direcciones
+  ✓ F8-63  Programar exige confirmación, congela contenido y criterio (revisión 1 con huella) y bloquea la edición; queda auditado
+  ✓ F8-64  Materializar: SENDING; encola a quien dio consentimiento de ofertas a ESE coach; el opt-in de Genesis (a3) no autoriza
+  ✓ F8-65  Pausa: lo pendiente de la campaña no se reclama (sigue en cola) y queda auditada
+  ✓ F8-66  Reanudar: se reclama con el contenido CONGELADO en el idioma de cada persona (es/en) y token de ofertas del coach
+  ✓ F8-67  Sin pendientes, la campaña se completa sola
+  ✓ F8-68  Cancelar: lo pendiente se omite (CAMPAIGN_CANCELLED) y queda auditado con el recuento
+  ✓ F8-69  Duplicar crea un BORRADOR con el contenido congelado; solo un borrador nunca programado se elimina
+  ✓ F8-70  Coach ajeno y Super Admin no ven ni tocan campañas de otro propietario (responde como inexistente)
+  ✓ F8-71  Campaña de plataforma: solo coaches con «artículos y ofertas» de F6 (marca Genesis); los atletas nunca entran
+  ✓ F8-72  Segmentos de capacidad por estado actual: cerca (≥ 80 %) y al tope del plan
+  ✓ F8-73  Rebaja de Élite: la campaña programada pasa a pausa (LICENSE_NOT_ELITE), lo pendiente se omite y el estudio se cierra
+  ✓ F8-80  DESCRIBE (página GET) no cambia nada: propósito y remitente, sin direcciones ni ids
+  ✓ F8-81  APPLY de un clic: retira SOLO ese propósito con ese coach (versión y origen UNSUBSCRIBE), omite lo pendiente y es idempotente
+  ✓ F8-82  Baja de «artículos y ofertas» de Genesis desde la página: reutiliza las preferencias de F6 y su historial (origen UNSUBSCRIBE)
+  ✓ F8-83  Tokens: formato, canal y acción validados; caducado; tras un cambio de correo el enlace deja de valer y APPLY lo revoca para siempre
+  ✓ F8-90  Webhook: se deduplica por id de evento ANTES de tocar estados; entregado sobre simulado (modo intacto)
+  ✓ F8-91  Los estados solo avanzan (un «enviado» tardío no retrocede) y un evento real nunca toca un envío simulado
+  ✓ F8-92  Rebote temporal sin efecto; rebote definitivo → «bounced» y supresión de la dirección (por hash): nada más se le envía
+  ✓ F8-93  Queja → «complained» y supresión (COMPLAINT)
+  ✓ F8-94  Webhook: proveedor, id y tipo validados; un evento sin envío conocido queda registrado sin efecto
+  ✓ F8-95  Reasignación: se cierran los consentimientos con el coach anterior (REASSIGNMENT), se omite lo pendiente y nada se presume para el nuevo
+  ✓ F8-96  Baja de todo (Ajustes): F6 promocional y TODOS los consentimientos con ámbito fuera; lo operativo intacto; pendientes omitidos; F6 sigue leyendo
+  ✓ F8-97  Bienvenida del coach: operativa de plataforma, una por alta aprobada tras activar; sin token de baja ni límite de frecuencia; respeta el «no» operativo de F6
+  ✓ F8-98  Disparo periódico: apagado o en pausa no llama a nada; solo lo ejecuta pg_cron (sin permisos de cliente ni service_role)
+  ✓ F8-99  Sin direcciones en eventos, auditoría ni vistas del estudio; solo lo pendiente conserva la copia congelada del mensaje
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · local: 69/69 comprobaciones correctas, 0 fallos.

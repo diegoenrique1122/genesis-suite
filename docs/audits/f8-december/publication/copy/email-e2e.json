@@ -1,0 +1,138 @@
+{
+  "at": "2026-12-10T15:53:17.885Z",
+  "lab": "genesis-restore",
+  "timings": {
+    "E.02": 93843,
+    "E.07": 47134,
+    "E.08": 57261,
+    "E.10": 107442,
+    "E.11": 355
+  },
+  "kongLogsContainOneClickToken": true,
+  "dispatchSummaries": [
+    {
+      "claimed": 0,
+      "outcomes": {},
+      "stopped": null,
+      "mode": "sandbox",
+      "liveBlocked": true
+    },
+    {
+      "claimed": 3,
+      "outcomes": {
+        "SANDBOX_LOGGED": 3
+      },
+      "stopped": "QUOTA_GLOBAL_DAILY",
+      "mode": "sandbox",
+      "liveBlocked": true
+    },
+    {
+      "claimed": 0,
+      "outcomes": {},
+      "stopped": "GLOBAL_PAUSE",
+      "mode": "sandbox",
+      "liveBlocked": true
+    },
+    {
+      "claimed": 1,
+      "outcomes": {
+        "SANDBOX_LOGGED": 1
+      },
+      "stopped": null,
+      "mode": "sandbox",
+      "liveBlocked": true
+    }
+  ],
+  "results": [
+    {
+      "id": "P.01",
+      "description": "Procesador servido: con la clave secreta responde 200, procesamiento apagado, simulación y live BLOQUEADO (proyecto local)",
+      "ok": true
+    },
+    {
+      "id": "P.02",
+      "description": "Procesador: sin clave, anónima o publicable → 401; GET → 405; cuerpo inválido → 400",
+      "ok": true
+    },
+    {
+      "id": "P.03",
+      "description": "Webhook: sin firma → 400, firma de otro secreto → 401, fuera de plazo → 401, GET → 405; nada registrado",
+      "ok": true
+    },
+    {
+      "id": "P.04",
+      "description": "Baja: GET → 200 texto sin redirección ni eco del token; preflight CORS de la página permitido",
+      "ok": true
+    },
+    {
+      "id": "P.05",
+      "description": "Secretos del disparo en Vault (URL interna del laboratorio y clave secreta), sin imprimirlos",
+      "ok": true
+    },
+    {
+      "id": "E.01",
+      "description": "Activar reglas no encola la cartera antigua (premio de hace 2 días, programa de hace 10): escaneo hecho y cero envíos",
+      "ok": true
+    },
+    {
+      "id": "E.02",
+      "description": "Premio nuevo → el cron lo encola y lo despacha la función real: SANDBOX_LOGGED, transporte de simulación, live bloqueado, sin id del proveedor y sin instantánea",
+      "ok": true
+    },
+    {
+      "id": "E.03",
+      "description": "Webhook firmado: entregado (simulado) aplicado una vez; el mismo id de evento repetido es duplicado y no cambia estados",
+      "ok": true
+    },
+    {
+      "id": "E.04",
+      "description": "Baja: GET y la página (DESCRIBE) no cambian nada; muestran propósito y remitente sin direcciones",
+      "ok": true
+    },
+    {
+      "id": "E.05",
+      "description": "Baja de un clic (POST sin sesión): retira el seguimiento de ESE coach, omite lo pendiente (CONSENT_REVOKED) y es idempotente",
+      "ok": true
+    },
+    {
+      "id": "E.06",
+      "description": "Baja: token desconocido → 400 sin pistas; POST sin el cuerpo de RFC 8058 → 400 sin tocar la base",
+      "ok": true
+    },
+    {
+      "id": "E.07",
+      "description": "Caída entre envío y registro: el arriendo vence, el cron lo recupera y lo reenvía con el MISMO id (intento 2, mismo token)",
+      "ok": true
+    },
+    {
+      "id": "E.08",
+      "description": "Aceptación incierta: queda en cola para reconciliar (UNCERTAIN_RECONCILE) y se reintenta con el MISMO id hasta registrarse",
+      "ok": true
+    },
+    {
+      "id": "E.09",
+      "description": "Dos procesadores a la vez con cuota global corta: exactamente 3 envíos, 3 diferidos con motivo QUOTA_GLOBAL_DAILY, nadie reclamado dos veces",
+      "ok": true
+    },
+    {
+      "id": "E.10",
+      "description": "Pausa global: ni el escaneo, ni el procesador, ni el cron actúan durante más de un minuto (GLOBAL_PAUSE); al reanudar sale",
+      "ok": true
+    },
+    {
+      "id": "E.11",
+      "description": "Rebote definitivo por webhook firmado: envío «bounced», dirección suprimida (por hash) y lo siguiente se omite con su motivo",
+      "ok": true
+    },
+    {
+      "id": "E.12",
+      "description": "El mismo procesador en Node con un espía de red y live pedido: cero llamadas fuera de la API local; registra en simulación",
+      "ok": true
+    },
+    {
+      "id": "E.13",
+      "description": "Respuestas de las tres funciones y logs del Edge Runtime sin direcciones, tokens, secreto del webhook ni clave",
+      "ok": true
+    }
+  ]
+}

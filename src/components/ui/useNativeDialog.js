@@ -3,14 +3,17 @@
 // el diálogo se monte después, p. ej. tras una pantalla de carga).
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export function useNativeDialog(open, onClose) {
+// F8: `initialFocus` (opcional) es una ref al control que recibe el foco al abrir; sin ella, el navegador elige el primero.
+export function useNativeDialog(open, onClose, { initialFocus = null } = {}) {
   const [node, setNode] = useState(null);
   const opener = useRef(null);
   const closeRef = useRef(onClose);
+  const focusRef = useRef(initialFocus);
 
   useEffect(() => {
     closeRef.current = onClose;
-  }, [onClose]);
+    focusRef.current = initialFocus;
+  }, [onClose, initialFocus]);
 
   useEffect(() => {
     if (!node) return undefined;
@@ -37,6 +40,7 @@ export function useNativeDialog(open, onClose) {
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (typeof node.showModal === 'function') node.showModal();
       else node.setAttribute('open', '');
+      focusRef.current?.current?.focus({ preventScroll: true });
     } else if (!open && node.open) {
       if (typeof node.close === 'function') node.close();
       else node.removeAttribute('open');

@@ -1,0 +1,11 @@
+Herramienta de reversión con una fila de F8 (supresión sintética) en la copia genesis-restore, 10 dic 2026
+
+  antes       historial 104 · 1 supresión
+  revert dispatch (ensayo)   huella = motor sin disparo · archivos 0 · F6 y los demás trabajos de cron intactos
+  revert all (ensayo)        huella = base sin F8 · archivos 15 · F6 y los demás trabajos de cron intactos
+  revert all --execute       historial 102 · 15 tablas archivadas · trabajo de cron de F8 0
+  después     1 supresión en private.f8_archive_email_suppressions · cron de push y de borradores presentes
+              procesador de F7.6 activado · preferencias de F6 con la misma huella
+  apply-batch con las huellas anteriores: se NIEGA a reaplicar (las 15 tablas archivadas cambian el catálogo: 87 en vez de 72).
+              Reaplicar tras revertir con filas exige un respaldo y un ensayo nuevos. La migración recupera lo archivado
+              (migration-cycle.txt, B.7–B.11).

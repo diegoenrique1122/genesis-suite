@@ -1,0 +1,18 @@
+F8 · escala con 149 atletas en genesis-f8 · c27caad (e0f1a1)
+  ✓ S.0        punto de partida: F8 instalada, procesamiento apagado, sin pausa y en simulación · procesamiento false · pausa false · sandbox
+  ✓ S.data     datos: 149 atletas con plaza e historia previa; 143 con permiso de ofertas de su coach · 149 atletas · 143 permisos · 830 ms
+  ✓ S.1        activar las 6 automatizaciones con 149 atletas con historia (inactivos según F4, S4 ya cruzado, insignias previas): el escaneo no encola nada · reglas 6 · filas 0 · inactivos 149 · S4 cruzado 149 · insignias 149 · catálogo de zonas cargada en la transacción
+  ✓ S.1t       tiempo del escaneo con las 6 reglas y 149 atletas (catálogo de zonas como en revisión) < 2 s, muy por debajo del minuto del disparo · 103 ms
+  ✓ D13.overview HTTP directo OVERVIEW del coach (149 atletas): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados · media 14.7 · p95 20.9 · máx 23.6 ms · 2303 B · errores 0 · agotados 0
+  ✓ D13.audience HTTP directo CAMPAIGN_AUDIENCE de «Todos mis atletas» (149): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados · media 26.2 · p95 34.7 · máx 37.2 ms · 337 B · errores 0 · agotados 0
+  ✓ S.2        audiencia agregada a escala: 149 en total, 140 elegibles; 6 sin permiso del coach y 3 suprimidas; sin datos por persona · {"total":149,"eligible":140,"excluded":{"NO_CONSENT":6,"SUPPRESSED":3}}
+  ✓ S.3        campaña a 149: 149 filas (140 en cola y 9 omitidas); con la cuota global a 100, 100 simulados con send_id y token únicos y 40 en cola hasta el día siguiente con QUOTA_GLOBAL_DAILY · queued:QUOTA_GLOBAL_DAILY=40,sandbox_logged:-=100,skipped:NO_CONSENT=6,skipped:SUPPRESSED=3 · lotes 12 · materializar 60 ms · reclamar 207 ms (máx 41) · liquidar 51 ms
+  ✓ S.3t       tiempos del procesamiento a escala: materializar < 2 s y cada reclamo < 1 s · materializar 60 ms · reclamo más lento 41 ms
+  ✓ D13.overview2 HTTP directo OVERVIEW del coach con la campaña procesada: media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados · media 15.1 · p95 18.9 · máx 21.9 ms · 2660 B · errores 0 · agotados 0
+  ✓ S.4        el Centro de mando lo explica: 100 simulados, 40 en espera con su motivo (deferredReasons) y 9 omitidos con el suyo · {"status":"SENDING","stats":{"queued":40,"skipped":9,"sandbox_logged":100},"deferredReasons":{"QUOTA_GLOBAL_DAILY":40},"skippedReasons":{"NO_CONSENT":6,"SUPPRESSED":3}}
+  ✓ S.K        paquete compilado contra el laboratorio, sin el ref de producción ni el de revisión · 4 s
+  ✓ S.5        interfaz a escala: «Campañas» muestra la campaña en espera con su motivo; la revisión de un borrador a 149 muestra la audiencia agregada sin lista de personas · {"card":{"status":"SENDING","stats":{"simulated":100,"queued":40,"skipped":9},"deferred":{"QUOTA_GLOBAL_DAILY":40},"deferredLabels":["Cuota diaria global"],"reasons":{"NO_CONSENT":6,"SUPPRESSED":3}},"audience":{"total":149,"eligible":140,"excluded":9,"reasons":{"NO_CONSENT":6,"SUPPRESSED":3},"names"
+  ✓ S.5t       tiempos de interfaz (respuesta → pintado) < 2 s en cada muestra; clic → listo se informa aparte · «Campañas» interfaz media 53.7 (máx 57) ms, total media 909 ms · revisión interfaz media 46.3 (máx 54) ms, clic → listo media 123.3 ms
+  ✓ EXT        ninguna petición a otro host que la aplicación y la API del laboratorio; ninguna a producción ni a revisión · ninguna externa · prohibidas 0
+  ✓ CLEAN      limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage), ajustes y cuotas restaurados · sin diferencias
+F8 · escala: 16/16 correctas · C:\Users\diego\genesis-f8\.lab\f8\scale\e0f1a1\f8-scale-e0f1a1.json

@@ -1,0 +1,8 @@
+F8 revisión · estado del catálogo: base
+  huella 281|82|52|72|ba96c713fa29b48b571c5a4008590e91|e0995e2c01eea2db2a1e02e48b615382|b4ac2d6c32c773eaec021cd5dd556429|7f9fb3ee301cab6d042932913af64371|6e33a33d9fcf6571a636587995459bea|9ddddb2d06222d719300f13fff49bacc
+  versiones previa/F8 registradas: 20261209200100 · historial: 108 (última 20261209200100) · cuentas f0-*/qa-f8-* residuales: 0
+  tablas F8: no · RPC: no · disparo: no · trabajo cron: 0 · archivo f8_archive_*: no
+  secretos de Vault de F8: 0/2
+  funciones: genesis-email-dispatch: no · genesis-email-unsubscribe: no · genesis-email-webhook: no
+  secretos de funciones (solo nombres): ninguno propio
+  huellas medidas en Docker: iguales a este script

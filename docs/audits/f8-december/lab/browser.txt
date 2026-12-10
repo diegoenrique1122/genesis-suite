@@ -1,0 +1,126 @@
+F8 · correos en el navegador en genesis-f8 · 07a937e (5336d0)
+  ✓ K0               paquete compilado contra el laboratorio, sin el ref de producción ni el de revisión; candidata 07a937e · 76 archivos
+  ✓ H.setup          preparación: la campaña del coach se programa, se materializa y sus 4 envíos se simulan (SANDBOX_LOGGED); tokens de baja de los 4 destinatarios; una segunda campaña queda con sus 4 envíos en cola por la cuota diaria del coach · 4 simulados · COMPLETED · 4 tokens · en espera 4/4 · SENDING
+  · dark/es recorrido
+  · dark/en recorrido
+  · light/es recorrido
+  · light/en recorrido
+  ✓ N.view           view: cada control y grupo tiene nombre accesible (árbol de Chromium) · 11 controles y grupos (desplegables nombrados por su resumen: Por qué esperan algunos envíos, Motivos de omisión, Why some sends are waiting, Skip reasons)
+  ✓ T.view           view: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.17:1 «Nueva campaña» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)
+  ✓ F.view           view: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 17/19/21/23 paradas; anillo mínimo 5.34:1
+  ✓ G.view           view: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.view           view: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ X.view           view: al final de la página nada fijo (p. ej. el dock de mensajería) tapa un control (390 y 1280 px) · 58 controles comprobados en la mitad inferior
+  ✓ L.view           view: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.view           view: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.view           view: tema aplicado (el del coach o el del Super Admin; la página pública usa el de Genesis)
+  ✓ N.editor         editor: cada control y grupo tiene nombre accesible (árbol de Chromium) · 24 controles y grupos
+  ✓ T.editor         editor: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.17:1 «Guardar borrador» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)
+  ✓ I.editor         editor: iconos de controles sin texto ≥ 3:1 · mínimo 17.93:1 «Cerrar» (light-es-desktop)
+  ✓ B.editor         editor: cada campo de texto se identifica por su borde o su relleno ≥ 3:1 · mínimo 5.66:1 «Nombre internoSolo lo ve» (light-es-desktop)
+  ✓ F.editor         editor: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 18 paradas; anillo mínimo 5.83:1
+  ✓ G.editor         editor: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.editor         editor: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ X.editor         editor: al final de la página nada fijo (p. ej. el dock de mensajería) tapa un control (390 y 1280 px) · 32 controles comprobados en la mitad inferior
+  ✓ L.editor         editor: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.editor         editor: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.editor         editor: tema aplicado (el del coach o el del Super Admin; la página pública usa el de Genesis)
+  ✓ N.review         review: cada control y grupo tiene nombre accesible (árbol de Chromium) · 9 controles y grupos (desplegables nombrados por su resumen: Vista previa, Preview)
+  ✓ T.review         review: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.66:1 «En el segmento» dt (light-es-desktop)
+  ✓ I.review         review: iconos de controles sin texto ≥ 3:1 · mínimo 17.93:1 «Cerrar» (light-es-desktop)
+  ✓ F.review         review: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 11/5 paradas; anillo mínimo 4.74:1
+  ✓ G.review         review: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.review         review: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ X.review         review: al final de la página nada fijo (p. ej. el dock de mensajería) tapa un control (390 y 1280 px) · 72 controles comprobados en la mitad inferior
+  ✓ L.review         review: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.review         review: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.review         review: tema aplicado (el del coach o el del Super Admin; la página pública usa el de Genesis)
+  ✓ N.viewer         viewer: cada control y grupo tiene nombre accesible (árbol de Chromium) · 12 controles y grupos
+  ✓ T.viewer         viewer: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.66:1 «Audiencia» dt (light-es-desktop)
+  ✓ I.viewer         viewer: iconos de controles sin texto ≥ 3:1 · mínimo 17.93:1 «Cerrar» (light-es-desktop)
+  ✓ F.viewer         viewer: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 8 paradas; anillo mínimo 5.83:1
+  ✓ G.viewer         viewer: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.viewer         viewer: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ X.viewer         viewer: al final de la página nada fijo (p. ej. el dock de mensajería) tapa un control (390 y 1280 px) · 4 controles comprobados en la mitad inferior
+  ✓ L.viewer         viewer: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.viewer         viewer: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.viewer         viewer: tema aplicado (el del coach o el del Super Admin; la página pública usa el de Genesis)
+  ✓ N.cancel         cancel: cada control y grupo tiene nombre accesible (árbol de Chromium) · 4 controles y grupos
+  ✓ T.cancel         cancel: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.17:1 «Cancelar campaña» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)
+  ✓ I.cancel         cancel: iconos de controles sin texto ≥ 3:1 · mínimo 17.93:1 «Cerrar» (light-es-desktop)
+  ✓ F.cancel         cancel: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 3 paradas; anillo mínimo 5.83:1
+  ✓ G.cancel         cancel: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.cancel         cancel: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ X.cancel         cancel: al final de la página nada fijo (p. ej. el dock de mensajería) tapa un control (390 y 1280 px) · 12 controles comprobados en la mitad inferior
+  ✓ L.cancel         cancel: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.cancel         cancel: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.cancel         cancel: tema aplicado (el del coach o el del Super Admin; la página pública usa el de Genesis)
+  ✓ N.consents       consents: cada control y grupo tiene nombre accesible (árbol de Chromium) · 8 controles y grupos
+  ✓ T.consents       consents: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.31:1 «Coach Correo QA solo puede escribirte po» p.genesis-em-consent__note (light-es-desktop)
+  ✓ F.consents       consents: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 5 paradas; anillo mínimo 4.86:1
+  ✓ G.consents       consents: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.consents       consents: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ X.consents       consents: al final de la página nada fijo (p. ej. el dock de mensajería) tapa un control (390 y 1280 px) · 32 controles comprobados en la mitad inferior
+  ✓ L.consents       consents: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.consents       consents: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.consents       consents: tema aplicado (el del coach o el del Super Admin; la página pública usa el de Genesis)
+  ✓ N.unsub          unsub: cada control y grupo tiene nombre accesible (árbol de Chromium) · 5 controles y grupos
+  ✓ T.unsub          unsub: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 7.67:1 «Los avisos operativos de tu cuenta (segu» p.genesis-unsub__note (dark-es-desktop)
+  ✓ F.unsub          unsub: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 4 paradas; anillo mínimo 16.58:1
+  ✓ G.unsub          unsub: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.unsub          unsub: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ X.unsub          unsub: al final de la página nada fijo (p. ej. el dock de mensajería) tapa un control (390 y 1280 px) · 16 controles comprobados en la mitad inferior
+  ✓ L.unsub          unsub: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.unsub          unsub: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.unsub          unsub: tema aplicado (el del coach o el del Super Admin; la página pública usa el de Genesis)
+  ✓ N.platform       platform: cada control y grupo tiene nombre accesible (árbol de Chromium) · 9 controles y grupos
+  ✓ T.platform       platform: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.17:1 «Nueva campaña» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)
+  ✓ B.platform       platform: cada campo de texto se identifica por su borde o su relleno ≥ 3:1 · mínimo 5.64:1 «Cuota diaria global0–100» (light-es-desktop)
+  ✓ F.platform       platform: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado · 10 paradas; anillo mínimo 5.34:1
+  ✓ G.platform       platform: objetivos táctiles ≥ 44 px · mínimo 44 px
+  ✓ O.platform       platform: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ X.platform       platform: al final de la página nada fijo (p. ej. el dock de mensajería) tapa un control (390 y 1280 px) · 40 controles comprobados en la mitad inferior
+  ✓ L.platform       platform: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.platform       platform: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.platform       platform: tema aplicado (el del coach o el del Super Admin; la página pública usa el de Genesis)
+  ✓ Z.roster         «Mi Tribu»: cero llamadas de correo (RPC y funciones) y ningún fragmento de correo descargado · {"f8":[],"chunks":[]}
+  ✓ Z.today          «Hoy»: cero llamadas de correo (RPC y funciones) y ningún fragmento de correo descargado · {"f8":[],"chunks":[]}
+  ✓ Z.board          tablero de flujo: cero llamadas de correo (RPC y funciones) y ningún fragmento de correo descargado · {"f8":[],"chunks":[]}
+  ✓ Z.analytics      analítica: cero llamadas de correo (RPC y funciones) y ningún fragmento de correo descargado · {"f8":[],"chunks":[]}
+  ✓ Z.badges         insignias: cero llamadas de correo (RPC y funciones) y ningún fragmento de correo descargado · {"f8":[],"chunks":[]}
+  ✓ Z.profile        ficha del atleta: cero llamadas de correo (RPC y funciones) y ningún fragmento de correo descargado · {"f8":[],"chunks":[]}
+  ✓ Z.portal         portal del atleta: cero llamadas de correo (RPC y funciones) y ningún fragmento de correo descargado · {"f8":[],"chunks":[]}
+  ✓ Z.admin          resumen del Super Admin: cero llamadas de correo (RPC y funciones) y ningún fragmento de correo descargado · {"f8":[],"chunks":[]}
+  ✓ Z.open           «Campañas» descarga su fragmento al abrirse y hace una sola lectura (OVERVIEW) · {"f8":["studio:OVERVIEW"],"chunks":["EmailCampaignsPanel","emailStudio"]}
+  ✓ V.state          vista: simulación visible, procesamiento apagado y las 6 automatizaciones del coach nacen apagadas · [true,"false",["PROGRAM_ACTIVATED:false","INACTIVITY_72H:false","MILESTONE_S4:false","MILESTONE_S8:false","MILESTONE_S10:false","BADGE_AWARDED:false"]]
+  ✓ V.history        campaña ya simulada: COMPLETADA con 4 simulados y 3 omitidos con su motivo (2 sin permiso del coach, 1 suprimida) · {"status":"COMPLETED","stats":{"simulated":4,"skipped":3},"reasons":{"NO_CONSENT":2,"SUPPRESSED":1},"deferred":{},"deferredTitle":null,"deferredNote":null,"deferredLabels":[]}
+  ✓ V.deferred       campaña en espera: lo que sigue en cola explica por qué espera (cuota diaria del remitente, con su etiqueta y nota) y cada baja previa lo convierte en omitido por baja · {"i":0,"status":"SENDING","stats":{"queued":4,"skipped":3},"reasons":{"NO_CONSENT":2,"SUPPRESSED":1},"deferred":{"QUOTA_OWNER_DAILY":4},"deferredTitle":"Por qué esperan algunos envíos","deferredNote":"Siguen en cola: saldrán cuando la cuota o el límite lo perm
+  ✓ R.keyboard       automatización con el teclado: Espacio activa y apaga (RULE_SET ×2, el servidor responde) y el foco se queda en el interruptor · {"f8":["studio:RULE_SET","studio:RULE_SET"],"focusOn":"email-rule-toggle","focusOff":"email-rule-toggle","checkedOn":"true","checkedOff":"false"}
+  ✓ E.editor         editor: el foco entra en el nombre, la vista previa vacía lo explica y un enlace http se rechaza en vivo (https lo corrige) · ["email-campaign-name",1,{"insecure":"Revisa el enlace del botón (https) (español).","after":""}] | ["email-campaign-name",1,{"insecure":"Check the button link (https) (Spanish).","after":""}]
+  ✓ E.preview        vista previa aislada: iframe sandbox="" sin referente, CSP que no carga nada, sin scripts ni http; idioma, ancho y formato conmutables · {"sandbox":"","referrer":"no-referrer","csp":true,"script":false,"subject":true,"cta":true,"http":false,"https":{"insecure":"Revisa el enlace del botón (https) (español).","after":""},"subjectEn":"New summer block","width":"mobile","text":true,"subjectEs":"Nue
+  ✓ E.save           guardar el borrador: una sola escritura (CAMPAIGN_SAVE) y la tarjeta aparece como borrador · ["studio:CAMPAIGN_SAVE","studio:OVERVIEW"]
+  ✓ A.audience       revisión: lee la campaña y la audiencia (CAMPAIGN_GET + CAMPAIGN_AUDIENCE); los totales y motivos mostrados son los del servidor; el opt-in de Genesis no cuenta (NO_CONSENT) y la supresión se ve · {"ui":{"total":7,"eligible":4,"excluded":3,"reasons":{"NO_CONSENT":2,"SUPPRESSED":1}},"server":{"total":7,"limits":{"usedMonth":{"global":4},"usedToday":{"owner":4,"global":4},"ownerDaily":100,"globalDaily":100,"globalMonthly":3000,"recipientDaily":2,"recipien
+  ✓ A.schedule       programar exige la confirmación (Espacio en la casilla) y una sola escritura (CAMPAIGN_SCHEDULE) → «Programada» · [true,["studio:CAMPAIGN_SCHEDULE","studio:OVERVIEW"]]
+  ✓ A.pause          pausar y reanudar (CAMPAIGN_PAUSE, CAMPAIGN_RESUME) · ["studio:CAMPAIGN_PAUSE","studio:OVERVIEW","studio:CAMPAIGN_RESUME","studio:OVERVIEW"]
+  ✓ A.view           ver la revisión congelada (CAMPAIGN_GET) y Escape devuelve el foco al botón «Ver» · [["studio:CAMPAIGN_GET"],"email-campaign-view"]
+  ✓ A.cancel         cancelar pide confirmación y hace una sola escritura (CAMPAIGN_CANCEL) → «Cancelada»; el foco no se pierde · [["studio:CAMPAIGN_CANCEL","studio:OVERVIEW"],{"tag":"H3","testid":"email-campaigns-heading","dialog":"","inView":true}]
+  ✓ A.duplicate      duplicar crea un borrador (CAMPAIGN_DUPLICATE) y la copia se elimina con confirmación (CAMPAIGN_DELETE) · [["studio:CAMPAIGN_DUPLICATE","studio:OVERVIEW","studio:CAMPAIGN_DELETE","studio:OVERVIEW"],"QA dark es 5336d0 (2)"] | [["studio:CAMPAIGN_DUPLICATE","studio:OVERVIEW","studio:CAMPAIGN_DELETE","studio:OVERVIEW"],"QA dark en 5336d0 (2)"] | [["studio:CAMPAIGN_DUP
+  ✓ K.palette        Ctrl+K «campañas»/«campaigns»: primera opción «Campañas» y Enter abre la vista · ["view:campaigns","?view=campaigns"]
+  ✓ C.read           Ajustes del atleta: lee sus permisos con ámbito (READ) además de F6; el coach Élite es elegible · [["consents:READ"],"true"]
+  ✓ C.followUp       seguimiento del coach exige la categoría de F6: bloqueado, se habilita al marcarla (sin guardar) y vuelve a bloquearse; ofertas disponible · {"eligible":"true","offersDisabled":false,"followDisabled":true,"followAfterF6":false,"followAfterUndo":true}
+  ✓ C.offers         ofertas del coach: conceder y retirar (SET ×2), cada cambio en la base y tras recargar · [{"f8":["consents:SET","consents:READ"],"db":"true/SETTINGS","reloaded":true},{"f8":["consents:SET","consents:READ"],"db":"false/SETTINGS","reloaded":false}]
+  ✓ U.describe       baja: abrir la página no cambia nada (permiso vigente y token sin usar) y el fragmento con el token desaparece · [{"consent":"true/SETTINGS","used":"false"},{"consent":"true/SETTINGS","used":"false"},""]
+  ✓ U.apply          baja: «Confirmar» retira el permiso de ofertas de ESE coach (fuente UNSUBSCRIBE) y marca el token; repetir dice «ya», sin token «falta», token inválido «no válido» · [{"consent":"false/UNSUBSCRIBE","used":"true"},true,true,true]
+  ✓ U.message        baja: el mensaje nombra el propósito y al remitente (el coach), sin direcciones · "Vas a dejar de recibir las ofertas y novedades de Coach Correo QA." | "You will stop receiving offers and news from Coach Correo QA."
+  ✓ U.safe           baja: solo POST a la función (DESCRIBE ×3, APPLY ×1), sin redirecciones, el token en ninguna URL y un único enlace de salida «/» · [["fn:DESCRIBE","fn:APPLY","fn:DESCRIBE","fn:DESCRIBE"],0,0,["/"],["127.0.0.1:5331","127.0.0.1:54551"]]
+  ✓ P.open           Super Admin: «Campañas» de plataforma con una lectura (OVERVIEW), la bienvenida del coach como automatización, ajustes y vacía al principio · {"rules":["COACH_WELCOME:false"],"settings":true,"campaigns":0,"empty":true,"first":true} | {"rules":["COACH_WELCOME:false"],"settings":true,"campaigns":0,"empty":true,"first":false}
+  ✓ P.pause          pausa global: activar y quitar (SETTINGS_SET ×2), aviso visible mientras dura; al final sin pausa · {"f8":["studio:SETTINGS_SET","studio:SETTINGS_SET"],"pausedRow":1,"after":"false"}
+  ✓ P.limits         límites: un valor no válido se marca y bloquea «Guardar»; 99 se guarda y el original se restaura (SETTINGS_SET ×2) · {"invalid":{"aria":"true","saveDisabled":true},"f8":["studio:SETTINGS_SET","studio:SETTINGS_SET"],"saved":"99","restored":"100","original":"100"}
+  ✓ P.audience       borrador de plataforma: audiencia de coaches igual a la del servidor (opt-in de Genesis; sin atletas) y se elimina · ["ALL_COACHES",{"ui":{"total":2,"eligible":1,"excluded":1,"reasons":{"NO_CONSENT":1}},"server":{"total":2,"limits":{"usedMonth":{"global":4},"usedToday":{"owner":0,"global":4},"ownerDaily":100,"globalDaily":100,"globalMonthly":3000,"recipientDaily":2,"recipien
+  ✓ Q.nonElite       Coach Evolución: ?view=campaigns vuelve a «Mi Tribu», sin vista ni entrada en la navegación, la paleta no ofrece «Campañas» y cero llamadas de correo · {"view":0,"nav":0,"options":[],"f8":[],"chunks":[],"url":"?view=campaigns"}
+  ✓ J.errors         sin errores de página (coach, atleta, baja y Super Admin) · []
+  ✓ W.writes         escrituras: exactamente las del recorrido (ninguna otra acción de correo) · 72: RULE_SET×8, CAMPAIGN_SAVE×8, CAMPAIGN_SCHEDULE×4, CAMPAIGN_PAUSE×4, CAMPAIGN_RESUME×4, CAMPAIGN_CANCEL×4, CAMPAIGN_DUPLICATE×4, CAMPAIGN_DELETE×8, consents:SET×8, fn:APPLY×4, SETTINGS_SET×16
+  ✓ EXT              ninguna petición a otro host que la aplicación y la API del destino (ni proveedor de correo ni terceros)
+  ✓ CLEAN            limpieza: base del laboratorio idéntica a la instantánea inicial (todas las tablas, auth y storage), ajustes y cuotas restaurados
+  ✓ PROD             ninguna petición a producción ni a revisión · 0
+F8 · correos en el navegador: 120/120 correctas · C:\Users\diego\genesis-f8\.lab\f8\browser\5336d0\f8-email-browser-5336d0.json

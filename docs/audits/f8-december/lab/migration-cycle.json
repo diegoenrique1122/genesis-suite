@@ -1,0 +1,157 @@
+{
+  "at": "2026-12-10T04:52:44.898Z",
+  "lab": "genesis-f8",
+  "base": "281|82|52|72|ba96c713fa29b48b571c5a4008590e91|e0995e2c01eea2db2a1e02e48b615382|b4ac2d6c32c773eaec021cd5dd556429|7f9fb3ee301cab6d042932913af64371|6e33a33d9fcf6571a636587995459bea|9ddddb2d06222d719300f13fff49bacc",
+  "applied": "314|82|53|87|e2e6b803e21fd7954625d56bf3e39026|e0995e2c01eea2db2a1e02e48b615382|f98b271c6e762a41e3b701c4fd878476|7f9fb3ee301cab6d042932913af64371|797b85201c4a7220d063e0a2f3ede572|25b7ca2634a889304e580f5679e2d7af",
+  "tables": [
+    "email_settings",
+    "email_token_keys",
+    "email_coach_consents",
+    "email_coach_consent_events",
+    "email_rules",
+    "email_scan_state",
+    "email_campaigns",
+    "email_campaign_revisions",
+    "email_outbox",
+    "email_events",
+    "email_audit",
+    "email_suppressions",
+    "email_unsubscribe_tokens",
+    "email_provider_events",
+    "email_quota_usage"
+  ],
+  "results": [
+    {
+      "id": "C.1",
+      "description": "Base sin F8, sin archivos ni trabajo de cron; huellas de catálogo, datos y F6 tomadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2",
+      "description": "Aplicar la principal: correcta (aserciones internas), cambia el catálogo, no cambia datos ni F6 y nace apagada en simulación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.3",
+      "description": "Aplicar el disparo: correcto, un trabajo de cron por minuto y procesamiento todavía apagado",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.4",
+      "description": "Aplicar otra vez: ambas se niegan (ALREADY_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.5",
+      "description": "Revertir la principal con el disparo instalado: se niega (REVERT_DISPATCH_FIRST) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6",
+      "description": "Revertir sin filas (disparo y principal): huella EXACTA de la base, sin cron, sin archivos ni cambios de datos o de F6",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7",
+      "description": "Revertir otra vez: ambas se niegan (NOT_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.8",
+      "description": "Archivo a medias: la principal se niega (ARCHIVE_INCOMPLETE); el disparo sin la principal también, sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.9",
+      "description": "Reaplicar: misma huella que la primera aplicación y un solo trabajo de cron",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.1",
+      "description": "Con datos: regla, ajustes cambiados, enviado+entregado, rebotado+suprimido, pendiente, campaña programada, tokens y baja total (F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.2",
+      "description": "Revertir con filas: las 15 tablas quedan archivadas e idénticas (mismas filas); ninguna activa; nada borrado",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.3",
+      "description": "Revertir con filas: las RPC desaparecen (42883), sin disparador de reasignación, sin disparo ni trabajo de cron",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.4",
+      "description": "El archivo no es accesible para clientes (42501): RLS activada y sin permisos para anon, authenticated ni service_role",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.5",
+      "description": "Revertir no toca F6: preferencias y su historial idénticos (incluida la baja total) y su RPC responde",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.6",
+      "description": "Revertir con filas: cuentas, perfiles, programas, insignias, preferencias de usuario, auditoría y horarios intactos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.7",
+      "description": "Reaplicar recupera exactamente lo archivado (13 tablas idénticas; ajustes y reglas salvo interruptor y marca de agua) y no deja archivos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.8",
+      "description": "Reaplicar: procesamiento APAGADO y en simulación, reglas con marca de agua nueva (auditado: RESTORE), disparo programado presente",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.9",
+      "description": "Misma clave de tokens: un enlace de baja emitido antes de revertir sigue siendo válido tras reaplicar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.10",
+      "description": "Reaplicar: el Centro de mando del coach y los consentimientos del atleta responden igual que antes de revertir",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.11",
+      "description": "Tras recuperar: el catálogo es idéntico al de una aplicación limpia (misma huella)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.12",
+      "description": "Tras recuperar: F6 y el resto de los datos siguen intactos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.10",
+      "description": "Tras el escenario B: huella igual a la aplicada, sin filas F8 ni archivos, apagada, datos y F6 sin cambios y sin cuentas f0-*",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

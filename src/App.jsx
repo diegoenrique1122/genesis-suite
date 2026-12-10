@@ -63,6 +63,8 @@ const AppTrainerPro = lazy(() => import('./pages/AppTrainerPro'));
 const WomensPerformance = lazy(() => import('./pages/WomensPerformance'));
 // F7.4 de diciembre: vitrina «Mis insignias» del atleta (solo cuenta ATHLETE; lee sus datos al abrirse).
 const AthleteBadges = lazy(() => import('./pages/AthleteBadges'));
+// F8 de diciembre: página pública de baja de correos (sin sesión; el token llega en el fragmento y se borra al leerlo).
+const EmailUnsubscribe = lazy(() => import('./pages/EmailUnsubscribe'));
 import { WOMENS_PERFORMANCE_PATH } from './services/womensPerformanceService';
 import SignupEmailConsentSync from './components/SignupEmailConsentSync';
 const Chat = lazy(() => import('./pages/Chat'));
@@ -685,6 +687,12 @@ export default function App() {
           <Route
             path="/register/athlete"
             element={<RegisterAthlete />}
+          />
+
+
+          <Route
+            path="/correo/baja"
+            element={<EmailUnsubscribe />}
           />
 
 

@@ -1,0 +1,7 @@
+Registros de revisión, 2026-12-10 09:55–10:50 UTC (dos corridas de aceptación y el navegador). Solo recuentos: ningún mensaje copiado.
+
+function_logs (salida de las funciones): 78 entradas, solo «booted» y «shutdown» · direcciones 0 · tokens 0 · secretos 0 · proveedor 0
+function_edge_logs (pasarela): 100 entradas · direcciones 0 · secretos 0 · proveedor 0
+  URL con el parámetro de baja de un clic: 14 = 6 con valores ficticios de la prueba + 8 con los 2 tokens QA de las dos corridas
+  (la URL de List-Unsubscribe lleva el token por RFC 8058; informe, hallazgo F.4). Sus filas se borraron: ya no dan de baja a nadie.
+Clave secreta del proyecto y secreto del webhook en todos los orígenes de registro: 0

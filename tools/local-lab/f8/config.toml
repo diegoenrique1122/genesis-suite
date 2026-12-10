@@ -1,0 +1,45 @@
+# Laboratorio local de F8 de diciembre (Motor de correos y campañas, solo SIMULACIÓN). Esquema espejo de revisión
+# (historial 108: F6–F7.6 instaladas). Lo copia `GENESIS_LAB=genesis-f8 npm run lab:f0:up` a .lab/f8lab/supabase/config.toml.
+# Puertos 54550-54559: no solapan con genesis-f7 (54540-54549), genesis-f6 (54530-54539), genesis-f5 (54520-54529),
+# genesis-f4 (54510-54519), genesis-f3 (54500-54509), genesis-f2 (54490-54499), genesis-f1 (54480-54489), genesis-local-lab
+# (54321-54329), genesis-a25 (54420-54429), genesis-f0 (54460-54469) ni con el laboratorio de restauración (54470-54479).
+# Sin Inbucket ni SMTP: Auth no envía correos y las cuentas sintéticas se crean por SQL. Edge Runtime activo; el arnés de extremo a extremo
+# copia las tres funciones de F8 a .lab/f8lab/supabase/functions y las sirve con «functions serve --no-verify-jwt».
+project_id = "genesis-f8"
+
+[api]
+enabled = true
+port = 54551
+
+[db]
+port = 54552
+shadow_port = 54550
+major_version = 17
+
+[db.pooler]
+enabled = false
+port = 54559
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+port = 54553
+
+[inbucket]
+enabled = false
+port = 54554
+
+[storage]
+enabled = true
+
+[edge_runtime]
+enabled = true
+
+[analytics]
+enabled = false
+port = 54557
+
+[auth]
+enable_signup = false

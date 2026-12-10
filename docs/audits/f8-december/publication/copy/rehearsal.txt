@@ -1,0 +1,7 @@
+ENSAYO F8 · respaldo kfcprkjhlcimdfcxputm (2026-12-10T15:40:24.765Z) · commit f6f6bd0c10ce · laboratorio = respaldo (76 tablas)
+  ✓ 20261210010000 genesis_f8_email_engine · 783 ms · tablas nuevas 15 (2 filas) · tablas con datos cambiados 0
+  ✓ 20261210010100 genesis_f8_email_dispatch · 731 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ suites: 1034/1034 · residuos 0 · datos tras suites idénticos
+  ✓ reversión completa: huella = base true · datos = respaldo true
+  ✓ reaplicación: huellas por paso idénticas true · datos idénticos (semillas sin private.email_settings.updated_at, private.email_token_keys.secret/created_at)
+ENSAYO F8 SUPERADO · huellas esperadas: C:\Users\diego\genesis-backups\prod-f8-20261210\expected-fingerprint-f8.json

@@ -1431,3 +1431,113 @@ dialog.genesis-tour::backdrop { background: transparent; }
 .genesis-q-summary__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 @media (min-width: 640px) { .genesis-q-summary dl > div { grid-template-columns: minmax(9rem, 30%) 1fr; gap: 0.75rem; } }
 @media (prefers-reduced-motion: reduce) { :is(.genesis-q__pill-face, .genesis-q__chip-face, .genesis-q__card-face) { transition: none !important; } }
+
+/* ============================================================================================================================
+   F8 de diciembre · Correos: vista «Campañas» del Command Center (Coach Élite y Super Admin), vista previa aislada y página
+   pública de baja. Reutiliza .genesis-cb (paneles, diálogos y campos de F7.4) y los botones de F7.2. Solo tokens del tema:
+   el texto nunca usa colores propios, los estados llevan texto y borde (no solo color), objetivos ≥ 44 px, foco visible y
+   movimiento reducido. La simulación se marca con texto e icono en la cabecera de la vista y en cada acción que «envía».
+   ============================================================================================================================ */
+.genesis-em { --genesis-em-gap: 0.75rem; }
+.genesis-em__sim { display: flex; align-items: flex-start; gap: 0.55rem; margin: 0; padding: 0.7rem 0.85rem; border: 1px solid var(--genesis-info-text); border-radius: 0.8rem; color: var(--genesis-text); font-size: 0.8125rem; line-height: 1.5; background: color-mix(in srgb, var(--genesis-info-text) 8%, transparent); }
+.genesis-em__sim svg { flex: 0 0 auto; margin-top: 0.15rem; color: var(--genesis-info-text); }
+.genesis-em__status-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.genesis-em__status-row li { display: grid; gap: 0.15rem; min-width: min(100%, 12rem); flex: 1 1 12rem; padding: 0.6rem 0.75rem; border: 1px solid var(--genesis-border); border-radius: 0.8rem; color: var(--genesis-text); font-size: 0.75rem; line-height: 1.45; }
+.genesis-em__status-row li strong { font-size: 0.8125rem; }
+.genesis-em__status-row li span { color: var(--genesis-text-muted); }
+.genesis-em__status-row li[data-tone="good"] { border-color: var(--genesis-success-text); }
+.genesis-em__status-row li[data-tone="good"] strong { color: var(--genesis-success-text); }
+.genesis-em__status-row li[data-tone="warning"] { border-color: var(--genesis-warning-border); background: var(--genesis-warning-surface); }
+.genesis-em__status-row li[data-tone="warning"] strong { color: var(--genesis-warning-text); }
+.genesis-em__rule { display: grid; gap: 0.55rem; padding: 0.8rem 0.85rem; border: 1px solid var(--genesis-border); border-radius: 0.9rem; }
+.genesis-em__rule[data-enabled="true"] { border-color: color-mix(in srgb, var(--genesis-accent-text) 55%, var(--genesis-border)); }
+.genesis-em__rule-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.genesis-em__rule-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.genesis-em__switch { display: inline-flex; flex: 0 0 auto; min-height: 2.75rem; min-width: 2.75rem; align-items: center; gap: 0.5rem; padding: 0 0.6rem; border: 1px solid var(--genesis-border); border-radius: 999px; color: var(--genesis-text); font-size: 0.75rem; font-weight: 800; }
+.genesis-em__switch[aria-disabled="true"] { cursor: progress; opacity: 0.6; }
+.genesis-em__switch-track { position: relative; display: inline-block; width: 2.4rem; height: 1.35rem; border: 2px solid var(--genesis-text-muted); border-radius: 999px; transition: background-color var(--genesis-motion-fast) var(--genesis-ease-out), border-color var(--genesis-motion-fast) var(--genesis-ease-out); }
+.genesis-em__switch-thumb { position: absolute; top: 50%; left: 0.15rem; width: 0.8rem; height: 0.8rem; border-radius: 999px; background: var(--genesis-text-muted); transform: translateY(-50%); transition: transform var(--genesis-motion-fast) var(--genesis-ease-out); }
+.genesis-em__switch[aria-checked="true"] .genesis-em__switch-track { border-color: var(--genesis-accent-text); background: color-mix(in srgb, var(--genesis-accent) 22%, transparent); }
+.genesis-em__switch[aria-checked="true"] .genesis-em__switch-thumb { background: var(--genesis-accent-text); transform: translate(1.05rem, -50%); }
+.genesis-em__switch-text { min-width: 4.2em; text-align: left; }
+.genesis-em__chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.genesis-em__chips li { display: inline-flex; min-height: 1.75rem; align-items: center; gap: 0.3rem; padding: 0 0.55rem; border: 1px solid var(--genesis-border); border-radius: 999px; color: var(--genesis-text-muted); font-size: 0.6875rem; font-weight: 700; }
+.genesis-em__chips li strong { color: var(--genesis-text); font-variant-numeric: tabular-nums; }
+.genesis-em__reasons { display: grid; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
+.genesis-em__reasons li { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--genesis-border); color: var(--genesis-text); font-size: 0.75rem; line-height: 1.45; }
+.genesis-em__reasons li strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.genesis-em__reason-details summary { min-height: 2.75rem; font-size: 0.75rem; }
+.genesis-em__campaign-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.genesis-em__status { display: inline-flex; min-height: 1.5rem; align-items: center; padding: 0 0.55rem; border: 1px solid var(--genesis-border); border-radius: 999px; color: var(--genesis-text); font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.03em; white-space: nowrap; }
+.genesis-em__status[data-status="SCHEDULED"], .genesis-em__status[data-status="SENDING"] { border-color: var(--genesis-info-text); color: var(--genesis-info-text); }
+.genesis-em__status[data-status="PAUSED"] { border-color: var(--genesis-warning-border); color: var(--genesis-warning-text); }
+.genesis-em__status[data-status="COMPLETED"] { border-color: var(--genesis-success-text); color: var(--genesis-success-text); }
+.genesis-em__status[data-status="CANCELLED"] { border-style: dashed; color: var(--genesis-text-muted); }
+.genesis-em__pause { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0.8rem; border: 1px solid var(--genesis-border); border-radius: 0.8rem; }
+.genesis-em__settings-form { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); align-items: start; }
+.genesis-em__settings-form .genesis-cb__footer, .genesis-em__settings-form [role="alert"] { grid-column: 1 / -1; }
+.genesis-em__editor { display: grid; gap: 1.1rem; }
+@media (min-width: 960px) { .genesis-em__editor { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; } }
+.genesis-em__editor-footer { grid-column: 1 / -1; position: sticky; bottom: 0; padding-top: 0.75rem; border-top: 1px solid var(--genesis-border); background: var(--genesis-surface); }
+.genesis-em__inline-error { min-height: 1.1rem; margin: 0; color: var(--genesis-danger-text); font-size: 0.75rem; font-weight: 700; }
+.genesis-em__inline-error:empty { min-height: 0; }
+.genesis-em__preview { display: grid; min-width: 0; gap: 0.6rem; padding: 0.85rem; border: 1px solid var(--genesis-border); border-radius: 0.95rem; }
+@media (min-width: 960px) { .genesis-em__editor .genesis-em__preview { position: sticky; top: 4.5rem; } }
+.genesis-em__preview-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.genesis-em__preview-meta { display: grid; gap: 0.3rem; margin: 0; }
+.genesis-em__preview-meta > div { display: grid; gap: 0.1rem; }
+.genesis-em__preview-meta dt { color: var(--genesis-text-muted); font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.genesis-em__preview-meta dd { margin: 0; color: var(--genesis-text); font-size: 0.8125rem; overflow-wrap: anywhere; }
+.genesis-em__preview-stage { display: flex; justify-content: center; padding: 0.5rem; border-radius: 0.8rem; background: #f4f4f5; }
+.genesis-em__preview-frame { display: block; width: 100%; max-width: 640px; height: 32rem; border: 0; border-radius: 0.6rem; background: #f4f4f5; }
+.genesis-em__preview-stage[data-width="mobile"] .genesis-em__preview-frame { max-width: 360px; }
+.genesis-em__preview-text { width: 100%; max-width: 640px; max-height: 32rem; margin: 0; overflow: auto; padding: 0.85rem; border-radius: 0.6rem; background: #ffffff; color: #1f2937; font-family: var(--genesis-font-mono); font-size: 0.75rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.genesis-em__preview-stage[data-width="mobile"] .genesis-em__preview-text { max-width: 360px; }
+.genesis-em__block { display: grid; gap: 0.6rem; }
+.genesis-em__totals { display: grid; gap: 0.5rem; margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.genesis-em__totals > div { display: grid; gap: 0.15rem; padding: 0.65rem 0.75rem; border: 1px solid var(--genesis-border); border-radius: 0.8rem; }
+.genesis-em__totals dt { color: var(--genesis-text-muted); font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.03em; }
+.genesis-em__totals dd { margin: 0; color: var(--genesis-text); font-size: 1.35rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.genesis-em__totals > div[data-tone="good"] { border-color: var(--genesis-success-text); }
+.genesis-em__audience, .genesis-em__limits { display: grid; gap: 0.55rem; }
+.genesis-em__radio, .genesis-em__check { display: flex; min-height: 2.75rem; align-items: center; gap: 0.6rem; color: var(--genesis-text); font-size: 0.8125rem; line-height: 1.4; cursor: pointer; }
+.genesis-em__radio input, .genesis-em__check input { width: 1.15rem; height: 1.15rem; flex: 0 0 auto; accent-color: var(--genesis-accent); }
+.genesis-em__check input:disabled + span { color: var(--genesis-text-muted); }
+.genesis-em :is(button, a, summary, select, input, textarea, iframe):focus-visible,
+.genesis-cb__dialog .genesis-em__preview :is(button, iframe):focus-visible,
+.genesis-em__radio input:focus-visible, .genesis-em__check input:focus-visible { outline: 2px solid var(--genesis-accent-text); outline-offset: 2px; }
+/* Conmutadores del estudio (idioma del contenido, ancho y formato de la vista previa): objetivos de 44 px. */
+.genesis-em .genesis-ca__segmented button { min-height: 2.75rem; min-width: 2.75rem; }
+/* El iframe de la vista previa queda fuera del orden de tabulación; la versión «Solo texto» es la región que se desplaza con el
+   teclado: anillo oscuro sobre el «papel» claro del escenario, igual en ambos temas. */
+.genesis-em__preview-text:focus-visible { outline: 3px solid #18181b; outline-offset: 2px; }
+@media (max-width: 639px) {
+  .genesis-em__rule-head { flex-direction: column; }
+  .genesis-em__preview-frame { height: 26rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .genesis-em__switch-track, .genesis-em__switch-thumb { transition: none !important; }
+}
+
+/* Ajustes del atleta: correos de su coach (consentimiento con ámbito, aditivo a F6). */
+.genesis-em-consent { display: grid; gap: 0.6rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--genesis-border); }
+.genesis-em-consent__title { margin: 0; color: var(--genesis-text); font-size: 0.8125rem; font-weight: 800; }
+.genesis-em-consent__note { margin: 0; color: var(--genesis-text-muted); font-size: 0.75rem; line-height: 1.5; }
+
+/* Página pública de baja (sin sesión): una tarjeta centrada, legible en claro y oscuro, sin recursos de terceros. */
+.genesis-unsub { display: grid; min-height: 100vh; place-items: center; padding: 1.25rem; }
+.genesis-unsub__card { display: grid; width: min(100%, 30rem); gap: 0.9rem; padding: 1.5rem; border: 1px solid var(--genesis-border); border-radius: 1.1rem; background: var(--genesis-surface); color: var(--genesis-text); box-shadow: var(--genesis-shadow-panel); }
+.genesis-unsub__top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.genesis-unsub__logo { width: 2.5rem; height: 2.5rem; }
+.genesis-unsub__card h1 { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 1.25rem; font-weight: 900; }
+.genesis-unsub__card h1:focus { outline: none; }
+.genesis-unsub__card h1:focus-visible { outline: 2px solid var(--genesis-accent-text); outline-offset: 3px; border-radius: 0.3rem; }
+.genesis-unsub__message { margin: 0; font-size: 0.9375rem; line-height: 1.55; overflow-wrap: anywhere; }
+.genesis-unsub__note { margin: 0; color: var(--genesis-text-muted); font-size: 0.8125rem; line-height: 1.5; }
+.genesis-unsub__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.genesis-unsub__primary { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; padding: 0 1.1rem; border: 1px solid transparent; border-radius: var(--genesis-radius-control); background: var(--genesis-accent); color: var(--genesis-accent-ink, #080a0b); font-size: 0.875rem; font-weight: 800; }
+.genesis-unsub__primary:disabled { cursor: progress; opacity: 0.6; }
+.genesis-unsub__link { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--genesis-accent-text); font-size: 0.875rem; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.genesis-unsub :is(button, a):focus-visible { outline: 2px solid var(--genesis-accent-text); outline-offset: 2px; }
+/* Selector de idioma compartido, en esta página con objetivos de 44 px. */
+.genesis-unsub .genesis-locale-toggle button { min-height: 2.75rem; min-width: 2.75rem; }

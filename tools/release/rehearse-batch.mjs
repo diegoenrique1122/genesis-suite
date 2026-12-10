@@ -11,6 +11,7 @@
 // transacción que se deshace), cada archivo debe ser byte a byte su tabla de origen y tras reaplicar no puede quedar ninguno.
 // Si declara filas semilla con marca de tiempo propia (batch.revert.reseeded), esas tablas se comparan al reaplicar sin esa
 // columna. Sin declaración, el ensayo es el de siempre.
+// Una suite puede declarar un tercer elemento: SQL previo que corre dentro de su misma transacción revertida.
 // Nunca escribe en un proyecto alojado. No imprime datos personales (solo nombres de tablas y recuentos).
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -125,9 +126,9 @@ const harness = gitBlob(commit, 'supabase/tests/f0/00_harness.sql').toString('ut
 const emit = gitBlob(commit, 'supabase/tests/f0/99_emit.sql').toString('utf8');
 const suites = {};
 let failedTotal = 0;
-for (const [dir, file] of BATCH_SUITES) {
+for (const [dir, file, prelude] of BATCH_SUITES) {
   const body = gitBlob(commit, `supabase/tests/${dir}/${file}`).toString('utf8');
-  const parts = dir === 'onboarding' ? [body] : [harness, body, emit];
+  const parts = [...(prelude ? [prelude] : []), ...(dir === 'onboarding' ? [body] : [harness, body, emit])];
   const r = psqlContainer(LAB.container, parts.join('\n'), { single: true, tuples: true });
   const m = `${r.stdout}\n${r.stderr}`.match(/F0_RESULTS_BEGIN([A-Za-z0-9+/=]+)F0_RESULTS_END/);
   if (!m) fail(`suite ${dir}/${file}: sin resultados (${redact(r.stderr).slice(0, 600)})`);

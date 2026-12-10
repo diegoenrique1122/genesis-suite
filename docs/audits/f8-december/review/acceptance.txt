@@ -1,0 +1,25 @@
+F8 · aceptación alojada en genesis-f5-review (tmavvpogmyhecocmhrtz) · corrida f8r3fdeb6 · cron + Vault + http + funciones desplegadas + RPC reales; SIMULACIÓN
+  ✓ R.00   Revisión preparada: F8 registrada, cron activo, Vault 2/2, procesamiento apagado y en simulación, cola vacía, sin cuentas QA; GENESIS_APP_ORIGIN presente, sin secretos temporales ni clave de proveedor
+  ✓ P.01   Procesador desplegado: con la clave secreta responde 200, procesamiento apagado, simulación, 0 reclamados
+  ✓ P.02   Procesador: sin clave, anónima o publicable → 401; GET → 405; cuerpo inválido → 400
+  ✓ P.03   Webhook sin EMAIL_WEBHOOK_SECRET configurado: falla cerrado (503 WEBHOOK_NOT_CONFIGURED) aunque llegue firmado; nada registrado
+  ✓ P.04   Baja: GET → 200 texto sin redirección ni eco del token; preflight CORS desde la interfaz local permitido; un clic con token desconocido → 400
+  ✓ P.05   Con EMAIL_DELIVERY_MODE=live configurado en revisión, la guarda del código lo bloquea: simulación, liveBlocked, PROJECT_NOT_AUTHORIZED; el webhook ya exige firma (400 sin ella)
+  ✓ P.06   Webhook: firma de otro secreto → 401, fuera de plazo → 401, GET → 405; nada registrado
+  ✓ E.01   Activar reglas no encola la cartera antigua (premio de hace 2 días): escaneo hecho y cero envíos
+  ✓ E.02   Premio nuevo → el cron lo encola y lo despacha la función desplegada: SANDBOX_LOGGED, transporte de simulación, live bloqueado, sin id del proveedor y sin instantánea
+  ✓ E.03   Webhook firmado: entregado (simulado) aplicado una vez; el mismo id de evento repetido es duplicado y no cambia estados
+  ✓ E.04   Baja: abrir el enlace (GET) y la página (DESCRIBE) no cambian nada: preferencias, historial y supresión idénticos; muestran propósito y remitente sin direcciones
+  ✓ E.05   Baja de un clic (POST sin sesión): retira el seguimiento de ESE coach, omite lo pendiente (CONSENT_REVOKED) y es idempotente
+  ✓ E.06   Baja: token desconocido → 400 sin pistas; POST sin el cuerpo de RFC 8058 → 400 sin tocar la base
+  ✓ E.07   Caída entre envío y registro: el arriendo vence, el cron lo recupera y lo reenvía con el MISMO id (intento 2, mismo token)
+  ✓ E.08   Aceptación incierta: queda en cola para reconciliar (UNCERTAIN_RECONCILE) y se reintenta con el MISMO id hasta registrarse
+  ✓ E.09   Dos procesadores a la vez con cuota global corta: exactamente 3 envíos, 3 diferidos con motivo QUOTA_GLOBAL_DAILY, nadie reclamado dos veces
+  ✓ E.10   Pausa global: ni el escaneo, ni el procesador, ni el cron actúan durante más de un minuto (GLOBAL_PAUSE); al reanudar sale
+  ✓ E.11   Rebote definitivo por webhook firmado: envío «bounced», dirección suprimida (por hash) y lo siguiente se omite con su motivo
+  ✓ E.12   El mismo procesador en Node contra revisión, con un espía de red y live pedido: cero llamadas fuera de la API de revisión; registra en simulación (PROJECT_NOT_AUTHORIZED)
+  ✓ E.13   Respuestas de las tres funciones sin direcciones, tokens ni el secreto del webhook
+  ✓ E.14   Cero llamadas a proveedores: todos los envíos de la corrida salieron por el transporte de simulación (sin red), ninguna fila en live y sin clave de proveedor en las funciones
+  ✓ L.01   Limpieza: procesamiento APAGADO, sin pausa y en simulación; cola de F8 vacía; 0 cuentas QA; secretos temporales retirados; instantánea completa igual a la inicial
+F8 · aceptación alojada f8r3fdeb6: 22/22 comprobaciones correctas, 0 fallos.
+exit 0

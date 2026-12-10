@@ -1,0 +1,6 @@
+F8 · instantánea «before» guardada: 75 tablas · cron (sin F8) 76749c77ccc79eba120ee4dfde0bd93c:2 · trabajo F8 0 · huella base
+F8 · ensayo completo en revisión (una transacción revertida):
+  aplicar 8de5e838b599… y dd2e5377adb0… → huella = estado f8 de Docker, filas previas intactas, solo las 15 tablas de F8 (ajustes apagados en simulación y clave de tokens; nada más), 1 trabajo de cron
+  registrar 20261210010000 y 20261210010100 tras 20261209200100 (mismos sha256, sin versión posterior)
+  revertir 5497de044f33… y e439ef07987e… y retirar el historial → huella = base exacta, sin tablas nuevas ni trabajo, filas previas intactas
+  después: catálogo de revisión sin cambios (base); historial 108

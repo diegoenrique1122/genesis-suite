@@ -8,7 +8,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import {
   Users, Activity, ArrowRight, ShieldCheck,
   Settings, UserPlus, MessageSquare, Globe, Copy, Check, X, Lock,
-  ChartNoAxesCombined, Inbox, Funnel, Bell, FlaskConical, AlertTriangle, RotateCcw, Medal
+  ChartNoAxesCombined, Inbox, Funnel, Bell, FlaskConical, AlertTriangle, RotateCcw, Medal, Mail
 } from 'lucide-react';
 import CoachInvitations from '../components/CoachInvitations';
 import CoachTriagePanel from '../components/CoachTriagePanel';
@@ -46,6 +46,9 @@ const CommercialAnalyticsPanel = lazy(() => import('../components/CommercialAnal
 // F7.4 de diciembre: «Insignias» (Coach Élite) también se descarga solo al abrir su vista; «Hoy», el tablero y la analítica
 // no la cargan ni llaman a su RPC.
 const CoachBadgesManager = lazy(() => import('../components/badges/CoachBadgesManager.jsx'));
+// F8 de diciembre: «Campañas» (Coach Élite) se descarga solo al abrir su vista; «Hoy» y el resto del panel no la cargan ni
+// llaman a las RPC de correo.
+const EmailCampaignsPanel = lazy(() => import('../components/email/EmailCampaignsPanel.jsx'));
 
 // F7.3 de diciembre · Modo Ejemplo: cartera ficticia en memoria con los mismos componentes («Hoy», «Tablero de flujo», paleta
 // y, en Élite, «Embudos y cohortes»). Los paneles reciben un cliente de memoria; lo que llevaría a datos reales (fichas, chat,
@@ -95,8 +98,11 @@ export default function CoachDashboard() {
   const analyticsAllowed = theme?.role !== 'SUPER_ADMIN' && coachProfile?.b2b_plan === 'ELITE';
   // F7.4: «Insignias», con la misma compuerta (el Super Admin no otorga insignias; un coach degradado cae en «Mi Tribu»).
   const badgesAllowed = analyticsAllowed;
+  // F8: «Campañas», misma compuerta (un coach degradado o el Super Admin caen en «Mi Tribu»; el servidor también lo exige).
+  const campaignsAllowed = analyticsAllowed;
   const requestedTab = viewFromParam(COACH_VIEWS, searchParams.get('view'));
   const activeTab = (requestedTab === 'ANALYTICS' && !analyticsAllowed) || (requestedTab === 'BADGES' && !badgesAllowed)
+    || (requestedTab === 'CAMPAIGNS' && !campaignsAllowed)
     ? 'ROSTER'
     : requestedTab;
   const todayLayout = layoutFromParam(searchParams.get('layout'));
@@ -319,7 +325,8 @@ const fetchDashboardData = useCallback(async () => {
     invitationsVisible: isCoachAthleteInvitationsEnabled() && canCoachSellAthletePlan(coachProfile?.b2b_plan, 'IGNICION'),
     analyticsVisible: analyticsAllowed,
     badgesVisible: badgesAllowed,
-  }), [locale, theme?.role, coachProfile?.b2b_plan, roster, analyticsAllowed, badgesAllowed]);
+    campaignsVisible: campaignsAllowed,
+  }), [locale, theme?.role, coachProfile?.b2b_plan, roster, analyticsAllowed, badgesAllowed, campaignsAllowed]);
   // En la demo las vistas siguen funcionando; el resto (y los atletas ficticios) solo avisa: no hay destino real.
   const paletteItems = useMemo(
     () => (demo ? demoPaletteItems(realPaletteItems, demo.portfolio.roster, locale) : realPaletteItems),
@@ -404,6 +411,7 @@ const fetchDashboardData = useCallback(async () => {
     TRACKING: copy('Seguimiento', 'Tracking'),
     ANALYTICS: copy('Embudos y cohortes', 'Funnels and cohorts'),
     BADGES: copy('Insignias', 'Badges'),
+    CAMPAIGNS: copy('Campañas', 'Campaigns'),
   };
   const navigation = [
     { id: 'ROSTER', icon: Users },
@@ -411,6 +419,7 @@ const fetchDashboardData = useCallback(async () => {
     { id: 'TRACKING', icon: ChartNoAxesCombined },
     ...(analyticsAllowed ? [{ id: 'ANALYTICS', icon: Funnel }] : []),
     ...(badgesAllowed ? [{ id: 'BADGES', icon: Medal }] : []),
+    ...(campaignsAllowed ? [{ id: 'CAMPAIGNS', icon: Mail }] : []),
   ].map((item) => ({
     ...item,
     label: viewLabels[item.id],
@@ -844,6 +853,11 @@ const fetchDashboardData = useCallback(async () => {
         {activeTab === 'BADGES' && badgesAllowed && (
           <Suspense fallback={<div className="flex justify-center py-10" role="status"><GenesisLoading /></div>}>
             <CoachBadgesManager key={demo ? `demo-${demo.id}` : 'real'} client={demo ? demo.client : supabase} />
+          </Suspense>
+        )}
+        {activeTab === 'CAMPAIGNS' && campaignsAllowed && (
+          <Suspense fallback={<div className="flex justify-center py-10" role="status"><GenesisLoading /></div>}>
+            <EmailCampaignsPanel key={demo ? `demo-${demo.id}` : 'real'} scope="COACH" client={demo ? demo.client : supabase} demo={demo ? { onBlocked: showDemoNotice } : null} />
           </Suspense>
         )}
         {activeTab === 'TRACKING' && (
