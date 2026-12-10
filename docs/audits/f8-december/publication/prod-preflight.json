@@ -1,0 +1,236 @@
+{
+  "ref": "kfcprkjhlcimdfcxputm",
+  "commit": "b4a38a048af6526bee23b760ccaca87158168ba9",
+  "at": "2026-12-10T15:39:06.469Z",
+  "pass": true,
+  "checks": [
+    {
+      "what": "historial = previa del lote",
+      "got": "102/20261209200100",
+      "want": "102/20261209200100",
+      "ok": true
+    },
+    {
+      "what": "ninguna versión del lote ni posterior registrada",
+      "got": "0/0",
+      "want": "0/0",
+      "ok": true
+    },
+    {
+      "what": "catálogo = estado final de la ventana de la Fase 7 (fase y catálogo)",
+      "got": "true/true",
+      "want": "true/true",
+      "ok": true
+    },
+    {
+      "what": "ninguna tabla ni archivo de F8",
+      "got": "(ninguna)",
+      "want": "(ninguna)",
+      "ok": true
+    },
+    {
+      "what": "pg_cron, http, pgcrypto en extensions y Vault",
+      "got": "true/true/true/true",
+      "want": "true/true/true/true",
+      "ok": true
+    },
+    {
+      "what": "trabajos de cron: solo push y borradores, activos",
+      "got": "genesis-program-drafts-every-minute:true,genesis-push-delivery-every-minute:true",
+      "want": "genesis-program-drafts-every-minute:true,genesis-push-delivery-every-minute:true",
+      "ok": true
+    },
+    {
+      "what": "cron sin fallos en la última hora",
+      "got": "0/0",
+      "want": "0/0",
+      "ok": true
+    },
+    {
+      "what": "Vault sin secretos del disparo de F8",
+      "got": "(ninguno)",
+      "want": "(ninguno)",
+      "ok": true
+    },
+    {
+      "what": "funciones de la Fase 7 activas y ninguna de F8",
+      "got": "genesis-account-lifecycle:ACTIVE,genesis-athlete-boundary:ACTIVE,genesis-meal-evidence-retention:ACTIVE,genesis-program-drafts:ACTIVE,genesis-push-delivery:ACTIVE",
+      "want": "genesis-account-lifecycle:ACTIVE,genesis-athlete-boundary:ACTIVE,genesis-meal-evidence-retention:ACTIVE,genesis-program-drafts:ACTIVE,genesis-push-delivery:ACTIVE",
+      "ok": true
+    },
+    {
+      "what": "funciones de F8 sin desplegar",
+      "got": "(ninguna)",
+      "want": "(ninguna)",
+      "ok": true
+    },
+    {
+      "what": "sin variables del proveedor ni del webhook",
+      "got": "(ninguna)",
+      "want": "(ninguna)",
+      "ok": true
+    },
+    {
+      "what": "GENESIS_APP_ORIGIN ausente o con el origen oficial",
+      "got": "true",
+      "want": "true",
+      "ok": true
+    },
+    {
+      "what": "procesador de F7.6 activado y sin tareas fallidas",
+      "got": "true/0",
+      "want": "true/0",
+      "ok": true
+    },
+    {
+      "what": "sin cuentas QA",
+      "got": "0",
+      "want": "0",
+      "ok": true
+    },
+    {
+      "what": "clave secreta (sb_secret_) y publicable disponibles",
+      "got": "true/true",
+      "want": "true/true",
+      "ok": true
+    },
+    {
+      "what": "sitio oficial: commit servido, proyecto y banderas apagadas",
+      "got": "d6c3bbd38b7cb37d9065a028b5d7dd1d9c2aaefd/kfcprkjhlcimdfcxputm/false,false",
+      "want": "d6c3bbd38b7cb37d9065a028b5d7dd1d9c2aaefd/kfcprkjhlcimdfcxputm/false,false",
+      "ok": true
+    }
+  ],
+  "history": {
+    "after_previous": 0,
+    "batch_registered": 0,
+    "last": "20261209200100",
+    "total": 102
+  },
+  "phase": "280|82|52|72|1aebe5b3d0d93f6a0b8a582234e6c4f9|e0995e2c01eea2db2a1e02e48b615382|ecce3a993afcaf1291735dbe26686a02|7f9fb3ee301cab6d042932913af64371|6e33a33d9fcf6571a636587995459bea|9ddddb2d06222d719300f13fff49bacc",
+  "catalog": {
+    "functions": 280,
+    "policies": 82,
+    "triggers": 52,
+    "tables": 72,
+    "fn_hash": "1aebe5b3d0d93f6a0b8a582234e6c4f9",
+    "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+    "acl_hash": "ecce3a993afcaf1291735dbe26686a02",
+    "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+    "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+    "requires_three_photos": false
+  },
+  "extensions": "http 1.6 (extensions), pg_cron 1.6.4 (pg_catalog), pgcrypto 1.3 (extensions), supabase_vault 0.3.1 (vault)",
+  "cron_jobs": [
+    {
+      "active": true,
+      "job": "genesis-program-drafts-every-minute",
+      "schedule": "* * * * *"
+    },
+    {
+      "active": true,
+      "job": "genesis-push-delivery-every-minute",
+      "schedule": "* * * * *"
+    }
+  ],
+  "cron_last_hour": {
+    "genesis-program-drafts-every-minute": {
+      "ok": 60,
+      "other": 0
+    },
+    "genesis-push-delivery-every-minute": {
+      "ok": 60,
+      "other": 0
+    }
+  },
+  "vault_secret_names": [
+    "genesis_program_drafts_key",
+    "genesis_program_drafts_url",
+    "genesis_push_dispatch_key",
+    "genesis_push_dispatch_url"
+  ],
+  "functions": [
+    {
+      "slug": "genesis-account-lifecycle",
+      "version": 9,
+      "status": "ACTIVE",
+      "verify_jwt": true
+    },
+    {
+      "slug": "genesis-athlete-boundary",
+      "version": 7,
+      "status": "ACTIVE",
+      "verify_jwt": true
+    },
+    {
+      "slug": "genesis-meal-evidence-retention",
+      "version": 1,
+      "status": "ACTIVE",
+      "verify_jwt": false
+    },
+    {
+      "slug": "genesis-program-drafts",
+      "version": 1,
+      "status": "ACTIVE",
+      "verify_jwt": false
+    },
+    {
+      "slug": "genesis-push-delivery",
+      "version": 3,
+      "status": "ACTIVE",
+      "verify_jwt": false
+    }
+  ],
+  "function_secret_names": [
+    "GENESIS_VAPID_PRIVATE_KEY",
+    "GENESIS_VAPID_PUBLIC_KEY",
+    "GENESIS_VAPID_SUBJECT",
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_DB_URL",
+    "SUPABASE_JWKS",
+    "SUPABASE_PUBLISHABLE_KEYS",
+    "SUPABASE_SECRET_KEYS",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+  ],
+  "app_origin": "ausente",
+  "key_types": [
+    "legacy:anon",
+    "legacy:service_role",
+    "publishable:default",
+    "secret:default"
+  ],
+  "f76": {
+    "approvals": 0,
+    "by_state": {},
+    "drafts": 0,
+    "enabled": true,
+    "failed": 0
+  },
+  "counts": {
+    "athletes": 14,
+    "auth_users": 14,
+    "badge_awards": 0,
+    "coaches": 2,
+    "f6_email_preferences": 1,
+    "programs": 5,
+    "qa_accounts": 0,
+    "storage_objects": 74
+  },
+  "served": {
+    "app": "genesis-os",
+    "target": "production",
+    "worker": "genesis-os",
+    "commit": "d6c3bbd38b7cb37d9065a028b5d7dd1d9c2aaefd",
+    "branch": "main",
+    "dirty": false,
+    "built_at": "2026-12-10T00:05:38.218Z",
+    "source": "workers-builds",
+    "supabase_ref": "kfcprkjhlcimdfcxputm",
+    "flags": {
+      "VITE_TRAINER_PRO_V2_WRITE": "false",
+      "VITE_COACH_ATHLETE_INVITATIONS": "false"
+    },
+    "push_public_key": true
+  }
+}

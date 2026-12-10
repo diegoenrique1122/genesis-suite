@@ -1,6 +1,6 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
-Estado del 10 diciembre (F8 del lote de diciembre, Motor de correos y campañas): **F8 CERRADA EN REVISIÓN · SANDBOX · ACEPTADA POR DIEGO · PROCESAMIENTO APAGADO · SIN `develop`, PUSH NI PUBLICAR** en `feat/fase-8-email-lifecycle` desde `origin/main` = `d6c3bbd` (worktree `C:\Users\diego\genesis-f8`; candidata = `07a937e`).
+Estado del 10 diciembre (F8 del lote de diciembre, Motor de correos y campañas): **F8 ACEPTADA E INTEGRADA (`f8-closed` = `1984612`) · PUBLICACIÓN EN SANDBOX EN CURSO, CON EL PROCESAMIENTO APAGADO** en `feat/fase-8-email-lifecycle` desde `origin/main` = `d6c3bbd` (worktree `C:\Users\diego\genesis-f8`; candidata = `07a937e`).
 - **Estado:**
   - Cola privada, automatizaciones (bienvenida del coach; para Élite, programa activado, 72 h sin registros, S4/S8/S10 e insignia), campañas versionadas y baja de un clic. Todo en simulación (`SANDBOX_LOGGED`), con el procesamiento apagado por defecto y sin proveedor.
   - Docker: ciclo 22/22, suite 69/69, E2E 18/18, navegador 120/120, escala 16/16 (149 atletas) y regresiones F0–F7.6 en verde. F5 93/119 es la línea base del laboratorio, idéntica sin F8.

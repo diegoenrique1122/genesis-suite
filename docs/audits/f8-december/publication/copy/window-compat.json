@@ -1,0 +1,297 @@
+{
+  "at": "2026-12-10T15:53:12.429Z",
+  "lab": "genesis-restore (Docker, copia restaurada de producción)",
+  "old_ui_commit": "d6c3bbd38b7cb37d9065a028b5d7dd1d9c2aaefd",
+  "candidate_commit": "ea107a1044881640de3fd96a058571e4c304ddf8",
+  "run": "f8wdccaa5",
+  "results": [
+    {
+      "id": "G.0",
+      "desc": "copia = servidor ensayado (huella de fase y de catálogo = after_all del ensayo con f6f6bd0)",
+      "expected": "true/true",
+      "observed": "true/true",
+      "pass": true
+    },
+    {
+      "id": "G.1",
+      "desc": "partida: F8 apagada, sandbox, sin reglas activas, campañas, cola ni eventos; F7.6 encendida como en producción; Vault de la copia sin secretos de disparo",
+      "expected": "false/sandbox/0/0/0/0|t|0",
+      "observed": "false/sandbox/0/0/0/0|t|0",
+      "pass": true
+    },
+    {
+      "id": "G.2",
+      "desc": "interfaces: servida y candidata en sus commits exactos, sin cambios",
+      "expected": "d6c3bbd38b7cb37d9065a028b5d7dd1d9c2aaefd/limpia|ea107a1044881640de3fd96a058571e4c304ddf8/limpia",
+      "observed": "d6c3bbd38b7cb37d9065a028b5d7dd1d9c2aaefd/limpia|ea107a1044881640de3fd96a058571e4c304ddf8/limpia",
+      "pass": true
+    },
+    {
+      "id": "G.3",
+      "desc": "paquetes contra la copia: API local, sin producción, sin claves secretas y con las compuertas ausentes (servida | candidata)",
+      "expected": "true/false/false/0|true/false/false/0",
+      "observed": "true/false/false/0|true/false/false/0",
+      "pass": true
+    },
+    {
+      "id": "O.1",
+      "desc": "servida: la atleta envía la encuesta, ve el aviso de preparación automática y cierra la app",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "O.2",
+      "desc": "servida: el cron de F7.6 prepara los dos borradores sin navegador abierto (50 s), una tarea por servicio, ninguna fallida y nada aprobado solo",
+      "expected": "READY/READY/2/0/0/NEW",
+      "observed": "READY/READY/2/0/0/NEW",
+      "pass": true
+    },
+    {
+      "id": "O.3",
+      "desc": "servida: el panel del coach carga con su uso de plazas",
+      "expected": "available",
+      "observed": "available",
+      "pass": true
+    },
+    {
+      "id": "O.4",
+      "desc": "servida: «Hoy» tiene una sola tarjeta de la atleta, lista para revisar, con «Revisar nutrición» y «Revisar entrenamiento»",
+      "expected": "true/1/READY/NUTRITION:Revisar nutrición,TRAINING:Revisar entrenamiento",
+      "observed": "true/1/READY/NUTRITION:Revisar nutrición,TRAINING:Revisar entrenamiento",
+      "pass": true
+    },
+    {
+      "id": "O.5",
+      "desc": "servida: aprobar la nutrición no aprueba el entrenamiento; la tarjeta queda solo con entrenamiento",
+      "expected": "READY/true/APPROVED/READY/NUTRITION/true/TRAINING",
+      "observed": "READY/true/APPROVED/READY/NUTRITION/true/TRAINING",
+      "pass": true
+    },
+    {
+      "id": "O.6",
+      "desc": "servida: el entrenamiento se aprueba aparte; dos aprobaciones del coach y la tarjeta desaparece de «Hoy»",
+      "expected": "READY/true/NUTRITION,TRAINING/false",
+      "observed": "READY/true/NUTRITION,TRAINING/false",
+      "pass": true
+    },
+    {
+      "id": "O.7",
+      "desc": "servida (móvil): la atleta ve en Trainer Pro la rutina aprobada",
+      "expected": "APPROVED/true",
+      "observed": "APPROVED/true",
+      "pass": true
+    },
+    {
+      "id": "O.8",
+      "desc": "servida: ninguna respuesta >= 400 de la API (sin contar 406 de lecturas vacías)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "O.9",
+      "desc": "servida: ninguna llamada de F8",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N.1",
+      "desc": "candidata: la atleta envía la encuesta, ve el aviso de preparación automática y cierra la app",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "N.2",
+      "desc": "candidata: el cron de F7.6 prepara los dos borradores sin navegador abierto (15 s), una tarea por servicio, ninguna fallida y nada aprobado solo",
+      "expected": "READY/READY/2/0/0/NEW",
+      "observed": "READY/READY/2/0/0/NEW",
+      "pass": true
+    },
+    {
+      "id": "N.3",
+      "desc": "candidata: el panel del coach carga con su uso de plazas",
+      "expected": "available",
+      "observed": "available",
+      "pass": true
+    },
+    {
+      "id": "N.4",
+      "desc": "candidata: «Hoy» tiene una sola tarjeta de la atleta, lista para revisar, con «Revisar nutrición» y «Revisar entrenamiento»",
+      "expected": "true/1/READY/NUTRITION:Revisar nutrición,TRAINING:Revisar entrenamiento",
+      "observed": "true/1/READY/NUTRITION:Revisar nutrición,TRAINING:Revisar entrenamiento",
+      "pass": true
+    },
+    {
+      "id": "N.5",
+      "desc": "candidata: aprobar la nutrición no aprueba el entrenamiento; la tarjeta queda solo con entrenamiento",
+      "expected": "READY/true/APPROVED/READY/NUTRITION/true/TRAINING",
+      "observed": "READY/true/APPROVED/READY/NUTRITION/true/TRAINING",
+      "pass": true
+    },
+    {
+      "id": "N.6",
+      "desc": "candidata: el entrenamiento se aprueba aparte; dos aprobaciones del coach y la tarjeta desaparece de «Hoy»",
+      "expected": "READY/true/NUTRITION,TRAINING/false",
+      "observed": "READY/true/NUTRITION,TRAINING/false",
+      "pass": true
+    },
+    {
+      "id": "N.7",
+      "desc": "candidata (móvil): la atleta ve en Trainer Pro la rutina aprobada",
+      "expected": "APPROVED/true",
+      "observed": "APPROVED/true",
+      "pass": true
+    },
+    {
+      "id": "N.8",
+      "desc": "candidata: ninguna respuesta >= 400 de la API (sin contar 406 de lecturas vacías)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N.9",
+      "desc": "candidata: panel, «Hoy», ficha y portal sin ninguna llamada de F8 fuera de Campañas",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "C.1",
+      "desc": "Coach Élite: «Campañas» en la navegación, simulación visible, procesamiento apagado, 0 reglas activas y una sola lectura",
+      "expected": "true/true/true/true/0/OVERVIEW",
+      "observed": "true/true/true/true/0/OVERVIEW",
+      "pass": true
+    },
+    {
+      "id": "C.2",
+      "desc": "Super Admin: «Campañas» de plataforma, simulación visible, procesamiento apagado, 0 reglas activas y una sola lectura",
+      "expected": "true/true/true/true/0/OVERVIEW",
+      "observed": "true/true/true/true/0/OVERVIEW",
+      "pass": true
+    },
+    {
+      "id": "C.3",
+      "desc": "Evolución: el enlace directo vuelve a «Mi Tribu», sin vista, navegación ni Ctrl+K, cero llamadas, y el servidor la rechaza",
+      "expected": "true/0/0/0/0/GENESIS_EMAIL_STUDIO_PLAN_REQUIRED",
+      "observed": "true/0/0/0/0/GENESIS_EMAIL_STUDIO_PLAN_REQUIRED",
+      "pass": true
+    },
+    {
+      "id": "C.4",
+      "desc": "Ignición: el enlace directo vuelve a «Mi Tribu», sin vista, navegación ni Ctrl+K, cero llamadas, y el servidor la rechaza",
+      "expected": "true/0/0/0/0/GENESIS_EMAIL_STUDIO_PLAN_REQUIRED",
+      "observed": "true/0/0/0/0/GENESIS_EMAIL_STUDIO_PLAN_REQUIRED",
+      "pass": true
+    },
+    {
+      "id": "C.5",
+      "desc": "un atleta no puede leer Campañas",
+      "expected": "GENESIS_EMAIL_STUDIO_ACCESS_DENIED",
+      "observed": "GENESIS_EMAIL_STUDIO_ACCESS_DENIED",
+      "pass": true
+    },
+    {
+      "id": "C.6",
+      "desc": "audiencia del Coach Élite: solo SUS atletas (2) y solo la que le dio permiso (1); el opt-in de Genesis no cuenta y la atleta de otro coach no aparece",
+      "expected": "2/1/{\"NO_CONSENT\":1}/true",
+      "observed": "2/1/{\"NO_CONSENT\":1}/true",
+      "pass": true
+    },
+    {
+      "id": "C.7",
+      "desc": "audiencia de plataforma: solo cuentas de coach y solo las que aceptaron «Artículos y ofertas»; no puede dirigirse a atletas",
+      "expected": "5/2/GENESIS_EMAIL_AUDIENCE_INVALID",
+      "observed": "5/2/GENESIS_EMAIL_AUDIENCE_INVALID",
+      "pass": true
+    },
+    {
+      "id": "C.8",
+      "desc": "retirar el permiso saca a la atleta de la audiencia",
+      "expected": "2/0",
+      "observed": "2/0",
+      "pass": true
+    },
+    {
+      "id": "C.9",
+      "desc": "candidata: ninguna respuesta >= 400 en Campañas",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "Z.0",
+      "desc": "F8 siguió apagada y sin cola mientras su cron corría (3 veces) junto al de F7.6 (3)",
+      "expected": "false/sandbox/0/0/0/0|true/0|true/0",
+      "observed": "false/sandbox/0/0/0/0|true/0|true/0",
+      "pass": true
+    },
+    {
+      "id": "Z.1",
+      "desc": "red: 0 peticiones a producción y sin errores de página en las dos interfaces (aparte, imágenes guardadas en los datos copiados, abortadas: {\"candidata:sa\":4,\"candidata:cv\":4,\"candidata:ci\":4})",
+      "expected": "0/0",
+      "observed": "0/0",
+      "pass": true
+    },
+    {
+      "id": "Z.2",
+      "desc": "al terminar: secretos del disparo retirados de la copia y F7.6 encendida como al empezar",
+      "expected": "0/t",
+      "observed": "0/t",
+      "pass": true
+    },
+    {
+      "id": "Z.3",
+      "desc": "limpieza de la corrida: cuentas, perfiles, programas, planes, tareas, borradores, aprobaciones, decisiones y permisos = 0",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    }
+  ],
+  "timings": {
+    "old_drafts_ms": 50208,
+    "new_drafts_ms": 15092,
+    "cron": {
+      "genesis-email-every-minute": {
+        "ok": 3,
+        "other": 0
+      },
+      "genesis-push-delivery-every-minute": {
+        "ok": 3,
+        "other": 0
+      },
+      "genesis-program-drafts-every-minute": {
+        "ok": 3,
+        "other": 0
+      }
+    }
+  },
+  "cleanup": {
+    "authUsers": 0,
+    "profiles": 0,
+    "programs": 0,
+    "plans": 0,
+    "tasks": 0,
+    "drafts": 0,
+    "approvals": 0,
+    "zones": 0,
+    "decisions": 0,
+    "proposals": 0,
+    "consents": 0,
+    "consentEvents": 0,
+    "preferences": 0,
+    "residue": 0
+  },
+  "blocked_hosts": [],
+  "data_images_aborted": {
+    "candidata:sa": 4,
+    "candidata:cv": 4,
+    "candidata:ci": 4
+  },
+  "http_errors": [],
+  "page_errors": [],
+  "fatal": null
+}

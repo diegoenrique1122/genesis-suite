@@ -1,9 +1,9 @@
 # Informe de cierre · F8 de diciembre · Motor de correos y campañas
 
-**Estado (10 dic 2026, UTC):** **F8 CERRADA EN REVISIÓN · SANDBOX · ACEPTADA POR DIEGO.** El lote D se aprobó solo para `genesis-f5-review`.
+**Estado (10 dic 2026, UTC):** **F8 ACEPTADA POR DIEGO E INTEGRADA (`f8-closed` = `1984612`) · PUBLICACIÓN EN SANDBOX EN CURSO (M).** El lote D se aprobó solo para `genesis-f5-review`.
 - Instalada y aceptada en revisión (K), con el procesamiento **apagado**, sin secretos temporales y sin datos QA.
 - Aceptación visual de Diego el 10 dic 2026 sobre `94b277f` (L).
-- Sin `develop`, sin push, sin publicar y sin envíos reales.
+- Publicación autorizada el 10 dic solo en sandbox, con el procesador apagado (M). Sin proveedor ni envíos reales.
 
 | | |
 |---|---|
@@ -450,3 +450,86 @@ Comprobación de revisión al registrarla (15:17 UTC, solo lectura; `docs/audits
 | Procesador de F8 | **apagado**, sin pausa global y en `sandbox`. El cron sigue programado y sale sin hacer nada (320 ejecuciones, 0 fallidas) |
 | Datos previos | 75 tablas iguales a la instantánea anterior a la instalación; las 19 cuentas QA previas, intactas |
 | Catálogo | `f8` exacto, historial 110 |
+
+## M. Publicación en producción, en sandbox
+
+Diego autorizó el 10 dic 2026 publicar F8 en la URL oficial con `sandbox` forzado y el procesador apagado. Fuera del encargo: el
+proveedor, el dominio remitente, DNS, los envíos reales y encender el procesador. Evidencia en
+`docs/audits/f8-december/publication/`. Horas en UTC.
+
+**M.1 Base.**
+- `develop` = `f8-closed` = `1984612`. `origin/main` = `d6c3bbd` = lo que sirve Cloudflare, ya contenido en `develop`.
+- Rama `release/fase-8-20261210` desde `1984612`, en el worktree `C:\Users\diego\genesis-f8-prod` (CLI enlazado a producción).
+- Frente a lo aceptado en `94b277f` no cambia ni un archivo de `src/`, `public/`, `supabase/` o dependencias: la rama añade solo
+  las herramientas de la salida, los arneses sobre la copia y los documentos.
+
+**M.2 Lote de producción** (`tools/release/batch-f8.mjs`; los instaladores de revisión no se usan).
+
+| Orden | Versión | sha256 | sha256 de la reversión |
+|---|---|---|---|
+| 1 | `20261210010000_genesis_f8_email_engine` | `8de5e838b599f37da6f909a3586c8c1e05481cbb1d6e970db197d720f0cbcb75` | `e439ef07987e172b09674b620a9cd9780d092b6b096b93b47f0da2adcc813a05` |
+| 2 | `20261210010100_genesis_f8_email_dispatch` | `dd2e5377adb0a3661b097dc899d753ed85f04244e3c72ebe1ff19feb5279f4a3` | `5497de044f33ed6aa7bb2c913929a66ac1b11307ca80f2653291a5b760953717` |
+
+| Función o dependencia | Árbol de Git |
+|---|---|
+| `genesis-email-dispatch` | `f5237f92657c309bcfb89b479acd57c4e62eb8ea` |
+| `genesis-email-unsubscribe` | `6788c1d6dd5009dc9d531dcb3ee9b139d2c52347` |
+| `genesis-email-webhook` | `7ce98c0d4e6609e38a3ef40d72a0916b81717cc2` |
+| `_shared` | `ba0a8ab69c6303c9272d73a4d74f4ca449107622` |
+
+Las cinco funciones que ya están en producción tienen el mismo árbol en `main` y en la rama: no se vuelven a desplegar.
+
+| Configuración | En esta salida |
+|---|---|
+| Cron `genesis-email-every-minute` | lo crea la segunda migración; con F8 apagada sale sin leer Vault ni llamar a nadie |
+| `GENESIS_APP_ORIGIN` | no existía en producción; se fija en `https://genesis-os.diegoenrique1122.workers.dev`. La herramienta se detiene si encuentra otro valor |
+| Vault `genesis_email_url` y `genesis_email_key` | **no se crean**: solo hacen falta con el procesador encendido, y sin ellos el cron no puede llamar a la función |
+| `EMAIL_DELIVERY_MODE`, `EMAIL_PROVIDER_API_KEY`, `EMAIL_FROM_ADDRESS`, `EMAIL_WEBHOOK_SECRET`, `GENESIS_FUNCTIONS_PUBLIC_URL` | **no se crean**. Sin secreto, el webhook responde 503 |
+
+**M.3 Preflight de solo lectura** (15:39): **APTO**, 16/16.
+- Historial 102, última `20261209200100`; catálogo = estado final de la Fase 7; nada de F8.
+- Cinco funciones de la Fase 7 activas; cron de push y de borradores con 60 ejecuciones correctas cada uno en la última hora.
+- Procesador de F7.6 activado, 0 tareas fallidas. 14 cuentas, 14 atletas, 2 coaches, 5 programas y 0 cuentas QA.
+
+**M.4 Respaldo y ensayo sobre la copia de producción** (`genesis-restore`).
+
+| Prueba | Resultado |
+|---|---|
+| Respaldo `prod-f8-20261210` y restauración | 6 archivos íntegros; 76/76 tablas idénticas (1 060 filas) y catálogo idéntico |
+| Aplicar → suites → revertir → reaplicar | 1 034/1 034 comprobaciones; 0 tablas previas con datos cambiados; reversión = respaldo; reaplicación con huellas idénticas |
+| Procedimiento de producción | historial 102 → 104 → (reversión) 102 → 104, con sus guardas en cada paso |
+| Interfaz servida `d6c3bbd` y candidata, con el servidor nuevo | 35/35: panel del coach, «Hoy» y borradores de F7.6 en las dos; ninguna respuesta ≥ 400; la servida no llama a F8 |
+| Campañas en la candidata | Coach Élite y Super Admin la abren; Evolución e Ignición no la tienen en el menú, el enlace directo, Ctrl+K ni el servidor; audiencias correctas |
+| Extremo a extremo con cron real | 18/18: encola, despacha en simulación, baja y rebote; `live` pedido con una clave ficticia queda bloqueado; 0 llamadas externas; termina apagada |
+| Navegador | 120/120: ES/EN, claro/oscuro, escritorio/móvil, baja pública, permisos y accesibilidad; base idéntica al terminar |
+| Ciclo con datos | 22/22: revertir con filas archiva las 15 tablas sin borrar nada, conserva las bajas de F6 y reaplicar lo recupera |
+
+Hallazgo del ensayo: la primera pasada dio 1 033/1 034. La comprobación P.23 de F6 suma las vistas de «Hoy» de toda la
+plataforma y producción ya tiene uso real. Falla igual en la copia **sin** F8 (23/24) y pasa al apartar esas métricas dentro de la
+transacción que siempre se revierte (24/24). No afecta al producto.
+
+**M.5 Orden de la ventana.**
+1. PR hacia `main` con la CI en verde.
+2. Preflight, respaldo y ensayo nuevos, ligados a la punta del PR.
+3. `apply-batch --batch f8 run --execute` (102 → 104).
+4. `f8-release`: `app-origin`, `functions`, `source`, `probe` y `watch`.
+5. Merge commit, despliegue de Cloudflare y verificación de lectura.
+
+**M.6 Cómo deshacerlo sin tocar F7.6** (`tools/release/f8-release.mjs`; ensayado en la copia). En este orden, y solo hasta donde
+haga falta:
+
+| Qué | Cómo | Qué conserva |
+|---|---|---|
+| Interfaz | volver al Worker anterior en Cloudflare o revertir el merge | todo el servidor; `d6c3bbd` funciona con el servidor de F8 (M.4) |
+| Procesador | ya está apagado; `processing off --execute` lo asegura | todo |
+| Cron de F8 | `revert dispatch --execute` retira el trabajo, su función y la versión `20261210010100` | cola, ajustes, permisos y bajas |
+| Funciones de F8 | `npx supabase functions delete genesis-email-dispatch --project-ref kfcprkjhlcimdfcxputm`, y lo mismo con `genesis-email-unsubscribe` y `genesis-email-webhook` | las cinco funciones anteriores |
+| Motor completo | `revert all --execute` | con filas, todo F8 queda en `private.f8_archive_*` y reaplicar lo recupera; las preferencias y bajas de F6 no se tocan |
+
+- La reversión comprueba en la misma transacción que las preferencias de F6 y los trabajos de cron de push y de borradores quedan
+  idénticos, y que el catálogo vuelve al estado ensayado. Si algo difiere, no confirma nada.
+- Mientras exista un correo entregado con enlace de baja, `genesis-email-unsubscribe` debe seguir desplegada. En sandbox no hay
+  ninguno.
+- Reaplicar después de revertir **con filas** exige un respaldo y un ensayo nuevos: las tablas archivadas cambian el catálogo y
+  `apply-batch` se niega a seguir con las huellas anteriores (`copy/revert-with-rows.txt`).
+- `GENESIS_APP_ORIGIN` solo lo lee `genesis-email-dispatch`; puede quedarse o retirarse sin efecto en lo demás.

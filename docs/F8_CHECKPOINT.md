@@ -2,8 +2,9 @@
 
 ## Dónde estamos
 
-**F8 CERRADA EN REVISIÓN · SANDBOX · ACEPTADA POR DIEGO** (aceptación visual del 10 dic 2026 sobre `94b277f`). El lote se aprobó
-solo para revisión y está instalado allí. Sin `develop`, push, publicación ni envíos reales.
+**F8 ACEPTADA E INTEGRADA · PUBLICACIÓN EN SANDBOX EN CURSO** (autorizada por Diego el 10 dic 2026, con el procesador apagado).
+`develop` = `f8-closed` = `1984612`. La salida se prepara en `C:Usersdiegogenesis-f8-prod`, rama `release/fase-8-20261210`:
+ensayo sobre la copia de producción superado. Pasos, pruebas y reversión: informe, M. Sin proveedor ni envíos reales.
 
 | | |
 |---|---|
@@ -30,8 +31,9 @@ Informe: `docs/CLOSING_REPORT_F8.md` (resultado en revisión: K; revisión visua
 
 ## Siguiente paso
 
-Cada cosa con su propia aprobación: integrar en `develop`, push, publicar y el primer envío real a un buzón autorizado
-(`docs/EMAIL_DELIVERABILITY_CLOUDFLARE_CHECKLIST.md`).
+La ventana de producción (informe, M.5): PR con CI verde → servidor 102 → 104 → funciones → merge → verificación. Si se interrumpe,
+lee primero el estado con `apply-batch … status` y `f8-release … status`; no reapliques a ciegas.
+El proveedor, el dominio y el primer envío real van en otro encargo (`docs/EMAIL_DELIVERABILITY_CLOUDFLARE_CHECKLIST.md`).
 
 ## Para repetir pruebas
 
@@ -56,7 +58,7 @@ GENESIS_LAB=genesis-f8 node scripts/lab/f8-scale.mjs
 
 ## Pendiente de Diego
 
-- Decidir la integración de F8 en `develop` y su publicación.
+- Ver «Campañas» en producción con su sesión cuando termine la ventana, sin programar nada.
 - Del encargo anterior (F7.6):
   - push de `b255328`;
   - limpieza de `genesis-compat-1063cd0`, `genesis-merge-f7`, `genesis-restore` y procesos 10812 / 2424;
