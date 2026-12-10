@@ -1,4 +1,4 @@
-// F7.6 · Copia idéntica del motor (nutrición de El Arquitecto y borrador de entrenamiento) para la función Edge.
+// F7.6/F8 · Copia idéntica del motor (nutrición de El Arquitecto, borrador de entrenamiento y correos) para las funciones Edge.
 //   node tools/engine-sync.mjs          -> regenera supabase/functions/_shared/genesis-engine/ desde src/
 //   node tools/engine-sync.mjs --check  -> falla si la copia difiere de src/ (lo ejecuta la prueba unitaria de npm run verify)
 // La función Edge no ve src/ al desplegarse: importa esta copia, con la misma estructura de carpetas para que las rutas
@@ -12,7 +12,7 @@ export const REPO = resolve(import.meta.dirname, '..');
 export const SOURCE_ROOT = resolve(REPO, 'src');
 export const TARGET_ROOT = resolve(REPO, 'supabase/functions/_shared/genesis-engine');
 export const ENTRY_POINTS = Object.freeze(['services/nutritionProposalService.js', 'utils/legacyFoodPreferences.js',
-  'utils/trainingDraftEngine.js']);
+  'utils/trainingDraftEngine.js', 'utils/emailTemplates.js', 'utils/emailTransport.js', 'utils/emailWebhook.js']);
 const HEADER_NOTE = 'README.md';
 
 // Fin de línea LF y un solo salto final: src/ tiene archivos anteriores con una línea en blanco al final, que git diff --check
@@ -43,10 +43,12 @@ export function engineFiles() {
   return [...seen].sort();
 }
 
-const readme = (files) => `# Copia del motor para funciones Edge (F7.6)
+const readme = (files) => `# Copia del motor para funciones Edge (F7.6 y F8)
 
 Generada por \`node tools/engine-sync.mjs\` a partir de \`src/\`. **No se edita a mano**: \`npm run verify\` falla si difiere.
-La usa \`supabase/functions/genesis-program-drafts\` para preparar borradores con el mismo código que el navegador.
+La usa \`supabase/functions/genesis-program-drafts\` para preparar borradores con el mismo código que el navegador, y las
+funciones de correo de F8 (\`genesis-email-dispatch\`, \`genesis-email-unsubscribe\`, \`genesis-email-webhook\`) para
+renderizar, simular o enviar y verificar firmas con el mismo código que la vista previa del Centro de mando.
 
 ${files.map((f) => `- \`${f}\``).join('\n')}
 `;

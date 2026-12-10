@@ -46,3 +46,25 @@ enabled = true
 verify_jwt = false
 import_map = "./functions/genesis-program-drafts/deno.json"
 entrypoint = "./functions/genesis-program-drafts/index.ts"
+
+[functions.genesis-email-dispatch]
+enabled = true
+# F8 (diciembre): interna (clave secreta, withSupabase auth "secret"); la llama pg_cron (private.genesis_email_tick) solo con
+# el procesamiento activado y trabajo listo. SIMULACIÓN por defecto: la guarda del código bloquea el envío real.
+verify_jwt = false
+import_map = "./functions/genesis-email-dispatch/deno.json"
+entrypoint = "./functions/genesis-email-dispatch/index.ts"
+
+[functions.genesis-email-unsubscribe]
+enabled = true
+# F8 (diciembre): pública sin sesión a propósito (baja de un clic RFC 8058 y página /correo/baja); la autoriza el token opaco.
+verify_jwt = false
+import_map = "./functions/genesis-email-unsubscribe/deno.json"
+entrypoint = "./functions/genesis-email-unsubscribe/index.ts"
+
+[functions.genesis-email-webhook]
+enabled = true
+# F8 (diciembre): eventos del proveedor; la autoriza la firma Svix (EMAIL_WEBHOOK_SECRET). Sin secreto responde 503.
+verify_jwt = false
+import_map = "./functions/genesis-email-webhook/deno.json"
+entrypoint = "./functions/genesis-email-webhook/index.ts"

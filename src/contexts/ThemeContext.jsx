@@ -3,55 +3,11 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { supabase } from '../supabaseClient';
 import { buildSemanticTokens } from '../utils/themeTokens.js';
 import { normalizeInstagramHandle } from '../utils/instagramHandle.js';
+import { THEME_PRESETS } from '../utils/themePresets.js';
 import { sessionStore, useSessionState, whenIdentityReady } from '../session/sessionStore.js';
 import { BootTask } from '../components/session/BootIndicator.jsx';
 
 const ThemeContext = createContext();
-
-const THEME_PRESETS = {
-  dark: {
-    brandColor: '#dfff00',
-    bgColor: '#0a0a0a',
-    cardColor: '#111111',
-    borderColor: '#262626',
-    textColor: '#ffffff',
-  },
-  midnight: {
-    brandColor: '#60a5fa',
-    bgColor: '#050B14',
-    cardColor: '#0A192F',
-    borderColor: '#1e3a5f',
-    textColor: '#eff6ff',
-  },
-  crimson: {
-    brandColor: '#ef4444',
-    bgColor: '#1a0505',
-    cardColor: '#2a0808',
-    borderColor: '#5f1d1d',
-    textColor: '#fef2f2',
-  },
-  cyberpunk: {
-    brandColor: '#22d3ee',
-    bgColor: '#0d0221',
-    cardColor: '#1a053a',
-    borderColor: '#6b21a8',
-    textColor: '#fdf2f8',
-  },
-  emerald: {
-    brandColor: '#34d399',
-    bgColor: '#021810',
-    cardColor: '#042f1f',
-    borderColor: '#14532d',
-    textColor: '#ecfdf5',
-  },
-  light: {
-    brandColor: '#2563eb',
-    bgColor: '#f5f5f5',
-    cardColor: '#ffffff',
-    borderColor: '#d4d4d4',
-    textColor: '#171717',
-  },
-};
 
 const DEFAULT_THEME = {
   appearanceReady: false,

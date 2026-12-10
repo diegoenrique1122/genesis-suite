@@ -18,6 +18,7 @@ const LABS = Object.freeze({
   'genesis-f5': { id: 'genesis-f5', api: 54521, db: 54522, container: 'supabase_db_genesis-f5', workdir: '.lab/f5lab', config: 'tools/local-lab/f5/config.toml' },
   'genesis-f6': { id: 'genesis-f6', api: 54531, db: 54532, container: 'supabase_db_genesis-f6', workdir: '.lab/f6lab', config: 'tools/local-lab/f6/config.toml' },
   'genesis-f7': { id: 'genesis-f7', api: 54541, db: 54542, container: 'supabase_db_genesis-f7', workdir: '.lab/f7lab', config: 'tools/local-lab/f7/config.toml' },
+  'genesis-f8': { id: 'genesis-f8', api: 54551, db: 54552, container: 'supabase_db_genesis-f8', workdir: '.lab/f8lab', config: 'tools/local-lab/f8/config.toml' },
   // Copia restaurada de un respaldo de producción (tools/release/restore-rehearse.mjs, puertos 5447x). Desechable; sin correo,
   // Realtime ni funciones; los arneses solo crean y borran sus propias cuentas sintéticas.
   'genesis-restore': { id: 'genesis-restore', api: 54471, db: 54472, container: 'supabase_db_genesis-restore', workdir: '.lab/restore', config: 'tools/local-lab/f0/config.toml' },
