@@ -346,6 +346,45 @@ async function pageTabWalk(page, selector, themeBg, max = 40) {
   }
   return { stops, exit, trapped: stops.length >= max };
 }
+// Al final de la página (desplazamiento máximo de la ventana y de los contenedores con scroll que la contienen) ningún elemento
+// AJENO a la superficie, por ejemplo el dock fijo de mensajería del Super Admin, tapa un control de la mitad inferior: se miran
+// el centro y cuatro puntos interiores de cada control. Esos controles ya no pueden subir más; los de arriba pueden destaparse
+// desplazando. Lo que tapa un elemento de la propia superficie (pie fijo de un diálogo con su propio scroll) no cuenta aquí.
+// Restaura el desplazamiento. (Las capturas de un elemento más alto que la ventana dibujan los elementos fijos al pie de la
+// ventana ampliada: esa superposición de la imagen no existe en pantalla; esta medida sí, y capture() la evita en la imagen.)
+async function occlusion(page, selector) {
+  return page.evaluate(async (sel) => {
+    const root = document.querySelector(sel);
+    if (!root) return null;
+    const scrollers = [];
+    for (let el = root.parentElement; el; el = el.parentElement) {
+      const style = getComputedStyle(el);
+      if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1) scrollers.push(el);
+    }
+    const all = [...scrollers, document.scrollingElement];
+    const saved = all.map((el) => el.scrollTop);
+    for (const el of all) el.scrollTop = el.scrollHeight;
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const covered = [];
+    let checked = 0;
+    for (const el of root.querySelectorAll('button, a[href], summary, select, textarea, input')) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4 || r.top < vh / 2 || r.bottom > vh || r.left < 0 || r.right > vw) continue;
+      if (getComputedStyle(el).visibility === 'hidden') continue;
+      checked += 1;
+      const points = [[0.5, 0.5], [0.2, 0.25], [0.8, 0.25], [0.2, 0.75], [0.8, 0.75]];
+      const hit = points.map(([x, y]) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))
+        .find((h) => h && h !== el && !el.contains(h) && !h.contains(el) && !root.contains(h));
+      if (hit) {
+        covered.push(`${el.tagName.toLowerCase()} «${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)}» bajo ${String(hit.className || hit.tagName).slice(0, 40)}`);
+      }
+    }
+    all.forEach((el, i) => { el.scrollTop = saved[i]; });
+    return { checked, covered };
+  }, selector);
+}
 async function inspect(page, surface, combo, viewport) {
   const selector = SELECTORS[surface];
   const themeBg = THEMES[surface === 'unsub' ? 'dark' : combo.theme];
@@ -353,10 +392,31 @@ async function inspect(page, surface, combo, viewport) {
   await frames(page);
   const data = await page.evaluate(measureSurface, { selector, themeBg, profile: PROFILE });
   if (!data) throw new Error(`no se encontró ${surface} (${key})`);
+  data.occlusion = await occlusion(page, selector);
   data.names = await axNames(page, selector);
   data.focus = surface === 'unsub' ? await pageTabWalk(page, selector, themeBg) : await tabWalk(page, selector, themeBg, PROFILE);
-  await page.locator(selector).screenshot({ path: resolve(OUT, `${surface}-${key}.png`), animations: 'disabled' });
+  await capture(page, selector, resolve(OUT, `${surface}-${key}.png`));
   (results[surface] ||= {})[key] = data;
+}
+// Captura de la superficie. Si es más alta que la ventana, Chromium la pinta sobre un lienzo ampliado y recoloca lo fijo
+// (dock de mensajería, firma de plataforma) al pie de ese lienzo, encima de controles que en pantalla no tapa. Solo en ese
+// caso, y solo durante la captura, se ocultan los elementos fijos o pegajosos AJENOS a la superficie; la superposición real
+// la mide occlusion() (X.*) y lo que la superficie tiene dentro no se toca.
+async function capture(page, selector, path) {
+  const hidden = await page.evaluate((sel) => {
+    const root = document.querySelector(sel);
+    if (!root || root.getBoundingClientRect().height <= window.innerHeight) return 0;
+    let marked = 0;
+    for (const el of document.body.querySelectorAll('*')) {
+      if (root.contains(el) || el.contains(root)) continue;
+      if (/^(fixed|sticky)$/.test(getComputedStyle(el).position)) { el.setAttribute('data-f8-capture-hide', ''); marked += 1; }
+    }
+    return marked;
+  }, selector);
+  const options = { path, animations: 'disabled' };
+  if (hidden) options.style = '[data-f8-capture-hide] { visibility: hidden !important; }';
+  await page.locator(selector).screenshot(options);
+  if (hidden) await page.evaluate(() => document.querySelectorAll('[data-f8-capture-hide]').forEach((el) => el.removeAttribute('data-f8-capture-hide')));
 }
 async function both(page, surface, combo) {
   for (const viewport of VIEWPORTS) {
@@ -881,6 +941,11 @@ try {
     const overflow = entries.filter(([, d]) => d.overflow.page || d.overflow.outsideViewport.length || d.overflow.clipped.length)
       .map(([key, d]) => `${key}: ${d.overflow.page ? 'página ' : ''}${d.overflow.outsideViewport.join(',')} ${d.overflow.clipped.join(',')}`);
     check(`O.${surface}`, `${surface}: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)`, overflow.length === 0, overflow.slice(0, 3).join(' · '));
+    const hidden = entries.flatMap(([key, d]) => (d.occlusion?.covered ?? []).map((c) => `${c} (${key})`));
+    const missing = entries.filter(([, d]) => !d.occlusion).map(([key]) => key);
+    check(`X.${surface}`, `${surface}: al final de la página nada fijo (p. ej. el dock de mensajería) tapa un control (390 y 1280 px)`,
+      hidden.length === 0 && missing.length === 0,
+      hidden.slice(0, 3).join(' · ') || (missing.length ? `sin medida en ${missing.join(', ')}` : `${entries.reduce((n, [, d]) => n + d.occlusion.checked, 0)} controles comprobados en la mitad inferior`));
     const leftovers = entries.flatMap(([key, d]) => {
       const locale = key.split('-')[1];
       const foreign = (locale === 'en' ? ES_UI : EN_UI).filter((s) => new RegExp(`(^|[^\\p{L}])${s}([^\\p{L}]|$)`, 'u').test(d.uiText));
