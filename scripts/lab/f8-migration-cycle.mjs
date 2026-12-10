@@ -1,6 +1,7 @@
 // F8 de diciembre · Ciclo de las dos migraciones del motor de correos en Docker (genesis-f8): aplicar, revertir y reaplicar,
 // sin filas y con filas.
 //   GENESIS_LAB=genesis-f8 node scripts/lab/f8-migration-cycle.mjs
+// Publicación: también sobre la copia restaurada de producción (GENESIS_LAB=genesis-restore).
 // Escenario A (sin filas F8): aplicar cambia la huella sin cambiar datos (ni los de F6) y deja el procesamiento apagado y en
 // simulación; aplicar dos veces se niega; revertir la principal con el disparo programado se niega; revertir (disparo y
 // principal) devuelve la huella EXACTA de la base y ningún trabajo de cron; revertir dos veces se niega; un archivo a medias
@@ -16,7 +17,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { F0_LAB, REPO, extractResults, fail, psqlLocal, queryLocal } from './f0-lib.mjs';
 
-if (F0_LAB.id !== 'genesis-f8') fail('el ciclo de F8 se ejecuta en el laboratorio genesis-f8 (GENESIS_LAB=genesis-f8).');
+const COPY = F0_LAB.id === 'genesis-restore';
+if (F0_LAB.id !== 'genesis-f8' && !COPY) fail('el ciclo de F8 se ejecuta en genesis-f8 o en la copia genesis-restore (GENESIS_LAB).');
 const MAIN = '20261210010000_genesis_f8_email_engine';
 const DISPATCH = '20261210010100_genesis_f8_email_dispatch';
 const JOB = 'genesis-email-every-minute';
@@ -296,7 +298,7 @@ try {
 } finally {
   const failed = results.filter((item) => !item.ok).length;
   mkdirSync(resolve(REPO, '.lab/f8'), { recursive: true });
-  writeFileSync(resolve(REPO, '.lab/f8/f8-migration-cycle.json'), `${JSON.stringify({ at: new Date().toISOString(), lab: F0_LAB.id,
+  writeFileSync(resolve(REPO, `.lab/f8/f8-migration-cycle${COPY ? '-copy' : ''}.json`), `${JSON.stringify({ at: new Date().toISOString(), lab: F0_LAB.id,
     base, applied: state, tables: TABLES, results }, null, 2)}\n`);
   console.log(`F8 · ciclo de migración: ${results.length - failed}/${results.length} comprobaciones correctas, ${failed} fallos.`);
   process.exitCode = failed ? 1 : 0;

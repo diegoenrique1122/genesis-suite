@@ -8,6 +8,8 @@
 //      una clave FICTICIA para probar que la guarda bloquea el envío real, y un secreto de webhook aleatorio de esta pasada)
 //   3. en otra terminal: npx supabase functions serve --workdir .lab/f8lab --no-verify-jwt --env-file <ese archivo>
 //   4. F8_E2E_ENV_FILE=<el mismo> GENESIS_LAB=genesis-f8 node scripts/lab/f8-email-e2e.mjs
+// Publicación: los pasos 2–4 sirven igual con GENESIS_LAB=genesis-restore (copia restaurada de producción con el lote F8 aplicado,
+// workdir .lab/restore). Ahí --prepare copia TODAS las funciones del commit y usa el origen oficial de la aplicación.
 // Recorridos: autenticación de las tres funciones; activar reglas sin cartera antigua; hecho nuevo → cron → envío simulado;
 // webhook firmado y deduplicado; baja (GET sin cambios, página DESCRIBE/APPLY, un clic idempotente) con omisión de lo
 // pendiente; caída entre envío y registro; aceptación incierta; dos procesadores a la vez con cuota global corta; pausa
@@ -18,23 +20,26 @@ import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { F0_LAB, REPO, assertLocalTarget, fail, psqlLocal, queryLocal } from './f0-lib.mjs';
+import { TARGETS } from '../hosting/cloudflare-targets.mjs';
 import { signWebhook } from '../../src/utils/emailWebhook.js';
 import { dispatchConfig, dispatchTransports, runEmailDispatch } from '../../supabase/functions/genesis-email-dispatch/processor.js';
 
-if (F0_LAB.id !== 'genesis-f8') fail('solo para el laboratorio genesis-f8 (GENESIS_LAB=genesis-f8).');
+const COPY = F0_LAB.id === 'genesis-restore';
+if (F0_LAB.id !== 'genesis-f8' && !COPY) fail('solo para el laboratorio genesis-f8 o la copia genesis-restore (GENESIS_LAB).');
 assertLocalTarget();
 const ENV_FILE = process.env.F8_E2E_ENV_FILE ? resolve(process.env.F8_E2E_ENV_FILE) : null;
 if (!ENV_FILE) fail('define F8_E2E_ENV_FILE con una ruta FUERA del repositorio (p. ej. el directorio temporal de la sesión).');
 if (ENV_FILE.toLowerCase().startsWith(REPO.toLowerCase())) fail('el archivo de entorno no puede estar dentro del repositorio.');
 const SERVED = ['genesis-email-dispatch', 'genesis-email-unsubscribe', 'genesis-email-webhook', '_shared'];
-const APP_ORIGIN = 'http://localhost:5173';
+const APP_ORIGIN = COPY ? TARGETS.production.url : 'http://localhost:5173';
 const DUMMY_KEY = 're_f8_dummy_not_a_real_key';
 
 if (process.argv.includes('--prepare')) {
   const target = resolve(REPO, F0_LAB.workdir, 'supabase/functions');
   rmSync(target, { recursive: true, force: true });
   mkdirSync(target, { recursive: true });
-  for (const name of SERVED) cpSync(resolve(REPO, 'supabase/functions', name), resolve(target, name), { recursive: true });
+  if (COPY) cpSync(resolve(REPO, 'supabase/functions'), target, { recursive: true });
+  else for (const name of SERVED) cpSync(resolve(REPO, 'supabase/functions', name), resolve(target, name), { recursive: true });
   writeFileSync(ENV_FILE, [
     `GENESIS_APP_ORIGIN=${APP_ORIGIN}`,
     `GENESIS_FUNCTIONS_PUBLIC_URL=http://127.0.0.1:${F0_LAB.api}/functions/v1`,
@@ -62,7 +67,7 @@ for (const name of SERVED) {
 }
 
 const TAG = `f8e2e${Date.now().toString(36)}`;
-const KONG = 'http://supabase_kong_genesis-f8:8000';
+const KONG = `http://supabase_kong_${F0_LAB.id}:8000`;
 const WAIT_MS = Number(process.env.F8_E2E_WAIT_MS ?? 200000);
 const SECRETS = ['genesis_email_url', 'genesis_email_key'];
 const STARTED = new Date();
@@ -520,6 +525,6 @@ try {
 }
 const failed = results.filter((r) => !r.ok).length;
 mkdirSync(resolve(REPO, '.lab/f8'), { recursive: true });
-writeFileSync(resolve(REPO, '.lab/f8/f8-email-e2e.json'), `${JSON.stringify({ ...report, results }, null, 2)}\n`);
+writeFileSync(resolve(REPO, `.lab/f8/f8-email-e2e${COPY ? '-copy' : ''}.json`), `${JSON.stringify({ ...report, results }, null, 2)}\n`);
 console.log(`F8 E2E · ${results.length - failed}/${results.length} comprobaciones correctas, ${failed} fallos.`);
 process.exit(failed ? 1 : 0);

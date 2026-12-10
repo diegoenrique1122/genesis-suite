@@ -2,6 +2,7 @@
 //   GENESIS_LAB=genesis-f8 node tools/review/f8-email-browser.mjs
 //     → laboratorio Docker genesis-f8 con F8 aplicada (scripts/lab/f8-migration-cycle.mjs) y las funciones servidas
 //       (scripts/lab/f8-email-e2e.mjs --prepare + supabase functions serve): la página de baja habla con la función real.
+//     → también sobre la copia restaurada de producción (GENESIS_LAB=genesis-restore) con el lote F8 aplicado y las funciones servidas.
 //   GENESIS_LAB=genesis-f8 node tools/review/with-review-keys.mjs tools/review/f8-email-browser.mjs --target review
 //     → revisión (genesis-f5-review), SOLO con el lote de F8 ya instalado y aprobado por Diego: si falta, se detiene antes de
 //       crear nada. Cuentas QA por la API de Auth (f0-f8b<corrida>-<papel>@example.test) y limpieza propia.
@@ -42,10 +43,11 @@ import { axNames, disclosureGroups, focusStop, measureSurface, tabWalk, unnamedC
 
 const REPO = resolve(import.meta.dirname, '../..');
 const lab = await import('../../scripts/lab/f0-lib.mjs');
-if (lab.F0_LAB.id !== 'genesis-f8') throw new Error('usa GENESIS_LAB=genesis-f8');
 const arg = (name) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : null; };
 const REVIEW = arg('--target') === 'review';
 if (arg('--target') && !REVIEW) throw new Error('--target solo admite «review»');
+const COPY = lab.F0_LAB.id === 'genesis-restore' && !REVIEW;
+if (lab.F0_LAB.id !== 'genesis-f8' && !COPY) throw new Error('usa GENESIS_LAB=genesis-f8 (o genesis-restore, la copia de publicación)');
 const rv = REVIEW ? await import('./f6-review-common.mjs') : null;
 const rk = REVIEW ? rv.reviewKeys() : null;
 const k = REVIEW ? { apiUrl: rv.API, anonKey: rk.publicKey, serviceKey: rk.adminKey } : lab.localKeys();
@@ -55,7 +57,7 @@ const PRODUCTION_REF = 'kfcprkjhlcimdfcxputm';
 const FORBIDDEN = REVIEW ? [PRODUCTION_REF] : [PRODUCTION_REF, 'tmavvpogmyhecocmhrtz'];
 const RUN = randomBytes(3).toString('hex');
 const TAG = `f8b${RUN}`;
-const OUT = resolve(REPO, REVIEW ? '.lab/f8/browser-review' : '.lab/f8/browser', RUN);
+const OUT = resolve(REPO, REVIEW ? '.lab/f8/browser-review' : COPY ? '.lab/f8/browser-copy' : '.lab/f8/browser', RUN);
 mkdirSync(OUT, { recursive: true });
 const PORT = REVIEW ? 5334 : 5331;
 const APP = `http://127.0.0.1:${PORT}`;
