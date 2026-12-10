@@ -225,6 +225,12 @@ const consentOf = (user) => one(`select coalesce((select granted::text || '/' ||
 // ------------------------------------------------------------------------------------------------ navegador
 let browser = null;
 let forbidden = 0;
+const forbiddenPaths = new Set();
+// Solo en la copia de producción: los datos restaurados guardan la marca de agua de la plataforma y el logo de un coach con su
+// dirección absoluta. Se abortan igual; se cuentan aparte únicamente si son una imagen con exactamente esa dirección.
+let dataImages = 0;
+const storedImages = new Set(COPY ? JSON.parse(one(`select coalesce(json_agg(split_part(u, '?', 1)), '[]'::json)::text from (select watermark_url as u
+  from public.super_admin_settings union select brand_logo_url from public.coaches_profile) x where u like '%${PRODUCTION_REF}%'`)) : []);
 const external = new Set();
 const f8Log = [];
 const tokens = {};
@@ -239,7 +245,15 @@ async function open(locale, { admin = null, viewport = VIEWPORTS[0].size } = {})
   }, [locale, admin]);
   await ctx.route('**/*', (route) => {
     const url = route.request().url();
-    if (FORBIDDEN.some((ref) => url.includes(ref))) { forbidden += 1; return route.abort(); }
+    if (FORBIDDEN.some((ref) => url.includes(ref))) {
+      const request = route.request();
+      if (request.method() === 'GET' && request.resourceType() === 'image' && storedImages.has(url.split('?')[0])) dataImages += 1;
+      else {
+        forbidden += 1;
+        forbiddenPaths.add(`${request.method()} ${request.resourceType()} ${new URL(url).pathname.replace(/[0-9a-f-]{36}/g, '<uuid>').slice(0, 80)}`);
+      }
+      return route.abort();
+    }
     if (/^https?:/.test(url)) {
       const host = new URL(url).host;
       if (host !== `127.0.0.1:${PORT}` && host !== API_HOST) { external.add(host); return route.abort(); }
@@ -1129,7 +1143,8 @@ commit;`, { single: false, tuples: true });
         r.status === 0 && diffs.length === 0, [diffs.join(', '), r.status === 0 ? '' : String(r.stderr).slice(0, 300)].filter(Boolean).join(' · '));
     }
   }
-  check('PROD', REVIEW ? 'ninguna petición a producción' : 'ninguna petición a producción ni a revisión', forbidden === 0, `${forbidden}`);
+  check('PROD', REVIEW ? 'ninguna petición a producción' : 'ninguna petición a producción ni a revisión', forbidden === 0,
+    `${forbidden}${forbidden ? ` → ${[...forbiddenPaths].slice(0, 6).join(' | ')}` : ''}${COPY ? ` (aparte, imágenes guardadas en los datos copiados, abortadas: ${dataImages})` : ''}`);
   report.checks = checks;
   report.pass = exit === 0 && checks.every((c) => c.ok);
   const file = resolve(OUT, `f8-email-browser-${REVIEW ? 'review-' : ''}${RUN}.json`);
