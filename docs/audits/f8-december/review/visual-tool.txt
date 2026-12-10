@@ -1,0 +1,22 @@
+F8 visual · corrida f8v8e1b39: 9 cuentas QA, una campaña simulada y otra en espera; procesamiento apagado
+F8 visual · interfaz servida en http://127.0.0.1:5334 (solo revisión)
+  Ctrl+C detiene el servidor; las cuentas siguen hasta «cleanup».
+F8 visual · servidor detenido.
+Coach Élite · navegación: Mi Tribu | Hoy | Seguimiento | Embudos y cohortes | Insignias | Campañas
+   aviso: Modo simulación. Ningún correo sale de Genesis: cada envío se registra como «simulado». El envío real necesita su propia aprobación y comprobación. · Procesamiento apagado Mientras esté apagado, nada se encola ni se procesa (tampoco en simulación). Cuota diaria global 4 de 100 hoy Cuota diaria del remitente 4 de 100 hoy
+   campañas: ["Recordatorio (en espera por cuota) En envío (simulado) Audiencia: Todos mis atletas asignados Programada para 10 dic 2026, 5:41 En cola 4 Omitidos 2 Por qué esperan algunos envíos Motivos de omisión Ver Pausar Cancelar campaña Duplicar","Bloque de verano (ya simulada) Completada Audiencia: Todos mis atletas asignados Programada para 10 dic 2026, 5:41 Simulados 4 Omitidos 2 Motivos de omisión Ver Duplicar"]
+   reglas: Programa activado Confirma al atleta que su programa ya está | 72 h sin registros Invita a retomar cuando un atleta pasa 72 | Semana 4 Reconoce la semana 4 de su programa. Apagada Último | Semana 8 Reconoce la semana 8 de su programa. Apagada Último | Semana 10 Reconoce la semana 10 de su programa. Apagada Últi | Insignia otorgada Le avisa de la insignia que le acabas de o
+   editor: Español | English | ES | EN | Escritorio | Móvil | Correo | Solo texto | Cancelar | Guardar borrador
+   borrador: Editar | Revisar y programar | Duplicar | Eliminar
+   audiencia: 6 total, 4 elegibles · Sin consentimiento 1 / Dirección suprimida (rebote o queja) 1
+   programada: Ver | Pausar | Cancelar campaña | Duplicar
+Super Admin · navegación: Resumen | Atletas | Ajustes | Métricas del piloto | Embudos y cohortes | Campañas
+   editor: Español | English | ES | EN | Escritorio | Móvil | Correo | Solo texto | Cancelar | Guardar borrador
+   borrador: Editar | Revisar y programar | Duplicar | Eliminar
+   audiencia: 14 total, 1 elegibles · Sin consentimiento 13
+   programada: Ver | Pausar | Cancelar campaña | Duplicar
+   pausa: Activar pausa global
+Coach Evolución · navegación: Mi Tribu | Hoy | Seguimiento · Campañas: 0
+hosts: 127.0.0.1:5334, tmavvpogmyhecocmhrtz.supabase.co
+F8 visual · limpieza de f8v8e1b39: correcta · cuentas restantes 0 · tablas distintas de la instantánea inicial: ninguna
+  accesos.local.txt y run.json borrados.

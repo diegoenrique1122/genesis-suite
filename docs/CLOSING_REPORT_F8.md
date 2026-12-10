@@ -1,17 +1,16 @@
 # Informe de cierre · F8 de diciembre · Motor de correos y campañas
 
-**Estado (10 dic 2026, UTC):** **CANDIDATA LISTA Y VALIDADA EN DOCKER · LOTE DE REVISIÓN PRESENTADO, PENDIENTE DE LA
-APROBACIÓN DE DIEGO.**
-- En revisión no hay nada instalado: solo lecturas y ensayos dentro de transacciones revertidas (E).
-- Sin `develop`, sin push, sin publicar y sin envíos reales.
+**Estado (10 dic 2026, UTC):** **F8 CERRADA EN REVISIÓN · SANDBOX.** Diego aprobó el lote D solo para `genesis-f5-review`.
+- Instalada y aceptada en revisión (K), con el procesamiento **apagado**, sin secretos temporales y sin datos QA.
+- Sin `develop`, sin push, sin publicar y sin envíos reales. Falta la revisión visual de Diego (G).
 
 | | |
 |---|---|
 | Rama | `feat/fase-8-email-lifecycle` desde `origin/main` = `d6c3bbd` (worktree `C:\Users\diego\genesis-f8`) |
 | Candidata | `07a937e` (F8.1 `29b5917` servidor · F8.2 `9ea33f2` interfaz · F8.3 `c27caad` herramientas · F8.4 `07a937e` oclusión en el arnés del navegador). Servidor, funciones e interfaz no cambian desde `c27caad` |
-| Documentos | F8.5 |
+| Después de la aprobación | F8.6 `adcf751` (arnés de aceptación), F8.7 `c7b0417` (herramienta de revisión visual) y F8.8 (documentos y evidencia). Servidor, funciones e interfaz no cambian desde `c27caad` |
 | Laboratorio | Docker `genesis-f8` (API 54551, base 54552). Esquema espejo de revisión: volcado de solo esquema, historial 108 |
-| Revisión | `genesis-f5-review` (`tmavvpogmyhecocmhrtz`): catálogo base (F7.6 instalada) e historial 108 |
+| Revisión | `genesis-f5-review` (`tmavvpogmyhecocmhrtz`): F8 instalada, catálogo `f8` e historial 110 (antes, base y 108) |
 | Coste adicional | 0 $. No se contrató ni configuró ningún proveedor; no se cambió DNS |
 
 Numeración propia del lote: **«F8 de diciembre = Motor de correos y campañas»**. La F8 histórica del mapa maestro («Panel e
@@ -40,7 +39,7 @@ solo en simulación; la entrega real tendrá su propia ventana) y a **F9.3** (in
 | Baja | Token opaco, con ámbito y revocable. GET no cambia nada; el POST de un clic sin sesión es idempotente (RFC 8058); sin redirecciones y sin tokens en las URL de la aplicación | E2E P.04, E.04–E.06; navegador U.* |
 | Plantillas | HTML + texto, ES/EN, con `themeTokens` e `instagramHandle` y enlaces HTTPS validados. Vista previa aislada, sin scripts ni seguimiento. Sin datos de Women's, fotos, historial clínico ni notas; sin promesas físicas | unitarias; navegador E.preview |
 | Centro de mando | «Campañas» y Ctrl+K para los roles permitidos, con carga diferida. «Hoy» hace cero llamadas de F8 | navegador Z.*, K.palette |
-| Pruebas | Ver C; la aceptación alojada está pendiente de aprobación (D) | `docs/audits/f8-december/` |
+| Pruebas | Ver C (Docker) y K (revisión) | `docs/audits/f8-december/` |
 
 ## A. Alcance y entornos
 
@@ -174,7 +173,7 @@ navegador otra vez sobre `07a937e`, porque F8.4 solo cambia su arnés.
   se reaplicó (`suite-f5-without-f8.txt`).
 - La causa es que el volcado de solo esquema no trae el catálogo de ejercicios (`SUBSTITUTION_INVALID`). F7.6 documentó lo
   mismo.
-- En revisión, F5 da 119/119; se repetirá en la aceptación alojada.
+- En revisión, con el catálogo completo y F8 instalada, F5 da 119/119 (K).
 
 **Semilla de regresiones:** `tools/local-lab/f8/schema-only-seed.sql`, dentro de la transacción revertida de cada suite.
 Repone tres filas únicas que crean las migraciones y que el volcado de solo esquema no trae, pero revisión sí tiene:
@@ -182,7 +181,7 @@ Repone tres filas únicas que crean las migraciones y que el volcado de solo esq
 - `program_draft_settings` (F7.6);
 - `meal_evidence_policy` (F6).
 
-## D. Lote exacto para revisión (pendiente de aprobación)
+## D. Lote exacto para revisión (aprobado por Diego e instalado el 10 dic 2026; resultado en K)
 
 **Destino:** `genesis-f5-review` = `tmavvpogmyhecocmhrtz`, y solo ese. El CLI de este worktree está enlazado a él y las
 herramientas se detienen ante cualquier otro ref (producción `kfcprkjhlcimdfcxputm` prohibido).
@@ -280,7 +279,7 @@ Ninguna credencial de proveedor (`EMAIL_PROVIDER_API_KEY`) ni dirección de remi
 
 La reversión vuelve a la huella base exacta; está probada en Docker y en el ensayo revertido de revisión.
 
-## E. Revisión hoy (solo lectura y ensayos revertidos)
+## E. Revisión antes de la aprobación (solo lectura y ensayos revertidos)
 
 | Paso | Resultado | Evidencia (`docs/audits/f8-december/review/`) |
 |---|---|---|
@@ -315,6 +314,7 @@ Datos de partida leídos en revisión:
    - el token solo da de baja de un propósito y un remitente;
    - caduca en 90 días y se revoca si la cuenta cambia de correo;
    - las funciones nunca lo imprimen;
+   - en revisión la pasarela también lo registró: 8 entradas con los 2 tokens QA de la aceptación, ya sin fila en la base;
    - la página de la aplicación lo lleva en el fragmento, que nunca llega al servidor.
 5. **Página pública de baja con el tema de Genesis.** No hay sesión de la que leer el tema. La matriz la mide siempre contra
    el fondo oscuro (Θ.*).
@@ -328,7 +328,37 @@ Datos de partida leídos en revisión:
    - **Capturas:** si la superficie es más alta que la ventana, los elementos fijos ajenos a ella se ocultan solo durante la
      captura. El resto de las capturas no se toca.
 
+7. **Umbral de E.13 en la aceptación alojada (corregido en F8.6).** La primera corrida (`f8rad0333`) dio 20/21. E.13 exigía más
+   de 30 respuestas y el recorrido hace 28 más 2 por cada sondeo de P.05: con los secretos disponibles al primer sondeo son
+   exactamente 30, todas sin fugas. El mínimo se calcula ahora con los sondeos, y la corrida completa se repitió.
+8. **La suite de F7.6 presupone su procesador apagado.** En revisión el procesador de borradores está encendido desde F7.6, así
+   que el `CLAIM` de B.1 se lleva las tareas que la prueba espera después y la suite se detiene. Con el interruptor apagado solo
+   dentro de la transacción revertida da 50/50. No depende de F8. Para repetirla en revisión, anteponer con
+   `--with-migration` un archivo con `update private.program_draft_settings set processing_enabled = false where id;`.
+
 ## G. Operación
+
+**Revisión visual de «Campañas»** (desde `C:\Users\diego\genesis-f8`):
+
+1. `node tools/review/with-review-keys.mjs tools/review/f8-visual-review.mjs start`: crea las cuentas QA temporales y sirve la
+   interfaz en `http://127.0.0.1:5334`. Los accesos quedan en `.lab/f8/visual/accesos.local.txt`.
+2. **Coach Élite** → «Campañas»:
+   - aviso «Modo simulación» y «Procesamiento apagado»;
+   - las dos campañas de muestra, con «Motivos de omisión» y «Por qué esperan algunos envíos»;
+   - activar una automatización;
+   - «Nueva campaña» → vista previa (ES/EN, Escritorio/Móvil, Correo/Solo texto) → «Guardar borrador» → «Revisar y programar»:
+     6 atletas, 4 elegibles, 1 sin consentimiento y 1 suprimida;
+   - «Pausar», «Cancelar campaña» y «Duplicar».
+3. **Super Admin** (en otra ventana de incógnito) → «Campañas»:
+   - solo la automatización «Bienvenida del coach»;
+   - una campaña a «Todos los coaches»: 14 en total, 1 elegible y ningún atleta;
+   - «Activar pausa global» y «Guardar límites».
+4. **Coach Evolución:** no tiene «Campañas» en el menú ni en Ctrl+K.
+5. `node tools/review/with-review-keys.mjs tools/review/f8-visual-review.mjs cleanup`: detiene el servidor, borra solo esa
+   corrida, restaura los ajustes y compara con la instantánea.
+
+Con el procesador apagado, una campaña programada se queda en «Programada»: es lo esperado.
+
 
 - **Activar (solo en simulación en este lote):** secretos de Vault y luego `processing on --execute`. El instalador lo
   impide sin Vault 2/2, sin el trabajo de cron, sin las 3 funciones o sin `GENESIS_APP_ORIGIN`.
@@ -342,6 +372,7 @@ Datos de partida leídos en revisión:
 
 ## H. Limitaciones
 
+- El procesador queda apagado en revisión: las automatizaciones y campañas no avanzan hasta encenderlo con `processing on`.
 - La entrega real, los rebotes y las quejas reales no se han probado: solo simulación y webhooks firmados con un secreto de
   prueba.
 - No hay historial de asignaciones. La categoría de F6 sin ámbito no autoriza a ningún coach (decisión conservadora).
@@ -361,4 +392,46 @@ Datos de partida leídos en revisión:
 | `9ea33f2` F8.2 | Interfaz y sus pruebas |
 | `c27caad` F8.3 | Arnés de navegador, escala, instalador de revisión, aceptación alojada y semilla |
 | `07a937e` F8.4 | Arnés del navegador: oclusión X.* y capturas sin el efecto del lienzo ampliado |
-| F8.5 | Documentos y evidencia |
+| `0d6fd82` F8.5 | Documentos y evidencia del lote presentado |
+| `adcf751` F8.6 | Arnés de aceptación alojada: mínimo de E.13, huella de preferencias en E.04/E.05 y E.14 (ningún proveedor) |
+| `c7b0417` F8.7 | Herramienta de revisión visual de «Campañas» |
+| F8.8 | Resultado en revisión: informe, checkpoint, evidencia, mapa y continuidad |
+
+## K. Resultado en revisión (10 dic 2026, 09:56–10:50 UTC)
+
+Evidencia en `docs/audits/f8-december/review/`.
+
+**Instalación, en el orden de D**
+
+| Paso | Resultado |
+|---|---|
+| Antes de aplicar | sha256 de las dos migraciones y árboles de las tres funciones y `_shared` iguales a D; catálogo base exacto; historial 108; 0 cuentas `f0-*` |
+| `rehearse` | correcto y revertido |
+| `apply` y `register` | huella `f8` de Docker exacta; historial **108 → 110** |
+| Datos previos | **75 tablas sin cambios**, también al terminar todas las pruebas; solo aparecen las 15 de F8 y su trabajo de cron |
+| Funciones | las tres activas; el código descargado de revisión es idéntico a `07a937e` (16/16 archivos) |
+| Secretos persistentes | Vault 2/2 y `GENESIS_APP_ORIGIN` |
+
+**Pruebas, en serie**
+
+| Prueba | Resultado |
+|---|---|
+| Suites SQL, cada una en una transacción revertida | F8 69/69 · F0 117/117 · F1 30/30 · F2 107/107 · F3 74/74 · F4 92/92 · F5 119/119 · F6 93/93 · D13 12/12 · EVAL 125/125 · F7 133/133 · F7.6 50/50 (hallazgo 8) |
+| Aceptación alojada | **22/22** (`f8r3fdeb6`); la primera corrida, 20/21 por el umbral de E.13 (hallazgo 7) |
+| Navegador | **120/120** (`df7846`), 0 peticiones a producción |
+| Herramienta de revisión visual | recorrido de los tres papeles y limpieza sin diferencias (`f8v8e1b39`) |
+
+**Lo que pidió comprobar Diego**
+
+| Punto | Resultado |
+|---|---|
+| Intentar activar `live` | bloqueado: con `EMAIL_DELIVERY_MODE=live` la función responde `sandbox`, `liveBlocked` y `PROJECT_NOT_AUTHORIZED` (P.05, E.12); la base solo admite `sandbox` |
+| Cero llamadas a proveedores | los 9 envíos de la corrida por el transporte de simulación, 0 por otro transporte y 0 filas en live (E.14); el espía de red en Node, 0 llamadas externas (E.12); sin clave de proveedor |
+| Insignia → tarea programada → correo simulado | el cron real encoló y despachó la insignia nueva: `SANDBOX_LOGGED` (E.02) |
+| Abrir el enlace de baja | no cambia nada: preferencias, historial y supresión idénticos, token sin usar (E.04; navegador U.describe) |
+| POST autorizado | aplica la baja de ese coach, omite lo pendiente (`CONSENT_REVOKED`) y es idempotente (E.05; navegador U.apply) |
+| Tokens de baja fuera de la evidencia | 0 en los archivos de evidencia y en las salidas locales; 0 en la salida de las funciones. La pasarela de Supabase sí registra la URL de un clic (hallazgo 4) |
+
+**Estado final:** procesamiento de F8 apagado, sin pausa y en simulación; cola, campañas, reglas, permisos, supresiones y tokens a
+0; secretos temporales `EMAIL_WEBHOOK_SECRET` y `EMAIL_DELIVERY_MODE` retirados; 0 cuentas `f0-*`; las 19 cuentas QA previas
+y el procesador de F7.6, como estaban.

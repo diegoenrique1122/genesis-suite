@@ -1,0 +1,15 @@
+F8 revisión · estado del catálogo: f8
+  huella 314|82|53|87|e2e6b803e21fd7954625d56bf3e39026|e0995e2c01eea2db2a1e02e48b615382|f98b271c6e762a41e3b701c4fd878476|7f9fb3ee301cab6d042932913af64371|797b85201c4a7220d063e0a2f3ede572|25b7ca2634a889304e580f5679e2d7af
+  versiones previa/F8 registradas: 20261209200100,20261210010000,20261210010100 · historial: 110 (última 20261210010100) · cuentas f0-*/qa-f8-* residuales: 0
+  tablas F8: sí · RPC: sí · disparo: sí · trabajo cron: 1 · archivo f8_archive_*: no
+  secretos de Vault de F8: 2/2 (URL de revisión: sí)
+  procesamiento: apagado · pausa global: no · modo: sandbox · cola 0 · campañas 0 · reglas 0 · permisos 0 · supresiones 0
+  funciones: genesis-email-dispatch v6 ACTIVE jwt=false · genesis-email-unsubscribe v6 ACTIVE jwt=false · genesis-email-webhook v6 ACTIVE jwt=false
+  secretos de funciones (solo nombres): GENESIS_APP_ORIGIN
+  huellas medidas en Docker: iguales a este script
+F8 · instantánea comparada con la de 2026-12-10T09:56:53.792Z:
+  tablas previas: 75 · con cambios: ninguna
+  tablas nuevas: private.email_audit (-:0, esperada de F8), private.email_campaign_revisions (-:0, esperada de F8), private.email_campaigns (-:0, esperada de F8), private.email_coach_consent_events (-:0, esperada de F8), private.email_coach_consents (-:0, esperada de F8), private.email_events (-:0, esperada de F8), private.email_outbox (-:0, esperada de F8), private.email_provider_events (-:0, esperada de F8), private.email_quota_usage (-:0, esperada de F8), private.email_rules (-:0, esperada de F8), private.email_scan_state (-:0, esperada de F8), private.email_settings (0e9f7298be8e56c4bea5465e3d02626f:1, esperada de F8), private.email_suppressions (-:0, esperada de F8), private.email_token_keys (<huella>:1, esperada de F8), private.email_unsubscribe_tokens (-:0, esperada de F8)
+  cron sin F8: igual · trabajo F8: 0 → 1
+  huella del catálogo: base → f8
+{"cron_activos":3,"cron_f8_ejecuciones":46,"cron_f8_fallidos":0,"cuentas_f0":0,"cuentas_qa_previas":19,"historial":110,"procesador_f76":true,"procesador_f8":false,"tokens_baja":0}

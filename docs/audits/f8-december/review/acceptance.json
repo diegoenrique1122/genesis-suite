@@ -1,0 +1,176 @@
+{
+  "at": "2026-12-10T10:19:27.174Z",
+  "project": "genesis-f5-review (tmavvpogmyhecocmhrtz)",
+  "run": "f8r3fdeb6",
+  "timings": {
+    "P.05": 594,
+    "E.02": 118844,
+    "E.07": 27122,
+    "E.08": 27142,
+    "E.10": 72966,
+    "E.11": 2981
+  },
+  "responsesChecked": 30,
+  "transports": {
+    "simulated": 9,
+    "otherTransport": 0,
+    "liveRows": 0
+  },
+  "dispatchSummaries": [
+    {
+      "claimed": 3,
+      "outcomes": {
+        "SANDBOX_LOGGED": 3
+      },
+      "stopped": "QUOTA_GLOBAL_DAILY",
+      "mode": "sandbox",
+      "liveBlocked": true,
+      "liveBlockedReason": "PROJECT_NOT_AUTHORIZED"
+    },
+    {
+      "claimed": 0,
+      "outcomes": {},
+      "stopped": null,
+      "mode": "sandbox",
+      "liveBlocked": true,
+      "liveBlockedReason": "PROJECT_NOT_AUTHORIZED"
+    },
+    {
+      "claimed": 0,
+      "outcomes": {},
+      "stopped": "GLOBAL_PAUSE",
+      "mode": "sandbox",
+      "liveBlocked": true,
+      "liveBlockedReason": "PROJECT_NOT_AUTHORIZED"
+    },
+    {
+      "claimed": 1,
+      "outcomes": {
+        "SANDBOX_LOGGED": 1
+      },
+      "stopped": null,
+      "mode": "sandbox",
+      "liveBlocked": true,
+      "liveBlockedReason": "PROJECT_NOT_AUTHORIZED"
+    }
+  ],
+  "addressesForLogCheck": 14,
+  "cleanup": {
+    "state": "false/false/sandbox|0|0",
+    "changedTables": [],
+    "secretsRemoved": true,
+    "notes": []
+  },
+  "results": [
+    {
+      "id": "R.00",
+      "description": "Revisión preparada: F8 registrada, cron activo, Vault 2/2, procesamiento apagado y en simulación, cola vacía, sin cuentas QA; GENESIS_APP_ORIGIN presente, sin secretos temporales ni clave de proveedor",
+      "ok": true
+    },
+    {
+      "id": "P.01",
+      "description": "Procesador desplegado: con la clave secreta responde 200, procesamiento apagado, simulación, 0 reclamados",
+      "ok": true
+    },
+    {
+      "id": "P.02",
+      "description": "Procesador: sin clave, anónima o publicable → 401; GET → 405; cuerpo inválido → 400",
+      "ok": true
+    },
+    {
+      "id": "P.03",
+      "description": "Webhook sin EMAIL_WEBHOOK_SECRET configurado: falla cerrado (503 WEBHOOK_NOT_CONFIGURED) aunque llegue firmado; nada registrado",
+      "ok": true
+    },
+    {
+      "id": "P.04",
+      "description": "Baja: GET → 200 texto sin redirección ni eco del token; preflight CORS desde la interfaz local permitido; un clic con token desconocido → 400",
+      "ok": true
+    },
+    {
+      "id": "P.05",
+      "description": "Con EMAIL_DELIVERY_MODE=live configurado en revisión, la guarda del código lo bloquea: simulación, liveBlocked, PROJECT_NOT_AUTHORIZED; el webhook ya exige firma (400 sin ella)",
+      "ok": true
+    },
+    {
+      "id": "P.06",
+      "description": "Webhook: firma de otro secreto → 401, fuera de plazo → 401, GET → 405; nada registrado",
+      "ok": true
+    },
+    {
+      "id": "E.01",
+      "description": "Activar reglas no encola la cartera antigua (premio de hace 2 días): escaneo hecho y cero envíos",
+      "ok": true
+    },
+    {
+      "id": "E.02",
+      "description": "Premio nuevo → el cron lo encola y lo despacha la función desplegada: SANDBOX_LOGGED, transporte de simulación, live bloqueado, sin id del proveedor y sin instantánea",
+      "ok": true
+    },
+    {
+      "id": "E.03",
+      "description": "Webhook firmado: entregado (simulado) aplicado una vez; el mismo id de evento repetido es duplicado y no cambia estados",
+      "ok": true
+    },
+    {
+      "id": "E.04",
+      "description": "Baja: abrir el enlace (GET) y la página (DESCRIBE) no cambian nada: preferencias, historial y supresión idénticos; muestran propósito y remitente sin direcciones",
+      "ok": true
+    },
+    {
+      "id": "E.05",
+      "description": "Baja de un clic (POST sin sesión): retira el seguimiento de ESE coach, omite lo pendiente (CONSENT_REVOKED) y es idempotente",
+      "ok": true
+    },
+    {
+      "id": "E.06",
+      "description": "Baja: token desconocido → 400 sin pistas; POST sin el cuerpo de RFC 8058 → 400 sin tocar la base",
+      "ok": true
+    },
+    {
+      "id": "E.07",
+      "description": "Caída entre envío y registro: el arriendo vence, el cron lo recupera y lo reenvía con el MISMO id (intento 2, mismo token)",
+      "ok": true
+    },
+    {
+      "id": "E.08",
+      "description": "Aceptación incierta: queda en cola para reconciliar (UNCERTAIN_RECONCILE) y se reintenta con el MISMO id hasta registrarse",
+      "ok": true
+    },
+    {
+      "id": "E.09",
+      "description": "Dos procesadores a la vez con cuota global corta: exactamente 3 envíos, 3 diferidos con motivo QUOTA_GLOBAL_DAILY, nadie reclamado dos veces",
+      "ok": true
+    },
+    {
+      "id": "E.10",
+      "description": "Pausa global: ni el escaneo, ni el procesador, ni el cron actúan durante más de un minuto (GLOBAL_PAUSE); al reanudar sale",
+      "ok": true
+    },
+    {
+      "id": "E.11",
+      "description": "Rebote definitivo por webhook firmado: envío «bounced», dirección suprimida (por hash) y lo siguiente se omite con su motivo",
+      "ok": true
+    },
+    {
+      "id": "E.12",
+      "description": "El mismo procesador en Node contra revisión, con un espía de red y live pedido: cero llamadas fuera de la API de revisión; registra en simulación (PROJECT_NOT_AUTHORIZED)",
+      "ok": true
+    },
+    {
+      "id": "E.13",
+      "description": "Respuestas de las tres funciones sin direcciones, tokens ni el secreto del webhook",
+      "ok": true
+    },
+    {
+      "id": "E.14",
+      "description": "Cero llamadas a proveedores: todos los envíos de la corrida salieron por el transporte de simulación (sin red), ninguna fila en live y sin clave de proveedor en las funciones",
+      "ok": true
+    },
+    {
+      "id": "L.01",
+      "description": "Limpieza: procesamiento APAGADO, sin pausa y en simulación; cola de F8 vacía; 0 cuentas QA; secretos temporales retirados; instantánea completa igual a la inicial",
+      "ok": true
+    }
+  ]
+}

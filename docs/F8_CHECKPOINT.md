@@ -2,53 +2,55 @@
 
 ## Dónde estamos
 
-**Candidata lista y validada en Docker. El lote de revisión está presentado y espera la aprobación de Diego.** En revisión
-no hay nada instalado: solo lecturas y ensayos revertidos. Sin `develop`, push, publicación ni envíos reales.
+**F8 CERRADA EN REVISIÓN · SANDBOX.** Diego aprobó el lote solo para revisión; está instalado y aceptado allí. Sin `develop`,
+push, publicación ni envíos reales.
 
 | | |
 |---|---|
 | Worktree y rama | `C:\Users\diego\genesis-f8`, `feat/fase-8-email-lifecycle` desde `origin/main` = `d6c3bbd` |
-| Commits locales | `29b5917` (F8.1 servidor), `9ea33f2` (F8.2 interfaz), `c27caad` (F8.3 herramientas), `07a937e` (F8.4 oclusión en el arnés = candidata), F8.5 (documentos) |
-| Laboratorio | Docker `genesis-f8` en marcha, con F8 aplicada, sin filas de F8 y el procesamiento apagado |
-| Revisión | `tmavvpogmyhecocmhrtz`: catálogo base, historial 108, sin F8 |
+| Commits locales | `29b5917` (F8.1 servidor), `9ea33f2` (F8.2 interfaz), `c27caad` (F8.3 herramientas), `07a937e` (F8.4 = candidata de código), `0d6fd82` (F8.5 lote), `adcf751` (F8.6 arnés de aceptación), `c7b0417` (F8.7 revisión visual), F8.8 (documentos) |
+| Revisión | `tmavvpogmyhecocmhrtz`: catálogo `f8`, historial 110. **No reinstalar.** Procesamiento de F8 apagado, 0 filas de F8, 0 cuentas `f0-*` |
+| Secretos en revisión | Vault `genesis_email_url` y `genesis_email_key`, y `GENESIS_APP_ORIGIN` (persistentes). Ninguno temporal |
+| Laboratorio | Docker `genesis-f8` en marcha, con F8 aplicada y el procesamiento apagado |
 
-Informe completo: `docs/CLOSING_REPORT_F8.md`. Lote exacto: apartado D. Evidencia: `docs/audits/f8-december/`.
+Informe: `docs/CLOSING_REPORT_F8.md` (resultado en revisión: K; revisión visual: G). Evidencia: `docs/audits/f8-december/`.
 
-## Resultados (servidor, funciones e interfaz de `c27caad`, sin cambios en `07a937e`)
+## Resultados
 
-| Prueba | Resultado |
-|---|---|
-| `npm run verify` | correcto en `c27caad` y `07a937e`: 414/414 unitarias y compilación |
-| Ciclo de migración | 22/22 |
-| Suite F8 | 69/69 |
-| E2E con cron + Vault + http + Edge | 18/18 |
-| Navegador (sobre `07a937e`) | 120/120, con la oclusión X.* de las 8 superficies |
-| Escala con 149 atletas | 16/16 |
-| Regresiones | en verde. F5 93/119 = línea base del laboratorio, idéntica sin F8 |
-| Revisión | `status` base; `rehearse` y ensayo de `apply` correctos y revertidos |
+| Prueba | Docker | Revisión |
+|---|---|---|
+| `npm run verify` | 414/414 unitarias y compilación | — |
+| Ciclo de migración | 22/22 | ensayo revertido correcto |
+| Suite F8 | 69/69 | 69/69 |
+| E2E / aceptación alojada | 18/18 | 22/22 |
+| Navegador | 120/120 | 120/120 |
+| Escala con 149 atletas | 16/16 | — |
+| Regresiones F0–F7.6 | en verde; F5 93/119 = línea base del laboratorio | en verde; F5 119/119 |
+| Datos previos | — | 75/75 tablas sin cambios |
 
-## Siguiente paso (solo tras la aprobación de Diego)
+## Siguiente paso
 
-Seguir el orden del informe, apartado D:
-1. `status`, `snapshot save` y `rehearse`.
-2. `apply --execute` y `register --execute`.
-3. `functions --execute` y `app-origin --execute`.
-4. `secrets set --execute`.
-5. Suites en revisión.
-6. `f8-review-acceptance.mjs`.
-7. Navegador `--target review`.
-8. `status` y `snapshot compare`.
-
-Si todo pasa, declarar **«F8 CERRADA EN REVISIÓN · SANDBOX»**, con el procesamiento apagado como estado final.
-
-Si una corrida de aceptación se interrumpe:
-`node tools/review/with-review-keys.mjs --with-secret scripts/lab/f8-review-acceptance.mjs --cleanup <corrida>`. Deja el
-procesamiento apagado, retira las cuentas y filas de esa corrida y los secretos temporales.
-
-## Cómo reanudar en Docker
+Revisión visual de Diego (informe, G):
 
 ```sh
 cd C:\Users\diego\genesis-f8
+node tools/review/with-review-keys.mjs tools/review/f8-visual-review.mjs start     # cuentas QA + http://127.0.0.1:5334
+node tools/review/with-review-keys.mjs tools/review/f8-visual-review.mjs cleanup   # al terminar
+```
+
+Después, cada cosa con su propia aprobación: integrar en `develop`, push, publicar y el primer envío real a un buzón autorizado
+(`docs/EMAIL_DELIVERABILITY_CLOUDFLARE_CHECKLIST.md`).
+
+## Para repetir pruebas
+
+```sh
+# Revisión (en serie, con el procesamiento de F8 apagado)
+node scripts/lab/f8-staging-install.mjs status
+node tools/review/with-review-keys.mjs --with-secret scripts/lab/f8-review-acceptance.mjs
+#   si se interrumpe: … f8-review-acceptance.mjs --cleanup <corrida>
+GENESIS_LAB=genesis-f8 node tools/review/with-review-keys.mjs tools/review/f8-email-browser.mjs --target review
+
+# Docker
 GENESIS_LAB=genesis-f8 npm run lab:f0:up            # si el laboratorio no está en marcha (volcado de solo esquema de revisión)
 GENESIS_LAB=genesis-f8 node scripts/lab/f8-migration-cycle.mjs
 GENESIS_LAB=genesis-f8 node scripts/lab/f0-sql.mjs --target local --suite-dir supabase/tests/f8
@@ -60,10 +62,7 @@ GENESIS_LAB=genesis-f8 node scripts/lab/f8-scale.mjs
 
 ## Pendiente de Diego
 
-- Aprobar o no el lote de revisión.
-- Más adelante, y con ventanas propias:
-  - integrar en `develop`, push y publicar;
-  - el primer envío real a un buzón autorizado (`docs/EMAIL_DELIVERABILITY_CLOUDFLARE_CHECKLIST.md`).
+- Revisión visual de «Campañas» como Coach Élite y Super Admin.
 - Del encargo anterior (F7.6):
   - push de `b255328`;
   - limpieza de `genesis-compat-1063cd0`, `genesis-merge-f7`, `genesis-restore` y procesos 10812 / 2424;

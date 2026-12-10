@@ -1,0 +1,4 @@
+F8 · aplicadas la principal y el disparo en revisión. Catálogo idéntico al estado f8 probado en Docker; filas previas sin cambios.
+  huella 314|82|53|87|e2e6b803e21fd7954625d56bf3e39026|e0995e2c01eea2db2a1e02e48b615382|f98b271c6e762a41e3b701c4fd878476|7f9fb3ee301cab6d042932913af64371|797b85201c4a7220d063e0a2f3ede572|25b7ca2634a889304e580f5679e2d7af
+F8 · registro (ensayo) de 20261210010000 y 20261210010100: todas las guardas se cumplen; revertido.
+F8 · registro: 20261210010000 (8de5e838b599…) y 20261210010100 (dd2e5377adb0…) · 1 sentencia cada una · historial con 110 versiones.
