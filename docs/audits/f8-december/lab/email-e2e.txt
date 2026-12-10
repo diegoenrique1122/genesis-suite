@@ -1,0 +1,21 @@
+F8 · correos de extremo a extremo en genesis-f8 (cron + Vault + http + Edge Runtime + RPC reales; SIMULACIÓN; datos sintéticos)
+  ✓ P.01   Procesador servido: con la clave secreta responde 200, procesamiento apagado, simulación y live BLOQUEADO (proyecto local)
+  ✓ P.02   Procesador: sin clave, anónima o publicable → 401; GET → 405; cuerpo inválido → 400
+  ✓ P.03   Webhook: sin firma → 400, firma de otro secreto → 401, fuera de plazo → 401, GET → 405; nada registrado
+  ✓ P.04   Baja: GET → 200 texto sin redirección ni eco del token; preflight CORS de la página permitido
+  ✓ P.05   Secretos del disparo en Vault (URL interna del laboratorio y clave secreta), sin imprimirlos
+  ✓ E.01   Activar reglas no encola la cartera antigua (premio de hace 2 días, programa de hace 10): escaneo hecho y cero envíos
+  ✓ E.02   Premio nuevo → el cron lo encola y lo despacha la función real: SANDBOX_LOGGED, transporte de simulación, live bloqueado, sin id del proveedor y sin instantánea
+  ✓ E.03   Webhook firmado: entregado (simulado) aplicado una vez; el mismo id de evento repetido es duplicado y no cambia estados
+  ✓ E.04   Baja: GET y la página (DESCRIBE) no cambian nada; muestran propósito y remitente sin direcciones
+  ✓ E.05   Baja de un clic (POST sin sesión): retira el seguimiento de ESE coach, omite lo pendiente (CONSENT_REVOKED) y es idempotente
+  ✓ E.06   Baja: token desconocido → 400 sin pistas; POST sin el cuerpo de RFC 8058 → 400 sin tocar la base
+  ✓ E.07   Caída entre envío y registro: el arriendo vence, el cron lo recupera y lo reenvía con el MISMO id (intento 2, mismo token)
+  ✓ E.08   Aceptación incierta: queda en cola para reconciliar (UNCERTAIN_RECONCILE) y se reintenta con el MISMO id hasta registrarse
+  ✓ E.09   Dos procesadores a la vez con cuota global corta: exactamente 3 envíos, 3 diferidos con motivo QUOTA_GLOBAL_DAILY, nadie reclamado dos veces
+  ✓ E.10   Pausa global: ni el escaneo, ni el procesador, ni el cron actúan durante más de un minuto (GLOBAL_PAUSE); al reanudar sale
+  ✓ E.11   Rebote definitivo por webhook firmado: envío «bounced», dirección suprimida (por hash) y lo siguiente se omite con su motivo
+  ✓ E.12   El mismo procesador en Node con un espía de red y live pedido: cero llamadas fuera de la API local; registra en simulación
+  ✓ E.13   Respuestas de las tres funciones y logs del Edge Runtime sin direcciones, tokens, secreto del webhook ni clave
+  Limpieza: cuentas y filas f8e2emxh31gq4 eliminadas (quedan 0), procesamiento apagado, secretos de la prueba retirados.
+F8 E2E · 18/18 comprobaciones correctas, 0 fallos.

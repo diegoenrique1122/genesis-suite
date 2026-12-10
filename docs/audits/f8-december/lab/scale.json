@@ -1,0 +1,249 @@
+{
+  "at": "2026-12-10T05:07:04.894Z",
+  "lab": "genesis-f8",
+  "run": "e0f1a1",
+  "httpRuns": 20,
+  "uiRuns": 3,
+  "data": {
+    "athletes": 149,
+    "consented": 143,
+    "suppressed": 3,
+    "eligible": 140,
+    "quota": 100
+  },
+  "head": "c27caadf9e2118faefccd328c9fca556478ca249",
+  "dirty": 0,
+  "setup": {
+    "ms": 830,
+    "athletes": "149",
+    "consents": "143"
+  },
+  "activation": {
+    "inactive": "149",
+    "pastBadges": "149",
+    "pastS4": "149",
+    "ruleRows": "0",
+    "rulesOn": "6",
+    "scan": "{\"ok\": true, \"rules\": 6, \"queued\": 0, \"scanned\": true, \"skipped\": 0, \"campaigns\": 0, \"completed\": 0}",
+    "scanMs": "103",
+    "zoneCatalog": "cargada en la transacción"
+  },
+  "http": {
+    "overview": {
+      "action": "OVERVIEW",
+      "n": 20,
+      "mean": 14.7,
+      "p50": 15.3,
+      "p95": 20.9,
+      "max": 23.6,
+      "errors": 0,
+      "timeouts": 0,
+      "bytes": 2303
+    },
+    "audience": {
+      "action": "CAMPAIGN_AUDIENCE",
+      "n": 20,
+      "mean": 26.2,
+      "p50": 29.3,
+      "p95": 34.7,
+      "max": 37.2,
+      "errors": 0,
+      "timeouts": 0,
+      "bytes": 337
+    },
+    "overview2": {
+      "action": "OVERVIEW",
+      "n": 20,
+      "mean": 15.1,
+      "p50": 16.3,
+      "p95": 18.9,
+      "max": 21.9,
+      "errors": 0,
+      "timeouts": 0,
+      "bytes": 2660
+    }
+  },
+  "pipeline": {
+    "batches": "12",
+    "campaignStatus": "SENDING",
+    "claimed": "100",
+    "deferred": "40",
+    "deferredTomorrow": "40",
+    "distinctSends": "100",
+    "materialized": "149",
+    "msClaim": "207",
+    "msClaimMax": "41",
+    "msMaterialize": "60",
+    "msSettle": "51",
+    "queuedAfterMaterialize": "140",
+    "statuses": "queued:QUOTA_GLOBAL_DAILY=40,sandbox_logged:-=100,skipped:NO_CONSENT=6,skipped:SUPPRESSED=3",
+    "stopped": "QUOTA_GLOBAL_DAILY",
+    "tokenRows": "100",
+    "tokens": "100",
+    "zoneCatalog": "cargada en la transacción"
+  },
+  "browser": "158.0.8127.108",
+  "ui": {
+    "view": [
+      {
+        "total": 1027,
+        "ui": 57
+      },
+      {
+        "total": 850,
+        "ui": 55
+      },
+      {
+        "total": 850,
+        "ui": 49
+      }
+    ],
+    "review": [
+      {
+        "total": 115,
+        "ui": 54
+      },
+      {
+        "total": 120,
+        "ui": 32
+      },
+      {
+        "total": 135,
+        "ui": 53
+      }
+    ],
+    "card": {
+      "status": "SENDING",
+      "stats": {
+        "simulated": 100,
+        "queued": 40,
+        "skipped": 9
+      },
+      "deferred": {
+        "QUOTA_GLOBAL_DAILY": 40
+      },
+      "deferredLabels": [
+        "Cuota diaria global"
+      ],
+      "reasons": {
+        "NO_CONSENT": 6,
+        "SUPPRESSED": 3
+      }
+    },
+    "audience": {
+      "total": 149,
+      "eligible": 140,
+      "excluded": 9,
+      "reasons": {
+        "NO_CONSENT": 6,
+        "SUPPRESSED": 3
+      },
+      "names": 0,
+      "listItems": 5
+    },
+    "errors": []
+  },
+  "cleanup": {
+    "ok": true,
+    "changedTables": []
+  },
+  "checks": [
+    {
+      "id": "S.0",
+      "description": "punto de partida: F8 instalada, procesamiento apagado, sin pausa y en simulación",
+      "ok": true,
+      "detail": "procesamiento false · pausa false · sandbox"
+    },
+    {
+      "id": "S.data",
+      "description": "datos: 149 atletas con plaza e historia previa; 143 con permiso de ofertas de su coach",
+      "ok": true,
+      "detail": "149 atletas · 143 permisos · 830 ms"
+    },
+    {
+      "id": "S.1",
+      "description": "activar las 6 automatizaciones con 149 atletas con historia (inactivos según F4, S4 ya cruzado, insignias previas): el escaneo no encola nada",
+      "ok": true,
+      "detail": "reglas 6 · filas 0 · inactivos 149 · S4 cruzado 149 · insignias 149 · catálogo de zonas cargada en la transacción"
+    },
+    {
+      "id": "S.1t",
+      "description": "tiempo del escaneo con las 6 reglas y 149 atletas (catálogo de zonas como en revisión) < 2 s, muy por debajo del minuto del disparo",
+      "ok": true,
+      "detail": "103 ms"
+    },
+    {
+      "id": "D13.overview",
+      "description": "HTTP directo OVERVIEW del coach (149 atletas): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados",
+      "ok": true,
+      "detail": "media 14.7 · p95 20.9 · máx 23.6 ms · 2303 B · errores 0 · agotados 0"
+    },
+    {
+      "id": "D13.audience",
+      "description": "HTTP directo CAMPAIGN_AUDIENCE de «Todos mis atletas» (149): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados",
+      "ok": true,
+      "detail": "media 26.2 · p95 34.7 · máx 37.2 ms · 337 B · errores 0 · agotados 0"
+    },
+    {
+      "id": "S.2",
+      "description": "audiencia agregada a escala: 149 en total, 140 elegibles; 6 sin permiso del coach y 3 suprimidas; sin datos por persona",
+      "ok": true,
+      "detail": "{\"total\":149,\"eligible\":140,\"excluded\":{\"NO_CONSENT\":6,\"SUPPRESSED\":3}}"
+    },
+    {
+      "id": "S.3",
+      "description": "campaña a 149: 149 filas (140 en cola y 9 omitidas); con la cuota global a 100, 100 simulados con send_id y token únicos y 40 en cola hasta el día siguiente con QUOTA_GLOBAL_DAILY",
+      "ok": true,
+      "detail": "queued:QUOTA_GLOBAL_DAILY=40,sandbox_logged:-=100,skipped:NO_CONSENT=6,skipped:SUPPRESSED=3 · lotes 12 · materializar 60 ms · reclamar 207 ms (máx 41) · liquidar 51 ms"
+    },
+    {
+      "id": "S.3t",
+      "description": "tiempos del procesamiento a escala: materializar < 2 s y cada reclamo < 1 s",
+      "ok": true,
+      "detail": "materializar 60 ms · reclamo más lento 41 ms"
+    },
+    {
+      "id": "D13.overview2",
+      "description": "HTTP directo OVERVIEW del coach con la campaña procesada: media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados",
+      "ok": true,
+      "detail": "media 15.1 · p95 18.9 · máx 21.9 ms · 2660 B · errores 0 · agotados 0"
+    },
+    {
+      "id": "S.4",
+      "description": "el Centro de mando lo explica: 100 simulados, 40 en espera con su motivo (deferredReasons) y 9 omitidos con el suyo",
+      "ok": true,
+      "detail": "{\"status\":\"SENDING\",\"stats\":{\"queued\":40,\"skipped\":9,\"sandbox_logged\":100},\"deferredReasons\":{\"QUOTA_GLOBAL_DAILY\":40},\"skippedReasons\":{\"NO_CONSENT\":6,\"SUPPRESSED\":3}}"
+    },
+    {
+      "id": "S.K",
+      "description": "paquete compilado contra el laboratorio, sin el ref de producción ni el de revisión",
+      "ok": true,
+      "detail": "4 s"
+    },
+    {
+      "id": "S.5",
+      "description": "interfaz a escala: «Campañas» muestra la campaña en espera con su motivo; la revisión de un borrador a 149 muestra la audiencia agregada sin lista de personas",
+      "ok": true,
+      "detail": "{\"card\":{\"status\":\"SENDING\",\"stats\":{\"simulated\":100,\"queued\":40,\"skipped\":9},\"deferred\":{\"QUOTA_GLOBAL_DAILY\":40},\"deferredLabels\":[\"Cuota diaria global\"],\"reasons\":{\"NO_CONSENT\":6,\"SUPPRESSED\":3}},\"audience\":{\"total\":149,\"eligible\":140,\"excluded\":9,\"reasons\":{\"NO_CONSENT\":6,\"SUPPRESSED\":3},\"names\":0,\"listItems\":5},\"errors\":[]}"
+    },
+    {
+      "id": "S.5t",
+      "description": "tiempos de interfaz (respuesta → pintado) < 2 s en cada muestra; clic → listo se informa aparte",
+      "ok": true,
+      "detail": "«Campañas» interfaz media 53.7 (máx 57) ms, total media 909 ms · revisión interfaz media 46.3 (máx 54) ms, clic → listo media 123.3 ms"
+    },
+    {
+      "id": "EXT",
+      "description": "ninguna petición a otro host que la aplicación y la API del laboratorio; ninguna a producción ni a revisión",
+      "ok": true,
+      "detail": "ninguna externa · prohibidas 0"
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage), ajustes y cuotas restaurados",
+      "ok": true,
+      "detail": "sin diferencias"
+    }
+  ],
+  "pass": true
+}

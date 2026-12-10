@@ -1,5 +1,15 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
+Estado del 10 diciembre (F8 del lote de diciembre, Motor de correos y campañas): **F8 · CANDIDATA VALIDADA EN DOCKER · LOTE DE REVISIÓN PRESENTADO Y PENDIENTE DE APROBACIÓN · NADA INSTALADO EN REVISIÓN · SIN PUSH NI PUBLICAR** en `feat/fase-8-email-lifecycle` desde `origin/main` = `d6c3bbd` (worktree `C:\Users\diego\genesis-f8`; candidata = `07a937e`).
+- **Estado:**
+  - Cola privada, automatizaciones (bienvenida del coach; para Élite, programa activado, 72 h sin registros, S4/S8/S10 e insignia), campañas versionadas y baja de un clic. Todo en simulación (`SANDBOX_LOGGED`), con el procesamiento apagado por defecto y sin proveedor.
+  - Docker: ciclo 22/22, suite 69/69, E2E 18/18, navegador 120/120, escala 16/16 (149 atletas) y regresiones F0–F7.6 en verde. F5 93/119 es la línea base del laboratorio, idéntica sin F8.
+  - Revisión: solo lecturas y ensayos revertidos (historial 108). El lote exacto espera la aprobación de Diego.
+  - Informe: `docs/CLOSING_REPORT_F8.md`; checkpoint: `docs/F8_CHECKPOINT.md`; entrega real: `docs/EMAIL_DELIVERABILITY_CLOUDFLARE_CHECKLIST.md`.
+- **Equivalencia:** «F8 de diciembre = Motor de correos y campañas». La F8 histórica («Panel e historial numérico») conserva su numeración y su alcance. Sirve a F9.2 (eventos y validación de entrega, aquí solo en simulación) y a F9.3 (insignias, recordatorios y branding). Reutiliza las categorías y los permisos de correo de F6 sin duplicar su contrato.
+
+Véase la sección «Lote de actualización F8».
+
 Estado del 9 diciembre (F7.6 del lote de diciembre, Borradores automáticos y publicación de la Fase 7): **F7.6 · INSTALADA Y VALIDADA EN REVISIÓN · INTEGRACIÓN Y PUBLICACIÓN F6–F7.6 EN CURSO** en `feat/fase-7-6-program-drafts` desde `develop` = `f7-5-closed` = `29c2a82` (worktree `C:\Users\diego\genesis-f7-6`; código de la candidata = `04617d7`).
 - **Estado:**
   - El servidor prepara solo, con el navegador cerrado, un borrador de nutrición (F2, 7 días) y uno de entrenamiento (reglas `training-rules/2026-12-v1`) por cada servicio del programa. El coach los revisa en «Hoy» y aprueba cada plan por separado (3 clics), con registro de quién, qué versión y cuándo.
@@ -791,3 +801,38 @@ Trainer Pro (**F3.2**), con la bandeja «Hoy» de F4 como punto de entrada.
 - **Observación O1 (F5):** «Plan vigente hoy» muestra una versión aún no vigente durante un día; queda para un ajuste
   aparte.
 - Informe: `docs/CLOSING_REPORT_F7_6.md`; checkpoint: `docs/F7_6_CHECKPOINT.md`.
+
+## Lote de actualización F8 · Motor de correos y campañas (10 dic 2026)
+
+Numeración propia del lote: **«F8 de diciembre = Motor de correos y campañas»**. No sustituye F0–F11 de este mapa: la F8
+histórica («Panel e historial numérico», F8.1–F8.7) conserva su numeración y su alcance. Este lote sirve a **F9.2** (eventos
+y validación de entrega; aquí solo en simulación, y la entrega real tendrá su propia ventana) y a **F9.3** (insignias,
+recordatorios y branding: plantillas con `themeTokens` e `instagramHandle`). Reutiliza las categorías y los permisos de
+correo de **F6** (`docs/CLOSING_REPORT_F6.md`) sin duplicar su contrato.
+
+**Alcance:**
+- Cola privada: deduplicación, reclamo atómico con arriendo, mismo id en cada reintento, conciliación de inciertos, cuotas,
+  frecuencia y pausa global.
+- Automatizaciones: bienvenida del coach (plataforma, operativa) y, para coaches Élite, programa activado, 72 h sin
+  registros, S4/S8/S10 e insignia. Nacen apagadas; activarlas no encola la cartera antigua.
+- Campañas versionadas:
+  - de la plataforma, solo a coaches con permiso y nunca a atletas;
+  - del coach Élite, solo a sus atletas actuales con permiso;
+  - audiencia agregada, límites y confirmación antes de programar.
+- Baja con token opaco, con ámbito y revocable: GET no cambia nada y el clic sin sesión es idempotente (RFC 8058).
+- Procesador con adaptador de simulación y adaptador HTTP de Resend sin proveedor configurado. La guarda del entorno es
+  independiente de `EMAIL_DELIVERY_MODE`.
+- Centro de mando «Campañas» y Ctrl+K para Super Admin y coach Élite; permisos del atleta en Ajustes; «Hoy» sin llamadas de
+  F8.
+
+**Estado (10 dic 2026, F8.5):** candidata validada en Docker; lote de revisión presentado y pendiente de aprobación.
+- **Servidor:** dos migraciones aditivas con reversión (`20261210010000`, `20261210010100`), 15 tablas `private.email_*`,
+  tres funciones (`genesis-email-dispatch`, `genesis-email-unsubscribe`, `genesis-email-webhook`) y disparo cada minuto con
+  `pg_cron` + `http` + Vault. El procesamiento nace apagado y la base solo admite `sandbox`.
+- **Docker:** ciclo 22/22, suite 69/69, E2E 18/18, navegador 120/120, escala 16/16 (149 atletas) y regresiones F0–F7.6 en
+  verde. F5 93/119 es la línea base del laboratorio (idéntica sin F8).
+- **Revisión:** solo lecturas y ensayos revertidos (historial 108). Tras la aprobación: instalación, suites, aceptación
+  alojada en serie y navegador, con el objetivo de declarar «F8 CERRADA EN REVISIÓN · SANDBOX».
+- **Fuera de este lote:** `develop`, push, publicación, proveedor real, DNS y el primer envío real, que tendrá su propia
+  ventana (`docs/EMAIL_DELIVERABILITY_CLOUDFLARE_CHECKLIST.md`).
+- Informe: `docs/CLOSING_REPORT_F8.md`; checkpoint: `docs/F8_CHECKPOINT.md`.

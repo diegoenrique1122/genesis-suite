@@ -1,0 +1,17 @@
+f8: F0 SQL/RLS · local: 69/69 comprobaciones correctas, 0 fallos.
+f0: F0 SQL/RLS · local: 117/117 comprobaciones correctas, 0 fallos.
+f1: F0 SQL/RLS · local: 30/30 comprobaciones correctas, 0 fallos.
+f2: F0 SQL/RLS · local: 107/107 comprobaciones correctas, 0 fallos.
+f3: F0 SQL/RLS · local: 74/74 comprobaciones correctas, 0 fallos.
+f4: F0 SQL/RLS · local: 92/92 comprobaciones correctas, 0 fallos.
+f5: F0 SQL/RLS · local: 93/119 comprobaciones correctas, 26 fallos.
+f6: F0 SQL/RLS · local: 93/93 comprobaciones correctas, 0 fallos.
+d13: F0 SQL/RLS · local: 12/12 comprobaciones correctas, 0 fallos.
+evaluation: F0 SQL/RLS · local: 125/125 comprobaciones correctas, 0 fallos.
+f7: F0 SQL/RLS · local: 133/133 comprobaciones correctas, 0 fallos.
+f76: F0 SQL/RLS · local: 50/50 comprobaciones correctas, 0 fallos.
+
+F5 sin F8 (F8 revertida en Docker, misma semilla, después reaplicada):
+SIN F8 · f5: F0 SQL/RLS · local: 93/119 comprobaciones correctas, 26 fallos.
+fallidas: E.18,E.19,E.20,E.21,E.23,I.01,I.03,I.05,I.11,I.14,I.15,I.21,I.22,I.23,I.24,I.25,I.26,I.30,I.32,I.33,I.51,I.52,I.60,H.05,H.09,H.11
+F5 con F8 — fallidas: E.18,E.19,E.20,E.21,E.23,I.01,I.03,I.05,I.11,I.14,I.15,I.21,I.22,I.23,I.24,I.25,I.26,I.30,I.32,I.33,I.51,I.52,I.60,H.05,H.09,H.11

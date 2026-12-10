@@ -1,0 +1,24 @@
+F8 · ciclo de migración en Docker genesis-f8
+  ✓ C.1   Base sin F8, sin archivos ni trabajo de cron; huellas de catálogo, datos y F6 tomadas
+  ✓ C.2   Aplicar la principal: correcta (aserciones internas), cambia el catálogo, no cambia datos ni F6 y nace apagada en simulación
+  ✓ C.3   Aplicar el disparo: correcto, un trabajo de cron por minuto y procesamiento todavía apagado
+  ✓ C.4   Aplicar otra vez: ambas se niegan (ALREADY_APPLIED) sin cambios
+  ✓ C.5   Revertir la principal con el disparo instalado: se niega (REVERT_DISPATCH_FIRST) sin cambios
+  ✓ C.6   Revertir sin filas (disparo y principal): huella EXACTA de la base, sin cron, sin archivos ni cambios de datos o de F6
+  ✓ C.7   Revertir otra vez: ambas se niegan (NOT_APPLIED) sin cambios
+  ✓ C.8   Archivo a medias: la principal se niega (ARCHIVE_INCOMPLETE); el disparo sin la principal también, sin cambios
+  ✓ C.9   Reaplicar: misma huella que la primera aplicación y un solo trabajo de cron
+  ✓ B.1   Con datos: regla, ajustes cambiados, enviado+entregado, rebotado+suprimido, pendiente, campaña programada, tokens y baja total (F6)
+  ✓ B.2   Revertir con filas: las 15 tablas quedan archivadas e idénticas (mismas filas); ninguna activa; nada borrado
+  ✓ B.3   Revertir con filas: las RPC desaparecen (42883), sin disparador de reasignación, sin disparo ni trabajo de cron
+  ✓ B.4   El archivo no es accesible para clientes (42501): RLS activada y sin permisos para anon, authenticated ni service_role
+  ✓ B.5   Revertir no toca F6: preferencias y su historial idénticos (incluida la baja total) y su RPC responde
+  ✓ B.6   Revertir con filas: cuentas, perfiles, programas, insignias, preferencias de usuario, auditoría y horarios intactos
+  ✓ B.7   Reaplicar recupera exactamente lo archivado (13 tablas idénticas; ajustes y reglas salvo interruptor y marca de agua) y no deja archivos
+  ✓ B.8   Reaplicar: procesamiento APAGADO y en simulación, reglas con marca de agua nueva (auditado: RESTORE), disparo programado presente
+  ✓ B.9   Misma clave de tokens: un enlace de baja emitido antes de revertir sigue siendo válido tras reaplicar
+  ✓ B.10  Reaplicar: el Centro de mando del coach y los consentimientos del atleta responden igual que antes de revertir
+  ✓ B.11  Tras recuperar: el catálogo es idéntico al de una aplicación limpia (misma huella)
+  ✓ B.12  Tras recuperar: F6 y el resto de los datos siguen intactos
+  ✓ C.10  Tras el escenario B: huella igual a la aplicada, sin filas F8 ni archivos, apagada, datos y F6 sin cambios y sin cuentas f0-*
+F8 · ciclo de migración: 22/22 comprobaciones correctas, 0 fallos.

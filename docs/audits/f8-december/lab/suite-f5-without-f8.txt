@@ -1,0 +1,7 @@
+revert dispatch 0
+revert main 0
+SIN F8 · f5: F0 SQL/RLS · local: 93/119 comprobaciones correctas, 26 fallos.
+fallidas: E.18,E.19,E.20,E.21,E.23,I.01,I.03,I.05,I.11,I.14,I.15,I.21,I.22,I.23,I.24,I.25,I.26,I.30,I.32,I.33,I.51,I.52,I.60,H.05,H.09,H.11
+apply main 0
+apply dispatch 0
+F8 aplicada: true
