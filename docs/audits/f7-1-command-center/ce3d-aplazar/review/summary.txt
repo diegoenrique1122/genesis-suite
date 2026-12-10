@@ -1,0 +1,10 @@
+F7.1 · CE3.D y CE4 en revisión genesis-f5-review (tmavvpogmyhecocmhrtz) · corridas consecutivas con la misma candidata (--only snooze)
+
+corrida | etiqueta | candidata | resultado | CE3.D (D1–D4) | acción ms | relectura ms | aviso→tablero ms | lectura fija a 1,2 s: ¿tablero nuevo? | CE4 (S5, S4, L1–L3) | CE4.L2 aviso→tablero ms | «Hoy» sin analítica | limpieza | a producción
+1 | f71a3f643 | 3705fa8 | 31/31 | ✓ | 132 | 159 | 161 | sí | ✓ | 2911 | ✓ | idéntica | 0
+2 | f71fbab88 | 3705fa8 | 31/31 | ✓ | 150 | 162 | 168 | sí | ✓ | 2917 | ✓ | idéntica | 0
+3 | f71f3db66 | 3705fa8 | 31/31 | ✓ | 109 | 182 | 184 | sí | ✓ | 2909 | ✓ | idéntica | 0
+4 | f71c46610 | 3705fa8 | 31/31 | ✓ | 109 | 144 | 144 | sí | ✓ | 2914 | ✓ | idéntica | 0
+5 | f71ee4ff3 | 3705fa8 | 31/31 | ✓ | 113 | 163 | 165 | sí | ✓ | 2927 | ✓ | idéntica | 0
+
+5 corridas · 5 correctas · relectura tras el aplazamiento (CE3.D3): mín 144 ms, máx 182 ms

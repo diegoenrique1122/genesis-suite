@@ -1,0 +1,96 @@
+{
+  "target": "staging",
+  "at": "2026-12-09T12:34:27.385Z",
+  "report": [
+    {
+      "file": "10_time_zone_catalog.sql",
+      "ms": 6140,
+      "results": [
+        {
+          "id": "T.1",
+          "ok": true,
+          "seq": 1,
+          "detail": "1196 / 1196",
+          "description": "La copia private.genesis_time_zone_names es exactamente pg_timezone_names (mismos nombres, sin extras)"
+        },
+        {
+          "id": "T.2",
+          "ok": true,
+          "seq": 2,
+          "detail": null,
+          "description": "genesis_time_zone_valid y genesis_discipline_zone_valid = regla de F3 en todos los nombres y en casos límite"
+        },
+        {
+          "id": "T.3",
+          "ok": true,
+          "seq": 3,
+          "detail": "{\"zone\": \"America/Bogota\", \"source\": \"TRAINING_SCHEDULE\"} | {\"zone\": null, \"source\": \"UNKNOWN\"} | {\"zone\": \"UTC\", \"source\": \"DEVICE\"}",
+          "description": "F3 · zona: calendario > dispositivo; sin fuentes → dispositivo válido; zona inválida (registro o dispositivo) → ignorada"
+        },
+        {
+          "id": "T.4",
+          "ok": true,
+          "seq": 4,
+          "detail": "a_bad=UTC,a_none=UTC,a_sched=America/Bogota",
+          "description": "F4 · zonas: calendario → America/Bogota; sin fuentes → UTC; registro con zona inválida → UTC; una fila por atleta"
+        },
+        {
+          "id": "T.5a",
+          "ok": true,
+          "seq": 5,
+          "detail": "OK:true",
+          "description": "Bandeja del coach (READ) por el RPC con la sesión del coach"
+        },
+        {
+          "id": "T.5b",
+          "ok": true,
+          "seq": 6,
+          "detail": "OK:America/Bogota",
+          "description": "Disciplina del atleta (READ) devuelve la zona del calendario"
+        },
+        {
+          "id": "T.5c",
+          "ok": true,
+          "seq": 7,
+          "detail": "OK:true",
+          "description": "Recordatorios del atleta (READ) por el RPC"
+        },
+        {
+          "id": "T.6",
+          "ok": true,
+          "seq": 8,
+          "detail": "{\"added\": 1, \"total\": 1196, \"removed\": 0}",
+          "description": "Zona presente en pg_timezone_names pero ausente de la copia: válida igualmente; el refresco la añade (added = 1)"
+        },
+        {
+          "id": "T.7",
+          "ok": true,
+          "seq": 9,
+          "detail": "{\"added\": 0, \"total\": 1196, \"removed\": 1}",
+          "description": "Nombre retirado de tzdata y aún en la copia: válido mientras está en la copia; el refresco lo retira (removed = 1) y deja de serlo"
+        },
+        {
+          "id": "T.8",
+          "ok": true,
+          "seq": 10,
+          "detail": null,
+          "description": "Permisos: copia y funciones nuevas inaccesibles para anon y authenticated; refresco tampoco para service_role; RLS activa"
+        },
+        {
+          "id": "T.8b",
+          "ok": true,
+          "seq": 11,
+          "detail": "ERR:42501:permission denied for table genesis_time_zone_names",
+          "description": "Un atleta no puede leer la copia directamente"
+        },
+        {
+          "id": "T.9",
+          "ok": true,
+          "seq": 12,
+          "detail": null,
+          "description": "Cuerpos: genesis_triage_zones y genesis_discipline_zone_valid ya no citan pg_timezone_names (solo la validación de respaldo)"
+        }
+      ]
+    }
+  ]
+}

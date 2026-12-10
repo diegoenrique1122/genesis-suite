@@ -1,0 +1,86 @@
+  ✓ válido                                       -/-
+  ✓ no es lista (objeto)                         PLAN_NOT_ARRAY/PLAN_NOT_ARRAY
+  ✓ no es lista (null)                           PLAN_NOT_ARRAY/PLAN_NOT_ARRAY
+  ✓ sin sesiones                                 PLAN_DAY_COUNT/PLAN_DAY_COUNT
+  ✓ 8 sesiones                                   PLAN_DAY_COUNT/PLAN_DAY_COUNT
+  ✓ 7 sesiones                                   -/-
+  ✓ tamaño exacto 65536                          -/-
+  ✓ tamaño 65537                                 PLAN_TOO_LARGE/PLAN_TOO_LARGE
+  ✓ sesión como lista                            PLAN_DAY_INVALID/PLAN_DAY_INVALID
+  ✓ clave desconocida en la sesión               PLAN_DAY_INVALID/PLAN_DAY_INVALID
+  ✓ clave undefined en la sesión (no viaja)      -/-
+  ✓ sin número de sesión                         PLAN_DAY_NUMBER/PLAN_DAY_NUMBER
+  ✓ número como texto                            PLAN_DAY_NUMBER/PLAN_DAY_NUMBER
+  ✓ número 0                                     PLAN_DAY_NUMBER/PLAN_DAY_NUMBER
+  ✓ número 8                                     PLAN_DAY_NUMBER/PLAN_DAY_NUMBER
+  ✓ número 1.5                                   PLAN_DAY_NUMBER/PLAN_DAY_NUMBER
+  ✓ número NaN (viaja como null)                 PLAN_DAY_NUMBER/PLAN_DAY_NUMBER
+  ✓ número duplicado                             PLAN_DAY_DUPLICATE/PLAN_DAY_DUPLICATE
+  ✓ día de la semana 0                           PLAN_WEEK_DAY/PLAN_WEEK_DAY
+  ✓ día de la semana como texto                  PLAN_WEEK_DAY/PLAN_WEEK_DAY
+  ✓ día de la semana null                        -/-
+  ✓ sin día de la semana                         -/-
+  ✓ día de la semana duplicado                   PLAN_WEEK_DAY_DUPLICATE/PLAN_WEEK_DAY_DUPLICATE
+  ✓ sin título                                   PLAN_DAY_TITLE/PLAN_DAY_TITLE
+  ✓ título solo espacios                         PLAN_DAY_TITLE/PLAN_DAY_TITLE
+  ✓ título tabulador (btrim no lo quita)         -/-
+  ✓ título 80                                    -/-
+  ✓ título 81                                    PLAN_DAY_TITLE/PLAN_DAY_TITLE
+  ✓ título 80 + espacios                         -/-
+  ✓ título 80 emojis                             -/-
+  ✓ título 81 emojis                             PLAN_DAY_TITLE/PLAN_DAY_TITLE
+  ✓ título salto de línea + 80                   PLAN_DAY_TITLE/PLAN_DAY_TITLE
+  ✓ título número                                PLAN_DAY_TITLE/PLAN_DAY_TITLE
+  ✓ foco número                                  PLAN_DAY_FOCUS/PLAN_DAY_FOCUS
+  ✓ foco null                                    -/-
+  ✓ foco 160                                     -/-
+  ✓ foco 161                                     PLAN_DAY_FOCUS/PLAN_DAY_FOCUS
+  ✓ foco 160 emojis                              -/-
+  ✓ sin ejercicios (clave)                       PLAN_EXERCISES_INVALID/PLAN_EXERCISES_INVALID
+  ✓ ejercicios no lista                          PLAN_EXERCISES_INVALID/PLAN_EXERCISES_INVALID
+  ✓ ejercicios vacíos                            PLAN_DAY_EMPTY/-
+  ✓ 12 ejercicios                                -/-
+  ✓ 13 ejercicios                                PLAN_EXERCISES_INVALID/PLAN_EXERCISES_INVALID
+  ✓ ejercicio como lista                         PLAN_EXERCISE_INVALID/PLAN_EXERCISE_INVALID
+  ✓ ejercicio null                               PLAN_EXERCISE_INVALID/PLAN_EXERCISE_INVALID
+  ✓ clave desconocida en el ejercicio            PLAN_EXERCISE_INVALID/PLAN_EXERCISE_INVALID
+  ✓ clave undefined en el ejercicio (no viaja)   -/-
+  ✓ nombre vacío                                 PLAN_EXERCISE_NAME/PLAN_EXERCISE_NAME
+  ✓ nombre espacios                              PLAN_EXERCISE_NAME/PLAN_EXERCISE_NAME
+  ✓ nombre número                                PLAN_EXERCISE_NAME/PLAN_EXERCISE_NAME
+  ✓ nombre 120                                   -/-
+  ✓ nombre 121                                   PLAN_EXERCISE_NAME/PLAN_EXERCISE_NAME
+  ✓ nombre 120 emojis                            -/-
+  ✓ series 0                                     PLAN_EXERCISE_SETS/PLAN_EXERCISE_SETS
+  ✓ series 10                                    -/-
+  ✓ series 11                                    PLAN_EXERCISE_SETS/PLAN_EXERCISE_SETS
+  ✓ series «10»                                  -/-
+  ✓ series «3 » (btrim)                          -/-
+  ✓ series «3\t»                                 PLAN_EXERCISE_SETS/PLAN_EXERCISE_SETS
+  ✓ series 3.5                                   PLAN_EXERCISE_SETS/PLAN_EXERCISE_SETS
+  ✓ series true                                  PLAN_EXERCISE_SETS/PLAN_EXERCISE_SETS
+  ✓ series NaN                                   PLAN_EXERCISE_SETS/PLAN_EXERCISE_SETS
+  ✓ series null                                  PLAN_EXERCISE_SETS/PLAN_EXERCISE_SETS
+  ✓ repeticiones vacías                          PLAN_EXERCISE_REPS/PLAN_EXERCISE_REPS
+  ✓ repeticiones espacio                         PLAN_EXERCISE_REPS/PLAN_EXERCISE_REPS
+  ✓ repeticiones número                          -/-
+  ✓ repeticiones 20                              -/-
+  ✓ repeticiones 21                              PLAN_EXERCISE_REPS/PLAN_EXERCISE_REPS
+  ✓ repeticiones 20 emojis                       -/-
+  ✓ repeticiones null                            PLAN_EXERCISE_REPS/PLAN_EXERCISE_REPS
+  ✓ sin RIR                                      PLAN_EXERCISE_RIR/PLAN_EXERCISE_RIR
+  ✓ sin descanso                                 PLAN_EXERCISE_RESTSETS/PLAN_EXERCISE_RESTSETS
+  ✓ músculo 60                                   -/-
+  ✓ músculo 61                                   PLAN_EXERCISE_FIELD_LENGTH/PLAN_EXERCISE_FIELD_LENGTH
+  ✓ región 41                                    PLAN_EXERCISE_FIELD_LENGTH/PLAN_EXERCISE_FIELD_LENGTH
+  ✓ catálogo 121                                 PLAN_EXERCISE_FIELD_LENGTH/PLAN_EXERCISE_FIELD_LENGTH
+  ✓ material 61                                  PLAN_EXERCISE_FIELD_LENGTH/PLAN_EXERCISE_FIELD_LENGTH
+  ✓ patrón 81                                    PLAN_EXERCISE_FIELD_LENGTH/PLAN_EXERCISE_FIELD_LENGTH
+  ✓ tipo 41                                      PLAN_EXERCISE_FIELD_LENGTH/PLAN_EXERCISE_FIELD_LENGTH
+  ✓ técnica 80 emojis                            -/-
+  ✓ técnica 81                                   PLAN_EXERCISE_FIELD_LENGTH/PLAN_EXERCISE_FIELD_LENGTH
+  ✓ ejecución 500                                -/-
+  ✓ ejecución 501                                PLAN_EXERCISE_FIELD_LENGTH/PLAN_EXERCISE_FIELD_LENGTH
+  ✓ músculo número                               -/-
+
+F7.6 paridad del plan: 84/84 casos iguales; códigos sin cubrir: ninguno.

@@ -1,0 +1,170 @@
+F6 · E2E de interfaz en genesis-f5-review (tmavvpogmyhecocmhrtz) (f6ui5fd381)
+  ✓ SETUP      cuentas sintéticas, 4 fotos subidas por Storage; revisada y vencida archivadas por la función desplegada (EXECUTE_SYNTHETIC) · {"absent":0,"failed":0,"deleted":2,"stillPresent":0} · EXPIRED,REVIEWED
+  ✓ A1.R       movil-es-oscuro · «Mi ruta»: objetivo y bloque desde las versiones vigentes; semana del bloque · Mi ruta Tu objetivo, tu bloque y tu actividad de hoy según las versiones vigentes. Lo que no está registrado aparece como sin informar. Objetivo Pérdida de gras
+  ✓ A1.F       «Seguir el plan» solo confirma: sin solicitudes ni cambios
+  ✓ A1.P       permiso y «Pedir adaptación»: una solicitud activa con identificador de envío y tema · 1;1;NUTRITION
+  ✓ A1.MR.C    movil-es-oscuro · «Mi ruta»: contraste AA del texto de F6 · 36 textos · peor 9.51:1 («Objetivo»)
+  ✓ A1.MR.L    movil-es-oscuro · «Mi ruta»: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ A1.MR.T    movil-es-oscuro · «Mi ruta»: textos en el idioma (sin mezcla en los de F6)
+  ✓ A1.D       movil-es-oscuro · Disciplina: revisada y vencida en texto; la activa se ve; sin URL firmada de lo archivado · ARCHIVED_EXPIRED,ARCHIVED_REVIEWED · firmadas archivadas 0
+  ✓ A1.DI.C    movil-es-oscuro · Disciplina (estados archivados): contraste AA del texto de F6 · 2 textos · peor 12.77:1 («Evidencia revisada y archivada»)
+  ✓ A1.DI.L    movil-es-oscuro · Disciplina (estados archivados): sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ A1.DI.T    movil-es-oscuro · Disciplina (estados archivados): textos en el idioma (sin mezcla en los de F6)
+  ✓ A1.E0      Correo (atleta): tres categorías; operativos sí; seguimiento y ofertas sin marcar · [true,false,false]
+  ✓ A1.E1      Elección expresa guardada con origen, idioma y versión del texto · true;SETTINGS;es;email-2026-12-v1
+  ✓ A1.EM.C    movil-es-oscuro · correo en Preferencias: contraste AA del texto de F6 · 14 textos · peor 7.49:1 («Cuenta, seguridad y cambios del servicio que necesitas conoc»)
+  ✓ A1.EM.L    movil-es-oscuro · correo en Preferencias: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ A1.EM.T    movil-es-oscuro · correo en Preferencias: textos en el idioma (sin mezcla en los de F6)
+  ✓ A1.X       movil-es-oscuro · sin errores de consola ni respuestas HTTP >= 400 (atleta)
+  ✓ A2.R       movil-en-claro · «Mi ruta»: objetivo y bloque desde las versiones vigentes; semana del bloque · My route Your goal, your block and today’s activity from the current versions. Anything not recorded shows as not reported. Goal Fat loss while preserving muscl
+  ✓ A2.P       movil-en-claro · la solicitud activa se ve con su tema y se puede retirar
+  ✓ A2.G       Embarazo declarado: aviso de revisión profesional · avisos 1
+  ✓ A2.MR.C    movil-en-claro · «Mi ruta»: contraste AA del texto de F6 · 37 textos · peor 9.51:1 («Goal»)
+  ✓ A2.MR.L    movil-en-claro · «Mi ruta»: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ A2.MR.T    movil-en-claro · «Mi ruta»: textos en el idioma (sin mezcla en los de F6)
+  ✓ A2.D       movil-en-claro · Disciplina: revisada y vencida en texto; la activa se ve; sin URL firmada de lo archivado · ARCHIVED_EXPIRED,ARCHIVED_REVIEWED · firmadas archivadas 0
+  ✓ A2.DI.C    movil-en-claro · Disciplina (estados archivados): contraste AA del texto de F6 · 2 textos · peor 12.77:1 («Reviewed evidence archived»)
+  ✓ A2.DI.L    movil-en-claro · Disciplina (estados archivados): sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ A2.DI.T    movil-en-claro · Disciplina (estados archivados): textos en el idioma (sin mezcla en los de F6)
+  ✓ A2.E2      Baja en un paso: retira lo promocional, deja los operativos y queda en el historial · ARTICLES_OFFERS=false:UNSUBSCRIBE,COACH_FOLLOW_UP=false:UNSUBSCRIBE · eventos 2
+  ✓ A2.EM.C    movil-en-claro · correo en Preferencias: contraste AA del texto de F6 · 18 textos · peor 7.49:1 («Account, security and service changes you need to know about»)
+  ✓ A2.EM.L    movil-en-claro · correo en Preferencias: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ A2.EM.T    movil-en-claro · correo en Preferencias: textos en el idioma (sin mezcla en los de F6)
+  ✓ A2.X       movil-en-claro · sin errores de consola ni respuestas HTTP >= 400 (atleta)
+  ✓ A3.R       escritorio-es-claro · «Mi ruta»: objetivo y bloque desde las versiones vigentes; semana del bloque · Mi ruta Tu objetivo, tu bloque y tu actividad de hoy según las versiones vigentes. Lo que no está registrado aparece como sin informar. Revisión profesional rec
+  ✓ A3.P       escritorio-es-claro · la solicitud activa se ve con su tema y se puede retirar
+  ✓ A3.G       Vuelta a «sin indicar» (null): sin aviso · avisos 0
+  ✓ A3.MR.C    escritorio-es-claro · «Mi ruta»: contraste AA del texto de F6 · 36 textos · peor 9.51:1 («Objetivo»)
+  ✓ A3.MR.L    escritorio-es-claro · «Mi ruta»: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ A3.MR.T    escritorio-es-claro · «Mi ruta»: textos en el idioma (sin mezcla en los de F6)
+  ✓ A3.D       escritorio-es-claro · Disciplina: revisada y vencida en texto; la activa se ve; sin URL firmada de lo archivado · ARCHIVED_EXPIRED,ARCHIVED_REVIEWED · firmadas archivadas 0
+  ✓ A3.DI.C    escritorio-es-claro · Disciplina (estados archivados): contraste AA del texto de F6 · 2 textos · peor 12.77:1 («Evidencia revisada y archivada»)
+  ✓ A3.DI.L    escritorio-es-claro · Disciplina (estados archivados): sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ A3.DI.T    escritorio-es-claro · Disciplina (estados archivados): textos en el idioma (sin mezcla en los de F6)
+  ✓ A3.EM.C    escritorio-es-claro · correo en Preferencias: contraste AA del texto de F6 · 17 textos · peor 7.49:1 («Cuenta, seguridad y cambios del servicio que necesitas conoc»)
+  ✓ A3.EM.L    escritorio-es-claro · correo en Preferencias: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ A3.EM.T    escritorio-es-claro · correo en Preferencias: textos en el idioma (sin mezcla en los de F6)
+  ✓ A3.X       escritorio-es-claro · sin errores de consola ni respuestas HTTP >= 400 (atleta)
+  ✓ A4.R       escritorio-en-oscuro · «Mi ruta»: objetivo y bloque desde las versiones vigentes; semana del bloque · My route Your goal, your block and today’s activity from the current versions. Anything not recorded shows as not reported. Goal Fat loss while preserving muscl
+  ✓ A4.P       escritorio-en-oscuro · la solicitud activa se ve con su tema y se puede retirar
+  ✓ A4.MR.C    escritorio-en-oscuro · «Mi ruta»: contraste AA del texto de F6 · 35 textos · peor 9.51:1 («Goal»)
+  ✓ A4.MR.L    escritorio-en-oscuro · «Mi ruta»: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ A4.MR.T    escritorio-en-oscuro · «Mi ruta»: textos en el idioma (sin mezcla en los de F6)
+  ✓ A4.D       escritorio-en-oscuro · Disciplina: revisada y vencida en texto; la activa se ve; sin URL firmada de lo archivado · ARCHIVED_EXPIRED,ARCHIVED_REVIEWED · firmadas archivadas 0
+  ✓ A4.DI.C    escritorio-en-oscuro · Disciplina (estados archivados): contraste AA del texto de F6 · 2 textos · peor 12.77:1 («Reviewed evidence archived»)
+  ✓ A4.DI.L    escritorio-en-oscuro · Disciplina (estados archivados): sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ A4.DI.T    escritorio-en-oscuro · Disciplina (estados archivados): textos en el idioma (sin mezcla en los de F6)
+  ✓ A4.EM.C    escritorio-en-oscuro · correo en Preferencias: contraste AA del texto de F6 · 17 textos · peor 7.49:1 («Account, security and service changes you need to know about»)
+  ✓ A4.EM.L    escritorio-en-oscuro · correo en Preferencias: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ A4.EM.T    escritorio-en-oscuro · correo en Preferencias: textos en el idioma (sin mezcla en los de F6)
+  ✓ A4.X       escritorio-en-oscuro · sin errores de consola ni respuestas HTTP >= 400 (atleta)
+  ✓ C1.H       movil-es-oscuro · «Hoy» muestra la solicitud Women's de la atleta · 1 tarjetas
+  ✓ C1.V       movil-es-oscuro · evento TRIAGE_VIEW enviado sin bloquear (una fila por coach y día)
+  ✓ C1.M0      Panel del coach: activa sin revisar con «Marcar evidencia revisada»; revisada y vencida archivadas en texto · ACTIVE,ARCHIVED_EXPIRED,ARCHIVED_REVIEWED
+  ✓ C1.M1      Revisión real del coach Élite: la activa vencerá 24 h después (no se borra ahora) · 24 h
+  ✓ C1.CM.C    movil-es-oscuro · evidencia en el panel del coach: contraste AA del texto de F6 · 7 textos · peor 7.5:1 («Revisada»)
+  ✓ C1.CM.L    movil-es-oscuro · evidencia en el panel del coach: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ C1.CM.T    movil-es-oscuro · evidencia en el panel del coach: textos en el idioma (sin mezcla en los de F6)
+  ✓ C1.Z       movil-es-oscuro · ZIP verificado: alta sin comidas + LEEME; se abre con Python zipfile · alta/frente.webp,LEEME-README.txt · python «None 2»
+  ✓ C1.ZB.C    movil-es-oscuro · ZIP en la galería: contraste AA del texto de F6 · 5 textos · peor 7.5:1 («ZIP verificado:»)
+  ✓ C1.ZB.L    movil-es-oscuro · ZIP en la galería: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ C1.ZB.T    movil-es-oscuro · ZIP en la galería: textos en el idioma (sin mezcla en los de F6)
+  ✓ C1.E       movil-es-oscuro · correo del coach (B2B): dos categorías, sin seguimiento del coach · 2 casillas
+  ✓ C1.CE.C    movil-es-oscuro · correo en Ajustes del coach: contraste AA del texto de F6 · 7 textos · peor 7.49:1 («Cuenta, seguridad y cambios del servicio que necesitas conoc»)
+  ✓ C1.CE.L    movil-es-oscuro · correo en Ajustes del coach: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ C1.CE.T    movil-es-oscuro · correo en Ajustes del coach: textos en el idioma (sin mezcla en los de F6)
+  ✓ C1.X       movil-es-oscuro · sin errores de consola ni respuestas HTTP >= 400 (coach)
+  ✓ C2.H       movil-en-claro · «Hoy» muestra la solicitud Women's de la atleta · 1 tarjetas
+  ✓ C2.V       movil-en-claro · evento TRIAGE_VIEW enviado sin bloquear (una fila por coach y día)
+  ✓ C2.M       movil-en-claro · panel del coach: revisada con su fecha de archivo; archivadas en texto
+  ✓ C2.CM.C    movil-en-claro · evidencia en el panel del coach: contraste AA del texto de F6 · 7 textos · peor 6.68:1 («View photo»)
+  ✓ C2.CM.L    movil-en-claro · evidencia en el panel del coach: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ C2.CM.T    movil-en-claro · evidencia en el panel del coach: textos en el idioma (sin mezcla en los de F6)
+  ✓ C2.ZB.C    movil-en-claro · ZIP en la galería: contraste AA del texto de F6 · 2 textos · peor 14.98:1 («Download verified ZIP»)
+  ✓ C2.ZB.L    movil-en-claro · ZIP en la galería: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ C2.ZB.T    movil-en-claro · ZIP en la galería: textos en el idioma (sin mezcla en los de F6)
+  ✓ C2.E       movil-en-claro · correo del coach (B2B): dos categorías, sin seguimiento del coach · 2 casillas
+  ✓ C2.CE.C    movil-en-claro · correo en Ajustes del coach: contraste AA del texto de F6 · 7 textos · peor 17.48:1 («Email»)
+  ✓ C2.CE.L    movil-en-claro · correo en Ajustes del coach: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ C2.CE.T    movil-en-claro · correo en Ajustes del coach: textos en el idioma (sin mezcla en los de F6)
+  ✓ C2.X       movil-en-claro · sin errores de consola ni respuestas HTTP >= 400 (coach)
+  ✓ C3.H       escritorio-es-claro · «Hoy» muestra la solicitud Women's de la atleta · 1 tarjetas
+  ✓ C3.V       escritorio-es-claro · evento TRIAGE_VIEW enviado sin bloquear (una fila por coach y día)
+  ✓ C3.M       escritorio-es-claro · panel del coach: revisada con su fecha de archivo; archivadas en texto
+  ✓ C3.CM.C    escritorio-es-claro · evidencia en el panel del coach: contraste AA del texto de F6 · 7 textos · peor 6.68:1 («Ver foto»)
+  ✓ C3.CM.L    escritorio-es-claro · evidencia en el panel del coach: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ C3.CM.T    escritorio-es-claro · evidencia en el panel del coach: textos en el idioma (sin mezcla en los de F6)
+  ✓ C3.ZB.C    escritorio-es-claro · ZIP en la galería: contraste AA del texto de F6 · 2 textos · peor 14.99:1 («Descargar ZIP verificado»)
+  ✓ C3.ZB.L    escritorio-es-claro · ZIP en la galería: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ C3.ZB.T    escritorio-es-claro · ZIP en la galería: textos en el idioma (sin mezcla en los de F6)
+  ✓ C3.E       escritorio-es-claro · correo del coach (B2B): dos categorías, sin seguimiento del coach · 2 casillas
+  ✓ C3.CE.C    escritorio-es-claro · correo en Ajustes del coach: contraste AA del texto de F6 · 7 textos · peor 17.48:1 («Correo electrónico»)
+  ✓ C3.CE.L    escritorio-es-claro · correo en Ajustes del coach: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ C3.CE.T    escritorio-es-claro · correo en Ajustes del coach: textos en el idioma (sin mezcla en los de F6)
+  ✓ C3.X       escritorio-es-claro · sin errores de consola ni respuestas HTTP >= 400 (coach)
+  ✓ C4.H       escritorio-en-oscuro · «Hoy» muestra la solicitud Women's de la atleta · 1 tarjetas
+  ✓ C4.V       escritorio-en-oscuro · evento TRIAGE_VIEW enviado sin bloquear (una fila por coach y día)
+  ✓ C4.M       escritorio-en-oscuro · panel del coach: revisada con su fecha de archivo; archivadas en texto
+  ✓ C4.CM.C    escritorio-en-oscuro · evidencia en el panel del coach: contraste AA del texto de F6 · 7 textos · peor 7.5:1 («Reviewed»)
+  ✓ C4.CM.L    escritorio-en-oscuro · evidencia en el panel del coach: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ C4.CM.T    escritorio-en-oscuro · evidencia en el panel del coach: textos en el idioma (sin mezcla en los de F6)
+  ✓ C4.Z       escritorio-en-oscuro · ZIP verificado: alta sin comidas + LEEME; se abre con Python zipfile · alta/frente.webp,LEEME-README.txt · python «None 2»
+  ✓ C4.ZB.C    escritorio-en-oscuro · ZIP en la galería: contraste AA del texto de F6 · 5 textos · peor 7.5:1 («Verified ZIP:»)
+  ✓ C4.ZB.L    escritorio-en-oscuro · ZIP en la galería: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ C4.ZB.T    escritorio-en-oscuro · ZIP en la galería: textos en el idioma (sin mezcla en los de F6)
+  ✓ C4.E       escritorio-en-oscuro · correo del coach (B2B): dos categorías, sin seguimiento del coach · 2 casillas
+  ✓ C4.CE.C    escritorio-en-oscuro · correo en Ajustes del coach: contraste AA del texto de F6 · 7 textos · peor 7.49:1 («Account, security and service changes you need to know about»)
+  ✓ C4.CE.L    escritorio-en-oscuro · correo en Ajustes del coach: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ C4.CE.T    escritorio-en-oscuro · correo en Ajustes del coach: textos en el idioma (sin mezcla en los de F6)
+  ✓ C4.X       escritorio-en-oscuro · sin errores de consola ni respuestas HTTP >= 400 (coach)
+  ✓ S1.M       movil-es-oscuro · métricas del piloto: grupos, «Sin datos» y tasa de acción rotulada (no precisión) · Métricas del piloto Agregados sin identificadores, diarios, fotos ni textos privados. Sin muestras o sin denominador se muestra «Sin datos». Desde Hasta Actua
+  ✓ S1.CSV     CSV de agregados: cabecera fija, una fila por métrica, sin identificadores · 14 filas
+  ✓ S1.SM.C    movil-es-oscuro · métricas del piloto: contraste AA del texto de F6 · 75 textos · peor 7.5:1 («Agregados sin identificadores, diarios, fotos ni textos priv»)
+  ✓ S1.SM.L    movil-es-oscuro · métricas del piloto: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ S1.SM.T    movil-es-oscuro · métricas del piloto: textos en el idioma (sin mezcla en los de F6)
+  ✓ S1.X       movil-es-oscuro · sin errores de consola ni respuestas HTTP >= 400 (Super Admin)
+  ✓ S2.M       escritorio-en-oscuro · métricas del piloto: grupos, «Sin datos» y tasa de acción rotulada (no precisión) · Pilot metrics Aggregates with no identifiers, diaries, photos or private text. With no samples or no denominator, “No data” is shown. From Up to Refresh Expor
+  ✓ S2.SM.C    escritorio-en-oscuro · métricas del piloto: contraste AA del texto de F6 · 75 textos · peor 16.44:1 («Elapsed time (median)»)
+  ✓ S2.SM.L    escritorio-en-oscuro · métricas del piloto: sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ S2.SM.T    escritorio-en-oscuro · métricas del piloto: textos en el idioma (sin mezcla en los de F6)
+  ✓ S2.X       escritorio-en-oscuro · sin errores de consola ni respuestas HTTP >= 400 (Super Admin)
+  ✓ R1.A       movil-es-oscuro · alta atleta (B2B2C): 2 casilla(s) de correo, todas sin marcar · [false,false]
+  ✓ R1.AA.C    movil-es-oscuro · casillas de correo en el alta (athlete): contraste AA del texto de F6 · 4 textos · peor 8.79:1 («Correo (opcional)»)
+  ✓ R1.AA.L    movil-es-oscuro · casillas de correo en el alta (athlete): sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ R1.AA.T    movil-es-oscuro · casillas de correo en el alta (athlete): textos en el idioma (sin mezcla en los de F6)
+  ✓ R1.C       movil-es-oscuro · alta coach (B2B): 1 casilla(s) de correo, todas sin marcar · [false]
+  ✓ R1.CA.C    movil-es-oscuro · casillas de correo en el alta (coach): contraste AA del texto de F6 · 3 textos · peor 8.79:1 («Correo (opcional)»)
+  ✓ R1.CA.L    movil-es-oscuro · casillas de correo en el alta (coach): sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ R1.CA.T    movil-es-oscuro · casillas de correo en el alta (coach): textos en el idioma (sin mezcla en los de F6)
+  ✓ R1.X       movil-es-oscuro · sin errores de consola ni respuestas HTTP >= 400 (alta)
+  ✓ R2.A       movil-en-claro · alta atleta (B2B2C): 2 casilla(s) de correo, todas sin marcar · [false,false]
+  ✓ R2.AA.C    movil-en-claro · casillas de correo en el alta (athlete): contraste AA del texto de F6 · 4 textos · peor 8.79:1 («Email (optional)»)
+  ✓ R2.AA.L    movil-en-claro · casillas de correo en el alta (athlete): sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ R2.AA.T    movil-en-claro · casillas de correo en el alta (athlete): textos en el idioma (sin mezcla en los de F6)
+  ✓ R2.C       movil-en-claro · alta coach (B2B): 1 casilla(s) de correo, todas sin marcar · [false]
+  ✓ R2.CA.C    movil-en-claro · casillas de correo en el alta (coach): contraste AA del texto de F6 · 3 textos · peor 8.79:1 («Email (optional)»)
+  ✓ R2.CA.L    movil-en-claro · casillas de correo en el alta (coach): sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ R2.CA.T    movil-en-claro · casillas de correo en el alta (coach): textos en el idioma (sin mezcla en los de F6)
+  ✓ R2.X       movil-en-claro · sin errores de consola ni respuestas HTTP >= 400 (alta)
+  ✓ R3.A       escritorio-es-claro · alta atleta (B2B2C): 2 casilla(s) de correo, todas sin marcar · [false,false]
+  ✓ R3.AA.C    escritorio-es-claro · casillas de correo en el alta (athlete): contraste AA del texto de F6 · 4 textos · peor 8.79:1 («Correo (opcional)»)
+  ✓ R3.AA.L    escritorio-es-claro · casillas de correo en el alta (athlete): sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ R3.AA.T    escritorio-es-claro · casillas de correo en el alta (athlete): textos en el idioma (sin mezcla en los de F6)
+  ✓ R3.C       escritorio-es-claro · alta coach (B2B): 1 casilla(s) de correo, todas sin marcar · [false]
+  ✓ R3.CA.C    escritorio-es-claro · casillas de correo en el alta (coach): contraste AA del texto de F6 · 3 textos · peor 8.79:1 («Correo (opcional)»)
+  ✓ R3.CA.L    escritorio-es-claro · casillas de correo en el alta (coach): sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ R3.CA.T    escritorio-es-claro · casillas de correo en el alta (coach): textos en el idioma (sin mezcla en los de F6)
+  ✓ R3.X       escritorio-es-claro · sin errores de consola ni respuestas HTTP >= 400 (alta)
+  ✓ R4.A       escritorio-en-oscuro · alta atleta (B2B2C): 2 casilla(s) de correo, todas sin marcar · [false,false]
+  ✓ R4.AA.C    escritorio-en-oscuro · casillas de correo en el alta (athlete): contraste AA del texto de F6 · 4 textos · peor 8.79:1 («Email (optional)»)
+  ✓ R4.AA.L    escritorio-en-oscuro · casillas de correo en el alta (athlete): sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ R4.AA.T    escritorio-en-oscuro · casillas de correo en el alta (athlete): textos en el idioma (sin mezcla en los de F6)
+  ✓ R4.C       escritorio-en-oscuro · alta coach (B2B): 1 casilla(s) de correo, todas sin marcar · [false]
+  ✓ R4.CA.C    escritorio-en-oscuro · casillas de correo en el alta (coach): contraste AA del texto de F6 · 3 textos · peor 8.79:1 («Email (optional)»)
+  ✓ R4.CA.L    escritorio-en-oscuro · casillas de correo en el alta (coach): sin desbordamiento horizontal ni imágenes rotas · desborde false · rotas 0
+  ✓ R4.CA.T    escritorio-en-oscuro · casillas de correo en el alta (coach): textos en el idioma (sin mezcla en los de F6)
+  ✓ R4.X       escritorio-en-oscuro · sin errores de consola ni respuestas HTTP >= 400 (alta)
+  ✓ CLEAN      limpieza: base idéntica a la de antes (todas las tablas, auth y storage por identidad) · sin diferencias · cuentas restantes 0
+  ✓ PROD       ninguna petición a producción (bloqueadas y contadas) · 0
+F6 · E2E de interfaz: 167/167 correctas · <repo>\.lab\f6\ui-review\f6-ui.json
+exit=0

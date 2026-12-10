@@ -1,0 +1,1873 @@
+{
+  "at": "2026-12-09T02:50:36.356Z",
+  "lab": "genesis-f5-review (tmavvpogmyhecocmhrtz)",
+  "tag": "f73bd5651",
+  "label": "candidate",
+  "only": "all",
+  "commit": "037569cf4f3e412b19ac285da7f0cfdd5e8de04d",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "contrast": {
+    "S.C1": {
+      "count": 4,
+      "inactive": 0,
+      "min": 8.04,
+      "worst": [
+        {
+          "text": "Tecnología GENESIS OS",
+          "ratio": 8.04
+        },
+        {
+          "text": "en",
+          "ratio": 12.74
+        },
+        {
+          "text": "es",
+          "ratio": 17.42
+        }
+      ]
+    },
+    "S.C2": {
+      "count": 4,
+      "inactive": 0,
+      "min": 5.17,
+      "worst": [
+        {
+          "text": "es",
+          "ratio": 5.17
+        },
+        {
+          "text": "Tecnología GENESIS OS",
+          "ratio": 5.19
+        },
+        {
+          "text": "GENESIS OS",
+          "ratio": 16.44
+        }
+      ]
+    },
+    "T.sa.d.C": {
+      "count": 7,
+      "inactive": 0,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Recorridos y guías breves sobre las herr",
+          "ratio": 7.67
+        },
+        {
+          "text": "Ya hiciste este recorrido. Puedes repeti",
+          "ratio": 7.67
+        },
+        {
+          "text": "No hay guías rápidas para esta pantalla.",
+          "ratio": 7.67
+        }
+      ]
+    },
+    "T.sa.d.CT": {
+      "count": 5,
+      "inactive": 1,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Paso 1 de 5",
+          "ratio": 7.67
+        },
+        {
+          "text": "Saltar",
+          "ratio": 7.67
+        },
+        {
+          "text": "Siguiente",
+          "ratio": 17.42
+        }
+      ]
+    },
+    "T.sa.m.C": {
+      "count": 7,
+      "inactive": 0,
+      "min": 5.17,
+      "worst": [
+        {
+          "text": "Repeat tour",
+          "ratio": 5.17
+        },
+        {
+          "text": "Short tours and guides about the tools i",
+          "ratio": 5.66
+        },
+        {
+          "text": "You already took this tour. You can repe",
+          "ratio": 5.66
+        }
+      ]
+    },
+    "T.sa.m.CT": {
+      "count": 5,
+      "inactive": 1,
+      "min": 5.17,
+      "worst": [
+        {
+          "text": "Next",
+          "ratio": 5.17
+        },
+        {
+          "text": "Step 1 of 5",
+          "ratio": 5.66
+        },
+        {
+          "text": "Skip",
+          "ratio": 5.66
+        }
+      ]
+    },
+    "T.ce.d.C": {
+      "count": 21,
+      "inactive": 0,
+      "min": 5.17,
+      "worst": [
+        {
+          "text": "Repeat tour",
+          "ratio": 5.17
+        },
+        {
+          "text": "Short tours and guides about the tools i",
+          "ratio": 5.66
+        },
+        {
+          "text": "You already took this tour. You can repe",
+          "ratio": 5.66
+        }
+      ]
+    },
+    "T.ce.d.CT": {
+      "count": 5,
+      "inactive": 1,
+      "min": 5.17,
+      "worst": [
+        {
+          "text": "Next",
+          "ratio": 5.17
+        },
+        {
+          "text": "Step 1 of 6",
+          "ratio": 5.66
+        },
+        {
+          "text": "Skip",
+          "ratio": 5.66
+        }
+      ]
+    },
+    "T.ce.m.C": {
+      "count": 21,
+      "inactive": 0,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Recorridos y guías breves sobre las herr",
+          "ratio": 7.67
+        },
+        {
+          "text": "Ya hiciste este recorrido. Puedes repeti",
+          "ratio": 7.67
+        },
+        {
+          "text": "Explora «Hoy», el «Tablero de flujo» y l",
+          "ratio": 7.67
+        }
+      ]
+    },
+    "T.ce.m.CT": {
+      "count": 5,
+      "inactive": 1,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Paso 1 de 6",
+          "ratio": 7.67
+        },
+        {
+          "text": "Saltar",
+          "ratio": 7.67
+        },
+        {
+          "text": "Siguiente",
+          "ratio": 17.42
+        }
+      ]
+    },
+    "T.cv.m.C": {
+      "count": 21,
+      "inactive": 0,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Recorridos y guías breves sobre las herr",
+          "ratio": 7.67
+        },
+        {
+          "text": "Ya hiciste este recorrido. Puedes repeti",
+          "ratio": 7.67
+        },
+        {
+          "text": "Explora «Hoy», el «Tablero de flujo» y l",
+          "ratio": 7.67
+        }
+      ]
+    },
+    "T.cv.m.CT": {
+      "count": 5,
+      "inactive": 1,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Paso 1 de 5",
+          "ratio": 7.67
+        },
+        {
+          "text": "Saltar",
+          "ratio": 7.67
+        },
+        {
+          "text": "Siguiente",
+          "ratio": 17.42
+        }
+      ]
+    },
+    "T.ci.d.C": {
+      "count": 17,
+      "inactive": 0,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Short tours and guides about the tools i",
+          "ratio": 7.67
+        },
+        {
+          "text": "You already took this tour. You can repe",
+          "ratio": 7.67
+        },
+        {
+          "text": "Explore “Today”, the “Flow board” and qu",
+          "ratio": 7.67
+        }
+      ]
+    },
+    "T.ci.d.CT": {
+      "count": 5,
+      "inactive": 1,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Step 1 of 5",
+          "ratio": 7.67
+        },
+        {
+          "text": "Skip",
+          "ratio": 7.67
+        },
+        {
+          "text": "Next",
+          "ratio": 17.42
+        }
+      ]
+    },
+    "T.ai.m.C": {
+      "count": 10,
+      "inactive": 0,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Short tours and guides about the tools i",
+          "ratio": 7.67
+        },
+        {
+          "text": "You already took this tour. You can repe",
+          "ratio": 7.67
+        },
+        {
+          "text": "Repeat tour",
+          "ratio": 17.42
+        }
+      ]
+    },
+    "T.ai.m.CT": {
+      "count": 5,
+      "inactive": 1,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Step 1 of 4",
+          "ratio": 7.67
+        },
+        {
+          "text": "Skip",
+          "ratio": 7.67
+        },
+        {
+          "text": "Next",
+          "ratio": 17.42
+        }
+      ]
+    },
+    "T.av.d.C": {
+      "count": 14,
+      "inactive": 0,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Recorridos y guías breves sobre las herr",
+          "ratio": 7.67
+        },
+        {
+          "text": "Ya hiciste este recorrido. Puedes repeti",
+          "ratio": 7.67
+        },
+        {
+          "text": "Repetir recorrido",
+          "ratio": 17.42
+        }
+      ]
+    },
+    "T.av.d.CT": {
+      "count": 5,
+      "inactive": 1,
+      "min": 7.67,
+      "worst": [
+        {
+          "text": "Paso 1 de 5",
+          "ratio": 7.67
+        },
+        {
+          "text": "Saltar",
+          "ratio": 7.67
+        },
+        {
+          "text": "Siguiente",
+          "ratio": 17.42
+        }
+      ]
+    },
+    "T.aef.m.C": {
+      "count": 22,
+      "inactive": 0,
+      "min": 5.17,
+      "worst": [
+        {
+          "text": "Repetir recorrido",
+          "ratio": 5.17
+        },
+        {
+          "text": "Recorridos y guías breves sobre las herr",
+          "ratio": 5.66
+        },
+        {
+          "text": "Ya hiciste este recorrido. Puedes repeti",
+          "ratio": 5.66
+        }
+      ]
+    },
+    "T.aef.m.CT": {
+      "count": 5,
+      "inactive": 1,
+      "min": 5.17,
+      "worst": [
+        {
+          "text": "Siguiente",
+          "ratio": 5.17
+        },
+        {
+          "text": "Paso 1 de 6",
+          "ratio": 5.66
+        },
+        {
+          "text": "Saltar",
+          "ratio": 5.66
+        }
+      ]
+    },
+    "T.aem.d.C": {
+      "count": 18,
+      "inactive": 0,
+      "min": 5.17,
+      "worst": [
+        {
+          "text": "Repeat tour",
+          "ratio": 5.17
+        },
+        {
+          "text": "Short tours and guides about the tools i",
+          "ratio": 5.66
+        },
+        {
+          "text": "You already took this tour. You can repe",
+          "ratio": 5.66
+        }
+      ]
+    },
+    "T.aem.d.CT": {
+      "count": 5,
+      "inactive": 1,
+      "min": 5.17,
+      "worst": [
+        {
+          "text": "Next",
+          "ratio": 5.17
+        },
+        {
+          "text": "Step 1 of 6",
+          "ratio": 5.66
+        },
+        {
+          "text": "Skip",
+          "ratio": 5.66
+        }
+      ]
+    },
+    "D.Cd": {
+      "count": 3,
+      "inactive": 0,
+      "min": 6.35,
+      "worst": [
+        {
+          "text": "Nada se lee ni se guarda en tu cuenta.",
+          "ratio": 6.35
+        },
+        {
+          "text": "Modo demostración · Datos ficticios",
+          "ratio": 15.63
+        },
+        {
+          "text": "Salir",
+          "ratio": 18.88
+        }
+      ]
+    },
+    "D.Cm": {
+      "count": 2,
+      "inactive": 0,
+      "min": 16.59,
+      "worst": [
+        {
+          "text": "Modo demostración · Datos ficticios",
+          "ratio": 16.59
+        },
+        {
+          "text": "Salir",
+          "ratio": 17.93
+        }
+      ]
+    }
+  },
+  "sidebar": [
+    {
+      "themeId": "dark",
+      "viewport": "1280x720",
+      "state": "expanded",
+      "signatures": 1,
+      "placement": "sidebar",
+      "sig": {
+        "x": 14.390625,
+        "y": 660,
+        "w": 218.21875,
+        "h": 40,
+        "right": 232.609375,
+        "bottom": 700
+      },
+      "lang": [
+        {
+          "label": "Idioma: ES",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        },
+        {
+          "label": "Idioma: EN",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        }
+      ],
+      "signOut": {
+        "view": true,
+        "hit": true,
+        "overlap": false
+      },
+      "collapsed": "false",
+      "sidebarWidth": 248,
+      "sigText": "Tecnología GENESIS OS"
+    },
+    {
+      "themeId": "dark",
+      "viewport": "1280x720",
+      "state": "collapsed",
+      "signatures": 1,
+      "placement": "sidebar",
+      "sig": {
+        "x": 9.59375,
+        "y": 660,
+        "w": 55.8125,
+        "h": 40,
+        "right": 65.40625,
+        "bottom": 700
+      },
+      "lang": [
+        {
+          "label": "Idioma: ES",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        },
+        {
+          "label": "Idioma: EN",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        }
+      ],
+      "signOut": {
+        "view": true,
+        "hit": true,
+        "overlap": false
+      },
+      "collapsed": "true",
+      "sidebarWidth": 76,
+      "sigText": "Tecnología GENESIS OS"
+    },
+    {
+      "themeId": "dark",
+      "viewport": "1366x768",
+      "state": "expanded",
+      "signatures": 1,
+      "placement": "sidebar",
+      "sig": {
+        "x": 14.390625,
+        "y": 708,
+        "w": 218.21875,
+        "h": 40,
+        "right": 232.609375,
+        "bottom": 748
+      },
+      "lang": [
+        {
+          "label": "Idioma: ES",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        },
+        {
+          "label": "Idioma: EN",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        }
+      ],
+      "signOut": {
+        "view": true,
+        "hit": true,
+        "overlap": false
+      },
+      "collapsed": "false",
+      "sidebarWidth": 248,
+      "sigText": "Tecnología GENESIS OS"
+    },
+    {
+      "themeId": "dark",
+      "viewport": "1366x768",
+      "state": "collapsed",
+      "signatures": 1,
+      "placement": "sidebar",
+      "sig": {
+        "x": 9.59375,
+        "y": 708,
+        "w": 55.8125,
+        "h": 40,
+        "right": 65.40625,
+        "bottom": 748
+      },
+      "lang": [
+        {
+          "label": "Idioma: ES",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        },
+        {
+          "label": "Idioma: EN",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        }
+      ],
+      "signOut": {
+        "view": true,
+        "hit": true,
+        "overlap": false
+      },
+      "collapsed": "true",
+      "sidebarWidth": 76,
+      "sigText": "Tecnología GENESIS OS"
+    },
+    {
+      "themeId": "dark",
+      "viewport": "1440x900",
+      "state": "expanded",
+      "signatures": 1,
+      "placement": "sidebar",
+      "sig": {
+        "x": 14.390625,
+        "y": 840,
+        "w": 218.21875,
+        "h": 40,
+        "right": 232.609375,
+        "bottom": 880
+      },
+      "lang": [
+        {
+          "label": "Idioma: ES",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        },
+        {
+          "label": "Idioma: EN",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        }
+      ],
+      "signOut": {
+        "view": true,
+        "hit": true,
+        "overlap": false
+      },
+      "collapsed": "false",
+      "sidebarWidth": 248,
+      "sigText": "Tecnología GENESIS OS"
+    },
+    {
+      "themeId": "dark",
+      "viewport": "1440x900",
+      "state": "collapsed",
+      "signatures": 1,
+      "placement": "sidebar",
+      "sig": {
+        "x": 9.59375,
+        "y": 840,
+        "w": 55.8125,
+        "h": 40,
+        "right": 65.40625,
+        "bottom": 880
+      },
+      "lang": [
+        {
+          "label": "Idioma: ES",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        },
+        {
+          "label": "Idioma: EN",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        }
+      ],
+      "signOut": {
+        "view": true,
+        "hit": true,
+        "overlap": false
+      },
+      "collapsed": "true",
+      "sidebarWidth": 76,
+      "sigText": "Tecnología GENESIS OS"
+    },
+    {
+      "themeId": "light",
+      "viewport": "1280x720",
+      "state": "expanded",
+      "signatures": 1,
+      "placement": "sidebar",
+      "sig": {
+        "x": 14.390625,
+        "y": 660,
+        "w": 218.21875,
+        "h": 40,
+        "right": 232.609375,
+        "bottom": 700
+      },
+      "lang": [
+        {
+          "label": "Idioma: ES",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        },
+        {
+          "label": "Idioma: EN",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        }
+      ],
+      "signOut": {
+        "view": true,
+        "hit": true,
+        "overlap": false
+      },
+      "collapsed": "false",
+      "sidebarWidth": 248,
+      "sigText": "Tecnología GENESIS OS"
+    },
+    {
+      "themeId": "light",
+      "viewport": "1280x720",
+      "state": "collapsed",
+      "signatures": 1,
+      "placement": "sidebar",
+      "sig": {
+        "x": 9.59375,
+        "y": 660,
+        "w": 55.8125,
+        "h": 40,
+        "right": 65.40625,
+        "bottom": 700
+      },
+      "lang": [
+        {
+          "label": "Idioma: ES",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        },
+        {
+          "label": "Idioma: EN",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        }
+      ],
+      "signOut": {
+        "view": true,
+        "hit": true,
+        "overlap": false
+      },
+      "collapsed": "true",
+      "sidebarWidth": 76,
+      "sigText": "Tecnología GENESIS OS"
+    },
+    {
+      "themeId": "light",
+      "viewport": "1366x768",
+      "state": "expanded",
+      "signatures": 1,
+      "placement": "sidebar",
+      "sig": {
+        "x": 14.390625,
+        "y": 708,
+        "w": 218.21875,
+        "h": 40,
+        "right": 232.609375,
+        "bottom": 748
+      },
+      "lang": [
+        {
+          "label": "Idioma: ES",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        },
+        {
+          "label": "Idioma: EN",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        }
+      ],
+      "signOut": {
+        "view": true,
+        "hit": true,
+        "overlap": false
+      },
+      "collapsed": "false",
+      "sidebarWidth": 248,
+      "sigText": "Tecnología GENESIS OS"
+    },
+    {
+      "themeId": "light",
+      "viewport": "1366x768",
+      "state": "collapsed",
+      "signatures": 1,
+      "placement": "sidebar",
+      "sig": {
+        "x": 9.59375,
+        "y": 708,
+        "w": 55.8125,
+        "h": 40,
+        "right": 65.40625,
+        "bottom": 748
+      },
+      "lang": [
+        {
+          "label": "Idioma: ES",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        },
+        {
+          "label": "Idioma: EN",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        }
+      ],
+      "signOut": {
+        "view": true,
+        "hit": true,
+        "overlap": false
+      },
+      "collapsed": "true",
+      "sidebarWidth": 76,
+      "sigText": "Tecnología GENESIS OS"
+    },
+    {
+      "themeId": "light",
+      "viewport": "1440x900",
+      "state": "expanded",
+      "signatures": 1,
+      "placement": "sidebar",
+      "sig": {
+        "x": 14.390625,
+        "y": 840,
+        "w": 218.21875,
+        "h": 40,
+        "right": 232.609375,
+        "bottom": 880
+      },
+      "lang": [
+        {
+          "label": "Idioma: ES",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        },
+        {
+          "label": "Idioma: EN",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        }
+      ],
+      "signOut": {
+        "view": true,
+        "hit": true,
+        "overlap": false
+      },
+      "collapsed": "false",
+      "sidebarWidth": 248,
+      "sigText": "Tecnología GENESIS OS"
+    },
+    {
+      "themeId": "light",
+      "viewport": "1440x900",
+      "state": "collapsed",
+      "signatures": 1,
+      "placement": "sidebar",
+      "sig": {
+        "x": 9.59375,
+        "y": 840,
+        "w": 55.8125,
+        "h": 40,
+        "right": 65.40625,
+        "bottom": 880
+      },
+      "lang": [
+        {
+          "label": "Idioma: ES",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        },
+        {
+          "label": "Idioma: EN",
+          "view": true,
+          "hit": true,
+          "overlap": false
+        }
+      ],
+      "signOut": {
+        "view": true,
+        "hit": true,
+        "overlap": false
+      },
+      "collapsed": "true",
+      "sidebarWidth": 76,
+      "sigText": "Tecnología GENESIS OS"
+    }
+  ],
+  "tours": {
+    "sa-1280-es-dark": {
+      "steps": [
+        "overview",
+        "licenses",
+        "analytics",
+        "palette",
+        "signout"
+      ],
+      "guides": []
+    },
+    "sa-390-en-light": {
+      "steps": [
+        "overview",
+        "licenses",
+        "analytics",
+        "palette",
+        "signout"
+      ],
+      "guides": []
+    },
+    "ce-1280-en-light": {
+      "steps": [
+        "today",
+        "drafts",
+        "board",
+        "palette",
+        "training",
+        "analytics"
+      ],
+      "guides": [
+        "coach-today",
+        "coach-draft",
+        "coach-renewals"
+      ]
+    },
+    "ce-390-es-dark": {
+      "steps": [
+        "today",
+        "drafts",
+        "board",
+        "palette",
+        "training",
+        "analytics"
+      ],
+      "guides": [
+        "coach-today",
+        "coach-draft",
+        "coach-renewals"
+      ]
+    },
+    "cv-390-es-dark": {
+      "steps": [
+        "today",
+        "drafts",
+        "board",
+        "palette",
+        "training"
+      ],
+      "guides": [
+        "coach-today",
+        "coach-draft",
+        "coach-renewals"
+      ]
+    },
+    "ci-1280-en-dark": {
+      "steps": [
+        "today",
+        "reviews",
+        "board",
+        "palette",
+        "training"
+      ],
+      "guides": [
+        "coach-today",
+        "coach-renewals"
+      ]
+    },
+    "ai-390-en-dark": {
+      "steps": [
+        "apps",
+        "trainerPro",
+        "chat",
+        "help"
+      ],
+      "guides": [
+        "athlete-workout"
+      ]
+    },
+    "av-1280-es-dark": {
+      "steps": [
+        "apps",
+        "trainerPro",
+        "architect",
+        "chat",
+        "help"
+      ],
+      "guides": [
+        "athlete-workout",
+        "athlete-portions"
+      ]
+    },
+    "aef-390-es-light": {
+      "steps": [
+        "apps",
+        "trainerPro",
+        "architect",
+        "discipline",
+        "womens",
+        "chat"
+      ],
+      "guides": [
+        "athlete-workout",
+        "athlete-portions",
+        "athlete-discipline",
+        "athlete-womens"
+      ]
+    },
+    "aem-1280-en-light": {
+      "steps": [
+        "apps",
+        "trainerPro",
+        "architect",
+        "discipline",
+        "chat",
+        "help"
+      ],
+      "guides": [
+        "athlete-workout",
+        "athlete-portions",
+        "athlete-discipline"
+      ]
+    }
+  },
+  "ariaSnapshot": "- dialog \"Resumen\":\n  - paragraph: Paso 1 de 5\n  - heading \"Resumen\" [level=2]\n  - paragraph: \"Panel operativo: coaches activos y pendientes, atletas, solicitudes y su actividad.\"\n  - button \"Saltar\"\n  - button \"Anterior\" [disabled]\n  - button \"Siguiente\"\n  - paragraph: \"Paso 1 de 5. Resumen. Panel operativo: coaches activos y pendientes, atletas, solicitudes y su actividad.\"",
+  "demoNetwork": {
+    "families": {
+      "datos": 1
+    },
+    "data": [
+      "GET /rest/v1/system_notifications"
+    ],
+    "realtime": {
+      "socketsOpened": 0,
+      "connected": 0,
+      "joins": [],
+      "dataFrames": 0,
+      "transportFrames": 1
+    }
+  },
+  "cleanup": {
+    "ok": true,
+    "changedTables": [],
+    "accountsLeft": "0",
+    "errors": []
+  },
+  "checks": [
+    {
+      "id": "K0",
+      "description": "paquete compilado contra revisión, sin el ref de producción; candidata 037569c",
+      "ok": true,
+      "detail": "62 archivos"
+    },
+    {
+      "id": "SETUP",
+      "description": "Super Admin, coaches Ignición (sin atletas), Evolución y Élite, y cuatro atletas (Ignición sin programa; Evolución, Élite mujer y Élite hombre con programa)",
+      "ok": true,
+      "detail": "programas activos 3"
+    },
+    {
+      "id": "S.1",
+      "description": "firma acoplada sin tapar ES/EN ni «Cerrar sesión» · 1280×720 · expandida · oscuro",
+      "ok": true,
+      "detail": "firmas 1 (sidebar) · ES/EN vc vc · salida vc · ancho 248"
+    },
+    {
+      "id": "S.C1",
+      "description": "pie de la barra lateral (oscuro): contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "4 textos · mínimo 8.04 · «Tecnología GENESIS OS» 8.04, «en» 12.74, «es» 17.42"
+    },
+    {
+      "id": "S.2",
+      "description": "firma acoplada sin tapar ES/EN ni «Cerrar sesión» · 1280×720 · contraída · oscuro",
+      "ok": true,
+      "detail": "firmas 1 (sidebar) · ES/EN vc vc · salida vc · ancho 76"
+    },
+    {
+      "id": "S.3",
+      "description": "firma acoplada sin tapar ES/EN ni «Cerrar sesión» · 1366×768 · expandida · oscuro",
+      "ok": true,
+      "detail": "firmas 1 (sidebar) · ES/EN vc vc · salida vc · ancho 248"
+    },
+    {
+      "id": "S.4",
+      "description": "firma acoplada sin tapar ES/EN ni «Cerrar sesión» · 1366×768 · contraída · oscuro",
+      "ok": true,
+      "detail": "firmas 1 (sidebar) · ES/EN vc vc · salida vc · ancho 76"
+    },
+    {
+      "id": "S.K1",
+      "description": "contraer/expandir: preferencia del dispositivo tras recargar y botón operable con Enter (aria-expanded)",
+      "ok": true,
+      "detail": "tras recargar true · con Enter false · aria-expanded true"
+    },
+    {
+      "id": "S.5",
+      "description": "firma acoplada sin tapar ES/EN ni «Cerrar sesión» · 1440×900 · expandida · oscuro",
+      "ok": true,
+      "detail": "firmas 1 (sidebar) · ES/EN vc vc · salida vc · ancho 248"
+    },
+    {
+      "id": "S.6",
+      "description": "firma acoplada sin tapar ES/EN ni «Cerrar sesión» · 1440×900 · contraída · oscuro",
+      "ok": true,
+      "detail": "firmas 1 (sidebar) · ES/EN vc vc · salida vc · ancho 76"
+    },
+    {
+      "id": "S.7",
+      "description": "firma acoplada sin tapar ES/EN ni «Cerrar sesión» · 1280×720 · expandida · claro",
+      "ok": true,
+      "detail": "firmas 1 (sidebar) · ES/EN vc vc · salida vc · ancho 248"
+    },
+    {
+      "id": "S.C2",
+      "description": "pie de la barra lateral (claro): contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "4 textos · mínimo 5.17 · «es» 5.17, «Tecnología GENESIS OS» 5.19, «GENESIS OS» 16.44"
+    },
+    {
+      "id": "S.8",
+      "description": "firma acoplada sin tapar ES/EN ni «Cerrar sesión» · 1280×720 · contraída · claro",
+      "ok": true,
+      "detail": "firmas 1 (sidebar) · ES/EN vc vc · salida vc · ancho 76"
+    },
+    {
+      "id": "S.9",
+      "description": "firma acoplada sin tapar ES/EN ni «Cerrar sesión» · 1366×768 · expandida · claro",
+      "ok": true,
+      "detail": "firmas 1 (sidebar) · ES/EN vc vc · salida vc · ancho 248"
+    },
+    {
+      "id": "S.10",
+      "description": "firma acoplada sin tapar ES/EN ni «Cerrar sesión» · 1366×768 · contraída · claro",
+      "ok": true,
+      "detail": "firmas 1 (sidebar) · ES/EN vc vc · salida vc · ancho 76"
+    },
+    {
+      "id": "S.11",
+      "description": "firma acoplada sin tapar ES/EN ni «Cerrar sesión» · 1440×900 · expandida · claro",
+      "ok": true,
+      "detail": "firmas 1 (sidebar) · ES/EN vc vc · salida vc · ancho 248"
+    },
+    {
+      "id": "S.12",
+      "description": "firma acoplada sin tapar ES/EN ni «Cerrar sesión» · 1440×900 · contraída · claro",
+      "ok": true,
+      "detail": "firmas 1 (sidebar) · ES/EN vc vc · salida vc · ancho 76"
+    },
+    {
+      "id": "S.M1",
+      "description": "ratón: ES/EN cambia el idioma desde el pie de la barra lateral",
+      "ok": true,
+      "detail": "«Current location: Command Center/My Roster»"
+    },
+    {
+      "id": "S.M2",
+      "description": "teclado: Tab llega a ES/EN, Espacio y Enter cambian el idioma y el foco es visible",
+      "ok": true,
+      "detail": "button «en» contorno solid 3px + anillo · foco Idioma: EN → Language: ES"
+    },
+    {
+      "id": "S.M3",
+      "description": "«Cerrar sesión» recibe el clic (no tapado) y cierra la sesión",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S.MOB",
+      "description": "móvil 390 px: «Cerrar sesión» visible y no tapada en la barra superior; idioma en Ajustes → Preferencias sin tapar; una sola firma",
+      "ok": true,
+      "detail": "salida {\"view\":true,\"hit\":true,\"overlap\":false} · idioma true · firmas 1 · errores "
+    },
+    {
+      "id": "S.ATH",
+      "description": "portal del atleta: una sola firma, la flotante de siempre",
+      "ok": true,
+      "detail": "[\"floating\"]"
+    },
+    {
+      "id": "T.sa.d.1",
+      "description": "Super Admin · escritorio · ES · oscuro: invitación discreta y ningún recorrido abierto sin pedirlo; «Ayuda» con nombre accesible",
+      "ok": true,
+      "detail": "tema true · abiertos 0 · Ayuda true"
+    },
+    {
+      "id": "T.sa.d.2",
+      "description": "Super Admin · escritorio · ES · oscuro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla",
+      "ok": true,
+      "detail": "pasos overview,licenses,analytics,palette,signout · con destino 5/5 · Paso 1 de 5 · foco tour-next · dentro true · nota true · último «Terminar»"
+    },
+    {
+      "id": "T.sa.d.3",
+      "description": "Super Admin · escritorio · ES · oscuro: al terminar se guarda solo {completado, versión} bajo una clave resumida; la invitación desaparece y el foco vuelve a «Ayuda»",
+      "ok": true,
+      "detail": "registro {\"s\":\"completed\",\"v\":1} · claves 1 · foco help-open"
+    },
+    {
+      "id": "T.sa.d.C",
+      "description": "Super Admin · escritorio · ES · oscuro: panel de Ayuda: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "7 textos · mínimo 7.67 · «Recorridos y guías breves sobre las herr» 7.67, «Ya hiciste este recorrido. Puedes repeti» 7.67, «No hay guías rápidas para esta pantalla.» 7.67"
+    },
+    {
+      "id": "T.sa.d.CT",
+      "description": "Super Admin · escritorio · ES · oscuro: tarjeta del recorrido: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "5 textos (+1 inactivos, exentos) · mínimo 7.67 · «Paso 1 de 5» 7.67, «Saltar» 7.67, «Siguiente» 17.42"
+    },
+    {
+      "id": "T.sa.d.4",
+      "description": "Super Admin · escritorio · ES · oscuro: tras recargar no hay invitación; Ayuda muestra «Repetir recorrido», relanza desde el paso 1 y Escape lo cierra como saltado con el foco en «Ayuda»",
+      "ok": true,
+      "detail": "invitación 0 · «Repetir recorrido» · paso 0 · registro {\"s\":\"skipped\",\"v\":1} · foco help-open"
+    },
+    {
+      "id": "T.sa.d.5",
+      "description": "Super Admin · escritorio · ES · oscuro: guías de la Ayuda según rol, plan y apps (0); Modo Ejemplo solo para coaches",
+      "ok": true,
+      "detail": "guías — · demo 0"
+    },
+    {
+      "id": "T.sa.d.6",
+      "description": "Super Admin · escritorio · ES · oscuro: sin errores; mientras el recorrido está abierto no hay ninguna escritura de datos (la guía no guarda, aprueba ni envía nada)",
+      "ok": true,
+      "detail": "sin errores · peticiones de datos en el recorrido 0 (—) · escrituras 0"
+    },
+    {
+      "id": "T.sa.m.1",
+      "description": "Super Admin · móvil · EN · claro: invitación discreta y ningún recorrido abierto sin pedirlo; «Help» con nombre accesible",
+      "ok": true,
+      "detail": "tema true · abiertos 0 · Ayuda true"
+    },
+    {
+      "id": "T.sa.m.2",
+      "description": "Super Admin · móvil · EN · claro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla",
+      "ok": true,
+      "detail": "pasos overview,licenses,analytics,palette,signout · con destino 5/5 · Step 1 of 5 · foco tour-next · dentro true · nota true · último «Finish»"
+    },
+    {
+      "id": "T.sa.m.3",
+      "description": "Super Admin · móvil · EN · claro: al terminar se guarda solo {completado, versión} bajo una clave resumida; la invitación desaparece y el foco vuelve a «Help»",
+      "ok": true,
+      "detail": "registro {\"s\":\"completed\",\"v\":1} · claves 1 · foco help-open"
+    },
+    {
+      "id": "T.sa.m.C",
+      "description": "Super Admin · móvil · EN · claro: panel de Ayuda: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "7 textos · mínimo 5.17 · «Repeat tour» 5.17, «Short tours and guides about the tools i» 5.66, «You already took this tour. You can repe» 5.66"
+    },
+    {
+      "id": "T.sa.m.CT",
+      "description": "Super Admin · móvil · EN · claro: tarjeta del recorrido: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "5 textos (+1 inactivos, exentos) · mínimo 5.17 · «Next» 5.17, «Step 1 of 5» 5.66, «Skip» 5.66"
+    },
+    {
+      "id": "T.sa.m.4",
+      "description": "Super Admin · móvil · EN · claro: tras recargar no hay invitación; Ayuda muestra «Repeat tour», relanza desde el paso 1 y Escape lo cierra como saltado con el foco en «Help»",
+      "ok": true,
+      "detail": "invitación 0 · «Repeat tour» · paso 0 · registro {\"s\":\"skipped\",\"v\":1} · foco help-open"
+    },
+    {
+      "id": "T.sa.m.5",
+      "description": "Super Admin · móvil · EN · claro: guías de la Ayuda según rol, plan y apps (0); Modo Ejemplo solo para coaches",
+      "ok": true,
+      "detail": "guías — · demo 0"
+    },
+    {
+      "id": "T.sa.m.6",
+      "description": "Super Admin · móvil · EN · claro: sin errores; mientras el recorrido está abierto no hay ninguna escritura de datos (la guía no guarda, aprueba ni envía nada)",
+      "ok": true,
+      "detail": "sin errores · peticiones de datos en el recorrido 0 (—) · escrituras 0"
+    },
+    {
+      "id": "T.ce.d.1",
+      "description": "coach Élite · escritorio · EN · claro: invitación discreta y ningún recorrido abierto sin pedirlo; «Help» con nombre accesible",
+      "ok": true,
+      "detail": "tema true · abiertos 0 · Ayuda true"
+    },
+    {
+      "id": "T.ce.d.2",
+      "description": "coach Élite · escritorio · EN · claro: 6 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla",
+      "ok": true,
+      "detail": "pasos today,drafts,board,palette,training,analytics · con destino 6/6 · Step 1 of 6 · foco tour-next · dentro true · nota true · último «Finish»"
+    },
+    {
+      "id": "T.ce.d.3",
+      "description": "coach Élite · escritorio · EN · claro: al terminar se guarda solo {completado, versión} bajo una clave resumida; la invitación desaparece y el foco vuelve a «Help»",
+      "ok": true,
+      "detail": "registro {\"s\":\"completed\",\"v\":1} · claves 1 · foco help-open"
+    },
+    {
+      "id": "T.ce.d.C",
+      "description": "coach Élite · escritorio · EN · claro: panel de Ayuda: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "21 textos · mínimo 5.17 · «Repeat tour» 5.17, «Short tours and guides about the tools i» 5.66, «You already took this tour. You can repe» 5.66"
+    },
+    {
+      "id": "T.ce.d.CT",
+      "description": "coach Élite · escritorio · EN · claro: tarjeta del recorrido: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "5 textos (+1 inactivos, exentos) · mínimo 5.17 · «Next» 5.17, «Step 1 of 6» 5.66, «Skip» 5.66"
+    },
+    {
+      "id": "T.ce.d.4",
+      "description": "coach Élite · escritorio · EN · claro: tras recargar no hay invitación; Ayuda muestra «Repeat tour», relanza desde el paso 1 y Escape lo cierra como saltado con el foco en «Help»",
+      "ok": true,
+      "detail": "invitación 0 · «Repeat tour» · paso 0 · registro {\"s\":\"skipped\",\"v\":1} · foco help-open"
+    },
+    {
+      "id": "T.ce.d.5",
+      "description": "coach Élite · escritorio · EN · claro: guías de la Ayuda según rol, plan y apps (3); Modo Ejemplo solo para coaches",
+      "ok": true,
+      "detail": "guías coach-today,coach-draft,coach-renewals · demo 1"
+    },
+    {
+      "id": "T.ce.d.6",
+      "description": "coach Élite · escritorio · EN · claro: sin errores; mientras el recorrido está abierto no hay ninguna escritura de datos (la guía no guarda, aprueba ni envía nada)",
+      "ok": true,
+      "detail": "sin errores · peticiones de datos en el recorrido 0 (—) · escrituras 0"
+    },
+    {
+      "id": "T.ce.m.1",
+      "description": "coach Élite · móvil · ES · oscuro: invitación discreta y ningún recorrido abierto sin pedirlo; «Ayuda» con nombre accesible",
+      "ok": true,
+      "detail": "tema true · abiertos 0 · Ayuda true"
+    },
+    {
+      "id": "T.ce.m.2",
+      "description": "coach Élite · móvil · ES · oscuro: 6 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla",
+      "ok": true,
+      "detail": "pasos today,drafts,board,palette,training,analytics · con destino 6/6 · Paso 1 de 6 · foco tour-next · dentro true · nota true · último «Terminar»"
+    },
+    {
+      "id": "T.ce.m.3",
+      "description": "coach Élite · móvil · ES · oscuro: al terminar se guarda solo {completado, versión} bajo una clave resumida; la invitación desaparece y el foco vuelve a «Ayuda»",
+      "ok": true,
+      "detail": "registro {\"s\":\"completed\",\"v\":1} · claves 1 · foco help-open"
+    },
+    {
+      "id": "T.ce.m.C",
+      "description": "coach Élite · móvil · ES · oscuro: panel de Ayuda: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "21 textos · mínimo 7.67 · «Recorridos y guías breves sobre las herr» 7.67, «Ya hiciste este recorrido. Puedes repeti» 7.67, «Explora «Hoy», el «Tablero de flujo» y l» 7.67"
+    },
+    {
+      "id": "T.ce.m.CT",
+      "description": "coach Élite · móvil · ES · oscuro: tarjeta del recorrido: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "5 textos (+1 inactivos, exentos) · mínimo 7.67 · «Paso 1 de 6» 7.67, «Saltar» 7.67, «Siguiente» 17.42"
+    },
+    {
+      "id": "T.ce.m.4",
+      "description": "coach Élite · móvil · ES · oscuro: tras recargar no hay invitación; Ayuda muestra «Repetir recorrido», relanza desde el paso 1 y Escape lo cierra como saltado con el foco en «Ayuda»",
+      "ok": true,
+      "detail": "invitación 0 · «Repetir recorrido» · paso 0 · registro {\"s\":\"skipped\",\"v\":1} · foco help-open"
+    },
+    {
+      "id": "T.ce.m.5",
+      "description": "coach Élite · móvil · ES · oscuro: guías de la Ayuda según rol, plan y apps (3); Modo Ejemplo solo para coaches",
+      "ok": true,
+      "detail": "guías coach-today,coach-draft,coach-renewals · demo 1"
+    },
+    {
+      "id": "T.ce.m.6",
+      "description": "coach Élite · móvil · ES · oscuro: sin errores; mientras el recorrido está abierto no hay ninguna escritura de datos (la guía no guarda, aprueba ni envía nada)",
+      "ok": true,
+      "detail": "sin errores · peticiones de datos en el recorrido 0 (—) · escrituras 0"
+    },
+    {
+      "id": "T.cv.m.1",
+      "description": "coach Evolución · móvil · ES · oscuro: invitación discreta y ningún recorrido abierto sin pedirlo; «Ayuda» con nombre accesible",
+      "ok": true,
+      "detail": "tema true · abiertos 0 · Ayuda true"
+    },
+    {
+      "id": "T.cv.m.2",
+      "description": "coach Evolución · móvil · ES · oscuro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla",
+      "ok": true,
+      "detail": "pasos today,drafts,board,palette,training · con destino 5/5 · Paso 1 de 5 · foco tour-next · dentro true · nota true · último «Terminar»"
+    },
+    {
+      "id": "T.cv.m.3",
+      "description": "coach Evolución · móvil · ES · oscuro: al terminar se guarda solo {completado, versión} bajo una clave resumida; la invitación desaparece y el foco vuelve a «Ayuda»",
+      "ok": true,
+      "detail": "registro {\"s\":\"completed\",\"v\":1} · claves 1 · foco help-open"
+    },
+    {
+      "id": "T.cv.m.C",
+      "description": "coach Evolución · móvil · ES · oscuro: panel de Ayuda: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "21 textos · mínimo 7.67 · «Recorridos y guías breves sobre las herr» 7.67, «Ya hiciste este recorrido. Puedes repeti» 7.67, «Explora «Hoy», el «Tablero de flujo» y l» 7.67"
+    },
+    {
+      "id": "T.cv.m.CT",
+      "description": "coach Evolución · móvil · ES · oscuro: tarjeta del recorrido: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "5 textos (+1 inactivos, exentos) · mínimo 7.67 · «Paso 1 de 5» 7.67, «Saltar» 7.67, «Siguiente» 17.42"
+    },
+    {
+      "id": "T.cv.m.4",
+      "description": "coach Evolución · móvil · ES · oscuro: tras recargar no hay invitación; Ayuda muestra «Repetir recorrido», relanza desde el paso 1 y Escape lo cierra como saltado con el foco en «Ayuda»",
+      "ok": true,
+      "detail": "invitación 0 · «Repetir recorrido» · paso 0 · registro {\"s\":\"skipped\",\"v\":1} · foco help-open"
+    },
+    {
+      "id": "T.cv.m.5",
+      "description": "coach Evolución · móvil · ES · oscuro: guías de la Ayuda según rol, plan y apps (3); Modo Ejemplo solo para coaches",
+      "ok": true,
+      "detail": "guías coach-today,coach-draft,coach-renewals · demo 1"
+    },
+    {
+      "id": "T.cv.m.6",
+      "description": "coach Evolución · móvil · ES · oscuro: sin errores; mientras el recorrido está abierto no hay ninguna escritura de datos (la guía no guarda, aprueba ni envía nada)",
+      "ok": true,
+      "detail": "sin errores · peticiones de datos en el recorrido 0 (—) · escrituras 0"
+    },
+    {
+      "id": "T.ci.d.1",
+      "description": "coach Ignición · escritorio · EN · oscuro: invitación discreta y ningún recorrido abierto sin pedirlo; «Help» con nombre accesible",
+      "ok": true,
+      "detail": "tema true · abiertos 0 · Ayuda true"
+    },
+    {
+      "id": "T.ci.d.2",
+      "description": "coach Ignición · escritorio · EN · oscuro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla",
+      "ok": true,
+      "detail": "pasos today,reviews,board,palette,training · con destino 5/5 · Step 1 of 5 · foco tour-next · dentro true · nota true · último «Finish»"
+    },
+    {
+      "id": "T.ci.d.3",
+      "description": "coach Ignición · escritorio · EN · oscuro: al terminar se guarda solo {completado, versión} bajo una clave resumida; la invitación desaparece y el foco vuelve a «Help»",
+      "ok": true,
+      "detail": "registro {\"s\":\"completed\",\"v\":1} · claves 1 · foco help-open"
+    },
+    {
+      "id": "T.ci.d.C",
+      "description": "coach Ignición · escritorio · EN · oscuro: panel de Ayuda: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "17 textos · mínimo 7.67 · «Short tours and guides about the tools i» 7.67, «You already took this tour. You can repe» 7.67, «Explore “Today”, the “Flow board” and qu» 7.67"
+    },
+    {
+      "id": "T.ci.d.CT",
+      "description": "coach Ignición · escritorio · EN · oscuro: tarjeta del recorrido: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "5 textos (+1 inactivos, exentos) · mínimo 7.67 · «Step 1 of 5» 7.67, «Skip» 7.67, «Next» 17.42"
+    },
+    {
+      "id": "T.ci.d.4",
+      "description": "coach Ignición · escritorio · EN · oscuro: tras recargar no hay invitación; Ayuda muestra «Repeat tour», relanza desde el paso 1 y Escape lo cierra como saltado con el foco en «Help»",
+      "ok": true,
+      "detail": "invitación 0 · «Repeat tour» · paso 0 · registro {\"s\":\"skipped\",\"v\":1} · foco help-open"
+    },
+    {
+      "id": "T.ci.d.5",
+      "description": "coach Ignición · escritorio · EN · oscuro: guías de la Ayuda según rol, plan y apps (2); Modo Ejemplo solo para coaches",
+      "ok": true,
+      "detail": "guías coach-today,coach-renewals · demo 1"
+    },
+    {
+      "id": "T.ci.d.6",
+      "description": "coach Ignición · escritorio · EN · oscuro: sin errores; mientras el recorrido está abierto no hay ninguna escritura de datos (la guía no guarda, aprueba ni envía nada)",
+      "ok": true,
+      "detail": "sin errores · peticiones de datos en el recorrido 0 (—) · escrituras 0"
+    },
+    {
+      "id": "T.ai.m.1",
+      "description": "atleta Ignición · móvil · EN · oscuro: invitación discreta y ningún recorrido abierto sin pedirlo; «Help» con nombre accesible",
+      "ok": true,
+      "detail": "tema true · abiertos 0 · Ayuda true"
+    },
+    {
+      "id": "T.ai.m.2",
+      "description": "atleta Ignición · móvil · EN · oscuro: 4 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla",
+      "ok": true,
+      "detail": "pasos apps,trainerPro,chat,help · con destino 4/4 · Step 1 of 4 · foco tour-next · dentro true · nota true · último «Finish»"
+    },
+    {
+      "id": "T.ai.m.3",
+      "description": "atleta Ignición · móvil · EN · oscuro: al terminar se guarda solo {completado, versión} bajo una clave resumida; la invitación desaparece y el foco vuelve a «Help»",
+      "ok": true,
+      "detail": "registro {\"s\":\"completed\",\"v\":1} · claves 1 · foco help-open"
+    },
+    {
+      "id": "T.ai.m.C",
+      "description": "atleta Ignición · móvil · EN · oscuro: panel de Ayuda: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "10 textos · mínimo 7.67 · «Short tours and guides about the tools i» 7.67, «You already took this tour. You can repe» 7.67, «Repeat tour» 17.42"
+    },
+    {
+      "id": "T.ai.m.CT",
+      "description": "atleta Ignición · móvil · EN · oscuro: tarjeta del recorrido: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "5 textos (+1 inactivos, exentos) · mínimo 7.67 · «Step 1 of 4» 7.67, «Skip» 7.67, «Next» 17.42"
+    },
+    {
+      "id": "T.ai.m.4",
+      "description": "atleta Ignición · móvil · EN · oscuro: tras recargar no hay invitación; Ayuda muestra «Repeat tour», relanza desde el paso 1 y Escape lo cierra como saltado con el foco en «Help»",
+      "ok": true,
+      "detail": "invitación 0 · «Repeat tour» · paso 0 · registro {\"s\":\"skipped\",\"v\":1} · foco help-open"
+    },
+    {
+      "id": "T.ai.m.5",
+      "description": "atleta Ignición · móvil · EN · oscuro: guías de la Ayuda según rol, plan y apps (1); Modo Ejemplo solo para coaches",
+      "ok": true,
+      "detail": "guías athlete-workout · demo 0"
+    },
+    {
+      "id": "T.ai.m.6",
+      "description": "atleta Ignición · móvil · EN · oscuro: sin errores; mientras el recorrido está abierto no hay ninguna escritura de datos (la guía no guarda, aprueba ni envía nada)",
+      "ok": true,
+      "detail": "sin errores · peticiones de datos en el recorrido 0 (—) · escrituras 0"
+    },
+    {
+      "id": "T.av.d.1",
+      "description": "atleta Evolución · escritorio · ES · oscuro: invitación discreta y ningún recorrido abierto sin pedirlo; «Ayuda» con nombre accesible",
+      "ok": true,
+      "detail": "tema true · abiertos 0 · Ayuda true"
+    },
+    {
+      "id": "T.av.d.2",
+      "description": "atleta Evolución · escritorio · ES · oscuro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla",
+      "ok": true,
+      "detail": "pasos apps,trainerPro,architect,chat,help · con destino 5/5 · Paso 1 de 5 · foco tour-next · dentro true · nota true · último «Terminar»"
+    },
+    {
+      "id": "T.av.d.3",
+      "description": "atleta Evolución · escritorio · ES · oscuro: al terminar se guarda solo {completado, versión} bajo una clave resumida; la invitación desaparece y el foco vuelve a «Ayuda»",
+      "ok": true,
+      "detail": "registro {\"s\":\"completed\",\"v\":1} · claves 1 · foco help-open"
+    },
+    {
+      "id": "T.av.d.C",
+      "description": "atleta Evolución · escritorio · ES · oscuro: panel de Ayuda: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "14 textos · mínimo 7.67 · «Recorridos y guías breves sobre las herr» 7.67, «Ya hiciste este recorrido. Puedes repeti» 7.67, «Repetir recorrido» 17.42"
+    },
+    {
+      "id": "T.av.d.CT",
+      "description": "atleta Evolución · escritorio · ES · oscuro: tarjeta del recorrido: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "5 textos (+1 inactivos, exentos) · mínimo 7.67 · «Paso 1 de 5» 7.67, «Saltar» 7.67, «Siguiente» 17.42"
+    },
+    {
+      "id": "T.av.d.4",
+      "description": "atleta Evolución · escritorio · ES · oscuro: tras recargar no hay invitación; Ayuda muestra «Repetir recorrido», relanza desde el paso 1 y Escape lo cierra como saltado con el foco en «Ayuda»",
+      "ok": true,
+      "detail": "invitación 0 · «Repetir recorrido» · paso 0 · registro {\"s\":\"skipped\",\"v\":1} · foco help-open"
+    },
+    {
+      "id": "T.av.d.5",
+      "description": "atleta Evolución · escritorio · ES · oscuro: guías de la Ayuda según rol, plan y apps (2); Modo Ejemplo solo para coaches",
+      "ok": true,
+      "detail": "guías athlete-workout,athlete-portions · demo 0"
+    },
+    {
+      "id": "T.av.d.6",
+      "description": "atleta Evolución · escritorio · ES · oscuro: sin errores; mientras el recorrido está abierto no hay ninguna escritura de datos (la guía no guarda, aprueba ni envía nada)",
+      "ok": true,
+      "detail": "sin errores · peticiones de datos en el recorrido 0 (—) · escrituras 0"
+    },
+    {
+      "id": "T.aef.m.1",
+      "description": "atleta Élite (Women’s) · móvil · ES · claro: invitación discreta y ningún recorrido abierto sin pedirlo; «Ayuda» con nombre accesible",
+      "ok": true,
+      "detail": "tema true · abiertos 0 · Ayuda true"
+    },
+    {
+      "id": "T.aef.m.2",
+      "description": "atleta Élite (Women’s) · móvil · ES · claro: 6 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla",
+      "ok": true,
+      "detail": "pasos apps,trainerPro,architect,discipline,womens,chat · con destino 6/6 · Paso 1 de 6 · foco tour-next · dentro true · nota true · último «Terminar»"
+    },
+    {
+      "id": "T.aef.m.3",
+      "description": "atleta Élite (Women’s) · móvil · ES · claro: al terminar se guarda solo {completado, versión} bajo una clave resumida; la invitación desaparece y el foco vuelve a «Ayuda»",
+      "ok": true,
+      "detail": "registro {\"s\":\"completed\",\"v\":1} · claves 1 · foco help-open"
+    },
+    {
+      "id": "T.aef.m.C",
+      "description": "atleta Élite (Women’s) · móvil · ES · claro: panel de Ayuda: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "22 textos · mínimo 5.17 · «Repetir recorrido» 5.17, «Recorridos y guías breves sobre las herr» 5.66, «Ya hiciste este recorrido. Puedes repeti» 5.66"
+    },
+    {
+      "id": "T.aef.m.CT",
+      "description": "atleta Élite (Women’s) · móvil · ES · claro: tarjeta del recorrido: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "5 textos (+1 inactivos, exentos) · mínimo 5.17 · «Siguiente» 5.17, «Paso 1 de 6» 5.66, «Saltar» 5.66"
+    },
+    {
+      "id": "T.aef.m.4",
+      "description": "atleta Élite (Women’s) · móvil · ES · claro: tras recargar no hay invitación; Ayuda muestra «Repetir recorrido», relanza desde el paso 1 y Escape lo cierra como saltado con el foco en «Ayuda»",
+      "ok": true,
+      "detail": "invitación 0 · «Repetir recorrido» · paso 0 · registro {\"s\":\"skipped\",\"v\":1} · foco help-open"
+    },
+    {
+      "id": "T.aef.m.5",
+      "description": "atleta Élite (Women’s) · móvil · ES · claro: guías de la Ayuda según rol, plan y apps (4); Modo Ejemplo solo para coaches",
+      "ok": true,
+      "detail": "guías athlete-workout,athlete-portions,athlete-discipline,athlete-womens · demo 0"
+    },
+    {
+      "id": "T.aef.m.6",
+      "description": "atleta Élite (Women’s) · móvil · ES · claro: sin errores; mientras el recorrido está abierto no hay ninguna escritura de datos (la guía no guarda, aprueba ni envía nada)",
+      "ok": true,
+      "detail": "sin errores · peticiones de datos en el recorrido 0 (—) · escrituras 0"
+    },
+    {
+      "id": "T.aem.d.1",
+      "description": "atleta Élite (no elegible) · escritorio · EN · claro: invitación discreta y ningún recorrido abierto sin pedirlo; «Help» con nombre accesible",
+      "ok": true,
+      "detail": "tema true · abiertos 0 · Ayuda true"
+    },
+    {
+      "id": "T.aem.d.2",
+      "description": "atleta Élite (no elegible) · escritorio · EN · claro: 6 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla",
+      "ok": true,
+      "detail": "pasos apps,trainerPro,architect,discipline,chat,help · con destino 6/6 · Step 1 of 6 · foco tour-next · dentro true · nota true · último «Finish»"
+    },
+    {
+      "id": "T.aem.d.3",
+      "description": "atleta Élite (no elegible) · escritorio · EN · claro: al terminar se guarda solo {completado, versión} bajo una clave resumida; la invitación desaparece y el foco vuelve a «Help»",
+      "ok": true,
+      "detail": "registro {\"s\":\"completed\",\"v\":1} · claves 1 · foco help-open"
+    },
+    {
+      "id": "T.aem.d.C",
+      "description": "atleta Élite (no elegible) · escritorio · EN · claro: panel de Ayuda: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "18 textos · mínimo 5.17 · «Repeat tour» 5.17, «Short tours and guides about the tools i» 5.66, «You already took this tour. You can repe» 5.66"
+    },
+    {
+      "id": "T.aem.d.CT",
+      "description": "atleta Élite (no elegible) · escritorio · EN · claro: tarjeta del recorrido: contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "5 textos (+1 inactivos, exentos) · mínimo 5.17 · «Next» 5.17, «Step 1 of 6» 5.66, «Skip» 5.66"
+    },
+    {
+      "id": "T.aem.d.4",
+      "description": "atleta Élite (no elegible) · escritorio · EN · claro: tras recargar no hay invitación; Ayuda muestra «Repeat tour», relanza desde el paso 1 y Escape lo cierra como saltado con el foco en «Help»",
+      "ok": true,
+      "detail": "invitación 0 · «Repeat tour» · paso 0 · registro {\"s\":\"skipped\",\"v\":1} · foco help-open"
+    },
+    {
+      "id": "T.aem.d.5",
+      "description": "atleta Élite (no elegible) · escritorio · EN · claro: guías de la Ayuda según rol, plan y apps (3); Modo Ejemplo solo para coaches",
+      "ok": true,
+      "detail": "guías athlete-workout,athlete-portions,athlete-discipline · demo 0"
+    },
+    {
+      "id": "T.aem.d.6",
+      "description": "atleta Élite (no elegible) · escritorio · EN · claro: sin errores; mientras el recorrido está abierto no hay ninguna escritura de datos (la guía no guarda, aprueba ni envía nada)",
+      "ok": true,
+      "detail": "sin errores · peticiones de datos en el recorrido 0 (—) · escrituras 0"
+    },
+    {
+      "id": "T.MISS",
+      "description": "control ausente en pantalla (búsqueda oculta): su paso se omite y el recorrido sigue con los demás",
+      "ok": true,
+      "detail": "today,drafts,board,training,analytics"
+    },
+    {
+      "id": "T.FALL",
+      "description": "destino alternativo: fuera de «Hoy» borradores sobre el botón «Hoy»; dentro, sobre la cola «Revisiones» y el selector de disposición",
+      "ok": true,
+      "detail": "fuera nav-TODAY · dentro today-queue-REVIEWS / today-layout"
+    },
+    {
+      "id": "T.HIST",
+      "description": "historial: Adelante con el recorrido abierto desmonta el portal sin dejar recorrido ni registro; al volver sigue la invitación",
+      "ok": true,
+      "detail": "abiertos 0 · registros 0 · errores "
+    },
+    {
+      "id": "T.ACCT",
+      "description": "cambio de cuenta: otra cuenta del mismo navegador ve su invitación; al volver, la primera conserva «saltado» (claves separadas)",
+      "ok": true,
+      "detail": "ci true · cv 0 · «Saltaste este recorrido. Puedes hacerlo cuando quieras.» · claves 1"
+    },
+    {
+      "id": "T.KEY",
+      "description": "teclado: Enter inicia y avanza; Anterior vuelve y el foco pasa a Siguiente; Tab no sale del diálogo; foco visible",
+      "ok": true,
+      "detail": "foco tour-next/tour-next/tour-next · Tab !BODY,tour-skip,tour-next,!BODY,tour-skip,tour-next · anillo tour-next true"
+    },
+    {
+      "id": "T.SR",
+      "description": "lector de pantalla: diálogo con nombre (título del paso) y descripción (cuerpo); la región viva anuncia «Paso N de M. Título. Cuerpo»",
+      "ok": true,
+      "detail": "nombre 1 · descrito genesis-tour-body · «Paso 1 de 5. Resumen. Panel operativo: coaches activos y pendientes, atletas, so»"
+    },
+    {
+      "id": "T.RM",
+      "description": "movimiento reducido: invitación y pasos sin animación; sin preferencia, entrada genesis-enter",
+      "ok": true,
+      "detail": "{\"invite\":\"none\",\"content\":\"none\"} · {\"invite\":\"genesis-enter\",\"content\":\"genesis-enter\"}"
+    },
+    {
+      "id": "D.1",
+      "description": "coach sin atletas: estado vacío real con «Explorar con cartera de ejemplo» (sin estado de error)",
+      "ok": true,
+      "detail": "vacío 1 · error 0"
+    },
+    {
+      "id": "D.2",
+      "description": "entrar: aviso «Modo demostración · Datos ficticios» con salida, vista «Hoy» y tarjetas solo de categorías Ignición",
+      "ok": true,
+      "detail": "8 tarjetas: CHAT,GOAL_CHANGE,ROUTINE,REASSESSMENT,EXPIRED,RENEWAL,GOAL_AMBIGUOUS,MILESTONE · vista ?view=today"
+    },
+    {
+      "id": "D.3",
+      "description": "bloqueadas con «Acción deshabilitada en modo ejemplo» y sin navegar: Revisar, Responder, Abrir ficha, Ajustes, avisos, fila del roster, Comunicaciones, códigos, Seguimiento y paleta",
+      "ok": true,
+      "detail": "todas · invitaciones ocultas true"
+    },
+    {
+      "id": "D.4",
+      "description": "cartera ficticia Ignición: 5 atletas, plazas rotuladas «(ejemplo)», paleta con atletas «Ficha de ejemplo (no disponible)», aplazar en memoria",
+      "ok": true,
+      "detail": "roster 5 · «Plazas del plan (ejemplo): 4 / 5» · paleta «Ana DemoFicha de ejemplo (no disponible)» · tarjetas 8→7 («Cambio de objetivo pendiente d»)"
+    },
+    {
+      "id": "D.5",
+      "description": "prueba de red en la demo: 0 rutas de datos reales (RPC, tablas, Storage, funciones, chat) y 0 suscripciones o mensajes de tiempo real; aparte, auth, refresco de marca y transporte",
+      "ok": false,
+      "detail": "{\"datos\":1} · datos /rest/v1/system_notifications · tiempo real: suscripciones 0, mensajes de datos 0, transporte 1, sockets abiertos 0 (conectados 0)"
+    },
+    {
+      "id": "D.6",
+      "description": "salir: sin aviso, vista real restaurada (parámetros previos) y datos reales releídos por su camino habitual",
+      "ok": true,
+      "detail": "url «» · lecturas /rest/v1/coaches_profile, /rest/v1/system_notifications, /rest/v1/athletes_profile, /rest/v1/rpc/get_coach_roster_activity, /rest/v1/rpc/genesis_coach_athlete_capacity"
+    },
+    {
+      "id": "D.7",
+      "description": "recargar con la demo activa la descarta (vive solo en memoria)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D.8",
+      "description": "«Cerrar sesión» durante la demo cierra la sesión real; al volver a entrar no hay demo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D.9",
+      "description": "«Hoy» real: su patrón de lectura (1 lectura READ y la métrica TRIAGE_VIEW) y 0 llamadas a Embudos y cohortes",
+      "ok": true,
+      "detail": "lecturas READ · métrica 1 · analítica 0"
+    },
+    {
+      "id": "D.10",
+      "description": "demo Evolución desde Ayuda: 9 atletas, sin Women’s/inactividad/cobertura ni dolor (v2 apagada), sin analítica y 0 rutas de datos",
+      "ok": true,
+      "detail": "roster 9 · CHAT,PROPOSAL,GOAL_CHANGE,ROUTINE,REASSESSMENT,EXPIRED,RENEWAL,NUTRITION_END,PERFORMANCE_TREND,VOLUME_REFERENCE,GOAL_AMBIGUOUS,MILESTONE · analítica 0 · datos 0"
+    },
+    {
+      "id": "D.11",
+      "description": "salir desde Ayuda de la demo abierta desde «Hoy»: el botón indica la demo activa, Ayuda se cierra y vuelve la vista real guardada",
+      "ok": true,
+      "detail": "botón «Salir del modo ejemplo» (active) · Ayuda cerrada · «?view=today» · "
+    },
+    {
+      "id": "D.Cd",
+      "description": "aviso del Modo Ejemplo (oscuro, escritorio): contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "3 textos · mínimo 6.35 · «Nada se lee ni se guarda en tu cuenta.» 6.35, «Modo demostración · Datos ficticios» 15.63, «Salir» 18.88"
+    },
+    {
+      "id": "D.12",
+      "description": "demo Élite: 10 atletas con señales Élite (Women’s, inactividad, cobertura); Embudos y cohortes de ejemplo sin red; CSV rotulado y nombre propio",
+      "ok": true,
+      "detail": "CHAT,WOMENS,PROPOSAL,GOAL_CHANGE,ROUTINE,REASSESSMENT,INACTIVITY,EXPIRED,RENEWAL,NUTRITION_END,PERFORMANCE_TREND,VOLUME_REFERENCE,COVERAGE,GOAL_AMBIGUOUS,MILESTONE · «genesis-ejemplo-datos-ficticios-coach-funnel-90-2026-12-09.csv» · fila 1 «COACH,FUNNEL,90,2026-09-10T02:53:37.813Z,2026-12-09T02:53:37.813Z,2026-12-09T02:53:37.813Z» · datos 0"
+    },
+    {
+      "id": "D.13d",
+      "description": "aviso del Modo Ejemplo visible y con salida operable (escritorio)",
+      "ok": true,
+      "detail": "aviso y=61 · salida true"
+    },
+    {
+      "id": "D.Cm",
+      "description": "aviso del Modo Ejemplo (claro, móvil): contraste del texto normal ≥ 4,5:1",
+      "ok": true,
+      "detail": "2 textos · mínimo 16.59 · «Modo demostración · Datos ficticios» 16.59, «Salir» 17.93"
+    },
+    {
+      "id": "D.13m",
+      "description": "aviso del Modo Ejemplo visible y con salida operable (móvil)",
+      "ok": true,
+      "detail": "aviso y=72 · salida true"
+    },
+    {
+      "id": "D.15",
+      "description": "error de la carga real: «No se pudo cargar tu roster.» con Reintentar, sin estado vacío ni demo; el reintento muestra el roster real",
+      "ok": true,
+      "detail": "vacío 0 · CTA 0 · filas 2 · "
+    },
+    {
+      "id": "D.16",
+      "description": "inactividad durante la demo: la real de F7.2b (aviso a los 29 min, salida a los 30) cierra la sesión, avisa en el acceso y descarta la demo",
+      "ok": true,
+      "detail": "aviso true (demo 1) · acceso true · «Cerramos tu sesión por inactividad. Inicia sesión de nuevo para continuar.» · demo 0 · "
+    },
+    {
+      "id": "H.1",
+      "description": "Women’s: la atleta elegible ve «Pedir una adaptación» con «Permiso de tu coach Élite»; la no elegible no ve esa guía",
+      "ok": true,
+      "detail": "elegible athlete-workout,athlete-portions,athlete-discipline,athlete-womens · no elegible athlete-workout,athlete-portions,athlete-discipline"
+    },
+    {
+      "id": "H.2",
+      "description": "escritura v2 apagada: la guía de entreno no menciona sustituciones",
+      "ok": true,
+      "detail": "Registrar un entrenoAbre TrainerPro desde «Tu espacio de trabajo».En cada ejercicio anota la carga, las repeticiones y el RIR de cada serie."
+    },
+    {
+      "id": "H.3",
+      "description": "Ayuda: foco visible en las guías; Escape cierra y el foco vuelve a «Ayuda»",
+      "ok": true,
+      "detail": "summary «Registrar un entreno» contorno solid 3px · foco help-open/help-open"
+    },
+    {
+      "id": "H.4",
+      "description": "coach Élite con v2 apagada: «Entreno y alertas» explica tendencias, inactividad y cobertura, sin dolor informado",
+      "ok": true,
+      "detail": "En «Seguimiento» abres las estadísticas y el historial de cada atleta. Las tendencias de rendimiento, el volumen sobre tu referencia, la inactividad y la cobert"
+    },
+    {
+      "id": "H.5",
+      "description": "Super Admin: Ayuda con recorrido, sin guías de coach o atleta ni Modo Ejemplo",
+      "ok": true,
+      "detail": "vacío 1 · demo 0"
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage) y 0 cuentas QA",
+      "ok": true,
+      "detail": "sin diferencias · cuentas 0"
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": false
+}

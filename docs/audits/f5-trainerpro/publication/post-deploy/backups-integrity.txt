@@ -1,0 +1,2 @@
+RESPALDO prod-f5-20261205 · 2026-12-05T23:46:18.140Z · manifiesto 36b24f1d… · 6/6 archivos = manifiesto · expected-fingerprint-f5.json presente
+RESPALDO prod-f5-window-20261206 · 2026-12-06T00:34:58.027Z · manifiesto 1e3d1069… · 6/6 archivos = manifiesto · expected-fingerprint-f5.json presente

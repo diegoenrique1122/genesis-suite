@@ -1,0 +1,339 @@
+{
+  "at": "2026-12-08T08:53:30.369Z",
+  "lab": "genesis-f7",
+  "tag": "f72bcccfd6",
+  "label": "cand",
+  "only": "boot",
+  "commit": "da999562faba4ec87a301ab03206a8db3f52eb5b",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "boot": {
+    "ce": {
+      "readyMs": 1428,
+      "readyInPage": 1084,
+      "probe": {
+        "frames": 51,
+        "maxSimultaneous": 1,
+        "instances": [
+          {
+            "id": 1,
+            "kind": "capa única de arranque",
+            "first": 312,
+            "last": 966
+          }
+        ],
+        "timeline": [
+          {
+            "t": 312,
+            "visible": [
+              1
+            ]
+          },
+          {
+            "t": 1084,
+            "visible": []
+          }
+        ],
+        "readyAt": 1084
+      },
+      "resources": [
+        "303–487 auth",
+        "496–563 idioma",
+        "497–552 identidad",
+        "555–574 perfil de coach",
+        "556–574 perfil de atleta",
+        "581–607 firma",
+        "581–607 acceso de marca",
+        "587–602 /favicon.svg",
+        "613–642 CoachDashboard-C7TGgA9N.js",
+        "614–645 programActivationText-vm4SXrLk.js",
+        "615–648 CommandCenterShell-CSQZrZfs.js",
+        "615–648 pilotMetricsService-DLys1L96.js",
+        "616–648 GenesisUi-DCTOEq8I.js",
+        "616–657 coachTriage-BvRYShZ5.js",
+        "616–659 trainingExecutionReasons-B_3o0Gve.js",
+        "616–662 goalContract-oLjB1TFr.js",
+        "617–666 triageService-Bl4e3I8m.js",
+        "617–660 invitationFlags-ghL5KioF.js",
+        "617–663 trainerProFlags-LFEyslnh.js",
+        "618–671 NotificationCenter-BJ_DXdXR.js",
+        "618–669 coachCapacity-DSJBaQEU.js",
+        "618–669 commandCenterViews-DaRWtOqP.js",
+        "922–935 perfil de coach",
+        "938–956 perfil de atleta",
+        "938–957 /rest/v1/rpc/get_coach_roster_activity",
+        "939–956 plazas",
+        "960–976 /rest/v1/athlete_programs",
+        "993–1007 /rest/v1/system_notifications"
+      ],
+      "counts": {
+        "auth": 1,
+        "idioma": 1,
+        "identidad": 1,
+        "perfil de coach": 2,
+        "perfil de atleta": 2,
+        "firma": 1,
+        "acceso de marca": 1,
+        "otras": 3,
+        "plazas": 1
+      },
+      "profile": 5,
+      "theme": 2,
+      "seats": 1,
+      "errors": []
+    },
+    "a1": {
+      "readyMs": 1013,
+      "readyInPage": 712,
+      "probe": {
+        "frames": 65,
+        "maxSimultaneous": 1,
+        "instances": [
+          {
+            "id": 1,
+            "kind": "capa única de arranque",
+            "first": 52,
+            "last": 623
+          }
+        ],
+        "timeline": [
+          {
+            "t": 52,
+            "visible": [
+              1
+            ]
+          },
+          {
+            "t": 712,
+            "visible": []
+          }
+        ],
+        "readyAt": 712
+      },
+      "resources": [
+        "44–133 auth",
+        "140–180 idioma",
+        "140–180 identidad",
+        "183–195 perfil de atleta",
+        "199–222 perfil de coach",
+        "206–218 /favicon.svg",
+        "224–238 firma",
+        "224–237 acceso de marca",
+        "242–268 ClientDashboard-BHaBeGY9.js",
+        "242–271 programActivationText-vm4SXrLk.js",
+        "243–273 ProtocolReassessmentPanel-CzezcQn2.js",
+        "243–271 goalContract-oLjB1TFr.js",
+        "243–276 evaluationContract-DtEIs7jW.js",
+        "243–274 athleteBoundaryService-Ht52NuNC.js",
+        "244–278 EmailPreferencesPanel-BpCiej-u.js",
+        "244–281 GenesisUi-DCTOEq8I.js",
+        "244–281 coachTriage-BvRYShZ5.js",
+        "244–283 trainingExecutionReasons-B_3o0Gve.js",
+        "244–283 triageService-Bl4e3I8m.js",
+        "245–285 NotificationCenter-BJ_DXdXR.js",
+        "245–285 GenesisAppShell-CNa-fJXj.js",
+        "549–558 perfil de atleta",
+        "583–600 /rest/v1/rpc/genesis_nutrition_proposal",
+        "584–595 perfil de coach",
+        "598–609 /functions/v1/genesis-athlete-boundary",
+        "611–626 /rest/v1/athlete_programs",
+        "638–660 /rest/v1/rpc/genesis_protocol_reevaluation",
+        "638–652 /rest/v1/rpc/genesis_goal_change",
+        "639–661 /rest/v1/rpc/genesis_athlete_reminders",
+        "639–655 /rest/v1/system_notifications"
+      ],
+      "counts": {
+        "auth": 1,
+        "idioma": 1,
+        "identidad": 1,
+        "perfil de atleta": 2,
+        "perfil de coach": 2,
+        "firma": 1,
+        "acceso de marca": 1,
+        "otras": 7
+      },
+      "profile": 5,
+      "theme": 2,
+      "seats": 0,
+      "errors": []
+    },
+    "sa": {
+      "readyMs": 1030,
+      "readyInPage": 674,
+      "probe": {
+        "frames": 61,
+        "maxSimultaneous": 1,
+        "instances": [
+          {
+            "id": 1,
+            "kind": "capa única de arranque",
+            "first": 51,
+            "last": 544
+          }
+        ],
+        "timeline": [
+          {
+            "t": 51,
+            "visible": [
+              1
+            ]
+          },
+          {
+            "t": 674,
+            "visible": []
+          }
+        ],
+        "readyAt": 674
+      },
+      "resources": [
+        "45–122 auth",
+        "131–162 idioma",
+        "132–167 identidad",
+        "169–184 perfil de coach",
+        "170–183 perfil de atleta",
+        "191–215 ajustes globales",
+        "191–216 firma",
+        "191–217 acceso de marca",
+        "197–208 /favicon.svg",
+        "221–247 SuperAdminDashboard-CYZWGluE.js",
+        "221–244 Chat-D6oB_kZV.js",
+        "222–247 coachTriage-BvRYShZ5.js",
+        "222–247 trainingExecutionReasons-B_3o0Gve.js",
+        "222–245 goalContract-oLjB1TFr.js",
+        "222–249 triageService-Bl4e3I8m.js",
+        "223–251 programActivationText-vm4SXrLk.js",
+        "223–252 CommandCenterShell-CSQZrZfs.js",
+        "223–254 NotificationCenter-BJ_DXdXR.js",
+        "224–254 commandCenterViews-DaRWtOqP.js",
+        "529–541 ajustes globales",
+        "529–544 perfil de coach",
+        "529–545 identidad",
+        "529–549 perfil de atleta",
+        "529–549 /rest/v1/admin_requests",
+        "583–593 /rest/v1/system_notifications",
+        "685–701 /rest/v1/system_notifications"
+      ],
+      "counts": {
+        "auth": 1,
+        "idioma": 1,
+        "identidad": 2,
+        "perfil de coach": 2,
+        "perfil de atleta": 2,
+        "ajustes globales": 2,
+        "firma": 1,
+        "acceso de marca": 1,
+        "otras": 3
+      },
+      "profile": 6,
+      "theme": 4,
+      "seats": 0,
+      "errors": []
+    }
+  },
+  "bootNavigation": {
+    "perfil de coach": 2,
+    "otras": 5,
+    "ajustes globales": 1,
+    "idioma": 1,
+    "perfil de atleta": 1,
+    "plazas": 1
+  },
+  "cleanup": {
+    "ok": true,
+    "changedTables": [],
+    "stderr": ""
+  },
+  "checks": [
+    {
+      "id": "K0",
+      "description": "paquete compilado contra el laboratorio, sin el ref de producción; candidata da99956",
+      "ok": true,
+      "detail": "60 archivos"
+    },
+    {
+      "id": "SETUP",
+      "description": "Super Admin, coach Élite con Instagram, coach Élite sin Instagram, coach Evolución con Instagram guardado y dos atletas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.ce.I",
+      "description": "coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)",
+      "ok": true,
+      "detail": "1 instancias · máx. 1 a la vez · capa única de arranque 312–966 ms"
+    },
+    {
+      "id": "B.ce.R",
+      "description": "coach Élite: lecturas hasta la pantalla lista y la red en reposo",
+      "ok": true,
+      "detail": "perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 1 · auth 1 · lista en 1428 ms (en la página 1084 ms)"
+    },
+    {
+      "id": "B.ce.N",
+      "description": "coach: ir a Ajustes y volver al panel no relee la identidad (users_master) ni el tema de la sesión",
+      "ok": true,
+      "detail": "identidad 0 · perfil de coach 2 · perfil de atleta 1 · tema 1 · plazas 1"
+    },
+    {
+      "id": "B.ce.HA",
+      "description": "coach Élite: abrir «Hoy» hace 0 llamadas a Embudos y Cohortes y no descarga su fragmento",
+      "ok": true,
+      "detail": "analítica 0 · fragmentos 0"
+    },
+    {
+      "id": "B.ce.E",
+      "description": "coach Élite: sin errores de página ni respuestas ≥400 inesperadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.a1.I",
+      "description": "atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)",
+      "ok": true,
+      "detail": "1 instancias · máx. 1 a la vez · capa única de arranque 52–623 ms"
+    },
+    {
+      "id": "B.a1.R",
+      "description": "atleta: lecturas hasta la pantalla lista y la red en reposo",
+      "ok": true,
+      "detail": "perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1013 ms (en la página 712 ms)"
+    },
+    {
+      "id": "B.a1.E",
+      "description": "atleta: sin errores de página ni respuestas ≥400 inesperadas",
+      "ok": true,
+      "detail": "404 /functions/v1/genesis-athlete-boundary (entorno Docker)"
+    },
+    {
+      "id": "B.sa.I",
+      "description": "Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)",
+      "ok": true,
+      "detail": "1 instancias · máx. 1 a la vez · capa única de arranque 51–544 ms"
+    },
+    {
+      "id": "B.sa.R",
+      "description": "Super Admin: lecturas hasta la pantalla lista y la red en reposo",
+      "ok": true,
+      "detail": "perfil 6 (identidad 2, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1030 ms (en la página 674 ms)"
+    },
+    {
+      "id": "B.sa.E",
+      "description": "Super Admin: sin errores de página ni respuestas ≥400 inesperadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: base idéntica a la instantánea inicial (todas las tablas, auth y storage)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": true
+}

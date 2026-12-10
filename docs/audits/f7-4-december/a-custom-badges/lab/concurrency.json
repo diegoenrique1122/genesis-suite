@@ -1,0 +1,102 @@
+{
+  "at": "2026-12-09T12:44:28.032Z",
+  "rounds": 10,
+  "results": [
+    {
+      "id": "1.1",
+      "description": "A crea la 24.ª con la transacción abierta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "1.2",
+      "description": "B espera el bloqueo del coach que retiene A",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "1.3",
+      "description": "al confirmar A, B recibe TEMPLATE_LIMIT; quedan exactamente 24 activas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "2.1",
+      "description": "en cada ronda exactamente una se crea y la otra recibe TEMPLATE_LIMIT; nunca 25 activas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "3.1",
+      "description": "en cada ronda exactamente una (restaurar o crear) y la otra TEMPLATE_LIMIT; nunca 25 activas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "4.1",
+      "description": "mientras X retiene su alta, otro Coach Élite crea al momento (sin esperar)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "5.1",
+      "description": "A entrega con la transacción abierta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "5.2",
+      "description": "B espera a que A confirme (misma clave diaria)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "5.3",
+      "description": "B recibe ALREADY_AWARDED (otra solicitud) con la entrega de A y su nota; una sola fila",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "6.1",
+      "description": "una AWARDED y la otra ALREADY_AWARDED (misma solicitud); una sola fila",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "7.1",
+      "description": "en cada ronda exactamente una AWARDED y la otra recibe la misma entrega; sin interbloqueos ni filas dobles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "8.1",
+      "description": "una UPDATED y la otra TEMPLATE_STALE; queda la versión ganadora con revisión 2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "9.1",
+      "description": "una MARKED y la otra ALREADY_SEEN con la misma fecha; la fecha se fija una vez",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "10.1",
+      "description": "durante la entrega, la vista del coach y la vitrina responden al momento con el estado confirmado (0 entregas)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "10.2",
+      "description": "al confirmar, ambas la reflejan (1 reciente, 1 en la vitrina como «Nueva»)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Z",
+      "description": "limpieza: misma huella de filas que antes (public, private y cuentas) y 0 cuentas f0-*",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

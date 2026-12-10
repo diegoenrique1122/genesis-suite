@@ -1,0 +1,80 @@
+{
+  "at": "2026-12-07T20:54:32.699Z",
+  "lab": "genesis-f7",
+  "base": "238|82|46|65|756226c219e0169383eeb7d3a06c3303|e0995e2c01eea2db2a1e02e48b615382|91a8e3e7357a22d1b557367529bf91df|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70",
+  "applied": "245|82|46|65|6924d181ba9da364e8d5ff1015276359|e0995e2c01eea2db2a1e02e48b615382|fa3c0371504b20f2703e284bf6216b72|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70",
+  "results": [
+    {
+      "id": "C.1",
+      "description": "Base sin F7.2 y huella del catálogo tomada",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2",
+      "description": "Aplicar F7.2: correcto (aserciones internas), cambia el catálogo y no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.3",
+      "description": "Aplicar otra vez: se niega (GENESIS_F72_ALREADY_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.4",
+      "description": "Revertir: huella EXACTA de la base y sin cambios de datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.5",
+      "description": "Revertir otra vez: se niega (GENESIS_F72_NOT_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6",
+      "description": "Reaplicar: misma huella que la primera aplicación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.1",
+      "description": "Con datos: la RPC responde a Coach Élite y Super Admin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.2",
+      "description": "Revertir con datos: ninguna fila de las fuentes cambia",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.3",
+      "description": "Revertir con datos: la RPC desaparece (42883) para el cliente",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.4",
+      "description": "Reaplicar: misma respuesta exacta que antes de revertir (mismo corte dentro de la transacción)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.5",
+      "description": "Reaplicar: las fuentes siguen intactas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7",
+      "description": "Tras el escenario B: huella igual a la aplicada, datos sin cambios y sin cuentas f0-* residuales",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

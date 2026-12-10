@@ -1,0 +1,31 @@
+F6 · ciclo de migraciones en Docker genesis-f6
+  ✓ C.1   Base sin F6 (ninguna de las tres aplicada, sin archivos) y huella del catálogo tomada
+  ✓ C.2   F6.2 sin F6.1: se niega (GENESIS_F6_WOMENS_REQUIRES_F61) sin cambios
+  ✓ C.3   F6.3 sin F6.2: se niega (GENESIS_F6_PREFERENCES_REQUIRES_F62) sin cambios
+  ✓ C.4   Aplicar F6.1: correcto (aserciones internas) y no cambia datos
+  ✓ C.5   Aplicar F6.1 otra vez: se niega (GENESIS_F6_EVIDENCE_ALREADY_APPLIED) sin cambios
+  ✓ C.6   Aplicar F6.2: correcto y no cambia datos
+  ✓ C.6b  Aplicar F6.2 otra vez: se niega (GENESIS_F6_WOMENS_ALREADY_APPLIED) sin cambios
+  ✓ C.7   Aplicar F6.3: correcto y no cambia datos
+  ✓ C.8   Aplicar F6.3 otra vez: se niega (GENESIS_F6_PREFERENCES_ALREADY_APPLIED) sin cambios
+  ✓ C.9   Revertir F6.1 con F6.2 presente: se niega (GENESIS_F6_EVIDENCE_REVERT_ORDER)
+  ✓ C.10  Revertir F6.2 con F6.3 presente: se niega (GENESIS_F6_WOMENS_REVERT_ORDER)
+  ✓ C.11  A · Revertir F6.3 sin datos: huella exacta tras F6.2
+  ✓ C.12  A · Revertir F6.2 sin datos: huella exacta tras F6.1
+  ✓ C.13  A · Revertir F6.1 sin datos: huella EXACTA de la base, sin archivos y sin cambios de datos
+  ✓ C.14  Revertir F6.1 otra vez: se niega (GENESIS_F6_EVIDENCE_NOT_APPLIED)
+  ✓ C.15  Reaplicar las tres: misma huella que la primera aplicación
+  ✓ B.1   Datos F6 creados por las RPC reales: permiso, solicitud, declaración clínica, revisión, DRY_RUN, preferencia y métrica
+  ✓ B.2   Revertir con datos: cada tabla F6 con filas queda como private.f6_archive_* idéntica (byte a byte); ninguna activa
+  ✓ B.3   Las tablas F6 vacías se eliminan (sin archivo vacío)
+  ✓ B.4   Funciones F6 retiradas y RPC de F0 restituidas (share(text, boolean) para authenticated)
+  ✓ B.5   Storage, registro diario y solicitud compartida intactos (la solicitud conserva sus columnas porque tienen datos)
+  ✓ B.6   Tras revertir, la lectura de F0 sigue funcionando para la atleta
+  ✓ B.7   El archivo no es accesible para clientes (42501)
+  ✓ B.8   Reaplicar recupera exactamente lo archivado (9 tablas con el mismo contenido) y no deja archivos
+  ✓ B.9   Tras reaplicar: permiso vigente con resumen, declaración clínica y guarda de revisión profesional
+  ✓ B.10  Tras reaplicar: la foto de comida (formato F3) sigue ACTIVE con su revisión
+  ✓ B.11  Tras reaplicar: la preferencia expresa de artículos y ofertas se conserva
+  ✓ B.12  Tras reaplicar: la política activa sigue con la ejecución real desactivada
+  ✓ C.16  Tras el escenario B: huella igual a la aplicada, sin archivos y sin cuentas f0-* residuales
+F6 · ciclo de migraciones: 29/29 comprobaciones correctas, 0 fallos.

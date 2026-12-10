@@ -1,0 +1,50 @@
+F7.4.B · paridad del cuestionario en genesis-f7 · base bbea90c frente a d95272f (7b7157)
+  ✓ CLEAN.base limpieza (base): base del laboratorio idéntica a la instantánea inicial (todas las tablas, auth y storage; catálogo vacío otra vez)
+  ✓ C.S1.legacy las preferencias de la encuesta antigua siguen a la vista (solo lectura) · 1
+  ✓ C.S1.nopre sin preselección: nivel de actividad, sesiones y comidas sin marcar (antes venían 4 comidas y 3 sesiones) · 0/0/0
+  ✓ C.S1.goal  objetivo precargado desde el perfil y rotulado «Tu objetivo vigente» (Sigue igual) · Ganancia muscular
+  ✓ C.S1.required sin responder no se puede revisar: alimentos, alergias, actividad, sesiones y comidas marcados; el objetivo vigente no · foods,allergies,activityLevel,trainingSessions,meals
+  ✓ C.S1.focus el foco va a la primera pregunta con error · foods
+  ✓ C.S1.unknown una alergia no reconocida se avisa como pendiente de revisión, nunca como «ninguna»
+  ✓ C.S1.shared Moderada con 3 sesiones: se explica el límite compartido y se guarda lo elegido (sin corregir)
+  ✓ C.S1.summary resumen por bloques antes de enviar, con «Editar» por bloque y el foco en su título · goal,food,activity,routine
+  ✓ C.S1.edit  «Editar» vuelve a la pregunta del bloque con lo elegido intacto · food
+  ✓ C.S2.keep  reevaluación: cada respuesta anterior aparece como «Sigue igual» (incluidas comidas y sesiones elegidas) · goal:KEEP foods:KEEP allergies:KEEP avoid:KEEP activityLevel:KEEP trainingSessions:KEEP meals:KEEP schedule:KEEP
+  ✓ C.S2.scope solo el módulo pedido (nutrición): ninguna pregunta de entrenamiento
+  ✓ C.S3.cards cambio de objetivo: cuatro tarjetas, ninguna marcada y solo la vigente («Ganancia muscular») deshabilitada y rotulada · MUSCLE_GAIN
+  ✓ C.S3.meals comidas sin marcar (antes venían 4) y sexo tomado del perfil
+  ✓ C.S3.none  «Ninguna» es explícita y exclusiva: al marcarla se desmarca lo demás y se bloquea «Otra»
+  ✓ C.S3.activity actividad heredada: tarjetas con la respuesta vigente marcada (Sedentaria · 0 sesiones)
+  ✓ C.S4.only  «Completar datos» pide solo lo que falta (actividad y sesiones), sin repetir la encuesta · activityLevel,trainingSessions · activityLevel,trainingSessions
+  ✓ C.S5.scope solo el módulo pedido (entrenamiento): ninguna pregunta de nutrición
+  ✓ CLEAN.candidate limpieza (candidate): base del laboratorio idéntica a la instantánea inicial (todas las tablas, auth y storage; catálogo vacío otra vez)
+  ✓ P.S1.save  S1 encuesta inicial: p_answers del envío idéntico (sin datos previos, heredadas, alergia conocida y no reconocida, corrección)
+  ✓ P.S1.prop  S1 propuesta de El Arquitecto: carga FULFILL idéntica
+  ✓ P.S2.submit S2 reevaluación parcial (nutrición, cero sesiones): p_answers del envío idéntico
+  ✓ P.S2.prop  S2 propuesta de la revisión aprobada: FULFILL idéntica
+  ✓ P.S3.submit S3 cambio de objetivo: p_answers del envío idéntico («Ninguna» explícita, 3 comidas)
+  ✓ P.S3.prop  S3 propuesta de la revisión del nuevo objetivo (actividad heredada): FULFILL idéntica
+  ✓ P.S3.act   S3 UPDATE_ACTIVITY: p_answers idéntico
+  ✓ P.S3.actprop S3 propuesta tras cambiar la actividad: FULFILL idéntica
+  ✓ P.settled  mismo estado final de cada propuesta tras cada paso (revisión:estado)
+  ✓ P.S4.fields S4 el servidor pide los mismos datos que faltan
+  ✓ P.S4.complete S4 COMPLETE_MISSING: p_answers idéntico (solo lo que faltaba)
+  ✓ P.S4.prop  S4 propuesta tras completar: FULFILL idéntica
+  ✓ P.S5.submit S5 reevaluación parcial (entrenamiento): p_answers del envío idéntico
+  ✓ P.A.answers atleta A: todas las revisiones guardadas idénticas (historial completo, nada sobrescrito)
+  ✓ P.A.props  atleta A: propuestas guardadas idénticas (estado, motivo, borrador y aclaraciones)
+  ✓ P.A.reqs   atleta A: reevaluaciones y cambios de objetivo guardados idénticos
+  ✓ P.B.answers atleta B: revisiones guardadas idénticas
+  ✓ P.B.props  atleta B: propuestas guardadas idénticas
+  ✓ P.B.reqs   atleta B: reevaluación de entrenamiento (respuestas y base de rutina) idéntica
+  ✓ P.S6.ui    S6 auxiliar compartido: lo que lee y elige es igual (objetivo precargado, alimentos precargados, lo escrito tras el reemplazo, opciones del objetivo con el vigente deshabilitado y la elegida)
+  ✓ P.S6.save  S6 encuesta con el auxiliar: p_answers del envío idéntico
+  ✓ P.S6.submits S6 reevaluación reemplazada en otra sesión: el envío rechazado y el definitivo, idénticos
+  ✓ P.S6.goal  S6 cambio de objetivo con el auxiliar: p_answers del envío idéntico
+  ✓ P.C.answers atleta C: revisiones guardadas idénticas
+  ✓ P.C.props  atleta C: propuestas guardadas idénticas
+  ✓ P.C.reqs   atleta C: reevaluaciones (cancelada y aprobada), cambio de objetivo y perfil idénticos
+  ✓ P.hist     historial: cada flujo añade una revisión nueva (A: 1→4, B: 1→2, C: 1→3) y ninguna anterior cambia · A 1,2,3,4 · B 1,2 · C 1,2,3
+  ✓ S6.kept    reemplazo en otra sesión: en ambas interfaces se vuelve al formulario sin perder lo escrito (HIGH/5) · HIGH/5 · HIGH/5
+  ✓ PROD       ninguna petición a producción ni a revisión · 0
+F7.4.B · paridad: 48/48 correctas · <repo>\.lab\f74\parity\f74-parity-7b7157.json

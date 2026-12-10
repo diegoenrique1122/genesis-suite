@@ -1,0 +1,536 @@
+{
+  "target": "staging",
+  "at": "2026-12-09T12:32:46.356Z",
+  "report": [
+    {
+      "file": "10_discipline_today.sql",
+      "ms": 5193,
+      "results": [
+        {
+          "id": "D.01",
+          "ok": true,
+          "seq": 1,
+          "detail": "OK:{\"today\": \"2026-12-09\", \"record\": null, \"context\": {\"id\": \"<uuid>\", \"day_type\": null, \"nutrition\": {\"meals\": [{\"title\": \"Plan f3-a1 · EVERY_DAY · 1\", \"meal_id\": \"<uuid>\", \"local_time\": null, \"meal_number\": 1}, {\"title\": \"Plan f3-a1 · EVE",
+          "description": "Atleta Élite: lee su día abierto (zona del plan, fecha local, escribible)"
+        },
+        {
+          "id": "D.02",
+          "ok": true,
+          "seq": 2,
+          "detail": null,
+          "description": "Coach Élite asignado: lee el día del atleta, sin escribir"
+        },
+        {
+          "id": "D.03",
+          "ok": true,
+          "seq": 3,
+          "detail": null,
+          "description": "Super Admin: lectura (contrato vigente), sin escritura"
+        },
+        {
+          "id": "D.04",
+          "ok": true,
+          "seq": 4,
+          "detail": "ERR:42501:GENESIS_DISCIPLINE_ACCESS_DENIED",
+          "description": "Coach Evolución asignado: sin acceso a Disciplina"
+        },
+        {
+          "id": "D.05",
+          "ok": true,
+          "seq": 5,
+          "detail": "ERR:42501:GENESIS_DISCIPLINE_ACCESS_DENIED",
+          "description": "Coach Ignición asignado: sin acceso a Disciplina"
+        },
+        {
+          "id": "D.06",
+          "ok": true,
+          "seq": 6,
+          "detail": "ERR:42501:GENESIS_DISCIPLINE_ACCESS_DENIED",
+          "description": "Coach Élite ajeno: sin acceso"
+        },
+        {
+          "id": "D.07",
+          "ok": true,
+          "seq": 7,
+          "detail": "ERR:42501:GENESIS_DISCIPLINE_NOT_ELIGIBLE",
+          "description": "Atleta Evolución: Disciplina no elegible (rechazo del servidor)"
+        },
+        {
+          "id": "D.08",
+          "ok": true,
+          "seq": 8,
+          "detail": "ERR:42501:GENESIS_DISCIPLINE_ACCESS_DENIED",
+          "description": "Atleta: no lee a otro atleta"
+        },
+        {
+          "id": "D.09",
+          "ok": true,
+          "seq": 9,
+          "detail": null,
+          "description": "Coach y Super Admin no declaran por el atleta; atleta y Super Admin no fijan calendario"
+        },
+        {
+          "id": "D.10",
+          "ok": true,
+          "seq": 10,
+          "detail": "ERR:42501:GENESIS_DISCIPLINE_AUTH_REQUIRED",
+          "description": "Sin identidad: rechazado"
+        },
+        {
+          "id": "D.11",
+          "ok": true,
+          "seq": 11,
+          "detail": "{\"today\": \"2026-12-09\", \"record\": null, \"context\": {\"id\": \"<uuid>\", \"day_type\": null, \"nutrition\": {\"meals\": [{\"title\": \"Plan f3-a1 · EVERY_DAY · 1\", \"meal_id\": \"<uuid>\", \"local_time\": null, \"meal_number\": 1}, {\"title\": \"Plan f3-a1 · EVERY_",
+          "description": "Sin calendario: tipo de día DESCONOCIDO (no se infiere de «día 1» ni de la fecha)"
+        },
+        {
+          "id": "D.12",
+          "ok": true,
+          "seq": 12,
+          "detail": null,
+          "description": "Sin variantes: EVERY_DAY genérico con las 3 comidas prescritas de la versión vigente"
+        },
+        {
+          "id": "D.13",
+          "ok": true,
+          "seq": 13,
+          "detail": null,
+          "description": "Leer otra vez sin cambios no duplica el contexto previsto (1 instantánea)"
+        },
+        {
+          "id": "D.14",
+          "ok": true,
+          "seq": 14,
+          "detail": null,
+          "description": "Leer no crea un registro diario ni declara nada"
+        },
+        {
+          "id": "D.15",
+          "ok": true,
+          "seq": 15,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_SCHEDULE_RETROACTIVE",
+          "description": "Calendario retroactivo rechazado"
+        },
+        {
+          "id": "D.16",
+          "ok": true,
+          "seq": 16,
+          "detail": "OK:{\"ok\": true, \"replayed\": false, \"schedule\": {\"id\": \"<uuid>\", \"note\": \"Semana base\", \"replaces\": null, \"rest_days\": [4], \"time_zone\": \"America/Bogota\", \"athlete_id\": \"<uuid>\", \"created_at\": \"2026-12-09T12:32:33.549274+00:00\", \"created_by\"",
+          "description": "Calendario del coach Élite: creado con autor y zona; repetir la petición no lo duplica"
+        },
+        {
+          "id": "D.17",
+          "ok": true,
+          "seq": 17,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_CONFLICT",
+          "description": "Calendario con revisión obsoleta: conflicto"
+        },
+        {
+          "id": "D.18",
+          "ok": true,
+          "seq": 18,
+          "detail": "{\"id\": \"<uuid>\", \"day_type\": \"TRAINING\", \"nutrition\": {\"meals\": [{\"title\": \"Plan f3-a1 · EVERY_DAY · 1\", \"meal_id\": \"<uuid>\", \"local_time\": null, \"meal_number\": 1}, {\"title\": \"Plan f3-a1 · EVERY_DAY · 2\", \"meal_id\": \"c3349bb1-6b27-4a32-90e8",
+          "description": "Con calendario: HOY entreno (fuente SCHEDULE); nuevo contexto; sin variantes cae a EVERY_DAY (precedencia de F2)"
+        },
+        {
+          "id": "D.19",
+          "ok": true,
+          "seq": 19,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_DAY_TYPE_SCHEDULED",
+          "description": "El atleta no declara el tipo de un día que el calendario ya define"
+        },
+        {
+          "id": "D.20",
+          "ok": true,
+          "seq": 20,
+          "detail": "{\"id\": \"<uuid>\", \"day_type\": null, \"nutrition\": {\"state\": \"DAY_TYPE_REQUIRED\", \"plan_id\": \"<uuid>\", \"program_id\": \"<uuid>\", \"version_id\": \"<uuid>\", \"version_number\": 1, \"version_ti",
+          "description": "Solo variantes y tipo desconocido: DAY_TYPE_REQUIRED (se pide el dato), sin comidas vacías como descanso"
+        },
+        {
+          "id": "D.21",
+          "ok": true,
+          "seq": 21,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_MEAL_NOT_PLANNED",
+          "description": "Sin variante resuelta no se declara ninguna comida"
+        },
+        {
+          "id": "D.22",
+          "ok": true,
+          "seq": 22,
+          "detail": "OK:{\"ok\": true, \"item\": {\"value\": \"TRAINING\", \"revision\": 1, \"declared_at\": \"2026-12-09T12:32:33.715597+00:00\"}, \"record\": {\"meals\": [], \"extras\": [], \"source\": \"MANUAL_DISCIPLINE\", \"revision\": 1, \"time_zone\": \"America/Bogota\", \"created_at\": \"2026-12-09T12:32:33.716833+00:00\", \"local_date\": \"2026-12",
+          "description": "Tipo declarado por el atleta (ATHLETE_DECLARED): variante TRAINING_DAY con sus 2 comidas"
+        },
+        {
+          "id": "D.23",
+          "ok": true,
+          "seq": 23,
+          "detail": "OK:{\"ok\": true, \"item\": {\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": ",
+          "description": "Cambiar la declaración a descanso: variante REST_DAY (1 comida); la declaración anterior se conserva"
+        },
+        {
+          "id": "D.24",
+          "ok": true,
+          "seq": 24,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_MEAL_SUPERSEDED",
+          "description": "Una comida de la variante ya no vigente no se vuelve a declarar (superada, no remapeada)"
+        },
+        {
+          "id": "D.25",
+          "ok": true,
+          "seq": 25,
+          "detail": "{\"id\": \"<uuid>\", \"day_type\": \"REST\", \"nutrition\": {\"meals\": [{\"title\": \"Plan f3-a4 · EVERY_DAY · 1\", \"meal_id\": \"<uuid>\", \"local_time\": null, \"meal_number\": 1}, {\"title\": \"Plan f3-a4 · EVERY_DAY · 2\", \"meal_id\": \"40399f45-134a-4cef-b9f3-964",
+          "description": "Variante y genérico conviven: descanso sin variante REST_DAY → EVERY_DAY (2 comidas, EVERY_DAY_FALLBACK)"
+        },
+        {
+          "id": "D.26",
+          "ok": true,
+          "seq": 26,
+          "detail": "{\"id\": \"<uuid>\", \"day_type\": null, \"nutrition\": {\"state\": \"NO_MEALS\", \"plan_id\": \"<uuid>\", \"program_id\": \"<uuid>\", \"version_id\": \"<uuid>\", \"version_number\": 1, \"version_time_zone\":",
+          "description": "Plan sin comidas para el día de hoy: NO_MEALS (ausencia conocida), no un error"
+        },
+        {
+          "id": "D.27",
+          "ok": true,
+          "seq": 27,
+          "detail": "OK:{\"ok\": true, \"item\": {\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": 1, \"revision\": 1, \"context_id\": \"<uuid>\", \"meal_title\": \"Plan f3-a1 · ",
+          "description": "Comida declarada sin foto: REALIZADO, revisión 1, versión e identidad conservadas, registro schema 5"
+        },
+        {
+          "id": "D.28",
+          "ok": true,
+          "seq": 28,
+          "detail": null,
+          "description": "Doble clic / reintento (mismo request_id): se devuelve sin aplicar otra vez"
+        },
+        {
+          "id": "D.29",
+          "ok": true,
+          "seq": 29,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_CONFLICT",
+          "description": "Edición obsoleta (revisión esperada 0 con el ítem ya en 1): conflicto visible, nada cambia"
+        },
+        {
+          "id": "D.30",
+          "ok": true,
+          "seq": 30,
+          "detail": null,
+          "description": "Segundo cambio legítimo (revisión 1): PARCIAL, revisión 2"
+        },
+        {
+          "id": "D.31",
+          "ok": true,
+          "seq": 31,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_REQUEST_REUSED",
+          "description": "Mismo request_id para otro ítem: rechazado (no es un reintento)"
+        },
+        {
+          "id": "D.32",
+          "ok": true,
+          "seq": 32,
+          "detail": null,
+          "description": "Estados persistidos solo canónicos (YES u otra etiqueta rechazados) y comida ajena al plan rechazada"
+        },
+        {
+          "id": "D.33",
+          "ok": true,
+          "seq": 33,
+          "detail": null,
+          "description": "Ninguna comida sin respuesta queda como realizada: solo 1 de 3 declarada"
+        },
+        {
+          "id": "D.34",
+          "ok": true,
+          "seq": 34,
+          "detail": null,
+          "description": "Fecha operativa: ayer escribible; anteayer y mañana rechazados; sin request_id rechazado"
+        },
+        {
+          "id": "D.35",
+          "ok": true,
+          "seq": 35,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_MEAL_NOT_PLANNED",
+          "description": "Ayer sin contexto previsto capturado: no se declaran comidas (no se reconstruye con el plan de hoy)"
+        },
+        {
+          "id": "D.36",
+          "ok": true,
+          "seq": 36,
+          "detail": null,
+          "description": "Foto: ajena, inexistente o fuera de daily_meals rechazadas"
+        },
+        {
+          "id": "D.37",
+          "ok": true,
+          "seq": 37,
+          "detail": null,
+          "description": "Foto propia opcional adjunta como contexto; el estado sigue siendo el declarado (NO_REALIZADO con foto)"
+        },
+        {
+          "id": "D.38",
+          "ok": true,
+          "seq": 38,
+          "detail": null,
+          "description": "Limpieza de fotos: solo un objeto propio, reciente y NO referenciado se puede borrar"
+        },
+        {
+          "id": "D.39",
+          "ok": true,
+          "seq": 39,
+          "detail": "{\"ok\": true, \"item\": {\"note\": null, \"sleep\": null, \"steps\": null, \"water\": null, \"revision\": 1, \"updated_at\": \"2026-12-09T12:32:34.129496+00:00\"}, \"record\": {\"meals\": [{\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"PARCIAL\", \"meal_id\": \"15da1e4d-",
+          "description": "Hábitos vacíos se guardan como null (nunca 0)"
+        },
+        {
+          "id": "D.40",
+          "ok": true,
+          "seq": 40,
+          "detail": null,
+          "description": "Hábitos con valores: 2,5 L y 8000 pasos; sueño sin dato sigue null; rangos validados"
+        },
+        {
+          "id": "D.41",
+          "ok": true,
+          "seq": 41,
+          "detail": "OK:{\"ok\": true, \"item\": {\"note\": \"Sin molestias\", \"status\": \"REALIZADO\", \"revision\": 1, \"declared_at\": \"2026-12-09T12:32:34.141342+00:00\"}, \"record\": {\"meals\": [{\"key\": \"meal:a87a5754-e608-4b41-a4bd-9",
+          "description": "Sin sesión de Trainer Pro: autorreporte explícito de entrenamiento"
+        },
+        {
+          "id": "D.42",
+          "ok": true,
+          "seq": 42,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_TRAINING_SESSION_RECORDED",
+          "description": "Con sesión de Trainer Pro registrada no se acepta otra declaración equivalente"
+        },
+        {
+          "id": "D.43",
+          "ok": true,
+          "seq": 43,
+          "detail": null,
+          "description": "Dos sesiones del mismo día: ambas con su identidad; el autorreporte anterior se conserva como histórico"
+        },
+        {
+          "id": "D.44",
+          "ok": true,
+          "seq": 44,
+          "detail": "OK:{\"plan_id\": \"<uuid>\", \"program_id\": \"<uuid>\", \"selected_at\": \"2026-12-09T12:32:34.32032+00:00\", \"selected_by\": \"d6a4dd7c-6a54-47ea-8946-5",
+          "description": "Cambio de plan el mismo día: nuevo contexto con la versión 2 (2 comidas); los registros de la versión 1 se conservan"
+        },
+        {
+          "id": "D.45",
+          "ok": true,
+          "seq": 45,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_MEAL_SUPERSEDED",
+          "description": "Una comida de la versión anterior no se puede volver a declarar tras el cambio"
+        },
+        {
+          "id": "D.46",
+          "ok": true,
+          "seq": 46,
+          "detail": null,
+          "description": "Comida de la versión vigente: se declara con su versión (2); las de la versión 1 siguen en el registro"
+        },
+        {
+          "id": "D.47",
+          "ok": true,
+          "seq": 47,
+          "detail": "OK:{\"plan_id\": \"<uuid>\", \"program_id\": \"<uuid>\", \"selected_at\": \"2026-12-09T12:32:34.454258+00:00\", \"selected_by\": \"d6a4dd7c-6a54-47ea-8946-",
+          "description": "Versión aprobada para mañana: queda programada; HOY sigue la versión 2 (aprobada ≠ vigente)"
+        },
+        {
+          "id": "D.48",
+          "ok": true,
+          "seq": 48,
+          "detail": null,
+          "description": "Registro anterior a F3 se lee tal cual (sin convertir YES en hecho verificado) y con su zona original"
+        },
+        {
+          "id": "D.49",
+          "ok": true,
+          "seq": 49,
+          "detail": "{\"ok\": true, \"item\": {\"note\": null, \"sleep\": 6, \"steps\": null, \"water\": null, \"revision\": 1, \"updated_at\": \"2026-12-09T12:32:34.577256+00:00\"}, \"record\": {\"meals\": [], \"extras\": [], \"habits\": {\"note\": null, \"sleep\": 6, \"steps\": null, \"water\": null, \"revision\": 1, \"updated_at\": \"2026-12-09T12:32:34.5",
+          "description": "Escribir en un día anterior a F3 lo pasa a schema 5 conservando el registro antiguo intacto en «legacy»"
+        },
+        {
+          "id": "D.50",
+          "ok": true,
+          "seq": 50,
+          "detail": "ERR:42501:GENESIS_DISCIPLINE_LEGACY_WRITE_RETIRED",
+          "description": "El RPC anterior (retirado en F3.1) no sobrescribe un día F3; el registro F3 queda intacto"
+        },
+        {
+          "id": "D.51",
+          "ok": true,
+          "seq": 51,
+          "detail": "ERR:42501:GENESIS_DISCIPLINE_LEGACY_WRITE_RETIRED",
+          "description": "El RPC anterior tampoco escribe en un día sin registro F3 (F3.1: ningún camino eludiría la ventana, la revisión ni la elegibilidad)"
+        },
+        {
+          "id": "D.52",
+          "ok": true,
+          "seq": 52,
+          "detail": "ERR:42501:permission denied for table daily_logs",
+          "description": "Escritura directa del navegador sobre un registro F3: rechazada (sin permiso de UPDATE) y registro intacto"
+        },
+        {
+          "id": "D.53",
+          "ok": true,
+          "seq": 53,
+          "detail": null,
+          "description": "Cambio de coach (contrato vigente): el nuevo coach Élite asignado lee el histórico; el anterior pierde el acceso"
+        },
+        {
+          "id": "D.54",
+          "ok": true,
+          "seq": 54,
+          "detail": null,
+          "description": "El coach deja de ser Élite: sin acceso; el atleta Élite sigue leyendo su registro intacto"
+        },
+        {
+          "id": "D.55",
+          "ok": true,
+          "seq": 55,
+          "detail": null,
+          "description": "El atleta deja de ser Élite: Disciplina no elegible, sin borrar su histórico"
+        },
+        {
+          "id": "D.56",
+          "ok": true,
+          "seq": 56,
+          "detail": null,
+          "description": "Fecha local en la zona: medianoche de Bogotá y cambios de horario de Nueva York (marzo y noviembre)"
+        },
+        {
+          "id": "D.57",
+          "ok": true,
+          "seq": 57,
+          "detail": "OK:{\"ok\": true, \"item\": {\"note\": null, \"sleep\": null, \"steps\": null, \"water\": 1, \"revision\": 1, \"updated_at\": \"2026-12-09T12:32:34.603706+00:00\"}, \"record\": {\"meals\": [], \"extras\": [], \"habits\": {\"not",
+          "description": "Sin plan: zona del dispositivo explícita; viajar después no cambia la fecha ni la zona del día guardado"
+        },
+        {
+          "id": "D.58",
+          "ok": true,
+          "seq": 58,
+          "detail": "{\"today\": \"2026-12-10\", \"record\": {\"meals\": [], \"extras\": [], \"habits\": {\"note\": null, \"sleep\": null, \"steps\": null, \"water\": 1, \"revision\": 1, \"updated_at\": \"2026-12-09T12:32:34.603706+00:00\"}, \"source\": \"MANUAL_DISCIPLINE\", \"revision\": 1, \"time_zone\": \"Pacific/Kiritimati\", \"created_at\": \"2026-12-0",
+          "description": "Programa con nutrición pero sin plan: NO_PLAN (sin comidas previstas, no un descanso); la zona sigue la del último registro"
+        },
+        {
+          "id": "D.58b",
+          "ok": true,
+          "seq": 59,
+          "detail": "{\"today\": \"2026-12-09\", \"record\": null, \"context\": {\"id\": \"<uuid>\", \"day_type\": null, \"nutrition\": {\"state\": \"NOT_APPLICABLE\"}, \"time_zone\": \"America/Bogota\", \"athlete_id\": \"<uuid>\", \"local_date\": \"2026-12-09\", \"captured_at\": \"2026-12-09T12",
+          "description": "Programa pendiente de activación: nutrición y entrenamiento «no aplican» (elegibilidad, fuera de las métricas)"
+        },
+        {
+          "id": "D.59",
+          "ok": true,
+          "seq": 60,
+          "detail": null,
+          "description": "Rango de 7 días: fechas consecutivas, hoy ABIERTO y pasados CERRADOS, sin contexto inventado para días sin captura"
+        },
+        {
+          "id": "D.60",
+          "ok": true,
+          "seq": 61,
+          "detail": null,
+          "description": "Tablas de F3 sin acceso directo; RPC solo para authenticated; guarda y política DELETE presentes"
+        },
+        {
+          "id": "D.61",
+          "ok": true,
+          "seq": 62,
+          "detail": null,
+          "description": "Cada escritura aplicada deja un evento con antes/después y revisión; conflictos y repeticiones no"
+        }
+      ]
+    },
+    {
+      "file": "20_legacy_paths.sql",
+      "ms": 4032,
+      "results": [
+        {
+          "id": "L.01",
+          "ok": true,
+          "seq": 1,
+          "detail": "OK:{\"ok\": true, \"item\": {\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"NO_REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": 1, \"revision\": 1, \"context_id\": \"<uuid>\", \"meal_title\": \"Comida 1\", \"declared_at\": \"2026-12-09T12:32:42.390975+00:00\", \"version_number\": 1, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}, \"record\": {\"meals\": [{\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"NO_REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": 1, \"revision\": 1, \"context_id\": \"<uuid>\", \"meal_title\": \"Comida 1\", \"declared_at\": \"2026-12-09T12:32:42.390975+00:00\", \"version_number\": 1, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}], \"extras\": [], \"source\": \"MANUAL_DISCIPLINE\", \"revision\": 1, \"time_zone\": \"America/Bogota\", \"created_at\": \"2026-12-09T12:32:42.39334+00:00\", \"local_date\": \"2026-12-09\", \"last_updated\": \"2026-12-09T12:32:42.390975+00:00\", \"schema_version\": 5}, \"item_key\": \"meal:<uuid>:<uuid>\", \"replayed\": false, \"local_date\": \"2026-12-09\", \"day_revision\": 1}",
+          "description": "daily_logs: authenticated y service_role sin INSERT ni UPDATE; lectura intacta"
+        },
+        {
+          "id": "L.02",
+          "ok": true,
+          "seq": 2,
+          "detail": null,
+          "description": "Atleta no Élite: INSERT, UPDATE y RPC antiguo rechazados; su histórico intacto"
+        },
+        {
+          "id": "L.03",
+          "ok": true,
+          "seq": 3,
+          "detail": null,
+          "description": "Atleta ajeno: INSERT con user_id de otro y UPDATE de su día rechazados; ninguna fila nueva, el día F3 ajeno intacto"
+        },
+        {
+          "id": "L.04",
+          "ok": true,
+          "seq": 4,
+          "detail": null,
+          "description": "Élite con formato antiguo fuera de la ventana: fecha directa y RPC con zona elegida rechazados, sin filas"
+        },
+        {
+          "id": "L.05",
+          "ok": true,
+          "seq": 5,
+          "detail": null,
+          "description": "Día F3: el RPC antiguo y los UPDATE directos (antiguo o F3 falseado) no lo sobrescriben"
+        },
+        {
+          "id": "L.06",
+          "ok": true,
+          "seq": 6,
+          "detail": null,
+          "description": "Registro directo con forma F3 falsificada (schema 5.0, «YES», agua 99, foto ajena): rechazado"
+        },
+        {
+          "id": "L.07",
+          "ok": true,
+          "seq": 7,
+          "detail": null,
+          "description": "service_role tampoco escribe el registro diario; mantenimiento sin marca bloqueado por la guarda estricta"
+        },
+        {
+          "id": "L.08",
+          "ok": true,
+          "seq": 8,
+          "detail": "GENESIS_DISCIPLINE_RECORD_REQUIRES_F3",
+          "description": "Mantenimiento (postgres) sin la marca: INSERT y UPDATE rechazados por la guarda (cualquier versión de esquema)"
+        },
+        {
+          "id": "L.08b",
+          "ok": true,
+          "seq": 9,
+          "detail": "GENESIS_DISCIPLINE_RECORD_REQUIRES_F3",
+          "description": "Mantenimiento sin marca: UPDATE de un registro antiguo rechazado"
+        },
+        {
+          "id": "L.09",
+          "ok": true,
+          "seq": 10,
+          "detail": null,
+          "description": "El atleta no falsea el resumen privado escribiendo athletes_profile.discipline_metrics; el resumen sigue siendo el F3"
+        },
+        {
+          "id": "L.10",
+          "ok": true,
+          "seq": 11,
+          "detail": "OK:{\"ok\": true, \"item\": {\"note\": null, \"sleep\": null, \"steps\": null, \"water\": 2, \"revision\": 1, \"updated_at\": \"2026-12-09T12:32:42.410617+00:00\"}, \"record\": {\"meals\": [{\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"NO_REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": 1, \"revision\": 1, \"context_id\": \"<uuid>\", \"meal_title\": \"Comida 1\", \"declared_at\": \"2026-12-09T12:32:42.390975+00:00\", \"version_number\": 1, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}], \"extras\": [], \"habits\": {\"note\": null, \"sleep\": null, \"steps\": null, \"water\": 2, \"revision\": 1, \"updated_at\": \"2026-12-09T12:32:42.410617+00:00\"}, \"source\": \"MANUAL_DISCIPLINE\", \"revision\": 2, \"time_zone\": \"America/Bogota\", \"created_at\": \"2026-12-09T12:32:42.39334+00:00\", \"local_date\": \"2026-12-09\", \"last_updated\": \"2026-12-09T12:32:42.410617+00:00\", \"schema_version\": 5}, \"item_key\": \"habits\", \"replayed\": false, \"local_date\": \"2026-12-09\", \"day_revision\": 2}",
+          "description": "F3 sigue escribiendo (revisión 2) y la lectura del coach Élite ve solo lo escrito por F3"
+        },
+        {
+          "id": "L.11",
+          "ok": true,
+          "seq": 12,
+          "detail": null,
+          "description": "Borrar registros (cuentas, Super Admin) no lo bloquea la guarda"
+        }
+      ]
+    }
+  ]
+}

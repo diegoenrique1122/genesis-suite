@@ -2,9 +2,8 @@ import { uiText } from '../i18n/interfaceText.js';
 import { programTierLabel } from '../utils/programActivationText.js';
 import GoalChangePanel from '../components/GoalChangePanel';
 import ProtocolReassessmentPanel from '../components/ProtocolReassessmentPanel';
-import GenesisLoading from '../components/GenesisLoading';
 import UpcomingSports from '../components/UpcomingSports';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Activity,
@@ -13,7 +12,7 @@ import {
   Dumbbell,
   Flame,
   HeartPulse,
-  LogOut,
+  Medal,
   MessageSquare,
   Settings,
   Utensils,
@@ -25,6 +24,7 @@ import { useLocale } from '../contexts/LocaleContext';
 import { WOMENS_PERFORMANCE_PATH } from '../services/womensPerformanceService';
 import { evaluateBadges } from '../services/badgeService';
 import { recoverPendingProposal } from '../services/nutritionProposalService';
+import { reportDeviceTimeZone } from '../services/programDraftsService.js';
 import AthletePreferences from '../components/AthletePreferences';
 import AthleteReminders from '../components/AthleteReminders';
 import NotificationCenter from '../components/NotificationCenter';
@@ -34,13 +34,22 @@ import {
   GenesisSectionHeading,
   GenesisSurface,
 } from '../components/ui/GenesisUi';
+import { BootTask } from '../components/session/BootIndicator.jsx';
+import { SignOutButton } from '../components/session/SessionUi.jsx';
+import { requestSignOut } from '../session/sessionStore.js';
+import { brandInstagramFor } from '../utils/instagramHandle.js';
+import HelpCenter, { HelpButton, TourInvitation } from '../components/guidance/GuidanceUi.jsx';
+import { useGuidedTour } from '../components/guidance/useGuidedTour.jsx';
+import { athleteTourProfile } from '../guidance/tours.js';
+import { selectGuides } from '../guidance/playbook.js';
+import { isTrainerProV2WriteEnabled } from '../utils/trainerProFlags.js';
+import { useSessionState } from '../session/sessionStore.js';
 
 const COPY = {
   es: {
     team: 'Equipo',
     coach: 'Coach',
     preferences: 'Preferencias',
-    signOut: 'Cerrar sesión',
     greeting: 'Hola',
     athlete: 'Atleta',
     activePlan: 'Plan activo',
@@ -75,7 +84,6 @@ const COPY = {
     team: 'Team',
     coach: 'Coach',
     preferences: 'Preferences',
-    signOut: 'Sign out',
     greeting: 'Hello',
     athlete: 'Athlete',
     activePlan: 'Active plan',
@@ -119,12 +127,14 @@ function ApplicationCard({
   openLabel,
   badge = null,
   className = '',
+  tour = undefined,
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={!enabled}
+      data-tour={tour}
       className={`genesis-surface-panel group w-full p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-neutral-600 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       style={{ '--genesis-accent': accent }}
     >
@@ -176,6 +186,12 @@ export default function ClientDashboard({ apps }) {
   const [fenixUnlocked, setFenixUnlocked] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
 
+  // F7.3 de diciembre · Ayuda (Playbook) y recorrido guiado del portal, según las apps efectivas del plan y las compuertas.
+  // Women's solo aparece si la atleta es elegible (apps.hormonal); la guía explica el permiso y no usa datos del diario.
+  const { userId } = useSessionState();
+  const [helpOpen, setHelpOpen] = useState(false);
+  const closeHelp = useCallback(() => setHelpOpen(false), []);
+
   const fetchAthleteData = useCallback(async () => {
     try {
       const {
@@ -197,8 +213,8 @@ export default function ClientDashboard({ apps }) {
         .maybeSingle();
 
       if (athleteError || !athleteData) {
-        await supabase.auth.signOut();
-        navigate('/');
+        // F7.2b: sin perfil de atleta no hay portal; sale con la misma operación única (solo esta sesión) y Login toma el relevo.
+        void requestSignOut('manual');
         return;
       }
 
@@ -209,7 +225,11 @@ export default function ClientDashboard({ apps }) {
 
       setAthlete(athleteData);
       // F2: si una propuesta nutricional quedó pendiente (la app se cerró tras guardar la encuesta), se recupera aquí una vez.
-      void recoverPendingProposal(supabase, athleteData.id);
+      // F7.6: antes se informa la zona del dispositivo (el servidor la usa para fechar la propuesta); con el procesador activo
+      // la prepara el servidor y aquí no se recalcula.
+      void reportDeviceTimeZone(supabase).then((report) => {
+        if (!report.serverDrafts) void recoverPendingProposal(supabase, athleteData.id);
+      });
 
       const { data: coachData } = await supabase
         .from('coaches_profile')
@@ -310,18 +330,29 @@ export default function ClientDashboard({ apps }) {
     };
   }, [fetchAthleteData]);
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    navigate('/');
-  };
+  const tourProfile = athlete ? athleteTourProfile({ athletePlan: athlete.b2c_plan }) : null;
+  const v2Write = isTrainerProV2WriteEnabled();
+  const tourContext = useMemo(() => ({
+    apps: {
+      trainerPro: apps?.trainerPro === true,
+      architect: apps?.architect === true,
+      discipline: apps?.discipline === true,
+      hormonal: apps?.hormonal === true,
+    },
+    chat: true,
+    v2Write,
+  }), [apps?.trainerPro, apps?.architect, apps?.discipline, apps?.hormonal, v2Write]);
+  const tour = useGuidedTour({ userId, profile: tourProfile, locale, context: tourContext });
+  const startTour = tour.start;
+  const guides = useMemo(() => selectGuides(tourProfile, tourContext, locale), [tourProfile, tourContext, locale]);
+  // Desde la Ayuda: primero se cierra su diálogo (el foco vuelve a «Ayuda», que será el origen) y después empieza el recorrido.
+  const startTourFromHelp = useCallback(() => {
+    setHelpOpen(false);
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => startTour(null)));
+  }, [startTour]);
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center genesis-bg">
-        <GenesisLoading />
-      </div>
-    );
-  }
+  // F7.2b: la carga del portal es una tarea de la capa de arranque (un solo indicador desde Login).
+  if (loading) return <BootTask name="athlete-dashboard" />;
 
   const progress = fenixUnlocked
     ? 100
@@ -335,6 +366,11 @@ export default function ClientDashboard({ apps }) {
 
   const actions = (
     <>
+      <HelpButton
+        locale={locale}
+        onOpen={() => setHelpOpen(true)}
+        className="genesis-control grid min-h-11 min-w-11 place-items-center text-neutral-400 transition-colors hover:bg-white/5 hover:text-white"
+      />
       <NotificationCenter
         panelClass="bg-[#111] text-white"
         borderClass="border-neutral-800"
@@ -348,14 +384,7 @@ export default function ClientDashboard({ apps }) {
       >
         <Settings size={18} />
       </button>
-      <button
-        type="button"
-        onClick={handleLogout}
-        className="genesis-control grid min-h-11 min-w-11 place-items-center text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-300"
-        aria-label={text.signOut}
-      >
-        <LogOut size={18} />
-      </button>
+      <SignOutButton className="genesis-control grid min-h-11 min-w-11 place-items-center text-neutral-500 transition-colors hover:bg-red-500/10 hover:text-red-300" />
     </>
   );
 
@@ -369,12 +398,16 @@ export default function ClientDashboard({ apps }) {
       description={isActive ? text.appsDescription : text.accessProgram}
       badge={programTierLabel(athlete?.b2c_plan, locale) || text.pending}
       actions={actions}
+      brandInstagram={brandInstagramFor({ theme, athleteCoachId: athlete?.coach_id })}
     >
       {preferencesOpen ? (
         <AthletePreferences onClose={() => setPreferencesOpen(false)} />
       ) : null}
 
       <div className="mx-auto grid w-full max-w-3xl gap-6">
+        {tour.invite ? (
+          <TourInvitation locale={locale} onStart={(origin) => startTour(origin)} onDismiss={tour.dismissInvitation} />
+        ) : null}
         <ProtocolReassessmentPanel athleteId={athlete?.id} athleteGender={athlete?.gender} />
         <GoalChangePanel athleteId={athlete?.id} onChanged={profile=>setAthlete(current=>({...current,goal:profile.goal}))}/>
         {athlete?.id ? <AthleteReminders /> : null}
@@ -471,7 +504,7 @@ export default function ClientDashboard({ apps }) {
           </GenesisSurface>
         )}
 
-        <section className="pt-2">
+        <section className="pt-2" data-tour="athlete-apps">
           <GenesisSectionHeading
             title={text.apps}
             description={text.appsDescription}
@@ -485,6 +518,7 @@ export default function ClientDashboard({ apps }) {
                 description={text.trainingHint}
                 onClick={() => navigate('/client/entrenamiento')}
                 enabled={isActive}
+                tour="app-trainerPro"
                 accent={accent}
                 availabilityLabel={text.accessProgram}
                 openLabel={text.open}
@@ -497,6 +531,7 @@ export default function ClientDashboard({ apps }) {
                 description={text.nutritionHint}
                 onClick={() => navigate('/client/arquitecto')}
                 enabled={isActive}
+                tour="app-architect"
                 accent={accent}
                 availabilityLabel={text.accessProgram}
                 openLabel={text.open}
@@ -509,6 +544,7 @@ export default function ClientDashboard({ apps }) {
                 description={text.disciplineHint}
                 onClick={() => navigate('/client/disciplina')}
                 enabled={isActive}
+                tour="app-discipline"
                 accent={accent}
                 availabilityLabel={text.accessProgram}
                 openLabel={text.open}
@@ -528,6 +564,7 @@ export default function ClientDashboard({ apps }) {
                 description={locale === 'en' ? uiText("Private check-ins and activity context", locale) : uiText("Registro privado y contexto de tu actividad", locale)}
                 onClick={() => navigate(WOMENS_PERFORMANCE_PATH)}
                 enabled
+                tour="app-hormonal"
                 accent={accent}
                 openLabel={text.open}
               />
@@ -538,14 +575,38 @@ export default function ClientDashboard({ apps }) {
               description={text.chatHint}
               onClick={() => navigate('/chat')}
               enabled
+              tour="app-chat"
               accent={accent}
               availabilityLabel={text.open}
               openLabel={text.open}
             />
+            {/* F7.4 de diciembre: «Mis insignias» (todos los planes, política B). La tarjeta no llama al servidor: la vitrina
+                lee sus datos solo al abrirse, y sigue disponible aunque el programa haya terminado (los logros se conservan). */}
+            {theme?.role === 'ATHLETE' ? (
+              <ApplicationCard
+                icon={Medal}
+                title={locale === 'en' ? 'My badges' : 'Mis insignias'}
+                description={locale === 'en' ? 'Recognition from your coach and Genesis achievements' : 'Reconocimientos de tu coach y logros de Génesis'}
+                onClick={() => navigate('/client/insignias')}
+                enabled
+                tour="app-badges"
+                accent={accent}
+                availabilityLabel={text.open}
+                openLabel={text.open}
+              />
+            ) : null}
           </div>
         </section>
       </div>
       <UpcomingSports />
+      <HelpCenter
+        open={helpOpen}
+        onClose={closeHelp}
+        locale={locale}
+        tour={{ available: Boolean(tour.profile), status: tour.record?.status ?? null, onStart: startTourFromHelp }}
+        guides={guides}
+      />
+      {tour.element}
     </GenesisAppShell>
   );
 }

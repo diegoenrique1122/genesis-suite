@@ -8,6 +8,7 @@ import { formatLocalDate } from '../utils/trainingExecutionReport';
 import { insightsExportSheets } from '../utils/trainingInsights';
 import { TrainingInsightsHistory } from './TrainingInsightsPanel';
 import { useTrainingInsights } from '../hooks/useTrainingInsights.js';
+import { drawPdfBrandFooter } from '../utils/pdfBrandFooter.js';
 
 const DATA_LIMIT = 90;
 const DISPLAY_LIMIT = 12;
@@ -58,7 +59,7 @@ async function downloadHistory(sheets, athleteId) {
   writeFile(book, `historial-atleta-${athleteId}.xlsx`);
 }
 
-async function downloadHistoryPdf({ athleteId, unit, sessions, nutritionRows, insightSheets, recoveryRows }) {
+async function downloadHistoryPdf({ athleteId, unit, sessions, nutritionRows, insightSheets, recoveryRows, brandInstagram = null }) {
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
     import('jspdf'),
     import('jspdf-autotable'),
@@ -83,11 +84,14 @@ async function downloadHistoryPdf({ athleteId, unit, sessions, nutritionRows, in
   table('Cumplimiento nutricional registrado', columns.nutrition, nutritionRows);
   for (const [title, headings, rows] of insightSheets) if (rows.length) table(title, headings, rows);
   table('Recuperación', columns.recovery, recoveryRows);
+  // F7.2b: pie con el Instagram de la marca Élite del coach autorizado (solo si la pantalla lo pasó).
+  drawPdfBrandFooter(doc, { instagram: brandInstagram });
   doc.save(`historial-atleta-${athleteId}.pdf`);
 }
 
 export default function AthleteHistoryAnalytics({
   athleteId, userId, reports, sessions, weights, weightsFailed, unit, measurement, trainingStatus, onOpenTraining = null,
+  brandInstagram = null,
 }) {
   const { locale } = useLocale();
   const insights = useTrainingInsights(athleteId);
@@ -161,7 +165,7 @@ export default function AthleteHistoryAnalytics({
   async function exportPdf() {
     setExportFailed(false);
     try {
-      await downloadHistoryPdf({ athleteId, unit, sessions, nutritionRows, insightSheets, recoveryRows });
+      await downloadHistoryPdf({ athleteId, unit, sessions, nutritionRows, insightSheets, recoveryRows, brandInstagram });
     } catch {
       setExportFailed(true);
     }

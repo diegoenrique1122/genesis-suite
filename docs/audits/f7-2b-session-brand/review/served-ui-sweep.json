@@ -1,0 +1,1455 @@
+{
+  "run": "uisbc66e8",
+  "served": "http://127.0.0.1:5297",
+  "rows": [
+    {
+      "label": "coach-elite-es",
+      "route": "/coach",
+      "viewport": "1280x900",
+      "locale": "es",
+      "landed": "/coach",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 48,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 15,
+      "duplicates": [
+        "2× POST /rest/v1/rpc/genesis_platform_signature {}",
+        "2× POST /rest/v1/rpc/genesis_coach_shortcut {}",
+        "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread%2C"
+      ],
+      "perf": {
+        "dcl": 84,
+        "load": 84,
+        "lcp": 0,
+        "transfer": 320609,
+        "js": 298036,
+        "jsFiles": 21,
+        "settled": 2014
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach-1280.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/notifications",
+      "viewport": "1280x900",
+      "locale": "es",
+      "landed": "/coach/notifications",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 10,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 8,
+      "duplicates": [],
+      "perf": {
+        "dcl": 85,
+        "load": 85,
+        "lcp": 0,
+        "transfer": 261699,
+        "js": 239126,
+        "jsFiles": 7,
+        "settled": 1308
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_notifications-1280.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/settings",
+      "viewport": "1280x900",
+      "locale": "es",
+      "landed": "/coach/settings",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 27,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 16,
+      "duplicates": [
+        "2× POST /rest/v1/rpc/genesis_platform_signature {}",
+        "2× POST /rest/v1/rpc/genesis_coach_shortcut {}"
+      ],
+      "perf": {
+        "dcl": 73,
+        "load": 73,
+        "lcp": 0,
+        "transfer": 273021,
+        "js": 250448,
+        "jsFiles": 9,
+        "settled": 1585
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_settings-1280.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/client/<uuid>?tab=overview",
+      "viewport": "1280x900",
+      "locale": "es",
+      "landed": "/coach/client/<uuid>",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 73,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 16,
+      "duplicates": [],
+      "perf": {
+        "dcl": 94,
+        "load": 94,
+        "lcp": 0,
+        "transfer": 414213,
+        "js": 391640,
+        "jsFiles": 25,
+        "settled": 2113
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_client_id_tab_overview-1280.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/client/<uuid>?tab=training",
+      "viewport": "1280x900",
+      "locale": "es",
+      "landed": "/coach/client/<uuid>",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 98,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 14,
+      "duplicates": [],
+      "perf": {
+        "dcl": 88,
+        "load": 88,
+        "lcp": 0,
+        "transfer": 414213,
+        "js": 391640,
+        "jsFiles": 25,
+        "settled": 8671
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_client_id_tab_training-1280.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/client/<uuid>?tab=nutrition",
+      "viewport": "1280x900",
+      "locale": "es",
+      "landed": "/coach/client/<uuid>",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 44,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 24,
+      "duplicates": [
+        "2× POST /rest/v1/rpc/genesis_nutrition_proposal {\"p_action\":\"READ\",\"p_athlete\":\"3afad255-6232-41fb-9b0f-5375bbf3a07c\",\"p_proposal\":null,\"p_expe",
+        "2× POST /rest/v1/rpc/genesis_nutrition_survey {\"p_athlete\":\"3afad255-6232-41fb-9b0f-5375bbf3a07c\"}",
+        "2× POST /rest/v1/rpc/genesis_nutrition_food_catalog {\"p_query\":null}"
+      ],
+      "perf": {
+        "dcl": 80,
+        "load": 80,
+        "lcp": 0,
+        "transfer": 414213,
+        "js": 391640,
+        "jsFiles": 25,
+        "settled": 3442
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_client_id_tab_nutrition-1280.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/client/<uuid>?tab=discipline",
+      "viewport": "1280x900",
+      "locale": "es",
+      "landed": "/coach/client/<uuid>",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 105,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 17,
+      "duplicates": [],
+      "perf": {
+        "dcl": 85,
+        "load": 85,
+        "lcp": 0,
+        "transfer": 414213,
+        "js": 391640,
+        "jsFiles": 25,
+        "settled": 2030
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_client_id_tab_discipline-1280.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/client/<uuid>?tab=gallery",
+      "viewport": "1280x900",
+      "locale": "es",
+      "landed": "/coach/client/<uuid>",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 27,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 14,
+      "duplicates": [],
+      "perf": {
+        "dcl": 78,
+        "load": 78,
+        "lcp": 0,
+        "transfer": 414213,
+        "js": 391640,
+        "jsFiles": 25,
+        "settled": 1674
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_client_id_tab_gallery-1280.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/client/<uuid>?tab=history",
+      "viewport": "1280x900",
+      "locale": "es",
+      "landed": "/coach/client/<uuid>",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 27,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 16,
+      "duplicates": [
+        "2× POST /rest/v1/rpc/genesis_platform_signature {}",
+        "2× POST /rest/v1/rpc/genesis_coach_shortcut {}"
+      ],
+      "perf": {
+        "dcl": 105,
+        "load": 107,
+        "lcp": 0,
+        "transfer": 414213,
+        "js": 391640,
+        "jsFiles": 25,
+        "settled": 1726
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_client_id_tab_history-1280.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/chat",
+      "viewport": "1280x900",
+      "locale": "es",
+      "landed": "/chat",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 8,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 15,
+      "duplicates": [
+        "2× POST /rest/v1/rpc/genesis_platform_signature {}",
+        "2× POST /rest/v1/rpc/genesis_coach_shortcut {}",
+        "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+      ],
+      "perf": {
+        "dcl": 66,
+        "load": 66,
+        "lcp": 0,
+        "transfer": 289476,
+        "js": 266903,
+        "jsFiles": 11,
+        "settled": 2056
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-chat-1280.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/coach",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 40,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 15,
+      "duplicates": [
+        "2× POST /rest/v1/rpc/genesis_platform_signature {}",
+        "2× POST /rest/v1/rpc/genesis_coach_shortcut {}",
+        "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread%2C"
+      ],
+      "perf": {
+        "dcl": 76,
+        "load": 76,
+        "lcp": 0,
+        "transfer": 320609,
+        "js": 298036,
+        "jsFiles": 21,
+        "settled": 1807
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach-390.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/notifications",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/coach/notifications",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 10,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 10,
+      "duplicates": [],
+      "perf": {
+        "dcl": 71,
+        "load": 72,
+        "lcp": 0,
+        "transfer": 261699,
+        "js": 239126,
+        "jsFiles": 7,
+        "settled": 1213
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_notifications-390.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/settings",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/coach/settings",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 27,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 14,
+      "duplicates": [],
+      "perf": {
+        "dcl": 99,
+        "load": 101,
+        "lcp": 0,
+        "transfer": 273021,
+        "js": 250448,
+        "jsFiles": 9,
+        "settled": 1405
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_settings-390.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/client/<uuid>?tab=overview",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/coach/client/<uuid>",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 73,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 16,
+      "duplicates": [],
+      "perf": {
+        "dcl": 78,
+        "load": 78,
+        "lcp": 0,
+        "transfer": 414213,
+        "js": 391640,
+        "jsFiles": 25,
+        "settled": 1866
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_client_id_tab_overview-390.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/client/<uuid>?tab=training",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/coach/client/<uuid>",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 98,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 14,
+      "duplicates": [],
+      "perf": {
+        "dcl": 101,
+        "load": 101,
+        "lcp": 0,
+        "transfer": 414213,
+        "js": 391640,
+        "jsFiles": 25,
+        "settled": 1722
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_client_id_tab_training-390.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/client/<uuid>?tab=nutrition",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/coach/client/<uuid>",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 44,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 24,
+      "duplicates": [
+        "2× POST /rest/v1/rpc/genesis_nutrition_proposal {\"p_action\":\"READ\",\"p_athlete\":\"3afad255-6232-41fb-9b0f-5375bbf3a07c\",\"p_proposal\":null,\"p_expe",
+        "2× POST /rest/v1/rpc/genesis_nutrition_survey {\"p_athlete\":\"3afad255-6232-41fb-9b0f-5375bbf3a07c\"}",
+        "2× POST /rest/v1/rpc/genesis_nutrition_food_catalog {\"p_query\":null}"
+      ],
+      "perf": {
+        "dcl": 81,
+        "load": 81,
+        "lcp": 0,
+        "transfer": 414213,
+        "js": 391640,
+        "jsFiles": 25,
+        "settled": 2352
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_client_id_tab_nutrition-390.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/client/<uuid>?tab=discipline",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/coach/client/<uuid>",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 105,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 17,
+      "duplicates": [],
+      "perf": {
+        "dcl": 72,
+        "load": 72,
+        "lcp": 0,
+        "transfer": 414213,
+        "js": 391640,
+        "jsFiles": 25,
+        "settled": 2134
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_client_id_tab_discipline-390.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/client/<uuid>?tab=gallery",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/coach/client/<uuid>",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 27,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 14,
+      "duplicates": [],
+      "perf": {
+        "dcl": 108,
+        "load": 109,
+        "lcp": 0,
+        "transfer": 414213,
+        "js": 391640,
+        "jsFiles": 25,
+        "settled": 1635
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_client_id_tab_gallery-390.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/coach/client/<uuid>?tab=history",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/coach/client/<uuid>",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 26,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 16,
+      "duplicates": [
+        "2× POST /rest/v1/rpc/genesis_platform_signature {}",
+        "2× POST /rest/v1/rpc/genesis_coach_shortcut {}"
+      ],
+      "perf": {
+        "dcl": 87,
+        "load": 87,
+        "lcp": 0,
+        "transfer": 414213,
+        "js": 391640,
+        "jsFiles": 25,
+        "settled": 1574
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-coach_client_id_tab_history-390.png"
+    },
+    {
+      "label": "coach-elite-es",
+      "route": "/chat",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/chat",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 8,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 15,
+      "duplicates": [
+        "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+      ],
+      "perf": {
+        "dcl": 71,
+        "load": 71,
+        "lcp": 0,
+        "transfer": 289476,
+        "js": 266903,
+        "jsFiles": 11,
+        "settled": 1858
+      },
+      "forbidden": 0,
+      "shot": "coach-elite-es-chat-390.png"
+    },
+    {
+      "label": "atleta-elite-en",
+      "route": "/client",
+      "viewport": "390x844",
+      "locale": "en",
+      "landed": "/client",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 29,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 18,
+      "duplicates": [
+        "2× GET /rest/v1/coaches_profile?select=id%2Cfull_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_h",
+        "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread%2C"
+      ],
+      "perf": {
+        "dcl": 62,
+        "load": 62,
+        "lcp": 0,
+        "transfer": 336413,
+        "js": 313840,
+        "jsFiles": 19,
+        "settled": 2429
+      },
+      "forbidden": 0,
+      "shot": "atleta-elite-en-client-390.png"
+    },
+    {
+      "label": "atleta-elite-en",
+      "route": "/client/entrenamiento",
+      "viewport": "390x844",
+      "locale": "en",
+      "landed": "/client/entrenamiento",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 51,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 9,
+      "duplicates": [],
+      "perf": {
+        "dcl": 68,
+        "load": 69,
+        "lcp": 0,
+        "transfer": 283008,
+        "js": 260435,
+        "jsFiles": 12,
+        "settled": 1619
+      },
+      "forbidden": 0,
+      "shot": "atleta-elite-en-client_entrenamiento-390.png"
+    },
+    {
+      "label": "atleta-elite-en",
+      "route": "/client/arquitecto",
+      "viewport": "390x844",
+      "locale": "en",
+      "landed": "/client/arquitecto",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 26,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 13,
+      "duplicates": [
+        "2× GET /rest/v1/athlete_programs?select=id%2Cservice_focus&athlete_id=eq.3afad255-6232-41fb-9b0f-5375bbf3a07c&service_focus=in.%28NUTRITION%2CB"
+      ],
+      "perf": {
+        "dcl": 90,
+        "load": 90,
+        "lcp": 0,
+        "transfer": 373822,
+        "js": 351249,
+        "jsFiles": 13,
+        "settled": 1867
+      },
+      "forbidden": 0,
+      "shot": "atleta-elite-en-client_arquitecto-390.png"
+    },
+    {
+      "label": "atleta-elite-en",
+      "route": "/client/disciplina",
+      "viewport": "390x844",
+      "locale": "en",
+      "landed": "/client/disciplina",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 45,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 8,
+      "duplicates": [],
+      "perf": {
+        "dcl": 68,
+        "load": 70,
+        "lcp": 0,
+        "transfer": 291876,
+        "js": 269303,
+        "jsFiles": 14,
+        "settled": 1629
+      },
+      "forbidden": 0,
+      "shot": "atleta-elite-en-client_disciplina-390.png"
+    },
+    {
+      "label": "atleta-elite-en",
+      "route": "/chat",
+      "viewport": "390x844",
+      "locale": "en",
+      "landed": "/chat",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 7,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 10,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 13,
+      "duplicates": [
+        "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+      ],
+      "perf": {
+        "dcl": 91,
+        "load": 91,
+        "lcp": 0,
+        "transfer": 289476,
+        "js": 266903,
+        "jsFiles": 11,
+        "settled": 1777
+      },
+      "forbidden": 0,
+      "shot": "atleta-elite-en-chat-390.png"
+    },
+    {
+      "label": "atleta-elite-en",
+      "route": "/client",
+      "viewport": "1280x900",
+      "locale": "en",
+      "landed": "/client",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 30,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 18,
+      "duplicates": [
+        "2× GET /rest/v1/coaches_profile?select=id%2Cfull_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_h",
+        "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread%2C"
+      ],
+      "perf": {
+        "dcl": 72,
+        "load": 72,
+        "lcp": 0,
+        "transfer": 336413,
+        "js": 313840,
+        "jsFiles": 19,
+        "settled": 2267
+      },
+      "forbidden": 0,
+      "shot": "atleta-elite-en-client-1280.png"
+    },
+    {
+      "label": "atleta-elite-en",
+      "route": "/client/entrenamiento",
+      "viewport": "1280x900",
+      "locale": "en",
+      "landed": "/client/entrenamiento",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 51,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 9,
+      "duplicates": [],
+      "perf": {
+        "dcl": 85,
+        "load": 85,
+        "lcp": 0,
+        "transfer": 283008,
+        "js": 260435,
+        "jsFiles": 12,
+        "settled": 1484
+      },
+      "forbidden": 0,
+      "shot": "atleta-elite-en-client_entrenamiento-1280.png"
+    },
+    {
+      "label": "atleta-elite-en",
+      "route": "/client/arquitecto",
+      "viewport": "1280x900",
+      "locale": "en",
+      "landed": "/client/arquitecto",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 26,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 13,
+      "duplicates": [
+        "2× GET /rest/v1/athlete_programs?select=id%2Cservice_focus&athlete_id=eq.3afad255-6232-41fb-9b0f-5375bbf3a07c&service_focus=in.%28NUTRITION%2CB"
+      ],
+      "perf": {
+        "dcl": 94,
+        "load": 94,
+        "lcp": 0,
+        "transfer": 373822,
+        "js": 351249,
+        "jsFiles": 13,
+        "settled": 1685
+      },
+      "forbidden": 0,
+      "shot": "atleta-elite-en-client_arquitecto-1280.png"
+    },
+    {
+      "label": "atleta-elite-en",
+      "route": "/client/disciplina",
+      "viewport": "1280x900",
+      "locale": "en",
+      "landed": "/client/disciplina",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 45,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 8,
+      "duplicates": [],
+      "perf": {
+        "dcl": 78,
+        "load": 78,
+        "lcp": 0,
+        "transfer": 291876,
+        "js": 269303,
+        "jsFiles": 14,
+        "settled": 1499
+      },
+      "forbidden": 0,
+      "shot": "atleta-elite-en-client_disciplina-1280.png"
+    },
+    {
+      "label": "atleta-elite-en",
+      "route": "/chat",
+      "viewport": "1280x900",
+      "locale": "en",
+      "landed": "/chat",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 7,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 10,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 15,
+      "duplicates": [
+        "2× GET /rest/v1/chat_messages?select=*&order=created_at.asc&channel_type=eq.GLOBAL_WALL"
+      ],
+      "perf": {
+        "dcl": 94,
+        "load": 94,
+        "lcp": 0,
+        "transfer": 289476,
+        "js": 266903,
+        "jsFiles": 11,
+        "settled": 1983
+      },
+      "forbidden": 0,
+      "shot": "atleta-elite-en-chat-1280.png"
+    },
+    {
+      "label": "atleta-evo-es",
+      "route": "/client",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/client",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 26,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 23,
+      "duplicates": [
+        "2× GET /rest/v1/coaches_profile?select=id%2Cfull_name%2Cb2b_plan%2Ctheme_id%2Cbrand_logo_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_h",
+        "2× POST /rest/v1/rpc/genesis_protocol_reevaluation {\"p_athlete\":\"faf17ea4-13c1-4923-9a9e-f14932c7944d\"}",
+        "2× POST /rest/v1/rpc/genesis_goal_change {\"p_athlete\":\"faf17ea4-13c1-4923-9a9e-f14932c7944d\"}",
+        "3× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread%2C"
+      ],
+      "perf": {
+        "dcl": 75,
+        "load": 75,
+        "lcp": 0,
+        "transfer": 336413,
+        "js": 313840,
+        "jsFiles": 19,
+        "settled": 2017
+      },
+      "forbidden": 0,
+      "shot": "atleta-evo-es-client-390.png"
+    },
+    {
+      "label": "atleta-evo-es",
+      "route": "/client/entrenamiento",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/client/entrenamiento",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 51,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 9,
+      "duplicates": [],
+      "perf": {
+        "dcl": 71,
+        "load": 71,
+        "lcp": 0,
+        "transfer": 283008,
+        "js": 260435,
+        "jsFiles": 12,
+        "settled": 1414
+      },
+      "forbidden": 0,
+      "shot": "atleta-evo-es-client_entrenamiento-390.png"
+    },
+    {
+      "label": "atleta-evo-es",
+      "route": "/client/arquitecto",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/client/arquitecto",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 26,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 11,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 13,
+      "duplicates": [
+        "2× GET /rest/v1/athlete_programs?select=id%2Cservice_focus&athlete_id=eq.faf17ea4-13c1-4923-9a9e-f14932c7944d&service_focus=in.%28NUTRITION%2CB"
+      ],
+      "perf": {
+        "dcl": 74,
+        "load": 75,
+        "lcp": 0,
+        "transfer": 373822,
+        "js": 351249,
+        "jsFiles": 13,
+        "settled": 1734
+      },
+      "forbidden": 0,
+      "shot": "atleta-evo-es-client_arquitecto-390.png"
+    },
+    {
+      "label": "atleta-evo-es",
+      "route": "/client/disciplina",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/client/disciplina",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 5,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 7,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 8,
+      "duplicates": [],
+      "perf": {
+        "dcl": 80,
+        "load": 80,
+        "lcp": 0,
+        "transfer": 259028,
+        "js": 236455,
+        "jsFiles": 6,
+        "settled": 904
+      },
+      "forbidden": 0,
+      "shot": "atleta-evo-es-client_disciplina-390.png"
+    },
+    {
+      "label": "superadmin-es",
+      "route": "/super-admin",
+      "viewport": "1280x900",
+      "locale": "es",
+      "landed": "/super-admin",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [
+        "QA coach-ELITE 2849069c54",
+        "QA coach-EVOLUCION 2849069c54",
+        "QA coach-IGNICION 2849069c54"
+      ],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 188,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 19,
+      "duplicates": [
+        "2× GET /rest/v1/super_admin_settings?select=watermark_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_handle&id=eq.1",
+        "2× POST /rest/v1/rpc/genesis_platform_signature {}",
+        "2× POST /rest/v1/rpc/genesis_coach_shortcut {}",
+        "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread%2C",
+        "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread%2C"
+      ],
+      "perf": {
+        "dcl": 77,
+        "load": 77,
+        "lcp": 0,
+        "transfer": 322105,
+        "js": 299532,
+        "jsFiles": 17,
+        "settled": 2080
+      },
+      "forbidden": 0,
+      "shot": "superadmin-es-super_admin-1280.png"
+    },
+    {
+      "label": "superadmin-es",
+      "route": "/super-admin",
+      "viewport": "390x844",
+      "locale": "es",
+      "landed": "/super-admin",
+      "overflow": 0,
+      "unnamed": 0,
+      "unnamedSamples": [],
+      "codes": [
+        "QA coach-ELITE 2849069c54",
+        "QA coach-EVOLUCION 2849069c54",
+        "QA coach-IGNICION 2849069c54"
+      ],
+      "broken": [],
+      "junk": [],
+      "mixed": [],
+      "contrast": {
+        "measured": 184,
+        "below": 0,
+        "below3": 0,
+        "samples": []
+      },
+      "focus": {
+        "tabbed": 12,
+        "noIndicator": []
+      },
+      "consoleErrors": [],
+      "supabaseRequests": 19,
+      "duplicates": [
+        "2× GET /rest/v1/super_admin_settings?select=watermark_url%2Cwatermark_opacity%2Cwatermark_size%2Cinstagram_handle&id=eq.1",
+        "2× POST /rest/v1/rpc/genesis_platform_signature {}",
+        "2× POST /rest/v1/rpc/genesis_coach_shortcut {}",
+        "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread%2C",
+        "2× GET /rest/v1/system_notifications?select=id%2Crecipient_role%2Crecipient_id%2Ctitle%2Cmessage%2Ctype%2Cresource_type%2Cresource_id%2Cread%2C"
+      ],
+      "perf": {
+        "dcl": 87,
+        "load": 88,
+        "lcp": 0,
+        "transfer": 322105,
+        "js": 299532,
+        "jsFiles": 17,
+        "settled": 1754
+      },
+      "forbidden": 0,
+      "shot": "superadmin-es-super_admin-390.png"
+    }
+  ],
+  "cleanup": {
+    "authUsers": 0,
+    "usersMaster": 0,
+    "profiles": 0,
+    "sessions": 0,
+    "metrics": 0,
+    "programs": 0,
+    "notifications": 0
+  }
+}

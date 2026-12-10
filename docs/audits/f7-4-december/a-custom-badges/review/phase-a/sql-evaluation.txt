@@ -1,0 +1,135 @@
+F0 SQL/RLS · destino: genesis-f5-review (tmavvpogmyhecocmhrtz)
+
+▶ 10_evaluation_continuity.sql (3.6 s)
+  ✓ E.1    Alta con programa y sin encuesta: siguiente paso SURVEY_PENDING
+  ✓ E.1b   Leer la evaluación no crea solicitudes ni respuestas (solo lectura)
+  ✓ E.2    El atleta responde la encuesta (SAVE)
+  ✓ E.2b   La respuesta registra origen SURVEY y cuestionario v2, sin marcas copiadas
+  ✓ E.2c   La revisión crea su tarea de propuesta en el servidor (no depende del navegador)
+  ✓ E.2d   Con respuestas válidas y tarea pendiente: PREPARE_PROPOSAL
+  ✓ J.1    J: el coach abrió una reevaluación sobre una encuesta válida sin propuesta
+  ✓ J.2    J: el atleta recibe sus respuestas anteriores para precargar (no vuelve a escribirlas)
+  ✓ J.3    J: el siguiente paso es responder la reevaluación abierta
+  ✓ J.4    J: el coach cancela la solicitud redundante
+  ✓ J.5    J: sin solicitud abierta, el siguiente paso es preparar la propuesta con la encuesta existente
+  ✓ J.6    J: PREPARE crea la propuesta de la revisión 1 sin pedir otra encuesta
+  ✓ C2.1   C2: alta sin programa; la encuesta «pendiente» espera un programa con nutrición
+  ✓ C2.2   C2: el atleta ve el mismo siguiente paso en su panel
+  ✓ E.3    Sin coach asignado: NO_COACH (el atleta lo ve; nadie puede solicitar)
+  ✓ E.3b   Sin coach asignado: el antiguo coach no accede
+  ✓ E.4    Programa solo de entrenamiento: NUTRITION_NOT_INCLUDED
+  ✓ E.5    Respuesta del cuestionario v1: se conserva y solo faltan actividad y sesiones (COMPLETE_MISSING)
+  ✓ E.5b   La encuesta informa versión 2 y los datos que faltan
+  ✓ E.6    Actualización parcial: solo la actividad, nueva revisión con origen ACTIVITY_UPDATE y la anterior intacta
+  ✓ E.6b   Tras completar el dato nuevo: PREPARE_PROPOSAL
+  ✓ E.7    Leer varias veces (actualización cosmética de la app) no abre solicitudes nuevas
+  ✓ E.8    Fixture: el atleta A tiene un plan nutricional aprobado y seleccionado
+  ✓ E.9    Reevaluación completa solicitada por el coach asignado
+  ✓ E.9b   Un único aviso individual al atleta, con el texto acordado y enlace a su perfil
+  ✓ E.10   Solicitud duplicada: ALREADY_OPEN
+  ✓ E.11   Segundo canal: reabrir la encuesta con la reevaluación abierta se rechaza
+  ✓ E.11b  Segundo canal: el cambio de objetivo no se abre con la reevaluación nutricional abierta
+  ✓ E.12   El atleta ve la solicitud pendiente y sus respuestas previas para precargar
+  ✓ E.13   El atleta envía la evaluación revisada
+  ✓ E.13b  Esperando al coach: REASSESSMENT_PENDING_COACH
+  ✓ E.13c  Reemplazar una solicitud ya respondida se rechaza (no se descartan respuestas)
+  ✓ E.14   El coach aprueba la reevaluación
+  ✓ E.15   Aprobar crea una revisión nueva con origen REASSESSMENT; las anteriores quedan intactas
+  ✓ E.16   El plan vigente sigue seleccionado y el borrador del coach no cambia
+  ✓ E.17   Objetivo, medidas, alta, rutina y estado global no cambian
+  ✓ E.17b  La nueva revisión crea su tarea de propuesta; la anterior queda reemplazada, no borrada
+  ✓ E.18   Reemplazo: la anterior queda CANCELADA con nota y hay una sola solicitud abierta con el nuevo alcance
+  ✓ E.19   Respuesta desde una pestaña antigua (solicitud reemplazada): STALE
+  ✓ E.20   Encuesta directa con la reevaluación abierta (pestaña antigua): rechazada con código accionable
+  ✓ E.21   Respuesta tardía tras cancelar: STALE
+  ✓ E.22   Cambio de objetivo abierto por su flujo propio
+  ✓ E.22b  Con un cambio de objetivo abierto, la reevaluación nutricional se rechaza
+  ✓ E.22c  Con un cambio de objetivo abierto, una reevaluación solo de entrenamiento sí se admite
+  ✓ E.22d  Reabrir la encuesta con un cambio de objetivo abierto se rechaza
+  ✓ E.23   Otro coach no lee la evaluación
+  ✓ E.23b  Otro coach no reemplaza ni cancela
+  ✓ E.23c  Otro atleta no lee la evaluación ajena
+  ✓ E.23d  El atleta no puede solicitar ni reemplazar
+  ✓ E.24   Licencia Ignición: puede solicitar actualización (permiso vigente, sin cambios)
+  ✓ E.24b  Licencia Ignición: la propuesta automática sigue bloqueada (COACH_READ_ONLY), sin capacidad nueva
+  ✓ E.24c  Licencia Ignición: PREPARE sigue prohibido
+  ✓ E.25   Reasignado: el coach anterior pierde el acceso
+  ✓ E.25b  Reasignado: el atleta todavía puede responder la solicitud abierta
+  ✓ E.25c  Reasignado: el nuevo coach no puede aprobar una solicitud de otro coach
+  ✓ E.25d  Reasignado: el nuevo coach puede cerrarla y pedir la suya
+  ✓ N.1    N: encuesta inicial pendiente y reevaluación abierta: un solo siguiente paso (responder la reevaluación)
+  ✓ N.2    N: responder por el segundo canal se rechaza con un código accionable (no se duplican respuestas)
+  ✓ N.3    N: envía la reevaluación (nutrición, entrenamiento y Women’s)
+  ✓ N.4    N: al aprobar, la encuesta inicial queda respondida por esa revisión y nace su propuesta
+  ✓ N.5    N: siguiente paso PREPARE_PROPOSAL (sin volver a preguntar)
+  ✓ S.1    Semáforo: NEW → En auditoría (coach)
+  ✓ S.2    Semáforo: En auditoría → Aprobado (coach)
+  ✓ S.3    Semáforo: volver a NEW desde la interfaz se rechaza (ya no es un reinicio)
+  ✓ S.4    Semáforo: Aprobado → En auditoría sigue permitido
+  ✓ S.5    Semáforo: el atleta tampoco puede volver a NEW
+  ✓ S.6    Semáforo: una escritura de servicio (sin sesión) no cambia de comportamiento
+  ✓ P.1    Ninguna respuesta se borró en toda la suite
+  ✓ P.2    Las solicitudes cerradas se conservan como historial
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 20_answers_contract.sql (3.6 s)
+  ✓ A.1    Solo nutrición con entrenamiento vacío (forma de EV-15): se envía, se guarda solo «nutrition» y sin base de entrenamiento
+  ✓ A.1b   La nutrición guardada tiene exactamente los ocho campos del cuestionario
+  ✓ A.2    Interfaz anterior (todos los módulos con valores por defecto): sigue funcionando y se guarda solo lo solicitado
+  ✓ A.3    Solo entrenamiento con nutrición vacía: se envía, se guarda solo «training» con sus cinco campos
+  ✓ A.3b   La base de entrenamiento usa los días y minutos declarados (antes se imponía el 3 por defecto de nutrición)
+  ✓ A.4    Ambos módulos: se guardan los dos y la base usa las sesiones de nutrición (regla previa conservada)
+  ✓ A.5a   Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_NUTRITION_INVALID
+  ✓ A.5b   Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_NUTRITION_INVALID
+  ✓ A.5c   Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_NUTRITION_INVALID
+  ✓ A.5d   Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_TRAINING_INVALID
+  ✓ A.5e   Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_TRAINING_INVALID
+  ✓ A.5f   Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_TRAINING_INVALID
+  ✓ A.5g   Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_ANSWERS_INVALID
+  ✓ A.5h   Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_ANSWERS_INVALID
+  ✓ A.5i   Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_ANSWERS_INVALID
+  ✓ A.5z   Tras los rechazos la solicitud sigue abierta, sin respuestas y con la misma revisión
+  ✓ A.6    Valores manipulados o mal formados en módulos solicitados: cada uno se rechaza con el error de su módulo
+  ✓ A.6b   Ningún rechazo deja respuestas ni cambia la solicitud
+  ✓ A.7    Claves inyectadas (origen, versión, marcas, módulos no pedidos): se descartan; solo los campos conocidos
+  ✓ A.7b   Al aprobar, la revisión nueva lleva el origen y la versión del servidor, sin claves inyectadas
+  ✓ A.8    Carga de más de 12 000 caracteres: rechazada (ANSWERS_INVALID)
+  ✓ A.9    Comidas y sesiones como número JSON: aceptadas y guardadas tal cual (compatibilidad)
+  ✓ A.10   El coach no puede enviar las respuestas del atleta (42501)
+  ✓ A.10b  Revisión antigua o manipulada: STALE
+  ✓ A.10c  Un atleta no puede enviar la solicitud de otro
+  ✓ A.11   Fila anterior con módulos no pedidos: se aprueba; la precarga de entrenamiento no la usa (no se pidió)
+  ✓ A.12   Base de entrenamiento con vacíos, texto, nulos o tipos raros: valores por defecto, sin excepción
+  ✓ A.12b  Reproducción de EV-15 (función IMMUTABLE en rama CASE no tomada con vacíos): ya no falla
+  ✓ A.13   Ningún envío de esta suite terminó en 22P02 ni en un error sin código propio
+  ✓ Q.0    Fixture: respuesta completa v2, plan aprobado y seleccionado; nada falta
+  ✓ Q.1    Cosmético (versión 3 sin pregunta nueva): mismo siguiente paso, nada falta, la encuesta no se reabre
+  ✓ Q.1b   Cosmético: ninguna solicitud ni aviso; respuestas y plan vigente intactos
+  ✓ Q.1c   Cosmético: «completar lo que falta» no tiene nada que pedir
+  ✓ Q.2    Pregunta nueva necesaria: siguiente paso COMPLETE_MISSING y falta SOLO el dato nuevo
+  ✓ Q.2b   Pregunta nueva: no se abre solicitud ni se envía aviso por sí sola; respuestas y plan intactos
+  ✓ Q.2c   Aportar un dato que no falta (reescribir otra respuesta): rechazado
+  ✓ Q.2d   Sin datos: rechazado
+  ✓ Q.2e   Valor fuera de la regla del cuestionario: rechazado
+  ✓ Q.2f   Valor no escalar: rechazado
+  ✓ Q.2g   Revisión antigua: STALE
+  ✓ Q.2h   El coach no completa por el atleta (42501)
+  ✓ Q.2i   Tras los rechazos nada cambió
+  ✓ Q.3    Completar lo que falta: nueva revisión con el dato nuevo, origen MISSING_UPDATE y versión vigente
+  ✓ Q.3b   El resto de respuestas se conserva tal cual y la revisión anterior no cambia
+  ✓ Q.3c   Plan vigente intacto (misma versión y revisión de selección); sin solicitudes ni avisos al atleta
+  ✓ Q.3d   La revisión nueva sigue el camino normal: su tarea de propuesta existe y el siguiente paso ya no es COMPLETE_MISSING
+  ✓ Q.4    Fixture restaurado: definiciones originales del cuestionario (huella exacta)
+  ✓ Q.5    v1: faltan exactamente actividad y sesiones
+  ✓ Q.5b   Aportar solo una parte de lo que falta: rechazado (la revisión debe quedar completa)
+  ✓ Q.5c   v1 completada: revisión 2 MISSING_UPDATE v2 con el resto intacto; revisión 1 sin cambios; siguiente paso PREPARE_PROPOSAL
+  ✓ Q.6    Con reevaluación nutricional abierta: se responde por ella (REASSESSMENT_OPEN)
+  ✓ Q.6b   Con cambio de objetivo abierto: rechazado (GOAL_CHANGE_OPEN)
+  ✓ Q.6c   Con la encuesta reabierta por el coach: se responde completa (STALE aquí)
+  ✓ Q.7    UPDATE_ACTIVITY: revisión ACTIVITY_UPDATE con el resto intacto y, completa, con la versión vigente
+  ✓ Q.8    Falta otro dato: se aporta solo ese y la actividad heredada conserva su marca
+  ✓ Q.9    Ningún rechazo del cuestionario terminó en una excepción sin código propio
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · staging: 125/125 comprobaciones correctas, 0 fallos.
+exit=0

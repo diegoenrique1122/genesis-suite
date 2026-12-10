@@ -1,0 +1,27 @@
+$ node scripts/lab/f7-staging-install.mjs status
+F7.2 revisión · estado del catálogo: base
+  huella 238|82|46|65|756226c219e0169383eeb7d3a06c3303|e0995e2c01eea2db2a1e02e48b615382|91a8e3e7357a22d1b557367529bf91df|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70
+  versiones previa/F7.2 registradas: 20261206030000 · historial: 104 · cuentas f0-* residuales: 0
+
+$ node scripts/lab/f7-staging-install.mjs rehearse
+F7.2 · ensayo completo en revisión (una transacción revertida):
+  aplicar 00aaadcd6ad4… → huella = estado f72 de Docker, filas previas intactas
+  registrar 20261207010000 tras 20261206030000 (texto con el mismo sha256, sin versión posterior)
+  revertir 0bf0c810aa30… y retirar la fila del historial → huella = base exacta, filas previas intactas
+  después: catálogo de revisión sin cambios; historial 104
+
+$ node scripts/lab/f7-staging-install.mjs apply   (ensayo)
+F7.2 · ensayo de aplicación en revisión: correcto y revertido (sha256 00aaadcd6ad4…).
+  huella dentro del ensayo 245|82|46|65|6924d181ba9da364e8d5ff1015276359|e0995e2c01eea2db2a1e02e48b615382|fa3c0371504b20f2703e284bf6216b72|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70 = estado f72 probado en Docker
+  filas de las tablas previas sin cambios dentro de la transacción; catálogo de revisión sin cambios después
+
+$ node scripts/lab/f7-staging-install.mjs register   (ensayo, sin la migración aplicada: debe negarse)
+F0: ensayo de registro no superado: F72_REGISTER_CATALOG_NOT_TESTED_STATE 238
+
+$ node scripts/lab/f7-staging-install.mjs revert   (en la base: debe negarse)
+F0: F7.2 no está aplicada en revisión (catálogo = base); no hay nada que revertir.
+
+$ node scripts/lab/f7-staging-install.mjs status
+F7.2 revisión · estado del catálogo: base
+  huella 238|82|46|65|756226c219e0169383eeb7d3a06c3303|e0995e2c01eea2db2a1e02e48b615382|91a8e3e7357a22d1b557367529bf91df|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70
+  versiones previa/F7.2 registradas: 20261206030000 · historial: 104 · cuentas f0-* residuales: 0

@@ -1,0 +1,19 @@
+npm run verify (HEAD c082bc7 salvo docs; árbol src 57c1eba)
+verify-write-result OK
+verify-lint-changed OK
+verify-lab-scripts OK
+verify-coach-nutrition-gate OK
+verify-revalidation OK
+verify-read-errors OK
+verify-legacy-edits OK
+verify-training-report: OK
+verify-workout-performance-v2: OK
+verify-training-execution-audit: OK
+verify-trainer-pro-flag: OK
+verify-admin-analytics: OK
+Discipline prescribed-meal integrity (F3): OK
+ℹ tests 216
+ℹ pass 216
+ℹ fail 0
+✓ built in 3.80s
+git diff --check 981e8e8..HEAD: limpio

@@ -1,0 +1,662 @@
+{
+  "target": "staging",
+  "at": "2026-12-09T12:33:06.826Z",
+  "report": [
+    {
+      "file": "10_triage_rules.sql",
+      "ms": 4212,
+      "results": [
+        {
+          "id": "R.01",
+          "ok": true,
+          "seq": 1,
+          "detail": null,
+          "description": "Inactividad: 71:59:59 no alerta; 72 h menos 1 µs no alerta; 72:00:00 exactas sí"
+        },
+        {
+          "id": "R.02",
+          "ok": true,
+          "seq": 2,
+          "detail": null,
+          "description": "Día del programa (zona explícita): Día 1 = fecha de inicio; 14 a las 23:59, 15 a las 00:00; antes del inicio ≤ 0"
+        },
+        {
+          "id": "R.03",
+          "ok": true,
+          "seq": 3,
+          "detail": null,
+          "description": "Día del programa con cambio de hora (Europe/Madrid, 25 oct 2026): cuenta fechas locales, no bloques de 24 h"
+        },
+        {
+          "id": "R.04",
+          "ok": true,
+          "seq": 4,
+          "detail": null,
+          "description": "Renovación: 12 semanas → fin − 14 días; 10 semanas exactas → fin − 14 días (≥ 10 semanas)"
+        },
+        {
+          "id": "R.05",
+          "ok": true,
+          "seq": 5,
+          "detail": null,
+          "description": "Renovación de programas cortos: 80 % exacto de la duración efectiva (69 d → 55 d 4 h 48 min; 28 d → 22 d 9 h 36 min)"
+        },
+        {
+          "id": "R.06",
+          "ok": true,
+          "seq": 6,
+          "detail": null,
+          "description": "Hitos (programa de 12 semanas): 27 días completos no; 28 sí; ventana de 14 días; 55 no; 56 sí; solo el último"
+        },
+        {
+          "id": "R.07",
+          "ok": true,
+          "seq": 7,
+          "detail": null,
+          "description": "Hitos solo si la duración lo permite (28 d: ninguno; 30 d: 28; 56 d: 28 pero no 56) y nunca antes del inicio"
+        },
+        {
+          "id": "R.08",
+          "ok": true,
+          "seq": 8,
+          "detail": null,
+          "description": "Caída de cobertura: ≥ 20 puntos con ≥ 5 previstos en ambas semanas (aritmética exacta)"
+        },
+        {
+          "id": "R.09",
+          "ok": true,
+          "seq": 9,
+          "detail": null,
+          "description": "Parámetros versionados (f4-triage-1): 72 h, 14 días de arranque, 14 días de vencido, hitos 28/56, 20 pp y ≥ 5"
+        },
+        {
+          "id": "I.01",
+          "ok": true,
+          "seq": 10,
+          "detail": null,
+          "description": "Sin registros previos: el ancla es el inicio del programa (71:59:59 activo; 72 h inactivo)"
+        },
+        {
+          "id": "I.02",
+          "ok": true,
+          "seq": 11,
+          "detail": "{\"zone\": \"America/Bogota\", \"hours\": 72, \"anchor\": \"2026-11-01T23:00:00+00:00\", \"status\": \"INACTIVE\", \"startup\": false, \"expected\": {\"training_schedule\": true}, \"program_id\": \"<uuid>\", \"anchor_kind\": \"TRAINER_PRO_SESSION\", \"program_day\": 24, \"last_training_at\": \"2026-11-01T23:00:00+00:00\", \"last_declaration_at\": null}",
+          "description": "Sesión de Trainer Pro: ancla = instante del servidor (completed_at); 72 h después, inactivo"
+        },
+        {
+          "id": "I.03",
+          "ok": true,
+          "seq": 12,
+          "detail": "{\"zone\": \"America/Bogota\", \"hours\": 72, \"anchor\": \"2026-11-01T23:00:00+00:00\", \"status\": \"INACTIVE\", \"startup\": false, \"expected\": {\"training_schedule\": true}, \"program_id\": \"<uuid>\", \"anchor_kind\": \"TRAINER_PRO_SESSION\", \"program_day\": 24, \"last_training_at\": \"2026-11-01T23:00:00+00:00\", \"last_declaration_at\": null}",
+          "description": "No elegibles: hábitos, comida extra, tipo de día, «sin registrar», contexto capturado y foto/pesaje no mueven el ancla"
+        },
+        {
+          "id": "I.04",
+          "ok": true,
+          "seq": 13,
+          "detail": "{\"anchor\": \"2026-11-03T13:00:00+00:00\", \"status\": \"ACTIVE\", \"program_id\": \"<uuid>\", \"anchor_kind\": \"F3_DECLARATION\", \"program_day\": 24}",
+          "description": "NO_REALIZADO declarado cuenta como contacto/registro (no como éxito): ancla F3, activo"
+        },
+        {
+          "id": "I.05",
+          "ok": true,
+          "seq": 14,
+          "detail": "{\"zone\": \"America/Bogota\", \"hours\": 72, \"anchor\": \"2026-11-03T13:00:00+00:00\", \"status\": \"INACTIVE\", \"startup\": false, \"expected\": {\"training_schedule\": true}, \"program_id\": \"<uuid>\", \"anchor_kind\": \"F3_DECLARATION\", \"program_day\": 26, \"last_training_at\": \"2026-11-01T23:00:00+00:00\", \"last_declaration_at\": \"2026-11-03T13:00:00+00:00\"}",
+          "description": "Élite: cada dominio por separado (última sesión y última declaración, sin que una pruebe la otra)"
+        },
+        {
+          "id": "I.06",
+          "ok": true,
+          "seq": 15,
+          "detail": null,
+          "description": "Descanso explícito: tras el entreno del lunes, martes y miércoles de descanso no alertan (jueves 19:00, 73 h)"
+        },
+        {
+          "id": "I.07",
+          "ok": true,
+          "seq": 16,
+          "detail": null,
+          "description": "Con un día de entreno previsto y cerrado en el hueco (lunes siguiente), sí alerta"
+        },
+        {
+          "id": "I.08",
+          "ok": true,
+          "seq": 17,
+          "detail": null,
+          "description": "Calendario desconocido y sin plan nutricional: seguimiento no evaluable (sin alerta de sesión perdida)"
+        },
+        {
+          "id": "I.09",
+          "ok": true,
+          "seq": 18,
+          "detail": null,
+          "description": "Programa futuro (aún no iniciado): sin alerta ordinaria"
+        },
+        {
+          "id": "I.10",
+          "ok": true,
+          "seq": 19,
+          "detail": null,
+          "description": "Pausa: sin alertas (y no se cuenta como inactividad)"
+        },
+        {
+          "id": "I.11",
+          "ok": true,
+          "seq": 20,
+          "detail": null,
+          "description": "Evolución e Ignición (incluida solo nutrición sin diario): seguimiento no evaluable, nunca inactividad"
+        },
+        {
+          "id": "I.12",
+          "ok": true,
+          "seq": 21,
+          "detail": null,
+          "description": "Programa cancelado o vencido: sin alerta ordinaria"
+        },
+        {
+          "id": "I.13",
+          "ok": true,
+          "seq": 22,
+          "detail": "{\"kind\": \"STARTUP\", \"queue\": \"CONTACT\", \"card_key\": \"inactivity:<uuid>:1791781200000\", \"category\": \"INACTIVITY\", \"evidence\": {\"zone\": \"America/Bogota\", \"hours\": 324, \"anchor\": \"2026-10-12T05:00:00+00:00\", \"startup\": true, \"expected\": {\"training_schedule\": true}, \"anchor_kind\": \"PROGRAM_START\", \"program_day\": 14, \"last_training_at\": null, \"last_declaration_at\": null}, \"priority\": 20, \"athlete_id\": \"<uuid>\", \"fact_stamp\": \"1791781200000\", \"program_id\": \"<uuid>\", \"occurred_at\": \"2026-10-12T05:00:00+00:00\", \"athlete_name\": \"F0 f4-a3\", \"athlete_plan\": \"ELITE\", \"athlete_user_id\": \"<uuid>\"}",
+          "description": "Día 14: episodio de arranque en la cola de contacto (prioridad administrativa 20, no «riesgo»)"
+        },
+        {
+          "id": "I.14",
+          "ok": true,
+          "seq": 23,
+          "detail": "{\"kind\": \"STARTUP\", \"queue\": \"CONTACT\", \"card_key\": \"inactivity:<uuid>:1791781200000\", \"category\": \"INACTIVITY\", \"evidence\": {\"zone\": \"America/Bogota\", \"hours\": 324, \"anchor\": \"2026-10-12T05:00:00+00:00\", \"startup\": true, \"expected\": {\"training_schedule\": true}, \"anchor_kind\": \"PROGRAM_START\", \"program_day\": 14, \"last_training_at\": null, \"last_declaration_at\": null}, \"priority\": 20, \"athlete_id\": \"<uuid>\", \"fact_stamp\": \"1791781200000\", \"program_id\": \"<uuid>\", \"occurred_at\": \"2026-10-12T05:00:00+00:00\", \"athlete_name\": \"F0 f4-a3\", \"athlete_plan\": \"ELITE\", \"athlete_user_id\": \"<uuid>\"} / {\"kind\": \"ONGOING\", \"queue\": \"RECORDS\", \"card_key\": \"inactivity:<uuid>:1791781200000\", \"category\": \"INACTIVITY\", \"evidence\": {\"zone\": \"America/Bogota\", \"hours\": 348, \"anchor\": \"2026-10-12T05:00:00+00:00\", \"startup\": false, \"expected\": {\"training_schedule\": true}, \"anchor_kind\": \"PROGRAM_START\", \"program_day\": 15, \"last_training_at\": null, \"last_declaration_at\": null}, \"priority\": 40, \"athlete_id\": \"<uuid>\", \"fact_stamp\": \"1791781200000\", \"program_id\": \"<uuid>\", \"occurred_at\": \"2026-10-12T05:00:00+00:00\", \"athlete_name\": \"F0 f4-a3\", \"athlete_plan\": \"ELITE\", \"athlete_user_id\": \"<uuid>\"}",
+          "description": "Día 15: misma clave de episodio, ahora en Registros con prioridad 40 (no es una tarjeta nueva)"
+        },
+        {
+          "id": "I.15",
+          "ok": true,
+          "seq": 24,
+          "detail": null,
+          "description": "Nueva actividad resuelve el episodio (sin tarjeta de inactividad)"
+        },
+        {
+          "id": "I.16",
+          "ok": true,
+          "seq": 25,
+          "detail": "inactivity:<uuid>:1793077200000",
+          "description": "Una inactividad posterior es un episodio nuevo (otra clave)"
+        },
+        {
+          "id": "P.01",
+          "ok": true,
+          "seq": 26,
+          "detail": "[{\"zone\": \"America/Bogota\", \"stamp\": \"<uuid>:56\", \"ends_on\": \"2027-01-04\", \"category\": \"MILESTONE\", \"milestone\": 56, \"starts_on\": \"2026-10-12\", \"program_id\": \"<uuid>\", \"occurred_at\": \"2026-12-07T05:00:00+00:00\", \"complete_days\": 69, \"days_with_records\": 2, \"sessions_recorded\": 1}]",
+          "description": "Renovación (12 semanas): no antes de fin − 14 días"
+        },
+        {
+          "id": "P.02",
+          "ok": true,
+          "seq": 27,
+          "detail": "{\"zone\": \"America/Bogota\", \"stamp\": \"<uuid>:1799038800\", \"ends_at\": \"2027-01-04T05:00:00+00:00\", \"ends_on\": \"2027-01-04\", \"category\": \"RENEWAL\", \"starts_on\": \"2026-10-12\", \"program_id\": \"<uuid>\", \"occurred_at\": \"2026-12-21T05:00:00+00:00\", \"window_from\": \"2026-12-21T05:00:00+00:00\", \"long_program\": true, \"duration_days\": 84, \"program_status\": \"ACTIVE\", \"remaining_days\": 14, \"window_from_on\": \"2026-12-21\"}",
+          "description": "Renovación exacta: desde fin − 14 días, con días restantes (14), fecha de fin y zona; sin cobro ni renovación automática"
+        },
+        {
+          "id": "P.03",
+          "ok": true,
+          "seq": 28,
+          "detail": null,
+          "description": "Programa corto (4 semanas): ventana desde el 80 % (22 d 9 h 36 min)"
+        },
+        {
+          "id": "P.04",
+          "ok": true,
+          "seq": 29,
+          "detail": null,
+          "description": "En pausa: la fecha de fin no se amplía (misma ventana y mismo fin) y no hay hito"
+        },
+        {
+          "id": "P.05",
+          "ok": true,
+          "seq": 30,
+          "detail": null,
+          "description": "Vencido reciente: ventana configurable de 14 días (día 13 sí, día 14 no)"
+        },
+        {
+          "id": "P.06",
+          "ok": true,
+          "seq": 31,
+          "detail": null,
+          "description": "Renovación confirmada (programa posterior): resuelve el vencido"
+        },
+        {
+          "id": "P.07",
+          "ok": true,
+          "seq": 32,
+          "detail": null,
+          "description": "Programa cancelado: sin recordatorio de renovación ni de vencido"
+        },
+        {
+          "id": "P.08",
+          "ok": true,
+          "seq": 33,
+          "detail": null,
+          "description": "Hito 27/28: sin datos de registro celebra solo el tiempo (0 sesiones, 0 días con registro); con 28 días completos sí"
+        },
+        {
+          "id": "P.09",
+          "ok": true,
+          "seq": 34,
+          "detail": "{\"zone\": \"America/Bogota\", \"stamp\": \"<uuid>:56\", \"ends_on\": \"2027-01-04\", \"category\": \"MILESTONE\", \"milestone\": 56, \"starts_on\": \"2026-10-12\", \"program_id\": \"<uuid>\", \"occurred_at\": \"2026-12-07T05:00:00+00:00\", \"complete_days\": 56, \"days_with_records\": 2, \"sessions_recorded\": 1}",
+          "description": "Hito 55/56 con datos: el último pertinente (56) con sesiones y días registrados; ninguno a 55"
+        },
+        {
+          "id": "M.01",
+          "ok": true,
+          "seq": 35,
+          "detail": "[{\"rule\": \"f4-coverage-drop-1\", \"zone\": \"America/Bogota\", \"scope\": \"NUTRITION\", \"last_week\": \"2026-11-30\", \"prev_week\": \"2026-11-23\", \"last_planned\": 7, \"prev_planned\": 7, \"unknown_days\": 0, \"last_registered\": 5, \"prev_registered\": 7}]",
+          "description": "Tendencia: caída de comidas 7/7 → 5/7 (≥ 20 pp, ≥ 5 previstos) con denominadores visibles; entrenos 7/7 → 6/7 no alerta"
+        },
+        {
+          "id": "M.05",
+          "ok": true,
+          "seq": 36,
+          "detail": "{\"kind\": \"NUTRITION\", \"queue\": \"RECORDS\", \"card_key\": \"coverage:nutrition:<uuid>:2026-11-30\", \"category\": \"COVERAGE\", \"evidence\": {\"rule\": \"f4-coverage-drop-1\", \"zone\": \"America/Bogota\", \"scope\": \"NUTRITION\", \"last_week\": \"2026-11-30\", \"prev_week\": \"2026-11-23\", \"last_planned\": 7, \"prev_planned\": 7, \"unknown_days\": 0, \"last_registered\": 5, \"prev_registered\": 7}, \"priority\": 60, \"athlete_id\": \"<uuid>\", \"fact_stamp\": \"f4-coverage-drop-1:7/7:5/7\", \"program_id\": null, \"occurred_at\": \"2026-12-07T05:00:00+00:00\", \"athlete_name\": \"F0 f4-a8\", \"athlete_plan\": \"ELITE\", \"athlete_user_id\": \"<uuid>\"}",
+          "description": "Tarjeta de tendencia (Élite, coach Élite, programa ACTIVO): Registros, prioridad 60, clave por ámbito y semana"
+        },
+        {
+          "id": "M.02",
+          "ok": true,
+          "seq": 37,
+          "detail": null,
+          "description": "NO_REALIZADO cuenta como registro en la cobertura (no como realizado)"
+        },
+        {
+          "id": "M.03",
+          "ok": true,
+          "seq": 38,
+          "detail": "[]",
+          "description": "Contexto desconocido (3 días sin previsto capturado): no aporta denominador; con 4 previstos no hay alerta"
+        },
+        {
+          "id": "M.04",
+          "ok": true,
+          "seq": 39,
+          "detail": null,
+          "description": "Registro LEGACY: se identifica y no cuenta; el futuro y el día abierto no se evalúan (solo semanas cerradas)"
+        },
+        {
+          "id": "W.01",
+          "ok": true,
+          "seq": 40,
+          "detail": null,
+          "description": "Peso: sin expectativa medible definida por el coach no hay tarjeta (ni con un pesaje ni con seis semanas comparables)"
+        },
+        {
+          "id": "D.01",
+          "ok": true,
+          "seq": 41,
+          "detail": null,
+          "description": "Claves estables y únicas por actor: ninguna tarjeta repetida en la lectura del coach Élite"
+        },
+        {
+          "id": "D.02",
+          "ok": true,
+          "seq": 42,
+          "detail": null,
+          "description": "Un programa da como máximo un hito vigente"
+        },
+        {
+          "id": "D.03",
+          "ok": true,
+          "seq": 43,
+          "detail": null,
+          "description": "Zona en bloque idéntica a la de F3 (genesis_discipline_zone sin fecha ni dispositivo; sin zona válida, UTC)"
+        }
+      ]
+    },
+    {
+      "file": "20_triage_rpc.sql",
+      "ms": 5375,
+      "results": [
+        {
+          "id": "T.01",
+          "ok": true,
+          "seq": 1,
+          "detail": "{\"ok\": true, \"plan\": \"ELITE\", \"cards\": [{\"key\": \"chat:<uuid>:<uuid>\", \"kind\": \"UNANSWERED\", \"link\": {\"path\": \"/chat\", \"athlete_user_id\": \"<uuid>\"}, \"queue\": \"CONTACT\", \"stamp\": \"dc79e19e-359d-4251-a9b0-85015bcf",
+          "description": "Coach Élite: lectura calculada en apertura (sin cron) con contadores por cola y estado y ≤ 25 tarjetas"
+        },
+        {
+          "id": "T.02",
+          "ok": true,
+          "seq": 2,
+          "detail": "{\"key\": \"chat:<uuid>:<uuid>\", \"kind\": \"UNANSWERED\", \"link\": {\"path\": \"/chat\", \"athlete_user_id\": \"<uuid>\"}, \"queue\": \"CONTACT\", \"stamp\": \"<uuid>\", \"state\": \"OPEN\", \"actions\": [\"REPLY\", \"SNOOZE\", \"DISMISS\"], \"athlete\": {\"id\": \"<uuid>\", \"name\": \"F0 f4-a2\", \"plan\": \"ELITE\"}, \"category\": \"CHAT\", \"evidence\": {\"last_at\": \"2026-12-09T11:33:01.607621+00:00\", \"first_at\": \"2026-12-09T10:33:01.607621+00:00\", \"messages\": 2}, \"priority\": 10, \"revision\": 0, \"occurred_at\": \"2026-12-09T10:33:01.607621+00:00\"}",
+          "description": "Conversación pendiente (2 mensajes del atleta tras la respuesta del coach): enlace al chat, sin texto de mensajes"
+        },
+        {
+          "id": "T.03",
+          "ok": true,
+          "seq": 3,
+          "detail": null,
+          "description": "Mensajes de comunidad no son peticiones personales (sin tarjeta para el muro)"
+        },
+        {
+          "id": "T.04",
+          "ok": true,
+          "seq": 4,
+          "detail": "{\"key\": \"womens:<uuid>\", \"kind\": \"SHARED\", \"link\": {\"tab\": \"overview\", \"path\": \"/coach/client/<uuid>\", \"athlete_user_id\": \"<uuid>\"}, \"queue\": \"CONTACT\", \"stamp\": \"<uuid>:1796815981607\", \"state\": \"OPEN\", \"actions\": [\"REVIEW\", \"SNOOZE\", \"DISMISS\"], \"athlete\": {\"id\": \"<uuid>\", \"name\": \"F0 f4-a1\", \"plan\": \"ELITE\"}, \"category\": \"WOMENS\", \"evidence\": {\"focus\": \"RECOVERY\", \"shared_at\": \"2026-12-09T11:33:01.607621+00:00\"}, \"priority\": 10, \"revision\": 0, \"occurred_at\": \"2026-12-09T11:33:01.607621+00:00\"}",
+          "description": "Women's compartido (coach Élite asignado, consentimiento activo): resumen mínimo (foco y fecha), nada del diario"
+        },
+        {
+          "id": "T.05",
+          "ok": true,
+          "seq": 5,
+          "detail": "{\"key\": \"inactivity:<uuid>:1796387581607\", \"kind\": \"STARTUP\", \"link\": {\"tab\": \"discipline\", \"path\": \"/coach/client/<uuid>\", \"athlete_user_id\": \"<uuid>\"}, \"queue\": \"CONTACT\", \"stamp\": \"1796387581607\", \"state\": \"OPEN\", \"actions\": [\"REVIEW\", \"REQUEST_INFO\", \"SNOOZE\", \"DISMISS\"], \"athlete\": {\"id\": \"<uuid>\", \"name\": \"F0 f4-a1\", \"plan\": \"ELITE\"}, \"category\": \"INACTIVITY\", \"evidence\": {\"zone\": \"America/Bogota\", \"hours\": 120, \"anchor\": \"2026-12-04T12:33:01.607621+00:00\", \"startup\": true, \"expected\": {\"training_schedule\": true}, \"anchor_kind\": \"PROGRAM_START\", \"program_day\": 6}, \"priority\": 20, \"revision\": 0, \"program_id\": \"<uuid>\", \"occurred_at\": \"2026-12-04T12:33:01.607621+00:00\"}",
+          "description": "Episodio sin registro en arranque (día 6): cola de contacto, motivo y fecha concretos, enlace a Seguimiento"
+        },
+        {
+          "id": "T.06",
+          "ok": true,
+          "seq": 6,
+          "detail": null,
+          "description": "Sin UUID como texto principal: la tarjeta lleva nombre del atleta; Élite activo (A2) sin inactividad"
+        },
+        {
+          "id": "T.07",
+          "ok": true,
+          "seq": 7,
+          "detail": "{\"ok\": true, \"plan\": \"EVOLUCION\", \"cards\": [{\"key\": \"goal_change:<uuid>\", \"kind\": \"PENDING_COACH\", \"link\": {\"tab\": \"overview\", \"path\": \"/coach/client/<uuid>\", \"athlete_user_id\": \"<uuid>\"}, \"queue\": \"REVIEWS\", \"stamp\": \"1\", \"state\": \"OPEN\", \"actions\": [\"REVIEW\", \"SNOOZE\", \"DISMISS\"], \"athlete\": {\"id\": \"f30dc8c",
+          "description": "Coach Evolución: propuesta F2 «borrador sin menú» (nunca «lista para aprobar») y cambio de objetivo; sin Women's ni Disciplina"
+        },
+        {
+          "id": "T.08",
+          "ok": true,
+          "seq": 8,
+          "detail": "{\"ok\": true, \"plan\": \"IGNICION\", \"cards\": [{\"key\": \"routine:<uuid>\", \"kind\": \"PENDING_AUDIT\", \"link\": {\"tab\": \"training\", \"path\": \"/coach/client/<uuid>\", \"athlete_user_id\": \"<uuid>\"}, \"queue\": \"REVIEWS\", \"stamp\": \"d41d8cd98f00b204e9800998ecf8427e\", \"state\": \"OPEN\", \"actions\": [\"REVIEW\", \"SNOOZE\", \"DISMISS\"], ",
+          "description": "Coach Ignición: rutina por auditar (básica); sin propuestas ni fin de versión nutricional; seguimiento no evaluable"
+        },
+        {
+          "id": "T.09",
+          "ok": true,
+          "seq": 9,
+          "detail": null,
+          "description": "Coach ajeno: nada de los atletas de otro coach (0 tarjetas, 0 no evaluables)"
+        },
+        {
+          "id": "T.10",
+          "ok": true,
+          "seq": 10,
+          "detail": "ERR:42501:GENESIS_TRIAGE_ACCESS_DENIED",
+          "description": "Super Admin: sin bandeja (conserva su contrato; sin acceso privado nuevo)"
+        },
+        {
+          "id": "T.11",
+          "ok": true,
+          "seq": 11,
+          "detail": "ERR:42501:GENESIS_TRIAGE_ACCESS_DENIED",
+          "description": "Atleta: sin bandeja del coach"
+        },
+        {
+          "id": "T.12",
+          "ok": true,
+          "seq": 12,
+          "detail": "ERR:42501:GENESIS_TRIAGE_AUTH_REQUIRED",
+          "description": "Sin identidad: rechazado"
+        },
+        {
+          "id": "T.13",
+          "ok": true,
+          "seq": 13,
+          "detail": null,
+          "description": "Permisos mínimos: anon sin EXECUTE; authenticated sin acceso a funciones privadas ni tablas de F4"
+        },
+        {
+          "id": "T.14",
+          "ok": true,
+          "seq": 14,
+          "detail": null,
+          "description": "Parámetros manipulados: coach_id del navegador ignorado; filtros, límite y cursor inválidos rechazados"
+        },
+        {
+          "id": "T.15",
+          "ok": true,
+          "seq": 15,
+          "detail": "{\"ok\": true, \"plan\": \"ELITE\", \"cards\": [{\"key\": \"chat:<uuid>:<uuid>\", \"kind\": \"UNANSWERED\", \"link\": {\"path\": \"/chat\", \"athlete_user_id\": \"<uuid>\"}, \"queue\": \"CONTACT\", \"stamp\": \"dc79e19e-359d-4251-a9b0-85015bcf",
+          "description": "Búsqueda filtrada en servidor (tarjetas, contadores y totales) y comodines escapados"
+        },
+        {
+          "id": "T.16",
+          "ok": true,
+          "seq": 16,
+          "detail": "{\"ok\": true, \"plan\": \"ELITE\", \"cards\": [{\"key\": \"chat:<uuid>:<uuid>\", \"kind\": \"UNANSWERED\", \"link\": {\"path\": \"/chat\", \"athlete_user_id\": \"<uuid>\"}, \"queue\": \"CONTACT\", \"stamp\": \"dc79e19e-359d-4251-a9b0-85015bcf",
+          "description": "Revalidación por atleta: solo tarjetas de ese atleta; un atleta de otro coach devuelve una lectura vacía; id inválido rechazado"
+        },
+        {
+          "id": "T.17",
+          "ok": true,
+          "seq": 17,
+          "detail": "{\"ok\": true, \"plan\": \"ELITE\", \"cards\": [], \"counts\": {\"CONTACT\": {\"OPEN\": 0, \"SNOOZED\": 0, \"DISMISSED\": 0, \"INFO_REQUESTED\": 0}, \"RECORDS\": {\"OPEN\": 0, \"SNOOZED\": 0, \"DISMISSED\": 0, \"INFO_REQUESTED\":  / ERR:42501:GENESIS_REMINDERS_ACCESS_DENIED",
+          "description": "Sin acceso (cuenta del atleta suspendida): 0 tarjetas y 0 no evaluables para el coach, recordatorios rechazados; al reactivar vuelven sin escrituras"
+        },
+        {
+          "id": "L.01",
+          "ok": true,
+          "seq": 18,
+          "detail": "{\"ok\": true, \"key\": \"inactivity:<uuid>:1796387581607\", \"state\": \"SNOOZED\", \"action\": \"SNOOZE\", \"reason\": null, \"status\": \"APPLIED\", \"replayed\": false, \"revision\": 1, \"athlete_id\": \"<uuid>\", \"server_time\": \"2026-12-09T12:33:01.607621+00:00\", \"snooze_until\": \"2026-12-12T12:33:01.607621+00:00\"}",
+          "description": "Aplazar 3 días: estado SNOOZED, revisión 1, vence por tiempo del servidor (now + 72 h)"
+        },
+        {
+          "id": "L.02",
+          "ok": true,
+          "seq": 19,
+          "detail": null,
+          "description": "Misma petición repetida: mismo resultado (idempotente, replayed) y sin duplicar eventos"
+        },
+        {
+          "id": "L.03",
+          "ok": true,
+          "seq": 20,
+          "detail": "ERR:22023:GENESIS_TRIAGE_REQUEST_REUSED",
+          "description": "Mismo request_id con otro contenido: rechazado"
+        },
+        {
+          "id": "L.04",
+          "ok": true,
+          "seq": 21,
+          "detail": "{\"ok\": false, \"key\": \"inactivity:<uuid>:1796387581607\", \"action\": \"DISMISS\", \"status\": \"CONFLICT\", \"replayed\": false, \"athlete_id\": \"<uuid>\", \"server_time\": \"2026-12-09T12:33:01.607621+00:00\", \"current_state\": \"SNOOZED\", \"current_revision\": 1}",
+          "description": "Acción con revisión antigua (otra sesión ya decidió): CONFLICT sin cambios"
+        },
+        {
+          "id": "L.05",
+          "ok": true,
+          "seq": 22,
+          "detail": null,
+          "description": "Aplazada: fuera de abiertas, en el filtro SNOOZED con su vencimiento; contadores coherentes"
+        },
+        {
+          "id": "L.06",
+          "ok": true,
+          "seq": 23,
+          "detail": null,
+          "description": "Aplazamiento vencido: vuelve a abierta (misma revisión 1, sin escribir en la lectura)"
+        },
+        {
+          "id": "L.07",
+          "ok": true,
+          "seq": 24,
+          "detail": "{\"ok\": true, \"key\": \"inactivity:<uuid>:1796387581607\", \"state\": \"DISMISSED\", \"action\": \"DISMISS\", \"reason\": \"HANDLED\", \"status\": \"APPLIED\", \"replayed\": false, \"revision\": 2, \"athlete_id\": \"<uuid>\", \"server_time\": \"2026-12-09T12:33:01.607621+00:00\", \"snooze_until\": null}",
+          "description": "Descartar: no borra la fuente (programa y calendario intactos) y no envía nada"
+        },
+        {
+          "id": "L.08",
+          "ok": true,
+          "seq": 25,
+          "detail": "{\"ok\": true, \"key\": \"inactivity:<uuid>:1796387581607\", \"state\": \"OPEN\", \"action\": \"REOPEN\", \"reason\": null, \"status\": \"APPLIED\", \"replayed\": false, \"revision\": 3, \"athlete_id\": \"<uuid>\", \"server_time\": \"2026-12-09T12:33:01.607621+00:00\", \"snooze_until\": null}",
+          "description": "Reabrir: estado OPEN con revisión 3"
+        },
+        {
+          "id": "L.09",
+          "ok": true,
+          "seq": 26,
+          "detail": "{\"ok\": true, \"key\": \"chat:<uuid>:<uuid>\", \"state\": \"DISMISSED\", \"action\": \"DISMISS\", \"reason\": \"ACKNOWLEDGED\", \"status\": \"APPLIED\", \"replayed\": false, \"revision\": 1, \"athlete_id\": \"<uuid>\", \"server_time\": \"2026-12-09T12:33:01.607621+00:00\", \"snooze_until\": null}",
+          "description": "Chat: descartar es un acuse administrativo (ACKNOWLEDGED), no una respuesta ni un mensaje"
+        },
+        {
+          "id": "L.10",
+          "ok": true,
+          "seq": 27,
+          "detail": "{\"key\": \"chat:<uuid>:<uuid>\", \"kind\": \"UNANSWERED\", \"link\": {\"path\": \"/chat\", \"athlete_user_id\": \"<uuid>\"}, \"queue\": \"CONTACT\", \"stamp\": \"<uuid>\", \"state\": \"OPEN\", \"actions\": [\"REPLY\", \"SNOOZE\", \"DISMISS\"], \"athlete\": {\"id\": \"<uuid>\", \"name\": \"F0 f4-a2\", \"plan\": \"ELITE\"}, \"category\": \"CHAT\", \"evidence\": {\"last_at\": \"2026-12-09T12:23:01.607621+00:00\", \"first_at\": \"2026-12-09T10:33:01.607621+00:00\", \"messages\": 3}, \"priority\": 10, \"revision\": 1, \"occurred_at\": \"2026-12-09T10:33:01.607621+00:00\"}",
+          "description": "Un mensaje nuevo del atleta reabre la conversación (mismo episodio, sello nuevo, 3 mensajes)"
+        },
+        {
+          "id": "L.11",
+          "ok": true,
+          "seq": 28,
+          "detail": "{\"ok\": false, \"key\": \"chat:<uuid>:<uuid>\", \"action\": \"SNOOZE\", \"status\": \"STALE\", \"replayed\": false, \"athlete_id\": \"<uuid>\", \"server_time\": \"2026-12-09T12:33:01.607621+00:00\", \"current_stamp\": \"<uuid>\"}",
+          "description": "Acción con sello antiguo (llegó otro mensaje): STALE, sin decisión nueva"
+        },
+        {
+          "id": "L.12",
+          "ok": true,
+          "seq": 29,
+          "detail": "{\"ok\": false, \"key\": \"chat:<uuid>:<uuid>\", \"action\": \"SNOOZE\", \"status\": \"SOURCE_RESOLVED\", \"replayed\": false, \"athlete_id\": \"<uuid>\", \"server_time\": \"2026-12-09T12:33:01.607621+00:00\"}",
+          "description": "La respuesta del coach resuelve la conversación; una acción sobre ella devuelve SOURCE_RESOLVED"
+        },
+        {
+          "id": "L.13",
+          "ok": true,
+          "seq": 30,
+          "detail": null,
+          "description": "Women's revocado: sin tarjeta en la siguiente lectura y la acción pendiente devuelve SOURCE_RESOLVED"
+        },
+        {
+          "id": "L.14",
+          "ok": true,
+          "seq": 31,
+          "detail": "{\"ok\": true, \"plan\": \"ELITE\", \"cards\": [{\"key\": \"inactivity:<uuid>:1796387581607\", \"kind\": \"STARTUP\", \"link\": {\"tab\": \"discipline\", \"path\": \"/coach/client/<uuid>\", \"athlete_user_id\": \"<uuid>\"}, \"queue\": \"CONTAC",
+          "description": "Cambio de coach: el nuevo ve el episodio ABIERTO (revisión 0), no el descarte del anterior; Women's no se transfiere"
+        },
+        {
+          "id": "L.15",
+          "ok": true,
+          "seq": 32,
+          "detail": "{\"ok\": true, \"key\": \"proposal:<uuid>\", \"state\": \"DISMISSED\", \"action\": \"DISMISS\", \"reason\": \"HANDLED\", \"status\": \"APPLIED\", \"replayed\": false, \"revision\": 1, \"athlete_id\": \"<uuid>\", \"server_time\": \"2026-12-09T12:33:01.607621+00:00\", \"snooze_until\": null}",
+          "description": "Descartar la tarjeta de una propuesta F2 no aprueba ni rechaza: la propuesta sigue READY (misma revisión)"
+        },
+        {
+          "id": "L.16",
+          "ok": true,
+          "seq": 33,
+          "detail": null,
+          "description": "Propuesta sustituida (SUPERSEDED): sin tarjeta; acción pendiente → SOURCE_RESOLVED, sin decisión nueva"
+        },
+        {
+          "id": "L.17",
+          "ok": true,
+          "seq": 34,
+          "detail": "{\"key\": \"proposal:<uuid>\", \"kind\": \"PENDING_CALCULATION\", \"link\": {\"tab\": \"nutrition\", \"path\": \"/coach/client/<uuid>\", \"athlete_user_id\": \"<uuid>\"}, \"queue\": \"REVIEWS\", \"stamp\": \"PENDING:3\", \"state\": \"OPEN\", \"actions\": [\"REVIEW\", \"SNOOZE\", \"DISMISS\"], \"athlete\": {\"id\": \"<uuid>\", \"name\": \"F0 f4-a3\", \"plan\": \"EVOLUCION\"}, \"category\": \"PROPOSAL\", \"evidence\": {\"state\": \"PENDING\", \"has_menu\": false, \"survey_revision\": 1}, \"priority\": 40, \"revision\": 1, \"program_id\": \"<uuid>\", \"occurred_at\": \"2026-12-09T12:33:01.78186+00:00\"}",
+          "description": "Un hecho nuevo (otra revisión de la propuesta) no hereda el descarte: abierta como «pendiente sin cálculo»"
+        },
+        {
+          "id": "L.18",
+          "ok": true,
+          "seq": 35,
+          "detail": "OK:{\"ok\": false, \"key\": \"proposal:<uuid>\", \"action\": \"REQUEST_INFO\", \"status\": \"NOT_ALLOWED\", \"replayed\": false, \"athlete_id\": \"<uuid>\", \"server_time\": \"2026-12-09T12:33:01.607621+00:00\"}",
+          "description": "Pedir información no está disponible para propuestas (sin aprobaciones ni rechazos desde la bandeja)"
+        },
+        {
+          "id": "L.19",
+          "ok": true,
+          "seq": 36,
+          "detail": "OK:{\"ok\": false, \"key\": \"proposal:<uuid>\", \"action\": \"SNOOZE\", \"status\": \"SOURCE_RESOLVED\", \"replayed\": false, \"athlete_id\": \"<uuid>\", \"server_time\": \"2026-12-09T12:33:01.607621+00:00\"}",
+          "description": "Atleta de otro coach en el payload: SOURCE_RESOLVED (nunca toca decisiones ajenas)"
+        },
+        {
+          "id": "L.20",
+          "ok": true,
+          "seq": 37,
+          "detail": "25+3 / 28",
+          "description": "Paginación estable: 25 + resto, cursor con desempate por clave, sin duplicados; contador = total"
+        },
+        {
+          "id": "L.21",
+          "ok": true,
+          "seq": 38,
+          "detail": "14820",
+          "description": "Primera página por debajo de 32 KiB de JSON"
+        },
+        {
+          "id": "L.22",
+          "ok": true,
+          "seq": 39,
+          "detail": "{\"ok\": true, \"items\": [{\"ok\": true, \"key\": \"goal_ambiguous:<uuid>\", \"state\": \"SNOOZED\", \"reason\": null, \"status\": \"APPLIED\", \"revision\": 1, \"athlete_id\": \"<uuid>\", \"snooze_until\": \"2026-12-16T12:33:01.607621+00:00\"}, {\"ok\": true, \"key\": \"goal_ambiguous:<uuid>\", \"state\": \"SNOOZED\", \"reason\": null, \"status\": \"APPLIED\", \"revision\": 1, \"athlete_id\": \"<uuid>\", \"snooze_until\": \"2026-12-16T12:33:01.607621+00:00\"}, {\"ok\": true, \"key\": \"goal_ambiguous:<uuid>\", \"state\": \"SNOOZED\", \"reason\": null, \"status\": \"APPLIED\", \"revision\": 1, \"athlete_id\": \"<uuid>\", \"snooze_until\": \"2026-12-16T12:33:01.607621+00:00\"}, {\"ok\": false, \"key\": \"chat:<uuid>:<uuid>\", \"status\": \"SOURCE_RESOLVED\", \"athlete_id\": \"<uuid>\"}], \"action\": \"BATCH\", \"replayed\": false, \"server_time\": \"2026-12-09T12:33:01.607621+00:00\", \"batch_action\": \"SNOOZE\"}",
+          "description": "Lote administrativo (aplazar 3 renovaciones): aplicado por tarjeta; el chat no entra en lotes; sin aprobaciones"
+        },
+        {
+          "id": "L.23",
+          "ok": true,
+          "seq": 40,
+          "detail": "ERR:22023:GENESIS_TRIAGE_BATCH_INVALID",
+          "description": "Lote de más de 25 elementos o con acción no administrativa: rechazado"
+        },
+        {
+          "id": "L.24",
+          "ok": true,
+          "seq": 41,
+          "detail": "27/OK:{\"plan\": \"ELITE\", \"limit\": 149, \"active\": 29, \"available\": 120, \"requires_custom_plan_study\": false}",
+          "description": "Ni lecturas ni decisiones envían mensajes ni avisos (solo los 27 avisos de alta de programa del fixture); capacidad de F0 = conteo real"
+        },
+        {
+          "id": "A.01",
+          "ok": true,
+          "seq": 42,
+          "detail": "{\"ok\": true, \"computed\": \"ON_READ\", \"reminders\": [{\"key\": \"renewal:<uuid>\", \"stamp\": \"<uuid>:1797251581\", \"category\": \"RENEWAL\", \"evidence\": {\"zone\": \"UTC\", \"ends_on\": \"2026-12-14\", \"program_status\": \"ACTIVE\", \"remaining_days\": 5}, \"occurred_at\": \"2026-12-06T12:33:01.607621+00:00\"}, {\"key\": \"milestone:<uuid>:28\", \"stamp\": \"<uuid>:28\", \"category\": \"MILESTONE\", \"evidence\": {\"zone\": \"UTC\", \"ends_on\": \"2026-12-14\", \"milestone\": 28, \"complete_days\": 35, \"days_with_records\": 0, \"sessions_recorded\": 0}, \"occurred_at\": \"2026-12-02T00:00:00+00:00\"}], \"server_time\": \"2026-12-09T12:33:01.607621+00:00\"}",
+          "description": "Atleta: sus recordatorios (renovación con días restantes e hito de 28 días), sin puntuaciones ni promesas"
+        },
+        {
+          "id": "A.02",
+          "ok": true,
+          "seq": 43,
+          "detail": "OK:{\"ok\": true, \"key\": \"milestone:<uuid>:28\", \"status\": \"APPLIED\", \"replayed\": false, \"revision\": 1, \"server_time\": \"2026-12-09T12:33:01.607621+00:00\"}",
+          "description": "Descartar el hito: idempotente (repetir la petición y descartar otra vez no cambia nada)"
+        },
+        {
+          "id": "A.03",
+          "ok": true,
+          "seq": 44,
+          "detail": null,
+          "description": "Independiente del coach: la tarjeta del hito del coach sigue abierta"
+        },
+        {
+          "id": "A.04",
+          "ok": true,
+          "seq": 45,
+          "detail": null,
+          "description": "Atleta: no descarta recordatorios ajenos; coach no usa el RPC del atleta; sin identidad, rechazado"
+        },
+        {
+          "id": "A.05",
+          "ok": true,
+          "seq": 46,
+          "detail": "{\"ok\": true, \"computed\": \"ON_READ\", \"reminders\": [{\"key\": \"return:<uuid>:1796387581607\", \"stamp\": \"1796387581607\", \"category\": \"RETURN\", \"evidence\": {\"since\": \"2026-12-04T12:33:01.607621+00:00\"}, \"occurred_at\": \"2026-12-04T12:33:01.607621+00:00\"}], \"server_time\": \"2026-12-09T12:33:01.607621+00:00\"}",
+          "description": "Élite sin registros: recordatorio amable de retorno (descartable), sin culpas ni puntuación"
+        },
+        {
+          "id": "C.01",
+          "ok": true,
+          "seq": 47,
+          "detail": "[{\"id\": \"<uuid>\", \"plan\": \"ELITE\", \"limit\": 149, \"full_name\": \"F0 f4-cx\", \"created_at\": \"2026-12-09T12:33:01.607621+00:00\", \"active_athletes\": 0}]",
+          "description": "Coaches referidos: conteo canónico de F0 y tope del plan (no la columna heredada)"
+        },
+        {
+          "id": "C.02",
+          "ok": true,
+          "seq": 48,
+          "detail": null,
+          "description": "Columnas heredadas marcadas LEGACY, sin nuevo contador editable ni disparador"
+        },
+        {
+          "id": "C.03",
+          "ok": true,
+          "seq": 49,
+          "detail": "ERR:42501:GENESIS_CAPACITY_COACH_REQUIRED",
+          "description": "Lector canónico solo para coaches"
+        }
+      ]
+    }
+  ]
+}

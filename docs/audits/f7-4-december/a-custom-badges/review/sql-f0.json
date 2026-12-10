@@ -1,0 +1,837 @@
+{
+  "target": "staging",
+  "at": "2026-12-09T12:31:31.779Z",
+  "report": [
+    {
+      "file": "10_characterization.sql",
+      "ms": 4354,
+      "results": [
+        {
+          "id": "C1.1",
+          "ok": true,
+          "seq": 1,
+          "detail": "OK:SUPER_ADMIN",
+          "description": "Super Admin: rol SUPER_ADMIN desde el token"
+        },
+        {
+          "id": "C1.2",
+          "ok": true,
+          "seq": 2,
+          "detail": "OK:COACH/IGNICION",
+          "description": "Coach Ignición: rol y plan propios"
+        },
+        {
+          "id": "C1.3",
+          "ok": true,
+          "seq": 3,
+          "detail": "OK:COACH/EVOLUCION",
+          "description": "Coach Evolución: rol y plan propios"
+        },
+        {
+          "id": "C1.4",
+          "ok": true,
+          "seq": 4,
+          "detail": "OK:COACH/ELITE",
+          "description": "Coach Élite: rol y plan propios"
+        },
+        {
+          "id": "C1.5",
+          "ok": true,
+          "seq": 5,
+          "detail": "OK:ATHLETE/IGNICION",
+          "description": "Atleta Ignición: rol y plan propios"
+        },
+        {
+          "id": "C1.6",
+          "ok": true,
+          "seq": 6,
+          "detail": "OK:ATHLETE/EVOLUCION",
+          "description": "Atleta Evolución: rol y plan propios"
+        },
+        {
+          "id": "C1.7",
+          "ok": true,
+          "seq": 7,
+          "detail": "OK:ATHLETE/ELITE",
+          "description": "Atleta Élite: rol y plan propios"
+        },
+        {
+          "id": "C1.8",
+          "ok": true,
+          "seq": 8,
+          "detail": "OK:NONE",
+          "description": "Sesión sin identidad: sin rol"
+        },
+        {
+          "id": "C2.1",
+          "ok": true,
+          "seq": 9,
+          "detail": "OK:{\"plan_id\": \"<uuid>\", \"program_id\": \"<uuid>\", \"selected_at\": \"2026-12-09T12:31:18.282271+00:00\", \"selected_by\": \"<uuid>\", \"selection_revision\": 1, \"selected_version_id\": \"<uuid>",
+          "description": "Coach Élite selecciona la versión aprobada v1"
+        },
+        {
+          "id": "C2.2",
+          "ok": true,
+          "seq": 10,
+          "detail": "OK:{\"state\": \"EFFECTIVE\", \"plan_id\": \"<uuid>\", \"scheduled\": [], \"program_id\": \"<uuid>\", \"evaluated_at\": \"2026-12-09T12:31:17.98293+00:00\", \"effective_plan\": {\"meals\": [{\"id\": \"<uuid>\", \"items\": [{\"id\": \"a4f1aa9",
+          "description": "Atleta: el plan vigente es v1 (aprobada y seleccionada), no el borrador v2"
+        },
+        {
+          "id": "C2.3",
+          "ok": true,
+          "seq": 11,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_APPROVED_REQUIRED",
+          "description": "Seleccionar un borrador se rechaza"
+        },
+        {
+          "id": "C2.4",
+          "ok": true,
+          "seq": 12,
+          "detail": "OK:DRAFT",
+          "description": "El borrador v2 sigue como borrador para el coach"
+        },
+        {
+          "id": "C3.1",
+          "ok": true,
+          "seq": 13,
+          "detail": "OK:{\"ok\": true, \"item\": {\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": 1, \"revision\": 1, \"context_id\": \"<uuid>\", \"meal_title\": \"F0 meal\", \"declared_at\": \"2026-12-09T12:31:18.397042+00:00\", \"version_number\": 1, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}, \"record\": {\"meals\": [{\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": 1, \"revision\": 1, \"context_id\": \"<uuid>\", \"meal_title\": \"F0 meal\", \"declared_at\": \"2026-12-09T12:31:18.397042+00:00\", \"version_number\": 1, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}], \"extras\": [], \"source\": \"MANUAL_DISCIPLINE\", \"revision\": 1, \"time_zone\": \"America/New_York\", \"created_at\": \"2026-12-09T12:31:18.418072+00:00\", \"local_date\": \"2026-12-09\", \"last_updated\": \"2026-12-09T12:31:18.397042+00:00\", \"schema_version\": 5}, \"item_key\": \"meal:<uuid>:<uuid>\", \"replayed\": false, \"local_date\": \"2026-12-09\", \"day_revision\": 1}",
+          "description": "Disciplina acepta comidas de la versión vigente v1 (vía F3) y el camino antiguo está retirado"
+        },
+        {
+          "id": "C3.2",
+          "ok": true,
+          "seq": 14,
+          "detail": "OK:<uuid>",
+          "description": "El registro diario guarda la versión vigente v1"
+        },
+        {
+          "id": "C3.3",
+          "ok": true,
+          "seq": 15,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_MEAL_NOT_PLANNED",
+          "description": "Disciplina rechaza comidas de un borrador (v2)"
+        },
+        {
+          "id": "C4.1",
+          "ok": true,
+          "seq": 16,
+          "detail": "OK:1",
+          "description": "Atleta lee su sesión guardada"
+        },
+        {
+          "id": "C4.2",
+          "ok": true,
+          "seq": 17,
+          "detail": "ERR:42501:permission denied for table athlete_training_sessions",
+          "description": "Atleta no puede editar la sesión"
+        },
+        {
+          "id": "C4.3",
+          "ok": true,
+          "seq": 18,
+          "detail": "ERR:42501:permission denied for table athlete_training_sessions",
+          "description": "Atleta no puede borrar la sesión"
+        },
+        {
+          "id": "C4.4",
+          "ok": true,
+          "seq": 19,
+          "detail": "ERR:42501:permission denied for table athlete_training_sessions",
+          "description": "Atleta no puede insertar sesiones directamente"
+        },
+        {
+          "id": "C4.5",
+          "ok": true,
+          "seq": 20,
+          "detail": "OK:1",
+          "description": "Coach asignado lee la sesión"
+        },
+        {
+          "id": "C4.6",
+          "ok": true,
+          "seq": 21,
+          "detail": "ERR:42501:permission denied for table athlete_training_sessions",
+          "description": "Coach asignado no puede editarla"
+        },
+        {
+          "id": "C4.7",
+          "ok": true,
+          "seq": 22,
+          "detail": "OK:0",
+          "description": "Coach ajeno no ve la sesión"
+        },
+        {
+          "id": "C4.8",
+          "ok": true,
+          "seq": 23,
+          "detail": null,
+          "description": "La sesión conserva su contenido original"
+        },
+        {
+          "id": "C5.1",
+          "ok": true,
+          "seq": 24,
+          "detail": "OK:",
+          "description": "Atleta registra su diario privado"
+        },
+        {
+          "id": "C5.2",
+          "ok": true,
+          "seq": 25,
+          "detail": "OK:1",
+          "description": "Atleta lee su diario"
+        },
+        {
+          "id": "C5.3",
+          "ok": true,
+          "seq": 26,
+          "detail": "OK:false",
+          "description": "Coach asignado sin consentimiento: no disponible"
+        },
+        {
+          "id": "C5.4",
+          "ok": true,
+          "seq": 27,
+          "detail": "OK:{\"requestId\": \"<uuid>\", \"deduplicated\": false, \"shareSummary\": true, \"professionalReview\": false}",
+          "description": "Atleta comparte un tema con su coach"
+        },
+        {
+          "id": "C5.5",
+          "ok": true,
+          "seq": 28,
+          "detail": "OK:{\"share\": {\"focus\": \"TRAINING\", \"summary\": {\"symptomDays\": 1, \"observedDays\": 1, \"averageEnergy\": 3.0, \"averageRecovery\": 4.0}, \"response\": null, \"sharedAt\": \"2026-12-09T12:31:17.98293+00:00\", \"requestId\": \"<uuid>\", \"respondedAt\": null, \"shareSummary\": true, \"profess",
+          "description": "Coach asignado ve solo lo compartido (sin diario completo)"
+        },
+        {
+          "id": "C5.6",
+          "ok": true,
+          "seq": 29,
+          "detail": "OK:false",
+          "description": "Super Admin no lee el diario"
+        },
+        {
+          "id": "C5.7",
+          "ok": true,
+          "seq": 30,
+          "detail": "OK:false",
+          "description": "Coach ajeno no lee el diario"
+        },
+        {
+          "id": "C5.8",
+          "ok": true,
+          "seq": 31,
+          "detail": "ERR:42501:permission denied for table womens_performance_checkins",
+          "description": "Tabla privada inaccesible para el coach"
+        },
+        {
+          "id": "C5.9",
+          "ok": true,
+          "seq": 32,
+          "detail": "ERR:42501:permission denied for table womens_performance_checkins",
+          "description": "Tabla privada inaccesible para Super Admin"
+        },
+        {
+          "id": "C6.1",
+          "ok": true,
+          "seq": 33,
+          "detail": "OK:1",
+          "description": "Coach asignado ve el perfil"
+        },
+        {
+          "id": "C6.2",
+          "ok": true,
+          "seq": 34,
+          "detail": "OK:0",
+          "description": "Coach ajeno no ve el perfil"
+        },
+        {
+          "id": "C6.3",
+          "ok": true,
+          "seq": 35,
+          "detail": "OK:0",
+          "description": "Coach ajeno no ve el programa"
+        },
+        {
+          "id": "C6.4",
+          "ok": true,
+          "seq": 36,
+          "detail": "OK:0",
+          "description": "Coach ajeno no ve los registros diarios"
+        },
+        {
+          "id": "C6.5",
+          "ok": true,
+          "seq": 37,
+          "detail": "OK:0",
+          "description": "Coach ajeno no puede editar el perfil"
+        },
+        {
+          "id": "C6.6",
+          "ok": true,
+          "seq": 38,
+          "detail": "ERR:P0001:GENESIS_PROGRAM_COACH_NOT_ASSIGNED",
+          "description": "Coach ajeno no puede activar un programa"
+        },
+        {
+          "id": "C6.7",
+          "ok": true,
+          "seq": 39,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_COACH_FORBIDDEN",
+          "description": "Coach ajeno no puede crear nutrición"
+        },
+        {
+          "id": "C6.8",
+          "ok": true,
+          "seq": 40,
+          "detail": "OK:1",
+          "description": "Coach Élite asignado lee los registros diarios"
+        }
+      ]
+    },
+    {
+      "file": "20_plan_caps_permissions.sql",
+      "ms": 4756,
+      "results": [
+        {
+          "id": "a.1",
+          "ok": true,
+          "seq": 1,
+          "detail": "OK:{\"plan\": \"IGNICION\", \"limit\": 5, \"active\": 4, \"available\": 1, \"requires_custom_plan_study\": false}",
+          "description": "Capacidad informada por el servidor: tope 5, 4 activos"
+        },
+        {
+          "id": "a.2",
+          "ok": true,
+          "seq": 2,
+          "detail": "OK:{\"ok\": true, \"status\": \"ACTIVE\", \"ends_at\": \"2027-01-06T12:31:25.892434+00:00\", \"coach_id\": \"<uuid>\", \"starts_at\": \"2026-12-09T12:31:25.892434+00:00\", \"athlete_id\": \"<uuid>\", \"program_id\": \"<uuid>\", \"package",
+          "description": "Activar el atleta n.º 5 se permite"
+        },
+        {
+          "id": "a.3",
+          "ok": true,
+          "seq": 3,
+          "detail": "ERR:P0001:GENESIS_COACH_ATHLETE_LIMIT_REACHED",
+          "description": "Activar el atleta n.º 6 se bloquea en servidor"
+        },
+        {
+          "id": "a.4",
+          "ok": true,
+          "seq": 4,
+          "detail": null,
+          "description": "El bloqueo no dejó un programa a medias para el n.º 6"
+        },
+        {
+          "id": "a.5",
+          "ok": true,
+          "seq": 5,
+          "detail": "ERR:P0001:GENESIS_INVITE_PACKAGE_NOT_AUTHORIZED",
+          "description": "Ignición no emite invitaciones Evolución"
+        },
+        {
+          "id": "a.6",
+          "ok": true,
+          "seq": 6,
+          "detail": "OK:IGNICION",
+          "description": "Ignición sí emite invitaciones Ignición"
+        },
+        {
+          "id": "a.7",
+          "ok": true,
+          "seq": 7,
+          "detail": "ERR:P0001:GENESIS_AUTH: B2B IGNICION cannot override athlete training or nutrition",
+          "description": "Ignición no edita el entrenamiento (gestión básica)"
+        },
+        {
+          "id": "a.8",
+          "ok": true,
+          "seq": 8,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_COACH_FORBIDDEN",
+          "description": "Ignición no crea versiones nutricionales (solo lectura)"
+        },
+        {
+          "id": "b.1",
+          "ok": true,
+          "seq": 9,
+          "detail": "OK:{\"ok\": true, \"status\": \"ACTIVE\", \"ends_at\": \"2027-01-06T12:31:25.892434+00:00\", \"coach_id\": \"<uuid>\", \"starts_at\": \"2026-12-09T12:31:25.892434+00:00\", \"athlete_id\": \"<uuid>\", \"program_id\": \"<uuid>\", \"package",
+          "description": "Activar el atleta n.º 15 se permite"
+        },
+        {
+          "id": "b.2",
+          "ok": true,
+          "seq": 10,
+          "detail": "ERR:P0001:GENESIS_COACH_ATHLETE_LIMIT_REACHED",
+          "description": "Activar el atleta n.º 16 se bloquea en servidor"
+        },
+        {
+          "id": "b.3",
+          "ok": true,
+          "seq": 11,
+          "detail": "OK:{\"plan\": \"EVOLUCION\", \"limit\": 15, \"active\": 15, \"available\": 0, \"requires_custom_plan_study\": false}",
+          "description": "Capacidad: tope 15, 15 activos, 0 disponibles"
+        },
+        {
+          "id": "b.4",
+          "ok": true,
+          "seq": 12,
+          "detail": "OK:APPROVED",
+          "description": "Evolución edita y aprueba la rutina en TrainerPro"
+        },
+        {
+          "id": "b.5",
+          "ok": true,
+          "seq": 13,
+          "detail": "OK:<uuid>",
+          "description": "Evolución crea un borrador nutricional"
+        },
+        {
+          "id": "b.6",
+          "ok": true,
+          "seq": 14,
+          "detail": "OK:{\"status\": \"PENDING_REVIEW\", \"plan_id\": \"<uuid>\", \"version_id\": \"<uuid>\", \"draft_revision\": 1, \"version_number\": 1}{\"status\": \"APPROVED\", \"plan_id\": \"<uuid>\", \"version_id\": \"3ec900b6-d2be-41bb-9d67-0a6869b40",
+          "description": "Evolución envía y aprueba la versión"
+        },
+        {
+          "id": "b.7",
+          "ok": true,
+          "seq": 15,
+          "detail": "OK:{\"plan_id\": \"<uuid>\", \"program_id\": \"<uuid>\", \"selected_at\": \"2026-12-09T12:31:26.232903+00:00\", \"selected_by\": \"<uuid>\", \"selection_revision\": 1, \"selected_version_id\": \"<uuid>",
+          "description": "Evolución selecciona la versión aprobada como vigente"
+        },
+        {
+          "id": "b.8",
+          "ok": true,
+          "seq": 16,
+          "detail": "ERR:P0001:GENESIS_INVITE_PACKAGE_NOT_AUTHORIZED",
+          "description": "Evolución no emite invitaciones Élite"
+        },
+        {
+          "id": "b.9",
+          "ok": true,
+          "seq": 17,
+          "detail": "OK:EVOLUCION",
+          "description": "Evolución sí emite invitaciones Evolución"
+        },
+        {
+          "id": "b.10",
+          "ok": true,
+          "seq": 18,
+          "detail": "ERR:P0001:GENESIS_PROGRAM_PACKAGE_NOT_AUTHORIZED",
+          "description": "Evolución no activa programas Élite"
+        },
+        {
+          "id": "b.11",
+          "ok": true,
+          "seq": 19,
+          "detail": "ERR:P0001:GENESIS_AUTH: coach plan cannot assign requested athlete plan",
+          "description": "Evolución no puede subir a un atleta a Élite"
+        },
+        {
+          "id": "b.12",
+          "ok": true,
+          "seq": 20,
+          "detail": "OK:INVITE_NOT_FOUND",
+          "description": "El código Élite de un coach Evolución no se resuelve"
+        },
+        {
+          "id": "b.13",
+          "ok": true,
+          "seq": 21,
+          "detail": "ERR:P0001:INVALID_OR_UNAUTHORIZED_INVITE_CODE",
+          "description": "El alta con código Élite de un coach Evolución se rechaza"
+        },
+        {
+          "id": "b.14",
+          "ok": true,
+          "seq": 22,
+          "detail": "OK:EVOLUCION",
+          "description": "El código Evolución del mismo coach sí da de alta (control positivo)"
+        },
+        {
+          "id": "b.15",
+          "ok": true,
+          "seq": 23,
+          "detail": "OK:0",
+          "description": "Evolución no lee Disciplina (daily_logs) ni de su propio atleta"
+        },
+        {
+          "id": "b.16",
+          "ok": true,
+          "seq": 24,
+          "detail": "ERR:42501:WOMENS_PERFORMANCE_ACCESS_DENIED",
+          "description": "La atleta no puede compartir Women's con un coach Evolución"
+        },
+        {
+          "id": "b.17",
+          "ok": true,
+          "seq": 25,
+          "detail": "OK:false",
+          "description": "Evolución no lee Women's aunque exista un consentimiento previo"
+        },
+        {
+          "id": "b.18",
+          "ok": true,
+          "seq": 26,
+          "detail": "ERR:42501:permission denied for table womens_performance_shares",
+          "description": "Evolución no responde en Women's"
+        },
+        {
+          "id": "b.19",
+          "ok": true,
+          "seq": 27,
+          "detail": "ERR:42501:GENESIS_WHITE_LABEL_ELITE_REQUIRED",
+          "description": "Evolución no cambia la identidad visual (marca blanca)"
+        },
+        {
+          "id": "b.20",
+          "ok": true,
+          "seq": 28,
+          "detail": "ERR:42501:GENESIS_ELITE_COACH_REQUIRED",
+          "description": "Evolución no oculta la firma de plataforma"
+        },
+        {
+          "id": "b.21",
+          "ok": true,
+          "seq": 29,
+          "detail": "OK:1",
+          "description": "Evolución sí actualiza su nombre (no es marca blanca)"
+        },
+        {
+          "id": "c.1",
+          "ok": true,
+          "seq": 30,
+          "detail": "OK:{\"ok\": true, \"status\": \"ACTIVE\", \"ends_at\": \"2027-01-06T12:31:25.892434+00:00\", \"coach_id\": \"<uuid>\", \"starts_at\": \"2026-12-09T12:31:25.892434+00:00\", \"athlete_id\": \"<uuid>\", \"program_id\": \"<uuid>\", \"package",
+          "description": "Activar el atleta n.º 149 se permite"
+        },
+        {
+          "id": "c.2",
+          "ok": true,
+          "seq": 31,
+          "detail": "ERR:P0001:GENESIS_COACH_ATHLETE_LIMIT_REACHED",
+          "description": "Activar el atleta n.º 150 se bloquea en servidor"
+        },
+        {
+          "id": "c.3",
+          "ok": true,
+          "seq": 32,
+          "detail": "OK:{\"plan\": \"ELITE\", \"limit\": 149, \"active\": 149, \"available\": 0, \"requires_custom_plan_study\": true}",
+          "description": "Capacidad: 149/149 y requiere estudio de plan a medida"
+        },
+        {
+          "id": "c.4",
+          "ok": true,
+          "seq": 33,
+          "detail": "GENESIS_CUSTOM_PLAN_STUDY_REQUIRED {\"plan\" : \"ELITE\", \"limit\" : 149, \"active\" : 149}",
+          "description": "El rechazo n.º 150 indica estudio de plan a medida (Estudio)"
+        },
+        {
+          "id": "c.5",
+          "ok": true,
+          "seq": 34,
+          "detail": "OK:ELITE",
+          "description": "Élite emite invitaciones Élite"
+        },
+        {
+          "id": "c.6",
+          "ok": true,
+          "seq": 35,
+          "detail": "OK:1",
+          "description": "Élite lee Disciplina de su atleta"
+        },
+        {
+          "id": "c.7",
+          "ok": true,
+          "seq": 36,
+          "detail": "OK:1",
+          "description": "Élite cambia su identidad visual"
+        },
+        {
+          "id": "d.1",
+          "ok": true,
+          "seq": 37,
+          "detail": "OK:0",
+          "description": "Ajeno: no lee el perfil"
+        },
+        {
+          "id": "d.2",
+          "ok": true,
+          "seq": 38,
+          "detail": "OK:0",
+          "description": "Ajeno: no edita la rutina"
+        },
+        {
+          "id": "d.3",
+          "ok": true,
+          "seq": 39,
+          "detail": "OK:0",
+          "description": "Ajeno: no lee programas"
+        },
+        {
+          "id": "d.4",
+          "ok": true,
+          "seq": 40,
+          "detail": "OK:0",
+          "description": "Ajeno: no lee sesiones de entrenamiento"
+        },
+        {
+          "id": "d.5",
+          "ok": true,
+          "seq": 41,
+          "detail": "OK:0",
+          "description": "Ajeno: no lee Disciplina"
+        },
+        {
+          "id": "d.6",
+          "ok": true,
+          "seq": 42,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_COACH_FORBIDDEN",
+          "description": "Ajeno: no crea dietas"
+        },
+        {
+          "id": "d.7",
+          "ok": true,
+          "seq": 43,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_PROGRAM_FORBIDDEN",
+          "description": "Ajeno: no lee el plan nutricional vigente"
+        },
+        {
+          "id": "d.8",
+          "ok": true,
+          "seq": 44,
+          "detail": "OK:0",
+          "description": "Ajeno: no lee fotos del atleta"
+        },
+        {
+          "id": "d.9",
+          "ok": true,
+          "seq": 45,
+          "detail": "ERR:P0001:GENESIS_PROGRAM_COACH_NOT_ASSIGNED",
+          "description": "Ajeno: no activa ni renueva programas"
+        },
+        {
+          "id": "d.10",
+          "ok": true,
+          "seq": 46,
+          "detail": "OK:false",
+          "description": "Ajeno: no lee Women's"
+        },
+        {
+          "id": "e.1",
+          "ok": true,
+          "seq": 47,
+          "detail": "OK:false",
+          "description": "Super Admin: lectura de Women's de la atleta no disponible"
+        },
+        {
+          "id": "e.2",
+          "ok": true,
+          "seq": 48,
+          "detail": "ERR:42501:permission denied for table womens_performance_checkins",
+          "description": "Super Admin: tabla privada de diarios denegada"
+        },
+        {
+          "id": "e.3",
+          "ok": true,
+          "seq": 49,
+          "detail": "ERR:42501:permission denied for table womens_performance_shares",
+          "description": "Super Admin: tabla privada de consentimientos denegada"
+        },
+        {
+          "id": "e.4",
+          "ok": true,
+          "seq": 50,
+          "detail": "ERR:42501:WOMENS_PERFORMANCE_ACCESS_DENIED",
+          "description": "Super Admin: no responde en nombre del coach"
+        },
+        {
+          "id": "e.5",
+          "ok": true,
+          "seq": 51,
+          "detail": "OK:false",
+          "description": "Coach ajeno: lectura no disponible"
+        },
+        {
+          "id": "e.6",
+          "ok": true,
+          "seq": 52,
+          "detail": "OK:true/false",
+          "description": "Coach asignado Élite: solo lo compartido, sin diario completo"
+        },
+        {
+          "id": "f.1",
+          "ok": true,
+          "seq": 53,
+          "detail": "OK:{\"requestId\": \"<uuid>\", \"deduplicated\": false, \"shareSummary\": false, \"professionalReview\": false}|OK:true",
+          "description": "Consentimiento activo: el coach A lee lo compartido"
+        },
+        {
+          "id": "f.2",
+          "ok": true,
+          "seq": 54,
+          "detail": "OK:false",
+          "description": "Tras revocar, el coach A deja de leer al instante"
+        },
+        {
+          "id": "f.3",
+          "ok": true,
+          "seq": 55,
+          "detail": "OK:1",
+          "description": "Super Admin reasigna la atleta al coach B"
+        },
+        {
+          "id": "f.4",
+          "ok": true,
+          "seq": 56,
+          "detail": "OK:false",
+          "description": "Coach anterior: sin Women's"
+        },
+        {
+          "id": "f.5",
+          "ok": true,
+          "seq": 57,
+          "detail": "OK:0",
+          "description": "Coach anterior: sin perfil"
+        },
+        {
+          "id": "f.6",
+          "ok": true,
+          "seq": 58,
+          "detail": "OK:0",
+          "description": "Coach anterior: sin programas"
+        },
+        {
+          "id": "f.7",
+          "ok": true,
+          "seq": 59,
+          "detail": "OK:false",
+          "description": "Coach nuevo: Women's exige un consentimiento nuevo"
+        },
+        {
+          "id": "f.8",
+          "ok": true,
+          "seq": 60,
+          "detail": "ERR:P0001:GENESIS_COACH_ATHLETE_LIMIT_REACHED",
+          "description": "Reasignar un atleta activo a un coach sin plazas se bloquea"
+        },
+        {
+          "id": "f.9",
+          "ok": true,
+          "seq": 61,
+          "detail": "ERR:P0001:GENESIS_COACH_ATHLETE_LIMIT_REACHED",
+          "description": "Renovar un programa vencido sin plazas libres se bloquea"
+        },
+        {
+          "id": "g.1",
+          "ok": true,
+          "seq": 62,
+          "detail": null,
+          "description": "Atleta (coach Evolución) guarda su registro diario (vía F3; el camino antiguo, retirado)"
+        },
+        {
+          "id": "g.2",
+          "ok": true,
+          "seq": 63,
+          "detail": null,
+          "description": "Atleta (coach Élite) guarda su registro diario (vía F3; el camino antiguo, retirado)"
+        },
+        {
+          "id": "g.3",
+          "ok": true,
+          "seq": 64,
+          "detail": "OK:null",
+          "description": "El perfil ya no expone el resumen de Disciplina (columna vacía)"
+        },
+        {
+          "id": "g.4",
+          "ok": true,
+          "seq": 65,
+          "detail": "OK:true",
+          "description": "La atleta lee su propio resumen de Disciplina"
+        },
+        {
+          "id": "g.5",
+          "ok": true,
+          "seq": 66,
+          "detail": "ERR:42501:GENESIS_DISCIPLINE_ACCESS_DENIED",
+          "description": "Coach Evolución: resumen de Disciplina denegado"
+        },
+        {
+          "id": "g.6",
+          "ok": true,
+          "seq": 67,
+          "detail": "OK:true",
+          "description": "Coach Élite: lee el resumen de su atleta"
+        },
+        {
+          "id": "g.7",
+          "ok": true,
+          "seq": 68,
+          "detail": "ERR:42501:GENESIS_DISCIPLINE_ACCESS_DENIED",
+          "description": "Coach Élite: no lee el resumen de un atleta ajeno"
+        },
+        {
+          "id": "g.8",
+          "ok": true,
+          "seq": 69,
+          "detail": "OK:1",
+          "description": "Atleta: ve su foto de comida"
+        },
+        {
+          "id": "g.9",
+          "ok": true,
+          "seq": 70,
+          "detail": "OK:0",
+          "description": "Coach Evolución: no ve la foto de comida de su atleta"
+        },
+        {
+          "id": "g.10",
+          "ok": true,
+          "seq": 71,
+          "detail": "OK:1",
+          "description": "Coach Evolución: sigue viendo las fotos del alta (no son Disciplina)"
+        },
+        {
+          "id": "g.11",
+          "ok": true,
+          "seq": 72,
+          "detail": "OK:1",
+          "description": "Coach Élite: ve la foto de comida de su atleta"
+        },
+        {
+          "id": "g.12",
+          "ok": true,
+          "seq": 73,
+          "detail": "OK:1",
+          "description": "Atleta: lee su telemetría"
+        },
+        {
+          "id": "g.13",
+          "ok": true,
+          "seq": 74,
+          "detail": "OK:0",
+          "description": "Coach Evolución: no lee la telemetría"
+        },
+        {
+          "id": "g.14",
+          "ok": true,
+          "seq": 75,
+          "detail": "OK:1",
+          "description": "Coach Élite: lee la telemetría de su atleta"
+        },
+        {
+          "id": "g.15",
+          "ok": true,
+          "seq": 76,
+          "detail": "OK:-/-/-",
+          "description": "Roster de Evolución: sin fechas ni cumplimiento de Disciplina"
+        },
+        {
+          "id": "g.16",
+          "ok": true,
+          "seq": 77,
+          "detail": "OK:true",
+          "description": "Roster de Élite: con fechas de Disciplina y telemetría"
+        }
+      ]
+    }
+  ]
+}

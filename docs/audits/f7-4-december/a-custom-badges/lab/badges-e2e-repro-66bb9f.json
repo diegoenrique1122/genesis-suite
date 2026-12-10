@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-09T15:29:00.250Z",
+  "lab": "genesis-f7",
+  "run": "66bb9f",
+  "head": "fb918edd89f49b9594b35eeb42b6109465f8ee72",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "checks": [
+    {
+      "id": "K0",
+      "description": "paquete compilado contra el laboratorio, sin el ref de producción ni el de revisión; candidata fb918ed",
+      "ok": true,
+      "detail": "70 archivos"
+    },
+    {
+      "id": "X",
+      "description": "ejecución del arnés",
+      "ok": false,
+      "detail": "locator.waitFor: Timeout 30000ms exceeded. · Call log: · \u001b[2m  - waiting for locator('[data-testid=\"award-dialog\"]').locator('label').filter({ hasText: 'QA dark es 66bb9f' }) to be visible\u001b[22m · at coachRun (<repo>\\tools\\review\\f74-badges-browser.mjs:281:20)"
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: base del laboratorio idéntica a la instantánea inicial (todas las tablas, auth y storage)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción ni a revisión",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": false,
+  "compact": "sin `results` (mediciones elemento a elemento: quedan en .lab, fuera de Git); comprobaciones completas"
+}

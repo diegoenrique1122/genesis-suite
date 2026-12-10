@@ -7,6 +7,8 @@ import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
 import { createNutritionPlanService, emptyDraftForm } from '../../src/services/nutritionPlanService.js';
 import { assertServedCandidate, servedApp } from './served-app.mjs';
+// F7.4.B · Respuestas válidas para la interfaz base y para el cuestionario de selección (solo cambia cómo se responde).
+import { answer, choiceControl, choose, send } from './questionnaire-ui.mjs';
 // GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite local; se verifica antes de crear cuentas QA.
 const SERVED = servedApp();
 const SERVED_BUNDLE = SERVED ? await assertServedCandidate(SERVED) : null;
@@ -128,12 +130,14 @@ try {
  assert.ok((await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'REQUEST',p_note:'Duplicate'})).error);
  await pa.goto(app+'/client');const ag=pa.getByTestId('goal-change-panel');await ag.waitFor();
  // Contrato F1 (20261201222303): la interfaz solo ofrece los cuatro códigos estables; el servidor sigue aceptando heredados.
- await ag.getByLabel('Nuevo objetivo propuesto',{exact:true}).selectOption('FAT_LOSS');
- await ag.getByLabel('Peso actual (kg)',{exact:true}).fill('75');
- await ag.getByLabel('Alimentos que disfrutas y puedes conseguir',{exact:true}).fill('Pollo, arroz, aguacate');
- await ag.getByLabel('Alergias o intolerancias (o “ninguna”)',{exact:true}).fill('Ninguna');
- await ag.getByLabel('Lesiones o limitaciones actuales',{exact:true}).fill('Ninguna');
- await ag.getByRole('button',{name:'Enviar evaluación al coach',exact:true}).click();await ag.getByText('Evaluación enviada. Tu objetivo actual se conserva hasta la aprobación del coach.',{exact:true}).waitFor();
+ await choose(await choiceControl(ag,'goal','Nuevo objetivo propuesto',{exact:true}),'FAT_LOSS');
+ await answer(ag,'weight','Peso actual (kg)','75',{exact:true});
+ await answer(ag,'foods','Alimentos que disfrutas y puedes conseguir','Pollo, arroz, aguacate',{exact:true});
+ await answer(ag,'allergies','Alergias o intolerancias (o “ninguna”)','Ninguna',{exact:true});
+ await answer(ag,'injuries','Lesiones o limitaciones actuales','Ninguna',{exact:true});
+ // F7.4.B: las comidas ya no vienen marcadas (antes «4» por defecto); se responde ese mismo valor de forma explícita.
+ await answer(ag,'meals','Comidas al día','4',{exact:true});
+ await send(ag,{name:'Enviar evaluación al coach'});await ag.getByText('Evaluación enviada. Tu objetivo actual se conserva hasta la aprobación del coach.',{exact:true}).waitFor();
  goal=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id}));assert.equal(goal.request.status,'PENDING_COACH');assert.equal(goal.profile.goal,'Ganancia Muscular');
  assert.ok((await athlete.c.rpc('genesis_goal_change',{p_action:'APPROVE',p_request:goal.request.id,p_revision:goal.request.revision,p_note:'Bypass'})).error);
  await pc.reload();await gp.getByLabel('Indicaciones de la revisión',{exact:true}).fill('Aprobado; ajustaremos la propuesta nutricional tras revisar el seguimiento.');

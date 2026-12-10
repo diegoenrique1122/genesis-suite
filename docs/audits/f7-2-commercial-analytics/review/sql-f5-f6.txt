@@ -1,0 +1,246 @@
+=== f5
+F0 SQL/RLS · destino: genesis-f5-review (tmavvpogmyhecocmhrtz)
+
+▶ 10_execution_contract.sql (4.7 s)
+  ✓ E.00   Fixture: coach Élite, atleta Élite con programa activo y rutina aprobada de 12 días; migración F5.1 instalada
+  ✓ E.01   v1 sin revisión: se guarda EXACTAMENTE como en D4 (sin contract_revision ni claves nuevas)
+  ✓ E.02   v2 sin revisión: sustitución sin motivo y omisión sin motivo aceptadas y guardadas como en D4
+  ✓ E.03   v2 sin revisión con «omission»: rechazado como en D4 (EXERCISE_INVALID)
+  ✓ E.04   v2 sin revisión con motivo en la sustitución: rechazado como en D4 (SUBSTITUTION_INVALID)
+  ✓ E.05   Revisión F5 con schema_version 1: CONTRACT_UNSUPPORTED
+  ✓ E.06   Revisión desconocida (f5-execution-2): CONTRACT_UNSUPPORTED
+  ✓ E.07   F5: sustitución sin motivo → SUBSTITUTION_INVALID
+  ✓ E.08   F5: motivo fuera de la lista → SUBSTITUTION_INVALID
+  ✓ E.09   F5: autor u hora enviados por el cliente → SUBSTITUTION_INVALID (no se pueden falsificar)
+  ✓ E.10   F5: ejercicio de catálogo inexistente → SUBSTITUTION_INVALID
+  ✓ E.11   F5: el nombre no corresponde a la entrada del catálogo → SUBSTITUTION_INVALID
+  ✓ E.12   F5: la misma entrada de catálogo que el prescrito no es una sustitución → SUBSTITUTION_INVALID
+  ✓ E.13   F5: nota de 201 caracteres → SUBSTITUTION_INVALID
+  ✓ E.14   F5: serie omitida sin «omission» → OMISSION_INVALID
+  ✓ E.15   F5: «omission» sin ninguna serie omitida → OMISSION_INVALID
+  ✓ E.16   F5: omisión con autor enviado por el cliente → OMISSION_INVALID
+  ✓ E.17   F5: nota de omisión con carácter de control → OMISSION_INVALID
+  ✓ E.18   F5 válida: raíz con schema_version 2 y contract_revision f5-execution-1
+  ✓ E.19   Omisión guardada con motivo, nota normalizada, autor ATHLETE y hora del servidor (= completed_at)
+  ✓ E.20   Sustitución con catálogo: nombre normalizado, entrada, versión, grupo y equipo del servidor; prescrito intacto
+  ✓ E.21   Nombre en inglés de la entrada del catálogo aceptado; ejercicio personalizado sustituido sin series
+  ✓ E.22   La sustitución no modifica la rutina aprobada (training_plan idéntico)
+  ✓ E.23   Mismo día y fecha: already_completed y se conserva la ejecución original (sin sobrescribir)
+  ✓ E.24   El atleta no puede modificar una sesión guardada (UPDATE denegado)
+  ✓ E.25   El atleta no puede borrar una sesión guardada (DELETE denegado)
+  ✓ E.26   El coach asignado tampoco puede modificarla
+  ✓ E.27   El coach asignado lee la auditoría F5 por RLS
+  ✓ E.28   Otro coach no ve las sesiones del atleta
+  ✓ E.29   El catálogo versionado no es legible por clientes autenticados
+  ✓ E.30   Los parámetros de F5 no son ejecutables por clientes autenticados
+  ✓ E.31   Un coach no puede registrar sesiones (solo el atleta, desde su token)
+  ✓ E.32   Solo se guardaron las sesiones válidas (días 1, 2 y 4)
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 20_training_insights.sql (4.1 s)
+  ✓ I.00   Fixture: 6 atletas sintéticos con sesiones de 3 semanas; migración F5.2 instalada
+  ✓ I.01   Coach Élite: «tendencia de rendimiento a la baja» de Press de Banca en la cola real (RECORDS), con salvaguarda por pérdida de grasa
+  ✓ I.02   Señal de dolor (omisión) en Contacto, sin la nota libre del atleta en la tarjeta
+  ✓ I.03   Sin referencia configurada: no hay tarjeta de volumen (sin valores predeterminados)
+  ✓ I.04   A2: sustitución que interrumpe y cambio de equipo no generan tendencia; el dolor de una sustitución antigua (> 14 días) no genera tarjeta
+  ✓ I.05   Coach Evolución: tendencia (en libras convertidas) y señal de dolor de su atleta
+  ✓ I.06   Coach Ignición: ve la señal de dolor pero no la tendencia (no puede editar la rutina)
+  ✓ I.07   Programa en pausa: sin tarjetas F5
+  ✓ I.08   Cuenta del atleta suspendida: sin tarjetas F5
+  ✓ I.09   Otro coach no ve tarjetas de un atleta que no es suyo
+  ✓ I.10   Super Admin no tiene cola (regla de F4)
+  ✓ I.11   Descartar la tendencia: APPLIED y deja de estar abierta; aparece en Descartadas
+  ✓ I.12   Pedir información no está disponible para estas categorías (solo revisar, aplazar o descartar)
+  ✓ I.13   Una señal de dolor no se descarta en lote (se atiende una a una)
+  ✓ I.14   Evidencia nueva relevante: la misma tarjeta (misma clave) se reabre con otro sello y sin duplicarse
+  ✓ I.15   Aplazar 3 días: queda en Aplazadas hasta su fecha
+  ✓ I.20   READ del coach asignado: reglas versionadas, ventana de 8 semanas y puede editar referencias (Élite)
+  ✓ I.21   Volumen de la semana (Pecho): solo series completadas con repeticiones; RIR 0–4 = 4, RIR 5 = 2, > 5 = 1, sin RIR = 1 (no cuentan 0 reps ni omitidas)
+  ✓ I.22   La sustitución con catálogo cuenta en el grupo del ejercicio ejecutado (Hombros) y el personalizado queda sin clasificar
+  ✓ I.23   Semana anterior: la sustitución D4 sin catálogo queda sin clasificar (no se asigna en silencio)
+  ✓ I.24   Tendencia: tres observaciones comparables A > B > C con la serie de mayor e1RM de cada sesión (sin elegir a posteriori)
+  ✓ I.25   Identificado por nombre exacto (marcado) y la sustitución interrumpe su serie
+  ✓ I.26   El sustituto con catálogo tiene su propia serie (1 aparición: insuficiente)
+  ✓ I.27   Personalizado y sustitución sin catálogo: «no comparables», nunca asignados a una entrada del catálogo
+  ✓ I.28   Señales de dolor en la lectura del coach: con la nota del atleta y fecha
+  ✓ I.29   Contexto energético sin plan: objetivo FAT_LOSS (salvaguarda), kcal desconocidas, consumo desconocido
+  ✓ I.30   Sin referencias: «Sin referencia configurada» en todos los grupos (ninguna cifra inventada)
+  ✓ I.31   Contexto energético con plan efectivo hoy (2100) y mantenimiento estimado F2 (2500): déficit planificado de 400 kcal; consumo desconocido
+  ✓ I.32   Sustitución que interrumpe la comparación del prescrito y cambio de equipo que la impide
+  ✓ I.33   Libras convertidas a kg (0,45359237) y empate de e1RM resuelto por la serie de menor número
+  ✓ I.34   Coach Evolución puede editar referencias; Ignición no
+  ✓ I.35   Super Admin: lectura sí, edición de referencias no
+  ✓ I.36   Otro coach no lee al atleta
+  ✓ I.37   El propio atleta no usa esta lectura del coach
+  ✓ I.38   Sin sesión: AUTH_REQUIRED
+  ✓ I.39   Claves desconocidas: PAYLOAD_INVALID
+  ✓ I.40   Coach Élite fija una referencia del atleta (Pecho 1/2/2): revisión 1 con autor COACH y fecha del servidor
+  ✓ I.41   Misma petición repetida: mismo resultado (replayed), sin revisión nueva
+  ✓ I.42   Reutilizar el id de petición para otra cosa: REQUEST_REUSED
+  ✓ I.43   Revisión esperada obsoleta: CONFLICT con la revisión vigente (no se sobrescribe)
+  ✓ I.44   Incoherente (MV > MEV): REFERENCE_INCOHERENT
+  ✓ I.45   Fuera de rango (101) o decimal: REFERENCE_INVALID
+  ✓ I.46   Decimal: REFERENCE_INVALID
+  ✓ I.47   Grupo inexistente o vacío: REFERENCE_INVALID
+  ✓ I.48   Coach Ignición no configura referencias: PLAN_REQUIRED
+  ✓ I.49   Otro coach no configura referencias de un atleta ajeno
+  ✓ I.50   Super Admin no configura referencias
+  ✓ I.51   Con MRV configurado y 4 series RIR 0–4 > 2: tarjeta de volumen en Registros, enlazada a Entreno, con salvaguarda
+  ✓ I.52   Referencia general del coach aplicada al atleta (Hombros) y estado por debajo de MEV en la semana
+  ✓ I.53   Borrar = revisión nueva vacía (se conserva la anterior); la tarjeta de volumen desaparece
+  ✓ I.54   Borrar algo ya vacío: UNCHANGED (sin revisión nueva)
+  ✓ I.55   service_role no puede modificar referencias (sin permisos sobre la tabla)
+  ✓ I.56   UPDATE directo como propietario bloqueado por el disparador
+  ✓ I.57   La tabla de referencias no es legible por clientes autenticados
+  ✓ I.58   Las filas de hechos no son ejecutables por clientes autenticados
+  ✓ I.60   Reasignación: el coach nuevo empieza en limpio (tarjetas abiertas, sin decisiones ni referencias del anterior)
+  ✓ I.61   El coach anterior ya no lee al atleta
+  ✓ I.62   Leer, decidir y configurar no cambia sesiones, rutinas ni nutrición (solo la sesión añadida por la prueba)
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 30_training_facts.sql (3.4 s)
+  ✓ H.00   Fixture: coach Élite y atleta con rutina aprobada de 12 días; migración F5.2b instalada
+  ✓ H.01   Dos tablas derivadas privadas con RLS y dos disparadores por sentencia (INSERT y UPDATE) habilitados
+  ✓ H.02   La captura es SECURITY DEFINER con search_path vacío; las funciones de derivación no son de clientes
+  ✓ H.03   v1 por la RPC: una fila de hechos por ejercicio prescrito (3) con la serie en libras pasada a kg
+  ✓ H.04   v2 sin revisión (sustitución sin catálogo, serie omitida): hechos con la sustitución y 1 hecha / 1 omitida
+  ✓ H.05   Revisión F5: la omisión por dolor y la sustitución de catálogo quedan en los hechos; la sustitución crea una aparición SUBSTITUTE de la identidad ejecutada y el prescrito una PRESCRIBED marcada SUBSTITUTED
+  ✓ H.06   Sin detalle ('{}'): la RPC lo acepta como antes y los hechos quedan sin detalle ni series (no se inventan cargas)
+  ✓ H.07   Lo guardado por el disparador es EXACTAMENTE la derivación (hechos y apariciones) de las cuatro sesiones
+  ✓ H.08   Las filas llevan las versiones de reglas y catálogo vigentes (f5-insights-1, f5-catalog-1)
+  ✓ H.09   Doble envío del mismo día: already_completed y los hechos no se duplican ni cambian
+  ✓ H.10   Envío inválido (sustitución F5 sin motivo): rechazado por la RPC
+  ✓ H.11   El rechazo no deja hechos ni sesión
+  ✓ H.12   El atleta no puede leer los hechos (privado)
+  ✓ H.13   El coach no puede leer las apariciones (privado)
+  ✓ H.14   service_role tampoco (sin permisos sobre las tablas derivadas)
+  ✓ H.15   Un cliente no puede ejecutar la derivación
+  ✓ H.16   El atleta sigue leyendo sus sesiones por RLS (sin cambios en la tabla pública)
+  ✓ H.17   Una sentencia con tres sesiones: el disparador por sentencia deriva las tres (9 hechos) igual que la función
+  ✓ H.18   Cambio administrativo (SQL, no clientes) de una sesión: sus hechos se rehacen y siguen siendo la derivación
+  ✓ H.19   Borrar una sesión (cuenta eliminada, por ejemplo) arrastra sus hechos y apariciones; las demás quedan
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 40_triage_coverage_plan.sql (3.7 s)
+  ✓ C.01   La cobertura por día es PL/pgSQL (plan guardado en la sesión) con el texto generado de F5.7
+  ✓ C.02   Dentro, la consulta es EXACTAMENTE la de F4 (md5 9edf4dd6…), envuelta solo en return query con #variable_conflict use_column
+  ✓ C.03   Mismo contrato: columnas, stable, search_path vacío, sin SECURITY DEFINER, dueño postgres; sin ejecución para anon, authenticated ni public
+  ✓ C.04   Salida idéntica a la consulta de F4 (copia SQL de referencia): 3 atletas × 7 ventanas (semanas cerradas, 60 y 80 días, cruce con hoy, un día, rango vacío, sin datos)
+  ✓ C.05   El fixture no es trivial: aparecen los 7 estados de nutrición, los 4 de entrenamiento y registros 0..3
+  ✓ C.06   Tendencia de cobertura idéntica a la de referencia (3 atletas × 4 instantes), con la caída de comidas de X detectada
+  ✓ C.07   «Hoy» del coach (RPC real, rol authenticated): las tarjetas de cobertura son exactamente las de la tendencia de referencia
+  ✓ C.08   30 llamadas seguidas (el plan guardado pasa de personalizado a genérico): misma salida en todas
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · staging: 119/119 comprobaciones correctas, 0 fallos.
+exit=0
+=== f6
+F0 SQL/RLS · destino: genesis-f5-review (tmavvpogmyhecocmhrtz)
+
+▶ 10_meal_evidence.sql (3.5 s)
+  ✓ E.01   Política activa f6-docker-72h-24h (72 h desde la recepción / 24 h tras revisión) y ejecución real desactivada
+  ✓ E.02   La purga es solo de servidor: atleta, coach Élite, Super Admin y anónimo autenticado rechazados (42501)
+  ✓ E.03   Simulación: lista solo comidas canónicas vencidas (72 h) de cualquier cuenta; excluye las recientes
+  ✓ E.04   Alta y progreso (week_0, week_3) nunca aparecen; una comida enlazada en athlete_photos queda protegida
+  ✓ E.05   Rutas ambiguas (anidada, prefijo que no es una atleta) se listan como ambiguas y no son candidatas
+  ✓ E.06   La simulación no crea metadatos ni reclama nada (solo su fila de auditoría DRY_RUN)
+  ✓ E.07   Coach Élite asignado marca revisada una foto adjunta: vence 24 h después (antes que 72 h desde la recepción)
+  ✓ E.08   Revisar otra vez es idempotente: sin cambio y misma hora de revisión
+  ✓ E.09   Revisión rechazada a la atleta, a Super Admin, a un coach Élite ajeno y al coach asignado no Élite
+  ✓ E.10   Revisión rechazada si la foto no está adjunta a un registro, es de otra atleta o no es de comida
+  ✓ E.11   Estado para la propia atleta: activa revisada, activa sin revisar; ajena, URL heredada y alta = UNAVAILABLE
+  ✓ E.12   Estado: coach Élite asignado y Super Admin leen; coach ajeno, coach no Élite y atleta ajena rechazados
+  ✓ E.13   Revisada hace 25 h (recibida hace 2 h): vence por revisión, motivo REVIEWED
+  ✓ E.14   EXECUTE con la política desactivada: rechazado (42501) y nada reclamado
+  ✓ E.15   Límites: lote 0, 51, modo desconocido y reclamación en simulación rechazados
+  ✓ E.16   Modo sintético con lote 2: reclama exactamente 2 objetos vencidos de cuentas @example.test
+  ✓ E.17   Segunda ejecución concurrente: no vuelve a reclamar lo de la primera y nunca la cuenta real
+  ✓ E.18   Confirmación: solo se archiva lo que ya no está en storage.objects
+  ✓ E.19   Fallo de Storage: sigue activa, intento +1, error saneado y reclamación liberada para reintentar
+  ✓ E.20   «Borrado» que no se confirma en storage.objects: STILL_PRESENT, no se archiva
+  ✓ E.21   Reintento: el objeto que falló vuelve a reclamarse en una ejecución nueva
+  ✓ E.22   Objeto ya ausente (ABSENT): se archiva como vencido; la ejecución queda cerrada
+  ✓ E.23   Confirmación repetida: ALREADY_ARCHIVED y contadores sin cambios
+  ✓ E.24   Una ejecución ajena no puede confirmar un objeto que no reclamó (NOT_CLAIMED)
+  ✓ E.25   Reclamación caducada: otra ejecución la toma y la antigua recibe NOT_CLAIMED
+  ✓ E.26   Cambio de referencia concurrente: se archiva la foto reclamada y la referencia nueva del registro se conserva
+  ✓ E.27   Estados archivados distinguen «revisada y archivada» de «vencida y archivada»; la activa sigue activa
+  ✓ E.28   El vencimiento por tiempo no acredita revisión: revisar después del archivo no la convierte en revisada
+  ✓ E.29   El objeto de la cuenta real (no sintética) y los de alta y progreso siguen en Storage
+  ✓ E.30   Registro intacto salvo el cambio propio de E.26: estado declarado, versión, notas y rutas sin tocar por la purga
+  ✓ E.31   La purga no escribe en daily_logs: el registro con las dos fotos archivadas es byte a byte el mismo
+  ✓ E.32   Auditoría: cada ejecución deja modo, política, lote y contadores; la simulación no reclama
+  ✓ E.33   La política de borrado propio de F3 (< 24 h, sin referencias) sigue instalada e intacta
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 20_womens_route.sql (3.3 s)
+  ✓ W.01   Mi ruta sin programa ni zona: objetivo con el contrato F1 (ambiguo = null); bloque, semana y actividad de hoy sin informar
+  ✓ W.02   Con programa vigente y zona del dispositivo: bloque y semana 1 de 4; tipo de día sin calendario = null; 0 sesiones
+  ✓ W.03   Mi ruta no lee ni infiere el ciclo: sin claves de ciclo, fase, ovulación, fertilidad u hormonas
+  ✓ W.04   Mi ruta solo para la atleta elegible: atleta masculino, plan no Élite y coach reciben available=false
+  ✓ W.05   Permiso sin solicitud: la atleta lo ve; el coach no ve nada hasta que haya una solicitud
+  ✓ W.06   Solicitud con resumen pedido pero permiso sin resumen: se envía sin resumen
+  ✓ W.07   Reintento con el mismo identificador: misma solicitud (deduplicada), misma hora; una sola tarjeta en «Hoy»
+  ✓ W.08   Coach Élite asignado: tema y solicitud, sin resumen ni datos del diario
+  ✓ W.09   Con permiso de resumen: el coach ve medias agregadas (sin fechas ni entradas del diario); nueva solicitud = nueva tarjeta
+  ✓ W.10   Tarjeta de «Hoy» del coach: solo foco y fecha de la solicitud vigente
+  ✓ W.11   Coach ajeno, coach no Élite y Super Admin no leen la solicitud ni el diario
+  ✓ W.12   El coach responde a la solicitud vigente; la atleta ve la respuesta
+  ✓ W.13   Retirar la solicitud: el coach deja de verla y de poder responder; el permiso sigue
+  ✓ W.14   Revocar el permiso: solicitud, tarjeta, lectura y respuesta del coach cortadas en la siguiente consulta
+  ✓ W.23   Sin copias persistentes: ningún mensaje de chat ni notificación creados por permiso, solicitudes, respuesta, retirada y revocación
+  ✓ W.15   Reasignación: el coach anterior pierde tarjeta, lectura y respuesta; el nuevo no hereda nada; permiso revocado
+  ✓ W.16   El coach deja de ser Élite: pierde el acceso en la siguiente consulta; la atleta no puede pedir ni conceder
+  ✓ W.17   Sin declaración, con valores desconocidos o sin registros recientes: sin aviso (null nunca activa nada)
+  ✓ W.18   Ausencia menstrual inesperada sin objetivo FAT_LOSS: sin aviso; con FAT_LOSS: aviso y bloqueo de intensificar
+  ✓ W.19   FAT_LOSS + ausencia inesperada comunicada: professionalReview e intensifyBlocked
+  ✓ W.20   Embarazo declarado: aviso con cualquier objetivo; la solicitud lleva solo la marca, sin detalle clínico para el coach
+  ✓ W.21   La declaración clínica solo la escribe la propia atleta (coach y Super Admin rechazados)
+  ✓ W.22   Nada cambia automáticamente: plan de entrenamiento, nutrición y objetivo idénticos tras permiso, solicitudes y declaración
+  ✓ W.24   Interfaz anterior: compartir sin tema retira permiso y solicitudes
+  ✓ W.25   Interfaz anterior: compartir con tema crea el permiso (origen REQUEST) con el alcance pedido
+  ✓ W.26   Permisos de ejecución: solo authenticated; la guarda y el coach Élite son privados
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 30_permissions_preferences_metrics.sql (3.3 s)
+  ✓ P.01   Disciplina: atleta propietaria Élite, coach Élite asignado y Super Admin leen; otros planes, coach ajeno y no Élite no
+  ✓ P.02   Fotos de comida: propietaria, coach Élite asignado y Super Admin; coach ajeno y coach no Élite no
+  ✓ P.03   Alta y progreso siguen otra regla (lectura del perfil): propietaria y coach asignado sí; coach ajeno no
+  ✓ P.04   Acceso revocado por reasignación: el coach anterior pierde Disciplina y fotos en la siguiente consulta
+  ✓ P.05   instagram_handle protegido en el servidor: un coach no Élite no lo cambia (antes de F6 sí podía)
+  ✓ P.06   Coach Élite y Super Admin sí lo cambian; un coach no Élite sigue editando campos que no son de marca
+  ✓ P.07   El resto de la marca blanca sigue protegido (logo, tema, marca de agua) para no Élite
+  ✓ P.08   Lecturas que el producto ya autoriza se conservan: la atleta lee la marca de su coach y la firma de plataforma
+  ✓ P.09   communication_mode: columna sin uso ni regla (por defecto BOTH); F6 no le da significado ni la cambia
+  ✓ P.10   Insignias: la atleta y su coach leen la suya; coach ajeno no; evaluar solo por la frontera del servidor; sin escritura del navegador
+  ✓ P.11   Atleta (B2B2C), sin decisiones: avisos operativos activados por defecto; seguimiento y ofertas desmarcados
+  ✓ P.12   Coach (B2B): solo avisos operativos y artículos/ofertas; el seguimiento del coach no aplica
+  ✓ P.13   Elección expresa en el alta: idioma, versión del texto, origen y fecha quedan guardados (estado e historial)
+  ✓ P.14   Repetir la misma elección no ensucia el historial
+  ✓ P.15   Baja en un paso: retira lo promocional, registra la revocación (origen UNSUBSCRIBE) y no toca los operativos
+  ✓ P.16   Entradas inválidas rechazadas; Super Admin sin audiencia; tablas privadas inaccesibles
+  ✓ P.17   Métricas sin datos del periodo: n = 0 y valores nulos (la interfaz muestra «Sin datos»), con uso y denominador
+  ✓ P.18   Métricas solo para Super Admin: atleta y coach Élite rechazados; rango inválido rechazado
+  ✓ P.19   Eventos mínimos: guardado de Disciplina (atleta), vista de «Hoy» (coach, una por día con el máximo) y error de permiso
+  ✓ P.20   Eventos sin texto libre: rol/tipo cruzados, código con espacios y duraciones fuera de rango rechazados
+  ✓ P.21   Al quedar lista la propuesta se guardan solo huellas md5 (3 comidas, 3 ítems), sin textos
+  ✓ P.22   Edición frente al motor: 1 de 3 comidas y 1 de 3 porciones editadas; tiempo transcurrido ~5 h
+  ✓ P.23   Tasa de acción de «Hoy»: revisadas, información pedida y descartadas frente a tarjetas-día (no precisión)
+  ✓ P.24   Disciplina apertura → guardado (mediana 30 s de 18 y 42 s) y errores de permiso por código, sin identificadores
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 40_push_regression.sql (3.5 s)
+  ✓ PU.01  Permisos de push intactos: anon no registra; authenticated no reclama ni liquida; service_role sí
+  ✓ PU.02  La atleta registra su suscripción por la RPC pública (allowed, OK) y la fila es suya
+  ✓ PU.03  Otra cuenta no se apropia del mismo extremo con otras claves (SUBSCRIPTION_OWNERSHIP_CONFLICT)
+  ✓ PU.04  Una notificación a la atleta encola exactamente un trabajo PENDING para su suscripción
+  ✓ PU.05  Sin suscripción no hay trabajo; una notificación sin destinatario tampoco encola
+  ✓ PU.06  El emisor (service_role) reclama el trabajo: PROCESSING, intento 1, con el extremo y el texto de la notificación
+  ✓ PU.07  La liquidación con un intento distinto se rechaza (GENESIS_PUSH_SETTLE_STALE_CLAIM)
+  ✓ PU.08  Liquidación DELIVERED 201 y su repetición idempotente (ALREADY_SETTLED)
+  ✓ PU.09  Respuesta 410 (GONE): trabajo DEAD y la suscripción queda desactivada
+  ✓ PU.10  Reactivar y dar de baja por la RPC: tras la baja, una notificación nueva no encola nada
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · staging: 93/93 comprobaciones correctas, 0 fallos.
+exit=0

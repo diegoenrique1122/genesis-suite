@@ -1,0 +1,137 @@
+[
+  {
+    "run": 1,
+    "tag": "f71a3f643",
+    "at": "2026-12-08T05:12:30.493Z",
+    "commit": "3705fa83b18095c200b5bba4ceaf9b0c9218301b",
+    "dirty": false,
+    "pass": true,
+    "ok": 31,
+    "total": 31,
+    "failed": [],
+    "ce3d": {
+      "actionMs": 132,
+      "answerToRereadMs": 3,
+      "rereadMs": 159,
+      "rereadToBoardMs": 5,
+      "noticeToBoardMs": 161,
+      "fixed1200WouldSeeNewBoard": true
+    },
+    "ce4slow": {
+      "simulatedRereadMs": 2900,
+      "rereadMs": 2908,
+      "noticeToBoardMs": 2911,
+      "fixed1200WouldSeeNewBoard": false
+    },
+    "cleanup": true,
+    "forbiddenRequests": 0
+  },
+  {
+    "run": 2,
+    "tag": "f71fbab88",
+    "at": "2026-12-08T05:14:08.823Z",
+    "commit": "3705fa83b18095c200b5bba4ceaf9b0c9218301b",
+    "dirty": false,
+    "pass": true,
+    "ok": 31,
+    "total": 31,
+    "failed": [],
+    "ce3d": {
+      "actionMs": 150,
+      "answerToRereadMs": 3,
+      "rereadMs": 162,
+      "rereadToBoardMs": 14,
+      "noticeToBoardMs": 168,
+      "fixed1200WouldSeeNewBoard": true
+    },
+    "ce4slow": {
+      "simulatedRereadMs": 2900,
+      "rereadMs": 2915,
+      "noticeToBoardMs": 2917,
+      "fixed1200WouldSeeNewBoard": false
+    },
+    "cleanup": true,
+    "forbiddenRequests": 0
+  },
+  {
+    "run": 3,
+    "tag": "f71f3db66",
+    "at": "2026-12-08T05:16:05.460Z",
+    "commit": "3705fa83b18095c200b5bba4ceaf9b0c9218301b",
+    "dirty": false,
+    "pass": true,
+    "ok": 31,
+    "total": 31,
+    "failed": [],
+    "ce3d": {
+      "actionMs": 109,
+      "answerToRereadMs": 4,
+      "rereadMs": 182,
+      "rereadToBoardMs": 11,
+      "noticeToBoardMs": 184,
+      "fixed1200WouldSeeNewBoard": true
+    },
+    "ce4slow": {
+      "simulatedRereadMs": 2900,
+      "rereadMs": 2907,
+      "noticeToBoardMs": 2909,
+      "fixed1200WouldSeeNewBoard": false
+    },
+    "cleanup": true,
+    "forbiddenRequests": 0
+  },
+  {
+    "run": 4,
+    "tag": "f71c46610",
+    "at": "2026-12-08T05:17:55.804Z",
+    "commit": "3705fa83b18095c200b5bba4ceaf9b0c9218301b",
+    "dirty": false,
+    "pass": true,
+    "ok": 31,
+    "total": 31,
+    "failed": [],
+    "ce3d": {
+      "actionMs": 109,
+      "answerToRereadMs": 4,
+      "rereadMs": 144,
+      "rereadToBoardMs": 8,
+      "noticeToBoardMs": 144,
+      "fixed1200WouldSeeNewBoard": true
+    },
+    "ce4slow": {
+      "simulatedRereadMs": 2900,
+      "rereadMs": 2912,
+      "noticeToBoardMs": 2914,
+      "fixed1200WouldSeeNewBoard": false
+    },
+    "cleanup": true,
+    "forbiddenRequests": 0
+  },
+  {
+    "run": 5,
+    "tag": "f71ee4ff3",
+    "at": "2026-12-08T05:19:48.110Z",
+    "commit": "3705fa83b18095c200b5bba4ceaf9b0c9218301b",
+    "dirty": false,
+    "pass": true,
+    "ok": 31,
+    "total": 31,
+    "failed": [],
+    "ce3d": {
+      "actionMs": 113,
+      "answerToRereadMs": 6,
+      "rereadMs": 163,
+      "rereadToBoardMs": 7,
+      "noticeToBoardMs": 165,
+      "fixed1200WouldSeeNewBoard": true
+    },
+    "ce4slow": {
+      "simulatedRereadMs": 2900,
+      "rereadMs": 2915,
+      "noticeToBoardMs": 2927,
+      "fixed1200WouldSeeNewBoard": false
+    },
+    "cleanup": true,
+    "forbiddenRequests": 0
+  }
+]

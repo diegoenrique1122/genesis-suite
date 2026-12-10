@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
-import { shouldReloadOnAuthEvent } from '../utils/authReloadPolicy.js';
+import { sessionStore, useSessionState } from '../session/sessionStore.js';
 
 const STORAGE_KEY = 'genesis.preferred-locale';
 const SUPPORTED_LOCALES = new Set(['es', 'en']);
@@ -56,6 +56,13 @@ const COPY = {
     invalidIdentity: 'Supabase no devolvió una identidad válida.',
     coachRequestSent: 'Solicitud enviada. Tu cuenta permanecerá bloqueada hasta que el Super Admin apruebe tu licencia.',
     coachAccountCreated: 'Solicitud creada. Revisa tu correo electrónico para confirmar tu cuenta. Después de confirmar, tu licencia seguirá pendiente de aprobación administrativa.',
+    keepSignedIn: 'Mantener conectado',
+    keepSignedInHelp: 'Controla la salida por inactividad de Genesis OS en este navegador. Sin marcar, la sesión se cierra tras 30 minutos sin actividad. Las cuentas de Super Admin salen siempre tras 20 minutos sin actividad.',
+    signedOutManual: 'Cerraste sesión en este navegador.',
+    signedOutInactivity: 'Cerramos tu sesión por inactividad. Inicia sesión de nuevo para continuar.',
+    signedOutRemote: 'Tu sesión se cerró desde otra pestaña.',
+    signedOutEnded: 'Tu sesión terminó. Inicia sesión de nuevo para continuar.',
+    identityFailed: 'No pudimos validar tu cuenta. Inténtalo de nuevo.',
   },
   en: {
     language: 'Language',
@@ -107,6 +114,13 @@ const COPY = {
     invalidIdentity: 'Supabase did not return a valid identity.',
     coachRequestSent: 'Request sent. Your account will remain blocked until the Super Admin approves your license.',
     coachAccountCreated: 'Request created. Check your email to confirm your account. After confirmation, your license will remain pending administrative approval.',
+    keepSignedIn: 'Keep me signed in',
+    keepSignedInHelp: 'Controls Genesis OS sign-out after inactivity in this browser. If unchecked, the session ends after 30 minutes without activity. Super Admin accounts always sign out after 20 minutes without activity.',
+    signedOutManual: 'You signed out in this browser.',
+    signedOutInactivity: 'We signed you out due to inactivity. Sign in again to continue.',
+    signedOutRemote: 'Your session was closed from another tab.',
+    signedOutEnded: 'Your session ended. Sign in again to continue.',
+    identityFailed: 'We could not validate your account. Try again.',
   },
 };
 
@@ -124,7 +138,9 @@ function getInitialLocale() {
 export function LocaleProvider({ children }) {
   const [locale, setLocaleState] = useState(getInitialLocale);
   const request = useRef(0);
-  const loadedUser = useRef(undefined);
+  const loadedGeneration = useRef(null);
+  const inflightGeneration = useRef(null);
+  const session = useSessionState();
 
   const saveLocale = useCallback(async (nextLocale) => {
     if (!SUPPORTED_LOCALES.has(nextLocale)) return;
@@ -148,44 +164,33 @@ export function LocaleProvider({ children }) {
     if (error) console.error('Genesis locale preference:', error);
   }, []);
 
+  // F7.2b: una lectura de la preferencia por generación de sesión (inicio, cambio de cuenta o sesión nueva). Reconfirmar o
+  // renovar la misma sesión no vuelve a leer; si la lectura falla, la siguiente confirmación de la sesión reintenta.
+  const { status, generation, userId, signInSignal } = session;
   useEffect(() => {
-    let mounted = true;
-
-    const loadStoredPreference = async (session) => {
-      const ticket = ++request.current;
-      if (!session?.user?.id) { loadedUser.current = null; return; }
-
-      const { data, error } = await supabase
-        .from('user_preferences')
-        .select('preferred_locale')
-        .eq('user_id', session.user.id)
-        .maybeSingle();
-
-      if (error) {
-        console.error('Genesis locale preference:', error);
-        return;
-      }
-      // Solo una lectura correcta da la cuenta por cargada: si falla, la siguiente confirmación de sesión vuelve a leer.
-      if (ticket === request.current) loadedUser.current = session.user.id;
-
-      if (mounted && ticket === request.current && SUPPORTED_LOCALES.has(data?.preferred_locale)) {
-        setLocaleState(data.preferred_locale);
-        window.localStorage.setItem(STORAGE_KEY, data.preferred_locale);
-      }
-    };
-
-    supabase.auth.getSession().then(({ data }) => loadStoredPreference(data.session));
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!shouldReloadOnAuthEvent(event, session?.user?.id, loadedUser.current)) return;
-      queueMicrotask(() => { void loadStoredPreference(session); });
-    });
-
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
+    if (status !== 'signed-in' || !userId) return;
+    if (loadedGeneration.current === generation || inflightGeneration.current === generation) return;
+    inflightGeneration.current = generation;
+    const ticket = ++request.current;
+    supabase
+      .from('user_preferences')
+      .select('preferred_locale')
+      .eq('user_id', userId)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (inflightGeneration.current === generation) inflightGeneration.current = null;
+        if (error) {
+          console.error('Genesis locale preference:', error);
+          return;
+        }
+        if (sessionStore.getState().generation !== generation) return;
+        loadedGeneration.current = generation;
+        if (ticket === request.current && SUPPORTED_LOCALES.has(data?.preferred_locale)) {
+          setLocaleState(data.preferred_locale);
+          window.localStorage.setItem(STORAGE_KEY, data.preferred_locale);
+        }
+      });
+  }, [status, generation, userId, signInSignal]);
 
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
 

@@ -1,0 +1,1890 @@
+{
+  "at": "2026-12-09T12:34:56.131Z",
+  "lab": "genesis-f7",
+  "base": "bbea90c",
+  "run": "7b7157",
+  "head": "d95272f50d4775610e54fbb28a3ec0b523ef6608",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "results": {
+    "base": {
+      "label": "base",
+      "tag": "f74pb7b7157",
+      "steps": {
+        "S1": {
+          "save": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SAVE",
+              "p_revision": 1,
+              "p_answers": {
+                "goal": "Ganancia muscular",
+                "foods": "Pollo, Huevo, Arroz, Avena, frutas",
+                "allergies": "Maní, kiwi",
+                "avoid": "Atún",
+                "schedule": "Entreno por la mañana; presupuesto medio",
+                "meals": "4",
+                "activityLevel": "MODERATE",
+                "trainingSessions": "3"
+              }
+            }
+          ],
+          "fulfill": [
+            {
+              "p_action": "FULFILL",
+              "p_athlete": "<uuid>",
+              "p_proposal": "<uuid>",
+              "p_expected_revision": 1,
+              "p_payload": {
+                "engine_status": "REVIEW_REQUIRED",
+                "sha256": "e66c051467b30ead93f470df5a4ffc6ed4e2246891bc83bb52725814ea74ba8c"
+              }
+            }
+          ]
+        },
+        "S2": {
+          "submit": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SUBMIT",
+              "p_request": "<uuid>",
+              "p_revision": 1,
+              "p_scopes": null,
+              "p_answers": {
+                "nutrition": {
+                  "goal": "Ganancia muscular",
+                  "foods": "Pollo, Huevo, Arroz, Avena, frutas",
+                  "allergies": "Maní",
+                  "avoid": "Atún",
+                  "schedule": "Entreno por la mañana; presupuesto medio",
+                  "meals": "4",
+                  "activityLevel": "SEDENTARY",
+                  "trainingSessions": "0"
+                }
+              },
+              "p_note": ""
+            }
+          ],
+          "fulfill": [
+            {
+              "p_action": "FULFILL",
+              "p_athlete": "<uuid>",
+              "p_proposal": "<uuid>",
+              "p_expected_revision": 1,
+              "p_payload": {
+                "engine_status": "READY",
+                "sha256": "1a2960fd86f6e60a4856a201cb0f5d05a0c1f45bacfa8fbb245cd96c36d2685d"
+              }
+            }
+          ]
+        },
+        "S3": {
+          "submit": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SUBMIT",
+              "p_request": "<uuid>",
+              "p_revision": 1,
+              "p_note": "",
+              "p_answers": {
+                "age": 30,
+                "goal": "FAT_LOSS",
+                "gender": "Masculino",
+                "height": 175,
+                "weight": 70,
+                "injuries": "Ninguna",
+                "foods": "Pollo, Arroz",
+                "allergies": "Ninguna",
+                "avoid": "",
+                "schedule": "Sin cambios",
+                "meals": "3"
+              }
+            }
+          ],
+          "fulfill": [
+            {
+              "p_action": "FULFILL",
+              "p_athlete": "<uuid>",
+              "p_proposal": "<uuid>",
+              "p_expected_revision": 1,
+              "p_payload": {
+                "engine_status": "READY",
+                "sha256": "22878b7311bf30dbe7f5dc6f66bc52e225cc6c35047822f230cf43e73e830d28"
+              }
+            }
+          ],
+          "activity": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "UPDATE_ACTIVITY",
+              "p_revision": 3,
+              "p_answers": {
+                "activityLevel": "LIGHT",
+                "trainingSessions": "2"
+              }
+            }
+          ],
+          "activityFulfill": [
+            {
+              "p_action": "FULFILL",
+              "p_athlete": "<uuid>",
+              "p_proposal": "<uuid>",
+              "p_expected_revision": 1,
+              "p_payload": {
+                "engine_status": "READY",
+                "sha256": "20c1a64172f6f237caa5bcf717922f090c41541ee3e1e5d1c8a0f6278a1e92a6"
+              }
+            }
+          ]
+        },
+        "S4": {
+          "fields": "activityLevel,trainingSessions",
+          "complete": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "COMPLETE_MISSING",
+              "p_revision": 1,
+              "p_answers": {
+                "activityLevel": "HIGH",
+                "trainingSessions": "6"
+              }
+            }
+          ],
+          "fulfill": [
+            {
+              "p_action": "FULFILL",
+              "p_athlete": "<uuid>",
+              "p_proposal": "<uuid>",
+              "p_expected_revision": 1,
+              "p_payload": {
+                "engine_status": "REVIEW_REQUIRED",
+                "sha256": "8b31166d0ed9de5150083f888406ccc83e5fb9de88a90fd4951372e81d05d431"
+              }
+            }
+          ]
+        },
+        "S5": {
+          "submit": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SUBMIT",
+              "p_request": "<uuid>",
+              "p_revision": 1,
+              "p_scopes": null,
+              "p_answers": {
+                "training": {
+                  "experience": "INTERMEDIATE",
+                  "daysPerWeek": "4",
+                  "sessionMinutes": "60",
+                  "equipment": "Gimnasio completo",
+                  "limitations": ""
+                }
+              },
+              "p_note": ""
+            }
+          ]
+        },
+        "S6": {
+          "save": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SAVE",
+              "p_revision": 1,
+              "p_answers": {
+                "goal": "Ganar músculo",
+                "foods": "pollo, arroz, avena, frutas",
+                "allergies": "Ninguna",
+                "avoid": "",
+                "schedule": "",
+                "meals": "4",
+                "activityLevel": "MODERATE",
+                "trainingSessions": "4"
+              }
+            }
+          ],
+          "submits": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SUBMIT",
+              "p_request": "<uuid>",
+              "p_revision": 1,
+              "p_scopes": null,
+              "p_answers": {
+                "nutrition": {
+                  "goal": "Ganar músculo",
+                  "foods": "pollo, arroz, avena, frutas",
+                  "allergies": "Ninguna",
+                  "avoid": "",
+                  "schedule": "",
+                  "meals": "4",
+                  "activityLevel": "HIGH",
+                  "trainingSessions": "5"
+                }
+              },
+              "p_note": ""
+            },
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SUBMIT",
+              "p_request": "<uuid>",
+              "p_revision": 1,
+              "p_scopes": null,
+              "p_answers": {
+                "nutrition": {
+                  "goal": "Ganar músculo",
+                  "foods": "pollo, arroz, avena, frutas",
+                  "allergies": "Ninguna",
+                  "avoid": "",
+                  "schedule": "",
+                  "meals": "4",
+                  "activityLevel": "HIGH",
+                  "trainingSessions": "5"
+                },
+                "training": {
+                  "experience": "BEGINNER",
+                  "daysPerWeek": "3",
+                  "sessionMinutes": "40",
+                  "equipment": "Bandas y peso corporal",
+                  "limitations": ""
+                }
+              },
+              "p_note": ""
+            }
+          ],
+          "goal": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SUBMIT",
+              "p_request": "<uuid>",
+              "p_revision": 1,
+              "p_note": "",
+              "p_answers": {
+                "age": 30,
+                "goal": "FAT_LOSS",
+                "gender": "Masculino",
+                "height": 175,
+                "weight": 75,
+                "injuries": "Ninguna",
+                "foods": "Pollo, arroz, aguacate",
+                "allergies": "Ninguna",
+                "avoid": "",
+                "schedule": "",
+                "meals": "4"
+              }
+            }
+          ],
+          "ui": {
+            "goalBefore": "Equilibrio / mantenimiento",
+            "foodsPrefilled": "pollo, arroz, avena, frutas",
+            "kept": "HIGH/5",
+            "goalOptions": "MAINTENANCE:Equilibrio / mantenimiento:true | MUSCLE_GAIN:Ganancia muscular:false | RECOMPOSITION:Recomposición corporal:false | FAT_LOSS:Pérdida de grasa preservando músculo:false",
+            "goalChosen": "FAT_LOSS:Pérdida de grasa preservando músculo"
+          }
+        }
+      },
+      "ui": [],
+      "stored": {
+        "A": {
+          "survey": {
+            "revision": 4,
+            "pending": false
+          },
+          "answers": [
+            {
+              "revision": 1,
+              "answers": {
+                "goal": "Ganancia muscular",
+                "avoid": "Atún",
+                "foods": "Pollo, Huevo, Arroz, Avena, frutas",
+                "meals": "4",
+                "origin": {
+                  "kind": "SURVEY"
+                },
+                "schedule": "Entreno por la mañana; presupuesto medio",
+                "allergies": "Maní, kiwi",
+                "activityLevel": "MODERATE",
+                "trainingSessions": "3",
+                "questionnaireVersion": 2
+              }
+            },
+            {
+              "revision": 2,
+              "answers": {
+                "goal": "Ganancia muscular",
+                "avoid": "Atún",
+                "foods": "Pollo, Huevo, Arroz, Avena, frutas",
+                "meals": "4",
+                "origin": {
+                  "kind": "REASSESSMENT",
+                  "request": "<uuid>"
+                },
+                "schedule": "Entreno por la mañana; presupuesto medio",
+                "allergies": "Maní",
+                "activityLevel": "SEDENTARY",
+                "trainingSessions": "0",
+                "questionnaireVersion": 2
+              }
+            },
+            {
+              "revision": 3,
+              "answers": {
+                "goal": "FAT_LOSS",
+                "avoid": "",
+                "foods": "Pollo, Arroz",
+                "meals": "3",
+                "origin": {
+                  "kind": "GOAL_CHANGE",
+                  "request": "<uuid>"
+                },
+                "schedule": "Sin cambios",
+                "allergies": "Ninguna",
+                "activityLevel": "SEDENTARY",
+                "activitySource": {
+                  "revision": 2,
+                  "inherited": true,
+                  "answeredAt": "2026-12-09T12:35:14.25+00:00"
+                },
+                "trainingSessions": "0"
+              }
+            },
+            {
+              "revision": 4,
+              "answers": {
+                "goal": "FAT_LOSS",
+                "avoid": "",
+                "foods": "Pollo, Arroz",
+                "meals": "3",
+                "origin": {
+                  "kind": "ACTIVITY_UPDATE",
+                  "fromRevision": 3
+                },
+                "schedule": "Sin cambios",
+                "allergies": "Ninguna",
+                "activityLevel": "LIGHT",
+                "trainingSessions": "2",
+                "questionnaireVersion": 2
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "state": "SUPERSEDED",
+              "revision": 3,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "REVIEW_SHEET",
+                "SUPERSEDED"
+              ],
+              "rationale_sha256": "2e4f63455aa22b32de62d6385509955a99e56da56abfc3db98072b66d7fa419e"
+            },
+            {
+              "state": "SUPERSEDED",
+              "revision": 3,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "GENERATED",
+                "SUPERSEDED"
+              ],
+              "rationale_sha256": "fa0158b477b8e10c1f1e099b2df015624ff221762b619a844168055047044643"
+            },
+            {
+              "state": "SUPERSEDED",
+              "revision": 3,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "GENERATED",
+                "SUPERSEDED"
+              ],
+              "rationale_sha256": "b6d9bec1d3454f4b13a838455716becbd59be901301294b74d964a083aa68869"
+            },
+            {
+              "state": "READY",
+              "revision": 2,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "GENERATED"
+              ],
+              "rationale_sha256": "33e341010d599b754003b56afb8886a54b1fcac929c5e4a76cc7e936b67d36d8"
+            }
+          ],
+          "reassessments": [
+            {
+              "status": "APPROVED",
+              "scopes": [
+                "NUTRITION"
+              ],
+              "answers": {
+                "nutrition": {
+                  "goal": "Ganancia muscular",
+                  "avoid": "Atún",
+                  "foods": "Pollo, Huevo, Arroz, Avena, frutas",
+                  "meals": "4",
+                  "schedule": "Entreno por la mañana; presupuesto medio",
+                  "allergies": "Maní",
+                  "activityLevel": "SEDENTARY",
+                  "trainingSessions": "0"
+                }
+              },
+              "request_note": "Revisión QA de nutrición",
+              "review_note": "Aprobada QA"
+            }
+          ],
+          "goalChanges": [
+            {
+              "status": "APPROVED",
+              "answers": {
+                "age": 30,
+                "goal": "FAT_LOSS",
+                "avoid": "",
+                "foods": "Pollo, Arroz",
+                "meals": "3",
+                "gender": "Masculino",
+                "height": 175,
+                "weight": 70,
+                "injuries": "Ninguna",
+                "schedule": "Sin cambios",
+                "allergies": "Ninguna"
+              },
+              "before_profile": {
+                "age": 30,
+                "goal": "MUSCLE_GAIN",
+                "gender": "Masculino",
+                "height": 175,
+                "weight": 70,
+                "injuries": "Ninguna"
+              },
+              "review_note": "Objetivo aprobado QA"
+            }
+          ],
+          "profile": {
+            "goal": "FAT_LOSS",
+            "age": 30,
+            "weight": 70,
+            "height": 175,
+            "gender": "Masculino"
+          }
+        },
+        "B": {
+          "survey": {
+            "revision": 2,
+            "pending": false
+          },
+          "answers": [
+            {
+              "revision": 1,
+              "answers": {
+                "goal": "Recomposición corporal",
+                "avoid": "",
+                "foods": "Pollo, arroz, aguacate",
+                "meals": "4",
+                "schedule": "Como fuera los martes",
+                "allergies": "Ninguna"
+              }
+            },
+            {
+              "revision": 2,
+              "answers": {
+                "goal": "Recomposición corporal",
+                "avoid": "",
+                "foods": "Pollo, arroz, aguacate",
+                "meals": "4",
+                "origin": {
+                  "kind": "MISSING_UPDATE",
+                  "fields": [
+                    "activityLevel",
+                    "trainingSessions"
+                  ],
+                  "fromRevision": 1
+                },
+                "schedule": "Como fuera los martes",
+                "allergies": "Ninguna",
+                "activityLevel": "HIGH",
+                "trainingSessions": "6",
+                "questionnaireVersion": 2
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "state": "SUPERSEDED",
+              "revision": 3,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "REVIEW_SHEET",
+                "SUPERSEDED"
+              ],
+              "rationale_sha256": "a44f885248972b95a1ed6537e4fa42d925a1c919595c71c2fb6ecb20676ae38f"
+            },
+            {
+              "state": "REVIEW_REQUIRED",
+              "revision": 2,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "REVIEW_SHEET"
+              ],
+              "rationale_sha256": "4a58cfeff5f4d507da55e83cede791465fb03187c183b15e4853d90d968c5bce"
+            }
+          ],
+          "reassessments": [
+            {
+              "status": "APPROVED",
+              "scopes": [
+                "TRAINING"
+              ],
+              "answers": {
+                "training": {
+                  "equipment": "Gimnasio completo",
+                  "experience": "INTERMEDIATE",
+                  "daysPerWeek": "4",
+                  "limitations": "",
+                  "sessionMinutes": "60"
+                }
+              },
+              "request_note": "Revisión QA de entrenamiento",
+              "review_note": "Aprobada QA"
+            }
+          ],
+          "goalChanges": [],
+          "profile": {
+            "goal": "Recomposición",
+            "age": 30,
+            "weight": 70,
+            "height": 175,
+            "gender": "Masculino"
+          }
+        },
+        "C": {
+          "survey": {
+            "revision": 3,
+            "pending": false
+          },
+          "answers": [
+            {
+              "revision": 1,
+              "answers": {
+                "goal": "Ganar músculo",
+                "avoid": "",
+                "foods": "pollo, arroz, avena, frutas",
+                "meals": "4",
+                "origin": {
+                  "kind": "SURVEY"
+                },
+                "schedule": "",
+                "allergies": "Ninguna",
+                "activityLevel": "MODERATE",
+                "trainingSessions": "4",
+                "questionnaireVersion": 2
+              }
+            },
+            {
+              "revision": 2,
+              "answers": {
+                "goal": "Ganar músculo",
+                "avoid": "",
+                "foods": "pollo, arroz, avena, frutas",
+                "meals": "4",
+                "origin": {
+                  "kind": "REASSESSMENT",
+                  "request": "<uuid>"
+                },
+                "schedule": "",
+                "allergies": "Ninguna",
+                "activityLevel": "HIGH",
+                "trainingSessions": "5",
+                "questionnaireVersion": 2
+              }
+            },
+            {
+              "revision": 3,
+              "answers": {
+                "goal": "FAT_LOSS",
+                "avoid": "",
+                "foods": "Pollo, arroz, aguacate",
+                "meals": "4",
+                "origin": {
+                  "kind": "GOAL_CHANGE",
+                  "request": "<uuid>"
+                },
+                "schedule": "",
+                "allergies": "Ninguna",
+                "activityLevel": "HIGH",
+                "activitySource": {
+                  "revision": 2,
+                  "inherited": true,
+                  "answeredAt": "2026-12-09T12:35:35.397699+00:00"
+                },
+                "trainingSessions": "5"
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "state": "SUPERSEDED",
+              "revision": 3,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "GENERATED",
+                "SUPERSEDED"
+              ],
+              "rationale_sha256": "437d1c335376e84d0900b53d1d59d0302d9b633a08d9775f2d35bea4d1a6ba7e"
+            },
+            {
+              "state": "SUPERSEDED",
+              "revision": 3,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "GENERATED",
+                "SUPERSEDED"
+              ],
+              "rationale_sha256": "9f7ec4de9c657d2a89e1db038bc6ed91901bd91532e8a0772e76f681c949e678"
+            },
+            {
+              "state": "READY",
+              "revision": 2,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "GENERATED"
+              ],
+              "rationale_sha256": "2220927d613b7cfb70b4c0d763750e2184574f9b53198244f72cfc02718359cd"
+            }
+          ],
+          "reassessments": [
+            {
+              "status": "CANCELLED",
+              "scopes": [
+                "NUTRITION"
+              ],
+              "answers": null,
+              "request_note": "Revisión QA (C)",
+              "review_note": "Reemplazada por una nueva solicitud del coach."
+            },
+            {
+              "status": "APPROVED",
+              "scopes": [
+                "NUTRITION",
+                "TRAINING"
+              ],
+              "answers": {
+                "training": {
+                  "equipment": "Bandas y peso corporal",
+                  "experience": "BEGINNER",
+                  "daysPerWeek": "3",
+                  "limitations": "",
+                  "sessionMinutes": "40"
+                },
+                "nutrition": {
+                  "goal": "Ganar músculo",
+                  "avoid": "",
+                  "foods": "pollo, arroz, avena, frutas",
+                  "meals": "4",
+                  "schedule": "",
+                  "allergies": "Ninguna",
+                  "activityLevel": "HIGH",
+                  "trainingSessions": "5"
+                }
+              },
+              "request_note": "Revisión QA (C) con entrenamiento",
+              "review_note": "Aprobada QA (C)"
+            }
+          ],
+          "goalChanges": [
+            {
+              "status": "APPROVED",
+              "answers": {
+                "age": 30,
+                "goal": "FAT_LOSS",
+                "avoid": "",
+                "foods": "Pollo, arroz, aguacate",
+                "meals": "4",
+                "gender": "Masculino",
+                "height": 175,
+                "weight": 75,
+                "injuries": "Ninguna",
+                "schedule": "",
+                "allergies": "Ninguna"
+              },
+              "before_profile": {
+                "age": 30,
+                "goal": "MAINTENANCE",
+                "gender": "Masculino",
+                "height": 175,
+                "weight": 70,
+                "injuries": "Ninguna"
+              },
+              "review_note": "Objetivo aprobado QA (C)"
+            }
+          ],
+          "profile": {
+            "goal": "FAT_LOSS",
+            "age": 30,
+            "weight": 70,
+            "height": 175,
+            "gender": "Masculino"
+          }
+        }
+      },
+      "settled": {
+        "S1": "1:REVIEW_REQUIRED",
+        "S2": "2:READY",
+        "S3": "3:READY",
+        "S3b": "4:READY",
+        "S4a": "1:REVIEW_REQUIRED",
+        "S4": "2:REVIEW_REQUIRED",
+        "S6": "1:READY",
+        "S6b": "2:READY",
+        "S6c": "3:READY"
+      },
+      "cleanup": {
+        "ok": true,
+        "changedTables": [],
+        "stderr": ""
+      }
+    },
+    "candidate": {
+      "label": "candidate",
+      "tag": "f74pc7b7157",
+      "steps": {
+        "S1": {
+          "save": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SAVE",
+              "p_revision": 1,
+              "p_answers": {
+                "goal": "Ganancia muscular",
+                "foods": "Pollo, Huevo, Arroz, Avena, frutas",
+                "allergies": "Maní, kiwi",
+                "avoid": "Atún",
+                "schedule": "Entreno por la mañana; presupuesto medio",
+                "meals": "4",
+                "activityLevel": "MODERATE",
+                "trainingSessions": "3"
+              }
+            }
+          ],
+          "fulfill": [
+            {
+              "p_action": "FULFILL",
+              "p_athlete": "<uuid>",
+              "p_proposal": "<uuid>",
+              "p_expected_revision": 1,
+              "p_payload": {
+                "engine_status": "REVIEW_REQUIRED",
+                "sha256": "1615468eea3ec5697524afa91e809b0dcdb40e244a4e1855ce59ec4263962fc6"
+              }
+            }
+          ]
+        },
+        "S2": {
+          "submit": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SUBMIT",
+              "p_request": "<uuid>",
+              "p_revision": 1,
+              "p_scopes": null,
+              "p_answers": {
+                "nutrition": {
+                  "goal": "Ganancia muscular",
+                  "foods": "Pollo, Huevo, Arroz, Avena, frutas",
+                  "allergies": "Maní",
+                  "avoid": "Atún",
+                  "schedule": "Entreno por la mañana; presupuesto medio",
+                  "meals": "4",
+                  "activityLevel": "SEDENTARY",
+                  "trainingSessions": "0"
+                }
+              },
+              "p_note": ""
+            }
+          ],
+          "fulfill": [
+            {
+              "p_action": "FULFILL",
+              "p_athlete": "<uuid>",
+              "p_proposal": "<uuid>",
+              "p_expected_revision": 1,
+              "p_payload": {
+                "engine_status": "READY",
+                "sha256": "aa01d0519ab9e88cc6fb2938df28c96a45f9ff872c5e254f3063d2459b878cb6"
+              }
+            }
+          ]
+        },
+        "S3": {
+          "submit": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SUBMIT",
+              "p_request": "<uuid>",
+              "p_revision": 1,
+              "p_note": "",
+              "p_answers": {
+                "age": 30,
+                "goal": "FAT_LOSS",
+                "gender": "Masculino",
+                "height": 175,
+                "weight": 70,
+                "injuries": "Ninguna",
+                "foods": "Pollo, Arroz",
+                "allergies": "Ninguna",
+                "avoid": "",
+                "schedule": "Sin cambios",
+                "meals": "3"
+              }
+            }
+          ],
+          "fulfill": [
+            {
+              "p_action": "FULFILL",
+              "p_athlete": "<uuid>",
+              "p_proposal": "<uuid>",
+              "p_expected_revision": 1,
+              "p_payload": {
+                "engine_status": "READY",
+                "sha256": "bacb787c7909e5c51e7a769eea111eeed1cfed441b32103a6fa14bfb791c1b90"
+              }
+            }
+          ],
+          "activity": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "UPDATE_ACTIVITY",
+              "p_revision": 3,
+              "p_answers": {
+                "activityLevel": "LIGHT",
+                "trainingSessions": "2"
+              }
+            }
+          ],
+          "activityFulfill": [
+            {
+              "p_action": "FULFILL",
+              "p_athlete": "<uuid>",
+              "p_proposal": "<uuid>",
+              "p_expected_revision": 1,
+              "p_payload": {
+                "engine_status": "READY",
+                "sha256": "fe974b23368cfe40f34e8d02a5397ce71ecce0c54637b9ed51bd92d5f680bf5b"
+              }
+            }
+          ]
+        },
+        "S4": {
+          "fields": "activityLevel,trainingSessions",
+          "complete": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "COMPLETE_MISSING",
+              "p_revision": 1,
+              "p_answers": {
+                "activityLevel": "HIGH",
+                "trainingSessions": "6"
+              }
+            }
+          ],
+          "fulfill": [
+            {
+              "p_action": "FULFILL",
+              "p_athlete": "<uuid>",
+              "p_proposal": "<uuid>",
+              "p_expected_revision": 1,
+              "p_payload": {
+                "engine_status": "REVIEW_REQUIRED",
+                "sha256": "13e11194608e4e1414ab929715b13b01246fc752be9acd655b5426af82ceff80"
+              }
+            }
+          ]
+        },
+        "S5": {
+          "submit": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SUBMIT",
+              "p_request": "<uuid>",
+              "p_revision": 1,
+              "p_scopes": null,
+              "p_answers": {
+                "training": {
+                  "experience": "INTERMEDIATE",
+                  "daysPerWeek": "4",
+                  "sessionMinutes": "60",
+                  "equipment": "Gimnasio completo",
+                  "limitations": ""
+                }
+              },
+              "p_note": ""
+            }
+          ]
+        },
+        "S6": {
+          "save": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SAVE",
+              "p_revision": 1,
+              "p_answers": {
+                "goal": "Ganar músculo",
+                "foods": "pollo, arroz, avena, frutas",
+                "allergies": "Ninguna",
+                "avoid": "",
+                "schedule": "",
+                "meals": "4",
+                "activityLevel": "MODERATE",
+                "trainingSessions": "4"
+              }
+            }
+          ],
+          "submits": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SUBMIT",
+              "p_request": "<uuid>",
+              "p_revision": 1,
+              "p_scopes": null,
+              "p_answers": {
+                "nutrition": {
+                  "goal": "Ganar músculo",
+                  "foods": "pollo, arroz, avena, frutas",
+                  "allergies": "Ninguna",
+                  "avoid": "",
+                  "schedule": "",
+                  "meals": "4",
+                  "activityLevel": "HIGH",
+                  "trainingSessions": "5"
+                }
+              },
+              "p_note": ""
+            },
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SUBMIT",
+              "p_request": "<uuid>",
+              "p_revision": 1,
+              "p_scopes": null,
+              "p_answers": {
+                "nutrition": {
+                  "goal": "Ganar músculo",
+                  "foods": "pollo, arroz, avena, frutas",
+                  "allergies": "Ninguna",
+                  "avoid": "",
+                  "schedule": "",
+                  "meals": "4",
+                  "activityLevel": "HIGH",
+                  "trainingSessions": "5"
+                },
+                "training": {
+                  "experience": "BEGINNER",
+                  "daysPerWeek": "3",
+                  "sessionMinutes": "40",
+                  "equipment": "Bandas y peso corporal",
+                  "limitations": ""
+                }
+              },
+              "p_note": ""
+            }
+          ],
+          "goal": [
+            {
+              "p_athlete": "<uuid>",
+              "p_action": "SUBMIT",
+              "p_request": "<uuid>",
+              "p_revision": 1,
+              "p_note": "",
+              "p_answers": {
+                "age": 30,
+                "goal": "FAT_LOSS",
+                "gender": "Masculino",
+                "height": 175,
+                "weight": 75,
+                "injuries": "Ninguna",
+                "foods": "Pollo, arroz, aguacate",
+                "allergies": "Ninguna",
+                "avoid": "",
+                "schedule": "",
+                "meals": "4"
+              }
+            }
+          ],
+          "ui": {
+            "goalBefore": "Equilibrio / mantenimiento",
+            "foodsPrefilled": "pollo, arroz, avena, frutas",
+            "kept": "HIGH/5",
+            "goalOptions": "MAINTENANCE:Equilibrio / mantenimiento:true | MUSCLE_GAIN:Ganancia muscular:false | RECOMPOSITION:Recomposición corporal:false | FAT_LOSS:Pérdida de grasa preservando músculo:false",
+            "goalChosen": "FAT_LOSS:Pérdida de grasa preservando músculo"
+          }
+        }
+      },
+      "ui": [
+        {
+          "id": "S1.legacy",
+          "description": "las preferencias de la encuesta antigua siguen a la vista (solo lectura)",
+          "ok": true,
+          "detail": "1"
+        },
+        {
+          "id": "S1.nopre",
+          "description": "sin preselección: nivel de actividad, sesiones y comidas sin marcar (antes venían 4 comidas y 3 sesiones)",
+          "ok": true,
+          "detail": "0/0/0"
+        },
+        {
+          "id": "S1.goal",
+          "description": "objetivo precargado desde el perfil y rotulado «Tu objetivo vigente» (Sigue igual)",
+          "ok": true,
+          "detail": "Ganancia muscular"
+        },
+        {
+          "id": "S1.required",
+          "description": "sin responder no se puede revisar: alimentos, alergias, actividad, sesiones y comidas marcados; el objetivo vigente no",
+          "ok": true,
+          "detail": "foods,allergies,activityLevel,trainingSessions,meals"
+        },
+        {
+          "id": "S1.focus",
+          "description": "el foco va a la primera pregunta con error",
+          "ok": true,
+          "detail": "foods"
+        },
+        {
+          "id": "S1.unknown",
+          "description": "una alergia no reconocida se avisa como pendiente de revisión, nunca como «ninguna»",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "S1.shared",
+          "description": "Moderada con 3 sesiones: se explica el límite compartido y se guarda lo elegido (sin corregir)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "S1.summary",
+          "description": "resumen por bloques antes de enviar, con «Editar» por bloque y el foco en su título",
+          "ok": true,
+          "detail": "goal,food,activity,routine"
+        },
+        {
+          "id": "S1.edit",
+          "description": "«Editar» vuelve a la pregunta del bloque con lo elegido intacto",
+          "ok": true,
+          "detail": "food"
+        },
+        {
+          "id": "S2.keep",
+          "description": "reevaluación: cada respuesta anterior aparece como «Sigue igual» (incluidas comidas y sesiones elegidas)",
+          "ok": true,
+          "detail": "goal:KEEP foods:KEEP allergies:KEEP avoid:KEEP activityLevel:KEEP trainingSessions:KEEP meals:KEEP schedule:KEEP"
+        },
+        {
+          "id": "S2.scope",
+          "description": "solo el módulo pedido (nutrición): ninguna pregunta de entrenamiento",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "S3.cards",
+          "description": "cambio de objetivo: cuatro tarjetas, ninguna marcada y solo la vigente («Ganancia muscular») deshabilitada y rotulada",
+          "ok": true,
+          "detail": "MUSCLE_GAIN"
+        },
+        {
+          "id": "S3.meals",
+          "description": "comidas sin marcar (antes venían 4) y sexo tomado del perfil",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "S3.none",
+          "description": "«Ninguna» es explícita y exclusiva: al marcarla se desmarca lo demás y se bloquea «Otra»",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "S3.activity",
+          "description": "actividad heredada: tarjetas con la respuesta vigente marcada (Sedentaria · 0 sesiones)",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "id": "S4.only",
+          "description": "«Completar datos» pide solo lo que falta (actividad y sesiones), sin repetir la encuesta",
+          "ok": true,
+          "detail": "activityLevel,trainingSessions · activityLevel,trainingSessions"
+        },
+        {
+          "id": "S5.scope",
+          "description": "solo el módulo pedido (entrenamiento): ninguna pregunta de nutrición",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "stored": {
+        "A": {
+          "survey": {
+            "revision": 4,
+            "pending": false
+          },
+          "answers": [
+            {
+              "revision": 1,
+              "answers": {
+                "goal": "Ganancia muscular",
+                "avoid": "Atún",
+                "foods": "Pollo, Huevo, Arroz, Avena, frutas",
+                "meals": "4",
+                "origin": {
+                  "kind": "SURVEY"
+                },
+                "schedule": "Entreno por la mañana; presupuesto medio",
+                "allergies": "Maní, kiwi",
+                "activityLevel": "MODERATE",
+                "trainingSessions": "3",
+                "questionnaireVersion": 2
+              }
+            },
+            {
+              "revision": 2,
+              "answers": {
+                "goal": "Ganancia muscular",
+                "avoid": "Atún",
+                "foods": "Pollo, Huevo, Arroz, Avena, frutas",
+                "meals": "4",
+                "origin": {
+                  "kind": "REASSESSMENT",
+                  "request": "<uuid>"
+                },
+                "schedule": "Entreno por la mañana; presupuesto medio",
+                "allergies": "Maní",
+                "activityLevel": "SEDENTARY",
+                "trainingSessions": "0",
+                "questionnaireVersion": 2
+              }
+            },
+            {
+              "revision": 3,
+              "answers": {
+                "goal": "FAT_LOSS",
+                "avoid": "",
+                "foods": "Pollo, Arroz",
+                "meals": "3",
+                "origin": {
+                  "kind": "GOAL_CHANGE",
+                  "request": "<uuid>"
+                },
+                "schedule": "Sin cambios",
+                "allergies": "Ninguna",
+                "activityLevel": "SEDENTARY",
+                "activitySource": {
+                  "revision": 2,
+                  "inherited": true,
+                  "answeredAt": "2026-12-09T12:36:00.516623+00:00"
+                },
+                "trainingSessions": "0"
+              }
+            },
+            {
+              "revision": 4,
+              "answers": {
+                "goal": "FAT_LOSS",
+                "avoid": "",
+                "foods": "Pollo, Arroz",
+                "meals": "3",
+                "origin": {
+                  "kind": "ACTIVITY_UPDATE",
+                  "fromRevision": 3
+                },
+                "schedule": "Sin cambios",
+                "allergies": "Ninguna",
+                "activityLevel": "LIGHT",
+                "trainingSessions": "2",
+                "questionnaireVersion": 2
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "state": "SUPERSEDED",
+              "revision": 3,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "REVIEW_SHEET",
+                "SUPERSEDED"
+              ],
+              "rationale_sha256": "8f0746b2a3be841f4133b1bfd63ae1ecf4d24cee67dd386788df2eb14fdb1ea3"
+            },
+            {
+              "state": "SUPERSEDED",
+              "revision": 3,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "GENERATED",
+                "SUPERSEDED"
+              ],
+              "rationale_sha256": "e175b39686d7ce9bef706bb42fac1137a3d38375943d3dba7e309d92e75602e8"
+            },
+            {
+              "state": "SUPERSEDED",
+              "revision": 3,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "GENERATED",
+                "SUPERSEDED"
+              ],
+              "rationale_sha256": "1a43b4d9375d4c04b11a9bbe3124bbb40645c11b49c2c7131011451a3344081d"
+            },
+            {
+              "state": "READY",
+              "revision": 2,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "GENERATED"
+              ],
+              "rationale_sha256": "5b050e43b2b2bf26886b48906036c3ae0f6c3d515481bed140dc86a40108ad11"
+            }
+          ],
+          "reassessments": [
+            {
+              "status": "APPROVED",
+              "scopes": [
+                "NUTRITION"
+              ],
+              "answers": {
+                "nutrition": {
+                  "goal": "Ganancia muscular",
+                  "avoid": "Atún",
+                  "foods": "Pollo, Huevo, Arroz, Avena, frutas",
+                  "meals": "4",
+                  "schedule": "Entreno por la mañana; presupuesto medio",
+                  "allergies": "Maní",
+                  "activityLevel": "SEDENTARY",
+                  "trainingSessions": "0"
+                }
+              },
+              "request_note": "Revisión QA de nutrición",
+              "review_note": "Aprobada QA"
+            }
+          ],
+          "goalChanges": [
+            {
+              "status": "APPROVED",
+              "answers": {
+                "age": 30,
+                "goal": "FAT_LOSS",
+                "avoid": "",
+                "foods": "Pollo, Arroz",
+                "meals": "3",
+                "gender": "Masculino",
+                "height": 175,
+                "weight": 70,
+                "injuries": "Ninguna",
+                "schedule": "Sin cambios",
+                "allergies": "Ninguna"
+              },
+              "before_profile": {
+                "age": 30,
+                "goal": "MUSCLE_GAIN",
+                "gender": "Masculino",
+                "height": 175,
+                "weight": 70,
+                "injuries": "Ninguna"
+              },
+              "review_note": "Objetivo aprobado QA"
+            }
+          ],
+          "profile": {
+            "goal": "FAT_LOSS",
+            "age": 30,
+            "weight": 70,
+            "height": 175,
+            "gender": "Masculino"
+          }
+        },
+        "B": {
+          "survey": {
+            "revision": 2,
+            "pending": false
+          },
+          "answers": [
+            {
+              "revision": 1,
+              "answers": {
+                "goal": "Recomposición corporal",
+                "avoid": "",
+                "foods": "Pollo, arroz, aguacate",
+                "meals": "4",
+                "schedule": "Como fuera los martes",
+                "allergies": "Ninguna"
+              }
+            },
+            {
+              "revision": 2,
+              "answers": {
+                "goal": "Recomposición corporal",
+                "avoid": "",
+                "foods": "Pollo, arroz, aguacate",
+                "meals": "4",
+                "origin": {
+                  "kind": "MISSING_UPDATE",
+                  "fields": [
+                    "activityLevel",
+                    "trainingSessions"
+                  ],
+                  "fromRevision": 1
+                },
+                "schedule": "Como fuera los martes",
+                "allergies": "Ninguna",
+                "activityLevel": "HIGH",
+                "trainingSessions": "6",
+                "questionnaireVersion": 2
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "state": "SUPERSEDED",
+              "revision": 3,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "REVIEW_SHEET",
+                "SUPERSEDED"
+              ],
+              "rationale_sha256": "33146bd8fc92a61f6cd28cd6d4c49b5425ebfa1722c78d7d5ea424a622d7512a"
+            },
+            {
+              "state": "REVIEW_REQUIRED",
+              "revision": 2,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "REVIEW_SHEET"
+              ],
+              "rationale_sha256": "30dce7ab70bb1c1485e72cc86a1d236d5e22e117fa7a248e50bad33c8da9118f"
+            }
+          ],
+          "reassessments": [
+            {
+              "status": "APPROVED",
+              "scopes": [
+                "TRAINING"
+              ],
+              "answers": {
+                "training": {
+                  "equipment": "Gimnasio completo",
+                  "experience": "INTERMEDIATE",
+                  "daysPerWeek": "4",
+                  "limitations": "",
+                  "sessionMinutes": "60"
+                }
+              },
+              "request_note": "Revisión QA de entrenamiento",
+              "review_note": "Aprobada QA"
+            }
+          ],
+          "goalChanges": [],
+          "profile": {
+            "goal": "Recomposición",
+            "age": 30,
+            "weight": 70,
+            "height": 175,
+            "gender": "Masculino"
+          }
+        },
+        "C": {
+          "survey": {
+            "revision": 3,
+            "pending": false
+          },
+          "answers": [
+            {
+              "revision": 1,
+              "answers": {
+                "goal": "Ganar músculo",
+                "avoid": "",
+                "foods": "pollo, arroz, avena, frutas",
+                "meals": "4",
+                "origin": {
+                  "kind": "SURVEY"
+                },
+                "schedule": "",
+                "allergies": "Ninguna",
+                "activityLevel": "MODERATE",
+                "trainingSessions": "4",
+                "questionnaireVersion": 2
+              }
+            },
+            {
+              "revision": 2,
+              "answers": {
+                "goal": "Ganar músculo",
+                "avoid": "",
+                "foods": "pollo, arroz, avena, frutas",
+                "meals": "4",
+                "origin": {
+                  "kind": "REASSESSMENT",
+                  "request": "<uuid>"
+                },
+                "schedule": "",
+                "allergies": "Ninguna",
+                "activityLevel": "HIGH",
+                "trainingSessions": "5",
+                "questionnaireVersion": 2
+              }
+            },
+            {
+              "revision": 3,
+              "answers": {
+                "goal": "FAT_LOSS",
+                "avoid": "",
+                "foods": "Pollo, arroz, aguacate",
+                "meals": "4",
+                "origin": {
+                  "kind": "GOAL_CHANGE",
+                  "request": "<uuid>"
+                },
+                "schedule": "",
+                "allergies": "Ninguna",
+                "activityLevel": "HIGH",
+                "activitySource": {
+                  "revision": 2,
+                  "inherited": true,
+                  "answeredAt": "2026-12-09T12:36:19.932701+00:00"
+                },
+                "trainingSessions": "5"
+              }
+            }
+          ],
+          "proposals": [
+            {
+              "state": "SUPERSEDED",
+              "revision": 3,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "GENERATED",
+                "SUPERSEDED"
+              ],
+              "rationale_sha256": "f1d3ca7b9ce7999a8cf60aa4a366d6f78f3ea7a21cb744cbb092f4bc246f018d"
+            },
+            {
+              "state": "SUPERSEDED",
+              "revision": 3,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "GENERATED",
+                "SUPERSEDED"
+              ],
+              "rationale_sha256": "c40d2090f40e547c6cbfd84153dae53933c1d63eddc17fd8c1a13e2e8baeac05"
+            },
+            {
+              "state": "READY",
+              "revision": 2,
+              "attempts": 1,
+              "trace": [
+                "CREATED",
+                "GENERATED"
+              ],
+              "rationale_sha256": "fc4e46cae286564b4bda592051696437fd356bf6fd52b473db8a2f48a5d74e64"
+            }
+          ],
+          "reassessments": [
+            {
+              "status": "CANCELLED",
+              "scopes": [
+                "NUTRITION"
+              ],
+              "answers": null,
+              "request_note": "Revisión QA (C)",
+              "review_note": "Reemplazada por una nueva solicitud del coach."
+            },
+            {
+              "status": "APPROVED",
+              "scopes": [
+                "NUTRITION",
+                "TRAINING"
+              ],
+              "answers": {
+                "training": {
+                  "equipment": "Bandas y peso corporal",
+                  "experience": "BEGINNER",
+                  "daysPerWeek": "3",
+                  "limitations": "",
+                  "sessionMinutes": "40"
+                },
+                "nutrition": {
+                  "goal": "Ganar músculo",
+                  "avoid": "",
+                  "foods": "pollo, arroz, avena, frutas",
+                  "meals": "4",
+                  "schedule": "",
+                  "allergies": "Ninguna",
+                  "activityLevel": "HIGH",
+                  "trainingSessions": "5"
+                }
+              },
+              "request_note": "Revisión QA (C) con entrenamiento",
+              "review_note": "Aprobada QA (C)"
+            }
+          ],
+          "goalChanges": [
+            {
+              "status": "APPROVED",
+              "answers": {
+                "age": 30,
+                "goal": "FAT_LOSS",
+                "avoid": "",
+                "foods": "Pollo, arroz, aguacate",
+                "meals": "4",
+                "gender": "Masculino",
+                "height": 175,
+                "weight": 75,
+                "injuries": "Ninguna",
+                "schedule": "",
+                "allergies": "Ninguna"
+              },
+              "before_profile": {
+                "age": 30,
+                "goal": "MAINTENANCE",
+                "gender": "Masculino",
+                "height": 175,
+                "weight": 70,
+                "injuries": "Ninguna"
+              },
+              "review_note": "Objetivo aprobado QA (C)"
+            }
+          ],
+          "profile": {
+            "goal": "FAT_LOSS",
+            "age": 30,
+            "weight": 70,
+            "height": 175,
+            "gender": "Masculino"
+          }
+        }
+      },
+      "settled": {
+        "S1": "1:REVIEW_REQUIRED",
+        "S2": "2:READY",
+        "S3": "3:READY",
+        "S3b": "4:READY",
+        "S4a": "1:REVIEW_REQUIRED",
+        "S4": "2:REVIEW_REQUIRED",
+        "S6": "1:READY",
+        "S6b": "2:READY",
+        "S6c": "3:READY"
+      },
+      "cleanup": {
+        "ok": true,
+        "changedTables": [],
+        "stderr": ""
+      }
+    }
+  },
+  "checks": [
+    {
+      "id": "CLEAN.base",
+      "description": "limpieza (base): base del laboratorio idéntica a la instantánea inicial (todas las tablas, auth y storage; catálogo vacío otra vez)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.S1.legacy",
+      "description": "las preferencias de la encuesta antigua siguen a la vista (solo lectura)",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "id": "C.S1.nopre",
+      "description": "sin preselección: nivel de actividad, sesiones y comidas sin marcar (antes venían 4 comidas y 3 sesiones)",
+      "ok": true,
+      "detail": "0/0/0"
+    },
+    {
+      "id": "C.S1.goal",
+      "description": "objetivo precargado desde el perfil y rotulado «Tu objetivo vigente» (Sigue igual)",
+      "ok": true,
+      "detail": "Ganancia muscular"
+    },
+    {
+      "id": "C.S1.required",
+      "description": "sin responder no se puede revisar: alimentos, alergias, actividad, sesiones y comidas marcados; el objetivo vigente no",
+      "ok": true,
+      "detail": "foods,allergies,activityLevel,trainingSessions,meals"
+    },
+    {
+      "id": "C.S1.focus",
+      "description": "el foco va a la primera pregunta con error",
+      "ok": true,
+      "detail": "foods"
+    },
+    {
+      "id": "C.S1.unknown",
+      "description": "una alergia no reconocida se avisa como pendiente de revisión, nunca como «ninguna»",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.S1.shared",
+      "description": "Moderada con 3 sesiones: se explica el límite compartido y se guarda lo elegido (sin corregir)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.S1.summary",
+      "description": "resumen por bloques antes de enviar, con «Editar» por bloque y el foco en su título",
+      "ok": true,
+      "detail": "goal,food,activity,routine"
+    },
+    {
+      "id": "C.S1.edit",
+      "description": "«Editar» vuelve a la pregunta del bloque con lo elegido intacto",
+      "ok": true,
+      "detail": "food"
+    },
+    {
+      "id": "C.S2.keep",
+      "description": "reevaluación: cada respuesta anterior aparece como «Sigue igual» (incluidas comidas y sesiones elegidas)",
+      "ok": true,
+      "detail": "goal:KEEP foods:KEEP allergies:KEEP avoid:KEEP activityLevel:KEEP trainingSessions:KEEP meals:KEEP schedule:KEEP"
+    },
+    {
+      "id": "C.S2.scope",
+      "description": "solo el módulo pedido (nutrición): ninguna pregunta de entrenamiento",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.S3.cards",
+      "description": "cambio de objetivo: cuatro tarjetas, ninguna marcada y solo la vigente («Ganancia muscular») deshabilitada y rotulada",
+      "ok": true,
+      "detail": "MUSCLE_GAIN"
+    },
+    {
+      "id": "C.S3.meals",
+      "description": "comidas sin marcar (antes venían 4) y sexo tomado del perfil",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.S3.none",
+      "description": "«Ninguna» es explícita y exclusiva: al marcarla se desmarca lo demás y se bloquea «Otra»",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.S3.activity",
+      "description": "actividad heredada: tarjetas con la respuesta vigente marcada (Sedentaria · 0 sesiones)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.S4.only",
+      "description": "«Completar datos» pide solo lo que falta (actividad y sesiones), sin repetir la encuesta",
+      "ok": true,
+      "detail": "activityLevel,trainingSessions · activityLevel,trainingSessions"
+    },
+    {
+      "id": "C.S5.scope",
+      "description": "solo el módulo pedido (entrenamiento): ninguna pregunta de nutrición",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CLEAN.candidate",
+      "description": "limpieza (candidate): base del laboratorio idéntica a la instantánea inicial (todas las tablas, auth y storage; catálogo vacío otra vez)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S1.save",
+      "description": "S1 encuesta inicial: p_answers del envío idéntico (sin datos previos, heredadas, alergia conocida y no reconocida, corrección)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S1.prop",
+      "description": "S1 propuesta de El Arquitecto: carga FULFILL idéntica",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S2.submit",
+      "description": "S2 reevaluación parcial (nutrición, cero sesiones): p_answers del envío idéntico",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S2.prop",
+      "description": "S2 propuesta de la revisión aprobada: FULFILL idéntica",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S3.submit",
+      "description": "S3 cambio de objetivo: p_answers del envío idéntico («Ninguna» explícita, 3 comidas)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S3.prop",
+      "description": "S3 propuesta de la revisión del nuevo objetivo (actividad heredada): FULFILL idéntica",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S3.act",
+      "description": "S3 UPDATE_ACTIVITY: p_answers idéntico",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S3.actprop",
+      "description": "S3 propuesta tras cambiar la actividad: FULFILL idéntica",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.settled",
+      "description": "mismo estado final de cada propuesta tras cada paso (revisión:estado)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S4.fields",
+      "description": "S4 el servidor pide los mismos datos que faltan",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S4.complete",
+      "description": "S4 COMPLETE_MISSING: p_answers idéntico (solo lo que faltaba)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S4.prop",
+      "description": "S4 propuesta tras completar: FULFILL idéntica",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S5.submit",
+      "description": "S5 reevaluación parcial (entrenamiento): p_answers del envío idéntico",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.A.answers",
+      "description": "atleta A: todas las revisiones guardadas idénticas (historial completo, nada sobrescrito)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.A.props",
+      "description": "atleta A: propuestas guardadas idénticas (estado, motivo, borrador y aclaraciones)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.A.reqs",
+      "description": "atleta A: reevaluaciones y cambios de objetivo guardados idénticos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.B.answers",
+      "description": "atleta B: revisiones guardadas idénticas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.B.props",
+      "description": "atleta B: propuestas guardadas idénticas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.B.reqs",
+      "description": "atleta B: reevaluación de entrenamiento (respuestas y base de rutina) idéntica",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S6.ui",
+      "description": "S6 auxiliar compartido: lo que lee y elige es igual (objetivo precargado, alimentos precargados, lo escrito tras el reemplazo, opciones del objetivo con el vigente deshabilitado y la elegida)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S6.save",
+      "description": "S6 encuesta con el auxiliar: p_answers del envío idéntico",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S6.submits",
+      "description": "S6 reevaluación reemplazada en otra sesión: el envío rechazado y el definitivo, idénticos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.S6.goal",
+      "description": "S6 cambio de objetivo con el auxiliar: p_answers del envío idéntico",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.C.answers",
+      "description": "atleta C: revisiones guardadas idénticas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.C.props",
+      "description": "atleta C: propuestas guardadas idénticas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.C.reqs",
+      "description": "atleta C: reevaluaciones (cancelada y aprobada), cambio de objetivo y perfil idénticos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P.hist",
+      "description": "historial: cada flujo añade una revisión nueva (A: 1→4, B: 1→2, C: 1→3) y ninguna anterior cambia",
+      "ok": true,
+      "detail": "A 1,2,3,4 · B 1,2 · C 1,2,3"
+    },
+    {
+      "id": "S6.kept",
+      "description": "reemplazo en otra sesión: en ambas interfaces se vuelve al formulario sin perder lo escrito (HIGH/5)",
+      "ok": true,
+      "detail": "HIGH/5 · HIGH/5"
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción ni a revisión",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": true,
+  "compact": "propuestas del motor resumidas (estado, revisión, traza y sha256); lo que envía el atleta y las respuestas guardadas, completos"
+}

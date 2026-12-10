@@ -1,0 +1,228 @@
+{
+  "target": "staging",
+  "at": "2026-12-09T12:31:51.978Z",
+  "report": [
+    {
+      "file": "10_goal_contract.sql",
+      "ms": 4177,
+      "results": [
+        {
+          "id": "G.1",
+          "ok": true,
+          "seq": 1,
+          "detail": null,
+          "description": "Contrato: 4 códigos y 3 textos heredados aceptados; variantes rechazadas"
+        },
+        {
+          "id": "G.2",
+          "ok": true,
+          "seq": 2,
+          "detail": null,
+          "description": "Código canónico solo si la correspondencia es inequívoca (Recomposición heredada → NULL)"
+        },
+        {
+          "id": "G.3",
+          "ok": true,
+          "seq": 3,
+          "detail": null,
+          "description": "Los auxiliares no se exponen a anon, authenticated ni service_role"
+        },
+        {
+          "id": "G.4",
+          "ok": true,
+          "seq": 4,
+          "detail": null,
+          "description": "Los cuatro códigos se guardan y se leen sin cambios"
+        },
+        {
+          "id": "G.5",
+          "ok": true,
+          "seq": 5,
+          "detail": "GENESIS_DOMAIN: invalid goal",
+          "description": "Un objetivo fuera del contrato se rechaza"
+        },
+        {
+          "id": "G.6",
+          "ok": true,
+          "seq": 6,
+          "detail": null,
+          "description": "Heredado ambiguo: cambiar el peso conserva «Recomposición», el plan y las macros aprobadas"
+        },
+        {
+          "id": "G.7",
+          "ok": true,
+          "seq": 7,
+          "detail": "OK:EVOLUCION",
+          "description": "Alta con MAINTENANCE y sin fotos: completada y guardada con el código"
+        },
+        {
+          "id": "G.8",
+          "ok": true,
+          "seq": 8,
+          "detail": "OK:EVOLUCION",
+          "description": "Alta con un texto heredado (interfaz anterior) sigue funcionando y se guarda tal cual"
+        },
+        {
+          "id": "G.9",
+          "ok": true,
+          "seq": 9,
+          "detail": "ERR:GENESIS_DOMAIN: invalid goal",
+          "description": "Alta con un objetivo fuera del contrato: rechazada sin completar el perfil"
+        },
+        {
+          "id": "G.10",
+          "ok": true,
+          "seq": 10,
+          "detail": "ERR:42501:GOAL_CHANGE_COACH_APPROVAL_REQUIRED",
+          "description": "El atleta no puede cambiar su objetivo sin la aprobación del coach"
+        },
+        {
+          "id": "G.11",
+          "ok": true,
+          "seq": 11,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"status\": \"PENDING_COACH\", \"review_note\": null, \"reviewed_at\": null, \"requested_at\": \"2026-12-09T12:31:40.049682+00:00\", \"previous_goal\": \"MAINTENANCE\", \"proposed_goal\": \"FAT_LOSS\"}], \"profile\": {\"age\": 30, \"goal\": \"MAINTENANCE\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70, \"injuries\": \"Ninguna\"}, \"request\": {\"id\": \"<uuid>\", \"status\": \"PENDING_COACH\", \"answers\": {\"age\": 31, \"goal\": \"FAT_LOSS\", \"avoid\": \"\", \"foods\": \"Pollo, arroz, avena\", \"meals\": \"4\", \"gender\": \"Masculino\", \"height\": 176, \"weight\": 72, \"injuries\": \"\", \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\"}, \"coach_id\": \"<uuid>\", \"revision\": 2, \"athlete_id\": \"<uuid>\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"Revisar objetivo\", \"requested_at\": \"2026-12-09T12:31:40.049682+00:00\", \"submitted_at\": \"2026-12-09T12:31:40.049682+00:00\", \"before_profile\": {\"age\": 30, \"goal\": \"MAINTENANCE\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70, \"injuries\": \"Ninguna\"}}}",
+          "description": "El atleta propone FAT_LOSS; su objetivo vigente se conserva hasta la aprobación"
+        },
+        {
+          "id": "G.12",
+          "ok": true,
+          "seq": 12,
+          "detail": "ERR:42501:GOAL_CHANGE_COACH_REQUIRED",
+          "description": "El atleta no puede aprobar su propio cambio"
+        },
+        {
+          "id": "G.13",
+          "ok": true,
+          "seq": 13,
+          "detail": "ERR:42501:GOAL_CHANGE_FORBIDDEN",
+          "description": "Un coach no asignado no puede aprobar ni leer el cambio"
+        },
+        {
+          "id": "G.14",
+          "ok": true,
+          "seq": 14,
+          "detail": "ERR:42501:GOAL_CHANGE_SESSION_REQUIRED",
+          "description": "Sin sesión no hay acceso al cambio de objetivo"
+        },
+        {
+          "id": "G.15",
+          "ok": true,
+          "seq": 15,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"status\": \"APPROVED\", \"review_note\": \"Aprobado\", \"reviewed_at\": \"2026-12-09T12:31:40.049682+00:00\", \"requested_at\": \"2026-12-09T12:31:40.049682+00:00\", \"previous_goal\": \"MAINTENANCE\", \"proposed_goal\": \"FAT_LOSS\"}], \"profile\": {\"age\": 30, \"goal\": \"FAT_LOSS\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70, \"injuries\": \"Ninguna\"}, \"request\": {\"id\": \"<uuid>\", \"status\": \"APPROVED\", \"answers\": {\"age\": 31, \"goal\": \"FAT_LOSS\", \"avoid\": \"\", \"foods\": \"Pollo, arroz, avena\", \"meals\": \"4\", \"gender\": \"Masculino\", \"height\": 176, \"weight\": 72, \"injuries\": \"\", \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\"}, \"coach_id\": \"<uuid>\", \"revision\": 3, \"athlete_id\": \"<uuid>\", \"review_note\": \"Aprobado\", \"reviewed_at\": \"2026-12-09T12:31:40.049682+00:00\", \"request_note\": \"Revisar objetivo\", \"requested_at\": \"2026-12-09T12:31:40.049682+00:00\", \"submitted_at\": \"2026-12-09T12:31:40.049682+00:00\", \"before_profile\": {\"age\": 30, \"goal\": \"MAINTENANCE\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70, \"injuries\": \"Ninguna\"}}}",
+          "description": "Aprobación del coach: el objetivo pasa a FAT_LOSS y queda en el historial"
+        },
+        {
+          "id": "G.16",
+          "ok": true,
+          "seq": 16,
+          "detail": null,
+          "description": "La aprobación no recalcula ni cambia el plan, las macros ni el programa"
+        },
+        {
+          "id": "G.17",
+          "ok": true,
+          "seq": 17,
+          "detail": null,
+          "description": "La encuesta conserva las respuestas anteriores y añade una revisión con el objetivo aprobado"
+        },
+        {
+          "id": "G.18",
+          "ok": true,
+          "seq": 18,
+          "detail": "ERR:P0001:GOAL_CHANGE_ANSWERS_INVALID",
+          "description": "«Pérdida de Grasa» → FAT_LOSS es el mismo objetivo: rechazado"
+        },
+        {
+          "id": "G.19",
+          "ok": true,
+          "seq": 19,
+          "detail": "ERR:P0001:GOAL_CHANGE_ANSWERS_INVALID",
+          "description": "Un objetivo fuera del contrato en el cambio: rechazado"
+        },
+        {
+          "id": "G.20",
+          "ok": true,
+          "seq": 20,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"status\": \"PENDING_COACH\", \"review_note\": null, \"reviewed_at\": null, \"requested_at\": \"2026-12-09T12:31:40.049682+00:00\", \"previous_goal\": \"Pérdida de Grasa\", \"proposed_goal\": \"MUSCLE_GAIN\"}], \"profile\": {\"age\": 30, \"goal\": \"Pérdida de Grasa\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70, \"injuries\": \"Ninguna\"}, \"request\": {\"id\": \"<uuid>\", \"status\": \"PENDING_COACH\", \"answers\": {\"age\": 31, \"goal\": \"MUSCLE_GAIN\", \"avoid\": \"\", \"foods\": \"Pollo, arroz, avena\", \"meals\": \"4\", \"gender\": \"Masculino\", \"height\": 176, \"weight\": 72, \"injuries\": \"\", \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\"}, \"coach_id\": \"<uuid>\", \"revision\": 2, \"athlete_id\": \"<uuid>\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"Revisar\", \"requested_at\": \"2026-12-09T12:31:40.049682+00:00\", \"submitted_at\": \"2026-12-09T12:31:40.049682+00:00\", \"before_profile\": {\"age\": 30, \"goal\": \"Pérdida de Grasa\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70, \"injuries\": \"Ninguna\"}}}",
+          "description": "Un objetivo distinto (MUSCLE_GAIN) sí se envía a revisión"
+        },
+        {
+          "id": "G.21",
+          "ok": true,
+          "seq": 21,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"status\": \"APPROVED\", \"review_note\": \"Aclarado\", \"reviewed_at\": \"2026-12-09T12:31:40.049682+00:00\", \"requested_at\": \"2026-12-09T12:31:40.049682+00:00\", \"previous_goal\": \"Recomposición\", \"proposed_goal\": \"MAINTENANCE\"}], \"profile\": {\"age\": 30, \"goal\": \"MAINTENANCE\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 71, \"injuries\": \"Ninguna\"}, \"request\": {\"id\": \"<uuid>\", \"status\": \"APPROVED\", \"answers\": {\"age\": 31, \"goal\": \"MAINTENANCE\", \"avoid\": \"\", \"foods\": \"Pollo, arroz, avena\", \"meals\": \"4\", \"gender\": \"Masculino\", \"height\": 176, \"weight\": 72, \"injuries\": \"\", \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\"}, \"coach_id\": \"<uuid>\", \"revision\": 3, \"athlete_id\": \"<uuid>\", \"review_note\": \"Aclarado\", \"reviewed_at\": \"2026-12-09T12:31:40.049682+00:00\", \"request_note\": \"Aclarar objetivo\", \"requested_at\": \"2026-12-09T12:31:40.049682+00:00\", \"submitted_at\": \"2026-12-09T12:31:40.049682+00:00\", \"before_profile\": {\"age\": 30, \"goal\": \"Recomposición\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 71, \"injuries\": \"Ninguna\"}}}",
+          "description": "Aclaración voluntaria: «Recomposición» → MAINTENANCE, con el texto anterior en el historial"
+        },
+        {
+          "id": "G.22",
+          "ok": true,
+          "seq": 22,
+          "detail": null,
+          "description": "La aclaración conserva las macros aprobadas y el programa vigente"
+        },
+        {
+          "id": "G.23",
+          "ok": true,
+          "seq": 23,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"status\": \"PENDING_COACH\", \"review_note\": null, \"reviewed_at\": null, \"requested_at\": \"2026-12-09T12:31:40.049682+00:00\", \"previous_goal\": \"Recomposición\", \"proposed_goal\": \"RECOMPOSITION\"}], \"profile\": {\"age\": 30, \"goal\": \"Recomposición\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70, \"injuries\": \"Ninguna\"}, \"request\": {\"id\": \"<uuid>\", \"status\": \"PENDING_COACH\", \"answers\": {\"age\": 31, \"goal\": \"RECOMPOSITION\", \"avoid\": \"\", \"foods\": \"Pollo, arroz, avena\", \"meals\": \"4\", \"gender\": \"Masculino\", \"height\": 176, \"weight\": 72, \"injuries\": \"\", \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\"}, \"coach_id\": \"<uuid>\", \"revision\": 2, \"athlete_id\": \"<uuid>\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"Aclarar\", \"requested_at\": \"2026-12-09T12:31:40.049682+00:00\", \"submitted_at\": \"2026-12-09T12:31:40.049682+00:00\", \"before_profile\": {\"age\": 30, \"goal\": \"Recomposición\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70, \"injuries\": \"Ninguna\"}}}",
+          "description": "El heredado ambiguo también puede aclararse como RECOMPOSITION"
+        },
+        {
+          "id": "G.24",
+          "ok": true,
+          "seq": 24,
+          "detail": null,
+          "description": "Ningún objetivo se convierte sin una decisión: el heredado sin aprobar sigue tal cual"
+        }
+      ]
+    },
+    {
+      "file": "20_notification_index.sql",
+      "ms": 3758,
+      "results": [
+        {
+          "id": "X.1",
+          "ok": true,
+          "seq": 1,
+          "detail": null,
+          "description": "Índice con la definición exacta, válido y listo"
+        },
+        {
+          "id": "X.2",
+          "ok": true,
+          "seq": 2,
+          "detail": "1",
+          "description": "Un solo índice que empieza por created_at (sin duplicados equivalentes)"
+        },
+        {
+          "id": "X.3",
+          "ok": true,
+          "seq": 3,
+          "detail": null,
+          "description": "Los índices previos de la bandeja siguen presentes"
+        },
+        {
+          "id": "X.4",
+          "ok": true,
+          "seq": 4,
+          "detail": "OK:F1 aviso 1,F1 aviso 2,F1 aviso 3,F1 aviso 4,F1 aviso 5,F1 aviso 6,F1 aviso 7,F1 aviso 8,F1 aviso 9,F1 aviso 10,F1 aviso 11,F1 aviso 12",
+          "description": "Actividad del Super Admin: los 12 avisos ajenos más recientes, en orden"
+        },
+        {
+          "id": "X.5",
+          "ok": true,
+          "seq": 5,
+          "detail": "OK:0",
+          "description": "Un atleta no ve avisos ajenos (la RLS no cambia con el índice)"
+        },
+        {
+          "id": "X.6",
+          "ok": true,
+          "seq": 6,
+          "detail": "OK:30",
+          "description": "Bandeja propia del atleta: sus 30 avisos más recientes"
+        }
+      ]
+    }
+  ]
+}

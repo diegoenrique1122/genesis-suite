@@ -1,0 +1,16 @@
+F6 staging · estado del catálogo: f63
+  huella 238|82|46|65|756226c219e0169383eeb7d3a06c3303|e0995e2c01eea2db2a1e02e48b615382|91a8e3e7357a22d1b557367529bf91df|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70
+  F6 registradas: 20261206010000,20261206020000,20261206030000 · última 20261206030000 · historial: 104
+  cron: 1:5b103bf55197048e8789b4a1a7b7a8b8 · trabajos de retención: 0 · huella de push 20e45bfc0819ffd82d55bfcd7aa9baa9
+  genesis-account-lifecycle · v1 · ACTIVE · verify_jwt true
+  genesis-athlete-boundary · v2 · ACTIVE · verify_jwt true
+  genesis-meal-evidence-retention · v1 · ACTIVE · verify_jwt false
+F6 · funciones en revisión: 3; genesis-meal-evidence-retention DESPLEGADA
+F6 · comparación con la instantánea de 2026-12-06T04:14:07.277Z: 60/60 tablas previas idénticas (con sus columnas anteriores)
+  ninguna distinta
+  push igual · cron igual · trabajos de retención 0
+  RESULTADO: correcto
+[{"f6_tables":"email_preference_events=0,email_preferences=0,meal_evidence_lifecycle=0,meal_evidence_policy=1,meal_evidence_purge_runs=0,pilot_metric_events=0,womens_performance_shares=1"}]
+[{"evidence_objs":3,"policy":"f6-docker-72h-24h:false:true","qa_users":0}]
+tablas nuevas F6 restantes: [{"pilot_nutrition_baselines":0,"womens_performance_clinical":0,"womens_performance_permissions":0}]
+nota: private.womens_performance_shares es una de las 60 tablas previas (1 fila anterior a F6; comparación 60/60 idéntica)

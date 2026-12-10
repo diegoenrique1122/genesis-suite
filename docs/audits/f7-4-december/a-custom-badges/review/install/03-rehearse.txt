@@ -1,0 +1,7 @@
+== 14:23:01 3 rehearse
+F7.4 · ensayo completo en revisión (una transacción revertida):
+  aplicar b2db1543f399… → huella = estado f74 de Docker, filas previas intactas, solo private.coach_badge_awards y private.coach_badge_templates nuevas y vacías
+  registrar 20261209010000 tras 20261207010000 (texto con el mismo sha256, sin versión posterior)
+  revertir ed8267a84086… y retirar la fila del historial → huella = base exacta, sin tablas nuevas, filas previas intactas
+  después: catálogo de revisión sin cambios (base); historial 105
+exit=0

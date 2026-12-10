@@ -1,0 +1,303 @@
+{
+  "at": "2026-12-09T22:32:40.706Z",
+  "commit": "0f97ee0ab3991a0071d24d3eeeb8e525eb219067",
+  "src_dirty": false,
+  "run": "f7693769c",
+  "results": [
+    {
+      "id": "G0",
+      "desc": "revisión con F7.6 lista: procesamiento activado, trabajo de cron activo y los dos secretos",
+      "expected": "true/1/2",
+      "observed": "true/1/2",
+      "pass": true
+    },
+    {
+      "id": "K0",
+      "desc": "paquete de esta copia (0f97ee0): apunta a revisión, no a producción, sin claves secretas",
+      "expected": "true/false/false",
+      "observed": "true/false/false",
+      "pass": true
+    },
+    {
+      "id": "R1.1",
+      "desc": "el atleta envía la encuesta en la interfaz: aviso de preparación automática, su navegador informa la zona y NO calcula (0 FULFILL) y se cierra",
+      "expected": "true/true/0",
+      "observed": "true/true/0",
+      "pass": true
+    },
+    {
+      "id": "S.1",
+      "desc": "el servidor prepara sin navegador abierto: R1 nutrición y entrenamiento listos (52 s)",
+      "expected": "READY/READY",
+      "observed": "READY/READY",
+      "pass": true
+    },
+    {
+      "id": "S.2",
+      "desc": "R2 (encuesta antes del programa, limitación): nutrición lista y entrenamiento «Requiere revisión» (0 s)",
+      "expected": "READY/REVIEW_REQUIRED/LIMITATIONS_REPORTED",
+      "observed": "READY/REVIEW_REQUIRED/LIMITATIONS_REPORTED",
+      "pass": true
+    },
+    {
+      "id": "S.3",
+      "desc": "R3: los dos borradores listos",
+      "expected": "READY/READY",
+      "observed": "READY/READY",
+      "pass": true
+    },
+    {
+      "id": "S.4",
+      "desc": "R4 (solo entrenamiento, sin respuestas): «Faltan datos» con los cuatro campos y sin servicio de nutrición",
+      "expected": "MISSING_DATA/experience,daysPerWeek,sessionMinutes,equipment/1",
+      "observed": "MISSING_DATA/experience,daysPerWeek,sessionMinutes,equipment/1",
+      "pass": true
+    },
+    {
+      "id": "S.5",
+      "desc": "sin duplicados: una tarea vigente por servicio (R1–R3 dos, R4 una) y ninguna fallida (0 con más de un intento)",
+      "expected": "7/0",
+      "observed": "7/0",
+      "pass": true
+    },
+    {
+      "id": "R1.2",
+      "desc": "«Hoy»: una sola tarjeta del atleta, «Listo para revisar», con un botón por servicio (1166 ms hasta la tarjeta)",
+      "expected": "1/READY/NUTRITION:Revisar nutrición,TRAINING:Revisar entrenamiento",
+      "observed": "1/READY/NUTRITION:Revisar nutrición,TRAINING:Revisar entrenamiento",
+      "pass": true
+    },
+    {
+      "id": "R1.3",
+      "desc": "la tarjeta dice el estado de cada servicio y que revisar no aprueba nada",
+      "expected": "true/true/true",
+      "observed": "true/true/true",
+      "pass": true
+    },
+    {
+      "id": "R1.4",
+      "desc": "«Revisar nutrición» abre el borrador exacto: estado, resumen semanal con kcal y macros, respuestas usadas y plan actual",
+      "expected": "READY/true/true/true",
+      "observed": "READY/true/true/true",
+      "pass": true
+    },
+    {
+      "id": "R1.5",
+      "desc": "nutrición aprobada con 3 clics desde «Hoy» (Revisar → Aprobar → Confirmar): SELECTED desde 2026-12-10",
+      "expected": "3/true/APPROVED",
+      "observed": "3/true/APPROVED",
+      "pass": true
+    },
+    {
+      "id": "R1.6",
+      "desc": "tras aprobar la nutrición, la misma tarjeta queda solo con entrenamiento",
+      "expected": "true/TRAINING",
+      "observed": "true/TRAINING",
+      "pass": true
+    },
+    {
+      "id": "R1.7",
+      "desc": "«Revisar entrenamiento» abre el borrador exacto: semana con descansos, datos usados, por qué este reparto y frente a la rutina actual",
+      "expected": "READY/7/3/true/true",
+      "observed": "READY/7/3/true/true",
+      "pass": true
+    },
+    {
+      "id": "R1.7b",
+      "desc": "«Pedir aclaración» abre la conversación con el atleta y deja un borrador editable en el campo, sin enviar nada",
+      "expected": "true/true/0",
+      "observed": "true/true/0",
+      "pass": true
+    },
+    {
+      "id": "R1.8",
+      "desc": "editar y guardar el borrador: revisión 2, sigue sin aprobar y «Cambios pendientes» lo indica",
+      "expected": "2/READY/true",
+      "observed": "2/READY/true",
+      "pass": true
+    },
+    {
+      "id": "R1.9",
+      "desc": "entrenamiento aprobado con 3 clics (Revisar → Aprobar → Confirmar; editar y guardar suman 2): rige de inmediato",
+      "expected": "3/2/IMMEDIATE/APPROVED",
+      "observed": "3/2/IMMEDIATE/APPROVED",
+      "pass": true
+    },
+    {
+      "id": "R1.10",
+      "desc": "cada aprobación queda registrada con quién (el coach), qué versión y cuándo, por separado",
+      "expected": "NUTRITION,TRAINING/true",
+      "observed": "NUTRITION,TRAINING/true",
+      "pass": true
+    },
+    {
+      "id": "R1.11",
+      "desc": "con los dos planes aprobados, la tarjeta del atleta desaparece de «Hoy» (sin avisos duplicados)",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "R1.12",
+      "desc": "el atleta ve en Trainer Pro la rutina aprobada (APPROVED): el día y la serie 1 del primer ejercicio; la edición del coach (6-8) es la que rige",
+      "expected": "APPROVED/6-8/true",
+      "observed": "APPROVED/6-8/true",
+      "pass": true
+    },
+    {
+      "id": "R1.13",
+      "desc": "el atleta recibe la nutrición según su vigencia (SELECTED desde 2026-12-10, hoy 2026-12-09 en su zona): aún no rige, plan efectivo «programado» y aviso en El Arquitecto",
+      "expected": "false/VERSION_SCHEDULED/true",
+      "observed": "false/VERSION_SCHEDULED/true",
+      "pass": true
+    },
+    {
+      "id": "R2.1",
+      "desc": "«Hoy» en inglés y móvil: título y estados en inglés, un botón por servicio",
+      "expected": "true/Review nutrition,Review training/true",
+      "observed": "true/Review nutrition,Review training/true",
+      "pass": true
+    },
+    {
+      "id": "R2.2",
+      "desc": "borrador de entrenamiento en inglés: «Needs review» con el motivo (limitación) y sin desbordar en móvil",
+      "expected": "true/true/false",
+      "observed": "true/true/false",
+      "pass": true
+    },
+    {
+      "id": "R2.3",
+      "desc": "aprobación en el móvil (EN) con 3 clics",
+      "expected": "3/APPROVED",
+      "observed": "3/APPROVED",
+      "pass": true
+    },
+    {
+      "id": "R2.4",
+      "desc": "el atleta (EN, móvil) ve su rutina aprobada",
+      "expected": "APPROVED/true",
+      "observed": "APPROVED/true",
+      "pass": true
+    },
+    {
+      "id": "R3.1",
+      "desc": "coach bajado a Ignición: ve los borradores en solo lectura (sin Editar ni Aprobar) y el servidor rechaza aprobar",
+      "expected": "VIEWER/0/0/1/0/0/true",
+      "observed": "VIEWER/0/0/1/0/0/true",
+      "pass": true
+    },
+    {
+      "id": "R4.1",
+      "desc": "«Faltan datos» nombra los cuatro campos y «Pedir los datos que faltan» abre la evaluación existente (sin enviarla)",
+      "expected": "true/true",
+      "observed": "true/true",
+      "pass": true
+    },
+    {
+      "id": "R5.1",
+      "desc": "coach ajeno: sin panel de borradores en la ficha y la RPC responde FORBIDDEN",
+      "expected": "0/true",
+      "observed": "0/true",
+      "pass": true
+    },
+    {
+      "id": "A.1",
+      "desc": "contraste del texto ≥ 4,5:1 (3:1 si es grande) en la tarjeta y los paneles, tema oscuro y claro (6 superficies)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N.0",
+      "desc": "red: 0 peticiones a producción y ningún otro host; sin errores de página",
+      "expected": "0//0",
+      "observed": "0//0",
+      "pass": true
+    },
+    {
+      "id": "L.1",
+      "desc": "limpieza: cuentas, perfiles, programas, planes, avisos, mensajes, tareas, borradores, aprobaciones, zonas, decisiones y propuestas de la corrida = 0",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    }
+  ],
+  "clicks": {
+    "nutricion": 3,
+    "entrenamiento": 3,
+    "entrenamiento-editado": 2,
+    "movil": 3
+  },
+  "timings": {
+    "a1": 52255,
+    "a2": 155,
+    "a3": 146,
+    "a4": 97,
+    "today": {
+      "found": true,
+      "ms": 1166,
+      "rpcMs": 255
+    }
+  },
+  "contrast": {
+    "hoy-oscuro": {
+      "theme": "dark",
+      "texts": 11,
+      "fails": [],
+      "min": "7.5:1 «Revisiones»",
+      "overflow": false
+    },
+    "nutricion-oscuro": {
+      "theme": "dark",
+      "texts": 38,
+      "fails": [],
+      "min": "7.81:1 «Resumen semanal»",
+      "overflow": false
+    },
+    "entrenamiento-oscuro": {
+      "theme": "dark",
+      "texts": 50,
+      "fails": [],
+      "min": "7.81:1 «Datos usados»",
+      "overflow": false
+    },
+    "training-en-movil-oscuro": {
+      "theme": "dark",
+      "texts": 52,
+      "fails": [],
+      "min": "7.81:1 «Data used»",
+      "overflow": false
+    },
+    "entrenamiento-claro": {
+      "theme": "light",
+      "texts": 7,
+      "fails": [],
+      "min": "5.68:1 «Faltan datos»",
+      "overflow": false
+    },
+    "hoy-claro": {
+      "theme": "light",
+      "texts": 9,
+      "fails": [],
+      "min": "17.87:1 «Revisiones»",
+      "overflow": false
+    }
+  },
+  "cleanup": {
+    "authUsers": 0,
+    "profiles": 0,
+    "programs": 0,
+    "plans": 0,
+    "notifications": 0,
+    "messages": 0,
+    "approvals": 0,
+    "decisions": 0,
+    "drafts": 0,
+    "proposals": 0,
+    "residue": 0,
+    "tasks": 0,
+    "zones": 0
+  },
+  "page_errors": [],
+  "fatal": null
+}

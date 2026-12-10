@@ -1,0 +1,3 @@
+F7.2b · aceptación visual · cuentas QA preparadas (f72bvbfcff5): Super Admin, Coach Élite y Atleta Élite vinculada
+  comprobación: {"plan":"ELITE","ig":"guardado (30 caracteres)","logo":true,"coach_of_athlete":true,"sa":"SUPER_ADMIN","program":1,"weighins":3}
+  accesos en <home>\genesis-qa-f72b (permisos solo del usuario de Windows); contraseñas fuera de la salida

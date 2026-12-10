@@ -1,5 +1,4 @@
 import { uiText } from '../i18n/interfaceText.js';
-import GenesisLoading from '../components/GenesisLoading';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
@@ -10,7 +9,9 @@ import {
   Loader2, User, Users, Trash2, Ban, AlertTriangle, X
 } from 'lucide-react';
 import { describeMutationResult, parseChatTriageState } from '../utils/coachTriage.js';
+import { clarificationPrefill } from '../utils/programDrafts.js';
 import { createTriageService, newRequestId, toTriageError, triageErrorMessage } from '../services/triageService.js';
+import { BootTask } from '../components/session/BootIndicator.jsx';
 
 const CHAT_COPY = {
   es: { back: 'Volver', global: 'Muro global', coaches: 'Sala de coaches', direct: 'Directo 1 a 1', directory: 'Directorio', quiet: 'Canal en silencio', banned: 'Has sido bloqueado de la red de comunicaciones.', connecting: 'Conectando canal seguro...', directPlaceholder: 'Enviar mensaje directo...', publish: 'Publicar mensaje...', selectContact: 'Selecciona un contacto.', sendError: 'Error enviando mensaje: ', deleteTitle: 'Eliminar mensaje', banTitle: 'Bloquear usuario', deleteConfirm: 'Eliminar este mensaje permanentemente de la red?', deleteError: 'Error eliminando: ', banError: 'Error bloqueando: ', adminMode: 'MODO ADMIN',
@@ -54,6 +55,20 @@ export default function Chat({ embedded = false }) {
 
   // F4 · Borrador preparado desde la bandeja «Hoy»: se valida una sola vez al abrir. Nunca se envía solo.
   const [incomingTriage] = useState(() => (embedded ? null : parseChatTriageState(location.state)));
+  // F7.1 · Enlace directo a la conversación con un atleta (/chat?con=<user_id>, p. ej. desde la paleta). Solo interfaz: se
+  // acepta únicamente si ese usuario está entre los contactos que el chat ya carga para este coach (lista sujeta a RLS).
+  const [incomingContact] = useState(() => {
+    if (embedded) return null;
+    const value = new URLSearchParams(location.search).get('con');
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(value || '')) ? value : null;
+  });
+  // F7.6 · «Pedir aclaración» desde un borrador del programa (/chat?con=<user_id>&aclarar=nutrition|training): misma
+  // conversación directa con un borrador EDITABLE en el campo de texto. Nunca se envía solo.
+  const [incomingClarify] = useState(() => {
+    if (embedded) return null;
+    const value = new URLSearchParams(location.search).get('aclarar');
+    return value === 'nutrition' || value === 'training' ? { service: value === 'nutrition' ? 'NUTRITION' : 'TRAINING', locale } : null;
+  });
   const [triageDraft, setTriageDraft] = useState(null);
   const [triageNotice, setTriageNotice] = useState(null);
   const [confirmStep, setConfirmStep] = useState(null);
@@ -89,6 +104,7 @@ export default function Chat({ embedded = false }) {
 
   const initChat = useCallback(async () => {
     let triageTarget = null;
+    let directContact = null;
     try {
       const {
         data: { session },
@@ -229,24 +245,28 @@ export default function Chat({ embedded = false }) {
           if (mapped.some((contact) => contact.id === incomingTriage.athleteUserId)) triageTarget = incomingTriage;
           else setTriageNotice({ tone: 'warn', code: 'NOT_ASSIGNED' });
         }
+        if (!triageTarget && incomingContact && mapped.some((contact) => contact.id === incomingContact)) directContact = incomingContact;
         setContactList(mapped);
-        setSelectedContactId(triageTarget ? triageTarget.athleteUserId : mapped[0]?.id || null);
+        setSelectedContactId(triageTarget ? triageTarget.athleteUserId : directContact || mapped[0]?.id || null);
         if (triageTarget?.mutation) {
           setTriageDraft(triageTarget);
           setNewMessage(triageTarget.prefill);
+        } else if (directContact && incomingClarify) {
+          const contact = mapped.find((item) => item.id === directContact);
+          setNewMessage(clarificationPrefill(incomingClarify.service, contact?.name || '', incomingClarify.locale));
         }
       } else {
         throw new Error('Rol no autorizado para Genesis Network.');
       }
 
       setProfile(pInfo);
-      setActiveTab(triageTarget ? 'PRIVATE' : pInfo.canUseGlobal ? 'GLOBAL_WALL' : 'PRIVATE');
+      setActiveTab(triageTarget || directContact ? 'PRIVATE' : pInfo.canUseGlobal ? 'GLOBAL_WALL' : 'PRIVATE');
     } catch (err) {
       console.error('Error iniciando chat:', err);
     } finally {
       setLoading(false);
     }
-  }, [navigate, incomingTriage]);
+  }, [navigate, incomingTriage, incomingContact, incomingClarify]);
 
   // El borrador se consume una vez: recargar la página no lo vuelve a preparar.
   useEffect(() => {
@@ -615,13 +635,7 @@ export default function Chat({ embedded = false }) {
     else navigate('/client');
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
-        <GenesisLoading />
-      </div>
-    );
-  }
+  if (loading) return <BootTask name="chat" />;
 
   const brand = theme?.brandColor || '#dfff00';
   const isGodMode = profile?.role === 'SUPER_ADMIN';

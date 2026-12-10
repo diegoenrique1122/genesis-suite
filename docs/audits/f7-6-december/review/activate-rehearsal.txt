@@ -1,0 +1,39 @@
+# Ensayo de la secuencia de la ventana con tools/release/f76-activate.mjs en revisión (2026-12-09T22:33:46Z)
+## f76-activate.mjs --ref <revisión> secrets
+F7.6 · secretos de Vault en tmavvpogmyhecocmhrtz (ensayo: no se cambió nada): 2/2 · URL del proyecto: sí · clave con forma sb_secret_: sí
+exit=0
+## f76-activate.mjs --ref <revisión> processing on
+F7.6 · tmavvpogmyhecocmhrtz · antes: procesamiento ACTIVADO · tareas 0 {} · borradores 0 · aprobaciones 0 · zonas 0
+  ensayo: no se cambió nada (procesamiento se activaría).
+exit=0
+## f76-activate.mjs --ref <revisión> processing off --execute
+F7.6 · tmavvpogmyhecocmhrtz · antes: procesamiento ACTIVADO · tareas 0 {} · borradores 0 · aprobaciones 0 · zonas 0
+  apagado a las 2026-12-09T22:34:10.819Z
+exit=0
+## f76-activate.mjs --ref <revisión> probe
+F7.6 · sonda de funciones en tmavvpogmyhecocmhrtz (procesamiento apagado · tareas 0 {} · borradores 0 · aprobaciones 0 · zonas 0)
+  genesis-program-drafts: sin clave 401 · publicable 401 · GET 405 → correcto
+  genesis-meal-evidence-retention: sin clave 401 · publicable 401 · GET 405 → correcto
+  genesis-program-drafts con la clave secreta: 200 · {"ok":true,"enabled":false,"claimed":0,"errors":0,"elapsedMs":631} · campos claimed,elapsedMs,enabled,errors,ok,outcomes
+  después: procesamiento apagado · tareas 0 {} · borradores 0 · aprobaciones 0 · zonas 0
+exit=0
+## f76-activate.mjs --ref <revisión> secrets --execute
+F7.6 · secretos de Vault en tmavvpogmyhecocmhrtz guardados: 2/2 · URL del proyecto: sí · clave con forma sb_secret_: sí
+exit=0
+## f76-activate.mjs --ref <revisión> processing on --execute --watch 130
+F7.6 · tmavvpogmyhecocmhrtz · antes: procesamiento apagado · tareas 0 {} · borradores 0 · aprobaciones 0 · zonas 0
+  ACTIVADO a las 2026-12-09T22:34:44.116Z
+  +33 s · procesamiento ACTIVADO · tareas 0 {} · borradores 0 · aprobaciones 0 · zonas 0
+  +66 s · procesamiento ACTIVADO · tareas 0 {} · borradores 0 · aprobaciones 0 · zonas 0
+  +99 s · procesamiento ACTIVADO · tareas 0 {} · borradores 0 · aprobaciones 0 · zonas 0
+  +131 s · procesamiento ACTIVADO · tareas 0 {} · borradores 0 · aprobaciones 0 · zonas 0
+  tras 130 s: tareas 0 → 0 · borradores 0 → 0 · aprobaciones 0 → 0
+  ejecuciones del cron desde el cambio: 2 correctas
+exit=0
+## f76-activate.mjs --ref <revisión> status
+F7.6 · tmavvpogmyhecocmhrtz · historial 108 (última 20261209200100; versiones de F7.6 2/2)
+  tablas, RPC, procesador y disparo: sí · trabajo de cron activo: 1 · secretos de Vault 2/2 (URL del proyecto: sí; clave con forma sb_secret_: sí)
+  procesamiento ACTIVADO · tareas 0 {} · borradores 0 · aprobaciones 0 · zonas 0
+  motivos de encolado: {}
+  funciones: genesis-athlete-boundary v2 ACTIVE · genesis-program-drafts v1 ACTIVE (sin verify_jwt) · genesis-meal-evidence-retention v1 ACTIVE (sin verify_jwt) · genesis-account-lifecycle v1 ACTIVE
+exit=0

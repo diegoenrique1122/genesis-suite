@@ -1,8 +1,86 @@
 # Genesis Suite — Mapa maestro por fases (12 noviembre 2026)
 
-Estado del 5–6 diciembre (F5 del lote de diciembre): F5 EN PUBLICACIÓN. Validada sobre una copia restaurada de producción
-(rama `release/f5-trainerpro-20261205`); producción: migraciones y despliegue pendientes. Véase la sección «Lote de actualización F5»
-y `docs/CLOSING_REPORT_F5.md`, sección F5.8.
+Estado del 9 diciembre (F7.6 del lote de diciembre, Borradores automáticos y publicación de la Fase 7): **F7.6 · INSTALADA Y VALIDADA EN REVISIÓN · INTEGRACIÓN Y PUBLICACIÓN F6–F7.6 EN CURSO** en `feat/fase-7-6-program-drafts` desde `develop` = `f7-5-closed` = `29c2a82` (worktree `C:\Users\diego\genesis-f7-6`; código de la candidata = `04617d7`).
+- **Estado:**
+  - El servidor prepara solo, con el navegador cerrado, un borrador de nutrición (F2, 7 días) y uno de entrenamiento (reglas `training-rules/2026-12-v1`) por cada servicio del programa. El coach los revisa en «Hoy» y aprueba cada plan por separado (3 clics), con registro de quién, qué versión y cuándo.
+  - Docker: suite 50/50, ciclo de migración 21/21, E2E 25/25, paridad 84/84 y escala 11/11.
+  - Revisión: historial 106 → 108, suite 50/50, regresiones F0–F7.4 en verde (CA.38 de base), navegador 31/31 y datos previos intactos.
+  - Informe: `docs/CLOSING_REPORT_F7_6.md`; integración y publicación en su apartado L.
+- **Equivalencia:** «F7.6 de diciembre = Borradores automáticos del programa y publicación de la Fase 7». Cierra el hueco D4 de F7.5 (sin rutina hasta que el atleta la envía) y el de F2 (propuesta pendiente si el atleta cierra antes de calcular). Publica el lote acumulado F6–F7.6.
+- No renumera la F7 histórica de Women's Performance.
+
+Véase la sección «Lote de actualización F7.6».
+
+Estado del 9 diciembre (F7.5 del lote de diciembre, Reinicio de atletas y prueba del alta completa): **F7.5 · CERRADA EN REVISIÓN · ACEPTADA POR DIEGO E INTEGRADA en `develop` = `f7-5-closed` = `29c2a82` (etiqueta anotada del 9 dic) · SIN PUBLICAR HASTA EL LOTE F6–F7.6** en `feat/fase-7-5-athlete-reset` desde `develop` = `f7-4-closed` = `a535673` (worktree `C:\Users\diego\genesis-f7-5`; `src/` de la candidata = `e5af528`; herramienta y arneses = `0b7e8be`).
+- **Estado:**
+  - Herramienta administrativa de reinicio de atletas de prueba (solo Docker y revisión). Ensayo en Docker 61/61, con interrupciones y cuentas protegidas metidas a mano.
+  - En `genesis-f5-review`: 10 atletas QA en alta pendiente con su cuenta intacta; las 13 cuentas protegidas, idénticas. Recuperación exacta probada. Compuerta del alta pendiente (F7.5.2): 132/132 en el navegador.
+  - Alta nueva con 5 casos (57/57): el coach recibe un borrador nutricional en El Arquitecto, pero en Entrenamiento no recibe ninguna rutina.
+  - Producción no consultada.
+  - Informe: `docs/CLOSING_REPORT_F7_5.md`; decisiones D1–D4 en K.
+- **Equivalencia:** «F7.5 de diciembre = Reinicio de atletas y prueba del alta completa». Operación de QA sobre el alta (F1.2) y la recepción del coach (F3.2, El Arquitecto y Trainer Pro). No hay F7.5 histórica que renumerar.
+
+Véase la sección «Lote de actualización F7.5».
+
+Estado del 9 diciembre (F7.4 del lote de diciembre, Insignias personalizadas y cuestionario de selección): **F7.4 · CERRADA EN REVISIÓN · ACEPTADA POR DIEGO · SIN PUSH NI PUBLICAR** en `feat/fase-7-4-custom-badges` (`src/` de la candidata = `b4400af`; cierre aceptado F7.4.14) desde `develop` = `f7-3-closed` = `bbea90c`; integración local en `develop` con la etiqueta `f7-4-closed` (worktree `C:\Users\diego\genesis-f7-4`).
+- **Estado:**
+  - Diego aprobó el lote G el 9 dic, solo para revisión. La migración `20261209010000` está instalada y registrada en `genesis-f5-review`: historial 105 → 106, huella f74 exacta, datos previos intactos y permisos 48/48.
+  - La fase A encontró un defecto en «Otorgar insignia», corregido en F7.4.12 (`b4400af`). Después, el E2E de insignias en revisión dio 109/109. Sin regresiones de F7.4 en F0–F7.3; CA.38 es de base.
+  - B, aceptado en Docker y en revisión.
+  - Visto bueno visual de Diego sobre `a4ea8ef` (9 dic). Los datos de su revisión visual se borraron; revisión sigue en f74, historial 106, sin cambios frente a su estado previo.
+  - Informe: `docs/CLOSING_REPORT_F7_4.md` (A.6; aceptación e integración en M).
+- **Equivalencia:** «F7.4 de diciembre = Insignias personalizadas». Insignias del Coach Élite y vitrina «Mis insignias» del atleta (entregable A) y, como mejora del alta y de la continuidad de evaluación, el cuestionario de selección (entregable B). Cada entregable lleva su propia evidencia.
+- No renumera la F7 histórica: la **F7.4 histórica** de Women's Performance («Integración, seguridad y pruebas por elegibilidad») conserva su número; su avance está en F6.
+- **Política de receptor (decisión de Diego, 9 dic 2026): B.** Puede recibir insignias cualquier atleta activo y asignado al Coach Élite, sea Ignición, Evolución o Élite.
+
+Véase la sección «Lote de actualización F7.4».
+
+Estado del 9 diciembre (F7.3 del lote de diciembre, Recorridos, Playbook y Modo Ejemplo): **F7.3 · CERRADA EN REVISIÓN · ACEPTADA POR DIEGO · SIN PUSH NI PUBLICAR** en `feat/fase-7-3-guided-tours` (candidata `857ea6a`) desde `develop` = `f7-2b-closed` = `6de61e4`; integración local en `develop` con la etiqueta `f7-3-closed`.
+- **Equivalencia:** «F7.3 diciembre = Recorridos, Playbook y Modo Ejemplo». Recorridos guiados por perfil y plan, Ayuda y Playbook en ES/EN, Modo Ejemplo del coach y la firma de la barra lateral sin tapar el idioma ni la salida. Solo interfaz, pruebas y documentación: sin SQL, RLS, Edge, dependencias ni banderas.
+- No renumera la F7 histórica (Women's Performance, F7.1–F7.4). La **F7.3 histórica** («Contexto de entrenamiento/nutrición y propuestas revisadas por coach») conserva su numeración; su avance está en F6. F7.4 del lote y el motor de correo se encargan por separado.
+
+Véase la sección «Lote de actualización F7.3».
+
+Estado del 8 diciembre (F7.2b del lote de diciembre, Sesión, salida e Instagram de marca): **F7.2b · CERRADA EN REVISIÓN · ACEPTADA POR DIEGO (candidata `6e8a7c1`) · SIN PUSH NI PUBLICAR** en `feat/fase-7-2b-session-brand` desde `develop` = `9d29feb`. El commit de la aceptación (F7.2b.5) es el cierre que avanza `develop` local por fast-forward y recibe la etiqueta `f7-2b-closed`.
+- «F7.2b de diciembre» = un solo indicador durante la entrada, salida por inactividad con «Mantener conectado», salida explícita en los tres roles e Instagram de la marca Élite en el portal del atleta y en los PDF. Solo interfaz, pruebas y documentación: sin migraciones, RLS, Edge ni dependencias.
+- No renumera la F7 histórica (Women's Performance, F7.1–F7.4), cuyo avance está en F6. F7.3, F7.4 y F8 del lote se encargan por separado.
+- Candidata aceptada `6e8a7c1` (F7.2b.4 sobre `da99956`: @usuario recortado con «…» en la tarjeta del atleta en móvil): E2E de F7.2b 102/102 en Docker y en revisión desde localhost (101/101 sobre `da99956`); regresiones acumuladas en verde; aceptación visual de Diego el 8 dic con cuentas QA temporales, ya borradas; revisión intacta (f72, historial 105). Detalle en `docs/CLOSING_REPORT_F7_2B.md`.
+
+Véase la sección «Lote de actualización F7.2b».
+
+Estado del 8 diciembre (F7.2 del lote de diciembre, Analítica comercial): **F7.2 · CERRADA EN REVISIÓN · INTEGRADA EN `develop` LOCAL (`f7-2-closed` = `bbc5a6f`) · SIN PUSH NI PUBLICAR.**
+- «F7.2 de diciembre» = Analítica comercial (embudos y cohortes) de Coach Élite y Super Admin. La F7.2 histórica (Women's Performance: registros e historial) conserva su numeración; su avance está en F6.
+- Base: `develop` = `f7-1-closed` = `43a8582`. Rama local `feat/fase-7-2-analytics` (candidata `706898b`), integrada por fast-forward el 8 dic: `develop` = `f7-2-closed` = `bbc5a6f`. Sin push.
+- **CE3.D de F7.1** (8 dic): causa acreditada y corregida en el arnés (`docs/CLOSING_REPORT_F7_1.md`, sección J). Integrada con la aprobación de Diego: `develop` = `9d29feb` por fast-forward; `f7-2-closed` se conserva en `bbc5a6f`.
+- **Una migración aditiva:** 7 funciones de solo lectura; ninguna tabla, fila, política, Edge ni bandera. Validada en Docker `genesis-f7`, espejo de revisión.
+- **Revisión:** instalada y registrada con la aprobación de Diego (historial 104 → 105, huella = Docker, datos previos intactos); aceptación alojada en serie correcta. Producción no consultada.
+
+Véase la sección «Lote de actualización F7.2», `docs/CLOSING_REPORT_F7_2.md` y `docs/F7_2_CHECKPOINT.md`.
+
+Estado del 6 diciembre (F7.1 del lote de diciembre, Command Center): **F7.1 CERRADA EN REVISIÓN · candidata de interfaz aceptada contra revisión · hallazgo de servidor ajeno a F7.1 (D13 L.3).**
+- «F7.1 diciembre» = Command Center de Coach y Super Admin (solo interfaz). La F7 histórica (Women's Performance, F7.1–F7.4) conserva su numeración; sus avances se incorporaron en F6.
+- Base: `develop` = `f6-closed` = `981e8e8` (F6 aceptada por Diego e integrada; contiene `main` = `1063cd0`). Rama local `feat/fase-7-1-command-center-ui`, sin push.
+- Validada en Docker `genesis-f6` y contra `genesis-f5-review` con la candidata exacta (árbol `src/` de `e0d7eb0`); datos QA limpios; producción no consultada.
+- Sin SQL, RLS, Edge, contratos, dependencias ni banderas nuevas. Sin `develop`, `main` ni publicación.
+
+Véase la sección «Lote de actualización F7.1», `docs/CLOSING_REPORT_F7_1.md` y `docs/F7_1_CHECKPOINT.md`.
+
+Estado del 6 diciembre (F6 del lote de diciembre): **F6 · INSTALADA EN REVISIÓN · ACEPTACIÓN ALOJADA CORRECTA · FALTA LA ACEPTACIÓN REAL DE DIEGO.**
+- Rama local `feat/fase-6-womens-storage-pilot` (sin push), desde `main` = `1063cd0`.
+- Instalada en `genesis-f5-review` con la aprobación de Diego: historial 101 → 104, catálogo `f63` idéntico a Docker, 60 tablas previas con sus datos, función de retención v1 sin cron y con la ejecución real desactivada.
+- Aceptación alojada: suites F6 93/93, regresiones F0–F5/D13/EVAL en verde, función 16/16 e interfaz 167/167; datos QA limpios.
+- Producción no consultada. Sin `develop`, `main` ni publicación.
+- Pendiente: aceptación real de Diego en revisión; decisión aparte sobre la purga programada; integración y publicación en otro encargo.
+
+Véase la sección «Lote de actualización F6» y `docs/F6_CHECKPOINT.md`.
+
+Estado del 6 diciembre (F5 del lote de diciembre): **F5 PUBLICADA Y VERIFICADA**.
+- Producción: historial 95.
+- `main` = `1063cd0` (PR #8), servido en https://genesis-os.diegoenrique1122.workers.dev/ con las banderas V2 e invitaciones apagadas.
+- Cierre definitivo (6 dic, 01:55 UTC): verificación posterior en producción correcta (mismo SHA servido, historial 95 con sha256 exactos, datos 56/56 = respaldo + 4 tablas nuevas, bloqueo 8/8, registros sin errores).
+- Pendientes: **solo la aceptación visual con el perfil de coach** (Diego). La activación de V2 es un encargo aparte.
+
+Véase la sección «Lote de actualización F5» y `docs/CLOSING_REPORT_F5.md`, sección F5.8.
 
 Estado del 4 diciembre (EVAL): corrección transversal de continuidad de evaluación y propuesta, y auditoría de 429 controles,
 validada en revisión en la rama `feat/reevaluation-continuity-20261204`. **Publicada en producción**: servidor (historial 91) e
@@ -412,7 +490,7 @@ Se ejecutó según la «ADENDA OBLIGATORIA · CORRECCIONES Y CONTRATO DE CIERRE 
 - **F5.7 (5 dic).** Equivalencia 3 775/3 775 más Women's 68/68. Docker por HTTP real: 149 atletas, 576–595 → 388 ms. Revisión: 149 atletas, 805 ms (cota 890,3); 105 atletas, 740,2 ms; peor muestra 1 392,2 ms; 0 errores.
 - **Rama.** `feat/fase-5-trainerpro-fatigue`, sin publicar. Detalle en `docs/CLOSING_REPORT_F5.md` y `docs/F5_CHECKPOINT.md`.
 
-**CERRADA EN REVISIÓN · NO PUBLICADA (F5.7).** El bloqueo de F5.6 (149 atletas: 973 ms de servidor y 1 092 ms con red) se resolvió sin ampliar el servidor ni cambiar reglas. La muestra de 8,5 s queda con la causa no determinada y documentada.
+**CERRADA EN REVISIÓN (F5.7); publicada en F5.8.** El bloqueo de F5.6 (149 atletas: 973 ms de servidor y 1 092 ms con red) se resolvió sin ampliar el servidor ni cambiar reglas. La muestra de 8,5 s queda con la causa no determinada y documentada.
 
 **F5.8 · Publicación (5–6 dic 2026).** Diego revisó el cierre: `develop` = `f5-closed` (`5502d15`). Sobre una copia restaurada de producción:
 - ensayo del lote 689/689;
@@ -421,10 +499,14 @@ Se ejecutó según la «ADENDA OBLIGATORIA · CORRECCIONES Y CONTRATO DE CIERRE 
 - «Hoy» por HTTP a 105 y 149 atletas: peor media 476,1 ms, 0 errores;
 - E2E de la candidata y de la interfaz publicada en verde.
 
-Producción: **migraciones y despliegue pendientes**. Detalle en `docs/CLOSING_REPORT_F5.md`, sección F5.8.
+**F5 PUBLICADA Y VERIFICADA (6 dic 2026).**
+- **Migraciones.** Aplicadas y registradas en producción, una a una con su huella: historial 91 → 95; datos previos 56/56 idénticos.
+- **Interfaz.** PR #8 fusionado (`1063cd0`), servido y verificado: paquete 16/16, navegador 13/13, textos F5 7/7, secretos 0, bloqueo de Netlify 8/8 y registros sin errores.
+
+Detalle en `docs/CLOSING_REPORT_F5.md`, sección F5.8.
 
 **Pendiente:**
-- publicar en producción (F5.8, en curso): migraciones F5.1 → F5.2 → F5.2b → F5.7 antes que el paquete;
+- aceptación visual con el perfil de coach («Hoy», «Entreno» e «Historial»), que hace Diego con su sesión sin guardar cambios (pasos en `docs/CLOSING_REPORT_F5.md`, F5.8 L);
 - activar `VITE_TRAINER_PRO_V2_WRITE` en producción, como paso explícito;
 - Safari y dispositivos físicos.
 
@@ -433,3 +515,279 @@ Producción: **migraciones y despliegue pendientes**. Detalle en `docs/CLOSING_R
 - **SFR (relación estímulo/fatiga).** No hay fuente de datos; decidir si será una referencia del coach o una valoración del atleta.
 - **Músculos secundarios en el catálogo.**
 - **Corrección y edición de sesiones.**
+
+## Lote de actualización F6 · Women's «Mi ruta», ciclo de vida de la evidencia, permisos, preferencias y métricas del piloto (6 dic 2026)
+
+Numeración propia del lote. Corresponde sobre todo a:
+- **F6.1–F6.5:** Disciplina y evidencia;
+- **F7.1–F7.4:** Women's Performance;
+- **F9:** preferencias de correo, sin envío;
+- **F10:** métricas del piloto.
+
+**Contrato** (detalle en `docs/F6_CHECKPOINT.md`):
+- **Evidencia de comidas.** Vence a las 72 h de recibirse o 24 h después de la revisión del coach Élite (lo que llegue antes).
+  - Alta y progreso nunca entran.
+  - El mapa decía 48 h para comidas y físico; rige el encargo y la cifra definitiva queda pendiente.
+  - Función interna `genesis-meal-evidence-retention`: clave secreta, `DRY_RUN` por defecto, `EXECUTE` desactivado; sin cron.
+  - ZIP de alta y progreso verificado; por sí solo no autoriza borrar.
+  - Una foto borrada solo se recupera desde un respaldo verificado que incluya el binario.
+- **Women's «Mi ruta».**
+  - Objetivo, bloque, semana y actividad de hoy desde las versiones vigentes; «sin informar» si falta algo.
+  - No lee ni infiere el ciclo.
+  - Permiso, solicitud y registro privado separados; solicitud deduplicada por la cola F4.
+  - Revocación en la siguiente consulta.
+  - Guarda clínica que bloquea intensificar el déficit.
+- **Permisos.** Matriz de siete perfiles; `instagram_handle` protegido en el servidor; marca blanca solo Élite.
+- **Correo.** Tres categorías (las promocionales, expresas y desmarcadas), historial de concesión y revocación, B2B/B2B2C; sin envío.
+- **Métricas del piloto.** Solo Super Admin; tasa de acción (no precisión); «Sin datos»; fuera del camino crítico de «Hoy».
+
+**Estado:**
+- **Docker:**
+  - suites F6 93/93 (push 10/10) y ciclo 29/29;
+  - regresiones F0 117, F1 30, F2 107, F3 74, F4 92, F5 119, D13 12, EVAL 125 y alta 13;
+  - E2E de interfaz 166/166; «Hoy» por HTTP 19/19 (149 atletas: media 409 ms, máximo 670 ms);
+  - `npm run verify` correcto.
+- **Revisión** (transacciones revertidas):
+  - ensayo combinado con huellas `f54 → f63 → f54` idénticas a Docker y 60 tablas sin cambios;
+  - suites F6 93/93 y las mismas regresiones.
+- **Revisión, instalada** (aprobación de Diego, 6 dic 2026; `docs/CLOSING_REPORT_F6.md`, A.7 y B.8):
+  - historial 104, catálogo `f63`, 60 tablas previas idénticas; función v1 con sha256 del lote, sin cron, `EXECUTE` en 409;
+  - suites F6 93/93, las mismas regresiones, función 16/16 (borrado solo de fotos sintéticas de la corrida, tras una guarda de
+    candidatas exactas) e interfaz 167/167; datos QA limpios.
+- **Pendiente:**
+  - aceptación real de Diego en revisión;
+  - decisiones de producto: retención definitiva y purga programada, calendario, rachas, `communication_mode`, ZIP como condición de borrado y perfiles de compresión.
+
+## Lote de actualización F7.1 · Command Center y cierre visual (6 dic 2026)
+
+Numeración propia del lote: «F7.1 diciembre» es el Command Center. No sustituye F0–F11 de este mapa ni renumera la F7 histórica
+(Women's Performance, cuyos avances están en F6). Corresponde sobre todo a **F3.2** (tablero del coach: navegación, plazas,
+búsqueda, «Hoy» y marca según plan) y al cierre visual del Super Admin.
+
+**Contrato** (detalle en `docs/F7_1_CHECKPOINT.md`):
+- **Solo interfaz.** Sin SQL, RLS, Edge Functions, contratos, dependencias ni banderas nuevas. V2, invitaciones y purga siguen
+  como estaban.
+- **Marco compartido** Coach y Super Admin: lateral en escritorio, compacto en móvil, ubicación actual, vistas en la URL, plazas
+  del servidor (5/15/149).
+- **Paleta Ctrl+K / Cmd+K** sobre datos ya cargados: destinos por plan; Super Admin sin diarios ni Women's; cobertura visible.
+- **«Tablero de flujo»** junto a «Decisiones de hoy»:
+  - misma lectura y mismas acciones; sin cola paralela ni arrastre para aprobar;
+  - prioridad Atención > Encuesta / Borrador > Hito / Renovación > Activo;
+  - «Activo» ≠ «al día».
+- **Movimiento** transform/opacity de 120 a 260 ms, con `prefers-reduced-motion` respetado.
+- **Marca blanca:** tokens semánticos derivados en ThemeContext; `text-amber-300` retirado; contraste ≥ 4,5:1 en claro y oscuro.
+
+**Estado:**
+- **Docker:** E2E 139/139; escala 105/149 antes/después 18/18 (D11 sin duplicados; D13 media 113/132 ms, máximo 158 ms);
+  `npm run verify` correcto (unitarias 216/216).
+- **Revisión** (candidata compilada contra `genesis-f5-review`, servida en local; el Worker no se desplegó): E2E 139/139;
+  D9 17/17; D10 PASS; barrido de 36 pantallas sin fallos, con las mismas o menos lecturas que la base; regresiones F1 32, F2 41, F3 24, F4 23, F5 40, alta 27 y F6 167/167; D13 en revisión con L.3 (8 lecturas simultáneas) cancelada por `statement_timeout`: hallazgo de servidor ajeno a F7.1, pendiente de otro encargo.
+- **Pendiente** (otro encargo): integración en `develop`, push o PR y publicación. F7.2 se decide por separado.
+
+## Lote de actualización F7.2 · Analítica comercial: embudos y cohortes (7 dic 2026)
+
+Numeración propia del lote: «F7.2 de diciembre» es la Analítica comercial. No sustituye F0–F11 de este mapa ni renumera la
+F7.2 histórica (Women's Performance: registros e historial), cuyo avance está en F6. Corresponde sobre todo a **F3.1**
+(Super Admin: resumen y coaches) y **F3.2** (tablero del coach), con **F3.4** (gráficos reales, ES/EN y accesibilidad): conversión,
+permanencia y tracción medidas con hechos fechados.
+
+**Contrato** (detalle en `docs/F7_2_METRICS_CONTRACT.md`):
+- **RPC de solo lectura** `genesis_commercial_analytics` (FUNNEL, COHORT, DETAIL).
+  - Identidad, rol, plan y asignación se validan en cada llamada.
+  - Agregados sin identificadores; detalle mínimo y paginado.
+  - Sin diarios, síntomas, fotos, Women's ni chat.
+- **Cuatro dimensiones** separadas, con denominadores: actividad observada, vigencia contractual, continuidad comprobada y datos no disponibles. Lo que no tiene fecha se marca como desconocido; nada se reconstruye con `updated_at`.
+- **Embudos:**
+  - coach: alta → programa → plan verificable → S4 → S8 → S10. S10 ≠ renovación;
+  - Super Admin: registro → licencia → primer atleta → tracción 5+.
+- **Cohortes:** coach S0–S12 por mes del programa de origen; Super Admin M0–M6 por mes de registro, con «Plan actual».
+- **Interfaz:**
+  - vista `?view=analytics` perezosa: «Hoy», el tablero, el roster y la ficha hacen 0 llamadas;
+  - gráfico y mapa de calor nativos con texto y CSV de agregados;
+  - ES/EN y AA en ambos temas.
+
+**Estado:**
+- **Docker:**
+  - suite SQL 51/51 y ciclo de migración 12/12;
+  - rendimiento con 149 atletas: analítica en serie con media ≤ 83 ms y C8 sin cancelaciones; «Hoy» sin degradación;
+  - E2E 78/78; F7.1 138/139 (AL.X: Edge no servida en el espejo);
+  - regresiones SQL sin cambios frente a la base;
+  - `npm run verify` correcto (230/230).
+- **Revisión** (aprobación de Diego del 7 dic, limitada a Supabase de revisión):
+  - instalada y registrada: historial 104 → 105, huella = estado f72 de Docker, las 68 tablas previas y el cron idénticos a la instantánea anterior;
+  - aceptación alojada en serie: suite F7 51/51; E2E de F7.2 78/78 con aislamiento por rol, «Hoy» con 0 llamadas y limpieza QA;
+  - F7.1 139/139 en la repetición (CE3.D falló 1 de 2 corridas); AL.X correcto. El 8 dic se acreditó la causa de CE3.D (lectura prematura del arnés) y se corrigió en el arnés (informe de F7.1, sección J);
+  - F5 119/119 y F6 93/93 (los fallos de Docker eran semillas del espejo); F0, F1, F2, F3, F4, D13 y EVAL correctas.
+- **Cobertura parcial declarada:**
+  - alta por código genérico, pausas y cancelaciones, plan del coach, reasignación y licencias por la API directa no tienen fecha;
+  - Disciplina existe desde el 2 dic.
+
+  Detalle en el informe, sección C.
+- **Aceptación visual:** Diego dio su visto bueno al cierre de F7.2 en revisión el 7 de diciembre de 2026.
+- **CE3.D integrada** (8 dic, aprobación de Diego): `develop` = `9d29feb` por fast-forward; `f7-2-closed` se conserva en `bbc5a6f`.
+- **Pendiente** (otro encargo): push, Worker, publicación, F7.3 y la propuesta de captura de transiciones fechadas.
+
+## Lote de actualización F7.2b · Sesión, salida e Instagram de marca (8 dic 2026)
+
+Numeración propia del lote: «F7.2b de diciembre» completa la experiencia de sesión y marca antes de F7.3. No sustituye
+F0–F11 de este mapa ni renumera la F7 histórica (Women's Performance). Corresponde sobre todo a **F1** (acceso y sesión),
+**F3.4** (accesibilidad e idioma) y a la marca blanca Élite instalada en F6.
+
+**Alcance:**
+- solo interfaz, pruebas y documentación; sin migraciones, RLS, Edge ni dependencias nuevas;
+- banderas, plazas 5/15/149 y carga perezosa de la analítica sin cambios.
+
+**Bloques:**
+1. Un solo indicador visible desde el envío en Login hasta la primera pantalla operativa, con lecturas de sesión deduplicadas.
+2. Salida por inactividad gestionada por la app: Super Admin 20 min; Coach y Atleta 30 min salvo «Mantener conectado»; aviso 60 s antes.
+3. Salida explícita y única en los tres roles, con alcance de la sesión actual.
+4. Instagram de la marca Élite en «Acceso de tu marca · Élite», en la tarjeta del portal del atleta y en el pie de los PDF.
+
+**Estado:** **CERRADA EN REVISIÓN · ACEPTADA POR DIEGO · SIN PUSH NI PUBLICAR** (8 dic 2026).
+- Rama local `feat/fase-7-2b-session-brand` desde `develop` = `9d29feb`: F7.2b.0 `a07a595`, F7.2b.1 `10cacb4` (interfaz y
+  unitarias), F7.2b.2 `da99956` (arnés), F7.2b.3 `24e2355` (aceptación alojada, regresiones, informe y evidencia), F7.2b.4
+  `6e8a7c1` (@usuario recortado con «…» en la tarjeta del atleta en móvil; candidata aceptada) y F7.2b.5 (aceptación visual).
+- Aceptación alojada en revisión desde localhost: E2E de F7.2b 101/101 sobre `da99956` y 102/102 sobre `6e8a7c1`. Indicadores
+  durante la entrada 5 → 1 por rol; «Hoy» sin llamadas a la analítica; Instagram sin peticiones añadidas. Regresiones en verde.
+- Aceptación visual de Diego el 8 dic 2026 sobre `6e8a7c1`, servida en local contra revisión; cuentas QA temporales borradas y
+  limpieza comprobada (`docs/CLOSING_REPORT_F7_2B.md`, K).
+- Integración local: fast-forward de `develop` hasta F7.2b.5 en `C:\Users\diego\genesis-f1`, verify, diff --check del rango y
+  etiqueta anotada `f7-2b-closed` (L). Push, Worker, publicación y F7.3 quedan fuera de este encargo.
+
+## Lote de actualización F7.3 · Recorridos, Playbook y Modo Ejemplo (8 dic 2026)
+
+Numeración propia del lote: **«F7.3 diciembre = Recorridos, Playbook y Modo Ejemplo»**. No sustituye F0–F11 de este mapa ni
+renumera la F7 histórica: la F7.3 histórica de Women's Performance («Contexto de entrenamiento/nutrición y propuestas revisadas
+por coach») conserva su número y su avance está en F6. Corresponde sobre todo a **F3.2** (tablero del coach), **F3.4**
+(accesibilidad e idioma) y **F10.2** (perfiles, escritorio y móvil).
+
+**Alcance:**
+- solo interfaz, pruebas y documentación; React y CSS nativo con los tokens y el movimiento de F7.1;
+- sin SQL, RLS, Edge Functions, dependencias ni banderas; presupuesto adicional $0;
+- `main`, producción, Workers, el worktree principal y los stashes quedan fuera. F7.4 y el motor de correo van aparte.
+
+**Bloques:**
+1. La firma «Tecnología GENESIS OS» convive con el selector ES/EN y la salida en la barra lateral del Command Center.
+2. Recorridos guiados por perfil y plan, voluntarios, sobre controles existentes; solo se guarda completado o saltado.
+3. Modo Ejemplo del coach con una cartera ficticia en memoria; ninguna interacción llega a datos reales.
+4. Ayuda y Playbook en ES/EN: repetir el recorrido, entrar o salir del Modo Ejemplo y guías de tres pasos por rol.
+
+**Estado:** **CERRADA EN REVISIÓN · ACEPTADA POR DIEGO · SIN PUSH NI PUBLICAR** (9 dic 2026).
+- Rama local `feat/fase-7-3-guided-tours` desde `develop` = `f7-2b-closed` = `6de61e4` (worktree
+  `C:\Users\diego\genesis-f7-3`): F7.3.0 `ff14cd2` (mapa), F7.3.1 `69d6bdb` (cuatro bloques, unitarias y arnés), F7.3.2–F7.3.7
+  (`37b6d36`, `f00d3cf`, `b96197c`, `037569c`, `3299f5b`, `857ea6a`; solo arnés), F7.3.8 `90868f6` (informe, checkpoint y
+  evidencia) y F7.3.9 (aceptación de Diego y limpieza). Candidata aceptada: `857ea6a`.
+- Aceptación técnica: unitarias 282/282; E2E de F7.3 135/135 en Docker y 135/135 en revisión desde localhost; batería
+  acumulada F0–F7.2b sin regresiones atribuibles a F7.3 (resuelve K.3 de F7.2b); revisión intacta (f72, historial 105).
+  Informe: `docs/CLOSING_REPORT_F7_3.md`.
+- Aceptación visual de Diego el 9 dic 2026 (UTC) sobre el cierre `90868f6`. Limpieza comprobada: no quedaba ningún dato QA
+  de F7.3 en revisión (informe, L.2).
+- Integración local: fast-forward de `develop` hasta F7.3.9 en `C:\Users\diego\genesis-f1`, verify, diff --check del rango y
+  etiqueta anotada `f7-3-closed` (L.3). Push, publicación y F7.4 quedan fuera de este encargo.
+
+## Lote de actualización F7.4 · Insignias personalizadas y cuestionario de selección (9 dic 2026)
+
+Numeración propia del lote: **«F7.4 de diciembre = Insignias personalizadas»**. No sustituye F0–F11 de este mapa ni renumera la
+F7 histórica: la F7.4 histórica de Women's Performance («Integración, seguridad y pruebas por elegibilidad») conserva su número y
+su avance está en F6. Las insignias corresponden sobre todo a **F3.2** (tablero del coach) y al portal del atleta; el cuestionario
+de selección es una mejora del **alta (F1.2)** y de la **continuidad de evaluación (EVAL)**, sin cambiar el contrato de respuestas.
+
+**Alcance:**
+- Entregable A, insignias:
+  - plantillas del Coach Élite: crear, previsualizar, editar y archivar, con un máximo de 24 activas;
+  - entrega a atletas activos y asignados (política B);
+  - vitrina «Mis insignias» del atleta, con «Nueva» y marcado como vista;
+  - migración aditiva `20261209010000_genesis_f7_4_custom_badges` (dos tablas privadas y una RPC); Fénix y las demás
+    insignias de Génesis no cambian.
+- Entregable B, cuestionario de selección:
+  - tarjetas y opciones rápidas en el alta, la encuesta nutricional, «Completar datos» y la reevaluación;
+  - solo interfaz, con las mismas claves, validaciones, códigos y reglas del motor (prueba de paridad entre base y candidata).
+- Restricciones:
+  - presupuesto adicional $0; sin dependencias nuevas ni imágenes en Storage; sin colas, correos, cron ni avisos;
+  - `main`, producción, Workers, el worktree principal y los stashes quedan fuera;
+  - banderas de V2 e invitaciones, purga desactivada y permisos de F0–F7.3 intactos;
+  - instalar la migración de forma persistente en revisión requiere que Diego apruebe el lote.
+
+**Decisión de Diego (9 dic 2026):** política de receptor **B**. Son elegibles todos los atletas activos y asignados del Coach
+Élite, también los de Ignición y Evolución. «Activo y asignado» sigue la definición vigente de F0: cuenta activa y un programa
+ACTIVE, SCHEDULED o PAUSED vigente.
+
+**Estado (9 dic 2026, F7.4.14):** CERRADA EN REVISIÓN y ACEPTADA POR DIEGO; integración local en `develop` con la etiqueta
+`f7-4-closed` (informe, M.3); sin push ni publicación.
+- **B:** aceptado en Docker (paridad 48/48, accesibilidad 89/89) y en revisión (fase B sin F7.4 y fase A con F7.4: F1, F2,
+  alta, continuidad, idioma y candidata servida, todo correcto; instantánea de revisión sin cambios).
+- **A:** instalada y registrada en revisión con el lote G, aprobado por Diego el 9 dic (`genesis-f5-review`; migración
+  `20261209010000`, sha256 `b2db1543…3f0ab8`).
+  - Historial 105 → 106, huella f74 exacta y datos previos intactos. Permisos 48/48.
+  - La fase A encontró un defecto en «Otorgar insignia», corregido en F7.4.12 (`b4400af`). Con la corrección, el E2E de
+    insignias en revisión dio 109/109 (informe, A.6 y H.9).
+- **Regresiones F0–F7.3:** ninguna atribuible a F7.4 (informe, C). Tres arneses puestos al día: F7.1, F1 e idioma.
+- **Aceptación visual:** visto bueno de Diego el 9 dic sobre `a4ea8ef`, tras revisar la candidata servida en local contra
+  revisión. Los datos de su revisión visual se borraron y revisión volvió a su estado previo (f74, historial 106; informe,
+  M.2).
+- **Siguiente paso:** push, publicación (con su propio lote para producción) y F7.5, en otros encargos.
+
+## Lote de actualización F7.5 · Reinicio de atletas y prueba del alta completa (9 dic 2026)
+
+Numeración propia del lote: **«F7.5 de diciembre = Reinicio de atletas y prueba del alta completa»**. No sustituye F0–F11
+de este mapa. Es una operación de QA sobre el alta (**F1.2**) y sobre lo que recibe el coach (**F3.2**, El Arquitecto y
+Trainer Pro), con una corrección de interfaz: la compuerta del alta pendiente.
+
+**Alcance:**
+- Devolver atletas de prueba al alta pendiente y repetir el alta con el cuestionario de F7.4, conservando:
+  - en la cuenta: correo, contraseña, ID de Auth y rol;
+  - el vínculo necesario con su coach, mediante el contrato del alta.
+- Proteger desde el servidor las cuentas de Super Admin y coach, con su licencia, marca, preferencias y configuración.
+- Documentar qué recibe el coach en El Arquitecto y en Entrenamiento tras el alta nueva, separando la preparación
+  automática, la revisión del coach y la activación del plan.
+- Primero ensayo en Docker y revisión. Producción y publicación, en lotes aparte.
+
+**Estado (9 dic 2026, F7.5.4):** CERRADA EN REVISIÓN con el resultado real, pendiente de la revisión de Diego; sin
+integración, push ni publicación.
+- **Herramienta `tools/admin/athlete-reset.mjs`:**
+  - admite solo Docker y revisión;
+  - inventario y respaldo verificados;
+  - una transacción con salvaguardas en el servidor;
+  - auditoría por atleta, corridas de un solo uso y restauración exacta.
+
+  Ensayo en Docker 61/61 (F7.5.1, `73c2abd`).
+- **Revisión:** 10 atletas QA reiniciados (1 + lote de 9), 13 cuentas protegidas idénticas y recuperación probada con
+  estado exacto.
+- **Compuerta del alta pendiente (F7.5.2, `e5af528`):** 7 enlaces directos no llevaban al cuestionario (8/15) y ahora sí
+  (15/15). Lote completo en el navegador 132/132; cuentas protegidas 81/81.
+- **Qué recibe el coach (5 casos, 57/57):**
+  - en nutrición, un borrador DRAFT con kcal, macros, comidas y alimentos, que calcula el navegador del atleta tras la
+    encuesta. Queda REVIEW_REQUIRED con una alergia no reconocida, y BLOCKED con un coach Ignición;
+  - en entrenamiento, nada hasta que el atleta envía la plantilla genérica de Trainer Pro o el coach la prepara desde la
+    biblioteca.
+- **Decisiones identificadas:** D1 reinicio en producción, D2 publicación, D3 re-vincular al coach y D4 generación
+  automática de rutinas (`docs/CLOSING_REPORT_F7_5.md`, K).
+- **Aceptación e integración (9 dic 2026):** visto bueno de Diego; `develop` = `f7-5-closed` = `29c2a82` (etiqueta anotada).
+  La herramienta de reinicio no se ejecuta en producción (D1 sigue abierta). D2 se resuelve con la publicación del lote
+  F6–F7.6 y D4 con F7.6.
+
+## Lote de actualización F7.6 · Borradores automáticos del programa y publicación de la Fase 7 (9 dic 2026)
+
+Numeración propia del lote: **«F7.6 de diciembre = Borradores automáticos del programa y publicación de la Fase 7»**. No
+sustituye F0–F11 de este mapa. Completa el recorrido del alta (**F1.2**) hasta la revisión del coach en El Arquitecto y en
+Trainer Pro (**F3.2**), con la bandeja «Hoy» de F4 como punto de entrada.
+
+**Alcance:**
+- Una tarea persistente por servicio del programa (nutrición, entrenamiento o ambos), en cualquier orden, que el servidor
+  procesa con el navegador cerrado.
+- Nutrición: la propuesta de F2 (7 días, mismo motor y mismas validaciones), calculada en el servidor en nombre del atleta.
+- Entrenamiento: una semana editable con reglas deterministas versionadas y explicación; la carga inicial la decide el coach.
+- «Hoy»: una tarjeta por atleta con el estado de cada servicio y un botón por borrador; detalle, Editar, Pedir aclaración y
+  Aprobar; aprobación explícita y separada por plan, con registro.
+- Publicación del lote acumulado F6–F7.6 (F6, F7.1–F7.6) si pasan el ensayo de producción y la CI.
+
+**Estado (9 dic 2026, F7.6.5):** instalada y validada en revisión; integración y publicación en curso.
+- **Servidor:** dos migraciones aditivas con reversión (`20261209200000`, `20261209200100`), función
+  `genesis-program-drafts` y disparo cada minuto con `pg_cron` + `http` + Vault. El procesador nunca aprueba, activa, envía
+  ni borra. Instalar o activar no crea tareas.
+- **Docker:** suite 50/50, ciclo 21/21, E2E 25/25, paridad 84/84, escala 11/11 y regresiones F0–F4, D13 y EVAL en verde.
+- **Revisión:** historial 108, suite 50/50, regresiones F0–F7 en verde (CA.38 de base), navegador 31/31 (3 clics por
+  plan, contraste ≥ 5,68:1, 0 peticiones a producción) y 70/70 tablas previas intactas.
+- **Observación O1 (F5):** «Plan vigente hoy» muestra una versión aún no vigente durante un día; queda para un ajuste
+  aparte.
+- Informe: `docs/CLOSING_REPORT_F7_6.md`; checkpoint: `docs/F7_6_CHECKPOINT.md`.

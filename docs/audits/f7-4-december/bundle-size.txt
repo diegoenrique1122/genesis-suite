@@ -1,0 +1,28 @@
+F7.4 · Tamaño compilado: base bbea90c frente a candidata b4400af
+Método (igual en las dos): compilación de npm run verify (vite build, sin variables VITE_*); script tools/review/f74-bundle-size.mjs:
+  JS inicial = script de entrada + modulepreload de index.html; total = todos los .js de dist/assets; CSS = todos los .css;
+  gzip nivel 9 por archivo y suma.
+
+| Medida | Base bbea90c | Candidata | Diferencia |
+|---|---|---|---|
+| JS inicial (sin comprimir) | 757188 B (739,4 KiB) | 760721 B (742,9 KiB) | +3533 B (0,47 %) |
+| JS inicial (gzip) | 235378 B (229,9 KiB) | 236546 B (231,0 KiB) | +1168 B (0,50 %) |
+| JS total (sin comprimir) | 3165567 B (3091,4 KiB) | 3258436 B (3182,1 KiB) | +92869 B (2,93 %) |
+| JS total (gzip) | 990674 B (967,5 KiB) | 1024944 B (1000,9 KiB) | +34270 B (3,46 %) |
+| CSS (sin comprimir) | 123494 B (120,6 KiB) | 143913 B (140,5 KiB) | +20419 B (16,53 %) |
+| CSS (gzip) | 21887 B (21,4 KiB) | 24551 B (24,0 KiB) | +2664 B (12,17 %) |
+
+Archivos iniciales: base 7 (index.js, rolldown-runtime.js, react-vendor.js, vendor.js, supabase-vendor.js, LocaleContext.js, document-export.js); candidata 8 (index.js, rolldown-runtime.js, react-vendor.js, vendor.js, supabase-vendor.js, LocaleContext.js, themeTokens.js, document-export.js).
+Iniciales, archivo a archivo (sin comprimir → gzip):
+  index.js: 202982 B (67182) → 201609 B (66470) · -1373 B
+  rolldown-runtime.js: 779 B (448) → 779 B (448) · +0 B
+  react-vendor.js: 228380 B (72321) → 228380 B (72321) · +0 B
+  vendor.js: 93556 B (33220) → 96593 B (34149) · +3037 B
+  supabase-vendor.js: 207447 B (52969) → 207447 B (52969) · +0 B
+  LocaleContext.js: 22327 B (8355) → 22327 B (8355) · +0 B
+  document-export.js: 1717 B (883) → 1717 B (883) · +0 B
+  themeTokens.js: — → 1869 B (951)
+Archivos JS: base 60, candidata 68. Archivos CSS: base 2, candidata 2.
+Fragmentos nuevos (perezosos salvo que figuren arriba como iniciales): AthleteBadges-*.js 7084 B (2310 B gzip); AwardBadgeDialog-*.js 9552 B (2997 B gzip); coachBadges-*.js 20299 B (7921 B gzip); CoachBadgesManager-*.js 16095 B (4227 B gzip); coachBadgesService-*.js 1713 B (987 B gzip); demoBadges-*.js 7289 B (2751 B gzip); nutritionProposalService-*.js 60945 B (21414 B gzip); QuestionnaireControls-*.js 32396 B (11277 B gzip); themeTokens-*.js 1869 B (951 B gzip).
+Fragmentos retirados: evaluationContract-*.js.
+Fragmentos que cambian más de 1 KiB (sumando los archivos del mismo nombre): vendor-*.js (2→2 archivos) 175297 → 178334 B (+3037 B (1,73 %); gzip 56810 → 57739); legacyMacros-*.js 37162 → 34650 B (-2512 B (-6,76 %); gzip 12056 → 12063); ProtocolReassessmentPanel-*.js 34515 → 32419 B (-2096 B (-6,07 %); gzip 9517 → 9849); index-*.js 202982 → 201609 B (-1373 B (-0,68 %); gzip 67182 → 66470); ClientProfile-*.js 224491 → 225728 B (+1237 B (0,55 %); gzip 60751 → 61220); CoachDashboard-*.js 76137 → 77232 B (+1095 B (1,44 %); gzip 23665 → 24020).

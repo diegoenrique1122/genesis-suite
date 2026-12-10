@@ -1,0 +1,26 @@
+F7.1 · candidata de revisión servida en local (b631e37) · sin despliegue
+CLOUDFLARE BUILD review · genesis-os-review · commit b631e373d500 · rama feat/fase-7-4-custom-badges
+  79 archivos, 3336 KiB en dist-cloudflare/review · Supabase tmavvpogmyhecocmhrtz
+  compuertas: VITE_TRAINER_PRO_V2_WRITE=false, VITE_COACH_ATHLETE_INVITATIONS=false · push VAPID: no · clave pública: publishable
+  variables incrustadas: VITE_COACH_ATHLETE_INVITATIONS, VITE_SUPABASE_ANON_KEY, VITE_SUPABASE_URL, VITE_TRAINER_PRO_V2_WRITE
+
+=== tools/review/localization-browser.mjs · http://127.0.0.1:5297
+paquete servido 127.0.0.1:5297 · commit b631e373d500a123ad8a579cbbc6ce2fc8d8609a
+PASS coach and athlete settings save English to the real account; document language updates
+PASS English /coach
+PASS English /coach/client/<uuid>
+PASS nutrition editor labels/validation translate while canonical day types remain unchanged
+PASS English weekday labels preserve canonical Monday calendar filtering and coach-written food text
+PASS English /client/entrenamiento
+PASS English /client/arquitecto
+PASS English /client/disciplina
+PASS English /client/womens-performance
+PASS English /chat
+PASS PENDING_AUDIT/APPROVED preserve canonical values and control recording correctly (NEW no longer offered); goal unaffected
+PASS onboarding translates in place, preserving stored sex values
+PASS Super Admin language restored from account preference
+PASS Spanish restored, language isolated between accounts, no JavaScript exceptions
+PASS isolated fixtures removed
+
+F7.1 · arneses servidos: localization-browser.mjs OK
+exit=0

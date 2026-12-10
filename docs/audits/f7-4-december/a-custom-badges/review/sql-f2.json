@@ -1,0 +1,773 @@
+{
+  "target": "staging",
+  "at": "2026-12-09T12:32:25.533Z",
+  "report": [
+    {
+      "file": "10_nutrition_proposals.sql",
+      "ms": 5319,
+      "results": [
+        {
+          "id": "P.1",
+          "ok": true,
+          "seq": 1,
+          "detail": "OK:{\"latest\": {\"answers\": {\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz\", \"meals\": \"2\", \"origin\": {\"kind\": \"SURVEY\"}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\", \"questionnaireVersion\": 2}, \"revision\": 1, \"answeredAt\": \"2026-12-09T12:31:59.888095+00:00\"}, \"missing\": [], \"pending\": false, \"profile\": {\"age\": 30, \"goal\": \"FAT_LOSS\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70}, \"revision\": 1, \"profileGoal\": \"FAT_LOSS\", \"goalChangeOpen\": false, \"reassessmentOpen\": false, \"legacyPreferences\": null, \"questionnaireVersion\": 2}",
+          "description": "Responder la encuesta crea en la misma transacción una propuesta PENDING (SURVEY:1) para el coach"
+        },
+        {
+          "id": "P.2",
+          "ok": true,
+          "seq": 2,
+          "detail": null,
+          "description": "Una sola notificación NUTRITION_PROPOSAL al coach, sin datos sensibles; ninguna al atleta"
+        },
+        {
+          "id": "P.3",
+          "ok": true,
+          "seq": 3,
+          "detail": "OK:{\"locks\": [], \"access\": \"OWNER\", \"proposal\": {\"id\": \"<uuid>\", \"state\": \"PENDING\", \"access\": \"OWNER\", \"revision\": 1, \"createdAt\": \"2026-12-09T12:31:59.974431+00:00\", \"updatedAt\": \"2026-12-09T12:31:59.974431+00:00\", \"blockReason\": null, \"engineStatus\": null, \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}, \"planTimeZone\": null, \"pendingAllergies\": [], \"latestSurveyRevision\": 1} | OK:{\"locks\": [], \"access\": \"EDITOR\", \"proposal\": {\"id\": \"<uuid>\", \"state\": \"PENDING\", \"trace\": [{\"at\": \"2026-12-09T12:31:59.974418+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}], \"access\": \"EDITOR\", \"version\": null, \"attempts\": 0, \"revision\": 1, \"createdAt\": \"2026-12-09T12:31:59.974431+00:00\", \"programId\": \"<uuid>\", \"rationale\": null, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:31:59.974431+00:00\", \"versionId\": null, \"blockReason\": null, \"engineStatus\": null, \"rulesVersion\": null, \"engineVersion\": null, \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}, \"planTimeZone\": null, \"pendingAllergies\": [], \"latestSurveyRevision\": 1}",
+          "description": "READ: el atleta ve estado sin rationale ni traza; el coach asignado ve la ficha completa"
+        },
+        {
+          "id": "P.4",
+          "ok": true,
+          "seq": 4,
+          "detail": "ERR:42501:GENESIS_PROPOSAL_FORBIDDEN",
+          "description": "READ: un coach ajeno no puede leer la propuesta"
+        },
+        {
+          "id": "P.5",
+          "ok": true,
+          "seq": 5,
+          "detail": "ERR:42501:GENESIS_NUTRITION_AUTH_REQUIRED",
+          "description": "Sin sesión: rechazado"
+        },
+        {
+          "id": "P.6",
+          "ok": true,
+          "seq": 6,
+          "detail": "ERR:P0001:GENESIS_PROPOSAL_STALE_CONTEXT",
+          "description": "FULFILL con cifras que no coinciden con los datos actuales: GENESIS_PROPOSAL_STALE_CONTEXT"
+        },
+        {
+          "id": "P.7",
+          "ok": true,
+          "seq": 7,
+          "detail": "ERR:22023:GENESIS_PROPOSAL_RATIONALE_INVALID",
+          "description": "Rationale con datos ajenos al motor (p. ej. Women's) se rechaza"
+        },
+        {
+          "id": "P.8",
+          "ok": true,
+          "seq": 8,
+          "detail": "ERR:22023:GENESIS_PROPOSAL_RATIONALE_INVALID",
+          "description": "Rationale con sugerencias de suplementos se rechaza"
+        },
+        {
+          "id": "P.9",
+          "ok": true,
+          "seq": 9,
+          "detail": "ERR:22023:GENESIS_NUTRITION_CATALOG_VALUE_INVALID",
+          "description": "Fallo parcial (último alimento inválido): no queda versión, comida ni cambio en la propuesta"
+        },
+        {
+          "id": "P.10",
+          "ok": true,
+          "seq": 10,
+          "detail": "ERR:P0001:GENESIS_PROPOSAL_STALE_REVISION",
+          "description": "Revisión esperada obsoleta: GENESIS_PROPOSAL_STALE_REVISION"
+        },
+        {
+          "id": "P.11",
+          "ok": true,
+          "seq": 11,
+          "detail": "OK:{\"created\": true, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"access\": \"OWNER\", \"revision\": 2, \"createdAt\": \"2026-12-09T12:31:59.974431+00:00\", \"updatedAt\": \"2026-12-09T12:32:00.479152+00:00\", \"blockReason\": null, \"engineStatus\": \"READY\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "FULFILL del atleta: borrador DRAFT (ATHLETE_PROPOSAL, autor = atleta, origen GENESIS_ENGINE:SURVEY:1) con 7 × 2 comidas"
+        },
+        {
+          "id": "P.12",
+          "ok": true,
+          "seq": 12,
+          "detail": "OK:{\"created\": false, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"access\": \"OWNER\", \"revision\": 2, \"createdAt\": \"2026-12-09T12:31:59.974431+00:00\", \"updatedAt\": \"2026-12-09T12:32:00.479152+00:00\", \"blockReason\": null, \"engineStatus\": \"READY\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}} | OK:{\"created\": false, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"trace\": [{\"at\": \"2026-12-09T12:31:59.974418+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}, {\"at\": \"2026-12-09T12:32:00.479132+00:00\", \"kind\": \"GENERATED\", \"actor\": \"<uuid>\", \"timeZone\": \"America/Bogota\", \"versionId\": \"<uuid>\", \"draftRevision\": 1, \"timeZoneSource\": \"ATHLETE_DEVICE\"}], \"access\": \"EDITOR\", \"version\": {\"id\": \"<uuid>\", \"origin\": \"ATHLETE_PROPOSAL\", \"status\": \"DRAFT\", \"draftRevision\": 1, \"versionNumber\": 1}, \"attempts\": 1, \"revision\": 2, \"createdAt\": \"2026-12-09T12:31:59.974431+00:00\", \"programId\": \"<uuid>\", \"rationale\": {\"inputs\": {\"weight\": {\"unit\": \"kg\", \"value\": 70, \"provenance\": \"PROFILE\"}}, \"source\": {\"kind\": \"NUTRITION_SURVEY\", \"surveyRevision\": 1}, \"status\": \"READY\", \"generatedAt\": \"2026-12-09T12:31:59.888095+00:00\", \"supplements\": {\"suggestions\": []}, \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\"}, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:00.479152+00:00\", \"versionId\": \"<uuid>\", \"blockReason\": null, \"engineStatus\": \"READY\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\", \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "Reintentos (atleta y coach): devuelven la existente (created=false) y no crean otra versión"
+        },
+        {
+          "id": "P.13",
+          "ok": true,
+          "seq": 13,
+          "detail": null,
+          "description": "La propuesta no toca la selección: el plan sigue sin versión activa ni programada"
+        },
+        {
+          "id": "P.14",
+          "ok": true,
+          "seq": 14,
+          "detail": "ERR:42501:GENESIS_PROPOSAL_FORBIDDEN",
+          "description": "Un coach ajeno no puede fijar comidas"
+        },
+        {
+          "id": "P.15",
+          "ok": true,
+          "seq": 15,
+          "detail": "OK:{\"created\": false, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"trace\": [{\"at\": \"2026-12-09T12:31:59.974418+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}, {\"at\": \"2026-12-09T12:32:00.479132+00:00\", \"kind\": \"GENERATED\", \"actor\": \"<uuid>\", \"timeZone\": \"America/Bogota\", \"versionId\": \"<uuid>\", \"draftRevision\": 1, \"timeZoneSource\": \"ATHLETE_DEVICE\"}, {\"at\": \"2026-12-09T12:32:00.500613+00:00\", \"kind\": \"LOCK\", \"slot\": \"1:EVERY_DAY:1\", \"actor\": \"<uuid>\"}], \"access\": \"EDITOR\", \"version\": {\"id\": \"<uuid>\", \"origin\": \"ATHLETE_PROPOSAL\", \"status\": \"DRAFT\", \"draftRevision\": 1, \"versionNumber\": 1}, \"attempts\": 1, \"revision\": 2, \"createdAt\": \"2026-12-09T12:31:59.974431+00:00\", \"programId\": \"<uuid>\", \"rationale\": {\"inputs\": {\"weight\": {\"unit\": \"kg\", \"value\": 70, \"provenance\": \"PROFILE\"}}, \"source\": {\"kind\": \"NUTRITION_SURVEY\", \"surveyRevision\": 1}, \"status\": \"READY\", \"generatedAt\": \"2026-12-09T12:31:59.888095+00:00\", \"supplements\": {\"suggestions\": []}, \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\"}, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:00.50066+00:00\", \"versionId\": \"<uuid>\", \"blockReason\": null, \"engineStatus\": \"READY\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\", \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "LOCK por clave estable (1:EVERY_DAY:1) queda guardado y trazado"
+        },
+        {
+          "id": "P.16",
+          "ok": true,
+          "seq": 16,
+          "detail": "ERR:P0001:GENESIS_PROPOSAL_MEAL_NOT_FOUND",
+          "description": "LOCK de una comida inexistente: GENESIS_PROPOSAL_MEAL_NOT_FOUND"
+        },
+        {
+          "id": "P.17",
+          "ok": true,
+          "seq": 17,
+          "detail": "ERR:55000:GENESIS_NUTRITION_MEAL_LOCKED",
+          "description": "Guardar cambiando la comida fijada: GENESIS_NUTRITION_MEAL_LOCKED"
+        },
+        {
+          "id": "P.18",
+          "ok": true,
+          "seq": 18,
+          "detail": "OK:{\"status\": \"DRAFT\", \"plan_id\": \"<uuid>\", \"version_id\": \"<uuid>\", \"draft_revision\": 2, \"version_number\": 1}",
+          "description": "Guardar cambiando otra comida: aceptado, traza MANUAL_EDIT y el candado sigue tras reinsertar las comidas"
+        },
+        {
+          "id": "P.19",
+          "ok": true,
+          "seq": 19,
+          "detail": "OK:{\"created\": false, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"trace\": [{\"at\": \"2026-12-09T12:31:59.974418+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}, {\"at\": \"2026-12-09T12:32:00.479132+00:00\", \"kind\": \"GENERATED\", \"actor\": \"<uuid>\", \"timeZone\": \"America/Bogota\", \"versionId\": \"<uuid>\", \"draftRevision\": 1, \"timeZoneSource\": \"ATHLETE_DEVICE\"}, {\"at\": \"2026-12-09T12:32:00.500613+00:00\", \"kind\": \"LOCK\", \"slot\": \"1:EVERY_DAY:1\", \"actor\": \"<uuid>\"}, {\"at\": \"2026-12-09T12:32:00.606752+00:00\", \"kind\": \"MANUAL_EDIT\", \"actor\": \"<uuid>\", \"draftRevision\": 2}, {\"at\": \"2026-12-09T12:32:00.66479+00:00\", \"kind\": \"REGENERATE\", \"actor\": \"<uuid>\", \"draftRevision\": 3}], \"access\": \"EDITOR\", \"version\": {\"id\": \"<uuid>\", \"origin\": \"ATHLETE_PROPOSAL\", \"status\": \"DRAFT\", \"draftRevision\": 3, \"versionNumber\": 1}, \"attempts\": 1, \"revision\": 3, \"createdAt\": \"2026-12-09T12:31:59.974431+00:00\", \"programId\": \"<uuid>\", \"rationale\": {\"inputs\": {\"weight\": {\"unit\": \"kg\", \"value\": 70, \"provenance\": \"PROFILE\"}}, \"source\": {\"kind\": \"NUTRITION_SURVEY\", \"surveyRevision\": 1}, \"status\": \"READY\", \"generatedAt\": \"2026-12-09T12:31:59.888095+00:00\", \"supplements\": {\"suggestions\": []}, \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\"}, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:00.665375+00:00\", \"versionId\": \"<uuid>\", \"blockReason\": null, \"engineStatus\": \"READY\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\", \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "REGENERATE explícita: respeta la comida fijada, sobrescribe las libres y deja traza REGENERATE"
+        },
+        {
+          "id": "P.20",
+          "ok": true,
+          "seq": 20,
+          "detail": "ERR:55000:GENESIS_NUTRITION_MEAL_LOCKED",
+          "description": "REGENERATE que cambiaría la comida fijada: GENESIS_NUTRITION_MEAL_LOCKED"
+        },
+        {
+          "id": "P.21",
+          "ok": true,
+          "seq": 21,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_STALE_REVISION",
+          "description": "REGENERATE con revisión del borrador obsoleta (edición concurrente): GENESIS_NUTRITION_STALE_REVISION"
+        },
+        {
+          "id": "P.22",
+          "ok": true,
+          "seq": 22,
+          "detail": "ERR:42501:GENESIS_PROPOSAL_FORBIDDEN",
+          "description": "El atleta no puede regenerar ni fijar"
+        },
+        {
+          "id": "P.23",
+          "ok": true,
+          "seq": 23,
+          "detail": "OK:{\"created\": false, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"trace\": [{\"at\": \"2026-12-09T12:31:59.974418+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}, {\"at\": \"2026-12-09T12:32:00.479132+00:00\", \"kind\": \"GENERATED\", \"actor\": \"<uuid>\", \"timeZone\": \"America/Bogota\", \"versionId\": \"<uuid>\", \"draftRevision\": 1, \"timeZoneSource\": \"ATHLETE_DEVICE\"}, {\"at\": \"2026-12-09T12:32:00.500613+00:00\", \"kind\": \"LOCK\", \"slot\": \"1:EVERY_DAY:1\", \"actor\": \"<uuid>\"}, {\"at\": \"2026-12-09T12:32:00.606752+00:00\", \"kind\": \"MANUAL_EDIT\", \"actor\": \"<uuid>\", \"draftRevision\": 2}, {\"at\": \"2026-12-09T12:32:00.66479+00:00\", \"kind\": \"REGENERATE\", \"actor\": \"<uuid>\", \"draftRevision\": 3}, {\"at\": \"2026-12-09T12:32:00.714751+00:00\", \"kind\": \"UNLOCK\", \"slot\": \"1:EVERY_DAY:1\", \"actor\": \"<uuid>\"}], \"access\": \"EDITOR\", \"version\": {\"id\": \"<uuid>\", \"origin\": \"ATHLETE_PROPOSAL\", \"status\": \"DRAFT\", \"draftRevision\": 3, \"versionNumber\": 1}, \"attempts\": 1, \"revision\": 3, \"createdAt\": \"2026-12-09T12:31:59.974431+00:00\", \"programId\": \"<uuid>\", \"rationale\": {\"inputs\": {\"weight\": {\"unit\": \"kg\", \"value\": 70, \"provenance\": \"PROFILE\"}}, \"source\": {\"kind\": \"NUTRITION_SURVEY\", \"surveyRevision\": 1}, \"status\": \"READY\", \"generatedAt\": \"2026-12-09T12:31:59.888095+00:00\", \"supplements\": {\"suggestions\": []}, \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\"}, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:00.714772+00:00\", \"versionId\": \"<uuid>\", \"blockReason\": null, \"engineStatus\": \"READY\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\", \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "UNLOCK quita el candado y lo traza"
+        },
+        {
+          "id": "P.24",
+          "ok": true,
+          "seq": 24,
+          "detail": "OK:{\"created\": false, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"trace\": [{\"at\": \"2026-12-09T12:31:59.974418+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}, {\"at\": \"2026-12-09T12:32:00.479132+00:00\", \"kind\": \"GENERATED\", \"actor\": \"<uuid>\", \"timeZone\": \"America/Bogota\", \"versionId\": \"<uuid>\", \"draftRevision\": 1, \"timeZoneSource\": \"ATHLETE_DEVICE\"}, {\"at\": \"2026-12-09T12:32:00.500613+00:00\", \"kind\": \"LOCK\", \"slot\": \"1:EVERY_DAY:1\", \"actor\": \"<uuid>\"}, {\"at\": \"2026-12-09T12:32:00.606752+00:00\", \"kind\": \"MANUAL_EDIT\", \"actor\": \"<uuid>\", \"draftRevision\": 2}, {\"at\": \"2026-12-09T12:32:00.66479+00:00\", \"kind\": \"REGENERATE\", \"actor\": \"<uuid>\", \"draftRevision\": 3}, {\"at\": \"2026-12-09T12:32:00.714751+00:00\", \"kind\": \"UNLOCK\", \"slot\": \"1:EVERY_DAY:1\", \"actor\": \"<uuid>\"}, {\"at\": \"2026-12-09T12:32:00.71731+00:00\", \"kind\": \"PRECISION\", \"actor\": \"<uuid>\", \"precisionMode\": \"OPTIMAL\"}], \"access\": \"EDITOR\", \"version\": {\"id\": \"<uuid>\", \"origin\": \"ATHLETE_PROPOSAL\", \"status\": \"DRAFT\", \"draftRevision\": 3, \"versionNumber\": 1}, \"attempts\": 1, \"revision\": 4, \"createdAt\": \"2026-12-09T12:31:59.974431+00:00\", \"programId\": \"<uuid>\", \"rationale\": {\"inputs\": {\"weight\": {\"unit\": \"kg\", \"value\": 70, \"provenance\": \"PROFILE\"}}, \"source\": {\"kind\": \"NUTRITION_SURVEY\", \"surveyRevision\": 1}, \"status\": \"READY\", \"generatedAt\": \"2026-12-09T12:31:59.888095+00:00\", \"supplements\": {\"suggestions\": []}, \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\"}, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:00.71733+00:00\", \"versionId\": \"<uuid>\", \"blockReason\": null, \"engineStatus\": \"READY\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\", \"precisionMode\": \"OPTIMAL\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "SET_PRECISION guarda el modo y lo traza; con revisión obsoleta se rechaza"
+        },
+        {
+          "id": "P.25",
+          "ok": true,
+          "seq": 25,
+          "detail": "OK:{\"status\": \"PENDING_REVIEW\", \"plan_id\": \"<uuid>\", \"version_id\": \"<uuid>\", \"draft_revision\": 3, \"version_number\": 1}",
+          "description": "Enviar a revisión el borrador de la propuesta: la tarea pasa a IN_REVIEW"
+        },
+        {
+          "id": "P.26",
+          "ok": true,
+          "seq": 26,
+          "detail": "OK:{\"status\": \"APPROVED\", \"plan_id\": \"<uuid>\", \"version_id\": \"<uuid>\", \"draft_revision\": 3, \"version_number\": 1}",
+          "description": "Aprobar: la tarea se cierra (CLOSED); aprobada ≠ vigente (no se selecciona sola)"
+        },
+        {
+          "id": "P.27",
+          "ok": true,
+          "seq": 27,
+          "detail": "OK:{\"latest\": {\"answers\": {\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz\", \"meals\": \"2\", \"origin\": {\"kind\": \"SURVEY\"}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\", \"questionnaireVersion\": 2}, \"revision\": 2, \"answeredAt\": \"2026-12-09T12:31:59.888095+00:00\"}, \"missing\": [], \"pending\": false, \"profile\": {\"age\": 30, \"goal\": \"MUSCLE_GAIN\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70}, \"revision\": 2, \"profileGoal\": \"MUSCLE_GAIN\", \"goalChangeOpen\": false, \"reassessmentOpen\": false, \"legacyPreferences\": null, \"questionnaireVersion\": 2}",
+          "description": "Una revisión nueva crea otra propuesta (SURVEY:2) y marca la anterior SUPERSEDED"
+        },
+        {
+          "id": "P.28",
+          "ok": true,
+          "seq": 28,
+          "detail": "ERR:P0001:GENESIS_PROPOSAL_STALE",
+          "description": "Un resultado para la revisión antigua ya no se acepta: GENESIS_PROPOSAL_STALE"
+        },
+        {
+          "id": "P.29",
+          "ok": true,
+          "seq": 29,
+          "detail": null,
+          "description": "Cualquier revisión insertada (cambio de objetivo, reevaluación) crea su propuesta con clave estable"
+        },
+        {
+          "id": "P.30",
+          "ok": true,
+          "seq": 30,
+          "detail": null,
+          "description": "Clave única (atleta, SURVEY:revisión): no puede haber dos propuestas para la misma revisión"
+        },
+        {
+          "id": "P.31",
+          "ok": true,
+          "seq": 31,
+          "detail": "ERR:P0001:GENESIS_PROPOSAL_STALE_CONTEXT",
+          "description": "Objetivo heredado ambiguo: un resultado READY se rechaza (el servidor no tiene cifras)"
+        },
+        {
+          "id": "P.32",
+          "ok": true,
+          "seq": 32,
+          "detail": "OK:{\"created\": true, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"REVIEW_REQUIRED\", \"access\": \"OWNER\", \"revision\": 2, \"createdAt\": \"2026-12-09T12:32:00.815687+00:00\", \"updatedAt\": \"2026-12-09T12:32:00.828947+00:00\", \"blockReason\": null, \"engineStatus\": \"REVIEW_REQUIRED\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "Objetivo ambiguo: ficha REVIEW_REQUIRED sin borrador ni cifras"
+        },
+        {
+          "id": "P.33",
+          "ok": true,
+          "seq": 33,
+          "detail": "OK:{\"created\": false, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"CLOSED\", \"trace\": [{\"at\": \"2026-12-09T12:32:00.815676+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}, {\"at\": \"2026-12-09T12:32:00.828932+00:00\", \"kind\": \"REVIEW_SHEET\", \"actor\": \"<uuid>\", \"engineStatus\": \"REVIEW_REQUIRED\"}, {\"at\": \"2026-12-09T12:32:00.831977+00:00\", \"kind\": \"CLOSED\", \"actor\": \"<uuid>\"}], \"access\": \"EDITOR\", \"version\": null, \"attempts\": 1, \"revision\": 3, \"createdAt\": \"2026-12-09T12:32:00.815687+00:00\", \"programId\": \"<uuid>\", \"rationale\": {\"inputs\": {\"weight\": {\"unit\": \"kg\", \"value\": 70, \"provenance\": \"PROFILE\"}}, \"source\": {\"kind\": \"NUTRITION_SURVEY\", \"surveyRevision\": 1}, \"status\": \"REVIEW_REQUIRED\", \"generatedAt\": \"2026-12-09T12:31:59.888095+00:00\", \"supplements\": {\"suggestions\": []}, \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\"}, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:00.83199+00:00\", \"versionId\": null, \"blockReason\": null, \"engineStatus\": \"REVIEW_REQUIRED\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\", \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "El coach puede cerrar la ficha tras resolverla a mano (CLOSE)"
+        },
+        {
+          "id": "P.34",
+          "ok": true,
+          "seq": 34,
+          "detail": "OK:{\"latest\": {\"answers\": {\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz\", \"meals\": \"2\", \"origin\": {\"kind\": \"SURVEY\"}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\", \"questionnaireVersion\": 2}, \"revision\": 1, \"answeredAt\": \"2026-12-09T12:31:59.888095+00:00\"}, \"missing\": [], \"pending\": false, \"profile\": {\"age\": 30, \"goal\": \"MAINTENANCE\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70}, \"revision\": 1, \"profileGoal\": \"MAINTENANCE\", \"goalChangeOpen\": false, \"reassessmentOpen\": false, \"legacyPreferences\": null, \"questionnaireVersion\": 2}",
+          "description": "Coach Ignición: propuesta BLOCKED (COACH_READ_ONLY) y sin notificación"
+        },
+        {
+          "id": "P.35",
+          "ok": true,
+          "seq": 35,
+          "detail": "OK:{\"locks\": [], \"access\": \"VIEWER\", \"proposal\": {\"id\": \"<uuid>\", \"state\": \"BLOCKED\", \"trace\": [{\"at\": \"2026-12-09T12:32:00.835035+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": \"COACH_READ_ONLY\"}], \"access\": \"VIEWER\", \"version\": null, \"attempts\": 0, \"revision\": 1, \"createdAt\": \"2026-12-09T12:32:00.835047+00:00\", \"programId\": \"<uuid>\", \"rationale\": null, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:00.835047+00:00\", \"versionId\": null, \"blockReason\": \"COACH_READ_ONLY\", \"engineStatus\": null, \"rulesVersion\": null, \"engineVersion\": null, \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}, \"planTimeZone\": null, \"pendingAllergies\": [], \"latestSurveyRevision\": 1}",
+          "description": "Coach Ignición: lectura VIEWER; no puede preparar, generar ni cerrar"
+        },
+        {
+          "id": "P.36",
+          "ok": true,
+          "seq": 36,
+          "detail": "OK:{\"created\": false, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"BLOCKED\", \"access\": \"OWNER\", \"revision\": 2, \"createdAt\": \"2026-12-09T12:32:00.835047+00:00\", \"updatedAt\": \"2026-12-09T12:32:00.84919+00:00\", \"blockReason\": \"COACH_READ_ONLY\", \"engineStatus\": null, \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "El atleta de un coach Ignición no obtiene borrador: el servidor mantiene BLOCKED visible"
+        },
+        {
+          "id": "P.37",
+          "ok": true,
+          "seq": 37,
+          "detail": "OK:{\"latest\": {\"answers\": {\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz\", \"meals\": \"2\", \"origin\": {\"kind\": \"SURVEY\"}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\", \"questionnaireVersion\": 2}, \"revision\": 1, \"answeredAt\": \"2026-12-09T12:31:59.888095+00:00\"}, \"missing\": [], \"pending\": false, \"profile\": {\"age\": 30, \"goal\": \"MAINTENANCE\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70}, \"revision\": 1, \"profileGoal\": \"MAINTENANCE\", \"goalChangeOpen\": false, \"reassessmentOpen\": false, \"legacyPreferences\": null, \"questionnaireVersion\": 2}",
+          "description": "Sin coach: BLOCKED (NO_COACH), sin tarea asignada a nadie ni notificación"
+        },
+        {
+          "id": "P.38",
+          "ok": true,
+          "seq": 38,
+          "detail": "OK:{\"latest\": {\"answers\": {\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz\", \"meals\": \"2\", \"origin\": {\"kind\": \"SURVEY\"}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\", \"questionnaireVersion\": 2}, \"revision\": 1, \"answeredAt\": \"2026-12-09T12:31:59.888095+00:00\"}, \"missing\": [], \"pending\": false, \"profile\": {\"age\": 30, \"goal\": \"MUSCLE_GAIN\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70}, \"revision\": 1, \"profileGoal\": \"MUSCLE_GAIN\", \"goalChangeOpen\": false, \"reassessmentOpen\": false, \"legacyPreferences\": null, \"questionnaireVersion\": 2}",
+          "description": "Sin programa nutricional: BLOCKED (NO_NUTRITION_PROGRAM)"
+        },
+        {
+          "id": "P.39",
+          "ok": true,
+          "seq": 39,
+          "detail": "OK:{\"created\": false, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"PENDING\", \"trace\": [{\"at\": \"2026-12-09T12:32:00.857218+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": \"NO_NUTRITION_PROGRAM\"}, {\"at\": \"2026-12-09T12:32:00.861578+00:00\", \"kind\": \"RETRY\", \"actor\": \"<uuid>\", \"blockReason\": null}], \"access\": \"EDITOR\", \"version\": null, \"attempts\": 1, \"revision\": 2, \"createdAt\": \"2026-12-09T12:32:00.857229+00:00\", \"programId\": \"<uuid>\", \"rationale\": null, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:00.861591+00:00\", \"versionId\": null, \"blockReason\": \"NO_NUTRITION_PROGRAM\", \"engineStatus\": null, \"rulesVersion\": null, \"engineVersion\": null, \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "PREPARE explícita tras resolver el bloqueo: misma propuesta, vuelve a PENDING (RETRY), sin duplicar"
+        },
+        {
+          "id": "P.40",
+          "ok": true,
+          "seq": 40,
+          "detail": "OK:{\"created\": true, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"trace\": [{\"at\": \"2026-12-09T12:32:00.857218+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": \"NO_NUTRITION_PROGRAM\"}, {\"at\": \"2026-12-09T12:32:00.861578+00:00\", \"kind\": \"RETRY\", \"actor\": \"<uuid>\", \"blockReason\": null}, {\"at\": \"2026-12-09T12:32:00.916433+00:00\", \"kind\": \"GENERATED\", \"actor\": \"<uuid>\", \"timeZone\": \"America/Bogota\", \"versionId\": \"<uuid>\", \"draftRevision\": 1, \"timeZoneSource\": \"CONFIRMED\"}], \"access\": \"EDITOR\", \"version\": {\"id\": \"<uuid>\", \"origin\": \"COACH_AUTHORED\", \"status\": \"DRAFT\", \"draftRevision\": 1, \"versionNumber\": 1}, \"attempts\": 2, \"revision\": 3, \"createdAt\": \"2026-12-09T12:32:00.857229+00:00\", \"programId\": \"<uuid>\", \"rationale\": {\"inputs\": {\"weight\": {\"unit\": \"kg\", \"value\": 70, \"provenance\": \"PROFILE\"}}, \"source\": {\"kind\": \"NUTRITION_SURVEY\", \"surveyRevision\": 1}, \"status\": \"READY\", \"generatedAt\": \"2026-12-09T12:31:59.888095+00:00\", \"supplements\": {\"suggestions\": []}, \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\"}, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:00.916459+00:00\", \"versionId\": \"<uuid>\", \"blockReason\": \"NO_NUTRITION_PROGRAM\", \"engineStatus\": \"READY\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\", \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "FULFILL por el coach: borrador COACH_AUTHORED con 7 × 3 comidas (crea el plan si no existía)"
+        },
+        {
+          "id": "P.41",
+          "ok": true,
+          "seq": 41,
+          "detail": "ERR:42501:GENESIS_PROPOSAL_FORBIDDEN",
+          "description": "PREPARE sin encuesta respondida: GENESIS_PROPOSAL_NO_SURVEY"
+        },
+        {
+          "id": "P.42",
+          "ok": true,
+          "seq": 42,
+          "detail": "OK:{\"status\": \"DRAFT\", \"plan_id\": \"<uuid>\", \"version_id\": \"<uuid>\", \"draft_revision\": 1, \"version_number\": 2}",
+          "description": "Un borrador manual del coach se crea igual que antes (sin propuesta asociada)"
+        },
+        {
+          "id": "P.43",
+          "ok": true,
+          "seq": 43,
+          "detail": "OK:[{\"fat\": 100.000, \"name\": \"Aceite de oliva\", \"carbs\": 0.000, \"fdcId\": 171413, \"aliases\": [\"aceite\", \"aceite de oliva\", \"olive oil\"], \"protein\": 0.000, \"calories\": 884.000, \"category\": \"FAT\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/171413/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:171413\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Oil, olive, salad or cooking\", \"defaultGrams\": 10.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": null}, {\"fat\": 14.700, \"name\": \"Aguacate crudo\", \"carbs\": 8.530, \"fdcId\": 171705, \"aliases\": [\"aguacate\", \"palta\", \"avocado\"], \"protein\": 2.000, \"calories\": 160.000, \"category\": \"FAT\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/171705/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:171705\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Avocados, raw, all commercial varieties\", \"defaultGrams\": 70.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"RAW\"}, {\"fat\": 49.900, \"name\": \"Almendras\", \"carbs\": 21.600, \"fdcId\": 170567, \"aliases\": [\"almendra\", \"almendras\", \"almonds\"], \"protein\": 21.200, \"calories\": 579.000, \"category\": \"FAT\", \"allergens\": [\"TREE_NUT\"], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/170567/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:170567\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Nuts, almonds\", \"defaultGrams\": 25.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": null}, {\"fat\": 0.280, \"name\": \"Arroz blanco cocido\", \"carbs\": 28.200, \"fdcId\": 168878, \"aliases\": [\"arroz\", \"arroz blanco\", \"rice\"], \"protein\": 2.690, \"calories\": 130.000, \"category\": \"CARBOHYDRATE\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/168878/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:168878\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Rice, white, long-grain, regular, enriched, cooked\", \"defaultGrams\": 150.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 0.820, \"name\": \"Atún en agua escurrido\", \"carbs\": 0.000, \"fdcId\": 171986, \"aliases\": [\"atun\", \"atún\", \"tuna\"], \"protein\": 25.500, \"calories\": 116.000, \"category\": \"PROTEIN\", \"allergens\": [\"FISH\"], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/171986/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:171986\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Fish, tuna, light, canned in water, without salt, drained solids\", \"defaultGrams\": 120.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"DRAINED\"}, {\"fat\": 6.520, \"name\": \"Avena seca\", \"carbs\": 67.700, \"fdcId\": 173904, \"aliases\": [\"avena\", \"hojuelas de avena\", \"oats\"], \"protein\": 13.200, \"calories\": 379.000, \"category\": \"CARBOHYDRATE\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/173904/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:173904\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Cereals, oats, regular and quick, not fortified, dry\", \"defaultGrams\": 50.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"DRY\"}, {\"fat\": 0.330, \"name\": \"Banano crudo\", \"carbs\": 22.800, \"fdcId\": 173944, \"aliases\": [\"banano\", \"banana\", \"platano\", \"plátano\"], \"protein\": 1.090, \"calories\": 89.000, \"category\": \"FRUIT\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/173944/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:173944\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Bananas, raw\", \"defaultGrams\": 120.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"RAW\"}, {\"fat\": 0.150, \"name\": \"Batata horneada\", \"carbs\": 20.700, \"fdcId\": 168483, \"aliases\": [\"batata\", \"camote\", \"boniato\", \"sweet potato\"], \"protein\": 2.010, \"calories\": 90.000, \"category\": \"CARBOHYDRATE\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/168483/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:168483\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Sweet potato, cooked, baked in skin, flesh, without salt\", \"defaultGrams\": 180.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 0.410, \"name\": \"Brócoli cocido\", \"carbs\": 7.180, \"fdcId\": 169967, \"aliases\": [\"brocoli\", \"brócoli\", \"broccoli\"], \"protein\": 2.380, \"calories\": 35.000, \"category\": \"VEGETABLE\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/169967/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:169967\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Broccoli, cooked, boiled, drained, without salt\", \"defaultGrams\": 100.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 12.000, \"name\": \"Carne molida 90/10 cocida\", \"carbs\": 0.000, \"fdcId\": 171794, \"aliases\": [\"carne\", \"carne molida\", \"res\", \"beef\"], \"protein\": 28.400, \"calories\": 230.000, \"category\": \"PROTEIN\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/171794/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:171794\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Beef, ground, 90% lean meat / 10% fat, crumbles, cooked, pan-browned\", \"defaultGrams\": 120.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 0.390, \"name\": \"Espinaca cruda\", \"carbs\": 3.630, \"fdcId\": 168462, \"aliases\": [\"espinaca\", \"spinach\"], \"protein\": 2.860, \"calories\": 23.000, \"category\": \"VEGETABLE\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/168462/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:168462\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Spinach, raw\", \"defaultGrams\": 100.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"RAW\"}, {\"fat\": 0.540, \"name\": \"Fríjoles negros cocidos\", \"carbs\": 23.700, \"fdcId\": 173735, \"aliases\": [\"frijol\", \"fríjol\", \"frijoles\", \"fríjoles\", \"caraotas\", \"black beans\"], \"protein\": 8.860, \"calories\": 132.000, \"category\": \"CARBOHYDRATE\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/173735/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:173735\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Beans, black, mature seeds, cooked, boiled, without salt\", \"defaultGrams\": 150.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 2.590, \"name\": \"Garbanzos cocidos\", \"carbs\": 27.400, \"fdcId\": 173757, \"aliases\": [\"garbanzo\", \"garbanzos\", \"chickpeas\"], \"protein\": 8.860, \"calories\": 164.000, \"category\": \"CARBOHYDRATE\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/173757/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:173757\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt\", \"defaultGrams\": 150.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 10.600, \"name\": \"Huevo cocido\", \"carbs\": 1.120, \"fdcId\": 173424, \"aliases\": [\"huevo\", \"huevos\", \"egg\"], \"protein\": 12.600, \"calories\": 155.000, \"category\": \"PROTEIN\", \"allergens\": [\"EGG\"], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/173424/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:173424\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Egg, whole, cooked, hard-boiled\", \"defaultGrams\": 100.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 3.250, \"name\": \"Leche entera\", \"carbs\": 4.800, \"fdcId\": 171265, \"aliases\": [\"leche\", \"leche entera\", \"whole milk\"], \"protein\": 3.150, \"calories\": 61.000, \"category\": \"DAIRY\", \"allergens\": [\"MILK\"], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/171265/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:171265\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Milk, whole, 3.25% milkfat, with added vitamin D\", \"defaultGrams\": 240.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": null}, {\"fat\": 0.380, \"name\": \"Lentejas cocidas\", \"carbs\": 20.100, \"fdcId\": 172421, \"aliases\": [\"lenteja\", \"lentejas\", \"lentils\"], \"protein\": 9.020, \"calories\": 116.000, \"category\": \"CARBOHYDRATE\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/172421/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:172421\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Lentils, mature seeds, cooked, boiled, without salt\", \"defaultGrams\": 150.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 51.400, \"name\": \"Mantequilla de maní sin sal\", \"carbs\": 22.300, \"fdcId\": 172470, \"aliases\": [\"mantequilla de mani\", \"mantequilla de maní\", \"crema de cacahuate\", \"peanut butter\"], \"protein\": 22.200, \"calories\": 598.000, \"category\": \"FAT\", \"allergens\": [\"PEANUT\"], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/172470/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:172470\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Peanut butter, smooth style, without salt\", \"defaultGrams\": 20.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": null}, {\"fat\": 0.170, \"name\": \"Manzana cruda con piel\", \"carbs\": 13.800, \"fdcId\": 171688, \"aliases\": [\"manzana\", \"apple\"], \"protein\": 0.260, \"calories\": 52.000, \"category\": \"FRUIT\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/171688/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:171688\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)\", \"defaultGrams\": 180.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"RAW\"}, {\"fat\": 0.130, \"name\": \"Papa horneada con piel\", \"carbs\": 21.200, \"fdcId\": 170093, \"aliases\": [\"papa\", \"papas\", \"patata\", \"potato\"], \"protein\": 2.500, \"calories\": 93.000, \"category\": \"CARBOHYDRATE\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/170093/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:170093\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Potatoes, baked, flesh and skin, without salt\", \"defaultGrams\": 180.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 0.930, \"name\": \"Pasta cocida\", \"carbs\": 30.900, \"fdcId\": 169737, \"aliases\": [\"pasta\", \"espagueti\", \"spaghetti\"], \"protein\": 5.800, \"calories\": 158.000, \"category\": \"CARBOHYDRATE\", \"allergens\": [\"WHEAT\", \"GLUTEN\"], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/169737/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:169737\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Pasta, cooked, enriched, without added salt\", \"defaultGrams\": 150.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 3.840, \"name\": \"Pavo cocido\", \"carbs\": 0.000, \"fdcId\": 171481, \"aliases\": [\"pavo\", \"pechuga de pavo\", \"turkey\"], \"protein\": 29.100, \"calories\": 159.000, \"category\": \"PROTEIN\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/171481/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:171481\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Turkey, whole, meat only, cooked, roasted\", \"defaultGrams\": 120.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 3.570, \"name\": \"Pechuga de pollo cocida\", \"carbs\": 0.000, \"fdcId\": 171477, \"aliases\": [\"pollo\", \"pechuga de pollo\", \"chicken breast\"], \"protein\": 31.000, \"calories\": 165.000, \"category\": \"PROTEIN\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/171477/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:171477\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Chicken, broilers or fryers, breast, meat only, cooked, roasted\", \"defaultGrams\": 120.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 1.920, \"name\": \"Quinua cocida\", \"carbs\": 21.300, \"fdcId\": 168917, \"aliases\": [\"quinua\", \"quinoa\"], \"protein\": 4.400, \"calories\": 120.000, \"category\": \"CARBOHYDRATE\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/168917/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:168917\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Quinoa, cooked\", \"defaultGrams\": 150.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 12.400, \"name\": \"Salmón del Atlántico cocido\", \"carbs\": 0.000, \"fdcId\": 175168, \"aliases\": [\"salmon\", \"salmón\", \"pescado salmon\"], \"protein\": 22.100, \"calories\": 206.000, \"category\": \"PROTEIN\", \"allergens\": [\"FISH\"], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/175168/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:175168\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Fish, salmon, Atlantic, farmed, cooked, dry heat\", \"defaultGrams\": 120.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": \"COOKED\"}, {\"fat\": 2.500, \"name\": \"Tortilla de maíz\", \"carbs\": 46.600, \"fdcId\": 173241, \"aliases\": [\"tortilla\", \"tortilla de maiz\", \"tortilla de maíz\", \"corn tortilla\"], \"protein\": 5.700, \"calories\": 222.000, \"category\": \"CARBOHYDRATE\", \"allergens\": [], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/173241/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:173241\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Tortillas, ready-to-bake or -fry, corn, without added salt\", \"defaultGrams\": 60.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": null}, {\"fat\": 0.390, \"name\": \"Yogur griego natural sin grasa\", \"carbs\": 3.600, \"fdcId\": 170894, \"aliases\": [\"yogur\", \"yogurt\", \"yogur griego\", \"greek yogurt\"], \"protein\": 10.200, \"calories\": 59.000, \"category\": \"DAIRY\", \"allergens\": [\"MILK\"], \"sourceUrl\": \"https://fdc.nal.usda.gov/fdc-app.html#/food-details/170894/nutrients\", \"basisGrams\": 100.00, \"sourceCode\": \"USDA_FDC:170894\", \"sourceName\": \"USDA FoodData Central\", \"verifiedAt\": \"2026-11-28\", \"description\": \"Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)\", \"defaultGrams\": 170.00, \"sourceVersion\": \"SR Legacy 04/2018\", \"preparationState\": null}]",
+          "description": "El atleta lee el catálogo de referencia con preparationState (RAW/DRY/COOKED/DRAINED o null)"
+        },
+        {
+          "id": "P.44",
+          "ok": true,
+          "seq": 44,
+          "detail": "ERR:42501:GENESIS_NUTRITION_CATALOG_FORBIDDEN",
+          "description": "Catálogo sin sesión: rechazado (hueco de rol nulo cerrado)"
+        },
+        {
+          "id": "P.45",
+          "ok": true,
+          "seq": 45,
+          "detail": null,
+          "description": "Estados de preparación: solo los documentados por USDA (20 de 26) y ninguno inventado"
+        },
+        {
+          "id": "P.46",
+          "ok": true,
+          "seq": 46,
+          "detail": null,
+          "description": "Tablas nuevas y auxiliares sin acceso directo para anon/authenticated"
+        }
+      ]
+    },
+    {
+      "file": "20_nutrition_schedule.sql",
+      "ms": 7799,
+      "results": [
+        {
+          "id": "S.1",
+          "ok": true,
+          "seq": 1,
+          "detail": "OK:{\"plan_id\": \"<uuid>\", \"program_id\": \"<uuid>\", \"selected_at\": \"2026-12-09T12:32:09.469876+00:00\", \"selected_by\": \"<uuid>\", \"selection_revision\": 1, \"selected_version_id\": \"<uuid>\", \"scheduled_version_id\": null} {\"state\": \"EFFECTIVE\", \"plan_id\": \"<uuid>\", \"scheduled\": [], \"program_id\": \"<uuid>\", \"evaluated_at\": \"2026-12-09T12:32:08.639389+00:00\", \"effective_plan\": {\"meals\": [{\"id\": \"<uuid>\", \"items\": [{\"id\": \"<uuid>\", \"fat_g\": null, \"carbs_g\": null, \"meal_id\": \"<uuid>\", \"position\": 1, \"quantity\": 100.000, \"food_name\": \"Alimento 1\", \"protein_g\": null, \"preparation\": \"\", \"calories_kcal\": null, \"quantity_unit\": \"G\", \"nutrient_source\": \"COACH_DECLARED\", \"source_reference\": null, \"portion_description\": null}], \"title\": \"Plan actual · día 3 · comida 1\", \"day_type\": \"EVERY_DAY\", \"week_day\": 3, \"local_time\": null, \"version_id\": \"<uuid>\", \"meal_number\": 1, \"instructions\": \"\"}, {\"id\": \"<uuid>\", \"items\": [{\"id\": \"<uuid>\", \"fat_g\": null, \"carbs_g\": null, \"meal_id\": \"<uuid>\", \"position\": 1, \"quantity\": 100.000, \"food_name\": \"Alimento 2\", \"protein_g\": null, \"preparation\": \"\", \"calories_kcal\": null, \"quantity_unit\": \"G\", \"nutrient_source\": \"COACH_DECLARED\", \"source_reference\": null, \"portion_description\": null}], \"title\": \"Plan actual · día 3 · comida 2\", \"day_type\": \"EVERY_DAY\", \"week_day\": 3, \"local_time\": null, \"version_id\": \"<uuid>\", \"meal_number\": 2, \"instructions\": \"\"}, {\"id\": \"<uuid>\", \"items\": [{\"id\": \"<uuid>\", \"fat_g\": null, \"carbs_g\": null, \"meal_id\": \"<uuid>\", \"position\": 1, \"quantity\": 100.000, \"food_name\": \"Alimento 3\", \"protein_g\": null, \"preparation\": \"\", \"calories_kcal\": null, \"quantity_unit\": \"G\", \"nutrient_source\": \"COACH_DECLARED\", \"source_reference\": null, \"portion_description\": null}], \"title\": \"Plan actual · día 3 · comida 3\", \"day_type\": \"EVERY_DAY\", \"week_day\": 3, \"local_time\": null, \"version_id\": \"<uuid>\", \"meal_number\": 3, \"instructions\": \"\"}], \"title\": \"Plan actual\", \"ends_on\": null, \"plan_note\": \"\", \"starts_on\": \"2026-12-08\", \"time_zone\": \"America/Bogota\", \"local_date\": \"2026-12-09\", \"version_id\": \"<uuid>\", \"target_fat_g\": 65.000, \"target_carbs_g\": 230.000, \"version_number\": 1, \"target_protein_g\": 150.000, \"resolved_day_type\": \"EVERY_DAY\", \"resolved_week_day\": 3, \"target_calories_kcal\": 2100.000}, \"program_status\": \"ACTIVE\", \"program_ends_at\": \"2027-01-05T12:32:08.639389+00:00\", \"selected_ends_on\": null, \"program_starts_at\": \"2026-12-08T12:32:08.639389+00:00\", \"requested_day_type\": \"EVERY_DAY\", \"selected_starts_on\": \"2026-12-08\", \"selected_time_zone\": \"America/Bogota\", \"selection_revision\": 1, \"scheduled_starts_on\": null, \"selected_version_id\": \"<uuid>\", \"scheduled_version_id\": null, \"selected_from_schedule\": false}",
+          "description": "Base: la versión actual está vigente hoy para el atleta (selección clásica sin cambios)"
+        },
+        {
+          "id": "S.2",
+          "ok": true,
+          "seq": 2,
+          "detail": null,
+          "description": "Aprobada no es vigente: aprobar una versión no cambia lo que el atleta ve hoy"
+        },
+        {
+          "id": "S.3",
+          "ok": true,
+          "seq": 3,
+          "detail": "OK:{\"plan_id\": \"<uuid>\", \"program_id\": \"<uuid>\", \"selected_at\": \"2026-12-09T12:32:09.797891+00:00\", \"selected_by\": \"<uuid>\", \"selection_revision\": 2, \"selected_version_id\": \"<uuid>\", \"scheduled_version_id\": \"<uuid>\"} {\"state\": \"EFFECTIVE\", \"plan_id\": \"<uuid>\", \"scheduled\": [{\"ends_on\": null, \"starts_on\": \"2026-12-12\", \"time_zone\": \"America/Bogota\", \"version_id\": \"<uuid>\", \"version_number\": 2}], \"program_id\": \"<uuid>\", \"evaluated_at\": \"2026-12-09T12:32:08.639389+00:00\", \"effective_plan\": {\"meals\": [{\"id\": \"<uuid>\", \"items\": [{\"id\": \"<uuid>\", \"fat_g\": null, \"carbs_g\": null, \"meal_id\": \"<uuid>\", \"position\": 1, \"quantity\": 100.000, \"food_name\": \"Alimento 1\", \"protein_g\": null, \"preparation\": \"\", \"calories_kcal\": null, \"quantity_unit\": \"G\", \"nutrient_source\": \"COACH_DECLARED\", \"source_reference\": null, \"portion_description\": null}], \"title\": \"Plan actual · día 3 · comida 1\", \"day_type\": \"EVERY_DAY\", \"week_day\": 3, \"local_time\": null, \"version_id\": \"<uuid>\", \"meal_number\": 1, \"instructions\": \"\"}, {\"id\": \"<uuid>\", \"items\": [{\"id\": \"<uuid>\", \"fat_g\": null, \"carbs_g\": null, \"meal_id\": \"<uuid>\", \"position\": 1, \"quantity\": 100.000, \"food_name\": \"Alimento 2\", \"protein_g\": null, \"preparation\": \"\", \"calories_kcal\": null, \"quantity_unit\": \"G\", \"nutrient_source\": \"COACH_DECLARED\", \"source_reference\": null, \"portion_description\": null}], \"title\": \"Plan actual · día 3 · comida 2\", \"day_type\": \"EVERY_DAY\", \"week_day\": 3, \"local_time\": null, \"version_id\": \"<uuid>\", \"meal_number\": 2, \"instructions\": \"\"}, {\"id\": \"<uuid>\", \"items\": [{\"id\": \"<uuid>\", \"fat_g\": null, \"carbs_g\": null, \"meal_id\": \"<uuid>\", \"position\": 1, \"quantity\": 100.000, \"food_name\": \"Alimento 3\", \"protein_g\": null, \"preparation\": \"\", \"calories_kcal\": null, \"quantity_unit\": \"G\", \"nutrient_source\": \"COACH_DECLARED\", \"source_reference\": null, \"portion_description\": null}], \"title\": \"Plan actual · día 3 · comida 3\", \"day_type\": \"EVERY_DAY\", \"week_day\": 3, \"local_time\": null, \"version_id\": \"<uuid>\", \"meal_number\": 3, \"instructions\": \"\"}], \"title\": \"Plan actual\", \"ends_on\": null, \"plan_note\": \"\", \"starts_on\": \"2026-12-08\", \"time_zone\": \"America/Bogota\", \"local_date\": \"2026-12-09\", \"version_id\": \"<uuid>\", \"target_fat_g\": 65.000, \"target_carbs_g\": 230.000, \"version_number\": 1, \"target_protein_g\": 150.000, \"resolved_day_type\": \"EVERY_DAY\", \"resolved_week_day\": 3, \"target_calories_kcal\": 2100.000}, \"program_status\": \"ACTIVE\", \"program_ends_at\": \"2027-01-05T12:32:08.639389+00:00\", \"selected_ends_on\": null, \"program_starts_at\": \"2026-12-08T12:32:08.639389+00:00\", \"requested_day_type\": \"EVERY_DAY\", \"selected_starts_on\": \"2026-12-08\", \"selected_time_zone\": \"America/Bogota\", \"selection_revision\": 2, \"scheduled_starts_on\": \"2026-12-12\", \"selected_version_id\": \"<uuid>\", \"scheduled_version_id\": \"<uuid>\", \"selected_from_schedule\": false}",
+          "description": "Seleccionar una versión futura con un plan vigente la PROGRAMA: hoy sigue la actual"
+        },
+        {
+          "id": "S.4",
+          "ok": true,
+          "seq": 4,
+          "detail": null,
+          "description": "El atleta recibe un aviso de cambio programado sin detalles del plan"
+        },
+        {
+          "id": "S.5",
+          "ok": true,
+          "seq": 5,
+          "detail": null,
+          "description": "Resolutor: un minuto antes de la medianoche local de inicio sigue la actual; un minuto después, la programada"
+        },
+        {
+          "id": "S.6",
+          "ok": true,
+          "seq": 6,
+          "detail": null,
+          "description": "La fecha de inicio se evalúa en la zona de la versión (Auckland ≠ Bogotá ≠ UTC)"
+        },
+        {
+          "id": "S.7",
+          "ok": true,
+          "seq": 7,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_SCHEDULE_FUTURE_REQUIRED",
+          "description": "Programar una versión que empieza hoy o antes: GENESIS_NUTRITION_SCHEDULE_FUTURE_REQUIRED"
+        },
+        {
+          "id": "S.8",
+          "ok": true,
+          "seq": 8,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_STALE_SELECTION",
+          "description": "Programar con revisión de selección obsoleta: GENESIS_NUTRITION_STALE_SELECTION"
+        },
+        {
+          "id": "S.9",
+          "ok": true,
+          "seq": 9,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_COACH_FORBIDDEN",
+          "description": "Un coach ajeno no puede programar"
+        },
+        {
+          "id": "S.10",
+          "ok": true,
+          "seq": 10,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_ACTOR_FORBIDDEN",
+          "description": "El atleta no puede programar"
+        },
+        {
+          "id": "S.11",
+          "ok": true,
+          "seq": 11,
+          "detail": "OK:{\"plan_id\": \"<uuid>\", \"scheduled\": [{\"ends_on\": null, \"starts_on\": \"2026-12-12\", \"time_zone\": \"America/Bogota\", \"version_id\": \"<uuid>\", \"version_number\": 2}], \"program_id\": \"<uuid>\", \"selected_at\": \"2026-12-09T12:32:10.397565+00:00\", \"selected_by\": \"<uuid>\", \"selection_revision\": 3, \"scheduled_starts_on\": \"2026-12-12\", \"selected_version_id\": \"<uuid>\", \"effective_version_id\": \"<uuid>\", \"scheduled_version_id\": \"<uuid>\"}",
+          "description": "Programar una versión futura aprobada: queda programada y la vigente no cambia"
+        },
+        {
+          "id": "S.12",
+          "ok": true,
+          "seq": 12,
+          "detail": "OK:{\"plan_id\": \"<uuid>\", \"scheduled\": [], \"program_id\": \"<uuid>\", \"selected_at\": \"2026-12-09T12:32:10.422754+00:00\", \"selected_by\": \"<uuid>\", \"selection_revision\": 4, \"scheduled_starts_on\": null, \"selected_version_id\": \"<uuid>\", \"effective_version_id\": \"<uuid>\", \"scheduled_version_id\": null}",
+          "description": "Cancelar todas las programaciones (versión nula): cola vacía y la vigente intacta"
+        },
+        {
+          "id": "S.13",
+          "ok": true,
+          "seq": 13,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_SCHEDULE_FUTURE_REQUIRED",
+          "description": "Repetir semana hacia una fecha pasada o de hoy: GENESIS_NUTRITION_SCHEDULE_FUTURE_REQUIRED"
+        },
+        {
+          "id": "S.14",
+          "ok": true,
+          "seq": 14,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_REPEAT_DATES_INVALID",
+          "description": "Repetir semana con fin no posterior al inicio: GENESIS_NUTRITION_REPEAT_DATES_INVALID"
+        },
+        {
+          "id": "S.15",
+          "ok": true,
+          "seq": 15,
+          "detail": "OK:{\"plan_id\": \"<uuid>\", \"scheduled\": [{\"ends_on\": \"2026-12-23\", \"starts_on\": \"2026-12-16\", \"time_zone\": \"America/Bogota\", \"version_id\": \"<uuid>\", \"version_number\": 4}], \"program_id\": \"<uuid>\", \"version_id\": \"<uuid>\", \"selected_at\": \"2026-12-09T12:32:10.466548+00:00\", \"selected_by\": \"<uuid>\", \"version_number\": 4, \"source_version_id\": \"<uuid>\", \"selection_revision\": 5, \"scheduled_starts_on\": \"2026-12-16\", \"selected_version_id\": \"<uuid>\", \"effective_version_id\": \"<uuid>\", \"scheduled_version_id\": \"<uuid>\"}",
+          "description": "Repetir semana: versión NUEVA aprobada (REPEAT:<origen>), mismas comidas, fechas pedidas y programada"
+        },
+        {
+          "id": "S.16",
+          "ok": true,
+          "seq": 16,
+          "detail": null,
+          "description": "Repetir semana no modifica la versión aprobada de origen ni el plan de hoy"
+        },
+        {
+          "id": "S.17",
+          "ok": true,
+          "seq": 17,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_SCHEDULE_OCCUPIED",
+          "description": "Dos programadas no pueden empezar el mismo día (GENESIS_NUTRITION_SCHEDULE_OCCUPIED)"
+        },
+        {
+          "id": "S.17b",
+          "ok": true,
+          "seq": 18,
+          "detail": "OK:{\"plan_id\": \"<uuid>\", \"scheduled\": [{\"ends_on\": \"2026-12-23\", \"starts_on\": \"2026-12-16\", \"time_zone\": \"America/Bogota\", \"version_id\": \"<uuid>\", \"version_number\": 4}, {\"ends_on\": \"2026-12-30\", \"starts_on\": \"2026-12-23\", \"time_zone\": \"America/Bogota\", \"version_id\": \"<uuid>\", \"version_number\": 5}], \"program_id\": \"<uuid>\", \"version_id\": \"<uuid>\", \"selected_at\": \"2026-12-09T12:32:10.639333+00:00\", \"selected_by\": \"<uuid>\", \"version_number\": 5, \"source_version_id\": \"<uuid>\", \"selection_revision\": 6, \"scheduled_starts_on\": \"2026-12-16\", \"selected_version_id\": \"<uuid>\", \"effective_version_id\": \"<uuid>\", \"scheduled_version_id\": \"<uuid>\"}",
+          "description": "«Repetir semana» se encadena: la siguiente semana queda en la cola detrás de la programada"
+        },
+        {
+          "id": "S.18",
+          "ok": true,
+          "seq": 19,
+          "detail": "true",
+          "description": "Consolidación: la programada que ya rige pasa a seleccionada y sale de la cola; las futuras siguen"
+        },
+        {
+          "id": "S.18b",
+          "ok": true,
+          "seq": 20,
+          "detail": "OK:{\"plan_id\": \"<uuid>\", \"scheduled\": [], \"program_id\": \"<uuid>\", \"selected_at\": \"2026-12-09T12:32:10.813476+00:00\", \"selected_by\": \"<uuid>\", \"selection_revision\": 9, \"scheduled_starts_on\": null, \"selected_version_id\": \"<uuid>\", \"effective_version_id\": \"<uuid>\", \"scheduled_version_id\": null}",
+          "description": "Cancelar una programación concreta la quita de la cola sin tocar la vigente"
+        },
+        {
+          "id": "S.18c",
+          "ok": true,
+          "seq": 21,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_SCHEDULED_VERSION_INVALID",
+          "description": "Cancelar algo que no está programado: GENESIS_NUTRITION_SCHEDULED_VERSION_INVALID"
+        },
+        {
+          "id": "S.19",
+          "ok": true,
+          "seq": 22,
+          "detail": "GENESIS_NUTRITION_SCHEDULED_VERSION_INVALID",
+          "description": "Cola: la seleccionada no puede programarse"
+        },
+        {
+          "id": "S.20",
+          "ok": true,
+          "seq": 23,
+          "detail": "GENESIS_NUTRITION_SCHEDULED_VERSION_INVALID",
+          "description": "Cola: solo una versión APROBADA puede programarse"
+        },
+        {
+          "id": "S.21",
+          "ok": true,
+          "seq": 24,
+          "detail": "{\"state\": \"EFFECTIVE\", \"plan_id\": \"<uuid>\", \"scheduled\": [], \"program_id\": \"<uuid>\", \"evaluated_at\": \"2026-12-09T12:32:08.639389+00:00\", \"effective_plan\": {\"meals\": [{\"id\": \"<uuid>\", \"items\": [{\"id\": \"<uuid>\", \"fat_g\": null, \"carbs_g\": null, \"meal_id\": \"<uuid>\", \"position\": 1, \"quantity\": 100.000, \"food_name\": \"Alimento 1\", \"protein_g\": null, \"preparation\": \"\", \"calories_kcal\": null, \"quantity_unit\": \"G\", \"nutrient_source\": \"COACH_DECLARED\", \"source_reference\": null, \"portion_description\": null}], \"title\": \"Semana · día 3 · comida 1\", \"day_type\": \"EVERY_DAY\", \"week_day\": 3, \"local_time\": null, \"version_id\": \"<uuid>\", \"meal_number\": 1, \"instructions\": \"\"}, {\"id\": \"<uuid>\", \"items\": [{\"id\": \"<uuid>\", \"fat_g\": null, \"carbs_g\": null, \"meal_id\": \"<uuid>\", \"position\": 1, \"quantity\": 100.000, \"food_name\": \"Alimento 2\", \"protein_g\": null, \"preparation\": \"\", \"calories_kcal\": null, \"quantity_unit\": \"G\", \"nutrient_source\": \"COACH_DECLARED\", \"source_reference\": null, \"portion_description\": null}], \"title\": \"Semana · día 3 · comida 2\", \"day_type\": \"EVERY_DAY\", \"week_day\": 3, \"local_time\": null, \"version_id\": \"<uuid>\", \"meal_number\": 2, \"instructions\": \"\"}, {\"id\": \"<uuid>\", \"items\": [{\"id\": \"<uuid>\", \"fat_g\": null, \"carbs_g\": null, \"meal_id\": \"<uuid>\", \"position\": 1, \"quantity\": 100.000, \"food_name\": \"Alimento 3\", \"protein_g\": null, \"preparation\": \"\", \"calories_kcal\": null, \"quantity_unit\": \"G\", \"nutrient_source\": \"COACH_DECLARED\", \"source_reference\": null, \"portion_description\": null}], \"title\": \"Semana · día 3 · comida 3\", \"day_type\": \"EVERY_DAY\", \"week_day\": 3, \"local_time\": null, \"version_id\": \"<uuid>\", \"meal_number\": 3, \"instructions\": \"\"}], \"title\": \"Semana\", \"ends_on\": null, \"plan_note\": \"\", \"starts_on\": \"2026-12-08\", \"time_zone\": \"America/Bogota\", \"local_date\": \"2026-12-09\", \"version_id\": \"<uuid>\", \"target_fat_g\": 65.000, \"target_carbs_g\": 230.000, \"version_number\": 1, \"target_protein_g\": 150.000, \"resolved_day_type\": \"EVERY_DAY\", \"resolved_week_day\": 3, \"target_calories_kcal\": 2100.000}, \"program_status\": \"ACTIVE\", \"program_ends_at\": \"2027-01-05T12:32:08.639389+00:00\", \"selected_ends_on\": null, \"program_starts_at\": \"2026-12-08T12:32:08.639389+00:00\", \"requested_day_type\": \"EVERY_DAY\", \"selected_starts_on\": \"2026-12-08\", \"selected_time_zone\": \"America/Bogota\", \"selection_revision\": 1, \"scheduled_starts_on\": null, \"selected_version_id\": \"<uuid>\", \"scheduled_version_id\": null, \"selected_from_schedule\": false}",
+          "description": "Plan de 7 días: la lectura resuelve las 3 comidas del día de la semana actual"
+        },
+        {
+          "id": "S.22",
+          "ok": true,
+          "seq": 25,
+          "detail": null,
+          "description": "Disciplina (F3) registra un plan de 7 días con las 3 comidas de hoy; el camino antiguo está retirado"
+        },
+        {
+          "id": "S.23",
+          "ok": true,
+          "seq": 26,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_MEAL_NOT_PLANNED",
+          "description": "Disciplina (F3) rechaza una comida de otro día de la semana con el mismo número"
+        },
+        {
+          "id": "S.24",
+          "ok": true,
+          "seq": 27,
+          "detail": null,
+          "description": "Lo previsto de hoy son exactamente las 3 comidas del día (no la semana): ni menos ni más"
+        },
+        {
+          "id": "S.25",
+          "ok": true,
+          "seq": 28,
+          "detail": "OK:{\"ok\": true, \"item\": {\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"PARCIAL\", \"meal_id\": \"<uuid>\", \"meal_num\": 1, \"revision\": 2, \"context_id\": \"<uuid>\", \"meal_title\": \"Semana · día 3 · comida 1\", \"declared_at\": \"2026-12-09T12:32:12.217008+00:00\", \"version_number\": 1, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}, \"record\": {\"meals\": [{\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"PARCIAL\", \"meal_id\": \"<uuid>\", \"meal_num\": 1, \"revision\": 2, \"context_id\": \"<uuid>\", \"meal_title\": \"Semana · día 3 · comida 1\", \"declared_at\": \"2026-12-09T12:32:12.217008+00:00\", \"version_number\": 1, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}, {\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": 2, \"revision\": 1, \"context_id\": \"<uuid>\", \"meal_title\": \"Semana · día 3 · comida 2\", \"declared_at\": \"2026-12-09T12:32:12.068886+00:00\", \"version_number\": 1, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}, {\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": 3, \"revision\": 1, \"context_id\": \"<uuid>\", \"meal_title\": \"Semana · día 3 · comida 3\", \"declared_at\": \"2026-12-09T12:32:12.084033+00:00\", \"version_number\": 1, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}], \"extras\": [], \"source\": \"MANUAL_DISCIPLINE\", \"revision\": 4, \"time_zone\": \"America/Bogota\", \"created_at\": \"2026-12-09T12:32:12.014287+00:00\", \"local_date\": \"2026-12-09\", \"last_updated\": \"2026-12-09T12:32:12.217008+00:00\", \"schema_version\": 5}, \"item_key\": \"meal:<uuid>:<uuid>\", \"replayed\": false, \"local_date\": \"2026-12-09\", \"day_revision\": 4} {\"state\": \"EFFECTIVE\", \"plan_id\": \"<uuid>\", \"scheduled\": [], \"program_id\": \"<uuid>\", \"evaluated_at\": \"2026-12-09T12:32:08.639389+00:00\", \"effective_plan\": {\"meals\": [{\"id\": \"<uuid>\", \"items\": [{\"id\": \"<uuid>\", \"fat_g\": null, \"carbs_g\": null, \"meal_id\": \"<uuid>\", \"position\": 1, \"quantity\": 100.000, \"food_name\": \"Alimento 1\", \"protein_g\": null, \"preparation\": \"\", \"calories_kcal\": null, \"quantity_unit\": \"G\", \"nutrient_source\": \"COACH_DECLARED\", \"source_reference\": null, \"portion_description\": null}], \"title\": \"Semana · día 3 · comida 1\", \"day_type\": \"EVERY_DAY\", \"week_day\": 3, \"local_time\": null, \"version_id\": \"<uuid>\", \"meal_number\": 1, \"instructions\": \"\"}, {\"id\": \"<uuid>\", \"items\": [{\"id\": \"<uuid>\", \"fat_g\": null, \"carbs_g\": null, \"meal_id\": \"<uuid>\", \"position\": 1, \"quantity\": 100.000, \"food_name\": \"Alimento 2\", \"protein_g\": null, \"preparation\": \"\", \"calories_kcal\": null, \"quantity_unit\": \"G\", \"nutrient_source\": \"COACH_DECLARED\", \"source_reference\": null, \"portion_description\": null}], \"title\": \"Semana · día 3 · comida 2\", \"day_type\": \"EVERY_DAY\", \"week_day\": 3, \"local_time\": null, \"version_id\": \"<uuid>\", \"meal_number\": 2, \"instructions\": \"\"}, {\"id\": \"<uuid>\", \"items\": [{\"id\": \"<uuid>\", \"fat_g\": null, \"carbs_g\": null, \"meal_id\": \"<uuid>\", \"position\": 1, \"quantity\": 100.000, \"food_name\": \"Alimento 3\", \"protein_g\": null, \"preparation\": \"\", \"calories_kcal\": null, \"quantity_unit\": \"G\", \"nutrient_source\": \"COACH_DECLARED\", \"source_reference\": null, \"portion_description\": null}], \"title\": \"Semana · día 3 · comida 3\", \"day_type\": \"EVERY_DAY\", \"week_day\": 3, \"local_time\": null, \"version_id\": \"<uuid>\", \"meal_number\": 3, \"instructions\": \"\"}], \"title\": \"Semana\", \"ends_on\": null, \"plan_note\": \"\", \"starts_on\": \"2026-12-08\", \"time_zone\": \"America/Bogota\", \"local_date\": \"2026-12-09\", \"version_id\": \"<uuid>\", \"target_fat_g\": 65.000, \"target_carbs_g\": 230.000, \"version_number\": 1, \"target_protein_g\": 150.000, \"resolved_day_type\": \"EVERY_DAY\", \"resolved_week_day\": 3, \"target_calories_kcal\": 2100.000}, \"program_status\": \"ACTIVE\", \"program_ends_at\": \"2027-01-05T12:32:08.639389+00:00\", \"selected_ends_on\": null, \"program_starts_at\": \"2026-12-08T12:32:08.639389+00:00\", \"requested_day_type\": \"EVERY_DAY\", \"selected_starts_on\": \"2026-12-08\", \"selected_time_zone\": \"America/Bogota\", \"selection_revision\": 1, \"scheduled_starts_on\": null, \"selected_version_id\": \"<uuid>\", \"scheduled_version_id\": null, \"selected_from_schedule\": true}",
+          "description": "Programación ya vigente: la lectura y Disciplina (F3) usan la misma versión (resolutor único)"
+        },
+        {
+          "id": "S.26",
+          "ok": true,
+          "seq": 29,
+          "detail": "ERR:P0001:GENESIS_DISCIPLINE_MEAL_NOT_PLANNED",
+          "description": "Disciplina (F3) rechaza la versión seleccionada que ya no rige"
+        },
+        {
+          "id": "S.27",
+          "ok": true,
+          "seq": 30,
+          "detail": "OK:{\"ok\": true, \"item\": {\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": 1, \"revision\": 1, \"context_id\": \"<uuid>\", \"meal_title\": \"Clásico · día 0 · comida 1\", \"declared_at\": \"2026-12-09T12:32:12.233394+00:00\", \"version_number\": 2, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}, \"record\": {\"meals\": [{\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"PARCIAL\", \"meal_id\": \"<uuid>\", \"meal_num\": 1, \"revision\": 2, \"context_id\": \"<uuid>\", \"meal_title\": \"Semana · día 3 · comida 1\", \"declared_at\": \"2026-12-09T12:32:12.217008+00:00\", \"version_number\": 1, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}, {\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": 2, \"revision\": 1, \"context_id\": \"<uuid>\", \"meal_title\": \"Semana · día 3 · comida 2\", \"declared_at\": \"2026-12-09T12:32:12.068886+00:00\", \"version_number\": 1, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}, {\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": 3, \"revision\": 1, \"context_id\": \"<uuid>\", \"meal_title\": \"Semana · día 3 · comida 3\", \"declared_at\": \"2026-12-09T12:32:12.084033+00:00\", \"version_number\": 1, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}, {\"key\": \"meal:<uuid>:<uuid>\", \"status\": \"REALIZADO\", \"meal_id\": \"<uuid>\", \"meal_num\": 1, \"revision\": 1, \"context_id\": \"<uuid>\", \"meal_title\": \"Clásico · día 0 · comida 1\", \"declared_at\": \"2026-12-09T12:32:12.233394+00:00\", \"version_number\": 2, \"plan_version_id\": \"<uuid>\", \"resolved_day_type\": \"EVERY_DAY\"}], \"extras\": [], \"source\": \"MANUAL_DISCIPLINE\", \"revision\": 5, \"time_zone\": \"America/Bogota\", \"created_at\": \"2026-12-09T12:32:12.014287+00:00\", \"local_date\": \"2026-12-09\", \"last_updated\": \"2026-12-09T12:32:12.233394+00:00\", \"schema_version\": 5}, \"item_key\": \"meal:<uuid>:<uuid>\", \"replayed\": false, \"local_date\": \"2026-12-09\", \"day_revision\": 5}",
+          "description": "Plan clásico (todas las comidas en el día 0): Disciplina (F3) lo registra igual que antes"
+        },
+        {
+          "id": "S.29",
+          "ok": true,
+          "seq": 31,
+          "detail": "ERR:P0001:GENESIS_NUTRITION_COACH_FORBIDDEN",
+          "description": "Coach Ignición: no puede programar ni repetir"
+        },
+        {
+          "id": "S.30",
+          "ok": true,
+          "seq": 32,
+          "detail": null,
+          "description": "Permisos: el resolutor y la consolidación no se exponen; las RPC solo a authenticated"
+        }
+      ]
+    },
+    {
+      "file": "30_review_adjustments.sql",
+      "ms": 5902,
+      "results": [
+        {
+          "id": "A.1",
+          "ok": true,
+          "seq": 1,
+          "detail": "OK:{\"locks\": [], \"access\": \"OWNER\", \"proposal\": {\"id\": \"<uuid>\", \"state\": \"PENDING\", \"access\": \"OWNER\", \"revision\": 1, \"createdAt\": \"2026-12-09T12:32:19.695036+00:00\", \"updatedAt\": \"2026-12-09T12:32:19.695036+00:00\", \"blockReason\": null, \"engineStatus\": null, \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}, \"planTimeZone\": null, \"pendingAllergies\": [], \"latestSurveyRevision\": 1}",
+          "description": "Interrupción tras guardar: la respuesta queda guardada y el atleta ve su propuesta PENDING al volver"
+        },
+        {
+          "id": "A.2",
+          "ok": true,
+          "seq": 2,
+          "detail": "OK:{\"created\": false, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"access\": \"OWNER\", \"revision\": 2, \"createdAt\": \"2026-12-09T12:32:19.695036+00:00\", \"updatedAt\": \"2026-12-09T12:32:20.674713+00:00\", \"blockReason\": null, \"engineStatus\": \"READY\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "Recuperación tardía del atleta: devuelve la existente (created=false), sin duplicar ni pisar la edición del coach"
+        },
+        {
+          "id": "B.1",
+          "ok": true,
+          "seq": 3,
+          "detail": "{\"goal\": \"FAT_LOSS\", \"avoid\": \"\", \"foods\": \"Pollo, arroz\", \"meals\": \"3\", \"origin\": {\"kind\": \"GOAL_CHANGE\", \"request\": \"<uuid>\"}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"HIGH\", \"activitySource\": {\"revision\": 1, \"inherited\": true, \"answeredAt\": \"2026-12-09T12:32:19.562116+00:00\"}, \"trainingSessions\": \"5\"}",
+          "description": "Cambio de objetivo aprobado: la nueva revisión toma la última actividad declarada (HIGH, 5) con revisión y fecha de origen"
+        },
+        {
+          "id": "B.2",
+          "ok": true,
+          "seq": 4,
+          "detail": "OK:{\"created\": true, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"access\": \"OWNER\", \"revision\": 2, \"createdAt\": \"2026-12-09T12:32:20.706932+00:00\", \"updatedAt\": \"2026-12-09T12:32:20.752194+00:00\", \"blockReason\": null, \"engineStatus\": \"READY\", \"surveyRevision\": 2, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "Con la actividad heredada el servidor calcula cifras: la propuesta del cambio de objetivo queda lista"
+        },
+        {
+          "id": "B.3",
+          "ok": true,
+          "seq": 5,
+          "detail": "ERR:42501:GENESIS_PROPOSAL_FORBIDDEN",
+          "description": "Confirmar la actividad: un coach Ignición o ajeno no puede"
+        },
+        {
+          "id": "B.4",
+          "ok": true,
+          "seq": 6,
+          "detail": "OK:{\"created\": false, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"access\": \"OWNER\", \"revision\": 3, \"createdAt\": \"2026-12-09T12:32:20.706932+00:00\", \"updatedAt\": \"2026-12-09T12:32:20.760603+00:00\", \"blockReason\": null, \"engineStatus\": \"READY\", \"surveyRevision\": 2, \"activityConfirmation\": {\"at\": \"2026-12-09T12:32:20.760603+00:00\", \"by\": \"<uuid>\", \"role\": \"OWNER\", \"activityLevel\": \"HIGH\", \"sourceRevision\": 1}, \"allergyClarifications\": []}}",
+          "description": "El atleta confirma la actividad heredada: queda registrada (quién, cuándo, revisión de origen) y trazada"
+        },
+        {
+          "id": "B.5",
+          "ok": true,
+          "seq": 7,
+          "detail": "ERR:42501:NUTRITION_SURVEY_OWNER_REQUIRED",
+          "description": "El coach no cambia la actividad del atleta (dato declarado por el atleta)"
+        },
+        {
+          "id": "B.6",
+          "ok": true,
+          "seq": 8,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_STALE",
+          "description": "Cambiar la actividad con una revisión obsoleta: NUTRITION_SURVEY_STALE"
+        },
+        {
+          "id": "B.7",
+          "ok": true,
+          "seq": 9,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_INVALID",
+          "description": "Cambiar la actividad no admite otros campos: NUTRITION_SURVEY_INVALID"
+        },
+        {
+          "id": "B.8",
+          "ok": true,
+          "seq": 10,
+          "detail": "OK:{\"latest\": {\"answers\": {\"goal\": \"FAT_LOSS\", \"avoid\": \"\", \"foods\": \"Pollo, arroz\", \"meals\": \"3\", \"origin\": {\"kind\": \"ACTIVITY_UPDATE\", \"fromRevision\": 2}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"LIGHT\", \"trainingSessions\": \"2\", \"questionnaireVersion\": 2}, \"revision\": 3, \"answeredAt\": \"2026-12-09T12:32:19.562116+00:00\"}, \"missing\": [], \"pending\": false, \"profile\": {\"age\": 30, \"goal\": \"FAT_LOSS\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70}, \"revision\": 3, \"profileGoal\": \"FAT_LOSS\", \"goalChangeOpen\": false, \"reassessmentOpen\": false, \"legacyPreferences\": null, \"questionnaireVersion\": 2}",
+          "description": "El atleta cambia solo su actividad: nueva revisión declarada (sin origen heredado), resto igual y propuesta nueva"
+        },
+        {
+          "id": "B.9",
+          "ok": true,
+          "seq": 11,
+          "detail": "ERR:P0001:GENESIS_PROPOSAL_ACTIVITY_NOT_INHERITED",
+          "description": "Confirmar una actividad declarada en esa misma revisión no aplica: GENESIS_PROPOSAL_ACTIVITY_NOT_INHERITED"
+        },
+        {
+          "id": "B.10",
+          "ok": true,
+          "seq": 12,
+          "detail": "{\"goal\": \"Mejorar\", \"avoid\": \"\", \"foods\": \"pollo, arroz\", \"meals\": \"2\", \"schedule\": \"Tardes\", \"allergies\": \"Ninguna\"}",
+          "description": "Sin actividad declarada antes: no se inventa (la revisión queda sin actividad) y el servidor no calcula cifras"
+        },
+        {
+          "id": "B.11",
+          "ok": true,
+          "seq": 13,
+          "detail": "OK:{\"latest\": {\"answers\": {\"goal\": \"Mejorar\", \"avoid\": \"\", \"foods\": \"pollo, arroz\", \"meals\": \"2\", \"origin\": {\"kind\": \"ACTIVITY_UPDATE\", \"fromRevision\": 1}, \"schedule\": \"Tardes\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\", \"questionnaireVersion\": 2}, \"revision\": 2, \"answeredAt\": \"2026-12-09T12:32:19.562116+00:00\"}, \"missing\": [], \"pending\": false, \"profile\": {\"age\": 30, \"goal\": \"MAINTENANCE\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70}, \"revision\": 2, \"profileGoal\": \"MAINTENANCE\", \"goalChangeOpen\": false, \"reassessmentOpen\": false, \"legacyPreferences\": null, \"questionnaireVersion\": 2}",
+          "description": "El atleta aporta solo la actividad que faltaba: nueva revisión y el servidor ya calcula cifras"
+        },
+        {
+          "id": "C.1",
+          "ok": true,
+          "seq": 14,
+          "detail": "OK:{\"locks\": [], \"access\": \"EDITOR\", \"proposal\": {\"id\": \"<uuid>\", \"state\": \"PENDING\", \"trace\": [{\"at\": \"2026-12-09T12:32:20.786601+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}], \"access\": \"EDITOR\", \"version\": null, \"attempts\": 0, \"revision\": 1, \"createdAt\": \"2026-12-09T12:32:20.786611+00:00\", \"programId\": \"<uuid>\", \"rationale\": null, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:20.786612+00:00\", \"versionId\": null, \"blockReason\": null, \"engineStatus\": null, \"rulesVersion\": null, \"engineVersion\": null, \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}, \"planTimeZone\": null, \"pendingAllergies\": [\"kiwi\"], \"latestSurveyRevision\": 1}",
+          "description": "El servidor detecta la alergia no reconocida (kiwi) con el mismo criterio que el motor"
+        },
+        {
+          "id": "C.2",
+          "ok": true,
+          "seq": 15,
+          "detail": "ERR:P0001:GENESIS_PROPOSAL_ALLERGY_CLARIFICATION_REQUIRED",
+          "description": "Sin aclaración no se acepta un menú: GENESIS_PROPOSAL_ALLERGY_CLARIFICATION_REQUIRED"
+        },
+        {
+          "id": "C.3",
+          "ok": true,
+          "seq": 16,
+          "detail": "OK:{\"created\": true, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"REVIEW_REQUIRED\", \"access\": \"OWNER\", \"revision\": 2, \"createdAt\": \"2026-12-09T12:32:20.786611+00:00\", \"updatedAt\": \"2026-12-09T12:32:20.795316+00:00\", \"blockReason\": null, \"engineStatus\": \"REVIEW_REQUIRED\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "Se guarda la ficha de revisión sin menú"
+        },
+        {
+          "id": "C.4",
+          "ok": true,
+          "seq": 17,
+          "detail": "ERR:42501:GENESIS_PROPOSAL_FORBIDDEN",
+          "description": "El atleta no registra la aclaración (lo hace el coach)"
+        },
+        {
+          "id": "C.5",
+          "ok": true,
+          "seq": 18,
+          "detail": "ERR:42501:GENESIS_PROPOSAL_FORBIDDEN",
+          "description": "Un coach Ignición tampoco"
+        },
+        {
+          "id": "C.6",
+          "ok": true,
+          "seq": 19,
+          "detail": null,
+          "description": "Aclaración inválida: término que no está pendiente, sin nota, alérgeno desconocido o sin efecto"
+        },
+        {
+          "id": "C.7",
+          "ok": true,
+          "seq": 20,
+          "detail": "OK:{\"created\": false, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"PENDING\", \"trace\": [{\"at\": \"2026-12-09T12:32:20.786601+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}, {\"at\": \"2026-12-09T12:32:20.795301+00:00\", \"kind\": \"REVIEW_SHEET\", \"actor\": \"<uuid>\", \"engineStatus\": \"REVIEW_REQUIRED\"}, {\"at\": \"2026-12-09T12:32:20.803968+00:00\", \"kind\": \"ALLERGY_CLARIFIED\", \"actor\": \"<uuid>\", \"pending\": 0, \"clarified\": 1}], \"access\": \"EDITOR\", \"version\": null, \"attempts\": 1, \"revision\": 4, \"createdAt\": \"2026-12-09T12:32:20.786611+00:00\", \"programId\": \"<uuid>\", \"rationale\": {\"inputs\": {}, \"source\": {\"kind\": \"NUTRITION_SURVEY\", \"surveyRevision\": 1}, \"status\": \"REVIEW_REQUIRED\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\"}, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:20.805194+00:00\", \"versionId\": null, \"blockReason\": null, \"engineStatus\": \"REVIEW_REQUIRED\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\", \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": [{\"at\": \"2026-12-09T12:32:20.803694+00:00\", \"by\": \"<uuid>\", \"note\": \"Alergia al kiwi confirmada con el atleta: excluir\", \"term\": \"kiwi\", \"avoid\": true, \"allergenTags\": []}]}, \"pendingAllergies\": []}",
+          "description": "El coach registra la aclaración (nota, autor y fecha): sin pendientes, la ficha vuelve a PENDING y queda trazada"
+        },
+        {
+          "id": "C.8",
+          "ok": true,
+          "seq": 21,
+          "detail": "OK:{\"created\": true, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"access\": \"OWNER\", \"revision\": 5, \"createdAt\": \"2026-12-09T12:32:20.786611+00:00\", \"updatedAt\": \"2026-12-09T12:32:20.852142+00:00\", \"blockReason\": null, \"engineStatus\": \"READY\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": [{\"at\": \"2026-12-09T12:32:20.803694+00:00\", \"by\": \"<uuid>\", \"note\": \"Alergia al kiwi confirmada con el atleta: excluir\", \"term\": \"kiwi\", \"avoid\": true, \"allergenTags\": []}]}}",
+          "description": "Con la aclaración registrada ya se acepta la propuesta alimentaria"
+        },
+        {
+          "id": "D.1",
+          "ok": true,
+          "seq": 22,
+          "detail": "OK:{\"locks\": [], \"access\": \"EDITOR\", \"proposal\": {\"id\": \"<uuid>\", \"state\": \"PENDING\", \"trace\": [{\"at\": \"2026-12-09T12:32:20.862266+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}], \"access\": \"EDITOR\", \"version\": null, \"attempts\": 0, \"revision\": 1, \"createdAt\": \"2026-12-09T12:32:20.862276+00:00\", \"programId\": \"<uuid>\", \"rationale\": null, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:20.862276+00:00\", \"versionId\": null, \"blockReason\": null, \"engineStatus\": null, \"rulesVersion\": null, \"engineVersion\": null, \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}, \"planTimeZone\": null, \"pendingAllergies\": [], \"latestSurveyRevision\": 1}",
+          "description": "Sin versiones no hay zona del plan (la lectura lo dice: null)"
+        },
+        {
+          "id": "D.2",
+          "ok": true,
+          "seq": 23,
+          "detail": "ERR:P0001:GENESIS_PROPOSAL_TIME_ZONE_CONFIRMATION_REQUIRED",
+          "description": "El coach no puede usar una zona sin confirmarla cuando el atleta no tiene plan: GENESIS_PROPOSAL_TIME_ZONE_CONFIRMATION_REQUIRED"
+        },
+        {
+          "id": "D.3",
+          "ok": true,
+          "seq": 24,
+          "detail": "OK:{\"created\": true, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"trace\": [{\"at\": \"2026-12-09T12:32:20.862266+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}, {\"at\": \"2026-12-09T12:32:21.371271+00:00\", \"kind\": \"GENERATED\", \"actor\": \"<uuid>\", \"timeZone\": \"America/Lima\", \"versionId\": \"<uuid>\", \"draftRevision\": 1, \"timeZoneSource\": \"CONFIRMED\"}], \"access\": \"EDITOR\", \"version\": {\"id\": \"<uuid>\", \"origin\": \"COACH_AUTHORED\", \"status\": \"DRAFT\", \"draftRevision\": 1, \"versionNumber\": 1}, \"attempts\": 1, \"revision\": 2, \"createdAt\": \"2026-12-09T12:32:20.862276+00:00\", \"programId\": \"<uuid>\", \"rationale\": {\"inputs\": {}, \"source\": {\"kind\": \"NUTRITION_SURVEY\", \"surveyRevision\": 1}, \"status\": \"READY\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\"}, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:21.371293+00:00\", \"versionId\": \"<uuid>\", \"blockReason\": null, \"engineStatus\": \"READY\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\", \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "Con confirmación explícita se acepta y la traza registra la zona como CONFIRMED"
+        },
+        {
+          "id": "D.4",
+          "ok": true,
+          "seq": 25,
+          "detail": "OK:{\"locks\": [], \"access\": \"EDITOR\", \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"trace\": [{\"at\": \"2026-12-09T12:32:20.862266+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}, {\"at\": \"2026-12-09T12:32:21.371271+00:00\", \"kind\": \"GENERATED\", \"actor\": \"<uuid>\", \"timeZone\": \"America/Lima\", \"versionId\": \"<uuid>\", \"draftRevision\": 1, \"timeZoneSource\": \"CONFIRMED\"}], \"access\": \"EDITOR\", \"version\": {\"id\": \"<uuid>\", \"origin\": \"COACH_AUTHORED\", \"status\": \"DRAFT\", \"draftRevision\": 1, \"versionNumber\": 1}, \"attempts\": 1, \"revision\": 2, \"createdAt\": \"2026-12-09T12:32:20.862276+00:00\", \"programId\": \"<uuid>\", \"rationale\": {\"inputs\": {}, \"source\": {\"kind\": \"NUTRITION_SURVEY\", \"surveyRevision\": 1}, \"status\": \"READY\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\"}, \"sourceKey\": \"SURVEY:1\", \"updatedAt\": \"2026-12-09T12:32:21.371293+00:00\", \"versionId\": \"<uuid>\", \"blockReason\": null, \"engineStatus\": \"READY\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\", \"precisionMode\": \"GOOD\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}, \"planTimeZone\": \"America/Lima\", \"pendingAllergies\": [], \"latestSurveyRevision\": 1}",
+          "description": "La zona del plan pasa a ser la de su versión (America/Lima)"
+        },
+        {
+          "id": "D.5",
+          "ok": true,
+          "seq": 26,
+          "detail": "ERR:P0001:GENESIS_PROPOSAL_TIME_ZONE_CONFIRMATION_REQUIRED",
+          "description": "Con zona del plan, el atleta no puede usar otra (la de su dispositivo de viaje) sin confirmarla"
+        },
+        {
+          "id": "D.6",
+          "ok": true,
+          "seq": 27,
+          "detail": "OK:{\"created\": true, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"trace\": [{\"at\": \"2026-12-09T12:32:21.384105+00:00\", \"kind\": \"CREATED\", \"actor\": \"<uuid>\", \"blockReason\": null}, {\"at\": \"2026-12-09T12:32:21.438908+00:00\", \"kind\": \"GENERATED\", \"actor\": \"<uuid>\", \"timeZone\": \"America/Lima\", \"versionId\": \"<uuid>\", \"draftRevision\": 1, \"timeZoneSource\": \"PLAN\"}], \"access\": \"EDITOR\", \"version\": {\"id\": \"<uuid>\", \"origin\": \"COACH_AUTHORED\", \"status\": \"DRAFT\", \"draftRevision\": 1, \"versionNumber\": 2}, \"attempts\": 1, \"revision\": 2, \"createdAt\": \"2026-12-09T12:32:21.384115+00:00\", \"programId\": \"<uuid>\", \"rationale\": {\"inputs\": {}, \"source\": {\"kind\": \"NUTRITION_SURVEY\", \"surveyRevision\": 2}, \"status\": \"READY\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\"}, \"sourceKey\": \"SURVEY:2\", \"updatedAt\": \"2026-12-09T12:32:21.438925+00:00\", \"versionId\": \"<uuid>\", \"blockReason\": null, \"engineStatus\": \"READY\", \"rulesVersion\": \"nutrition-rules/2026-12-v1\", \"engineVersion\": \"genesis-architect-engine/2.0.0\", \"precisionMode\": \"GOOD\", \"surveyRevision\": 2, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "Con la zona del plan no hace falta confirmar; la traza la registra como PLAN"
+        },
+        {
+          "id": "D.7",
+          "ok": true,
+          "seq": 28,
+          "detail": "OK:{\"created\": true, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"READY\", \"access\": \"OWNER\", \"revision\": 2, \"createdAt\": \"2026-12-09T12:32:21.448525+00:00\", \"updatedAt\": \"2026-12-09T12:32:21.490325+00:00\", \"blockReason\": null, \"engineStatus\": \"READY\", \"surveyRevision\": 1, \"activityConfirmation\": null, \"allergyClarifications\": []}}",
+          "description": "Sin plan, el atleta usa la zona de su dispositivo (ATHLETE_DEVICE) sin confirmación"
+        },
+        {
+          "id": "E.1",
+          "ok": true,
+          "seq": 29,
+          "detail": null,
+          "description": "Auxiliares nuevos sin exposición a anon/authenticated"
+        }
+      ]
+    }
+  ]
+}

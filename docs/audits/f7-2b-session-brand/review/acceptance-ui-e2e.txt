@@ -1,0 +1,104 @@
+F7.2b · E2E de interfaz en genesis-f5-review (tmavvpogmyhecocmhrtz) (f72baf4b24) · bloque all · candidate
+  ✓ K0       paquete compilado contra revisión, sin el ref de producción; candidata da99956 · 60 archivos
+  ✓ SETUP    Super Admin, coach Élite con Instagram, coach Élite sin Instagram, coach Evolución con Instagram guardado y dos atletas
+  ✓ B.ce.I   coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 591–2660 ms
+  ✓ B.ce.R   coach Élite: lecturas hasta la pantalla lista y la red en reposo · perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 1 · auth 1 · lista en 2771 ms
+  ✓ B.ce.N   coach: ir a Ajustes y volver al panel no relee la identidad (users_master) ni el tema de la sesión · identidad 0 · perfil de coach 2 · perfil de atleta 1 · tema 1 · plazas 1
+  ✓ B.ce.HA  coach Élite: abrir «Hoy» hace 0 llamadas a Embudos y Cohortes y no descarga su fragmento · analítica 0 · fragmentos 0
+  ✓ B.ce.E   coach Élite: sin errores de página ni respuestas ≥400 inesperadas
+  ✓ B.a1.I   atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 51–2048 ms
+  ✓ B.a1.R   atleta: lecturas hasta la pantalla lista y la red en reposo · perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 2536 ms
+  ✓ B.a1.E   atleta: sin errores de página ni respuestas ≥400 inesperadas
+  ✓ B.sa.I   Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 55–789 ms
+  ✓ B.sa.R   Super Admin: lecturas hasta la pantalla lista y la red en reposo · perfil 6 (identidad 2, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1454 ms
+  ✓ B.sa.E   Super Admin: sin errores de página ni respuestas ≥400 inesperadas
+  ✓ S1.W     coach (sin marcar): sin aviso a los 28 min; aviso a los 29 min (60 s antes de vencer) · 28 min 0 · 29 min true
+  ✓ S1.A     aviso: diálogo modal con título y descripción; el foco empieza en «Seguir conectado»; sin animación con movimiento reducido · {"modal":true,"labelled":true,"described":true,"animation":"none"} · foco «Seguir conectado»
+  ✓ S1.C     aviso de inactividad (tema oscuro): contraste del texto normal ≥ 4,5:1 · 4 textos · mínimo 17.42 · «Seguir conectado» 17.42, «Tu sesión está por cerrarse» 18.88, «Por inactividad, cerraremos tu sesión en» 18.88
+  ✓ S1.K     teclado: Tab llega a «Cerrar sesión ahora» con foco visible; mover el ratón no cierra el aviso; Escape = «Seguir conectado» · button «Cerrar sesión ahora» contorno solid 3px · abierto tras mover el ratón 1 · tras Escape 0
+  ✓ S1.X     «Seguir conectado» reinició el plazo; sin respuesta, vence y sale por inactividad al acceso con aviso y sin credencial guardada · acceso true · aviso «Cerramos tu sesión por inactividad. Inicia sesión de nuevo para continuar.» · token retirado
+  ✓ S1.E     sin errores de página ni respuestas inesperadas · 400 /auth/v1/token (reloj simulado) | 403 /auth/v1/logout (diseño)
+  ✓ S2       Super Admin con «Mantener conectado» marcado: sin aviso a los 18,5 min; aviso a los 19 (vence a los 20) · 18,5 min 0 · 19 min true
+  ✓ S2.L     «Cerrar sesión ahora» usa la salida manual
+  ✓ S3       coach con «Mantener conectado»: a los 45 min sin aviso ni salida
+  ✓ S4       atleta (EN): aviso «Your session is about to end» con cuenta atrás en inglés · Due to inactivity, you will be signed out in 58 s. If you are still here, choose “Stay signed in”.
+  ✓ S4.L     atleta (EN): «Sign out now» vuelve al acceso con el aviso en inglés
+  ✓ S5.R     reanudar a los 20 min no reinicia el plazo: al volver a los 29,5 min aparece el aviso · 20 min 0 · 29,5 min true
+  ✓ S5.S     tras una suspensión más larga que el plazo, al despertar sale por inactividad
+  ✓ S6       renovación de credenciales (TOKEN_REFRESHED) sin reiniciar el plazo: el aviso llega a los 29 min de la última actividad · renovación true · aviso true · peticiones de token 2
+  ✓ S7.A     actividad en la pestaña B a los 10 min: a los 30 min ninguna pestaña avisa ni sale (plazo común desde la última actividad) · A 0 · B 0
+  ✓ S7.S     salida en la pestaña A: la pestaña B vuelve al acceso con «sesión cerrada desde otra pestaña» y sin datos privados · A true · B true · aviso B «Tu sesión se cerró desde otra pestaña.»
+  ✓ S7.E     dos pestañas: sin errores de página
+  ✓ S8       cambio de cuenta en otra pestaña: esta pestaña abre otra generación (sin el panel ni el nombre del coach anterior) · panel del coach 0 · nombre visible false · /client
+  ✓ O.ce.escritorio.V ce escritorio: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más · 44×44 en 1204,8 · botones 1
+  ✓ O.ce.escritorio.F ce escritorio: foco visible con teclado en la salida · button «Cerrar sesión» contorno solid 2px
+  ✓ O.ce.escritorio.S ce escritorio: doble clic = una sola salida (solo esta sesión) y acceso con aviso · POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 2
+  ✓ O.ce.escritorio.B ce escritorio: Atrás y recargar no restauran la vista ni datos privados · Atrás {"url":"/","ready":0,"leak":false} · recarga {"url":"/","ready":0,"leak":false}
+  ✓ O.ce.escritorio.E ce escritorio: sin errores de página; el 403 del segundo /logout es el esperado · 403 /auth/v1/logout (diseño)
+  ✓ O.ce.móvil.V ce móvil: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más · 44×44 en 330,13 · botones 1
+  ✓ O.ce.móvil.F ce móvil: foco visible con teclado en la salida · button «Cerrar sesión» contorno solid 2px
+  ✓ O.ce.móvil.S ce móvil: doble clic = una sola salida (solo esta sesión) y acceso con aviso · POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 3
+  ✓ O.ce.móvil.B ce móvil: Atrás y recargar no restauran la vista ni datos privados · Atrás {"url":"/","ready":0,"leak":false} · recarga {"url":"/","ready":0,"leak":false}
+  ✓ O.ce.móvil.E ce móvil: sin errores de página; el 403 del segundo /logout es el esperado · 403 /auth/v1/logout (diseño)
+  ✓ O.a1.escritorio.V a1 escritorio: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más · 44×44 en 1154,12 · botones 1
+  ✓ O.a1.escritorio.F a1 escritorio: foco visible con teclado en la salida · button «Cerrar sesión» contorno solid 2px
+  ✓ O.a1.escritorio.S a1 escritorio: doble clic = una sola salida (solo esta sesión) y acceso con aviso · POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 2
+  ✓ O.a1.escritorio.B a1 escritorio: Atrás y recargar no restauran la vista ni datos privados · Atrás {"url":"/","ready":0,"leak":false} · recarga {"url":"/","ready":0,"leak":false}
+  ✓ O.a1.escritorio.E a1 escritorio: sin errores de página; el 403 del segundo /logout es el esperado · 403 /auth/v1/logout (diseño)
+  ✓ O.a1.móvil.V a1 móvil: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más · 44×44 en 330,9 · botones 1
+  ✓ O.a1.móvil.F a1 móvil: foco visible con teclado en la salida · button «Cerrar sesión» contorno solid 2px
+  ✓ O.a1.móvil.S a1 móvil: doble clic = una sola salida (solo esta sesión) y acceso con aviso · POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 2
+  ✓ O.a1.móvil.B a1 móvil: Atrás y recargar no restauran la vista ni datos privados · Atrás {"url":"/","ready":0,"leak":false} · recarga {"url":"/","ready":0,"leak":false}
+  ✓ O.a1.móvil.E a1 móvil: sin errores de página; el 403 del segundo /logout es el esperado · 403 /auth/v1/logout (diseño)
+  ✓ O.sa.escritorio.V sa escritorio: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más · 44×44 en 1204,8 · botones 1
+  ✓ O.sa.escritorio.F sa escritorio: foco visible con teclado en la salida · button «Cerrar sesión» contorno solid 2px
+  ✓ O.sa.escritorio.S sa escritorio: doble clic = una sola salida (solo esta sesión) y acceso con aviso · POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 4
+  ✓ O.sa.escritorio.B sa escritorio: Atrás y recargar no restauran la vista ni datos privados · Atrás {"url":"/","ready":0,"leak":false} · recarga {"url":"/","ready":0,"leak":false}
+  ✓ O.sa.escritorio.E sa escritorio: sin errores de página; el 403 del segundo /logout es el esperado · 403 /auth/v1/logout (diseño)
+  ✓ O.sa.móvil.V sa móvil: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más · 44×44 en 330,8 · botones 1
+  ✓ O.sa.móvil.F sa móvil: foco visible con teclado en la salida · button «Cerrar sesión» contorno solid 2px
+  ✓ O.sa.móvil.S sa móvil: doble clic = una sola salida (solo esta sesión) y acceso con aviso · POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 3
+  ✓ O.sa.móvil.B sa móvil: Atrás y recargar no restauran la vista ni datos privados · Atrás {"url":"/","ready":0,"leak":false} · recarga {"url":"/","ready":0,"leak":false}
+  ✓ O.sa.móvil.E sa móvil: sin errores de página; el 403 del segundo /logout es el esperado · 403 /auth/v1/logout (diseño)
+  ✓ O.a1.EN.V a1 EN: salida visible, con nombre accesible «Sign out», dentro de la pantalla y de 44 px o más · 44×44 en 1154,12 · botones 1
+  ✓ O.a1.EN.F a1 EN: foco visible con teclado en la salida · button «Sign out» contorno solid 2px
+  ✓ O.a1.EN.S a1 EN: doble clic = una sola salida (solo esta sesión) y acceso con aviso · POST /logout 2 (local, local) · aviso «You signed out in this browser.» · peticiones 2
+  ✓ O.a1.EN.B a1 EN: Atrás y recargar no restauran la vista ni datos privados · Atrás {"url":"/","ready":0,"leak":false} · recarga {"url":"/","ready":0,"leak":false}
+  ✓ O.a1.EN.E a1 EN: sin errores de página; el 403 del segundo /logout es el esperado · 403 /auth/v1/logout (diseño)
+  ✓ O.ce2.tema claro.V ce2 tema claro: salida visible, con nombre accesible «Cerrar sesión», dentro de la pantalla y de 44 px o más · 44×44 en 1204,8 · botones 1
+  ✓ O.ce2.tema claro.F ce2 tema claro: foco visible con teclado en la salida · button «Cerrar sesión» contorno solid 2px
+  ✓ O.ce2.tema claro.S ce2 tema claro: doble clic = una sola salida (solo esta sesión) y acceso con aviso · POST /logout 2 (local, local) · aviso «Cerraste sesión en este navegador.» · peticiones 2
+  ✓ O.ce2.tema claro.B ce2 tema claro: Atrás y recargar no restauran la vista ni datos privados · Atrás {"url":"/","ready":0,"leak":false} · recarga {"url":"/","ready":0,"leak":false}
+  ✓ O.ce2.tema claro.E ce2 tema claro: sin errores de página; el 403 del segundo /logout es el esperado · 403 /auth/v1/logout (diseño)
+  ✓ O.R.C    pantalla de salida sin confirmar: contraste del texto normal ≥ 4,5:1 · 4 textos · mínimo 7.49 · «Detalle: fallo QA (500)» 7.49, «Por seguridad, esta vista sigue bloquead» 12.74, «Reintentar cierre de sesión» 17.5
+  ✓ O.R.1    error remoto (500): vista protegida bloqueada, error informado y credencial conservada para reintentar; sin aviso de salida · bloqueo true · título 1 · panel 0 · token true
+  ✓ O.R.2    reintento fallido sigue bloqueado; el correcto muestra «Cerrando sesión…» (sin giro con movimiento reducido) y vuelve al acceso · {"text":"Cerrando sesión…","ring":"none"}
+  ✓ O.L      respuesta tardía de la sesión cerrada (relectura de marca retrasada 3 s): el acceso no recupera marca ni datos privados · lecturas retrasadas 1 · tema con marca null
+  ✓ O.N      nuevo inicio con la misma cuenta: una lectura de identidad nueva y la pantalla del rol · identidad 1
+  ✓ I.1      Ajustes: «Instagram de tu marca (opcional)» dentro de «Acceso de tu marca · Élite», con el valor guardado; abrir la pestaña no añade peticiones · {"heading":"Acceso de tu marca · Élite","hasForm":true} · valor «@genesis.qa_f72baf4b24» · peticiones al abrir la pestaña 0
+  ✓ I.2      entradas inválidas (URL, dominio, espacios, dos @, puntos, parámetros, 31 caracteres, acentos): error visible antes de guardar y botón desactivado · 10/10
+  ✓ I.3      normalización: espacios laterales y una @ inicial; vista previa con destino fijo https://instagram.com/{usuario} en pestaña nueva segura · {"href":"https://instagram.com/nuevo_f72baf4b24","target":"_blank","rel":"noopener noreferrer"}
+  ✓ I.4      guardado Élite: una escritura; se guarda el usuario normalizado (sin @ ni espacios) · escrituras 1 · guardado «nuevo_f72baf4b24»
+  ✓ I.5      vacío guarda null; se restaura el usuario de la corrida · vacío «(null)» · restaurado true
+  ✓ I.C      editor de Instagram (tema oscuro, con error visible): contraste del texto normal ≥ 4,5:1 · 7 textos (+1 de controles inactivos, exentos) · mínimo 7.67 · «Aparece como @usuario en la tarjeta de t» 7.67, «No uses dos puntos seguidos.» 9.99, «Guardar acceso» 17.42
+  ✓ I.C2     editor de Instagram (tema oscuro, valor válido: «Guardar Instagram» activo y vista previa): contraste del texto normal ≥ 4,5:1 · 9 textos · mínimo 7.67 · «Aparece como @usuario en la tarjeta de t» 7.67, «Así se verá: @otra.marca_qa (se abre en » 7.67, «Guardar acceso» 17.42
+  ✓ I.E      Ajustes: sin errores de página
+  ✓ I.EN     Ajustes (EN, tema claro): etiqueta en inglés y campo vacío sin error
+  ✓ I.CL     editor de Instagram (tema claro, con error visible): contraste del texto normal ≥ 4,5:1 · 7 textos (+1 de controles inactivos, exentos) · mínimo 5.17 · «Save shortcut» 5.17, «Shown as @username on your brand card in» 5.66, «The username cannot contain spaces.» 6.29
+  ✓ I.CL2    editor de Instagram (tema claro, valor válido: «Save Instagram» activo y vista previa): contraste del texto normal ≥ 4,5:1 · 9 textos · mínimo 5.17 · «Save shortcut» 5.17, «Save Instagram» 5.17, «Shown as @username on your brand card in» 5.66
+  ✓ I.6      portal del atleta: @usuario dentro de la tarjeta de marca, enlace https://instagram.com/{usuario} con target _blank y rel noopener noreferrer; sin texto de fondo · {"text":"Instagram @genesis.qa_f72baf4b24 (se abre en una pestaña nueva)","visible":true,"href":"https://instagram.com/genesis.qa_f72baf4b24","target":"_blank","rel":"noopener noreferrer","inCard":true} · fuera de la tarjeta 0
+  ✓ I.7      Instagram añade cero peticiones: ninguna ruta ni lectura dedicada; el dato viaja en la lectura de marca que el tema ya hacía · dedicadas 0 · lecturas que lo incluyen 1 (GET /rest/v1/coaches_profile) · {"auth":1,"idioma":1,"identidad":1,"perfil de atleta":2,"perfil de coach":2,"firma":1,"acceso de marca":1,"otras":8}
+  ✓ I.C6     tarjeta de marca con Instagram (portal del atleta): contraste del texto normal ≥ 4,5:1 · 3 textos · mínimo 7.85 · «Equipo Coach» 7.85, «Instagram @genesis.qa_f72baf4b24 (se abr» 8.04, «Coach Élite f72baf4b24» 19.8
+  ✓ I.8      PDF del atleta (histórico heredado): pie «Instagram: @usuario» con enlace; exportar no hace peticiones · {"text":true,"uri":true,"any":true} · peticiones 0
+  ✓ I.6M     portal del atleta en móvil: @usuario visible dentro de la pantalla · {"text":"Instagram @genesis.qa_f72baf4b24 (se abre en una pestaña nueva)","visible":true,"href":"https://instagram.com/genesis.qa_f72baf4b24","target":"_blank","rel":"noopener noreferrer","inCard":true}
+  ✓ I.9      PDF del coach (historial del atleta): pie «Instagram: @usuario» con enlace · {"text":true,"uri":true,"any":true}
+  ✓ I.9E     ficha del atleta: sin errores de página
+  ✓ I.10     coach Evolución: el editor de Instagram no aparece (tarjeta de Élite bloqueada)
+  ✓ I.11     atleta de un coach Evolución con Instagram guardado: sin @usuario en la tarjeta ni en la página
+  ✓ I.12     bajada de plan del coach: sin @usuario en la tarjeta ni pie en el PDF nuevo; el valor guardado no se borra · tarjeta null · pie {"text":false,"uri":false,"any":false} · guardado true · errores 0
+  ✓ I.13     reasignación a otro coach: tarjeta con la marca nueva y sin el @usuario del coach anterior · marca «Coach Dos f72baf4b24»
+  ✓ I.14     misma pestaña, otra cuenta: sin @usuario ni marca de la sesión anterior
+  ✓ CLEAN    limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage) y 0 cuentas QA · sin diferencias · cuentas 0
+  ✓ PROD     ninguna petición a producción · 0
+F7.2b · E2E de interfaz: 101/101 correctas · <repo>\.lab\f72b\ui-review\f72b-ui-all-candidate-f72baf4b24.json
+exit=0

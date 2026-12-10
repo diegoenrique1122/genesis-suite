@@ -1,0 +1,577 @@
+{
+  "at": "2026-12-09T18:48:58.770Z",
+  "label": "protegidas",
+  "commit": "e5af52875bb8b7a87249271c3ddbcb4b842b7335",
+  "src_dirty": false,
+  "results": [
+    {
+      "id": "K0",
+      "desc": "paquete de esta copia (e5af528): apunta a revisión y no a producción",
+      "expected": "true/false",
+      "observed": "true/false",
+      "pass": true
+    },
+    {
+      "id": "P0",
+      "desc": "cuentas protegidas encontradas (Super Admin + coaches) y todas activas",
+      "expected": "13/0",
+      "observed": "13/0",
+      "pass": true
+    },
+    {
+      "id": "P1.1",
+      "desc": "SUPER_ADMIN (plan IGNICION): inicio de sesión → su panel (/super-admin), sin cuestionario",
+      "expected": "/super-admin/false/true/n/a",
+      "observed": "/super-admin/false/true/n/a",
+      "pass": true
+    },
+    {
+      "id": "P1.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P1.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P1.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "SUPER_ADMIN/ACTIVE",
+      "observed": "SUPER_ADMIN/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P1.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "IGNICION",
+      "observed": "IGNICION",
+      "pass": true
+    },
+    {
+      "id": "P1.5",
+      "desc": "ve todos los perfiles de atleta (Super Admin)",
+      "expected": "10",
+      "observed": "10",
+      "pass": true
+    },
+    {
+      "id": "P2.1",
+      "desc": "COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible",
+      "expected": "/coach/false/true/true",
+      "observed": "/coach/false/true/true",
+      "pass": true
+    },
+    {
+      "id": "P2.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P2.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P2.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "COACH/ACTIVE",
+      "observed": "COACH/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P2.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "IGNICION",
+      "observed": "IGNICION",
+      "pass": true
+    },
+    {
+      "id": "P2.5",
+      "desc": "solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "P3.1",
+      "desc": "COACH (plan ELITE): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible",
+      "expected": "/coach/false/true/true",
+      "observed": "/coach/false/true/true",
+      "pass": true
+    },
+    {
+      "id": "P3.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P3.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P3.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "COACH/ACTIVE",
+      "observed": "COACH/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P3.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "ELITE",
+      "observed": "ELITE",
+      "pass": true
+    },
+    {
+      "id": "P3.5",
+      "desc": "solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "P4.1",
+      "desc": "COACH (plan ELITE): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible",
+      "expected": "/coach/false/true/true",
+      "observed": "/coach/false/true/true",
+      "pass": true
+    },
+    {
+      "id": "P4.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P4.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P4.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "COACH/ACTIVE",
+      "observed": "COACH/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P4.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "ELITE",
+      "observed": "ELITE",
+      "pass": true
+    },
+    {
+      "id": "P4.5",
+      "desc": "solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "P5.1",
+      "desc": "COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible",
+      "expected": "/coach/false/true/true",
+      "observed": "/coach/false/true/true",
+      "pass": true
+    },
+    {
+      "id": "P5.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P5.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P5.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "COACH/ACTIVE",
+      "observed": "COACH/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P5.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "IGNICION",
+      "observed": "IGNICION",
+      "pass": true
+    },
+    {
+      "id": "P5.5",
+      "desc": "solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "P6.1",
+      "desc": "COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible",
+      "expected": "/coach/false/true/true",
+      "observed": "/coach/false/true/true",
+      "pass": true
+    },
+    {
+      "id": "P6.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P6.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P6.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "COACH/ACTIVE",
+      "observed": "COACH/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P6.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "IGNICION",
+      "observed": "IGNICION",
+      "pass": true
+    },
+    {
+      "id": "P6.5",
+      "desc": "solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "P7.1",
+      "desc": "COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible",
+      "expected": "/coach/false/true/true",
+      "observed": "/coach/false/true/true",
+      "pass": true
+    },
+    {
+      "id": "P7.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P7.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P7.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "COACH/ACTIVE",
+      "observed": "COACH/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P7.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "IGNICION",
+      "observed": "IGNICION",
+      "pass": true
+    },
+    {
+      "id": "P7.5",
+      "desc": "solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "P8.1",
+      "desc": "COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible",
+      "expected": "/coach/false/true/true",
+      "observed": "/coach/false/true/true",
+      "pass": true
+    },
+    {
+      "id": "P8.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P8.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P8.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "COACH/ACTIVE",
+      "observed": "COACH/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P8.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "IGNICION",
+      "observed": "IGNICION",
+      "pass": true
+    },
+    {
+      "id": "P8.5",
+      "desc": "solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "P9.1",
+      "desc": "COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible",
+      "expected": "/coach/false/true/true",
+      "observed": "/coach/false/true/true",
+      "pass": true
+    },
+    {
+      "id": "P9.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P9.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P9.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "COACH/ACTIVE",
+      "observed": "COACH/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P9.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "IGNICION",
+      "observed": "IGNICION",
+      "pass": true
+    },
+    {
+      "id": "P9.5",
+      "desc": "solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "P10.1",
+      "desc": "COACH (plan IGNICION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible",
+      "expected": "/coach/false/true/true",
+      "observed": "/coach/false/true/true",
+      "pass": true
+    },
+    {
+      "id": "P10.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P10.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P10.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "COACH/ACTIVE",
+      "observed": "COACH/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P10.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "IGNICION",
+      "observed": "IGNICION",
+      "pass": true
+    },
+    {
+      "id": "P10.5",
+      "desc": "solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "P11.1",
+      "desc": "COACH (plan ELITE): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible",
+      "expected": "/coach/false/true/true",
+      "observed": "/coach/false/true/true",
+      "pass": true
+    },
+    {
+      "id": "P11.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P11.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P11.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "COACH/ACTIVE",
+      "observed": "COACH/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P11.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "ELITE",
+      "observed": "ELITE",
+      "pass": true
+    },
+    {
+      "id": "P11.5",
+      "desc": "solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "P12.1",
+      "desc": "COACH (plan EVOLUCION): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible",
+      "expected": "/coach/false/true/true",
+      "observed": "/coach/false/true/true",
+      "pass": true
+    },
+    {
+      "id": "P12.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P12.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P12.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "COACH/ACTIVE",
+      "observed": "COACH/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P12.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "EVOLUCION",
+      "observed": "EVOLUCION",
+      "pass": true
+    },
+    {
+      "id": "P12.5",
+      "desc": "solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "P13.1",
+      "desc": "COACH (plan ELITE): inicio de sesión → su panel (/coach), sin cuestionario, indicador de plazas visible",
+      "expected": "/coach/false/true/true",
+      "observed": "/coach/false/true/true",
+      "pass": true
+    },
+    {
+      "id": "P13.1b",
+      "desc": "los tokens no quedan en la barra de direcciones",
+      "expected": "false",
+      "observed": "false",
+      "pass": true
+    },
+    {
+      "id": "P13.2",
+      "desc": "abrir /client no lo lleva al cuestionario (la compuerta es solo para atletas con el alta pendiente)",
+      "expected": "false/false",
+      "observed": "false/false",
+      "pass": true
+    },
+    {
+      "id": "P13.3",
+      "desc": "rol y estado propios sin cambios (lectura con su token)",
+      "expected": "COACH/ACTIVE",
+      "observed": "COACH/ACTIVE",
+      "pass": true
+    },
+    {
+      "id": "P13.4",
+      "desc": "perfil de coach y plan de licencia legibles y sin cambios (con su token)",
+      "expected": "ELITE",
+      "observed": "ELITE",
+      "pass": true
+    },
+    {
+      "id": "P13.5",
+      "desc": "solo ve atletas asignados: 0 tras el reinicio (hasta la nueva alta con su invitación o código)",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N0",
+      "desc": "red: 0 peticiones a producción y ningún otro host contactado",
+      "expected": "0/",
+      "observed": "0/",
+      "pass": true
+    }
+  ],
+  "page_errors": [],
+  "fatal": null
+}

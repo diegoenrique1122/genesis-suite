@@ -5,6 +5,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Loader2, User, Mail, Lock } from 'lucide-react';
 import LocaleToggle from '../components/LocaleToggle';
 import { useLocale } from '../contexts/LocaleContext';
+import SignupEmailChoices from '../components/SignupEmailChoices';
+import { signupEmailMetadata } from '../services/emailPreferencesService.js';
 
 export default function RegisterCoach() {
   const { locale } = useLocale();
@@ -12,6 +14,7 @@ export default function RegisterCoach() {
   const { t } = useLocale();
   const [formData, setFormData] = useState({ name: '', email: '', password: '' });
   const [loading, setLoading] = useState(false);
+  const [emailChoices, setEmailChoices] = useState({ articlesOffers: false });
 
   const handleRegister = async (event) => {
     event.preventDefault();
@@ -24,7 +27,7 @@ export default function RegisterCoach() {
       const { data, error: authError } = await supabase.auth.signUp({
         email: formData.email.trim().toLowerCase(),
         password: formData.password,
-        options: { data: { genesis_registration_type: 'COACH', full_name: fullName } },
+        options: { data: { genesis_registration_type: 'COACH', full_name: fullName, ...signupEmailMetadata({ audience: 'B2B', ...emailChoices, locale }) } },
       });
 
       if (authError) throw authError;
@@ -55,6 +58,7 @@ export default function RegisterCoach() {
           <div><label className="text-[10px] uppercase font-bold text-neutral-500 mb-1 block">{t('fullName')}</label><div className="relative"><User className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600" size={16} /><input type="text" value={formData.name} onChange={(event) => setFormData({ ...formData, name: event.target.value })} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-white outline-none transition-colors" placeholder={uiText("Alex Coach", locale)} /></div></div>
           <div><label className="text-[10px] uppercase font-bold text-neutral-500 mb-1 block">{t('businessEmail')}</label><div className="relative"><Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600" size={16} /><input type="email" value={formData.email} onChange={(event) => setFormData({ ...formData, email: event.target.value })} required className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-white outline-none transition-colors" placeholder={uiText("coach@example.com", locale)} /></div></div>
           <div><label className="text-[10px] uppercase font-bold text-neutral-500 mb-1 block">{t('masterPassword')}</label><div className="relative"><Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600" size={16} /><input type="password" value={formData.password} onChange={(event) => setFormData({ ...formData, password: event.target.value })} required minLength="6" className="w-full bg-black border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-white outline-none transition-colors" placeholder={uiText("6+ characters", locale)} /></div></div>
+          <SignupEmailChoices audience="B2B" value={emailChoices} onChange={setEmailChoices} />
           <button type="submit" disabled={loading} className="w-full bg-white text-black font-black uppercase tracking-widest text-xs py-4 rounded-xl hover:bg-neutral-200 transition-colors flex justify-center mt-6">{loading ? <Loader2 size={16} className="animate-spin" /> : t('requestB2BLicense')}</button>
         </form>
         <div className="mt-6 text-center border-t border-neutral-800 pt-6"><Link to="/" className="text-[10px] font-mono text-neutral-500 hover:text-white uppercase transition-colors">&larr; {t('backToLogin')}</Link></div>

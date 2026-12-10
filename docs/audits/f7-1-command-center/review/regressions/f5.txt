@@ -1,0 +1,43 @@
+PASS G0 | destino: genesis-f5-review (nunca producción) | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+  F5.2b (hechos derivados): instalada
+PASS K0 | paquetes: ambos apuntan al destino, sin el ref de producción ni archivos .env; candidata identificada por commit sin cambios locales en src | esperado: true/false/true/false/0/false | observado: true/false/true/false/0/false
+candidata V2 encendida: commit c082bc7 (corrida f5f36c7b); paquete sin compuerta: mismo commit
+PASS S0 | datos QA: Super Admin, 3 coaches y 3 atletas con programa activo y rutina aprobada; 3 sesiones anteriores de la atleta Élite | esperado: 4/3 | observado: 4/3
+PASS T.0 | candidata V2 encendida: Trainer Pro ofrece «Hice otro ejercicio» y omitir serie | esperado: true/true | observado: true/true
+PASS T.1 | series omitidas sin motivo: aviso claro y no se guarda nada | esperado: true/0 | observado: true/0
+PASS T.2 | sustitución sin motivo: aviso claro y no se guarda nada; el catálogo no ofrece el propio prescrito y rellena el nombre | esperado: true/0/0/Jalón al Pecho | observado: true/0/0/Jalón al Pecho
+PASS T.3 | se guarda una sesión con la revisión f5-execution-1; aviso de dolor visible al elegir ese motivo | esperado: true/1/f5-execution-1/1 | observado: true/1/f5-execution-1/1
+PASS T.4 | sustitución auditada: catálogo, versión, grupo y equipo del servidor, motivo, autor ATHLETE y hora del servidor | esperado: Jalón al Pecho/exercise-jalon-al-pecho/f5-catalog-1/BACK/CABLE/EQUIPMENT_UNAVAILABLE/ATHLETE/true | observado: Jalón al Pecho/exercise-jalon-al-pecho/f5-catalog-1/BACK/CABLE/EQUIPMENT_UNAVAILABLE/ATHLETE/true
+PASS T.5 | omisión auditada: motivo de dolor, nota normalizada, autor y hora del servidor; series 2 completadas y 1 omitida | esperado: PAIN_OR_DISCOMFORT/QA molestia en el hombro/ATHLETE/true/COMPLETED,COMPLETED,SKIPPED | observado: PAIN_OR_DISCOMFORT/QA molestia en el hombro/ATHLETE/true/COMPLETED,COMPLETED,SKIPPED
+PASS T.6 | la rutina aprobada no cambia por la sustitución (comparación profunda; jsonb no conserva el orden de las claves) | esperado: true | observado: true
+PASS T.6b | F5.2b: la sesión guardada desde el navegador queda derivada por el disparador (igual que la derivación), con la aparición del sustituto | esperado: true/1 | observado: true/1
+PASS D.1 | Disciplina muestra la sesión auditada como parcial (7 completadas y 1 omitida de 8) sin volver a preguntar por el entrenamiento | esperado: true/0 | observado: true/0
+PASS D.2 | el servidor rechaza una declaración manual del entrenamiento de un día con sesión registrada | esperado: GENESIS_DISCIPLINE_TRAINING_SESSION_RECORDED | observado: GENESIS_DISCIPLINE_TRAINING_SESSION_RECORDED
+PASS T.7 | la atleta no puede leer el análisis de entrenamiento del coach (ACCESS_DENIED) | esperado: true | observado: true
+PASS T.8 | atleta Ignición: sustituto escrito a mano con motivo; aviso de que no se compara; sin catálogo no se inventa ninguno | esperado: true/1/Press en máquina QA/TIME/false | observado: true/1/Press en máquina QA/TIME/false
+PASS T.9 | paquete SIN compuerta: sin sustituciones ni omisiones y se guarda en el formato 1, sin revisión del contrato | esperado: 0/true/1/false | observado: 0/true/1/false
+PASS P.1 | Super Admin lee sin poder configurar; Ignición no configura; un coach no asignado y los atletas no leen | esperado: OK/false/denegado/PLAN_REQUIRED/ACCESS_DENIED/ACCESS_DENIED,ACCESS_DENIED | observado: OK/false/denegado/PLAN_REQUIRED/ACCESS_DENIED/ACCESS_DENIED,ACCESS_DENIED
+PASS P.2 | Super Admin entra a su panel (no a la ficha de un atleta) | esperado: /super-admin | observado: /super-admin
+PASS E.1 | Entreno: ventana, contexto energético (consumo real desconocido, salvaguarda sin déficit demostrado), tendencia a la baja, dolor reciente y editor | esperado: true/true/true/1/true/1 | observado: true/true/true/1/true/1
+PASS E.2 | leer Entreno no escribe: 0 referencias del coach | esperado: 0 | observado: 0
+PASS E.3 | guardar Pecho (MEV 1, MRV 1) en este atleta: revisión 1; la semana actual queda «Por encima del MRV» con 2 series RIR 0–4 | esperado: APPLIED/1/true/1 | observado: APPLIED/1/true/1
+PASS E.4 | MV > MEV: aviso de incoherencia antes de enviar y ninguna fila nueva | esperado: true/1 | observado: true/1
+PASS E.5 | guardar los mismos valores: UNCHANGED con aviso «Sin cambios» y sin fila nueva | esperado: UNCHANGED/true/1 | observado: UNCHANGED/true/1
+PASS E.6 | dos sesiones del coach: la segunda recibe CONFLICT con aviso, se recarga con el valor vigente y al volver a guardar obtiene la revisión 2; sin desbordes en móvil | esperado: APPLIED/CONFLICT/true/APPLIED/2/0 | observado: APPLIED/CONFLICT/true/APPLIED/2/0
+PASS E.7 | referencia general del coach (Cuádriceps): se guarda y se quita como nueva revisión; después «Sin referencia en este ámbito» | esperado: APPLIED/APPLIED/2/true | observado: APPLIED/APPLIED/2/true
+PASS E.8 | «Ver detalle en Historial» abre la pestaña Historial de la misma ficha | esperado: true | observado: true
+PASS H.1 | Historial: tendencia del Press (123,5 → 120,3 → 76 kg) con limitaciones, dolor con la nota del atleta, no comparables (personalizado y sustituto a mano) | esperado: true/true/true/true/true | observado: true/true/true/true/true
+PASS H.2 | Historial ya no calcula en el navegador la distribución ni la fuerza estimada (secciones retiradas); método documentado | esperado: 0/0/true | observado: 0/0/true
+PASS H.3 | informe de la sesión: revisión del contrato, motivo y autor de la sustitución, omisión por dolor con aviso sin diagnóstico | esperado: 1/true/true/true/1 | observado: 1/true/true/true/1
+PASS H.4 | Excel: hojas de la misma fuente (Volumen, Patrones, Referencias, Tendencias, No comparables, Dolor) y la tendencia con los mismos valores | esperado: true/Tendencia de rendimiento a la baja/123.5/120.3/76 | observado: true/Tendencia de rendimiento a la baja/123.5/120.3/76
+PASS H.5 | PDF generado con las secciones del servidor | esperado: true | observado: true
+PASS Q.1 | «Hoy» del coach Élite: una tarjeta por evidencia (tendencia; volumen de Pecho en la semana actual y en la anterior, con salvaguarda energética; dolor), sin UUID | esperado: 1:DECLINING_ENERGY_SAFEGUARD/2:ABOVE_MRV_ENERGY_SAFEGUARD/1:REPORTED/false/true/true/true | observado: 1:DECLINING_ENERGY_SAFEGUARD/2:ABOVE_MRV_ENERGY_SAFEGUARD/1:REPORTED/false/true/true/true
+PASS Q.2 | «Revisar»: dolor abre Historial y volumen abre Entreno de la misma atleta | esperado: <uuid>/history/<uuid>/training | observado: <uuid>/history/<uuid>/training
+PASS Q.3 | descartar la tendencia y aplazar el dolor persisten tras recargar (el volumen sigue pendiente); la tendencia aparece en «Descartadas» | esperado: APPLIED/APPLIED/0/0/2/1 | observado: APPLIED/APPLIED/0/0/2/1
+PASS L.1 | Entreno en inglés y móvil: etiquetas EN (sin español residual de F5) y sin desbordes | esperado: true/true/true/false/0 | observado: true/true/true/false/0
+PASS C.1 | coach Evolución con el paquete SIN compuerta: la lectura no depende de la compuerta, cuenta la sesión v1 y ofrece el editor | esperado: true/1/true | observado: true/1/true
+PASS C.2 | coach Ignición: solo lectura (sin editor), el sustituto escrito a mano figura como no comparable y sin tarjetas de tendencia ni volumen | esperado: 1/0/true/0 | observado: 1/0/true/0
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, programas, sesiones, avisos y filas privadas de F5 y de la cola de la corrida | esperado: 0/0/0/0/0/0/0 | observado: 0/0/0/0/0/0/0
+RESUMEN F5 E2E REVIEW f5f36c7b: 40 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f5-review-f5f36c7b.json

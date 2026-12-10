@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, AlertTriangle, CalendarDays, Dumbbell, Footprints, HeartPulse, Loader2, Moon, RefreshCw, Utensils, Watch } from 'lucide-react';
 import { readAthleteWearable } from '../services/athleteMonitoringService';
 import { createEvidenceSignedUrl } from '../services/evidenceStorageService';
+import { markMealEvidenceReviewed, mealEvidenceLabel, useMealEvidenceStatus } from '../services/mealEvidenceService.js';
+import { recordPilotMetric } from '../services/pilotMetricsService.js';
 import { disciplineErrorMessage, newRequestId, readDisciplineRange, setTrainingSchedule, toDisciplineError } from '../services/disciplineService.js';
 import { buildDayView, formatMetrics, rangeSummary, statusLabel } from '../utils/disciplineToday.js';
 
@@ -25,6 +27,39 @@ async function openEvidence(path) {
   } catch (error) {
     console.error('Genesis coach meal evidence:', error);
   }
+}
+
+// F6.1 · Evidencia de una comida para el coach Élite: abrir la foto activa, marcarla revisada (empieza el plazo de 24 h de la
+// política) o ver que ya está archivada. Si el estado no se puede leer, se conserva «Ver foto» como antes.
+function MealEvidence({ athleteId, path, evidence, locale }) {
+  const [state, setState] = useState({ saving: false, error: false, requestId: null });
+  if (!path) return null;
+  const status = evidence.statuses[path];
+  const archived = status ? mealEvidenceLabel(status.state) : null;
+  if (archived) {
+    return <span className="text-neutral-400" data-testid="coach-meal-evidence" data-state={status.state}>{uiText(archived, locale)}</span>;
+  }
+  const review = async () => {
+    const requestId = state.requestId ?? newRequestId();
+    setState({ saving: true, error: false, requestId });
+    try {
+      await markMealEvidenceReviewed({ athleteId, path, requestId });
+      setState({ saving: false, error: false, requestId: null });
+      evidence.refresh();
+    } catch (reviewError) {
+      if (reviewError?.code === '42501') recordPilotMetric('PERMISSION_ERROR', { code: 'MEAL_EVIDENCE_REVIEW' });
+      setState({ saving: false, error: true, requestId });
+    }
+  };
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2" data-testid="coach-meal-evidence" data-state={status?.state ?? 'UNKNOWN'}>
+      <button type="button" onClick={() => openEvidence(path)} className="underline text-blue-300">{uiText('Ver foto', locale)}</button>
+      {status?.state === 'ACTIVE' && (status.reviewedAt
+        ? <span className="text-neutral-400">{uiText('Revisada', locale)}{status.dueAt ? <>{' · '}{uiText('se archiva el ', locale)}{new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'es-ES', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(status.dueAt))}</> : null}</span>
+        : <button type="button" disabled={state.saving} onClick={review} className="underline text-emerald-300 disabled:opacity-50">{uiText('Marcar evidencia revisada', locale)}</button>)}
+      {state.error && <span role="alert" className="text-red-300">{uiText('No se pudo marcar. Reintenta.', locale)}</span>}
+    </span>
+  );
 }
 
 function ScheduleEditor({ athleteId, range, onSaved, locale }) {
@@ -68,7 +103,7 @@ function ScheduleEditor({ athleteId, range, onSaved, locale }) {
           {uiText('entreno: ', locale)}{latest.training_days.map((d) => days[d - 1]).join(', ') || '—'}{' · '}
           {uiText('descanso: ', locale)}{latest.rest_days.map((d) => days[d - 1]).join(', ') || '—'}
         </p>
-      ) : <p className="text-[11px] text-amber-300 mt-2">{uiText('Sin calendario: la planificación de entrenamiento del atleta es desconocida.', locale)}</p>}
+      ) : <p className="text-[11px] genesis-text-warning mt-2">{uiText('Sin calendario: la planificación de entrenamiento del atleta es desconocida.', locale)}</p>}
       <div className="grid grid-cols-7 gap-1 mt-3" role="group" aria-label={uiText('Días de la semana', locale)}>
         {[1, 2, 3, 4, 5, 6, 7].map((d) => (
           <button key={d} type="button" onClick={() => cycle(d)} data-weekday={d} data-value={pattern[d] ?? 'NONE'}
@@ -116,8 +151,10 @@ function ScheduleEditor({ athleteId, range, onSaved, locale }) {
   );
 }
 
-function DayDetail({ day, view, onOpenTraining, locale }) {
+function DayDetail({ athleteId, day, view, onOpenTraining, locale }) {
   const n = view.nutrition;
+  const photoPaths = useMemo(() => [...n.items.map((i) => i.photoPath), ...n.superseded.map((d) => d.photoPath), ...n.extras.map((e) => e.photoPath)].filter(Boolean), [n]);
+  const evidence = useMealEvidenceStatus(athleteId, photoPaths);
   const t = view.training;
   const ctx = day.context;
   return (
@@ -131,7 +168,7 @@ function DayDetail({ day, view, onOpenTraining, locale }) {
           <p className="text-xs mt-1">{uiText('Nutrición: ', locale)}
             {n.planning === 'KNOWN' ? <>{n.items.length}{uiText(' comidas', locale)}{n.versionNumber ? <>{' · '}{uiText('versión ', locale)}{n.versionNumber}</> : null}</>
               : uiText({ NONE: 'sin comidas previstas ese día', DAY_TYPE_REQUIRED: 'falta el tipo de día (plan con variantes)', NO_PLAN: 'sin plan vigente', NOT_APPLICABLE: 'no incluida', UNKNOWN: 'sin registro de lo previsto', READ_FAILED: 'error al leer el plan', LEGACY: 'registro anterior a la actualización (se muestra, no se cuenta)' }[n.planning] || '', locale)}</p>
-          {day.contexts_count > 1 && <p className="text-[11px] text-amber-300 mt-2">{uiText('Lo previsto cambió durante el día (', locale)}{day.contexts_count}{uiText(' instantáneas). Se muestra la última.', locale)}</p>}
+          {day.contexts_count > 1 && <p className="text-[11px] genesis-text-warning mt-2">{uiText('Lo previsto cambió durante el día (', locale)}{day.contexts_count}{uiText(' instantáneas). Se muestra la última.', locale)}</p>}
         </div>
         <div className="rounded-2xl border border-neutral-800 bg-black p-4" data-testid="coach-trainer-pro">
           <p className="text-[10px] uppercase tracking-widest font-black text-neutral-500">{uiText('Registro de Trainer Pro', locale)}</p>
@@ -168,15 +205,15 @@ function DayDetail({ day, view, onOpenTraining, locale }) {
                   <span>{i.title || `${uiText('Comida ', locale)}${i.number}`}</span><span className="text-neutral-500">·</span>
                   <strong>{statusLabel(i.status, locale)}</strong>
                   {i.provenance === 'LEGACY' && <span className="text-neutral-500">{uiText('(anterior a la actualización)', locale)}</span>}
-                  {i.photoPath && <button type="button" onClick={() => openEvidence(i.photoPath)} className="underline text-blue-300">{uiText('Ver foto', locale)}</button>}
+                  <MealEvidence athleteId={athleteId} path={i.photoPath} evidence={evidence} locale={locale} />
                 </li>
               ))}
               {n.superseded.map((d) => (
                 <li key={d.key} className="text-neutral-400">{d.title || `${uiText('Comida ', locale)}${d.number}`}{' · '}{statusLabel(d.status, locale)}{' · '}{uiText('versión ', locale)}{d.versionNumber ?? '—'}{' '}{uiText('(superada ese día; no se cuenta)', locale)}
-                  {d.photoPath && <button type="button" onClick={() => openEvidence(d.photoPath)} className="underline text-blue-300 ml-2">{uiText('Ver foto', locale)}</button>}</li>
+                  {d.photoPath && <span className="ml-2"><MealEvidence athleteId={athleteId} path={d.photoPath} evidence={evidence} locale={locale} /></span>}</li>
               ))}
               {n.legacyMeals.map((m, i) => <li key={`l${i}`} className="text-neutral-500">{m.title || `${uiText('Comida ', locale)}${m.number}`}{' · '}{statusLabel(m.status, locale)}{' '}{uiText('(registro anterior a la actualización; se muestra, no se cuenta)', locale)}</li>)}
-              {n.extras.map((e) => <li key={e.key} className="text-neutral-400">{uiText('Fuera del plan: ', locale)}{e.label || '—'}{e.photoPath && <button type="button" onClick={() => openEvidence(e.photoPath)} className="underline text-blue-300 ml-2">{uiText('Ver foto', locale)}</button>}</li>)}
+              {n.extras.map((e) => <li key={e.key} className="text-neutral-400">{uiText('Fuera del plan: ', locale)}{e.label || '—'}{e.photoPath && <span className="ml-2"><MealEvidence athleteId={athleteId} path={e.photoPath} evidence={evidence} locale={locale} /></span>}</li>)}
             </ul>
           )}
       </div>
@@ -185,8 +222,8 @@ function DayDetail({ day, view, onOpenTraining, locale }) {
         <p className="text-[10px] uppercase tracking-widest font-black text-neutral-500 mb-2">{uiText('Datos faltantes', locale)}</p>
         <ul className="text-xs space-y-1">
           {view.pending.map((p, i) => <li key={p.key || i}>{p.scope === 'DAY_TYPE' ? uiText('Tipo de día sin declarar (plan con variantes)', locale) : p.scope === 'TRAINING' ? uiText('Entrenamiento previsto sin registro', locale) : <>{uiText('Sin registrar: ', locale)}{p.title || `${uiText('Comida ', locale)}${p.number}`}</>}</li>)}
-          {view.flags.contextUnknown && <li className="text-amber-300">{uiText('Planificación desconocida para parte del día: no se calcula adherencia de ese ámbito.', locale)}</li>}
-          {view.flags.detailInsufficient && <li className="text-amber-300">{uiText('Sesión sin detalle suficiente: cuenta como registrada, no como incumplimiento.', locale)}</li>}
+          {view.flags.contextUnknown && <li className="genesis-text-warning">{uiText('Planificación desconocida para parte del día: no se calcula adherencia de ese ámbito.', locale)}</li>}
+          {view.flags.detailInsufficient && <li className="genesis-text-warning">{uiText('Sesión sin detalle suficiente: cuenta como registrada, no como incumplimiento.', locale)}</li>}
           {view.habits.water === null && view.habits.sleep === null && view.habits.steps === null && <li className="text-neutral-500">{uiText('Hábitos sin dato (no se registran como 0).', locale)}</li>}
           {view.pending.length === 0 && !view.flags.contextUnknown && !view.flags.detailInsufficient && <li className="text-neutral-500">{uiText('Nada pendiente con lo previsto.', locale)}</li>}
         </ul>
@@ -295,7 +332,7 @@ export default function CoachMonitoringPanel({ athlete, onOpenNutrition, onOpenT
               <p className="text-[10px] uppercase tracking-widest font-black text-neutral-500 flex items-center gap-2"><Icon size={14} />{uiText(label, locale)}</p>
               <p className="text-xs mt-2"><span className="text-neutral-500">{uiText('Días cerrados: ', locale)}</span><strong data-testid={`week-${scope}-closed`}>{formatMetrics(summary[scope].closed, locale)}</strong></p>
               <p className="text-xs mt-1"><span className="text-neutral-500">{uiText('Hoy (abierto): ', locale)}</span><span data-testid={`week-${scope}-open`}>{formatMetrics(summary[scope].open, locale)}</span></p>
-              {summary[scope].unknownDays > 0 && <p className="text-[11px] text-amber-300 mt-1">{summary[scope].unknownDays}{uiText(' día(s) sin planificación conocida: no cuentan en el denominador.', locale)}</p>}
+              {summary[scope].unknownDays > 0 && <p className="text-[11px] genesis-text-warning mt-1">{summary[scope].unknownDays}{uiText(' día(s) sin planificación conocida: no cuentan en el denominador.', locale)}</p>}
               {summary[scope].legacyDays > 0 && <p className="text-[11px] text-neutral-400 mt-1">{summary[scope].legacyDays}{uiText(' día(s) con registros anteriores a la actualización: se muestran, no se cuentan.', locale)}</p>}
               {summary[scope].readFailedDays > 0 && <p className="text-[11px] text-red-300 mt-1">{uiText('Lectura del plan fallida hoy: no se calcula.', locale)}</p>}
             </div>
@@ -314,7 +351,7 @@ export default function CoachMonitoringPanel({ athlete, onOpenNutrition, onOpenT
         </div>
       </div>
 
-      {current && <DayDetail day={current.raw} view={current.view} onOpenTraining={onOpenTraining} locale={locale} />}
+      {current && <DayDetail athleteId={athleteId} day={current.raw} view={current.view} onOpenTraining={onOpenTraining} locale={locale} />}
 
       <ScheduleEditor key={range?.schedules?.[0]?.id ?? 'none'} athleteId={athlete.id} range={range} onSaved={load} locale={locale} />
 

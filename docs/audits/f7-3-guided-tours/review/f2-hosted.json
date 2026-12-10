@@ -1,0 +1,296 @@
+{
+  "run": "f2a7a1cc",
+  "at": "2026-12-09T03:22:32.328Z",
+  "app": "vite preview local",
+  "target": "tmavvpogmyhecocmhrtz",
+  "fatal": null,
+  "results": [
+    {
+      "id": "G0",
+      "desc": "claves y URL corresponden solo a genesis-f5-review",
+      "expected": "tmavvpogmyhecocmhrtz",
+      "observed": "tmavvpogmyhecocmhrtz",
+      "pass": true
+    },
+    {
+      "id": "K0",
+      "desc": "paquete de F2: apunta a revisión, sin el ref de producción, sin compuertas en el entorno ni archivos .env",
+      "expected": "true/false/0/0",
+      "observed": "true/false/0/0",
+      "pass": true
+    },
+    {
+      "id": "S0",
+      "desc": "datos QA: Super Admin, 3 coaches (Ignición, Evolución, Élite) y 15 atletas",
+      "expected": "4/15",
+      "observed": "4/15",
+      "pass": true
+    },
+    {
+      "id": "J.1",
+      "desc": "el atleta responde (móvil, ES) y su navegador completa la propuesta: el servidor la guarda sin el coach conectado",
+      "expected": "200/200/true/READY",
+      "observed": "200/200/true/READY",
+      "pass": true
+    },
+    {
+      "id": "J.1b",
+      "desc": "borrador de la propuesta: DRAFT, ATHLETE_PROPOSAL, autor = atleta, 7 × 4 comidas, empieza mañana (Bogotá)",
+      "expected": "DRAFT/ATHLETE_PROPOSAL/true/28/2026-12-09",
+      "observed": "DRAFT/ATHLETE_PROPOSAL/true/28/2026-12-09",
+      "pass": true
+    },
+    {
+      "id": "J.1c",
+      "desc": "el coach recibe un único aviso NUTRITION_PROPOSAL sin datos de la encuesta",
+      "expected": "1/false",
+      "observed": "1/false",
+      "pass": true
+    },
+    {
+      "id": "J.2",
+      "desc": "la tarea del coach muestra la propuesta lista para revisar",
+      "expected": "READY",
+      "observed": "READY",
+      "pass": true
+    },
+    {
+      "id": "J.2b",
+      "desc": "el coach abre «Cómo se calculó»: método, factor de actividad con ejercicio incluido, datos con unidad y sin suplementos",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "J.2c",
+      "desc": "comparar vigente y borrador: 7 días y, como el plan actual tiene nutrientes desconocidos, la diferencia no se inventa",
+      "expected": "7/true",
+      "observed": "7/true",
+      "pass": true
+    },
+    {
+      "id": "J.3",
+      "desc": "el coach fija la comida 1 del lunes por su clave estable; queda guardada y la interfaz la bloquea",
+      "expected": "200/1:EVERY_DAY:1/true",
+      "observed": "200/1:EVERY_DAY:1/true",
+      "pass": true
+    },
+    {
+      "id": "J.4",
+      "desc": "sustituir un alimento recalcula con el catálogo y se guarda; la comida fijada no cambia",
+      "expected": "200/USDA_FDC:171477/true",
+      "observed": "200/USDA_FDC:171477/true",
+      "pass": true
+    },
+    {
+      "id": "J.5",
+      "desc": "regenerar: la comida fijada queda idéntica, la libre se recalcula y queda traza (ajuste manual y regeneración)",
+      "expected": "200/true/true/true",
+      "observed": "200/true/true/true",
+      "pass": true
+    },
+    {
+      "id": "J.6",
+      "desc": "guardar y recargar: el ajuste persiste y la comida sigue fijada tras recargar",
+      "expected": "200/true/Martes · Comida 3 (ajustada por el coach)",
+      "observed": "200/true/Martes · Comida 3 (ajustada por el coach)",
+      "pass": true
+    },
+    {
+      "id": "J.7",
+      "desc": "aprobar ≠ vigente: seleccionarla para mañana la programa y la tarea se cierra",
+      "expected": "<uuid>/CLOSED",
+      "observed": "<uuid>/CLOSED",
+      "pass": true
+    },
+    {
+      "id": "J.8",
+      "desc": "hoy el atleta sigue con su plan actual y ve el cambio programado",
+      "expected": "EFFECTIVE/<uuid>/<uuid>/2026-12-09",
+      "observed": "EFFECTIVE/<uuid>/<uuid>/2026-12-09",
+      "pass": true
+    },
+    {
+      "id": "J.9",
+      "desc": "repetir semana: versión NUEVA aprobada (REPEAT:origen) en cola tras la programada; la aprobada no cambia y hoy sigue el plan actual",
+      "expected": "APPROVED/REPEAT:<uuid>/2026-12-16/2/2026-12-09/<uuid>",
+      "observed": "APPROVED/REPEAT:<uuid>/2026-12-16/2/2026-12-09/<uuid>",
+      "pass": true
+    },
+    {
+      "id": "X.1",
+      "desc": "alergia reconocida (EN, escritorio): leche y yogur excluidos, ningún alimento con leche en el borrador",
+      "expected": "READY/0/leche,yogur",
+      "observed": "READY/0/leche,yogur",
+      "pass": true
+    },
+    {
+      "id": "X.2",
+      "desc": "guarda del servidor: un menú con una aclaración inventada en el cliente se rechaza y no crea nada",
+      "expected": "READY/true/0",
+      "observed": "READY/true/0",
+      "pass": true
+    },
+    {
+      "id": "X.2b",
+      "desc": "alergia no reconocida: ficha REVIEW_REQUIRED sin menú (no equivale a «ninguna»), término pendiente y aviso",
+      "expected": "REVIEW_REQUIRED/0/kiwi/1/true/true",
+      "observed": "REVIEW_REQUIRED/0/kiwi/1/true/true",
+      "pass": true
+    },
+    {
+      "id": "X.2c",
+      "desc": "el coach registra la aclaración en la interfaz (ninguna vía de preparar menú mientras falta, tampoco la precarga manual) y, sin zona del plan, confirma la zona: menú READY con la restricción, zona confirmada y aclaración trazada antes de generar",
+      "expected": "0/1/1/PENDING/true/READY/America/Lima/CONFIRMED/kiwi/true/<uuid>/1/true",
+      "observed": "0/1/1/PENDING/true/READY/America/Lima/CONFIRMED/kiwi/true/<uuid>/1/true",
+      "pass": true
+    },
+    {
+      "id": "X.3",
+      "desc": "rechazo de suplementos: preferencia registrada, cero sugerencias y no se confunde con alergia a la leche",
+      "expected": "DECLINED/0/",
+      "observed": "DECLINED/0/",
+      "pass": true
+    },
+    {
+      "id": "X.4",
+      "desc": "objetivo heredado ambiguo: ficha REVIEW_REQUIRED sin cifras ni borrador",
+      "expected": "REVIEW_REQUIRED/0",
+      "observed": "REVIEW_REQUIRED/0",
+      "pass": true
+    },
+    {
+      "id": "X.5",
+      "desc": "sin coach: propuesta BLOCKED (NO_COACH) visible para el atleta, sin aviso de propuesta para nadie",
+      "expected": "BLOCKED/NO_COACH/0",
+      "observed": "BLOCKED/NO_COACH/0",
+      "pass": true
+    },
+    {
+      "id": "X.6",
+      "desc": "coach Ignición: propuesta BLOCKED (COACH_READ_ONLY), ninguna acción en su interfaz y el servidor rechaza preparar",
+      "expected": "BLOCKED/COACH_READ_ONLY/0/true",
+      "observed": "BLOCKED/COACH_READ_ONLY/0/true",
+      "pass": true
+    },
+    {
+      "id": "X.7",
+      "desc": "coach ajeno: no puede leer ni actuar sobre la propuesta de otro atleta",
+      "expected": "true",
+      "observed": "true",
+      "pass": true
+    },
+    {
+      "id": "X.8",
+      "desc": "dos FULFILL simultáneos (atleta y coach) y un reintento: una sola versión creada, el resto recibe la existente",
+      "expected": "1/false/1",
+      "observed": "1/false/1",
+      "pass": true
+    },
+    {
+      "id": "X.9",
+      "desc": "coach Élite (EN, móvil): tarea y «How it was calculated» en inglés",
+      "expected": "READY/true",
+      "observed": "READY/true",
+      "pass": true
+    },
+    {
+      "id": "X.10",
+      "desc": "Disciplina (F3; camino antiguo retirado) registra hoy un plan semanal de 7 días (3 comidas del día resuelto)",
+      "expected": "EFFECTIVE/2026-12-08/3/3/null/<uuid>",
+      "observed": "EFFECTIVE/2026-12-08/3/3/null/<uuid>",
+      "pass": true
+    },
+    {
+      "id": "X.11",
+      "desc": "reevaluación aprobada en la interfaz: nueva revisión, su propuesta queda lista sin pasos extra y la anterior se reemplaza",
+      "expected": "2/READY/true",
+      "observed": "2/READY/true",
+      "pass": true
+    },
+    {
+      "id": "X.12",
+      "desc": "interrupción tras guardar: la respuesta queda guardada (200), la propuesta de esa revisión PENDING y sin borrador",
+      "expected": "200/pollo, pavo, arroz, avena, aceite de oliva, banano, brócoli/1/PENDING/0",
+      "observed": "200/pollo, pavo, arroz, avena, aceite de oliva, banano, brócoli/1/PENDING/0",
+      "pass": true
+    },
+    {
+      "id": "X.12b",
+      "desc": "al volver a abrir la app se recupera sola: un único FULFILL creado, READY, una versión y la respuesta intacta; abrirla otra vez no repite nada",
+      "expected": "READY/1/true/READY/1/1/true",
+      "observed": "READY/1/true/READY/1/1/true",
+      "pass": true
+    },
+    {
+      "id": "X.13",
+      "desc": "cambio de objetivo aprobado en la interfaz: nueva revisión con la última actividad declarada (HIGH, 5), su revisión y fecha de origen; propuesta lista y el coach la ve pendiente de confirmar",
+      "expected": "2/HIGH/5/1/true/READY/SURVEY_INHERITED/1/true",
+      "observed": "2/HIGH/5/1/true/READY/SURVEY_INHERITED/1/true",
+      "pass": true
+    },
+    {
+      "id": "X.13b",
+      "desc": "el atleta confirma la actividad heredada en su interfaz: queda registrada (rol, fecha y revisión de origen) sin nueva revisión",
+      "expected": "200/OWNER/1/true/2",
+      "observed": "200/OWNER/1/true/2",
+      "pass": true
+    },
+    {
+      "id": "X.14",
+      "desc": "el atleta cambia solo su actividad: nueva revisión (LIGHT, 2) sin procedencia heredada, resto de respuestas intacto, propuesta nueva lista y la anterior reemplazada",
+      "expected": "READY/200/3/LIGHT/2/false/true/READY/SUPERSEDED",
+      "observed": "READY/200/3/LIGHT/2/false/true/READY/SUPERSEDED",
+      "pass": true
+    },
+    {
+      "id": "X.15",
+      "desc": "sin actividad previa no se inventa; sin zona del plan el coach no prepara en silencio: su ficha exige confirmar la zona",
+      "expected": "null/PENDING/false/false/true",
+      "observed": "null/PENDING/false/false/true",
+      "pass": true
+    },
+    {
+      "id": "X.15b",
+      "desc": "al abrir la app la ficha pide solo la actividad; el atleta aporta solo esos datos en su interfaz: nueva revisión (origen «datos que faltaban», cuestionario vigente) con el resto intacto y propuesta lista con la zona de su dispositivo",
+      "expected": "REVIEW_REQUIRED/activityLevel/activityLevel,trainingSessions/2/activityLevel,trainingSessions/200/3/MODERATE/3/MISSING_UPDATE:2/2/true/READY/ATHLETE_DEVICE",
+      "observed": "REVIEW_REQUIRED/activityLevel/activityLevel,trainingSessions/2/activityLevel,trainingSessions/200/3/MODERATE/3/MISSING_UPDATE:2/2/true/READY/ATHLETE_DEVICE",
+      "pass": true
+    },
+    {
+      "id": "G.escritorio",
+      "desc": "7 perfiles × 4 apps (escritorio): acceso solo donde corresponde y bloqueo esperado en el resto",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "G.movil",
+      "desc": "7 perfiles × 4 apps (movil): acceso solo donde corresponde y bloqueo esperado en el resto",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N0",
+      "desc": "red: 0 peticiones al proyecto de producción",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "N1",
+      "desc": "sin errores de página",
+      "expected": "0",
+      "observed": "0",
+      "pass": true
+    },
+    {
+      "id": "Z",
+      "desc": "limpieza: 0 cuentas, perfiles, avisos, programas, planes, diarios y audit_logs QA",
+      "expected": "0/0/0/0/0/0/0/0",
+      "observed": "0/0/0/0/0/0/0/0",
+      "pass": true
+    }
+  ]
+}

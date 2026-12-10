@@ -1,0 +1,681 @@
+{
+  "target": "staging",
+  "at": "2026-12-09T12:34:14.215Z",
+  "report": [
+    {
+      "file": "10_meal_evidence.sql",
+      "ms": 3592,
+      "results": [
+        {
+          "id": "E.01",
+          "ok": true,
+          "seq": 1,
+          "detail": null,
+          "description": "Política activa f6-docker-72h-24h (72 h desde la recepción / 24 h tras revisión) y ejecución real desactivada"
+        },
+        {
+          "id": "E.02",
+          "ok": true,
+          "seq": 2,
+          "detail": null,
+          "description": "La purga es solo de servidor: atleta, coach Élite, Super Admin y anónimo autenticado rechazados (42501)"
+        },
+        {
+          "id": "E.03",
+          "ok": true,
+          "seq": 3,
+          "detail": "OK:{\"mode\": \"DRY_RUN\", \"runId\": \"<uuid>\", \"action\": \"PLAN\", \"counts\": {\"notDue\": 3, \"archived\": 0, \"dueTotal\": 4, \"ambiguous\": 2, \"protected\": 1, \"claimedElsewhere\": 0}, \"ambiguous\": [\"<uuid>/daily_meals/2026-12-01/extra/meal_nested.webp\", ",
+          "description": "Simulación: lista solo comidas canónicas vencidas (72 h) de cualquier cuenta; excluye las recientes"
+        },
+        {
+          "id": "E.04",
+          "ok": true,
+          "seq": 4,
+          "detail": null,
+          "description": "Alta y progreso (week_0, week_3) nunca aparecen; una comida enlazada en athlete_photos queda protegida"
+        },
+        {
+          "id": "E.05",
+          "ok": true,
+          "seq": 5,
+          "detail": null,
+          "description": "Rutas ambiguas (anidada, prefijo que no es una atleta) se listan como ambiguas y no son candidatas"
+        },
+        {
+          "id": "E.06",
+          "ok": true,
+          "seq": 6,
+          "detail": null,
+          "description": "La simulación no crea metadatos ni reclama nada (solo su fila de auditoría DRY_RUN)"
+        },
+        {
+          "id": "E.07",
+          "ok": true,
+          "seq": 7,
+          "detail": "OK:{\"path\": \"<uuid>/daily_meals/2026-12-09/almuerzo_<uuid>.webp\", \"dueAt\": \"2026-12-10T12:33:48.55917+00:00\", \"state\": \"ACTIVE\", \"changed\": true, \"reviewedAt\": \"2026-12-09T12:33:48.55917+00:00\"}",
+          "description": "Coach Élite asignado marca revisada una foto adjunta: vence 24 h después (antes que 72 h desde la recepción)"
+        },
+        {
+          "id": "E.08",
+          "ok": true,
+          "seq": 8,
+          "detail": "OK:{\"path\": \"<uuid>/daily_meals/2026-12-09/almuerzo_<uuid>.webp\", \"dueAt\": \"2026-12-10T12:33:48.55917+00:00\", \"state\": \"ACTIVE\", \"changed\": false, \"reviewedAt\": \"2026-12-09T12:33:48.55917+00:00\"}",
+          "description": "Revisar otra vez es idempotente: sin cambio y misma hora de revisión"
+        },
+        {
+          "id": "E.09",
+          "ok": true,
+          "seq": 9,
+          "detail": null,
+          "description": "Revisión rechazada a la atleta, a Super Admin, a un coach Élite ajeno y al coach asignado no Élite"
+        },
+        {
+          "id": "E.10",
+          "ok": true,
+          "seq": 10,
+          "detail": null,
+          "description": "Revisión rechazada si la foto no está adjunta a un registro, es de otra atleta o no es de comida"
+        },
+        {
+          "id": "E.11",
+          "ok": true,
+          "seq": 11,
+          "detail": "OK:{\"<uuid>/week_0/front_1.webp\": {\"state\": \"UNAVAILABLE\"}, \"<uuid>/daily_meals/meal_new_586736d2.webp\": {\"dueAt\": \"2026-12-12T11:33:48.55917+00:00\", \"state\": \"ACTIVE\", \"reviewedAt\": null}, \"<uuid>/daily_meals/meal_real_900c809d.webp\": {\"state\": \"UNAVAILABLE\"}, \"<uuid>/daily_meal",
+          "description": "Estado para la propia atleta: activa revisada, activa sin revisar; ajena, URL heredada y alta = UNAVAILABLE"
+        },
+        {
+          "id": "E.12",
+          "ok": true,
+          "seq": 12,
+          "detail": null,
+          "description": "Estado: coach Élite asignado y Super Admin leen; coach ajeno, coach no Élite y atleta ajena rechazados"
+        },
+        {
+          "id": "E.13",
+          "ok": true,
+          "seq": 13,
+          "detail": "OK:{\"mode\": \"DRY_RUN\", \"runId\": \"<uuid>\", \"action\": \"PLAN\", \"counts\": {\"notDue\": 2, \"archived\": 0, \"dueTotal\": 5, \"ambiguous\": 2, \"protected\": 1, \"claimedElsewhere\": 0}, \"ambiguous\": [\"<uuid>/daily_meals/2026-12-01/extra/meal_nested.webp\", ",
+          "description": "Revisada hace 25 h (recibida hace 2 h): vence por revisión, motivo REVIEWED"
+        },
+        {
+          "id": "E.14",
+          "ok": true,
+          "seq": 14,
+          "detail": "ERR:42501:GENESIS_MEAL_EVIDENCE_EXECUTION_DISABLED",
+          "description": "EXECUTE con la política desactivada: rechazado (42501) y nada reclamado"
+        },
+        {
+          "id": "E.15",
+          "ok": true,
+          "seq": 15,
+          "detail": null,
+          "description": "Límites: lote 0, 51, modo desconocido y reclamación en simulación rechazados"
+        },
+        {
+          "id": "E.16",
+          "ok": true,
+          "seq": 16,
+          "detail": "OK:{\"mode\": \"EXECUTE_SYNTHETIC\", \"runId\": \"<uuid>\", \"action\": \"PLAN\", \"counts\": {\"notDue\": 2, \"archived\": 0, \"dueTotal\": 5, \"ambiguous\": 2, \"protected\": 1, \"claimedElsewhere\": 0}, \"claimed\": [{\"path\": \"<uuid>/daily_meals/meal_a2_7db389ac.webp\", \"reason\": \"EXPIRED\", \"athleteId\": \"<uuid>\"}, {\"path\": \"6b016863-0",
+          "description": "Modo sintético con lote 2: reclama exactamente 2 objetos vencidos de cuentas @example.test"
+        },
+        {
+          "id": "E.17",
+          "ok": true,
+          "seq": 17,
+          "detail": "OK:{\"mode\": \"EXECUTE_SYNTHETIC\", \"runId\": \"<uuid>\", \"action\": \"PLAN\", \"counts\": {\"notDue\": 2, \"archived\": 0, \"dueTotal\": 5, \"ambiguous\": 2, \"protected\": 1, \"claimedElsewhere\": 2}, \"claimed\": [{\"path\": \"<uuid>/daily_meals/2026-12-06/desayuno_<uuid>.webp\", \"reason\": \"EXPIRED\", \"athleteId\": \"6b016863-0e3d-4811-b",
+          "description": "Segunda ejecución concurrente: no vuelve a reclamar lo de la primera y nunca la cuenta real"
+        },
+        {
+          "id": "E.18",
+          "ok": true,
+          "seq": 18,
+          "detail": "OK:{\"runId\": \"<uuid>\", \"action\": \"CONFIRM\", \"counts\": {\"absent\": 0, \"failed\": 0, \"deleted\": 2, \"stillPresent\": 0}, \"results\": [{\"path\": \"<uuid>/daily_meals/2026-12-09/almuerzo_<uuid>.webp\", \"result\": \"ARCHIVED\"}, {\"path\": \"<uuid>/daily_meals/2026-12-06/desayuno_a3ff6a2c-cf7d-4636",
+          "description": "Confirmación: solo se archiva lo que ya no está en storage.objects"
+        },
+        {
+          "id": "E.19",
+          "ok": true,
+          "seq": 19,
+          "detail": "OK:{\"runId\": \"<uuid>\", \"action\": \"CONFIRM\", \"counts\": {\"absent\": 0, \"failed\": 1, \"deleted\": 0, \"stillPresent\": 0}, \"results\": [{\"path\": \"<uuid>/daily_meals/meal_fail_deff8f75.webp\", \"result\": \"FAILED\"}]}",
+          "description": "Fallo de Storage: sigue activa, intento +1, error saneado y reclamación liberada para reintentar"
+        },
+        {
+          "id": "E.20",
+          "ok": true,
+          "seq": 20,
+          "detail": "OK:{\"runId\": \"<uuid>\", \"action\": \"CONFIRM\", \"counts\": {\"absent\": 0, \"failed\": 0, \"deleted\": 0, \"stillPresent\": 1}, \"results\": [{\"path\": \"<uuid>/daily_meals/meal_fail_deff8f75.webp\", \"result\": \"STILL_PRESENT\"}]}",
+          "description": "«Borrado» que no se confirma en storage.objects: STILL_PRESENT, no se archiva"
+        },
+        {
+          "id": "E.21",
+          "ok": true,
+          "seq": 21,
+          "detail": "OK:{\"mode\": \"EXECUTE_SYNTHETIC\", \"runId\": \"<uuid>\", \"action\": \"PLAN\", \"counts\": {\"notDue\": 2, \"archived\": 0, \"dueTotal\": 3, \"ambiguous\": 2, \"protected\": 1, \"claimedElsewhere\": 1}, \"claimed\": [{\"path\": \"<uuid>/daily_meals/meal_fail_deff8f75.",
+          "description": "Reintento: el objeto que falló vuelve a reclamarse en una ejecución nueva"
+        },
+        {
+          "id": "E.22",
+          "ok": true,
+          "seq": 22,
+          "detail": "OK:{\"runId\": \"<uuid>\", \"action\": \"CONFIRM\", \"counts\": {\"absent\": 1, \"failed\": 0, \"deleted\": 0, \"stillPresent\": 0}, \"results\": [{\"path\": \"<uuid>/daily_meals/meal_fail_deff8f75.webp\", \"result\": \"ARCHIVED\"}]}",
+          "description": "Objeto ya ausente (ABSENT): se archiva como vencido; la ejecución queda cerrada"
+        },
+        {
+          "id": "E.23",
+          "ok": true,
+          "seq": 23,
+          "detail": "OK:{\"runId\": \"<uuid>\", \"action\": \"CONFIRM\", \"counts\": {\"absent\": 0, \"failed\": 0, \"deleted\": 0, \"stillPresent\": 0}, \"results\": [{\"path\": \"<uuid>/daily_meals/meal_fail_deff8f75.webp\", \"result\": \"ALREADY_ARCHIVED\"}]}",
+          "description": "Confirmación repetida: ALREADY_ARCHIVED y contadores sin cambios"
+        },
+        {
+          "id": "E.24",
+          "ok": true,
+          "seq": 24,
+          "detail": "OK:{\"runId\": \"<uuid>\", \"action\": \"CONFIRM\", \"counts\": {\"absent\": 0, \"failed\": 0, \"deleted\": 0, \"stillPresent\": 0}, \"results\": [{\"path\": \"<uuid>/daily_meals/meal_new_586736d2.webp\", \"result\": \"NOT_CLAIMED\"}]}",
+          "description": "Una ejecución ajena no puede confirmar un objeto que no reclamó (NOT_CLAIMED)"
+        },
+        {
+          "id": "E.25",
+          "ok": true,
+          "seq": 25,
+          "detail": null,
+          "description": "Reclamación caducada: otra ejecución la toma y la antigua recibe NOT_CLAIMED"
+        },
+        {
+          "id": "E.26",
+          "ok": true,
+          "seq": 26,
+          "detail": "OK:{\"runId\": \"<uuid>\", \"action\": \"CONFIRM\", \"counts\": {\"absent\": 0, \"failed\": 0, \"deleted\": 1, \"stillPresent\": 0}, \"results\": [{\"path\": \"<uuid>/daily_meals/meal_ref2_227389ba.webp\", \"result\": \"ARCHIVED\"}]}",
+          "description": "Cambio de referencia concurrente: se archiva la foto reclamada y la referencia nueva del registro se conserva"
+        },
+        {
+          "id": "E.27",
+          "ok": true,
+          "seq": 27,
+          "detail": "{\"<uuid>/daily_meals/meal_new_586736d2.webp\": {\"dueAt\": \"2026-12-12T11:33:48.55917+00:00\", \"state\": \"ACTIVE\", \"reviewedAt\": null}, \"<uuid>/daily_meals/meal_fail_deff8f75.webp\": {\"state\": \"ARCHIVED_EXPIRED\", \"archivedAt\": \"2026-12-09T12:33:48.55917+00:00\", \"reviewedAt\": null}, \"<uuid>/daily_meals/2026-12-06/de",
+          "description": "Estados archivados distinguen «revisada y archivada» de «vencida y archivada»; la activa sigue activa"
+        },
+        {
+          "id": "E.28",
+          "ok": true,
+          "seq": 28,
+          "detail": "OK:{\"path\": \"<uuid>/daily_meals/2026-12-06/desayuno_<uuid>.webp\", \"state\": \"ARCHIVED_EXPIRED\", \"changed\": false, \"reviewedAt\": null}",
+          "description": "El vencimiento por tiempo no acredita revisión: revisar después del archivo no la convierte en revisada"
+        },
+        {
+          "id": "E.29",
+          "ok": true,
+          "seq": 29,
+          "detail": null,
+          "description": "El objeto de la cuenta real (no sintética) y los de alta y progreso siguen en Storage"
+        },
+        {
+          "id": "E.30",
+          "ok": true,
+          "seq": 30,
+          "detail": null,
+          "description": "Registro intacto salvo el cambio propio de E.26: estado declarado, versión, notas y rutas sin tocar por la purga"
+        },
+        {
+          "id": "E.31",
+          "ok": true,
+          "seq": 31,
+          "detail": "19bfa1c325f4e67282ba5083e5a664d7 / 19bfa1c325f4e67282ba5083e5a664d7",
+          "description": "La purga no escribe en daily_logs: el registro con las dos fotos archivadas es byte a byte el mismo"
+        },
+        {
+          "id": "E.32",
+          "ok": true,
+          "seq": 32,
+          "detail": null,
+          "description": "Auditoría: cada ejecución deja modo, política, lote y contadores; la simulación no reclama"
+        },
+        {
+          "id": "E.33",
+          "ok": true,
+          "seq": 33,
+          "detail": null,
+          "description": "La política de borrado propio de F3 (< 24 h, sin referencias) sigue instalada e intacta"
+        }
+      ]
+    },
+    {
+      "file": "20_womens_route.sql",
+      "ms": 3667,
+      "results": [
+        {
+          "id": "W.01",
+          "ok": true,
+          "seq": 1,
+          "detail": "{\"goal\": null, \"week\": null, \"block\": null, \"guard\": {\"intensifyBlocked\": false, \"professionalReview\": false}, \"today\": null, \"weeks\": null, \"timeZone\": null, \"available\": true, \"localDate\": null}",
+          "description": "Mi ruta sin programa ni zona: objetivo con el contrato F1 (ambiguo = null); bloque, semana y actividad de hoy sin informar"
+        },
+        {
+          "id": "W.02",
+          "ok": true,
+          "seq": 2,
+          "detail": "{\"goal\": null, \"week\": 1, \"block\": {\"endsOn\": \"2027-01-05\", \"startsOn\": \"2026-12-08\", \"programId\": \"<uuid>\", \"packageTier\": \"ELITE\", \"serviceFocus\": \"BOTH\"}, \"guard\": {\"intensifyBlocked\": false, \"professionalReview\": false}, \"today\": {\"energy\": null, \"dayType\": null, \"recovery\": null, \"nutrition\": {\"state\": \"NO_PLAN\"}, \"dayTypeSource\": \"UNKNOWN\", \"trainingSessions\": 0",
+          "description": "Con programa vigente y zona del dispositivo: bloque y semana 1 de 4; tipo de día sin calendario = null; 0 sesiones"
+        },
+        {
+          "id": "W.03",
+          "ok": true,
+          "seq": 3,
+          "detail": null,
+          "description": "Mi ruta no lee ni infiere el ciclo: sin claves de ciclo, fase, ovulación, fertilidad u hormonas"
+        },
+        {
+          "id": "W.04",
+          "ok": true,
+          "seq": 4,
+          "detail": null,
+          "description": "Mi ruta solo para la atleta elegible: atleta masculino, plan no Élite y coach reciben available=false"
+        },
+        {
+          "id": "W.05",
+          "ok": true,
+          "seq": 5,
+          "detail": "{\"share\": null, \"available\": false}",
+          "description": "Permiso sin solicitud: la atleta lo ve; el coach no ve nada hasta que haya una solicitud"
+        },
+        {
+          "id": "W.06",
+          "ok": true,
+          "seq": 6,
+          "detail": "{\"requestId\": \"<uuid>\", \"deduplicated\": false, \"shareSummary\": false, \"professionalReview\": false}",
+          "description": "Solicitud con resumen pedido pero permiso sin resumen: se envía sin resumen"
+        },
+        {
+          "id": "W.07",
+          "ok": true,
+          "seq": 7,
+          "detail": "{\"requestId\": \"<uuid>\", \"deduplicated\": true, \"shareSummary\": false, \"professionalReview\": false}",
+          "description": "Reintento con el mismo identificador: misma solicitud (deduplicada), misma hora; una sola tarjeta en «Hoy»"
+        },
+        {
+          "id": "W.08",
+          "ok": true,
+          "seq": 8,
+          "detail": "{\"share\": {\"focus\": \"TRAINING\", \"summary\": null, \"response\": null, \"sharedAt\": \"2026-12-09T12:33:55.814501+00:00\", \"requestId\": \"<uuid>\", \"respondedAt\": null, \"shareSummary\": false, \"professionalReview\": false}, \"available\": true}",
+          "description": "Coach Élite asignado: tema y solicitud, sin resumen ni datos del diario"
+        },
+        {
+          "id": "W.09",
+          "ok": true,
+          "seq": 9,
+          "detail": "{\"share\": {\"focus\": \"RECOVERY\", \"summary\": {\"symptomDays\": 2, \"observedDays\": 3, \"averageEnergy\": 2.3, \"averageRecovery\": 2.3}, \"response\": null, \"sharedAt\": \"2026-12-09T12:33:55.814501+00:00\", \"requestId\": \"<uuid>\", \"respondedAt\": null, \"shareSummary\": true, \"professio",
+          "description": "Con permiso de resumen: el coach ve medias agregadas (sin fechas ni entradas del diario); nueva solicitud = nueva tarjeta"
+        },
+        {
+          "id": "W.10",
+          "ok": true,
+          "seq": 10,
+          "detail": "{\"key\": \"womens:<uuid>\", \"kind\": \"SHARED\", \"link\": {\"tab\": \"overview\", \"path\": \"/coach/client/<uuid>\", \"athlete_user_id\": \"<uuid>\"}, \"queue\": \"CONTACT\", \"stamp\": \"<uuid>:1796819635814\", \"state\": \"OPEN\", \"actions\": [\"REVIEW\", \"SNOOZE\", \"DISMISS\"], \"athlete\": {\"id\": \"<uuid>\", \"name\": \"F0 f6w-w\", \"plan\": \"ELITE\"}, \"category\": \"WOMENS\", \"evidence\": {\"focus\": \"RECOVERY\", \"shared_at\": \"2026-12-09T12:33:55.814501+00:00\"}, \"priority\": 10, \"revision\": 0, \"occurred_at\": \"2026-12-09T12:33:55.814501+00:00\"}",
+          "description": "Tarjeta de «Hoy» del coach: solo foco y fecha de la solicitud vigente"
+        },
+        {
+          "id": "W.11",
+          "ok": true,
+          "seq": 11,
+          "detail": null,
+          "description": "Coach ajeno, coach no Élite y Super Admin no leen la solicitud ni el diario"
+        },
+        {
+          "id": "W.12",
+          "ok": true,
+          "seq": 12,
+          "detail": null,
+          "description": "El coach responde a la solicitud vigente; la atleta ve la respuesta"
+        },
+        {
+          "id": "W.13",
+          "ok": true,
+          "seq": 13,
+          "detail": null,
+          "description": "Retirar la solicitud: el coach deja de verla y de poder responder; el permiso sigue"
+        },
+        {
+          "id": "W.14",
+          "ok": true,
+          "seq": 14,
+          "detail": null,
+          "description": "Revocar el permiso: solicitud, tarjeta, lectura y respuesta del coach cortadas en la siguiente consulta"
+        },
+        {
+          "id": "W.23",
+          "ok": true,
+          "seq": 15,
+          "detail": null,
+          "description": "Sin copias persistentes: ningún mensaje de chat ni notificación creados por permiso, solicitudes, respuesta, retirada y revocación"
+        },
+        {
+          "id": "W.15",
+          "ok": true,
+          "seq": 16,
+          "detail": null,
+          "description": "Reasignación: el coach anterior pierde tarjeta, lectura y respuesta; el nuevo no hereda nada; permiso revocado"
+        },
+        {
+          "id": "W.16",
+          "ok": true,
+          "seq": 17,
+          "detail": null,
+          "description": "El coach deja de ser Élite: pierde el acceso en la siguiente consulta; la atleta no puede pedir ni conceder"
+        },
+        {
+          "id": "W.17",
+          "ok": true,
+          "seq": 18,
+          "detail": null,
+          "description": "Sin declaración, con valores desconocidos o sin registros recientes: sin aviso (null nunca activa nada)"
+        },
+        {
+          "id": "W.18",
+          "ok": true,
+          "seq": 19,
+          "detail": null,
+          "description": "Ausencia menstrual inesperada sin objetivo FAT_LOSS: sin aviso; con FAT_LOSS: aviso y bloqueo de intensificar"
+        },
+        {
+          "id": "W.19",
+          "ok": true,
+          "seq": 20,
+          "detail": "{\"goal\": \"FAT_LOSS\", \"week\": null, \"block\": null, \"guard\": {\"intensifyBlocked\": true, \"professionalReview\": true}, \"today\": null, \"weeks\": null, \"timeZone\": null, \"available\": true, \"localDate\": null}",
+          "description": "FAT_LOSS + ausencia inesperada comunicada: professionalReview e intensifyBlocked"
+        },
+        {
+          "id": "W.20",
+          "ok": true,
+          "seq": 21,
+          "detail": "{\"share\": {\"focus\": \"NUTRITION\", \"summary\": null, \"response\": null, \"sharedAt\": \"2026-12-09T12:33:55.814501+00:00\", \"requestId\": \"<uuid>\", \"respondedAt\": null, \"shareSummary\": false, \"professionalReview\": true}, \"available\": true}",
+          "description": "Embarazo declarado: aviso con cualquier objetivo; la solicitud lleva solo la marca, sin detalle clínico para el coach"
+        },
+        {
+          "id": "W.21",
+          "ok": true,
+          "seq": 22,
+          "detail": null,
+          "description": "La declaración clínica solo la escribe la propia atleta (coach y Super Admin rechazados)"
+        },
+        {
+          "id": "W.22",
+          "ok": true,
+          "seq": 23,
+          "detail": null,
+          "description": "Nada cambia automáticamente: plan de entrenamiento, nutrición y objetivo idénticos tras permiso, solicitudes y declaración"
+        },
+        {
+          "id": "W.24",
+          "ok": true,
+          "seq": 24,
+          "detail": null,
+          "description": "Interfaz anterior: compartir sin tema retira permiso y solicitudes"
+        },
+        {
+          "id": "W.25",
+          "ok": true,
+          "seq": 25,
+          "detail": null,
+          "description": "Interfaz anterior: compartir con tema crea el permiso (origen REQUEST) con el alcance pedido"
+        },
+        {
+          "id": "W.26",
+          "ok": true,
+          "seq": 26,
+          "detail": null,
+          "description": "Permisos de ejecución: solo authenticated; la guarda y el coach Élite son privados"
+        }
+      ]
+    },
+    {
+      "file": "30_permissions_preferences_metrics.sql",
+      "ms": 4281,
+      "results": [
+        {
+          "id": "P.01",
+          "ok": true,
+          "seq": 1,
+          "detail": null,
+          "description": "Disciplina: atleta propietaria Élite, coach Élite asignado y Super Admin leen; otros planes, coach ajeno y no Élite no"
+        },
+        {
+          "id": "P.02",
+          "ok": true,
+          "seq": 2,
+          "detail": null,
+          "description": "Fotos de comida: propietaria, coach Élite asignado y Super Admin; coach ajeno y coach no Élite no"
+        },
+        {
+          "id": "P.03",
+          "ok": true,
+          "seq": 3,
+          "detail": null,
+          "description": "Alta y progreso siguen otra regla (lectura del perfil): propietaria y coach asignado sí; coach ajeno no"
+        },
+        {
+          "id": "P.04",
+          "ok": true,
+          "seq": 4,
+          "detail": null,
+          "description": "Acceso revocado por reasignación: el coach anterior pierde Disciplina y fotos en la siguiente consulta"
+        },
+        {
+          "id": "P.05",
+          "ok": true,
+          "seq": 5,
+          "detail": null,
+          "description": "instagram_handle protegido en el servidor: un coach no Élite no lo cambia (antes de F6 sí podía)"
+        },
+        {
+          "id": "P.06",
+          "ok": true,
+          "seq": 6,
+          "detail": null,
+          "description": "Coach Élite y Super Admin sí lo cambian; un coach no Élite sigue editando campos que no son de marca"
+        },
+        {
+          "id": "P.07",
+          "ok": true,
+          "seq": 7,
+          "detail": null,
+          "description": "El resto de la marca blanca sigue protegido (logo, tema, marca de agua) para no Élite"
+        },
+        {
+          "id": "P.08",
+          "ok": true,
+          "seq": 8,
+          "detail": null,
+          "description": "Lecturas que el producto ya autoriza se conservan: la atleta lee la marca de su coach y la firma de plataforma"
+        },
+        {
+          "id": "P.09",
+          "ok": true,
+          "seq": 9,
+          "detail": null,
+          "description": "communication_mode: columna sin uso ni regla (por defecto BOTH); F6 no le da significado ni la cambia"
+        },
+        {
+          "id": "P.10",
+          "ok": true,
+          "seq": 10,
+          "detail": null,
+          "description": "Insignias: la atleta y su coach leen la suya; coach ajeno no; evaluar solo por la frontera del servidor; sin escritura del navegador"
+        },
+        {
+          "id": "P.11",
+          "ok": true,
+          "seq": 11,
+          "detail": "{\"audience\": \"B2B2C\", \"preferences\": {\"OPERATIONAL\": {\"granted\": true, \"explicit\": false}, \"ARTICLES_OFFERS\": {\"granted\": false, \"explicit\": false}, \"COACH_FOLLOW_UP\": {\"granted\": false, \"explicit\": false}}}",
+          "description": "Atleta (B2B2C), sin decisiones: avisos operativos activados por defecto; seguimiento y ofertas desmarcados"
+        },
+        {
+          "id": "P.12",
+          "ok": true,
+          "seq": 12,
+          "detail": null,
+          "description": "Coach (B2B): solo avisos operativos y artículos/ofertas; el seguimiento del coach no aplica"
+        },
+        {
+          "id": "P.13",
+          "ok": true,
+          "seq": 13,
+          "detail": "{\"audience\": \"B2B2C\", \"preferences\": {\"OPERATIONAL\": {\"granted\": true, \"explicit\": false}, \"ARTICLES_OFFERS\": {\"locale\": \"en\", \"source\": \"SIGNUP\", \"granted\": false, \"explicit\": true, \"decidedAt\": \"2026-12-09T12:34:02.915913+00:00\", \"textVersion\": \"email-2026-12-v1\"}, \"COACH_FOLLOW_UP\": {\"locale\": \"e",
+          "description": "Elección expresa en el alta: idioma, versión del texto, origen y fecha quedan guardados (estado e historial)"
+        },
+        {
+          "id": "P.14",
+          "ok": true,
+          "seq": 14,
+          "detail": null,
+          "description": "Repetir la misma elección no ensucia el historial"
+        },
+        {
+          "id": "P.15",
+          "ok": true,
+          "seq": 15,
+          "detail": "{\"audience\": \"B2B2C\", \"preferences\": {\"OPERATIONAL\": {\"granted\": true, \"explicit\": false}, \"ARTICLES_OFFERS\": {\"locale\": \"en\", \"source\": \"SIGNUP\", \"granted\": false, \"explicit\": true, \"decidedAt\": \"2026-12-09T12:34:02.915913+00:00\", \"textVersion\": \"email-2026-12-v1\"}, \"COACH_FOLLOW_UP\": {\"locale\": \"e",
+          "description": "Baja en un paso: retira lo promocional, registra la revocación (origen UNSUBSCRIBE) y no toca los operativos"
+        },
+        {
+          "id": "P.16",
+          "ok": true,
+          "seq": 16,
+          "detail": null,
+          "description": "Entradas inválidas rechazadas; Super Admin sin audiencia; tablas privadas inaccesibles"
+        },
+        {
+          "id": "P.17",
+          "ok": true,
+          "seq": 17,
+          "detail": "{\"to\": \"2026-12-09\", \"from\": \"2026-11-09\", \"usage\": {\"storageBytes\": 420, \"databaseBytes\": 82319027, \"activeAthletes\": 9, \"perActiveAthleteBytes\": 9146605}, \"measuredAt\": \"2026-12-09T12:34:02.915913+00:00\", \"nutritionPrep\": {\"note\": \"Tiempo transcurrido y activo; sin comparación no se afirma ahorro.",
+          "description": "Métricas sin datos del periodo: n = 0 y valores nulos (la interfaz muestra «Sin datos»), con uso y denominador"
+        },
+        {
+          "id": "P.18",
+          "ok": true,
+          "seq": 18,
+          "detail": null,
+          "description": "Métricas solo para Super Admin: atleta y coach Élite rechazados; rango inválido rechazado"
+        },
+        {
+          "id": "P.19",
+          "ok": true,
+          "seq": 19,
+          "detail": "OK:OK:OK:OK:OK:",
+          "description": "Eventos mínimos: guardado de Disciplina (atleta), vista de «Hoy» (coach, una por día con el máximo) y error de permiso"
+        },
+        {
+          "id": "P.20",
+          "ok": true,
+          "seq": 20,
+          "detail": null,
+          "description": "Eventos sin texto libre: rol/tipo cruzados, código con espacios y duraciones fuera de rango rechazados"
+        },
+        {
+          "id": "P.21",
+          "ok": true,
+          "seq": 21,
+          "detail": null,
+          "description": "Al quedar lista la propuesta se guardan solo huellas md5 (3 comidas, 3 ítems), sin textos"
+        },
+        {
+          "id": "P.22",
+          "ok": true,
+          "seq": 22,
+          "detail": "{\"to\": \"2026-12-09\", \"from\": \"2026-12-08\", \"usage\": {\"storageBytes\": 420, \"databaseBytes\": 82327219, \"activeAthletes\": 9, \"perActiveAthleteBytes\": 9147515}, \"measuredAt\": \"2026-12-09T12:34:02.915913+00:00\", \"nutritionPrep\": {\"note\": \"Tiempo transcurrido y activo; sin comparación no se afirma ahorro.\", \"active\": {\"n\": 0, \"medianMinutes\": null}, \"elapsed\": {\"n\": 1, \"p90Hours\": 5.00, \"medianHours\": 5.00}}, \"triageActions\": {\"note\": \"Tasa de acción, no de precisión.\", \"snoozed\": 0, \"cardDays\": 7, \"r",
+          "description": "Edición frente al motor: 1 de 3 comidas y 1 de 3 porciones editadas; tiempo transcurrido ~5 h"
+        },
+        {
+          "id": "P.23",
+          "ok": true,
+          "seq": 23,
+          "detail": null,
+          "description": "Tasa de acción de «Hoy»: revisadas, información pedida y descartadas frente a tarjetas-día (no precisión)"
+        },
+        {
+          "id": "P.24",
+          "ok": true,
+          "seq": 24,
+          "detail": null,
+          "description": "Disciplina apertura → guardado (mediana 30 s de 18 y 42 s) y errores de permiso por código, sin identificadores"
+        }
+      ]
+    },
+    {
+      "file": "40_push_regression.sql",
+      "ms": 3504,
+      "results": [
+        {
+          "id": "PU.01",
+          "ok": true,
+          "seq": 1,
+          "detail": null,
+          "description": "Permisos de push intactos: anon no registra; authenticated no reclama ni liquida; service_role sí"
+        },
+        {
+          "id": "PU.02",
+          "ok": true,
+          "seq": 2,
+          "detail": "OK:{\"code\": \"OK\", \"allowed\": true, \"subscription_id\": \"<uuid>\"}",
+          "description": "La atleta registra su suscripción por la RPC pública (allowed, OK) y la fila es suya"
+        },
+        {
+          "id": "PU.03",
+          "ok": true,
+          "seq": 3,
+          "detail": "OK:{\"code\": \"SUBSCRIPTION_OWNERSHIP_CONFLICT\", \"allowed\": false}",
+          "description": "Otra cuenta no se apropia del mismo extremo con otras claves (SUBSCRIPTION_OWNERSHIP_CONFLICT)"
+        },
+        {
+          "id": "PU.04",
+          "ok": true,
+          "seq": 4,
+          "detail": "PENDING:0",
+          "description": "Una notificación a la atleta encola exactamente un trabajo PENDING para su suscripción"
+        },
+        {
+          "id": "PU.05",
+          "ok": true,
+          "seq": 5,
+          "detail": null,
+          "description": "Sin suscripción no hay trabajo; una notificación sin destinatario tampoco encola"
+        },
+        {
+          "id": "PU.06",
+          "ok": true,
+          "seq": 6,
+          "detail": "OK:<uuid>,1,true",
+          "description": "El emisor (service_role) reclama el trabajo: PROCESSING, intento 1, con el extremo y el texto de la notificación"
+        },
+        {
+          "id": "PU.07",
+          "ok": true,
+          "seq": 7,
+          "detail": "ERR:P0001:GENESIS_PUSH_SETTLE_STALE_CLAIM",
+          "description": "La liquidación con un intento distinto se rechaza (GENESIS_PUSH_SETTLE_STALE_CLAIM)"
+        },
+        {
+          "id": "PU.08",
+          "ok": true,
+          "seq": 8,
+          "detail": "OK:{\"ok\": true, \"code\": \"OK\", \"job_id\": \"<uuid>\", \"status\": \"DELIVERED\", \"attempt_count\": 1, \"retry_after_seconds\": null}",
+          "description": "Liquidación DELIVERED 201 y su repetición idempotente (ALREADY_SETTLED)"
+        },
+        {
+          "id": "PU.09",
+          "ok": true,
+          "seq": 9,
+          "detail": "OK:{\"ok\": true, \"code\": \"OK\", \"job_id\": \"<uuid>\", \"status\": \"DEAD\", \"attempt_count\": 1, \"retry_after_seconds\": null}",
+          "description": "Respuesta 410 (GONE): trabajo DEAD y la suscripción queda desactivada"
+        },
+        {
+          "id": "PU.10",
+          "ok": true,
+          "seq": 10,
+          "detail": "OK:{\"code\": \"OK\", \"allowed\": true, \"removed\": true}",
+          "description": "Reactivar y dar de baja por la RPC: tras la baja, una notificación nueva no encola nada"
+        }
+      ]
+    }
+  ]
+}

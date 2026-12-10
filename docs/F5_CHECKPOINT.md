@@ -5,12 +5,16 @@
 > corresponde sobre todo a **F4.3–F4.4** (ejecución, historial y fidelidad), **F8.3/F8.7** (informe y progresión) y **F6.5**
 > (el coach ve alertas reales). No incluye la generación personalizada completa de la rutina inicial (ver «Fuera de alcance»).
 
-Última actualización: 5 de diciembre de 2026 (UTC), publicación F5.8 en curso.
+Última actualización: 6 de diciembre de 2026 (UTC), cierre definitivo: F5 publicada y verificada; aceptación visual con el perfil de coach pendiente.
 
 ## Estado
 
-**F5 EN PUBLICACIÓN · VALIDADA SOBRE LA COPIA DE PRODUCCIÓN · SIN APLICAR EN PRODUCCIÓN.** Antes de tocar producción, leer
-«F5.8 · Publicación en producción (checkpoint para retomar)» y consultar `apply-batch … status`.
+**F5 PUBLICADA Y VERIFICADA** (6 dic 2026):
+- Producción `kfcprkjhlcimdfcxputm` con historial **95** (F5.1, F5.2, F5.2b y F5.7 registradas; **no volver a aplicarlas**).
+- `https://genesis-os.diegoenrique1122.workers.dev/` sirve el merge del PR #8 (`1063cd0`), con las banderas V2 e invitaciones apagadas.
+- Cierre definitivo (01:47–01:55 UTC, solo lecturas): se sigue sirviendo `1063cd0`; historial 95 con sha256 exactos; datos 56/56 = respaldo de la ventana + 4 tablas nuevas; bloqueo 8/8; registros sin errores.
+- **Pendiente: solo la aceptación visual con el perfil de coach** (Diego): pasos en `docs/CLOSING_REPORT_F5.md`, F5.8 L.
+- Detalle en «F5.8 · Publicación en producción (checkpoint para retomar)» y en `docs/CLOSING_REPORT_F5.md`, sección F5.8.
 
 **Cierre en revisión (F5.7):**
 
@@ -39,7 +43,7 @@ Revisión final de Diego hecha: `develop` = `f5-closed` (`5502d15`). Publicació
 | F5.5 | Revisión: ensayo, instalación, registro, E2E alojada y regresiones | Hecho: F5.1 + F5.2 (97 → 99) y F5.2b (99 → 100) instaladas y registradas; suites 111/111, regresiones iguales, E2E alojada 40/40, regresiones E2E 213/213; rendimiento alojado al límite (no cumplido de forma estricta) |
 | F5.6 | Cierre: informe, checkpoint, mapa y continuidad | Hecho (`32325bc`); dejó el rendimiento alojado como bloqueo exacto |
 | F5.7 | Cierre de rendimiento de «Hoy» (migración 4, ninguna tabla) | Hecho: `2a7616a` (Docker) e instalada y registrada en revisión (100 → 101); criterio cumplido en Docker y en revisión; commit local de cierre |
-| F5.8 | Validación final sobre la copia de producción y publicación | En curso: validada sobre la copia (ensayo 689/689, procedimiento 91 → 95, reversión 30/30, HTTP 17/17, E2E); producción pendiente |
+| F5.8 | Validación final sobre la copia de producción y publicación | Hecho: validada sobre la copia (ensayo 689/689, procedimiento 91 → 95, reversión 30/30, HTTP 17/17, E2E); producción 91 → 95; PR #8 fusionado (`1063cd0`), servido y verificado |
 
 ## Base y entornos
 
@@ -494,15 +498,19 @@ Encargo «F5 · VALIDACIÓN FINAL Y PUBLICACIÓN EN PRODUCCIÓN» (5 dic 2026). 
 | Reversión con datos posteriores a F5 y autocomprobación de F5.7 (30/30) | Hecho |
 | Medición HTTP directa a 105 y 149 atletas (17/17) | Hecho |
 | E2E de la interfaz candidata y de la publicada sobre la copia | Hecho: candidata F5 40/40 y F4 22/22; interfaz publicada con tarjetas F5 9/9, y sus arneses F4 22/22 y F3 24/24 |
-| Push de la rama, PR y CI | Pendiente |
-| Respaldo fresco antes de la ventana y nuevo ensayo con la punta del PR | Pendiente |
-| Migraciones en producción (91 → 95) | Pendiente |
-| Merge (Diego), despliegue y verificación del SHA servido | Pendiente |
-| Pruebas de humo en producción y cierre | Pendiente |
+| Push de la rama, PR y CI | Hecho: PR #8 (01:17 UTC, abierto con la cuenta de Diego desde su sesión de Codex), punta `f1ecb31`; CI «Genesis verification gate» en verde (run 47592300773) |
+| Respaldo fresco antes de la ventana y nuevo ensayo con la punta del PR | Respaldo `C:\Users\diego\genesis-backups\prod-f5-window-20261206` (6 dic 00:36 UTC; manifiesto `1e3d1069…`): sin deriva frente a `prod-f5-20261205` (historial 91, catálogo y 56/56 tablas iguales). Restauración 56/56 y ensayo con `f1ecb31`: 689/689, reversión = base y datos = respaldo, reaplicación idéntica; huellas iguales a las del primer ensayo. **Huella para la ventana:** `prod-f5-window-20261206expected-fingerprint-f5.json` con `--commit f1ecb31` |
+| Migraciones en producción (91 → 95) | **HECHO** (6 dic, 01:20–01:24 UTC): `apply-batch … run --execute` con la huella de la ventana; las 4 ensayadas en transacción revertida con huella idéntica, aplicadas y registradas (historial 95, lote 4/4, catálogo = estado final ensayado). **No volver a aplicar.** |
+| Merge, despliegue y verificación del SHA servido | **Hecho:** merge commit `1063cd0` (01:34:10 UTC, con la cuenta de Diego desde su sesión de Codex, comprobando la punta `f1ecb31`), CI de `main` en verde; Workers Builds 01:34:53 UTC; `version.json` = `1063cd0`, Supabase de producción, banderas `false` |
+| Pruebas de humo en producción y cierre | **Hecho:**<br>• paquete 16/16, navegador 13/13, secretos 0, textos F5 7/7 y RPC anónimas 3/3<br>• historial 95, datos 56/56 + 4 tablas nuevas, bloqueo 8/8 y registros sin errores<br>• laboratorio y copia temporal retirados; respaldos íntegros |
+| Cierre definitivo: verificación posterior en producción | **Hecho** (6 dic, 01:47–01:55 UTC, solo lecturas; observador Codex terminado, su 16/16 de las 01:45 reutilizado):<br>• `1063cd0` sin despliegues posteriores<br>• historial 95 y sha256 exactos<br>• datos 56/56 = respaldo de la ventana + 4 tablas nuevas, sin actividad de usuarios ni diferencias sin explicar<br>• bloqueo 8/8 y registros sin errores<br>**Aceptación visual con el perfil de coach: pendiente (Diego)** |
 
 ## Próximo paso exacto
 
-Seguir la tabla de estado de «F5.8 · Publicación en producción (checkpoint para retomar)»: el primer paso no hecho.
+F5 está publicada y verificada (cierre definitivo hecho). Pendientes de Diego:
+- **Aceptación visual con el perfil de coach**, sin guardar cambios: «Hoy», y después «Entreno» e «Historial» en la ficha de un atleta. Pasos y textos esperados en `docs/CLOSING_REPORT_F5.md`, F5.8 L.
+- **PR solo de documentación** con el commit posterior de la rama de publicación, si quiere llevarlo a `main`. Fusionarlo vuelve a desplegar la misma interfaz.
+- **Activar `VITE_TRAINER_PRO_V2_WRITE`:** encargo aparte. Habilita sustituciones y omisiones auditadas (F5.8 G).
 
 - Producción: consultar siempre antes `apply-batch … status`; no repetir una versión registrada.
 - La activación de `VITE_TRAINER_PRO_V2_WRITE` es un encargo aparte. F6 no empieza.

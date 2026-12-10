@@ -1,0 +1,45 @@
+F5 · concurrencia de referencias, guardado auditado y tarjetas F5 · Docker local genesis-f5
+
+▶ 1. Dos sesiones del mismo coach, misma referencia y misma revisión esperada
+  ✓ 1.1   A (móvil) guarda MEV 8 / MRV 16 con la transacción abierta
+  ✓ 1.2   B (escritorio) espera el bloqueo de la referencia que retiene A
+  ✓ 1.3   al confirmar A, B recibe CONFLICT con la revisión actual (1); no pisa
+  ✓ 1.4   una sola fila: la de A (revisión 1, -/8/16)
+
+▶ 2. Doble clic / reintento simultáneo con el mismo request_id
+  ✓ 2.1   una petición se aplica y la otra se devuelve como repetición (misma revisión)
+  ✓ 2.2   una sola fila
+
+▶ 3. Grupos y ámbitos distintos a la vez
+  ✓ 3.1   dos grupos: ambos se aplican sin conflicto ni interbloqueo
+  ✓ 3.2   mismo grupo en ámbitos distintos (general y atleta): ambos se aplican
+  ✓ 3.3   la referencia del atleta prevalece sobre la general (ATHLETE, MRV 14)
+
+▶ 4. Reintento retrasado de una petición antigua tras un cambio más nuevo
+  ✓ 4.1   el reintento retrasado es una repetición (revisión 1) y no sustituye el valor vigente (revisión 2, 9/18)
+
+▶ 5. request_id reutilizado con otro contenido o por otro coach
+  ✓ 5.1   mismo request_id con otro contenido: GENESIS_TRAINING_INSIGHTS_REQUEST_REUSED
+  ✓ 5.2   mismo request_id desde otro coach: REQUEST_REUSED, sin filas para ese coach
+  ✓ 5.3   la referencia original no cambia (una fila, revisión 1)
+
+▶ 6. La lectura no espera a un guardado en curso ni escribe
+  ✓ 6.1   durante el guardado, otra sesión lee al momento el estado confirmado (sin referencia)
+  ✓ 6.2   tras confirmar, la lectura refleja la revisión 1 y las lecturas no crean filas
+
+▶ 7. Trainer Pro: doble envío simultáneo de la misma sesión auditada
+  ✓ 7.1   una sola sesión; un envío la crea y el otro recibe la ya guardada (already_completed)
+  ✓ 7.2   la sesión guarda la omisión con motivo, autor fijado por el servidor y la revisión del contrato
+  ✓ 7.3   la tarjeta de dolor aparece una sola vez (sello = sesión)
+  ✓ 7.4   F5.2b: los hechos de esa sesión se derivan una sola vez y son exactamente la derivación
+
+▶ 8. Tarjeta de dolor: aplazar frente a descartar con la misma revisión
+  ✓ 8.1   exactamente una gana y la otra recibe CONFLICT; una decisión con revisión 1
+  ✓ 8.2   la tarjeta deja de estar pendiente para ese coach
+
+▶ 9. Carrera libre: guardar frente a quitar la misma referencia con la misma revisión, 10 rondas
+  ✓ 9.1   en cada ronda exactamente una gana (revisión 2) y la otra recibe CONFLICT; sin interbloqueos
+  ✓ Z     limpieza: recuentos de public/private iguales a los iniciales y 0 cuentas f0-*
+
+F5 · concurrencia: 23/23 correctas.
+exit=0

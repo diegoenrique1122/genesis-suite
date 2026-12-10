@@ -2,7 +2,6 @@ import { COACH_EXERCISE_CATALOG, MUSCLE_GROUPS, exerciseDisplayName, groupLabel 
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import { trainerExerciseLabel, trainerSetLabel } from '../utils/trainerProLabels.js';
-import GenesisLoading from '../components/GenesisLoading';
 import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -38,6 +37,7 @@ import {
   Send,
   MessageSquareQuote
 } from 'lucide-react';
+import { BootTask } from '../components/session/BootIndicator.jsx';
 
 // Compuerta de compilación (VITE_TRAINER_PRO_V2_WRITE, apagada por defecto). Apagada: se guarda en el formato 1 y solo se
 // ofrecen acciones que ese formato puede guardar. Encendida: omisiones, sustituciones y formato 2. No hay reintento
@@ -391,7 +391,7 @@ export default function AppTrainerPro() {
     }
   };
 
-  if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
+  if (loading) return <BootTask name="trainer-pro" />;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white font-sans pb-24 overflow-x-hidden">
@@ -474,7 +474,7 @@ export default function AppTrainerPro() {
         </div>
 
         {/* RUTINA DEL DIA */}
-        <div className={`space-y-4 animate-in fade-in ${routineStatus === 'NEW' ? 'opacity-50 pointer-events-none' : ''}`}>
+        <div className={`space-y-4 genesis-fade ${routineStatus === 'NEW' ? 'opacity-50 pointer-events-none' : ''}`}>
           <div className="border-b border-neutral-800 pb-3">
             <div className="flex items-end justify-between gap-4">
               <div>
@@ -521,7 +521,7 @@ export default function AppTrainerPro() {
               {historyLoading ? (
                 <p className="mt-2 text-[10px] font-mono text-cyan-200/70">{uiText("Analizando tus sesiones compatibles...", locale)}</p>
               ) : historyError ? (
-                <p className="mt-2 text-[10px] font-mono text-amber-300">{uiText("No pudimos consultar tu historial. Intenta abrir esta pantalla nuevamente.", locale)}</p>
+                <p className="mt-2 text-[10px] font-mono genesis-text-warning">{uiText("No pudimos consultar tu historial. Intenta abrir esta pantalla nuevamente.", locale)}</p>
               ) : historicalRecommendations.length > 0 ? (
                 <div className="mt-3 space-y-2">
                   {historicalRecommendations.map(
@@ -827,7 +827,7 @@ export default function AppTrainerPro() {
                               }
                               className={`h-10 rounded-xl border text-[8px] font-black uppercase ${
                                 setData.skipped === true
-                                  ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                                  ? 'border-amber-500/40 bg-amber-500/10 genesis-text-warning'
                                   : 'border-neutral-800 text-neutral-500'
                               }`}
                             >

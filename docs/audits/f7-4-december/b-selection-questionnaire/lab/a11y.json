@@ -1,0 +1,700 @@
+{
+  "at": "2026-12-09T12:31:23.502Z",
+  "lab": "genesis-f7",
+  "run": "870e0f",
+  "head": "d95272f50d4775610e54fbb28a3ec0b523ef6608",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "options.onboarding": {
+    "marca vacía": 5.64,
+    "borde": null
+  },
+  "options.survey": {
+    "marca vacía": 5.65,
+    "borde": 1.25
+  },
+  "options.survey-errors": {
+    "marca vacía": 5.65,
+    "borde": 1.25
+  },
+  "options.survey-filled": {
+    "marca vacía": 5.65,
+    "borde": 1.25
+  },
+  "options.missing": {
+    "marca vacía": 5.65,
+    "borde": 1.25
+  },
+  "options.reassessment": {
+    "marca vacía": 5.66,
+    "borde": 1.25
+  },
+  "options.goal": {
+    "marca vacía": 5.66,
+    "borde": 1.25
+  },
+  "keyboard": {
+    "dark-es-desktop": {
+      "onboardingPick": "RECOMPOSITION",
+      "errorFocus": "foods",
+      "space": "CHICKEN,RICE",
+      "none": "true:true",
+      "arrows": "SEDENTARY>MODERATE",
+      "quick": "3",
+      "note": "SHARED_LIMIT",
+      "meals": "4",
+      "summaryFocus": true,
+      "editFocus": "goal",
+      "backFocus": true,
+      "motionDefault": 0.12
+    },
+    "dark-es-mobile": {
+      "onboardingPick": "RECOMPOSITION",
+      "errorFocus": "foods",
+      "space": "CHICKEN,RICE",
+      "none": "true:true",
+      "arrows": "SEDENTARY>MODERATE",
+      "quick": "3",
+      "note": "SHARED_LIMIT",
+      "meals": "4",
+      "summaryFocus": true,
+      "editFocus": "goal",
+      "backFocus": true,
+      "motionDefault": 0.12
+    },
+    "dark-en-desktop": {
+      "onboardingPick": "RECOMPOSITION",
+      "errorFocus": "foods",
+      "space": "CHICKEN,RICE",
+      "none": "true:true",
+      "arrows": "SEDENTARY>MODERATE",
+      "quick": "3",
+      "note": "SHARED_LIMIT",
+      "meals": "4",
+      "summaryFocus": true,
+      "editFocus": "goal",
+      "backFocus": true,
+      "motionDefault": 0.12
+    },
+    "dark-en-mobile": {
+      "onboardingPick": "RECOMPOSITION",
+      "errorFocus": "foods",
+      "space": "CHICKEN,RICE",
+      "none": "true:true",
+      "arrows": "SEDENTARY>MODERATE",
+      "quick": "3",
+      "note": "SHARED_LIMIT",
+      "meals": "4",
+      "summaryFocus": true,
+      "editFocus": "goal",
+      "backFocus": true,
+      "motionDefault": 0.12
+    },
+    "light-es-desktop": {
+      "onboardingPick": "RECOMPOSITION",
+      "errorFocus": "foods",
+      "space": "CHICKEN,RICE",
+      "none": "true:true",
+      "arrows": "SEDENTARY>MODERATE",
+      "quick": "3",
+      "note": "SHARED_LIMIT",
+      "meals": "4",
+      "summaryFocus": true,
+      "editFocus": "goal",
+      "backFocus": true,
+      "motionDefault": 0.12
+    },
+    "light-es-mobile": {
+      "onboardingPick": "RECOMPOSITION",
+      "errorFocus": "foods",
+      "space": "CHICKEN,RICE",
+      "none": "true:true",
+      "arrows": "SEDENTARY>MODERATE",
+      "quick": "3",
+      "note": "SHARED_LIMIT",
+      "meals": "4",
+      "summaryFocus": true,
+      "editFocus": "goal",
+      "backFocus": true,
+      "motionDefault": 0.12
+    },
+    "light-en-desktop": {
+      "onboardingPick": "RECOMPOSITION",
+      "errorFocus": "foods",
+      "space": "CHICKEN,RICE",
+      "none": "true:true",
+      "arrows": "SEDENTARY>MODERATE",
+      "quick": "3",
+      "note": "SHARED_LIMIT",
+      "meals": "4",
+      "summaryFocus": true,
+      "editFocus": "goal",
+      "backFocus": true,
+      "motionDefault": 0.12
+    },
+    "light-en-mobile": {
+      "onboardingPick": "RECOMPOSITION",
+      "errorFocus": "foods",
+      "space": "CHICKEN,RICE",
+      "none": "true:true",
+      "arrows": "SEDENTARY>MODERATE",
+      "quick": "3",
+      "note": "SHARED_LIMIT",
+      "meals": "4",
+      "summaryFocus": true,
+      "editFocus": "goal",
+      "backFocus": true,
+      "motionDefault": 0.12
+    }
+  },
+  "rpc": {
+    "genesis_platform_signature:-": 56,
+    "genesis_coach_shortcut:-": 56,
+    "genesis_nutrition_proposal:READ": 51,
+    "genesis_protocol_reevaluation:-": 32,
+    "genesis_goal_change:-": 32,
+    "genesis_athlete_reminders:READ": 32,
+    "genesis_nutrition_survey:-": 19,
+    "genesis_get_effective_nutrition_plan:-": 16,
+    "genesis_nutrition_food_catalog:-": 3,
+    "genesis_nutrition_proposal:FULFILL": 3
+  },
+  "checks": [
+    {
+      "id": "N.onboarding",
+      "description": "onboarding: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones",
+      "ok": true,
+      "detail": "5 controles y grupos con nombre"
+    },
+    {
+      "id": "T.onboarding",
+      "description": "onboarding: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 5.64:1 «Mantener tu peso y tu composición mientr» span.genesis-q__card-detail (light-es-desktop)"
+    },
+    {
+      "id": "F.onboarding",
+      "description": "onboarding: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado",
+      "ok": true,
+      "detail": "1 paradas; anillo mínimo 5.81:1; salida TEXTAREA"
+    },
+    {
+      "id": "G.onboarding",
+      "description": "onboarding: objetivos táctiles ≥ 44 px (opciones, campos y botones)",
+      "ok": true,
+      "detail": "mínimo 65.8 px"
+    },
+    {
+      "id": "O.onboarding",
+      "description": "onboarding: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.onboarding",
+      "description": "onboarding: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.onboarding",
+      "description": "onboarding: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.onboarding",
+      "description": "onboarding: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.survey",
+      "description": "survey: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones",
+      "ok": true,
+      "detail": "108 controles y grupos con nombre"
+    },
+    {
+      "id": "T.survey",
+      "description": "survey: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 5.17:1 «Revisar respuestas» button.genesis-q-button (light-es-desktop)"
+    },
+    {
+      "id": "S.survey",
+      "description": "survey: lo elegido se distingue con borde y marca ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 5.82:1 «Sigue igual» pill-face borde (light-es-desktop)"
+    },
+    {
+      "id": "B.survey",
+      "description": "survey: cada campo de texto se identifica por su borde o su relleno ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 5.65:1 «Otros alimentos (separad» campo borde (light-es-desktop)"
+    },
+    {
+      "id": "F.survey",
+      "description": "survey: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado",
+      "ok": true,
+      "detail": "74 paradas; anillo mínimo 5.81:1; salida BUTTON"
+    },
+    {
+      "id": "G.survey",
+      "description": "survey: objetivos táctiles ≥ 44 px (opciones, campos y botones)",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.survey",
+      "description": "survey: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.survey",
+      "description": "survey: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.survey",
+      "description": "survey: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.survey",
+      "description": "survey: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.survey-errors",
+      "description": "survey-errors: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones",
+      "ok": true,
+      "detail": "108 controles y grupos con nombre"
+    },
+    {
+      "id": "T.survey-errors",
+      "description": "survey-errors: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 5.17:1 «Revisar respuestas» button.genesis-q-button (light-es-desktop)"
+    },
+    {
+      "id": "S.survey-errors",
+      "description": "survey-errors: lo elegido se distingue con borde y marca ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 5.82:1 «Sigue igual» pill-face borde (light-es-desktop)"
+    },
+    {
+      "id": "B.survey-errors",
+      "description": "survey-errors: cada campo de texto se identifica por su borde o su relleno ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 5.65:1 «Otros alimentos que pref» campo borde (light-es-desktop)"
+    },
+    {
+      "id": "G.survey-errors",
+      "description": "survey-errors: objetivos táctiles ≥ 44 px (opciones, campos y botones)",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.survey-errors",
+      "description": "survey-errors: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.survey-errors",
+      "description": "survey-errors: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.survey-errors",
+      "description": "survey-errors: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.survey-errors",
+      "description": "survey-errors: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.survey-filled",
+      "description": "survey-filled: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones",
+      "ok": true,
+      "detail": "108 controles y grupos con nombre"
+    },
+    {
+      "id": "T.survey-filled",
+      "description": "survey-filled: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 4.65:1 «3 a 5 sesiones por semana» span.genesis-q__card-detail (light-es-desktop)"
+    },
+    {
+      "id": "S.survey-filled",
+      "description": "survey-filled: lo elegido se distingue con borde y marca ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 4.79:1 «Pollo» chip-face marca (light-es-desktop)"
+    },
+    {
+      "id": "B.survey-filled",
+      "description": "survey-filled: cada campo de texto se identifica por su borde o su relleno ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 5.65:1 «Otros alimentos (separad» campo borde (light-es-desktop)"
+    },
+    {
+      "id": "F.survey-filled",
+      "description": "survey-filled: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado",
+      "ok": true,
+      "detail": "73 paradas; anillo mínimo 5.81:1; salida BUTTON"
+    },
+    {
+      "id": "G.survey-filled",
+      "description": "survey-filled: objetivos táctiles ≥ 44 px (opciones, campos y botones)",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.survey-filled",
+      "description": "survey-filled: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.survey-filled",
+      "description": "survey-filled: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.survey-filled",
+      "description": "survey-filled: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.survey-filled",
+      "description": "survey-filled: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.summary",
+      "description": "summary: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones",
+      "ok": true,
+      "detail": "6 controles y grupos con nombre"
+    },
+    {
+      "id": "T.summary",
+      "description": "summary: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 5.17:1 «Enviar respuestas al entrenador» button.genesis-q-button (light-es-desktop)"
+    },
+    {
+      "id": "F.summary",
+      "description": "summary: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado",
+      "ok": true,
+      "detail": "6 paradas; anillo mínimo 5.83:1; salida BUTTON"
+    },
+    {
+      "id": "G.summary",
+      "description": "summary: objetivos táctiles ≥ 44 px (opciones, campos y botones)",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.summary",
+      "description": "summary: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.summary",
+      "description": "summary: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.summary",
+      "description": "summary: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.summary",
+      "description": "summary: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.missing",
+      "description": "missing: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones",
+      "ok": true,
+      "detail": "17 controles y grupos con nombre"
+    },
+    {
+      "id": "T.missing",
+      "description": "missing: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 4.65:1 «3 a 5 sesiones por semana» span.genesis-q__card-detail (light-es-desktop)"
+    },
+    {
+      "id": "S.missing",
+      "description": "missing: lo elegido se distingue con borde y marca ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 4.79:1 «Moderada3 a 5 sesiones p» card-face marca (light-es-desktop)"
+    },
+    {
+      "id": "F.missing",
+      "description": "missing: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado",
+      "ok": true,
+      "detail": "3 paradas; anillo mínimo 5.81:1; salida BUTTON"
+    },
+    {
+      "id": "G.missing",
+      "description": "missing: objetivos táctiles ≥ 44 px (opciones, campos y botones)",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.missing",
+      "description": "missing: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.missing",
+      "description": "missing: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.missing",
+      "description": "missing: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.missing",
+      "description": "missing: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.reassessment",
+      "description": "reassessment: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones",
+      "ok": true,
+      "detail": "108 controles y grupos con nombre"
+    },
+    {
+      "id": "T.reassessment",
+      "description": "reassessment: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 4.65:1 «3 a 5 sesiones por semana» span.genesis-q__card-detail (light-es-desktop)"
+    },
+    {
+      "id": "S.reassessment",
+      "description": "reassessment: lo elegido se distingue con borde y marca ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 4.79:1 «Pollo» chip-face marca (light-es-desktop)"
+    },
+    {
+      "id": "B.reassessment",
+      "description": "reassessment: cada campo de texto se identifica por su borde o su relleno ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 5.66:1 «Otros alimentos (separad» campo borde (light-es-desktop)"
+    },
+    {
+      "id": "F.reassessment",
+      "description": "reassessment: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado",
+      "ok": true,
+      "detail": "55 paradas; anillo mínimo 5.17:1; salida SUMMARY"
+    },
+    {
+      "id": "G.reassessment",
+      "description": "reassessment: objetivos táctiles ≥ 44 px (opciones, campos y botones)",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.reassessment",
+      "description": "reassessment: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.reassessment",
+      "description": "reassessment: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.reassessment",
+      "description": "reassessment: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.reassessment",
+      "description": "reassessment: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.goal",
+      "description": "goal: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones",
+      "ok": true,
+      "detail": "101 controles y grupos con nombre"
+    },
+    {
+      "id": "T.goal",
+      "description": "goal: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 4.65:1 «Reducir grasa corporal de forma gradual,» span.genesis-q__card-detail (light-es-desktop)"
+    },
+    {
+      "id": "S.goal",
+      "description": "goal: lo elegido se distingue con borde y marca ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 4.79:1 «Pérdida de grasa preserv» card-face marca (light-es-desktop)"
+    },
+    {
+      "id": "B.goal",
+      "description": "goal: cada campo de texto se identifica por su borde o su relleno ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 5.66:1 «Otros alimentos (separad» campo borde (light-es-desktop)"
+    },
+    {
+      "id": "F.goal",
+      "description": "goal: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado",
+      "ok": true,
+      "detail": "77 paradas; anillo mínimo 5.17:1; salida SUMMARY"
+    },
+    {
+      "id": "G.goal",
+      "description": "goal: objetivos táctiles ≥ 44 px (opciones, campos y botones)",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.goal",
+      "description": "goal: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.goal",
+      "description": "goal: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.goal",
+      "description": "goal: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.goal",
+      "description": "goal: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K.errors",
+      "description": "Enter en «Revisar» con todo vacío: aviso y el foco va a la primera pregunta con error (alimentos)",
+      "ok": true,
+      "detail": "foods"
+    },
+    {
+      "id": "K.space",
+      "description": "Espacio marca casillas (Pollo y Arroz)",
+      "ok": true,
+      "detail": "CHICKEN,RICE"
+    },
+    {
+      "id": "K.none",
+      "description": "Espacio en «Ninguna»: queda marcada y bloquea «Otra»",
+      "ok": true,
+      "detail": "true:true"
+    },
+    {
+      "id": "K.arrows",
+      "description": "flechas dentro del grupo de tarjetas: Sedentaria → Moderada",
+      "ok": true,
+      "detail": "SEDENTARY>MODERATE"
+    },
+    {
+      "id": "K.quick",
+      "description": "opciones rápidas: Espacio y flecha derecha (2 → 3) y la nota del límite compartido",
+      "ok": true,
+      "detail": "3 · SHARED_LIMIT"
+    },
+    {
+      "id": "K.meals",
+      "description": "comidas con Espacio (4)",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "id": "K.enter",
+      "description": "Enter en «Revisar respuestas» abre el resumen con el foco en su título",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "id": "K.edit",
+      "description": "«Editar» con Enter vuelve al formulario con el foco en la primera pregunta del bloque",
+      "ok": true,
+      "detail": "goal"
+    },
+    {
+      "id": "K.back",
+      "description": "«Volver a editar» con Enter devuelve el foco a «Revisar respuestas»",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "id": "K.onboarding",
+      "description": "alta: la tarjeta «Recomposición corporal» se elige y ninguna venía marcada",
+      "ok": true,
+      "detail": "RECOMPOSITION"
+    },
+    {
+      "id": "M.default",
+      "description": "sin «reducir movimiento» las transiciones existen y son cortas (≤ 0,2 s)",
+      "ok": true,
+      "detail": "0.12"
+    },
+    {
+      "id": "W.none",
+      "description": "solo se mira y se elige: ninguna escritura del atleta (SAVE, SUBMIT, COMPLETE_MISSING, UPDATE_ACTIVITY…)",
+      "ok": true,
+      "detail": "300 llamadas RPC de lectura o preparación"
+    },
+    {
+      "id": "W.boundary",
+      "description": "alta: solo se simuló el borrador (GET/SAVE_ONBOARDING_DRAFT); lo demás siguió su camino normal",
+      "ok": true,
+      "detail": "EVALUATE_BADGES (sin simular), GET_ONBOARDING_DRAFT, SAVE_ONBOARDING_DRAFT"
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: base del laboratorio idéntica a la instantánea inicial (todas las tablas, auth y storage; catálogo vacío otra vez)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción ni a revisión",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": true,
+  "compact": "sin `results` (mediciones elemento a elemento: quedan en .lab, fuera de Git); comprobaciones completas"
+}

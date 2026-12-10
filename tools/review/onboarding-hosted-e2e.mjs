@@ -19,6 +19,8 @@ import { deflateSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
 import { assertServedCandidate, servedApp } from './served-app.mjs';
+// F7.4.B · Respuestas válidas para la interfaz base y para el cuestionario de selección (solo cambia cómo se responde).
+import { choose } from './questionnaire-ui.mjs';
 import { linkedQuery } from '../../scripts/lab/linked-query.mjs';
 
 const REF = 'tmavvpogmyhecocmhrtz';
@@ -312,7 +314,7 @@ try {
     await page.getByPlaceholder('70.5', { exact: true }).fill('80');
     await page.getByPlaceholder('175', { exact: true }).fill('175');
     // F1: el objetivo ya no viene preseleccionado; se elige uno de los cuatro códigos.
-    await page.getByTestId('onboarding-goal').selectOption('MUSCLE_GAIN');
+    await choose(page.getByTestId('onboarding-goal'), 'MUSCLE_GAIN');
     await page.getByRole('button', { name: 'Siguiente', exact: true }).click();
     await page.getByTestId('defer-onboarding-photos').waitFor({ timeout: 30000 });
     let upload = null;

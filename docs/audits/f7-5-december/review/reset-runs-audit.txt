@@ -1,0 +1,37 @@
+Corridas de tools/admin/athlete-reset.mjs registradas en public.audit_logs de revisión (una fila por atleta y evento).
+
+2026-12-09T18:00:56.465644+00:00 · ATHLETE_TEST_RESET · f75-review-ee36-1 · filas de auditoría 1 · objetivos 1 · alcance 7a55840c · herramienta 73c2abd
+    respaldo sha256 f6e552bee1b1faea…
+    sesiones revocadas 1 · objetos de Storage pendientes 3
+    borradas: public.athlete_photos 1, public.athlete_programs 1, private.training_exercise_facts 7, public.athlete_training_sessions 1, private.training_exercise_occurrences 7
+2026-12-09T18:01:03.402701+00:00 · ATHLETE_TEST_RESET_STORAGE · f75-review-ee36-1 · filas de auditoría 1
+    objetos de Storage: 3
+2026-12-09T18:01:52.197691+00:00 · ATHLETE_TEST_RESTORE · f75-review-ee36-restore-1 · filas de auditoría 1 · herramienta 73c2abd
+    respaldo sha256 f6e552bee1b1faea…
+    restauradas: public.athlete_photos 1, public.athlete_programs 1, private.training_exercise_facts 7, public.athlete_training_sessions 1, private.training_exercise_occurrences 7
+2026-12-09T18:01:58.433423+00:00 · ATHLETE_TEST_RESTORE_STORAGE · f75-review-ee36-restore-1 · filas de auditoría 1
+    objetos de Storage: 3
+2026-12-09T18:03:18.538365+00:00 · ATHLETE_TEST_RESET · f75-review-ee36-2 · filas de auditoría 1 · objetivos 1 · alcance 7a55840c · herramienta 73c2abd
+    respaldo sha256 60ae6bf9ae08d29b…
+    sesiones revocadas 0 · objetos de Storage pendientes 3
+    borradas: public.athlete_photos 1, public.athlete_programs 1, private.training_exercise_facts 7, public.athlete_training_sessions 1, private.training_exercise_occurrences 7
+2026-12-09T18:03:24.980257+00:00 · ATHLETE_TEST_RESET_STORAGE · f75-review-ee36-2 · filas de auditoría 1
+    objetos de Storage: 3
+2026-12-09T18:13:26.39054+00:00 · ATHLETE_TEST_RESET · f75-review-lote-1 · filas de auditoría 9 · objetivos 9 · alcance 6d484017 · herramienta e5af528
+    respaldo sha256 06f1fb5502a5a835…
+    sesiones revocadas 10 · objetos de Storage pendientes 0
+    borradas: public.daily_logs 1, public.athlete_programs 5, public.system_notifications 1, private.training_exercise_facts 1, public.athlete_training_sessions 1, private.womens_performance_shares 1, private.womens_performance_checkins 1
+2026-12-09T18:13:32.68292+00:00 · ATHLETE_TEST_RESET_STORAGE · f75-review-lote-1 · filas de auditoría 9
+    objetos de Storage: 0
+2026-12-09T18:21:57.095978+00:00 · ATHLETE_TEST_RESET · f75-review-ee36-3 · filas de auditoría 1 · objetivos 1 · alcance 7a55840c · herramienta e5af528
+    respaldo sha256 8bf18fd187ccee62…
+    sesiones revocadas 0 · objetos de Storage pendientes 0
+    borradas: public.athlete_photos 1
+2026-12-09T18:22:03.654967+00:00 · ATHLETE_TEST_RESET_STORAGE · f75-review-ee36-3 · filas de auditoría 1
+    objetos de Storage: 0
+2026-12-09T18:35:43.570977+00:00 · ATHLETE_TEST_RESET · f75-review-casos-1 · filas de auditoría 5 · objetivos 5 · alcance 52f82e62 · herramienta e5af528
+    respaldo sha256 7f41da9d6a531d5b…
+    sesiones revocadas 0 · objetos de Storage pendientes 0
+    borradas: public.athlete_photos 5, public.athlete_programs 5, private.nutrition_proposals 4, public.system_notifications 5, public.athlete_nutrition_meals 42, public.athlete_nutrition_plans 2, private.nutrition_survey_answers 4, private.nutrition_survey_requests 5, private.pilot_nutrition_baselines 2, public.athlete_nutrition_meal_items 168, public.athlete_nutrition_plan_versions 2
+2026-12-09T18:35:49.848613+00:00 · ATHLETE_TEST_RESET_STORAGE · f75-review-casos-1 · filas de auditoría 5
+    objetos de Storage: 0

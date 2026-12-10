@@ -1,0 +1,184 @@
+{
+  "at": "2026-12-06T03:49:14.405Z",
+  "lab": "genesis-f6",
+  "base": "221|82|44|56|3ef67ee0aaeda80fcdc506d28592e88a|e0995e2c01eea2db2a1e02e48b615382|9529dbab208814e3e9ce94515dc55f65|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2",
+  "afterF61": "227|82|44|59|1bd4a47e6315dc504720076d4064dd30|e0995e2c01eea2db2a1e02e48b615382|a7784cf4df7915b46b69116dcfb82bf1|7f9fb3ee301cab6d042932913af64371|18280ed976f8724f9caec0ade9e70988|eb339ce637d3ceb20fd7c7c44c749cb0",
+  "afterF62": "234|82|45|61|1aef626a2d46068523040f18fb9dfb0d|e0995e2c01eea2db2a1e02e48b615382|ade2b03c55b367fc0d185a068e2f6882|7f9fb3ee301cab6d042932913af64371|4652031fe731fa69053b2ff7d6313d87|1a1cbf277aa18cde80c23207f75f51a6",
+  "applied": "238|82|46|65|756226c219e0169383eeb7d3a06c3303|e0995e2c01eea2db2a1e02e48b615382|91a8e3e7357a22d1b557367529bf91df|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70",
+  "results": [
+    {
+      "id": "C.1",
+      "description": "Base sin F6 (ninguna de las tres aplicada, sin archivos) y huella del catálogo tomada",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.2",
+      "description": "F6.2 sin F6.1: se niega (GENESIS_F6_WOMENS_REQUIRES_F61) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.3",
+      "description": "F6.3 sin F6.2: se niega (GENESIS_F6_PREFERENCES_REQUIRES_F62) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.4",
+      "description": "Aplicar F6.1: correcto (aserciones internas) y no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.5",
+      "description": "Aplicar F6.1 otra vez: se niega (GENESIS_F6_EVIDENCE_ALREADY_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6",
+      "description": "Aplicar F6.2: correcto y no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.6b",
+      "description": "Aplicar F6.2 otra vez: se niega (GENESIS_F6_WOMENS_ALREADY_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.7",
+      "description": "Aplicar F6.3: correcto y no cambia datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.8",
+      "description": "Aplicar F6.3 otra vez: se niega (GENESIS_F6_PREFERENCES_ALREADY_APPLIED) sin cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.9",
+      "description": "Revertir F6.1 con F6.2 presente: se niega (GENESIS_F6_EVIDENCE_REVERT_ORDER)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.10",
+      "description": "Revertir F6.2 con F6.3 presente: se niega (GENESIS_F6_WOMENS_REVERT_ORDER)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.11",
+      "description": "A · Revertir F6.3 sin datos: huella exacta tras F6.2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.12",
+      "description": "A · Revertir F6.2 sin datos: huella exacta tras F6.1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.13",
+      "description": "A · Revertir F6.1 sin datos: huella EXACTA de la base, sin archivos y sin cambios de datos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.14",
+      "description": "Revertir F6.1 otra vez: se niega (GENESIS_F6_EVIDENCE_NOT_APPLIED)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.15",
+      "description": "Reaplicar las tres: misma huella que la primera aplicación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.1",
+      "description": "Datos F6 creados por las RPC reales: permiso, solicitud, declaración clínica, revisión, DRY_RUN, preferencia y métrica",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.2",
+      "description": "Revertir con datos: cada tabla F6 con filas queda como private.f6_archive_* idéntica (byte a byte); ninguna activa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.3",
+      "description": "Las tablas F6 vacías se eliminan (sin archivo vacío)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.4",
+      "description": "Funciones F6 retiradas y RPC de F0 restituidas (share(text, boolean) para authenticated)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.5",
+      "description": "Storage, registro diario y solicitud compartida intactos (la solicitud conserva sus columnas porque tienen datos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.6",
+      "description": "Tras revertir, la lectura de F0 sigue funcionando para la atleta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.7",
+      "description": "El archivo no es accesible para clientes (42501)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.8",
+      "description": "Reaplicar recupera exactamente lo archivado (9 tablas con el mismo contenido) y no deja archivos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.9",
+      "description": "Tras reaplicar: permiso vigente con resumen, declaración clínica y guarda de revisión profesional",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.10",
+      "description": "Tras reaplicar: la foto de comida (formato F3) sigue ACTIVE con su revisión",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.11",
+      "description": "Tras reaplicar: la preferencia expresa de artículos y ofertas se conserva",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.12",
+      "description": "Tras reaplicar: la política activa sigue con la ejecución real desactivada",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C.16",
+      "description": "Tras el escenario B: huella igual a la aplicada, sin archivos y sin cuentas f0-* residuales",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

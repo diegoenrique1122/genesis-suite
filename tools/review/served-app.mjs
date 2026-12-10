@@ -5,6 +5,9 @@
 // Solo admite el Worker de revisión (nunca producción). Antes de crear cuentas QA comprueba, sobre lo que sirve Cloudflare,
 // que version.json es del destino de revisión, que el commit servido es el esperado (GENESIS_APP_COMMIT o, si falta, HEAD
 // de esta copia) sin árbol sucio, y que el paquete alcanzable apunta solo a revisión con las compuertas apagadas.
+// F7.1 · Con GENESIS_APP_LOOPBACK=1 admite además http://127.0.0.1:<puerto> (o localhost): la MISMA salida de
+// `cloudflare-build.mjs --target review` servida en local, sin desplegar (tools/review/f71-served-candidate.mjs). Las
+// comprobaciones de la candidata (version.json de revisión, commit exacto, árbol limpio, paquete solo hacia revisión) no cambian.
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { assetReferences, checkBundle } from '../../scripts/hosting/cloudflare-bundle-check.mjs';
@@ -12,13 +15,18 @@ import { BUILD_FLAGS, TARGETS, flagIsOn } from '../../scripts/hosting/cloudflare
 
 const REPO = resolve(import.meta.dirname, '../..');
 const ALLOWED_HOSTS = new Set([new URL(TARGETS.review.url).host]);
+const LOOPBACK_HOSTNAMES = new Set(['127.0.0.1', 'localhost']);
+
+/** Candidata de revisión compilada y servida en local (opt-in explícito); nunca un host remoto. */
+export const isLoopbackCandidate = (url, env = process.env) => env.GENESIS_APP_LOOPBACK === '1'
+  && url.protocol === 'http:' && LOOPBACK_HOSTNAMES.has(url.hostname) && Boolean(url.port);
 
 /** @returns {null | { origin: string, host: string }} */
 export function servedApp(env = process.env) {
   const raw = env.GENESIS_APP_URL;
   if (!raw) return null;
   const url = new URL(raw);
-  if (url.protocol !== 'https:' || !ALLOWED_HOSTS.has(url.host)) {
+  if (!isLoopbackCandidate(url, env) && (url.protocol !== 'https:' || !ALLOWED_HOSTS.has(url.host))) {
     throw new Error(`GENESIS_APP_URL solo admite la candidata de revisión (${[...ALLOWED_HOSTS].join(', ')})`);
   }
   return { origin: url.origin, host: url.host };

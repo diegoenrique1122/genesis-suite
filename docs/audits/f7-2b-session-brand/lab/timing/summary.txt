@@ -1,0 +1,106 @@
+== 08:44:18 entrada base 1
+F7.2b · E2E de interfaz: 4/5 correctas · <repo>\.lab\f72b\ui\f72b-ui-boot-base-f72bffe4e3.json
+exit=1
+== 08:45:34 entrada base 2
+  ✗ B.ce.I   coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 4 instancias · máx. 1 a la vez · anillo 620–654 ms → texto «Validando seguridad Genesis...» 684–741 ms → giro + «Validando seguridad Genesis...» 760–1042 m
+  ✓ B.ce.R   coach Élite: lecturas hasta la pantalla lista y la red en reposo · perfil 8 (identidad 3, perfil de coach 3, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 2 · auth 1 · lista en 1434 ms (en la página 1221 ms)
+  ✓ B.ce.N   coach: ir a Ajustes y volver al panel no relee la identidad (users_master) ni el tema de la sesión · identidad 0 · perfil de coach 2 · perfil de atleta 1 · tema 1 · plazas 1
+  ✓ B.ce.HA  coach Élite: abrir «Hoy» hace 0 llamadas a Embudos y Cohortes y no descarga su fragmento · analítica 0 · fragmentos 0
+  ✓ B.ce.E   coach Élite: sin errores de página ni respuestas ≥400 inesperadas
+  ✗ B.a1.I   atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 5 instancias · máx. 1 a la vez · giro en el botón 47–153 ms → anillo 238–274 ms → texto «Validando seguridad Genesis...» 308–326 ms → giro + «Validando segurid
+  ✓ B.a1.R   atleta: lecturas hasta la pantalla lista y la red en reposo · perfil 8 (identidad 3, perfil de coach 2, perfil de atleta 3) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 2 · auth 1 · lista en 1043 ms (en la página 826 ms)
+  ✓ B.a1.E   atleta: sin errores de página ni respuestas ≥400 inesperadas · 404 /functions/v1/genesis-athlete-boundary (entorno Docker)
+  ✗ B.sa.I   Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 5 instancias · máx. 1 a la vez · giro en el botón 53–122 ms → anillo 194–210 ms → texto «Validando seguridad Genesis...» 238–299 ms → giro + «Validando se
+  ✓ B.sa.R   Super Admin: lecturas hasta la pantalla lista y la red en reposo · perfil 8 (identidad 4, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 2 · auth 1 · lista en 1390 ms (en la página 980 ms)
+  ✓ B.sa.E   Super Admin: sin errores de página ni respuestas ≥400 inesperadas
+F7.2b · E2E de interfaz: 12/15 correctas · <repo>\.lab\f72b\ui\f72b-ui-boot-base-f72b44b767.json
+exit=1
+== 08:45:57 entrada base 3
+  ✗ B.ce.I   coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 5 instancias · máx. 1 a la vez · giro en el botón 269–355 ms → anillo 406–441 ms → texto «Validando seguridad Genesis...» 467–493 ms → giro + «Validando
+  ✓ B.ce.R   coach Élite: lecturas hasta la pantalla lista y la red en reposo · perfil 8 (identidad 3, perfil de coach 3, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 2 · auth 1 · lista en 1233 ms (en la página 986 ms)
+  ✓ B.ce.N   coach: ir a Ajustes y volver al panel no relee la identidad (users_master) ni el tema de la sesión · identidad 0 · perfil de coach 2 · perfil de atleta 1 · tema 1 · plazas 1
+  ✓ B.ce.HA  coach Élite: abrir «Hoy» hace 0 llamadas a Embudos y Cohortes y no descarga su fragmento · analítica 0 · fragmentos 0
+  ✓ B.ce.E   coach Élite: sin errores de página ni respuestas ≥400 inesperadas
+  ✗ B.a1.I   atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 5 instancias · máx. 1 a la vez · giro en el botón 47–135 ms → anillo 186–255 ms → texto «Validando seguridad Genesis...» 280–291 ms → giro + «Validando segurid
+  ✓ B.a1.R   atleta: lecturas hasta la pantalla lista y la red en reposo · perfil 8 (identidad 3, perfil de coach 2, perfil de atleta 3) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 2 · auth 1 · lista en 1004 ms (en la página 786 ms)
+  ✓ B.a1.E   atleta: sin errores de página ni respuestas ≥400 inesperadas · 404 /functions/v1/genesis-athlete-boundary (entorno Docker)
+  ✗ B.sa.I   Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 5 instancias · máx. 1 a la vez · giro en el botón 52–121 ms → anillo 177–209 ms → texto «Validando seguridad Genesis...» 229–262 ms → giro + «Validando se
+  ✓ B.sa.R   Super Admin: lecturas hasta la pantalla lista y la red en reposo · perfil 8 (identidad 4, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 2 · auth 1 · lista en 1458 ms (en la página 1053 ms)
+  ✓ B.sa.E   Super Admin: sin errores de página ni respuestas ≥400 inesperadas
+F7.2b · E2E de interfaz: 12/15 correctas · <repo>\.lab\f72b\ui\f72b-ui-boot-base-f72b3abc2c.json
+exit=1
+== 08:46:19 barrido servido base
+paquete servido: 9d29feb573b13b60f18ef381eaea2ffb7af1927b (esperado 9d29feb573b13b60f18ef381eaea2ffb7af1927b) apto=true
+BARRIDO uis068378: 36 pantallas medidas · limpieza: sin restos
+F7.1 · arneses servidos: ui-sweep-browser.mjs OK
+exit=0
+== 08:48:56 fin
+== 08:49:11 entrada base 4 (repite la 1, PGRST303)
+  ✗ X        ejecución del E2E · coach Élite: no llegó a la pantalla operativa (page.waitForURL: Timeout 60000ms exceeded.) · url / · respuestas ≥400: 401 GET /rest/v1/users_master, 401 GET /rest/v1/users_master · errores: ninguno
+F7.2b · E2E de interfaz: 4/5 correctas · <repo>\.lab\f72b\ui\f72b-ui-boot-base-f72b1ab08e.json
+exit=1
+== 08:50:35 entrada base 5 (repite la 4, PGRST303)
+  ✗ B.ce.I   coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 5 instancias · máx. 1 a la vez · giro en el botón 274–366 ms → anillo 453–505 ms → texto «Validando seguridad Genesis...» 524–558 ms → giro + «Validando
+  ✓ B.ce.R   coach Élite: lecturas hasta la pantalla lista y la red en reposo · perfil 8 (identidad 3, perfil de coach 3, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 2 · auth 1 · lista en 1275 ms (en la página 1028 ms)
+  ✗ B.a1.I   atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 5 instancias · máx. 1 a la vez · giro en el botón 58–143 ms → anillo 213–265 ms → texto «Validando seguridad Genesis...» 296–318 ms → giro + «Validando segurid
+  ✓ B.a1.R   atleta: lecturas hasta la pantalla lista y la red en reposo · perfil 8 (identidad 3, perfil de coach 2, perfil de atleta 3) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 2 · auth 1 · lista en 1034 ms (en la página 811 ms)
+  ✗ B.sa.I   Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 5 instancias · máx. 1 a la vez · giro en el botón 50–119 ms → anillo 172–206 ms → texto «Validando seguridad Genesis...» 226–260 ms → giro + «Validando se
+  ✓ B.sa.R   Super Admin: lecturas hasta la pantalla lista y la red en reposo · perfil 8 (identidad 4, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 2 · auth 1 · lista en 973 ms (en la página 716 ms)
+F7.2b · E2E de interfaz: 12/15 correctas · <repo>\.lab\f72b\ui\f72b-ui-boot-base-f72b195c1c.json
+exit=1
+== 08:53:04 entrada candidata 1
+  ✓ B.ce.I   coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 276–893 ms
+  ✓ B.ce.R   coach Élite: lecturas hasta la pantalla lista y la red en reposo · perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 1 · auth 1 · lista en 1327 ms (en la página 1011 ms)
+  ✓ B.a1.I   atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 56–762 ms
+  ✓ B.a1.R   atleta: lecturas hasta la pantalla lista y la red en reposo · perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1203 ms (en la página 837 ms)
+  ✓ B.sa.I   Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 49–535 ms
+  ✓ B.sa.R   Super Admin: lecturas hasta la pantalla lista y la red en reposo · perfil 6 (identidad 2, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1013 ms (en la página 662 ms)
+F7.2b · E2E de interfaz: 15/15 correctas · <repo>\.lab\f72b\ui\f72b-ui-boot-cand-f72b8d866c.json
+exit=0
+== 08:53:26 entrada candidata 2
+  ✓ B.ce.I   coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 312–966 ms
+  ✓ B.ce.R   coach Élite: lecturas hasta la pantalla lista y la red en reposo · perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 1 · auth 1 · lista en 1428 ms (en la página 1084 ms)
+  ✓ B.a1.I   atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 52–623 ms
+  ✓ B.a1.R   atleta: lecturas hasta la pantalla lista y la red en reposo · perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1013 ms (en la página 712 ms)
+  ✓ B.sa.I   Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 51–544 ms
+  ✓ B.sa.R   Super Admin: lecturas hasta la pantalla lista y la red en reposo · perfil 6 (identidad 2, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1030 ms (en la página 674 ms)
+F7.2b · E2E de interfaz: 15/15 correctas · <repo>\.lab\f72b\ui\f72b-ui-boot-cand-f72bcccfd6.json
+exit=0
+== 08:53:48 entrada candidata 3
+  ✗ B.ce.I   coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 0 instancias · máx. 0 a la vez ·
+  ✓ B.ce.R   coach Élite: lecturas hasta la pantalla lista y la red en reposo · perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 1 · auth 1 · lista en 1042 ms (en la página — ms)
+  ✓ B.a1.I   atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 52–595 ms
+  ✓ B.a1.R   atleta: lecturas hasta la pantalla lista y la red en reposo · perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1012 ms (en la página 677 ms)
+  ✓ B.sa.I   Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 60–547 ms
+  ✓ B.sa.R   Super Admin: lecturas hasta la pantalla lista y la red en reposo · perfil 6 (identidad 2, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1046 ms (en la página 663 ms)
+F7.2b · E2E de interfaz: 14/15 correctas · <repo>\.lab\f72b\ui\f72b-ui-boot-cand-f72b5df15b.json
+exit=1
+== 08:54:09 entrada candidata 4
+  ✓ B.ce.I   coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 348–609 ms
+  ✓ B.ce.R   coach Élite: lecturas hasta la pantalla lista y la red en reposo · perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 1 · auth 1 · lista en 1073 ms (en la página 719 ms)
+  ✓ B.a1.I   atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 56–621 ms
+  ✓ B.a1.R   atleta: lecturas hasta la pantalla lista y la red en reposo · perfil 5 (identidad 1, perfil de coach 2, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1046 ms (en la página 673 ms)
+  ✓ B.sa.I   Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez) · 1 instancias · máx. 1 a la vez · capa única de arranque 51–521 ms
+  ✓ B.sa.R   Super Admin: lecturas hasta la pantalla lista y la red en reposo · perfil 6 (identidad 2, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 1 · auth 1 · lista en 1004 ms (en la página 659 ms)
+F7.2b · E2E de interfaz: 15/15 correctas · <repo>\.lab\f72b\ui\f72b-ui-boot-cand-f72bb63e4e.json
+exit=0
+== 08:54:30 F7.1 Docker (CE3.MV corregido en el arnés)
+  ✗ AL.X       atleta Élite (móvil ES, marca crimson heredada): sin errores de consola ni respuestas HTTP >= 400 · Failed to load resource: the server responded with a status of 404 (Not Found) | POST /functions/v1/genesis-athlete-boundary 404 Function not found · entorno del laboratorio: 2 (Realtime/Edge no servidos)
+F7.1 · E2E de interfaz: 149/150 correctas · <repo>\.lab\f71\ui\f71-ui.json
+exit=1
+== 08:56:23 F7.1 revisión (CE3.MV corregido en el arnés)
+F7.1 · E2E de interfaz: 150/150 correctas · <repo>\.lab\f71\ui-review\f71-ui.json
+exit=0
+== 09:00:44 estado de revisión
+F7.2 revisión · estado del catálogo: f72
+  huella 245|82|46|65|6924d181ba9da364e8d5ff1015276359|e0995e2c01eea2db2a1e02e48b615382|fa3c0371504b20f2703e284bf6216b72|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70
+  versiones previa/F7.2 registradas: 20261206030000,20261207010000 · historial: 105 · cuentas f0-* residuales: 0
+exit=0
+F7.2 · instantánea comparada con la de 2026-12-08T07:53:38.980Z:
+  tablas previas: 68 · con cambios: ninguna · tablas nuevas: ninguna
+  cron: igual
+  huella del catálogo: igual
+exit=0
+cuentas QA sintéticas (f0-*@example.test, qa-*@example.com/.test): 19
+exit=0
+== 09:01:14 fin

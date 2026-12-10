@@ -1,0 +1,33 @@
+F7.4 · escala con 149 atletas en genesis-f7 · base bbea90c frente a c073345 (cdf3e3)
+  ✓ DEPS         sin dependencias nuevas (package.json y package-lock.json iguales a la base) · sin cambios
+  ✓ SEED         datos de escala: 149 atletas, 24 activas y 30 archivadas, 760 entregas (168 de la atleta del caso extremo) · {"athletes":149,"active":24,"archived":30,"awards":760,"heavy":168,"heavyUnseen":84} en 4.7 s
+  ✓ D13.overview HTTP directo COACH_OVERVIEW (24 activas, 30 archivadas, 10 recientes): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados · media 29.6 · p95 41.4 · máx 74.4 ms · 22898 B · errores 0 · agotados 0
+  ✓ D13.recipients HTTP directo COACH_RECIPIENTS (149 atletas, todos elegibles): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados · media 41.2 · p95 51.9 · máx 56.2 ms · 19471 B · errores 0 · agotados 0
+  ✓ D13.awards0  HTTP directo COACH_AWARDS página 0 (25 de 760): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados · media 35.8 · p95 55.7 · máx 59 ms · 11068 B · errores 0 · agotados 0
+  ✓ D13.awardsLast HTTP directo COACH_AWARDS última página (30): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados · media 44.4 · p95 72.7 · máx 83.9 ms · 4460 B · errores 0 · agotados 0
+  ✓ D13.mine     HTTP directo MY_BADGES (168 entregas de una atleta): media < 1 s, ninguna > 2 s, sin errores ni tiempos agotados · media 46.3 · p95 65.4 · máx 86 ms · 72439 B · errores 0 · agotados 0
+  ✓ RUN          3 recorridos por variante (coach y atleta) sin excepciones ni errores de página
+  ✓ REQ.load     inicio de sesión («Mi Tribu») con 149 atletas: la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos · peticiones base 13/13/13 → candidata 13/13/13
+  ✓ D11.load     inicio de sesión («Mi Tribu»): la candidata no añade lecturas duplicadas · base ninguna · candidata ninguna
+  ✓ REQ.today    «Hoy» con 149 atletas: la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos · peticiones base 2/2/2 → candidata 2/2/2
+  ✓ D11.today    «Hoy»: la candidata no añade lecturas duplicadas · base ninguna · candidata ninguna
+  ✓ REQ.board    tablero de flujo con 149 atletas: la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos · peticiones base 0/0/0 → candidata 0/0/0
+  ✓ D11.board    tablero de flujo: la candidata no añade lecturas duplicadas · base ninguna · candidata ninguna
+  ✓ REQ.analytics analítica con 149 atletas: la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos · peticiones base 1/1/1 → candidata 1/1/1
+  ✓ D11.analytics analítica: la candidata no añade lecturas duplicadas · base ninguna · candidata ninguna
+  ✓ REQ.roster   «Mi Tribu» con 149 atletas: la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos · peticiones base 0/0/0 → candidata 0/0/0
+  ✓ D11.roster   «Mi Tribu»: la candidata no añade lecturas duplicadas · base ninguna · candidata ninguna
+  ✓ REQ.reload   recarga con 149 atletas: la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos · peticiones base 12/12/12 → candidata 12/12/12
+  ✓ D11.reload   recarga: la candidata no añade lecturas duplicadas · base ninguna · candidata ninguna
+  ✓ REQ.portal   portal de la atleta (168 entregas): la candidata no añade peticiones, ni llamadas a la RPC de insignias ni sus fragmentos · peticiones base 16/16/16 → candidata 16/16/16
+  ✓ D11.portal   portal de la atleta: la candidata no añade lecturas duplicadas · base ninguna · candidata ninguna
+  ✓ OPEN.badges  «Insignias» con 149 atletas: una sola lectura (COACH_OVERVIEW), su fragmento y las 24 activas pintadas · COACH_OVERVIEW · 24 · 1 peticiones | COACH_OVERVIEW · 24 · 1 peticiones | COACH_OVERVIEW · 24 · 1 peticiones
+  ✓ OPEN.recipients «Otorgar»: una sola lectura (COACH_RECIPIENTS) y los 149 atletas en la lista, todos elegibles (política B) · COACH_RECIPIENTS · 149/149 | COACH_RECIPIENTS · 149/149 | COACH_RECIPIENTS · 149/149
+  ✓ OPEN.showcase «Mis insignias»: una sola lectura (MY_BADGES) y las 168 medallas pintadas, con las no vistas marcadas · MY_BADGES · 168 · nuevas 84 | MY_BADGES · 168 · nuevas 84 | MY_BADGES · 168 · nuevas 84
+  ✓ UI.badges    «Insignias»: tiempo de interfaz (respuesta → pintado) < 2 s, informado aparte de la red · interfaz media 121 ms (máx 131) · clic → respuesta (con la descarga del fragmento perezoso) media 435 ms · clic → listo media 556 ms (máx 598)
+  ✓ UI.recipients «Otorgar»: tiempo de interfaz (respuesta → pintado) < 2 s, informado aparte de la red · interfaz media 83 ms (máx 87) · clic → respuesta (con la descarga del fragmento perezoso) media 180.3 ms · clic → listo media 263.3 ms (máx 298)
+  ✓ UI.showcase  «Mis insignias»: tiempo de interfaz (respuesta → pintado) < 2 s, informado aparte de la red · interfaz media 236.7 ms (máx 243) · clic → respuesta (con la descarga del fragmento perezoso) media 185 ms · clic → listo media 421.7 ms (máx 443)
+  ✓ CLEAN        limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage) · sin diferencias
+  ✓ PROD         ninguna petición a producción ni a revisión · 0
+F7.4 · escala: 30/30 correctas · <repo>\.lab\f74\scale\cdf3e3\f74-scale-cdf3e3.json
+exit=0

@@ -1,0 +1,893 @@
+{
+  "target": "staging",
+  "at": "2026-12-09T12:34:44.984Z",
+  "report": [
+    {
+      "file": "10_evaluation_continuity.sql",
+      "ms": 3890,
+      "results": [
+        {
+          "id": "E.1",
+          "ok": true,
+          "seq": 1,
+          "detail": "SURVEY_PENDING",
+          "description": "Alta con programa y sin encuesta: siguiente paso SURVEY_PENDING"
+        },
+        {
+          "id": "E.1b",
+          "ok": true,
+          "seq": 2,
+          "detail": null,
+          "description": "Leer la evaluación no crea solicitudes ni respuestas (solo lectura)"
+        },
+        {
+          "id": "E.2",
+          "ok": true,
+          "seq": 3,
+          "detail": "OK:{\"latest\": {\"answers\": {\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz, avena\", \"meals\": \"4\", \"origin\": {\"kind\": \"SURVEY\"}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\", \"questionnaireVersion\": 2}, \"revision\": 1, \"answeredAt\": \"20",
+          "description": "El atleta responde la encuesta (SAVE)"
+        },
+        {
+          "id": "E.2b",
+          "ok": true,
+          "seq": 4,
+          "detail": "{\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz, avena\", \"meals\": \"4\", \"origin\": {\"kind\": \"SURVEY\"}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\", \"questionnaireVersion\": 2}",
+          "description": "La respuesta registra origen SURVEY y cuestionario v2, sin marcas copiadas"
+        },
+        {
+          "id": "E.2c",
+          "ok": true,
+          "seq": 5,
+          "detail": null,
+          "description": "La revisión crea su tarea de propuesta en el servidor (no depende del navegador)"
+        },
+        {
+          "id": "E.2d",
+          "ok": true,
+          "seq": 6,
+          "detail": "PREPARE_PROPOSAL",
+          "description": "Con respuestas válidas y tarea pendiente: PREPARE_PROPOSAL"
+        },
+        {
+          "id": "J.1",
+          "ok": true,
+          "seq": 7,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\", \"TRAINING\"], \"status\": \"PENDING_ATHLETE\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"Actualizar datos\", \"requested_at\": \"2026-12-09T12:34:34.033139+00:00\", \"submitted_at\": null}], \"profile\": {\"age\"",
+          "description": "J: el coach abrió una reevaluación sobre una encuesta válida sin propuesta"
+        },
+        {
+          "id": "J.2",
+          "ok": true,
+          "seq": 8,
+          "detail": "{\"answers\": {\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"huevo, arepa\", \"meals\": \"4\", \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\"}, \"revision\": 1, \"answeredAt\": \"2026-12-05T12:34:34.033139+00:00\"}",
+          "description": "J: el atleta recibe sus respuestas anteriores para precargar (no vuelve a escribirlas)"
+        },
+        {
+          "id": "J.3",
+          "ok": true,
+          "seq": 9,
+          "detail": "{\"survey\": {\"origin\": null, \"missing\": [], \"pending\": false, \"revision\": 1, \"requested\": true, \"answeredAt\": \"2026-12-05T12:34:34.033139+00:00\", \"requestedAt\": \"2026-12-04T12:34:34.033139+00:00\", \"answeredVersion\": 2, \"answeredRevision\": 1}, \"program\": {\"open\": true, \"focus\": \"BOTH\", \"endsAt\": \"2027-01-05T12:34:34.033139+00:00\", \"status\": \"ACTIVE\"}, \"nextStep\": \"REASSESSMENT_PENDING_ATHLETE\", \"proposal\": null, \"goalChange\": null, \"blockReason\": null, \"reassessment\": {\"scopes\": [\"NUTRITION\", \"TRAINING\"], \"status\": \"PENDING_ATHLETE\", \"requestedAt\": \"2026-12-09T12:34:34.033139+00:00\", \"submittedAt\": null}, \"questionnaireVersion\": 2}",
+          "description": "J: el siguiente paso es responder la reevaluación abierta"
+        },
+        {
+          "id": "J.4",
+          "ok": true,
+          "seq": 10,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\", \"TRAINING\"], \"status\": \"CANCELLED\", \"review_note\": \"No hace falta: ya hay encuesta válida\", \"reviewed_at\": \"2026-12-09T12:34:34.033139+00:00\", \"request_note\": \"Actualizar datos\", \"requested_at\": \"2026-12-09T12:34:",
+          "description": "J: el coach cancela la solicitud redundante"
+        },
+        {
+          "id": "J.5",
+          "ok": true,
+          "seq": 11,
+          "detail": "PREPARE_PROPOSAL",
+          "description": "J: sin solicitud abierta, el siguiente paso es preparar la propuesta con la encuesta existente"
+        },
+        {
+          "id": "J.6",
+          "ok": true,
+          "seq": 12,
+          "detail": "OK:{\"created\": true, \"proposal\": {\"id\": \"<uuid>\", \"state\": \"PENDING\", \"trace\": [{\"at\": \"2026-12-09T12:34:34.162403+00:00\", \"kind\": \"PREPARED\", \"actor\": \"9f1d6ef0-183d-4bb",
+          "description": "J: PREPARE crea la propuesta de la revisión 1 sin pedir otra encuesta"
+        },
+        {
+          "id": "C2.1",
+          "ok": true,
+          "seq": 13,
+          "detail": "{\"survey\": {\"origin\": null, \"missing\": [], \"pending\": true, \"revision\": 1, \"requested\": true, \"answeredAt\": null, \"requestedAt\": \"2026-12-09T12:34:34.033139+00:00\", \"answeredVersion\": null, \"answeredRevision\": null}, \"program\": null, \"nextStep\": \"SURVEY_WAITS_PROGRAM\", \"proposal\": null, \"goalChange\": null, \"blockReason\": \"NO_NUTRITION_PROGRAM\", \"reassessment\": null, \"questionnaireVersion\": 2}",
+          "description": "C2: alta sin programa; la encuesta «pendiente» espera un programa con nutrición"
+        },
+        {
+          "id": "C2.2",
+          "ok": true,
+          "seq": 14,
+          "detail": "SURVEY_WAITS_PROGRAM",
+          "description": "C2: el atleta ve el mismo siguiente paso en su panel"
+        },
+        {
+          "id": "E.3",
+          "ok": true,
+          "seq": 15,
+          "detail": "NO_COACH",
+          "description": "Sin coach asignado: NO_COACH (el atleta lo ve; nadie puede solicitar)"
+        },
+        {
+          "id": "E.3b",
+          "ok": true,
+          "seq": 16,
+          "detail": "ERR:42501:PROTOCOL_REASSESSMENT_FORBIDDEN",
+          "description": "Sin coach asignado: el antiguo coach no accede"
+        },
+        {
+          "id": "E.4",
+          "ok": true,
+          "seq": 17,
+          "detail": "NUTRITION_NOT_INCLUDED",
+          "description": "Programa solo de entrenamiento: NUTRITION_NOT_INCLUDED"
+        },
+        {
+          "id": "E.5",
+          "ok": true,
+          "seq": 18,
+          "detail": "{\"survey\": {\"origin\": null, \"missing\": [\"activityLevel\", \"trainingSessions\"], \"pending\": false, \"revision\": 1, \"requested\": true, \"answeredAt\": \"2026-12-05T12:34:34.033139+00:00\", \"requestedAt\": \"2026-12-04T12:34:34.033139+00:00\", \"answeredVersion\": 1, \"answeredRevision\": 1}, \"program\": {\"open\": true, \"focus\": \"BOTH\", \"endsAt\": \"2027-01-05T12:34:34.033139+00:00\", \"status\": \"ACTIVE\"}, \"nextStep\": \"COMPLETE_MISSING\", \"proposal\": null, \"goalChange\": null, \"blockReason\": null, \"reassessment\": null, \"questionnaireVersion\": 2}",
+          "description": "Respuesta del cuestionario v1: se conserva y solo faltan actividad y sesiones (COMPLETE_MISSING)"
+        },
+        {
+          "id": "E.5b",
+          "ok": true,
+          "seq": 19,
+          "detail": "OK:{\"latest\": {\"answers\": {\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz, avena\", \"meals\": \"4\", \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\"}, \"revision\": 1, \"answeredAt\": \"2026-12-05T12:34:34.033139+00:00\"}, \"missing\": [\"activityLevel\", \"trainingSessions\"], \"pending\": false, \"profile\"",
+          "description": "La encuesta informa versión 2 y los datos que faltan"
+        },
+        {
+          "id": "E.6",
+          "ok": true,
+          "seq": 20,
+          "detail": "OK:{\"latest\": {\"answers\": {\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz, avena\", \"meals\": \"4\", \"origin\": {\"kind\": \"ACTIVITY_UPDATE\", \"fromRevision\": 1}, \"schedule\": \"Mañanas\", \"allergies",
+          "description": "Actualización parcial: solo la actividad, nueva revisión con origen ACTIVITY_UPDATE y la anterior intacta"
+        },
+        {
+          "id": "E.6b",
+          "ok": true,
+          "seq": 21,
+          "detail": "PREPARE_PROPOSAL",
+          "description": "Tras completar el dato nuevo: PREPARE_PROPOSAL"
+        },
+        {
+          "id": "E.7",
+          "ok": true,
+          "seq": 22,
+          "detail": null,
+          "description": "Leer varias veces (actualización cosmética de la app) no abre solicitudes nuevas"
+        },
+        {
+          "id": "E.8",
+          "ok": true,
+          "seq": 23,
+          "detail": null,
+          "description": "Fixture: el atleta A tiene un plan nutricional aprobado y seleccionado"
+        },
+        {
+          "id": "E.9",
+          "ok": true,
+          "seq": 24,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\", \"TRAINING\"], \"status\": \"PENDING_ATHLETE\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"Actualización completa\", \"requested_at\": \"2026-12-09T12:34:34.033139+00:00\", \"submitted_at\": null}], \"profile\": ",
+          "description": "Reevaluación completa solicitada por el coach asignado"
+        },
+        {
+          "id": "E.9b",
+          "ok": true,
+          "seq": 25,
+          "detail": null,
+          "description": "Un único aviso individual al atleta, con el texto acordado y enlace a su perfil"
+        },
+        {
+          "id": "E.10",
+          "ok": true,
+          "seq": 26,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_ALREADY_OPEN",
+          "description": "Solicitud duplicada: ALREADY_OPEN"
+        },
+        {
+          "id": "E.11",
+          "ok": true,
+          "seq": 27,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_REASSESSMENT_OPEN",
+          "description": "Segundo canal: reabrir la encuesta con la reevaluación abierta se rechaza"
+        },
+        {
+          "id": "E.11b",
+          "ok": true,
+          "seq": 28,
+          "detail": "ERR:P0001:GOAL_CHANGE_REASSESSMENT_OPEN",
+          "description": "Segundo canal: el cambio de objetivo no se abre con la reevaluación nutricional abierta"
+        },
+        {
+          "id": "E.12",
+          "ok": true,
+          "seq": 29,
+          "detail": "{\"survey\": {\"origin\": {\"kind\": \"SURVEY\"}, \"missing\": [], \"pending\": false, \"revision\": 1, \"requested\": true, \"answeredAt\": \"2026-12-09T12:34:34.033139+00:00\", \"requestedAt\": \"2026-12-09T12:34:34.033139+00:00\", \"answeredVersion\": 2, \"answeredRevision\": 1}, \"program\": {\"open\": true, \"focus\": \"BOTH\", \"endsAt\": \"2027-01-05T12:34:34.033139+00:00\", \"status\": \"ACTIVE\"}, \"nextStep\": \"REASSESSMENT_PENDING_ATHLETE\", \"proposal\": {\"state\": \"PENDING\", \"current\": true, \"blockReason\": null, \"surveyRevision\": 1}, \"goalChange\": null, \"blockReason\": null, \"reassessment\": {\"scopes\": [\"NUTRITION\", \"TRAINING\"], \"status\": \"PENDING_ATHLETE\", \"requestedAt\": \"2026-12-09T12:34:34.033139+00:00\", \"submittedAt\": null}, \"questionnaireVersion\": 2}",
+          "description": "El atleta ve la solicitud pendiente y sus respuestas previas para precargar"
+        },
+        {
+          "id": "E.13",
+          "ok": true,
+          "seq": 30,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\", \"TRAINING\"], \"status\": \"PENDING_COACH\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"Actualización completa\", \"requested_at\": \"2026-12-09T12:34:34.033139+00:00\", \"submitted_at\": \"2026-12-09T12:34:34.",
+          "description": "El atleta envía la evaluación revisada"
+        },
+        {
+          "id": "E.13b",
+          "ok": true,
+          "seq": 31,
+          "detail": "REASSESSMENT_PENDING_COACH",
+          "description": "Esperando al coach: REASSESSMENT_PENDING_COACH"
+        },
+        {
+          "id": "E.13c",
+          "ok": true,
+          "seq": 32,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_REPLACE_FORBIDDEN",
+          "description": "Reemplazar una solicitud ya respondida se rechaza (no se descartan respuestas)"
+        },
+        {
+          "id": "E.14",
+          "ok": true,
+          "seq": 33,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\", \"TRAINING\"], \"status\": \"APPROVED\", \"review_note\": \"Aprobada\", \"reviewed_at\": \"2026-12-09T12:34:34.033139+00:00\", \"request_note\": \"Actualización completa\", \"requested_at\": \"2026-12-09T12:34:34.033139+00:00\", \"submi",
+          "description": "El coach aprueba la reevaluación"
+        },
+        {
+          "id": "E.15",
+          "ok": true,
+          "seq": 34,
+          "detail": "{\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pescado, quinoa\", \"meals\": \"4\", \"origin\": {\"kind\": \"REASSESSMENT\", \"request\": \"<uuid>\"}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\", \"questionnaireVersion\": 2}",
+          "description": "Aprobar crea una revisión nueva con origen REASSESSMENT; las anteriores quedan intactas"
+        },
+        {
+          "id": "E.16",
+          "ok": true,
+          "seq": 35,
+          "detail": null,
+          "description": "El plan vigente sigue seleccionado y el borrador del coach no cambia"
+        },
+        {
+          "id": "E.17",
+          "ok": true,
+          "seq": 36,
+          "detail": null,
+          "description": "Objetivo, medidas, alta, rutina y estado global no cambian"
+        },
+        {
+          "id": "E.17b",
+          "ok": true,
+          "seq": 37,
+          "detail": null,
+          "description": "La nueva revisión crea su tarea de propuesta; la anterior queda reemplazada, no borrada"
+        },
+        {
+          "id": "E.18",
+          "ok": true,
+          "seq": 38,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\", \"TRAINING\"], \"status\": \"APPROVED\", \"review_note\": \"Aprobada\", \"reviewed_at\": \"2026-12-09T12:34:34.033139+00:00\", ",
+          "description": "Reemplazo: la anterior queda CANCELADA con nota y hay una sola solicitud abierta con el nuevo alcance"
+        },
+        {
+          "id": "E.19",
+          "ok": true,
+          "seq": 39,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_STALE",
+          "description": "Respuesta desde una pestaña antigua (solicitud reemplazada): STALE"
+        },
+        {
+          "id": "E.20",
+          "ok": true,
+          "seq": 40,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_REASSESSMENT_OPEN",
+          "description": "Encuesta directa con la reevaluación abierta (pestaña antigua): rechazada con código accionable"
+        },
+        {
+          "id": "E.21",
+          "ok": true,
+          "seq": 41,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_STALE",
+          "description": "Respuesta tardía tras cancelar: STALE"
+        },
+        {
+          "id": "E.22",
+          "ok": true,
+          "seq": 42,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"status\": \"PENDING_ATHLETE\", \"review_note\": null, \"reviewed_at\": null, \"requested_at\": \"2026-12-09T12:34:34.033139+00:00\", \"previous_goal\": \"Recomposición\", \"proposed_goal\": null}], \"profile\": {\"age\": 30, \"goal\": \"Recomposición\", \"gender",
+          "description": "Cambio de objetivo abierto por su flujo propio"
+        },
+        {
+          "id": "E.22b",
+          "ok": true,
+          "seq": 43,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_GOAL_CHANGE_OPEN",
+          "description": "Con un cambio de objetivo abierto, la reevaluación nutricional se rechaza"
+        },
+        {
+          "id": "E.22c",
+          "ok": true,
+          "seq": 44,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\", \"TRAINING\"], \"status\": \"APPROVED\", \"review_note\": \"Aprobada\", \"reviewed_at\": \"2026-12-09T12:34:34.033139+00:00\", ",
+          "description": "Con un cambio de objetivo abierto, una reevaluación solo de entrenamiento sí se admite"
+        },
+        {
+          "id": "E.22d",
+          "ok": true,
+          "seq": 45,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_GOAL_CHANGE_OPEN",
+          "description": "Reabrir la encuesta con un cambio de objetivo abierto se rechaza"
+        },
+        {
+          "id": "E.23",
+          "ok": true,
+          "seq": 46,
+          "detail": "ERR:42501:PROTOCOL_REASSESSMENT_FORBIDDEN",
+          "description": "Otro coach no lee la evaluación"
+        },
+        {
+          "id": "E.23b",
+          "ok": true,
+          "seq": 47,
+          "detail": "ERR:42501:PROTOCOL_REASSESSMENT_FORBIDDEN",
+          "description": "Otro coach no reemplaza ni cancela"
+        },
+        {
+          "id": "E.23c",
+          "ok": true,
+          "seq": 48,
+          "detail": "ERR:42501:PROTOCOL_REASSESSMENT_FORBIDDEN",
+          "description": "Otro atleta no lee la evaluación ajena"
+        },
+        {
+          "id": "E.23d",
+          "ok": true,
+          "seq": 49,
+          "detail": "ERR:42501:PROTOCOL_REASSESSMENT_COACH_REQUIRED",
+          "description": "El atleta no puede solicitar ni reemplazar"
+        },
+        {
+          "id": "E.24",
+          "ok": true,
+          "seq": 50,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\"], \"status\": \"PENDING_ATHLETE\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"Actualizar\", \"requested_at\": \"2026-12-09T12:34:34.033139+00:00\", \"submitted_at\": null}], \"profile\": {\"age\": 30, \"goal\": \"Rec",
+          "description": "Licencia Ignición: puede solicitar actualización (permiso vigente, sin cambios)"
+        },
+        {
+          "id": "E.24b",
+          "ok": true,
+          "seq": 51,
+          "detail": "COACH_READ_ONLY|PROPOSAL_BLOCKED",
+          "description": "Licencia Ignición: la propuesta automática sigue bloqueada (COACH_READ_ONLY), sin capacidad nueva"
+        },
+        {
+          "id": "E.24c",
+          "ok": true,
+          "seq": 52,
+          "detail": "ERR:42501:GENESIS_PROPOSAL_FORBIDDEN",
+          "description": "Licencia Ignición: PREPARE sigue prohibido"
+        },
+        {
+          "id": "E.25",
+          "ok": true,
+          "seq": 53,
+          "detail": "ERR:42501:PROTOCOL_REASSESSMENT_FORBIDDEN",
+          "description": "Reasignado: el coach anterior pierde el acceso"
+        },
+        {
+          "id": "E.25b",
+          "ok": true,
+          "seq": 54,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\"], \"status\": \"PENDING_COACH\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"Antes de reasignar\", \"requested_at\": \"2026-12-09T12:34:34.033139+00:00\", \"submitted_at\": \"2026-12-09T12:34:34.033139+00:00\"}],",
+          "description": "Reasignado: el atleta todavía puede responder la solicitud abierta"
+        },
+        {
+          "id": "E.25c",
+          "ok": true,
+          "seq": 55,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_ASSIGNMENT_CHANGED",
+          "description": "Reasignado: el nuevo coach no puede aprobar una solicitud de otro coach"
+        },
+        {
+          "id": "E.25d",
+          "ok": true,
+          "seq": 56,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\"], \"status\": \"CANCELLED\", \"review_note\": \"Cierro la anterior\", \"reviewed_at\": \"2026-12-09T12:34:34.033139+00:00\", \"request_note\": \"Antes de reasignar\", \"requested_at\": \"2026-12-09T12:34:34.033139+00:00\", \"submitted_",
+          "description": "Reasignado: el nuevo coach puede cerrarla y pedir la suya"
+        },
+        {
+          "id": "N.1",
+          "ok": true,
+          "seq": 57,
+          "detail": "REASSESSMENT_PENDING_ATHLETE",
+          "description": "N: encuesta inicial pendiente y reevaluación abierta: un solo siguiente paso (responder la reevaluación)"
+        },
+        {
+          "id": "N.2",
+          "ok": true,
+          "seq": 58,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_REASSESSMENT_OPEN",
+          "description": "N: responder por el segundo canal se rechaza con un código accionable (no se duplican respuestas)"
+        },
+        {
+          "id": "N.3",
+          "ok": true,
+          "seq": 59,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\", \"TRAINING\", \"WOMENS_PERFORMANCE\"], \"status\": \"PENDING_COACH\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"Evaluación completa\", \"requested_at\": \"2026-12-09T12:34:34.033139+00:00\", \"submitted_at\": \"2",
+          "description": "N: envía la reevaluación (nutrición, entrenamiento y Women’s)"
+        },
+        {
+          "id": "N.4",
+          "ok": true,
+          "seq": 60,
+          "detail": null,
+          "description": "N: al aprobar, la encuesta inicial queda respondida por esa revisión y nace su propuesta"
+        },
+        {
+          "id": "N.5",
+          "ok": true,
+          "seq": 61,
+          "detail": "PREPARE_PROPOSAL",
+          "description": "N: siguiente paso PREPARE_PROPOSAL (sin volver a preguntar)"
+        },
+        {
+          "id": "S.1",
+          "ok": true,
+          "seq": 62,
+          "detail": "OK:PENDING_AUDIT",
+          "description": "Semáforo: NEW → En auditoría (coach)"
+        },
+        {
+          "id": "S.2",
+          "ok": true,
+          "seq": 63,
+          "detail": "OK:APPROVED",
+          "description": "Semáforo: En auditoría → Aprobado (coach)"
+        },
+        {
+          "id": "S.3",
+          "ok": true,
+          "seq": 64,
+          "detail": "ERR:42501:GENESIS_ROUTINE_RESET_RETIRED",
+          "description": "Semáforo: volver a NEW desde la interfaz se rechaza (ya no es un reinicio)"
+        },
+        {
+          "id": "S.4",
+          "ok": true,
+          "seq": 65,
+          "detail": "OK:PENDING_AUDIT",
+          "description": "Semáforo: Aprobado → En auditoría sigue permitido"
+        },
+        {
+          "id": "S.5",
+          "ok": true,
+          "seq": 66,
+          "detail": "ERR:42501:GENESIS_ROUTINE_RESET_RETIRED",
+          "description": "Semáforo: el atleta tampoco puede volver a NEW"
+        },
+        {
+          "id": "S.6",
+          "ok": true,
+          "seq": 67,
+          "detail": null,
+          "description": "Semáforo: una escritura de servicio (sin sesión) no cambia de comportamiento"
+        },
+        {
+          "id": "P.1",
+          "ok": true,
+          "seq": 68,
+          "detail": null,
+          "description": "Ninguna respuesta se borró en toda la suite"
+        },
+        {
+          "id": "P.2",
+          "ok": true,
+          "seq": 69,
+          "detail": null,
+          "description": "Las solicitudes cerradas se conservan como historial"
+        }
+      ]
+    },
+    {
+      "file": "20_answers_contract.sql",
+      "ms": 4082,
+      "results": [
+        {
+          "id": "A.1",
+          "ok": true,
+          "seq": 1,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\"], \"status\": \"PENDING_COACH\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"EVAL.5 solicitud\", \"reques",
+          "description": "Solo nutrición con entrenamiento vacío (forma de EV-15): se envía, se guarda solo «nutrition» y sin base de entrenamiento"
+        },
+        {
+          "id": "A.1b",
+          "ok": true,
+          "seq": 2,
+          "detail": "activityLevel,allergies,avoid,foods,goal,meals,schedule,trainingSessions",
+          "description": "La nutrición guardada tiene exactamente los ocho campos del cuestionario"
+        },
+        {
+          "id": "A.2",
+          "ok": true,
+          "seq": 3,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\"], \"status\": \"PENDING_COACH\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"EVAL.5 solicitud\", \"reques",
+          "description": "Interfaz anterior (todos los módulos con valores por defecto): sigue funcionando y se guarda solo lo solicitado"
+        },
+        {
+          "id": "A.3",
+          "ok": true,
+          "seq": 4,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"TRAINING\"], \"status\": \"PENDING_COACH\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"EVAL.5 solicitud\", \"request",
+          "description": "Solo entrenamiento con nutrición vacía: se envía, se guarda solo «training» con sus cinco campos"
+        },
+        {
+          "id": "A.3b",
+          "ok": true,
+          "seq": 5,
+          "detail": "{\"experience\": \"INTERMEDIATE\", \"safetyNote\": \"Base editable: el coach debe validar técnica, tolerancia, limitaciones y progresión antes de aprobar una rutina.\", \"goalDeclared\": \"Sin definir\", \"sessionMinutes\": 45, \"suggestedSplit\": \"Superior / inferior con día accesorio\", \"sessionsPerWeek\": 5, \"exerciseLibraryPrompt\": \"Usa la biblioteca de ejercicios para elegir movimientos compatibles con la experiencia, equipamiento, limitaciones y objetivo declarados.\"}",
+          "description": "La base de entrenamiento usa los días y minutos declarados (antes se imponía el 3 por defecto de nutrición)"
+        },
+        {
+          "id": "A.4",
+          "ok": true,
+          "seq": 6,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\", \"TRAINING\"], \"status\": \"PENDING_COACH\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"EVAL.5 solicit",
+          "description": "Ambos módulos: se guardan los dos y la base usa las sesiones de nutrición (regla previa conservada)"
+        },
+        {
+          "id": "A.5a",
+          "ok": true,
+          "seq": 7,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_NUTRITION_INVALID",
+          "description": "Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_NUTRITION_INVALID"
+        },
+        {
+          "id": "A.5b",
+          "ok": true,
+          "seq": 8,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_NUTRITION_INVALID",
+          "description": "Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_NUTRITION_INVALID"
+        },
+        {
+          "id": "A.5c",
+          "ok": true,
+          "seq": 9,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_NUTRITION_INVALID",
+          "description": "Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_NUTRITION_INVALID"
+        },
+        {
+          "id": "A.5d",
+          "ok": true,
+          "seq": 10,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_TRAINING_INVALID",
+          "description": "Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_TRAINING_INVALID"
+        },
+        {
+          "id": "A.5e",
+          "ok": true,
+          "seq": 11,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_TRAINING_INVALID",
+          "description": "Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_TRAINING_INVALID"
+        },
+        {
+          "id": "A.5f",
+          "ok": true,
+          "seq": 12,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_TRAINING_INVALID",
+          "description": "Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_TRAINING_INVALID"
+        },
+        {
+          "id": "A.5g",
+          "ok": true,
+          "seq": 13,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_ANSWERS_INVALID",
+          "description": "Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_ANSWERS_INVALID"
+        },
+        {
+          "id": "A.5h",
+          "ok": true,
+          "seq": 14,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_ANSWERS_INVALID",
+          "description": "Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_ANSWERS_INVALID"
+        },
+        {
+          "id": "A.5i",
+          "ok": true,
+          "seq": 15,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_ANSWERS_INVALID",
+          "description": "Módulo solicitado vacío o ausente → PROTOCOL_REASSESSMENT_ANSWERS_INVALID"
+        },
+        {
+          "id": "A.5z",
+          "ok": true,
+          "seq": 16,
+          "detail": "{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\", \"TRAINING\"], \"status\": \"PENDING_ATHLETE\", \"answers\": null, \"coach_id\": \"<uuid>\", \"revision\": 1, \"athlete_id\": \"<uuid>\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"EVAL.5 solicitud\", \"requested_at\": \"2026-12-09T12:34:41.235661+00:00\", \"submitted_at\": null, \"training_base\": null, \"before_profile\": {\"age\": 30, \"goal\": \"Recomposición\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70, \"injuries\": \"Ninguna\", \"onboarded\": true, \"routineStatus\": \"NEW\"}}",
+          "description": "Tras los rechazos la solicitud sigue abierta, sin respuestas y con la misma revisión"
+        },
+        {
+          "id": "A.6",
+          "ok": true,
+          "seq": 17,
+          "detail": "28 de 28",
+          "description": "Valores manipulados o mal formados en módulos solicitados: cada uno se rechaza con el error de su módulo"
+        },
+        {
+          "id": "A.6b",
+          "ok": true,
+          "seq": 18,
+          "detail": null,
+          "description": "Ningún rechazo deja respuestas ni cambia la solicitud"
+        },
+        {
+          "id": "A.7",
+          "ok": true,
+          "seq": 19,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\", \"TRAINING\"], \"status\": \"PENDING_COACH\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"EVAL.5 solicit",
+          "description": "Claves inyectadas (origen, versión, marcas, módulos no pedidos): se descartan; solo los campos conocidos"
+        },
+        {
+          "id": "A.7b",
+          "ok": true,
+          "seq": 20,
+          "detail": "{\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz, avena\", \"meals\": \"4\", \"origin\": {\"kind\": \"REASSESSMENT\", \"request\": \"<uuid>\"}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\", \"questionnaireVersion\": 2}",
+          "description": "Al aprobar, la revisión nueva lleva el origen y la versión del servidor, sin claves inyectadas"
+        },
+        {
+          "id": "A.8",
+          "ok": true,
+          "seq": 21,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_ANSWERS_INVALID",
+          "description": "Carga de más de 12 000 caracteres: rechazada (ANSWERS_INVALID)"
+        },
+        {
+          "id": "A.9",
+          "ok": true,
+          "seq": 22,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\"], \"status\": \"PENDING_COACH\", \"review_note\": null, \"reviewed_at\": null, \"request_note\": \"EVAL.5 solicitud\", \"reques",
+          "description": "Comidas y sesiones como número JSON: aceptadas y guardadas tal cual (compatibilidad)"
+        },
+        {
+          "id": "A.10",
+          "ok": true,
+          "seq": 23,
+          "detail": "ERR:42501:PROTOCOL_REASSESSMENT_SUBMIT_FORBIDDEN",
+          "description": "El coach no puede enviar las respuestas del atleta (42501)"
+        },
+        {
+          "id": "A.10b",
+          "ok": true,
+          "seq": 24,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_STALE",
+          "description": "Revisión antigua o manipulada: STALE"
+        },
+        {
+          "id": "A.10c",
+          "ok": true,
+          "seq": 25,
+          "detail": "ERR:P0001:PROTOCOL_REASSESSMENT_STALE",
+          "description": "Un atleta no puede enviar la solicitud de otro"
+        },
+        {
+          "id": "A.11",
+          "ok": true,
+          "seq": 26,
+          "detail": "OK:{\"history\": [{\"id\": \"<uuid>\", \"scopes\": [\"NUTRITION\"], \"status\": \"APPROVED\", \"review_note\": \"Aprobada\", \"reviewed_at\": \"2026-12-09T12:34:41.235661+00:00\", \"request_not",
+          "description": "Fila anterior con módulos no pedidos: se aprueba; la precarga de entrenamiento no la usa (no se pidió)"
+        },
+        {
+          "id": "A.12",
+          "ok": true,
+          "seq": 27,
+          "detail": null,
+          "description": "Base de entrenamiento con vacíos, texto, nulos o tipos raros: valores por defecto, sin excepción"
+        },
+        {
+          "id": "A.12b",
+          "ok": true,
+          "seq": 28,
+          "detail": null,
+          "description": "Reproducción de EV-15 (función IMMUTABLE en rama CASE no tomada con vacíos): ya no falla"
+        },
+        {
+          "id": "A.13",
+          "ok": true,
+          "seq": 29,
+          "detail": null,
+          "description": "Ningún envío de esta suite terminó en 22P02 ni en un error sin código propio"
+        },
+        {
+          "id": "Q.0",
+          "ok": true,
+          "seq": 30,
+          "detail": "PREPARE_PROPOSAL",
+          "description": "Fixture: respuesta completa v2, plan aprobado y seleccionado; nada falta"
+        },
+        {
+          "id": "Q.1",
+          "ok": true,
+          "seq": 31,
+          "detail": "{\"latest\": {\"answers\": {\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz, avena\", \"meals\": \"4\", \"origin\": {\"kind\": \"SURVEY\"}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\", \"questionnaireVersion\": 2}, \"revision\": 1, \"answeredAt\": \"2026-12-05T12:34:41.235661+00:00\"}, \"missing\": [], \"pending\": false, \"profile\": {\"age\": 30, \"goal\": \"Recomposición\", \"gender\": \"Masculino\", \"height\": 175, \"weight\": 70}, \"revision\": 1, \"profileGoal\": \"Recomposición\", \"goalChangeOpen\": false, \"reassessmentOpen\": false, \"legacyPreferences\": null, \"questionnaireVersion\": 3}",
+          "description": "Cosmético (versión 3 sin pregunta nueva): mismo siguiente paso, nada falta, la encuesta no se reabre"
+        },
+        {
+          "id": "Q.1b",
+          "ok": true,
+          "seq": 32,
+          "detail": null,
+          "description": "Cosmético: ninguna solicitud ni aviso; respuestas y plan vigente intactos"
+        },
+        {
+          "id": "Q.1c",
+          "ok": true,
+          "seq": 33,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_NOTHING_MISSING",
+          "description": "Cosmético: «completar lo que falta» no tiene nada que pedir"
+        },
+        {
+          "id": "Q.2",
+          "ok": true,
+          "seq": 34,
+          "detail": "{\"survey\": {\"origin\": {\"kind\": \"SURVEY\"}, \"missing\": [\"sleepHours\"], \"pending\": false, \"revision\": 1, \"requested\": true, \"answeredAt\": \"2026-12-05T12:34:41.235661+00:00\", \"requestedAt\": \"2026-12-04T12:34:41.235661+00:00\", \"answeredVersion\": 2, \"answeredRevision\": 1}, \"program\": {\"open\": true, \"focus\": \"BOTH\", \"endsAt\": \"2027-01-05T12:34:41.235661+00:00\", \"status\": \"ACTIVE\"}, \"nextStep\": \"COMPLETE_MISSING\", \"proposal\": null, \"goalChange\": null, \"blockReason\": null, \"reassessment\": null, \"questionnaireVersion\": 3}",
+          "description": "Pregunta nueva necesaria: siguiente paso COMPLETE_MISSING y falta SOLO el dato nuevo"
+        },
+        {
+          "id": "Q.2b",
+          "ok": true,
+          "seq": 35,
+          "detail": null,
+          "description": "Pregunta nueva: no se abre solicitud ni se envía aviso por sí sola; respuestas y plan intactos"
+        },
+        {
+          "id": "Q.2c",
+          "ok": true,
+          "seq": 36,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_INVALID",
+          "description": "Aportar un dato que no falta (reescribir otra respuesta): rechazado"
+        },
+        {
+          "id": "Q.2d",
+          "ok": true,
+          "seq": 37,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_INVALID",
+          "description": "Sin datos: rechazado"
+        },
+        {
+          "id": "Q.2e",
+          "ok": true,
+          "seq": 38,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_INVALID",
+          "description": "Valor fuera de la regla del cuestionario: rechazado"
+        },
+        {
+          "id": "Q.2f",
+          "ok": true,
+          "seq": 39,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_INVALID",
+          "description": "Valor no escalar: rechazado"
+        },
+        {
+          "id": "Q.2g",
+          "ok": true,
+          "seq": 40,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_STALE",
+          "description": "Revisión antigua: STALE"
+        },
+        {
+          "id": "Q.2h",
+          "ok": true,
+          "seq": 41,
+          "detail": "ERR:42501:NUTRITION_SURVEY_OWNER_REQUIRED",
+          "description": "El coach no completa por el atleta (42501)"
+        },
+        {
+          "id": "Q.2i",
+          "ok": true,
+          "seq": 42,
+          "detail": null,
+          "description": "Tras los rechazos nada cambió"
+        },
+        {
+          "id": "Q.3",
+          "ok": true,
+          "seq": 43,
+          "detail": "{\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz, avena\", \"meals\": \"4\", \"origin\": {\"kind\": \"MISSING_UPDATE\", \"fields\": [\"sleepHours\"], \"fromRevision\": 1}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"sleepHours\": \"8\", \"activityLevel\": \"MODERATE\", \"trainingSessions\": \"3\", \"questionnaireVersion\": 3}",
+          "description": "Completar lo que falta: nueva revisión con el dato nuevo, origen MISSING_UPDATE y versión vigente"
+        },
+        {
+          "id": "Q.3b",
+          "ok": true,
+          "seq": 44,
+          "detail": null,
+          "description": "El resto de respuestas se conserva tal cual y la revisión anterior no cambia"
+        },
+        {
+          "id": "Q.3c",
+          "ok": true,
+          "seq": 45,
+          "detail": null,
+          "description": "Plan vigente intacto (misma versión y revisión de selección); sin solicitudes ni avisos al atleta"
+        },
+        {
+          "id": "Q.3d",
+          "ok": true,
+          "seq": 46,
+          "detail": "PREPARE_PROPOSAL",
+          "description": "La revisión nueva sigue el camino normal: su tarea de propuesta existe y el siguiente paso ya no es COMPLETE_MISSING"
+        },
+        {
+          "id": "Q.4",
+          "ok": true,
+          "seq": 47,
+          "detail": null,
+          "description": "Fixture restaurado: definiciones originales del cuestionario (huella exacta)"
+        },
+        {
+          "id": "Q.5",
+          "ok": true,
+          "seq": 48,
+          "detail": "[\"activityLevel\", \"trainingSessions\"]",
+          "description": "v1: faltan exactamente actividad y sesiones"
+        },
+        {
+          "id": "Q.5b",
+          "ok": true,
+          "seq": 49,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_INVALID",
+          "description": "Aportar solo una parte de lo que falta: rechazado (la revisión debe quedar completa)"
+        },
+        {
+          "id": "Q.5c",
+          "ok": true,
+          "seq": 50,
+          "detail": "{\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz, avena\", \"meals\": \"4\", \"origin\": {\"kind\": \"MISSING_UPDATE\", \"fields\": [\"activityLevel\", \"trainingSessions\"], \"fromRevision\": 1}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"LIGHT\", \"trainingSessions\": \"2\", \"questionnaireVersion\": 2}",
+          "description": "v1 completada: revisión 2 MISSING_UPDATE v2 con el resto intacto; revisión 1 sin cambios; siguiente paso PREPARE_PROPOSAL"
+        },
+        {
+          "id": "Q.6",
+          "ok": true,
+          "seq": 51,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_REASSESSMENT_OPEN",
+          "description": "Con reevaluación nutricional abierta: se responde por ella (REASSESSMENT_OPEN)"
+        },
+        {
+          "id": "Q.6b",
+          "ok": true,
+          "seq": 52,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_GOAL_CHANGE_OPEN",
+          "description": "Con cambio de objetivo abierto: rechazado (GOAL_CHANGE_OPEN)"
+        },
+        {
+          "id": "Q.6c",
+          "ok": true,
+          "seq": 53,
+          "detail": "ERR:P0001:NUTRITION_SURVEY_STALE",
+          "description": "Con la encuesta reabierta por el coach: se responde completa (STALE aquí)"
+        },
+        {
+          "id": "Q.7",
+          "ok": true,
+          "seq": 54,
+          "detail": "{\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz, avena\", \"meals\": \"4\", \"origin\": {\"kind\": \"ACTIVITY_UPDATE\", \"fromRevision\": 1}, \"schedule\": \"Mañanas\", \"allergies\": \"Ninguna\", \"activityLevel\": \"LIGHT\", \"trainingSessions\": \"2\", \"questionnaireVersion\": 2}",
+          "description": "UPDATE_ACTIVITY: revisión ACTIVITY_UPDATE con el resto intacto y, completa, con la versión vigente"
+        },
+        {
+          "id": "Q.8",
+          "ok": true,
+          "seq": 55,
+          "detail": "{\"goal\": \"Bajar grasa\", \"avoid\": \"\", \"foods\": \"pollo, arroz, avena\", \"meals\": \"4\", \"origin\": {\"kind\": \"MISSING_UPDATE\", \"fields\": [\"schedule\"], \"fromRevision\": 1}, \"schedule\": \"Tardes\", \"allergies\": \"Ninguna\", \"activityLevel\": \"MODERATE\", \"activitySource\": {\"revision\": 1, \"inherited\": true}, \"trainingSessions\": \"3\", \"questionnaireVersion\": 2}",
+          "description": "Falta otro dato: se aporta solo ese y la actividad heredada conserva su marca"
+        },
+        {
+          "id": "Q.9",
+          "ok": true,
+          "seq": 56,
+          "detail": null,
+          "description": "Ningún rechazo del cuestionario terminó en una excepción sin código propio"
+        }
+      ]
+    }
+  ]
+}

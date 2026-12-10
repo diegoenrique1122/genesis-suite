@@ -1,0 +1,133 @@
+PASS K0 | paquete de esta copia (e5af528): apunta a revisión y no a producción | esperado: true/false | observado: true/false
+PASS A1.0 | genesis-qa-athlete-1191595a: perfil pendiente en el servidor (sin alta, sin coach, sin nombre) | esperado: false/null/null | observado: false/null/null
+PASS A1.1 | inicio de sesión (enlace mágico al portal) → cuestionario inicial, paso 1, sin respuestas anteriores (código y nombre vacíos) | esperado: /client/onboarding/true/0/0 | observado: /client/onboarding/true/0/0
+PASS A1.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS A1.2 | recarga → sigue en el cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A1.3.1 | panel antiguo o app abierta directamente (/client) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A1.3.2 | panel antiguo o app abierta directamente (/client/arquitecto) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A1.3.3 | panel antiguo o app abierta directamente (/client/entrenamiento) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A1.3.4 | panel antiguo o app abierta directamente (/client/disciplina) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A1.3.5 | panel antiguo o app abierta directamente (/client/insignias) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A1.3.6 | panel antiguo o app abierta directamente (/client/womens-performance) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A1.3.7 | panel antiguo o app abierta directamente (/client/hormonal) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A1.3.8 | panel antiguo o app abierta directamente (/chat) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A1.4 | sin cambios de estado por navegar: sigue pendiente, sin coach y sin programas | esperado: false/null/0 | observado: false/null/0
+PASS A2.0 | genesis-qa-athlete-fb060804: perfil pendiente en el servidor (sin alta, sin coach, sin nombre) | esperado: false/null/null | observado: false/null/null
+PASS A2.1 | inicio de sesión (enlace mágico al portal) → cuestionario inicial, paso 1, sin respuestas anteriores (código y nombre vacíos) | esperado: /client/onboarding/true/0/0 | observado: /client/onboarding/true/0/0
+PASS A2.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS A2.2 | recarga → sigue en el cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A2.3.1 | panel antiguo o app abierta directamente (/client) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A2.3.2 | panel antiguo o app abierta directamente (/client/arquitecto) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A2.3.3 | panel antiguo o app abierta directamente (/client/entrenamiento) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A2.3.4 | panel antiguo o app abierta directamente (/client/disciplina) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A2.3.5 | panel antiguo o app abierta directamente (/client/insignias) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A2.3.6 | panel antiguo o app abierta directamente (/client/womens-performance) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A2.3.7 | panel antiguo o app abierta directamente (/client/hormonal) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A2.3.8 | panel antiguo o app abierta directamente (/chat) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A2.4 | sin cambios de estado por navegar: sigue pendiente, sin coach y sin programas | esperado: false/null/0 | observado: false/null/0
+PASS A3.0 | qa-controles-atleta-elite-2849069c54: perfil pendiente en el servidor (sin alta, sin coach, sin nombre) | esperado: false/null/null | observado: false/null/null
+PASS A3.1 | inicio de sesión (enlace mágico al portal) → cuestionario inicial, paso 1, sin respuestas anteriores (código y nombre vacíos) | esperado: /client/onboarding/true/0/0 | observado: /client/onboarding/true/0/0
+PASS A3.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS A3.2 | recarga → sigue en el cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A3.3.1 | panel antiguo o app abierta directamente (/client) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A3.3.2 | panel antiguo o app abierta directamente (/client/arquitecto) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A3.3.3 | panel antiguo o app abierta directamente (/client/entrenamiento) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A3.3.4 | panel antiguo o app abierta directamente (/client/disciplina) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A3.3.5 | panel antiguo o app abierta directamente (/client/insignias) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A3.3.6 | panel antiguo o app abierta directamente (/client/womens-performance) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A3.3.7 | panel antiguo o app abierta directamente (/client/hormonal) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A3.3.8 | panel antiguo o app abierta directamente (/chat) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A3.4 | sin cambios de estado por navegar: sigue pendiente, sin coach y sin programas | esperado: false/null/0 | observado: false/null/0
+PASS A4.0 | qa-controles-atleta-evolucion-2849069c54: perfil pendiente en el servidor (sin alta, sin coach, sin nombre) | esperado: false/null/null | observado: false/null/null
+PASS A4.1 | inicio de sesión (enlace mágico al portal) → cuestionario inicial, paso 1, sin respuestas anteriores (código y nombre vacíos) | esperado: /client/onboarding/true/0/0 | observado: /client/onboarding/true/0/0
+PASS A4.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS A4.2 | recarga → sigue en el cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A4.3.1 | panel antiguo o app abierta directamente (/client) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A4.3.2 | panel antiguo o app abierta directamente (/client/arquitecto) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A4.3.3 | panel antiguo o app abierta directamente (/client/entrenamiento) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A4.3.4 | panel antiguo o app abierta directamente (/client/disciplina) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A4.3.5 | panel antiguo o app abierta directamente (/client/insignias) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A4.3.6 | panel antiguo o app abierta directamente (/client/womens-performance) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A4.3.7 | panel antiguo o app abierta directamente (/client/hormonal) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A4.3.8 | panel antiguo o app abierta directamente (/chat) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A4.4 | sin cambios de estado por navegar: sigue pendiente, sin coach y sin programas | esperado: false/null/0 | observado: false/null/0
+PASS A5.0 | qa-controles-atleta-ignicion-2849069c54: perfil pendiente en el servidor (sin alta, sin coach, sin nombre) | esperado: false/null/null | observado: false/null/null
+PASS A5.1 | inicio de sesión (enlace mágico al portal) → cuestionario inicial, paso 1, sin respuestas anteriores (código y nombre vacíos) | esperado: /client/onboarding/true/0/0 | observado: /client/onboarding/true/0/0
+PASS A5.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS A5.2 | recarga → sigue en el cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A5.3.1 | panel antiguo o app abierta directamente (/client) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A5.3.2 | panel antiguo o app abierta directamente (/client/arquitecto) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A5.3.3 | panel antiguo o app abierta directamente (/client/entrenamiento) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A5.3.4 | panel antiguo o app abierta directamente (/client/disciplina) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A5.3.5 | panel antiguo o app abierta directamente (/client/insignias) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A5.3.6 | panel antiguo o app abierta directamente (/client/womens-performance) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A5.3.7 | panel antiguo o app abierta directamente (/client/hormonal) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A5.3.8 | panel antiguo o app abierta directamente (/chat) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A5.4 | sin cambios de estado por navegar: sigue pendiente, sin coach y sin programas | esperado: false/null/0 | observado: false/null/0
+PASS A6.0 | qa-nutrition-athlete-70ebe240: perfil pendiente en el servidor (sin alta, sin coach, sin nombre) | esperado: false/null/null | observado: false/null/null
+PASS A6.1 | inicio de sesión (enlace mágico al portal) → cuestionario inicial, paso 1, sin respuestas anteriores (código y nombre vacíos) | esperado: /client/onboarding/true/0/0 | observado: /client/onboarding/true/0/0
+PASS A6.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS A6.2 | recarga → sigue en el cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A6.3.1 | panel antiguo o app abierta directamente (/client) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A6.3.2 | panel antiguo o app abierta directamente (/client/arquitecto) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A6.3.3 | panel antiguo o app abierta directamente (/client/entrenamiento) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A6.3.4 | panel antiguo o app abierta directamente (/client/disciplina) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A6.3.5 | panel antiguo o app abierta directamente (/client/insignias) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A6.3.6 | panel antiguo o app abierta directamente (/client/womens-performance) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A6.3.7 | panel antiguo o app abierta directamente (/client/hormonal) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A6.3.8 | panel antiguo o app abierta directamente (/chat) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A6.4 | sin cambios de estado por navegar: sigue pendiente, sin coach y sin programas | esperado: false/null/0 | observado: false/null/0
+PASS A7.0 | qa-recorrido-atleta-5d72dc-1e4e: perfil pendiente en el servidor (sin alta, sin coach, sin nombre) | esperado: false/null/null | observado: false/null/null
+PASS A7.1 | inicio de sesión (enlace mágico al portal) → cuestionario inicial, paso 1, sin respuestas anteriores (código y nombre vacíos) | esperado: /client/onboarding/true/0/0 | observado: /client/onboarding/true/0/0
+PASS A7.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS A7.2 | recarga → sigue en el cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A7.3.1 | panel antiguo o app abierta directamente (/client) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A7.3.2 | panel antiguo o app abierta directamente (/client/arquitecto) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A7.3.3 | panel antiguo o app abierta directamente (/client/entrenamiento) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A7.3.4 | panel antiguo o app abierta directamente (/client/disciplina) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A7.3.5 | panel antiguo o app abierta directamente (/client/insignias) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A7.3.6 | panel antiguo o app abierta directamente (/client/womens-performance) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A7.3.7 | panel antiguo o app abierta directamente (/client/hormonal) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A7.3.8 | panel antiguo o app abierta directamente (/chat) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A7.4 | sin cambios de estado por navegar: sigue pendiente, sin coach y sin programas | esperado: false/null/0 | observado: false/null/0
+PASS A8.0 | qa-recorrido-atleta-5d72dc-ee36: perfil pendiente en el servidor (sin alta, sin coach, sin nombre) | esperado: false/null/null | observado: false/null/null
+PASS A8.1 | inicio de sesión (enlace mágico al portal) → cuestionario inicial, paso 1, sin respuestas anteriores (código y nombre vacíos) | esperado: /client/onboarding/true/0/0 | observado: /client/onboarding/true/0/0
+PASS A8.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS A8.2 | recarga → sigue en el cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A8.3.1 | panel antiguo o app abierta directamente (/client) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A8.3.2 | panel antiguo o app abierta directamente (/client/arquitecto) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A8.3.3 | panel antiguo o app abierta directamente (/client/entrenamiento) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A8.3.4 | panel antiguo o app abierta directamente (/client/disciplina) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A8.3.5 | panel antiguo o app abierta directamente (/client/insignias) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A8.3.6 | panel antiguo o app abierta directamente (/client/womens-performance) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A8.3.7 | panel antiguo o app abierta directamente (/client/hormonal) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A8.3.8 | panel antiguo o app abierta directamente (/chat) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A8.4 | sin cambios de estado por navegar: sigue pendiente, sin coach y sin programas | esperado: false/null/0 | observado: false/null/0
+PASS A9.0 | qa-womens-atleta-61f7a2935b: perfil pendiente en el servidor (sin alta, sin coach, sin nombre) | esperado: false/null/null | observado: false/null/null
+PASS A9.1 | inicio de sesión (enlace mágico al portal) → cuestionario inicial, paso 1, sin respuestas anteriores (código y nombre vacíos) | esperado: /client/onboarding/true/0/0 | observado: /client/onboarding/true/0/0
+PASS A9.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS A9.2 | recarga → sigue en el cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A9.3.1 | panel antiguo o app abierta directamente (/client) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A9.3.2 | panel antiguo o app abierta directamente (/client/arquitecto) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A9.3.3 | panel antiguo o app abierta directamente (/client/entrenamiento) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A9.3.4 | panel antiguo o app abierta directamente (/client/disciplina) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A9.3.5 | panel antiguo o app abierta directamente (/client/insignias) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A9.3.6 | panel antiguo o app abierta directamente (/client/womens-performance) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A9.3.7 | panel antiguo o app abierta directamente (/client/hormonal) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A9.3.8 | panel antiguo o app abierta directamente (/chat) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A9.4 | sin cambios de estado por navegar: sigue pendiente, sin coach y sin programas | esperado: false/null/0 | observado: false/null/0
+PASS A10.0 | qa-womens-ignicion-61f7a2935b: perfil pendiente en el servidor (sin alta, sin coach, sin nombre) | esperado: false/null/null | observado: false/null/null
+PASS A10.1 | inicio de sesión (enlace mágico al portal) → cuestionario inicial, paso 1, sin respuestas anteriores (código y nombre vacíos) | esperado: /client/onboarding/true/0/0 | observado: /client/onboarding/true/0/0
+PASS A10.1b | los tokens no quedan en la barra de direcciones | esperado: false | observado: false
+PASS A10.2 | recarga → sigue en el cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A10.3.1 | panel antiguo o app abierta directamente (/client) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A10.3.2 | panel antiguo o app abierta directamente (/client/arquitecto) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A10.3.3 | panel antiguo o app abierta directamente (/client/entrenamiento) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A10.3.4 | panel antiguo o app abierta directamente (/client/disciplina) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A10.3.5 | panel antiguo o app abierta directamente (/client/insignias) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A10.3.6 | panel antiguo o app abierta directamente (/client/womens-performance) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A10.3.7 | panel antiguo o app abierta directamente (/client/hormonal) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A10.3.8 | panel antiguo o app abierta directamente (/chat) → cuestionario | esperado: /client/onboarding/true | observado: /client/onboarding/true
+PASS A10.4 | sin cambios de estado por navegar: sigue pendiente, sin coach y sin programas | esperado: false/null/0 | observado: false/null/0
+PASS N0 | red: 0 peticiones a producción y ningún otro host contactado | esperado: 0/ | observado: 0/
+F7.5 cuestionario tras reinicio [lote-final] · 132/132 PASS · informe C:\Users\diego\genesis-f7-5\.lab\f75\review\gate-lote-final\report.json

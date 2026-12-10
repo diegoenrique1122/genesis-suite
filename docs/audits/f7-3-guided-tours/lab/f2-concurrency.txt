@@ -1,0 +1,31 @@
+F2 · concurrencia de la propuesta automática · Docker local genesis-f4
+
+▶ 1. A (atleta) completa y no confirma; B (coach) completa la misma propuesta
+  ✓ 1.1   A crea el borrador (transacción abierta)
+  ✓ 1.2   B espera el bloqueo que retiene A · espera=Lock|52021
+  ✓ 1.3   al confirmar A, B recibe la propuesta existente (created=false) · false
+  ✓ 1.4   una sola versión creada y la propuesta READY · versiones=1 estado=READY
+
+▶ 2. Carrera libre: atleta y coach completan a la vez, 10 rondas
+  ✓ 2.1   en cada ronda exactamente una crea el borrador y la otra recibe el existente · 10/10 · true/false false/true
+
+▶ 3. Dos PREPARE simultáneos sobre una revisión anterior a F2 (sin propuesta)
+  ✓ 3.1   antes no había propuesta (no hay generación masiva para revisiones anteriores)
+  ✓ 3.2   exactamente un PREPARE la crea; el otro recibe la misma · false/true · propuestas=1
+
+▶ 4. FULFILL frente a una nueva respuesta de encuesta del mismo atleta, 10 rondas
+  ✓ 4.1   sin interbloqueo: en todas las rondas ambas operaciones terminan · 10/10 · true/2 GENESIS_PROPOSAL_STALE/2
+  ✓ 4.2   estado final coherente: revisión 1 SUPERSEDED (borrador conservado si se creó) y revisión 2 PENDING · 10/10
+  ✓ 4.3   FULFILL primero: la respuesta espera, después reemplaza la tarea READY (SUPERSEDED) y su borrador se conserva · true/2 espera=Lock|53597 1=SUPERSEDED,2=PENDING versiones=1
+
+▶ 6. Guardado de un borrador (función anterior a F2) frente a una nueva respuesta de encuesta, 10 rondas
+  ✓ 6.1   sin interbloqueo: el borrador se guarda y la encuesta se responde en todas las rondas · 10/10 · DRAFT/2
+
+▶ 5. Guardado manual del coach frente a REGENERATE con la misma revisión del borrador
+  ✓ 5.1   uno gana y el otro recibe GENESIS_NUTRITION_STALE_REVISION (nunca se pisan en silencio) · DRAFT/GENESIS_NUTRITION_STALE_REVISION
+  ✓ 5.2   sin interbloqueo
+  ✓ 5.3   la revisión del borrador avanzó exactamente una vez
+  ✗ L     limpieza: 0 filas de prueba en public/private · private.genesis_time_zone_names=1196
+
+F2 · concurrencia: 14/15 correctas.
+exit=1

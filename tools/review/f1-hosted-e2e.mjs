@@ -23,6 +23,8 @@ import { createClient } from '@supabase/supabase-js';
 import { EN_INTERFACE } from '../../src/i18n/interfaceCatalog.js';
 import { readImageHeader } from '../../src/utils/imageCompression.js';
 import { assertServedCandidate, servedApp } from './served-app.mjs';
+// F7.4.B · Respuestas válidas para la interfaz base y para el cuestionario de selección (solo cambia cómo se responde).
+import { answer, choiceControl, choiceOptions, choiceValue, choose, readAnswer, send, waitForQuestion } from './questionnaire-ui.mjs';
 import { linkedQuery } from '../../scripts/lab/linked-query.mjs';
 
 const REF = 'tmavvpogmyhecocmhrtz';
@@ -271,9 +273,9 @@ async function onboard(who, { code, goal, gender = 'Masculino', photoFile = null
   await page.getByPlaceholder('70.5', { exact: true }).fill('68');
   await page.getByPlaceholder('175', { exact: true }).fill('170');
   const select = page.getByTestId('onboarding-goal');
-  const options = await select.locator('option').evaluateAll((els) => els.map((e) => ({ value: e.value, label: e.textContent.trim(), disabled: e.disabled })));
-  const initial = await select.inputValue();
-  await select.selectOption(goal);
+  const options = await choiceOptions(select);
+  const initial = await choiceValue(select);
+  await choose(select, goal);
   await page.getByRole('button', { name: t(L, 'Siguiente'), exact: true }).click();
   await page.getByTestId('defer-onboarding-photos').waitFor({ timeout: 30000 });
   let upload = null;
@@ -373,13 +375,15 @@ try {
     let a = await session(a1, 'movil');
     const ap = a.page.getByTestId('goal-change-panel');
     await ap.waitFor();
-    const sel = ap.getByLabel('Nuevo objetivo propuesto');
-    const disabled = await sel.locator('option').evaluateAll((els) => els.filter((e) => e.disabled && e.value).map((e) => e.value).join(','));
-    await sel.selectOption('MUSCLE_GAIN');
-    await ap.getByLabel('Alimentos que disfrutas y puedes conseguir').fill('Pollo, arroz, avena, frutas');
-    await ap.getByLabel('Alergias o intolerancias (o “ninguna”)').fill('Ninguna');
+    const sel = await choiceControl(ap, 'goal', 'Nuevo objetivo propuesto');
+    const disabled = (await choiceOptions(sel)).filter((option) => option.disabled && option.value).map((option) => option.value).join(',');
+    await choose(sel, 'MUSCLE_GAIN');
+    await answer(ap, 'foods', 'Alimentos que disfrutas y puedes conseguir', 'Pollo, arroz, avena, frutas');
+    await answer(ap, 'allergies', 'Alergias o intolerancias (o “ninguna”)', 'Ninguna');
+    // F7.4.B: las comidas ya no vienen marcadas (antes «4» por defecto); se responde ese mismo valor de forma explícita.
+    await answer(ap, 'meals', 'Comidas al día', '4');
     const submitted = expectResponse(a.page, (r) => r.url().includes('/rpc/genesis_goal_change') && r.request().postDataJSON()?.p_action === 'SUBMIT');
-    await ap.getByRole('button', { name: 'Enviar evaluación al coach', exact: true }).click();
+    await send(ap, { name: 'Enviar evaluación al coach' });
     const submitBody = (await submitted).request().postDataJSON();
     ok('C.2', 'el atleta no puede proponer su mismo objetivo y envía MUSCLE_GAIN como código', 'MAINTENANCE/MUSCLE_GAIN', `${disabled}/${submitBody.p_answers?.goal}`);
     ok('C.3', 'mientras se revisa, el objetivo vigente se conserva', 'MAINTENANCE', (await profile(a1.profileId)).goal);
@@ -426,15 +430,21 @@ try {
       ok('C.5b', 'recalibración heredada: objetivo legible de solo lectura y sin reescribirlo al guardar', 'Ganancia muscular/MUSCLE_GAIN→MUSCLE_GAIN',
         `${shownGoal}/${before.goal}→${after.goal}`);
     }
-    const goalField = a.page.getByLabel('¿Qué objetivo quieres acordar con tu entrenador?');
-    await goalField.waitFor();
-    const prefilled = await goalField.inputValue();
-    await a.page.getByLabel('Nivel de actividad habitual').selectOption('MODERATE');
-    const invalid = await goalField.evaluate((el) => [...el.form.elements].filter((x) => !x.checkValidity()).map((x) => `${x.tagName}:${x.labels?.[0]?.innerText?.slice(0, 40) ?? x.name}:${x.validationMessage}`));
-    if (invalid.length) log('  C.6 campos no válidos antes de enviar:', invalid.join(' | '));
+    const GOAL_LABEL = '¿Qué objetivo quieres acordar con tu entrenador?';
+    await waitForQuestion(a.page, 'goal', GOAL_LABEL);
+    const prefilled = await readAnswer(a.page, 'goal', GOAL_LABEL);
+    await answer(a.page, 'activityLevel', 'Nivel de actividad habitual', 'MODERATE');
+    // F7.4.B: sesiones y comidas ya no vienen marcadas (antes «3» y «4»): si no hay respuesta anterior, se responde lo mismo.
+    if (!(await readAnswer(a.page, 'trainingSessions', 'Sesiones de entrenamiento por semana'))) await answer(a.page, 'trainingSessions', 'Sesiones de entrenamiento por semana', '3');
+    if (!(await readAnswer(a.page, 'meals', 'Comidas al día'))) await answer(a.page, 'meals', 'Comidas al día', '4');
+    const goalField = a.page.getByLabel(GOAL_LABEL);
+    if (await goalField.count()) {
+      const invalid = await goalField.evaluate((el) => (el.form?.noValidate ? [] : [...el.form.elements].filter((x) => !x.checkValidity()).map((x) => `${x.tagName}:${x.labels?.[0]?.innerText?.slice(0, 40) ?? x.name}:${x.validationMessage}`)));
+      if (invalid.length) log('  C.6 campos no válidos antes de enviar:', invalid.join(' | '));
+    }
     await a.page.screenshot({ path: join(SHOTS, 'encuesta-reabierta-movil.png'), fullPage: true });
     const saved = expectResponse(a.page, (r) => r.url().includes('/rpc/genesis_nutrition_survey') && r.request().postDataJSON()?.p_action === 'SAVE');
-    await a.page.getByRole('button', { name: 'Enviar respuestas al entrenador', exact: true }).click();
+    await send(a.page, { name: 'Enviar respuestas al entrenador' });
     ok('C.6', 'encuesta reabierta: el objetivo aparece legible (no MUSCLE_GAIN) y la respuesta se guarda', 'Ganancia muscular/200', `${prefilled}/${(await saved).status()}`);
     ok('C.7', 'responder la encuesta no cambia el objetivo vigente', 'MUSCLE_GAIN', (await profile(a1.profileId)).goal);
     await a.close();
@@ -451,14 +461,17 @@ try {
     await panel.waitFor();
     // EVAL: el atleta abre el formulario con «Revisar mi evaluación» (acción recomendada del aviso).
     await panel.getByTestId('reevaluation-review-own').click();
-    const goalInput = panel.getByLabel('Objetivo que quieres trabajar');
-    const prefilled = await goalInput.inputValue();
-    const inputs = panel.locator('textarea[required], input[required]:not([type=checkbox]):not([type=radio])');
-    for (let i = 0; i < await inputs.count(); i += 1) { const el = inputs.nth(i); if (!(await el.inputValue())) await el.fill('Ninguna'); }
-    const required = panel.locator('select[required]');
-    for (let i = 0; i < await required.count(); i += 1) { const el = required.nth(i); if (!(await el.inputValue())) await el.selectOption({ index: 1 }); }
+    // F7.4.B: el objetivo se lee igual en las dos interfaces. En la base se rellenan los obligatorios vacíos; en el cuestionario
+    // de selección cada respuesta anterior aparece como «Sigue igual» y se envía tal cual, por el resumen.
+    const prefilled = await readAnswer(panel, 'goal', 'Objetivo que quieres trabajar');
+    if (!(await panel.locator('[data-q-field]').count())) {
+      const inputs = panel.locator('textarea[required], input[required]:not([type=checkbox]):not([type=radio])');
+      for (let i = 0; i < await inputs.count(); i += 1) { const el = inputs.nth(i); if (!(await el.inputValue())) await el.fill('Ninguna'); }
+      const required = panel.locator('select[required]');
+      for (let i = 0; i < await required.count(); i += 1) { const el = required.nth(i); if (!(await el.inputValue())) await el.selectOption({ index: 1 }); }
+    }
     const sent = expectResponse(a.page, (r) => r.url().includes('/rpc/genesis_protocol_reevaluation') && r.request().postDataJSON()?.p_action === 'SUBMIT');
-    await panel.getByRole('button', { name: 'Enviar evaluación al coach', exact: true }).click();
+    await send(panel, { testId: 'reevaluation-submit' });
     const sentResponse = await sent;
     const sentBody = await sentResponse.json();
     if (!sentBody?.request?.id) {

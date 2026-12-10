@@ -1,7 +1,6 @@
 import { uiText } from '../i18n/interfaceText.js';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import { FOOD_DATABASE } from '../utils/nutritionFoodCatalog';
-import GenesisLoading from '../components/GenesisLoading';
 import NutritionSurvey from '../components/NutritionSurvey';
 import { WomensPerformanceContext } from '../components/WomensPerformanceContext';
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -9,6 +8,8 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import NutritionEffectivePlan from '../components/NutritionEffectivePlan';
 import { useTheme } from '../contexts/ThemeContext';
+import { brandInstagramFor } from '../utils/instagramHandle.js';
+import { drawPdfBrandFooter } from '../utils/pdfBrandFooter.js';
 import {
   ArrowLeft, Utensils, Activity, Flame, Zap,
   Target, Beaker, Calendar, ShoppingCart,
@@ -24,6 +25,7 @@ import { startRevalidation } from '../utils/revalidation';
 import { summarizeLegacyEdits } from '../utils/legacyEdits';
 import { goalLabel, goalReviewMessage } from '../utils/goalContract.js';
 import { legacyMacroTotals } from '../utils/legacyMacros.js';
+import { BootTask } from '../components/session/BootIndicator.jsx';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, Filler);
 
@@ -75,6 +77,8 @@ export default function ElArquitecto() {
 
   const [loading, setLoading] = useState(true);
   const [athlete, setAthlete] = useState(null);
+  // F7.2b: Instagram de la marca Élite de su coach (marca ya cargada; omitido si no es Élite o no coincide el coach).
+  const brandInstagram = brandInstagramFor({ theme, athleteCoachId: athlete?.coach_id });
   const [coachName, setCoachName] = useState('Coach Élite');
   const [macros, setMacros] = useState({ calories: 0, protein: 0, carbs: 0, fats: 0 });
   // Sin peso u objetivo interpretable no se muestra un requerimiento inventado: se explica qué falta.
@@ -376,7 +380,7 @@ export default function ElArquitecto() {
     </div>
   ) : null;
 
-  if (loading) return <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
+  if (loading) return <BootTask name="architect" />;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white font-sans pb-24 relative overflow-hidden">
@@ -452,7 +456,7 @@ export default function ElArquitecto() {
       {/* 🔮 MODAL DE BANNERS DINÁMICOS */}
       {selectedAlertModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className={`bg-[#111] border rounded-3xl max-w-md w-full p-6 shadow-2xl relative animate-in zoom-in-95 duration-200 ${getAlertClasses(selectedAlertModal.color).border}`}>
+          <div className={`bg-[#111] border rounded-3xl max-w-md w-full p-6 shadow-2xl relative genesis-enter-scale ${getAlertClasses(selectedAlertModal.color).border}`}>
             <button type="button" aria-label={uiText("Cerrar", locale)} onClick={() => setSelectedAlertModal(null)} className="absolute top-4 right-4 text-neutral-500 hover:text-white"><X size={20}/></button>
             <div className={`w-12 h-12 rounded-xl mb-4 flex items-center justify-center border ${getAlertClasses(selectedAlertModal.color).bg} ${getAlertClasses(selectedAlertModal.color).border} ${getAlertClasses(selectedAlertModal.color).text}`}><Bell size={20}/></div>
             <h2 className={`text-lg font-black uppercase mb-2 ${getAlertClasses(selectedAlertModal.color).text}`}>{selectedAlertModal.title}</h2>
@@ -528,7 +532,7 @@ export default function ElArquitecto() {
         {/* Con programa: las alertas generales del coach se conservan y el calendario heredado queda como histórico */}
         {nutritionProgramResolved && nutritionProgramAvailable ? alertsBlock : null}
         {nutritionProgramResolved && nutritionProgramAvailable && athlete?.b2c_plan === 'ELITE' && routineStatus === 'APPROVED' && hasLegacyCalendar({ weekly_calendar: customWeeklyCalendar })
-          ? <LegacyNutritionHistory audience="athlete" calendar={customWeeklyCalendar} athleteName={athlete?.full_name} /> : null}
+          ? <LegacyNutritionHistory audience="athlete" calendar={customWeeklyCalendar} athleteName={athlete?.full_name} brandInstagram={brandInstagram} /> : null}
 
         {!nutritionProgramAvailable && <>
         {/* MACROS GLOBALES (legacy solo si no hay programa nutricional versionado) */}
@@ -567,7 +571,7 @@ export default function ElArquitecto() {
           </div>
 
           {vipExpanded && athlete?.b2c_plan === 'ELITE' && (
-            <div className="relative p-6 pt-0 animate-in slide-in-from-top-4 duration-300 border-t border-amber-500/20 mt-2">
+            <div className="relative p-6 pt-0 genesis-enter border-t border-amber-500/20 mt-2">
 
               {routineStatus !== 'APPROVED' && (
                 <div className="absolute inset-0 z-20 bg-[#0a0a0a]/80 backdrop-blur-[8px] flex flex-col items-center justify-center rounded-b-3xl">
@@ -593,6 +597,7 @@ export default function ElArquitecto() {
                   const doc = new jsPDF('landscape'); doc.setFillColor(10, 10, 10); doc.rect(0, 0, 300, 30, 'F'); doc.setTextColor(245, 158, 11); doc.setFontSize(18); doc.text('CALENDARIO NUTRICIONAL VIP', 14, 20);
                   const rows = customWeeklyCalendar.map(r => [r.day, r.meal, r.food, r.scale, r.macros, r.reason]);
                   autoTable(doc, { startY: 40, head: [['Día', 'Comida', 'Alimentos Sugeridos', 'Gr. Báscula', 'Aporte Macros', 'Justificación Clínica']], body: rows, theme: 'grid', styles: { fontSize: 8, cellPadding: 3 }, headStyles: { fillColor: [20, 20, 20], textColor: [245, 158, 11] }, columnStyles: { 0: { fontStyle: 'bold' }, 4: { fontStyle: 'bold', textColor: [59, 130, 246] } } });
+                  drawPdfBrandFooter(doc, { instagram: brandInstagram });
                   doc.save(`Calendario_VIP_${athlete?.full_name?.replace(/\s+/g, '_')}.pdf`);
                 }} disabled={routineStatus !== 'APPROVED'} className="bg-red-500/10 text-red-500 border border-red-500/30 hover:bg-red-500 hover:text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed"><FileText size={14}/>{uiText(" PDF", locale)}</button>
                 <button onClick={async () => {

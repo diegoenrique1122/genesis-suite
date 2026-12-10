@@ -1,0 +1,16 @@
+F6.1 · retención de extremo a extremo en genesis-f6 (Edge Runtime + Storage + RPC reales; datos sintéticos)
+  ✓ X.01   Siete objetos sintéticos subidos con la API de Storage
+  ✓ X.02   Revisión del coach Élite por la RPC real; fechas envejecidas solo en el laboratorio
+  ✓ X.03   Sin clave, con la clave anónima o con la publicable: 401 y sin datos
+  ✓ X.04   Clave secreta con GET: 405
+  ✓ X.05   Cuerpo inválido (modo, límite > 50, campos extra): 400
+  ✓ X.06   DRY_RUN: 200, política f6-docker-72h-24h con ejecución desactivada, candidatos y ambiguas contadas, nada borrado
+  ✓ X.07   EXECUTE con la política desactivada: 409 RETENTION_EXECUTION_DISABLED y nada borrado
+  ✓ X.08   EXECUTE_SYNTHETIC: 200, dos reclamadas, borradas por Storage y archivadas (vencida y revisada)
+  ✓ X.09   Storage: vencida y revisada ya no existen; reciente, progreso, alta, ambigua y no sintética intactas
+  ✓ X.10   SQL: EXPIRED y REVIEWED archivadas; la no sintética sigue activa
+  ✓ X.11   Estado visible para la atleta: ARCHIVED_EXPIRED, ARCHIVED_REVIEWED y ACTIVE (sin imagen rota)
+  ✓ X.12   Segunda pasada: nada que reclamar y Storage sin cambios
+  ✓ X.13   Ejecuciones registradas con recuentos y cierre (sin rutas en el registro)
+  Limpieza: objetos, filas y cuentas f6e2emxb904lv eliminados (quedan 0).
+F6.1 E2E · 13/13 comprobaciones correctas, 0 fallos.

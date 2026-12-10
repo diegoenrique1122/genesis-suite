@@ -1,0 +1,10 @@
+ENSAYO F5 · respaldo kfcprkjhlcimdfcxputm (2026-12-06T00:35:58.971Z) · commit f1ecb31882f7 · laboratorio = respaldo (56 tablas)
+  ✓ 20261205010000 genesis_f5_training_execution_audit · 1207 ms · tablas nuevas 1 (101 filas) · tablas con datos cambiados 0
+  ✓ 20261205020000 genesis_f5_training_insights · 1473 ms · tablas nuevas 1 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261205030000 genesis_f5_training_insights_facts · 1321 ms · tablas nuevas 2 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261205040000 genesis_f5_triage_coverage_plan · 1206 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ suites: 689/689 · residuos 0 · datos tras suites idénticos
+  ✓ reversión completa: huella = base true · datos = respaldo true
+  ✓ reaplicación: huellas por paso idénticas true · datos idénticos
+ENSAYO F5 SUPERADO · huellas esperadas: C:\Users\diego\genesis-backups\prod-f5-window-20261206\expected-fingerprint-f5.json
+rehearse exit 0

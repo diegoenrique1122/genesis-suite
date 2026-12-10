@@ -1,0 +1,20 @@
+ENSAYO F6–F7.6 · respaldo kfcprkjhlcimdfcxputm (2026-12-09T22:48:22.616Z) · commit 63f51845ace0 · laboratorio = respaldo (60 tablas)
+  ✓ 20261206010000 genesis_f6_meal_evidence_lifecycle · 664 ms · tablas nuevas 3 (1 filas) · tablas con datos cambiados 0
+  ✓ 20261206020000 genesis_f6_womens_route · 706 ms · tablas nuevas 2 (1 filas) · tablas con datos cambiados 1 (private.womens_performance_shares 1→1)
+  ✓ 20261206030000 genesis_f6_preferences_metrics · 559 ms · tablas nuevas 4 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261207010000 genesis_f7_2_commercial_analytics · 611 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261209010000 genesis_f7_4_custom_badges · 592 ms · tablas nuevas 2 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261209200000 genesis_f7_6_program_drafts · 682 ms · tablas nuevas 5 (1 filas) · tablas con datos cambiados 0
+  ✓ 20261209200100 genesis_f7_6_program_drafts_dispatch · 565 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✗ f7/10_commercial_analytics.sql CA.38 Celda con estados explícitos: S12 del mes de A1 sin unidades cumplidas = FUTURE en actividad → {"vigency": {"rate": 0.0, "known": 3, "state": "MEASURED", "future": 1, "vigent": 0, "unknown": 0, "eligible": 3}, "activity": {"rate": null, "state": "OUT_OF_FORCE", "active": 0, "future": 3, "eligible": 0, "uncovered": 0, "observable": 0, "outOfForce": 1}, "continuity": {"rate": 0.0, "known": 1, "
+  ✗ suites: 964/965 · residuos 0 · datos tras suites idénticos
+  ✗ reversión de 20261206020000: la huella no vuelve al estado previo
+  ✗ reversión de 20261206010000: la huella no vuelve al estado previo
+  ≠ datos tras revertir private.f6_archive_womens_performance_clinical: esperado null · actual {"n":0,"h":"d41d8cd98f00b204e9800998ecf8427e"}
+  ≠ datos tras revertir private.f6_archive_womens_performance_permissions: esperado null · actual {"n":1,"h":"e8dfdff02b61fd6ee2c4cb154ef2190f"}
+  ✗ reversión completa: huella = base false · datos = respaldo false
+  ≠ datos tras reaplicar private.meal_evidence_policy: esperado {"n":1,"h":"26b95bf7e8a8d7b698733dc659ba9e4c"} · actual {"n":1,"h":"a3e1b6dc81eee63762378b9c1a96f6ec"}
+  ≠ datos tras reaplicar private.program_draft_settings: esperado {"n":1,"h":"168d7f42e850e94e77f2114105e740ce"} · actual {"n":1,"h":"d02488e53905e7c2f60da864ffff5549"}
+  ✗ reaplicación: huellas por paso idénticas false · datos DISTINTOS
+ENSAYO F6–F7.6 NO SUPERADO · huellas esperadas: C:\Users\diego\genesis-backups\prod-f76-20261209\expected-fingerprint-f6-f76.json
+exit=1

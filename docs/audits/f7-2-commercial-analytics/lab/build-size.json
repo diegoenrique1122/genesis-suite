@@ -1,0 +1,41 @@
+{
+  "method": "vite build de cada árbol con VITE_SUPABASE_URL=http://127.0.0.1:54541 y una clave de relleno; base = src de 43a8582, candidata = 706898b",
+  "base": {
+    "label": "base-43a8582",
+    "total": 3141429,
+    "initialFiles": [
+      "assets/index-D-OenDdY.js",
+      "assets/rolldown-runtime-BLXQ4ufn.js",
+      "assets/react-vendor-hAhGmzHp.js",
+      "assets/vendor-Cad9elks.js",
+      "assets/supabase-vendor-IJu4k8qz.js",
+      "assets/document-export-DdBB-4Xk.js"
+    ],
+    "initialBytes": 732337,
+    "initialGzip": 226284,
+    "css": 100696,
+    "panel": []
+  },
+  "candidate": {
+    "label": "candidata-fix",
+    "total": 3201651,
+    "initialFiles": [
+      "assets/index-D4cy4WAh.js",
+      "assets/rolldown-runtime-BLXQ4ufn.js",
+      "assets/react-vendor-hAhGmzHp.js",
+      "assets/vendor-D5Q1hvl3.js",
+      "assets/supabase-vendor-IJu4k8qz.js",
+      "assets/document-export-DdBB-4Xk.js"
+    ],
+    "initialBytes": 732867,
+    "initialGzip": 226443,
+    "css": 109349,
+    "panel": [
+      {
+        "file": "CommercialAnalyticsPanel-B4iZ8eUl.js",
+        "bytes": 48526,
+        "gzip": 15364
+      }
+    ]
+  }
+}

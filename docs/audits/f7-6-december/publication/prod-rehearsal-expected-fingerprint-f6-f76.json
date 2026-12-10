@@ -1,0 +1,610 @@
+{
+  "batch": "f6-f76",
+  "ref": "kfcprkjhlcimdfcxputm",
+  "backup_manifest_sha256": "6f38e6ff6a7a794c89cee249f0a338f0f293f599978de2c8027b59e7099e4198",
+  "backup_finished_at": "2026-12-09T22:48:22.616Z",
+  "release_commit": "4678d6c2a3a725767f00304cd7771f81548b42e9",
+  "started_at": "2026-12-09T23:04:29.905Z",
+  "finished_at": "2026-12-09T23:05:04.427Z",
+  "pass": true,
+  "previous": {
+    "version": "20261205040000",
+    "history": 95
+  },
+  "base": {
+    "phase": "220|82|44|56|20df93cc14397e8827075727bb10df68|e0995e2c01eea2db2a1e02e48b615382|4b304fa0cdada6b81e7505dd05d24ade|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2",
+    "catalog": {
+      "functions": 220,
+      "policies": 82,
+      "triggers": 44,
+      "tables": 56,
+      "fn_hash": "20df93cc14397e8827075727bb10df68",
+      "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+      "acl_hash": "4b304fa0cdada6b81e7505dd05d24ade",
+      "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+      "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+      "requires_three_photos": false
+    }
+  },
+  "after_all": {
+    "phase": "280|82|52|72|1aebe5b3d0d93f6a0b8a582234e6c4f9|e0995e2c01eea2db2a1e02e48b615382|ecce3a993afcaf1291735dbe26686a02|7f9fb3ee301cab6d042932913af64371|6e33a33d9fcf6571a636587995459bea|9ddddb2d06222d719300f13fff49bacc",
+    "catalog": {
+      "functions": 280,
+      "policies": 82,
+      "triggers": 52,
+      "tables": 72,
+      "fn_hash": "1aebe5b3d0d93f6a0b8a582234e6c4f9",
+      "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+      "acl_hash": "ecce3a993afcaf1291735dbe26686a02",
+      "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+      "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+      "requires_three_photos": false
+    }
+  },
+  "steps": [
+    {
+      "key": "f6-meal-evidence",
+      "version": "20261206010000",
+      "name": "genesis_f6_meal_evidence_lifecycle",
+      "sha256": "d5dc13a9e40204c213a42111587a3b6d237e4c701430f79b484f0ca905e57497",
+      "before": {
+        "phase": "220|82|44|56|20df93cc14397e8827075727bb10df68|e0995e2c01eea2db2a1e02e48b615382|4b304fa0cdada6b81e7505dd05d24ade|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2",
+        "catalog": {
+          "functions": 220,
+          "policies": 82,
+          "triggers": 44,
+          "tables": 56,
+          "fn_hash": "20df93cc14397e8827075727bb10df68",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "4b304fa0cdada6b81e7505dd05d24ade",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "226|82|44|59|4efe088d9a616cab3f11be790ad3d7dd|e0995e2c01eea2db2a1e02e48b615382|a90998da1d31b27fcd0617f379539cc9|7f9fb3ee301cab6d042932913af64371|18280ed976f8724f9caec0ade9e70988|eb339ce637d3ceb20fd7c7c44c749cb0",
+        "catalog": {
+          "functions": 226,
+          "policies": 82,
+          "triggers": 44,
+          "tables": 59,
+          "fn_hash": "4efe088d9a616cab3f11be790ad3d7dd",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "a90998da1d31b27fcd0617f379539cc9",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 789,
+      "data": {
+        "changed": [],
+        "created": [
+          {
+            "table": "private.meal_evidence_lifecycle",
+            "rows": 0
+          },
+          {
+            "table": "private.meal_evidence_policy",
+            "rows": 1
+          },
+          {
+            "table": "private.meal_evidence_purge_runs",
+            "rows": 0
+          }
+        ],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f6-womens-route",
+      "version": "20261206020000",
+      "name": "genesis_f6_womens_route",
+      "sha256": "3e6457cb5e0e2eac62f0fe869abd946b5017feffe135311d53547f8e3bc66fa4",
+      "before": {
+        "phase": "226|82|44|59|4efe088d9a616cab3f11be790ad3d7dd|e0995e2c01eea2db2a1e02e48b615382|a90998da1d31b27fcd0617f379539cc9|7f9fb3ee301cab6d042932913af64371|18280ed976f8724f9caec0ade9e70988|eb339ce637d3ceb20fd7c7c44c749cb0",
+        "catalog": {
+          "functions": 226,
+          "policies": 82,
+          "triggers": 44,
+          "tables": 59,
+          "fn_hash": "4efe088d9a616cab3f11be790ad3d7dd",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "a90998da1d31b27fcd0617f379539cc9",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "233|82|45|61|f1ecaa3f20fbdbc5171629c655932b5f|e0995e2c01eea2db2a1e02e48b615382|7fd16f7b7d280a38271cb49bccacddb3|7f9fb3ee301cab6d042932913af64371|4652031fe731fa69053b2ff7d6313d87|1a1cbf277aa18cde80c23207f75f51a6",
+        "catalog": {
+          "functions": 233,
+          "policies": 82,
+          "triggers": 45,
+          "tables": 61,
+          "fn_hash": "f1ecaa3f20fbdbc5171629c655932b5f",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "7fd16f7b7d280a38271cb49bccacddb3",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 756,
+      "data": {
+        "changed": [
+          {
+            "table": "private.womens_performance_shares",
+            "rows_before": 1,
+            "rows_after": 1
+          }
+        ],
+        "created": [
+          {
+            "table": "private.womens_performance_clinical",
+            "rows": 0
+          },
+          {
+            "table": "private.womens_performance_permissions",
+            "rows": 1
+          }
+        ],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f6-preferences-metrics",
+      "version": "20261206030000",
+      "name": "genesis_f6_preferences_metrics",
+      "sha256": "26a2dc4c65cbd1562af8fe718510a544822514a5b9367e0f7584b7493ea8d8ff",
+      "before": {
+        "phase": "233|82|45|61|f1ecaa3f20fbdbc5171629c655932b5f|e0995e2c01eea2db2a1e02e48b615382|7fd16f7b7d280a38271cb49bccacddb3|7f9fb3ee301cab6d042932913af64371|4652031fe731fa69053b2ff7d6313d87|1a1cbf277aa18cde80c23207f75f51a6",
+        "catalog": {
+          "functions": 233,
+          "policies": 82,
+          "triggers": 45,
+          "tables": 61,
+          "fn_hash": "f1ecaa3f20fbdbc5171629c655932b5f",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "7fd16f7b7d280a38271cb49bccacddb3",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "237|82|46|65|eca42557b08c9ce9bace1f92975346d7|e0995e2c01eea2db2a1e02e48b615382|35f833dbf4536f6b9e27baf622fd3773|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70",
+        "catalog": {
+          "functions": 237,
+          "policies": 82,
+          "triggers": 46,
+          "tables": 65,
+          "fn_hash": "eca42557b08c9ce9bace1f92975346d7",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "35f833dbf4536f6b9e27baf622fd3773",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 651,
+      "data": {
+        "changed": [],
+        "created": [
+          {
+            "table": "private.email_preference_events",
+            "rows": 0
+          },
+          {
+            "table": "private.email_preferences",
+            "rows": 0
+          },
+          {
+            "table": "private.pilot_metric_events",
+            "rows": 0
+          },
+          {
+            "table": "private.pilot_nutrition_baselines",
+            "rows": 0
+          }
+        ],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f72-commercial-analytics",
+      "version": "20261207010000",
+      "name": "genesis_f7_2_commercial_analytics",
+      "sha256": "00aaadcd6ad434d62271d35302eb5b762860583437fea76f6dcb70125fed2c52",
+      "before": {
+        "phase": "237|82|46|65|eca42557b08c9ce9bace1f92975346d7|e0995e2c01eea2db2a1e02e48b615382|35f833dbf4536f6b9e27baf622fd3773|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70",
+        "catalog": {
+          "functions": 237,
+          "policies": 82,
+          "triggers": 46,
+          "tables": 65,
+          "fn_hash": "eca42557b08c9ce9bace1f92975346d7",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "35f833dbf4536f6b9e27baf622fd3773",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "244|82|46|65|39524bbb63b441173498c0d1f0194e8f|e0995e2c01eea2db2a1e02e48b615382|e95e0f2d9e5089a8d9ed63160c6b0c8f|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70",
+        "catalog": {
+          "functions": 244,
+          "policies": 82,
+          "triggers": 46,
+          "tables": 65,
+          "fn_hash": "39524bbb63b441173498c0d1f0194e8f",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "e95e0f2d9e5089a8d9ed63160c6b0c8f",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 721,
+      "data": {
+        "changed": [],
+        "created": [],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f74-custom-badges",
+      "version": "20261209010000",
+      "name": "genesis_f7_4_custom_badges",
+      "sha256": "b2db1543f399cabcc40ea9348a0ad929190cfa7e6c8ca3d9c7aea5fe573f0ab8",
+      "before": {
+        "phase": "244|82|46|65|39524bbb63b441173498c0d1f0194e8f|e0995e2c01eea2db2a1e02e48b615382|e95e0f2d9e5089a8d9ed63160c6b0c8f|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70",
+        "catalog": {
+          "functions": 244,
+          "policies": 82,
+          "triggers": 46,
+          "tables": 65,
+          "fn_hash": "39524bbb63b441173498c0d1f0194e8f",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "e95e0f2d9e5089a8d9ed63160c6b0c8f",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "256|82|47|67|8e741f985f31cd9b8c8ffd1e06a25081|e0995e2c01eea2db2a1e02e48b615382|e5d9adc747fa00c0fb02fee7d12e25d1|7f9fb3ee301cab6d042932913af64371|994287aa7c68d6e1441d489952782e4e|2bbb1c887947d7f91bc21da96ae602cb",
+        "catalog": {
+          "functions": 256,
+          "policies": 82,
+          "triggers": 47,
+          "tables": 67,
+          "fn_hash": "8e741f985f31cd9b8c8ffd1e06a25081",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "e5d9adc747fa00c0fb02fee7d12e25d1",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 707,
+      "data": {
+        "changed": [],
+        "created": [
+          {
+            "table": "private.coach_badge_awards",
+            "rows": 0
+          },
+          {
+            "table": "private.coach_badge_templates",
+            "rows": 0
+          }
+        ],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f76-program-drafts",
+      "version": "20261209200000",
+      "name": "genesis_f7_6_program_drafts",
+      "sha256": "dd2dd191f8f8d5fef032b0d4fc7b4306a493510c78d84689b35f49008ec8e405",
+      "before": {
+        "phase": "256|82|47|67|8e741f985f31cd9b8c8ffd1e06a25081|e0995e2c01eea2db2a1e02e48b615382|e5d9adc747fa00c0fb02fee7d12e25d1|7f9fb3ee301cab6d042932913af64371|994287aa7c68d6e1441d489952782e4e|2bbb1c887947d7f91bc21da96ae602cb",
+        "catalog": {
+          "functions": 256,
+          "policies": 82,
+          "triggers": 47,
+          "tables": 67,
+          "fn_hash": "8e741f985f31cd9b8c8ffd1e06a25081",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "e5d9adc747fa00c0fb02fee7d12e25d1",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "279|82|52|72|fdb54e3057a7e3a6b7811bb35aaf9d49|e0995e2c01eea2db2a1e02e48b615382|7363664a2bbf53a4947aa5a7f49f173e|7f9fb3ee301cab6d042932913af64371|6e33a33d9fcf6571a636587995459bea|9ddddb2d06222d719300f13fff49bacc",
+        "catalog": {
+          "functions": 279,
+          "policies": 82,
+          "triggers": 52,
+          "tables": 72,
+          "fn_hash": "fdb54e3057a7e3a6b7811bb35aaf9d49",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "7363664a2bbf53a4947aa5a7f49f173e",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 742,
+      "data": {
+        "changed": [],
+        "created": [
+          {
+            "table": "private.athlete_reported_time_zones",
+            "rows": 0
+          },
+          {
+            "table": "private.program_draft_approvals",
+            "rows": 0
+          },
+          {
+            "table": "private.program_draft_settings",
+            "rows": 1
+          },
+          {
+            "table": "private.program_draft_tasks",
+            "rows": 0
+          },
+          {
+            "table": "private.training_plan_drafts",
+            "rows": 0
+          }
+        ],
+        "dropped": []
+      }
+    },
+    {
+      "key": "f76-dispatch",
+      "version": "20261209200100",
+      "name": "genesis_f7_6_program_drafts_dispatch",
+      "sha256": "525517084feb65a2148ce9e195b709fb66d4d06d8facf3764e60c66f87362e84",
+      "before": {
+        "phase": "279|82|52|72|fdb54e3057a7e3a6b7811bb35aaf9d49|e0995e2c01eea2db2a1e02e48b615382|7363664a2bbf53a4947aa5a7f49f173e|7f9fb3ee301cab6d042932913af64371|6e33a33d9fcf6571a636587995459bea|9ddddb2d06222d719300f13fff49bacc",
+        "catalog": {
+          "functions": 279,
+          "policies": 82,
+          "triggers": 52,
+          "tables": 72,
+          "fn_hash": "fdb54e3057a7e3a6b7811bb35aaf9d49",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "7363664a2bbf53a4947aa5a7f49f173e",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "after": {
+        "phase": "280|82|52|72|1aebe5b3d0d93f6a0b8a582234e6c4f9|e0995e2c01eea2db2a1e02e48b615382|ecce3a993afcaf1291735dbe26686a02|7f9fb3ee301cab6d042932913af64371|6e33a33d9fcf6571a636587995459bea|9ddddb2d06222d719300f13fff49bacc",
+        "catalog": {
+          "functions": 280,
+          "policies": 82,
+          "triggers": 52,
+          "tables": 72,
+          "fn_hash": "1aebe5b3d0d93f6a0b8a582234e6c4f9",
+          "pol_hash": "e0995e2c01eea2db2a1e02e48b615382",
+          "acl_hash": "ecce3a993afcaf1291735dbe26686a02",
+          "storage_pol_hash": "7f9fb3ee301cab6d042932913af64371",
+          "onboarding_hash": "073409264aa80a3ee6c8cdc15e2ed2ac",
+          "requires_three_photos": false
+        }
+      },
+      "ms": 704,
+      "data": {
+        "changed": [],
+        "created": [],
+        "dropped": []
+      }
+    }
+  ],
+  "suites": {
+    "f0/10_characterization.sql": {
+      "total": 40,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f0/20_plan_caps_permissions.sql": {
+      "total": 77,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "onboarding/optional_photos_restore.sql": {
+      "total": 13,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f1/10_goal_contract.sql": {
+      "total": 24,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f1/20_notification_index.sql": {
+      "total": 6,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f2/10_nutrition_proposals.sql": {
+      "total": 46,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f2/20_nutrition_schedule.sql": {
+      "total": 32,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f2/30_review_adjustments.sql": {
+      "total": 29,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f3/10_discipline_today.sql": {
+      "total": 62,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f3/20_legacy_paths.sql": {
+      "total": 12,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f4/10_triage_rules.sql": {
+      "total": 43,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f4/20_triage_rpc.sql": {
+      "total": 49,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "evaluation/10_evaluation_continuity.sql": {
+      "total": 69,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "evaluation/20_answers_contract.sql": {
+      "total": 56,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "d13/10_time_zone_catalog.sql": {
+      "total": 12,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f5/10_execution_contract.sql": {
+      "total": 33,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f5/20_training_insights.sql": {
+      "total": 58,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f5/30_training_facts.sql": {
+      "total": 20,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f5/40_triage_coverage_plan.sql": {
+      "total": 8,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f6/10_meal_evidence.sql": {
+      "total": 33,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f6/20_womens_route.sql": {
+      "total": 26,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f6/30_permissions_preferences_metrics.sql": {
+      "total": 24,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f6/40_push_regression.sql": {
+      "total": 10,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f7/10_commercial_analytics.sql": {
+      "total": 51,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f7/20_custom_badges.sql": {
+      "total": 82,
+      "failed": 0,
+      "failed_ids": []
+    },
+    "f76/10_program_drafts.sql": {
+      "total": 50,
+      "failed": 0,
+      "failed_ids": []
+    }
+  },
+  "tests_total": 965,
+  "tests_failed": 0,
+  "residue": 0,
+  "cycle": {
+    "revert_each_step_equals_previous": true,
+    "revert_all_equals_base": true,
+    "data_after_revert_equals_backup": true,
+    "revert_archives_identical_to_source": true,
+    "reapply_each_step_equals_first_apply": true,
+    "reapply_leaves_no_archives": true,
+    "data_after_reapply_equals_first_apply": true,
+    "suites_left_no_data": true
+  },
+  "revert_archives": {
+    "declared": {
+      "schema": "private",
+      "prefix": "f6_archive_"
+    },
+    "found": [
+      {
+        "archive": "private.f6_archive_womens_performance_clinical",
+        "source": "private.womens_performance_clinical",
+        "rows": 0,
+        "identical": true
+      },
+      {
+        "archive": "private.f6_archive_womens_performance_permissions",
+        "source": "private.womens_performance_permissions",
+        "rows": 1,
+        "identical": true
+      }
+    ]
+  },
+  "reseeded": {
+    "columns_ignored": {
+      "private.meal_evidence_policy": [
+        "created_at"
+      ],
+      "private.program_draft_settings": [
+        "updated_at"
+      ]
+    },
+    "after_apply": {
+      "private.meal_evidence_policy": {
+        "n": 1,
+        "h": "de3ce557c0a62ab69b57165577236944"
+      },
+      "private.program_draft_settings": {
+        "n": 1,
+        "h": "571cfd80b8e7b50bc15b99f825e147af"
+      }
+    },
+    "after_reapply": {
+      "private.meal_evidence_policy": {
+        "n": 1,
+        "h": "de3ce557c0a62ab69b57165577236944"
+      },
+      "private.program_draft_settings": {
+        "n": 1,
+        "h": "571cfd80b8e7b50bc15b99f825e147af"
+      }
+    }
+  }
+}

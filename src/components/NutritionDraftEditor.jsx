@@ -15,8 +15,8 @@ import { applyLocks, lockKeys } from '../services/nutritionProposalService';
 const MACRO_LABELS = { protein: 'Proteína', carbs: 'Carbohidratos', fat: 'Grasas' };
 const DAY_STATUS = {
   WITHIN_TOLERANCE: ['Dentro del margen de macros', 'text-emerald-300'],
-  APPROXIMATE: ['Requiere revisión', 'text-amber-300'],
-  UNKNOWN_NUTRIENTS: ['Con nutrientes desconocidos: no se evalúa', 'text-amber-300'],
+  APPROXIMATE: ['Requiere revisión', 'genesis-text-warning'],
+  UNKNOWN_NUTRIENTS: ['Con nutrientes desconocidos: no se evalúa', 'genesis-text-warning'],
   NOT_EVALUATED: ['Hábitos: sin evaluación numérica', 'text-neutral-400'],
 };
 
@@ -273,7 +273,7 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
             <p className="font-bold text-white">{uiText(WEEK_DAY_LABELS[day.weekDay] || "Todos los días", locale)}</p>
             <p>{day.calories} {uiText("kcal", locale)} · {uiText("P", locale)} {day.protein} · {uiText("C", locale)} {day.carbs} · {uiText("G", locale)} {day.fat}</p>
             <p data-testid="day-status" data-status={day.status} className={(DAY_STATUS[day.status] || DAY_STATUS.APPROXIMATE)[1]}>{uiText((DAY_STATUS[day.status] || DAY_STATUS.APPROXIMATE)[0], locale)}</p>
-            {day.unknownItems ? <p className="text-amber-300">{day.unknownItems} {uiText("alimentos sin nutrientes verificados", locale)}</p> : null}
+            {day.unknownItems ? <p className="genesis-text-warning">{day.unknownItems} {uiText("alimentos sin nutrientes verificados", locale)}</p> : null}
           </div>)}
         </div>
         {optimization?.conflicts?.some((conflict) => conflict.type === 'LOCKED_EXCEEDS_TARGET') ? <div role="alert" data-testid="locked-conflict" className="rounded-lg border border-amber-500/30 p-3 text-xs text-amber-200">
@@ -307,7 +307,7 @@ export default function NutritionDraftEditor({ service, programId, versionId = n
           <button type="button" onClick={() => patch({ meals: [...form.meals, emptyMeal()] })} className="flex items-center gap-1 rounded-lg border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-200"><Plus size={14} aria-hidden="true" />{uiText(" Agregar comida", locale)}</button>
         </div>
         {err('meals') ? <p role="alert" className="text-[11px] text-rose-300">{err('meals')}</p> : null}
-        {warnings.map((w) => <p key={w} className="text-[11px] text-amber-300">{uiText(w,locale)}</p>)}
+        {warnings.map((w) => <p key={w} className="text-[11px] genesis-text-warning">{uiText(w,locale)}</p>)}
 
         {form.meals.map((meal, mi) => (
           <fieldset key={mi} disabled={Boolean(meal.locked)} data-testid="draft-meal" data-slot={slots[mi] ? `${slots[mi].weekDay}:${slots[mi].dayType}:${slots[mi].mealNumber}` : ''} data-locked={meal.locked ? 'true' : 'false'} className={`space-y-3 rounded-xl border p-3 ${meal.locked ? 'border-sky-500/40 bg-sky-500/5' : 'border-neutral-800'}`}>

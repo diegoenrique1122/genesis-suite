@@ -1,0 +1,490 @@
+{
+  "at": "2026-12-08T08:45:39.110Z",
+  "lab": "genesis-f7",
+  "tag": "f72b44b767",
+  "label": "base",
+  "only": "boot",
+  "commit": "9d29feb573b13b60f18ef381eaea2ffb7af1927b",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "boot": {
+    "ce": {
+      "readyMs": 1434,
+      "readyInPage": 1221,
+      "probe": {
+        "frames": 35,
+        "maxSimultaneous": 1,
+        "instances": [
+          {
+            "id": 1,
+            "kind": "anillo",
+            "first": 620,
+            "last": 654
+          },
+          {
+            "id": 2,
+            "kind": "texto «Validando seguridad Genesis...»",
+            "first": 684,
+            "last": 741
+          },
+          {
+            "id": 3,
+            "kind": "giro + «Validando seguridad Genesis...»",
+            "first": 760,
+            "last": 1042
+          },
+          {
+            "id": 4,
+            "kind": "anillo",
+            "first": 1061,
+            "last": 1094
+          }
+        ],
+        "timeline": [
+          {
+            "t": 620,
+            "visible": [
+              1
+            ]
+          },
+          {
+            "t": 684,
+            "visible": [
+              2
+            ]
+          },
+          {
+            "t": 760,
+            "visible": [
+              3
+            ]
+          },
+          {
+            "t": 1061,
+            "visible": [
+              4
+            ]
+          },
+          {
+            "t": 1221,
+            "visible": []
+          }
+        ],
+        "readyAt": 1221
+      },
+      "resources": [
+        "330–410 auth",
+        "414–476 idioma",
+        "414–465 identidad",
+        "415–463 identidad",
+        "607–632 perfil de coach",
+        "612–621 /favicon.svg",
+        "635–649 firma",
+        "651–663 acceso de marca",
+        "682–711 identidad",
+        "683–696 idioma",
+        "713–723 perfil de coach",
+        "725–739 perfil de atleta",
+        "742–769 CoachDashboard-UB40AWhn.js",
+        "742–763 programActivationText-dm8Gzs8T.js",
+        "743–764 pilotMetricsService-B8dbPEW4.js",
+        "743–767 GenesisUi-DCTOEq8I.js",
+        "743–768 coachTriage-BvRYShZ5.js",
+        "743–770 trainingExecutionReasons-B_3o0Gve.js",
+        "743–776 goalContract-oLjB1TFr.js",
+        "743–779 triageService-Bl4e3I8m.js",
+        "743–777 invitationFlags-ghL5KioF.js",
+        "743–778 trainerProFlags-LFEyslnh.js",
+        "743–781 NotificationCenter-CvR434xh.js",
+        "744–782 CommandCenterShell-r9ikPdfD.js",
+        "744–783 coachCapacity-DfRgKAMZ.js",
+        "744–783 commandCenterViews-DaRWtOqP.js",
+        "1047–1056 perfil de coach",
+        "1059–1076 perfil de atleta",
+        "1059–1083 /rest/v1/rpc/get_coach_roster_activity",
+        "1060–1091 plazas",
+        "1094–1107 /rest/v1/athlete_programs",
+        "1126–1139 /rest/v1/system_notifications"
+      ],
+      "counts": {
+        "auth": 1,
+        "idioma": 2,
+        "identidad": 3,
+        "perfil de coach": 3,
+        "firma": 1,
+        "acceso de marca": 1,
+        "perfil de atleta": 2,
+        "otras": 3,
+        "plazas": 1
+      },
+      "profile": 8,
+      "theme": 2,
+      "seats": 1,
+      "errors": []
+    },
+    "a1": {
+      "readyMs": 1043,
+      "readyInPage": 826,
+      "probe": {
+        "frames": 75,
+        "maxSimultaneous": 1,
+        "instances": [
+          {
+            "id": 1,
+            "kind": "giro en el botón",
+            "first": 47,
+            "last": 153
+          },
+          {
+            "id": 2,
+            "kind": "anillo",
+            "first": 238,
+            "last": 274
+          },
+          {
+            "id": 3,
+            "kind": "texto «Validando seguridad Genesis...»",
+            "first": 308,
+            "last": 326
+          },
+          {
+            "id": 4,
+            "kind": "giro + «Validando seguridad Genesis...»",
+            "first": 347,
+            "last": 645
+          },
+          {
+            "id": 5,
+            "kind": "anillo",
+            "first": 679,
+            "last": 733
+          }
+        ],
+        "timeline": [
+          {
+            "t": 47,
+            "visible": [
+              1
+            ]
+          },
+          {
+            "t": 168,
+            "visible": []
+          },
+          {
+            "t": 238,
+            "visible": [
+              2
+            ]
+          },
+          {
+            "t": 308,
+            "visible": [
+              3
+            ]
+          },
+          {
+            "t": 347,
+            "visible": [
+              4
+            ]
+          },
+          {
+            "t": 679,
+            "visible": [
+              5
+            ]
+          },
+          {
+            "t": 826,
+            "visible": []
+          }
+        ],
+        "readyAt": 826
+      },
+      "resources": [
+        "42–146 auth",
+        "152–203 idioma",
+        "152–214 identidad",
+        "152–222 identidad",
+        "216–231 perfil de atleta",
+        "231–242 /favicon.svg",
+        "236–254 perfil de coach",
+        "262–275 firma",
+        "276–289 acceso de marca",
+        "310–323 identidad",
+        "311–326 idioma",
+        "328–339 perfil de atleta",
+        "342–359 ClientDashboard-DefQRh0p.js",
+        "343–359 programActivationText-dm8Gzs8T.js",
+        "343–363 ProtocolReassessmentPanel-ghIRwIae.js",
+        "343–364 goalContract-oLjB1TFr.js",
+        "343–369 evaluationContract-DtEIs7jW.js",
+        "343–365 athleteBoundaryService-_ircW3vc.js",
+        "343–367 EmailPreferencesPanel-Cof6H9-O.js",
+        "343–369 GenesisUi-DCTOEq8I.js",
+        "344–373 coachTriage-BvRYShZ5.js",
+        "344–372 trainingExecutionReasons-B_3o0Gve.js",
+        "344–372 triageService-Bl4e3I8m.js",
+        "344–374 NotificationCenter-CvR434xh.js",
+        "344–375 GenesisAppShell-D9yxiteF.js",
+        "647–657 perfil de atleta",
+        "678–701 /rest/v1/rpc/genesis_nutrition_proposal",
+        "678–691 perfil de coach",
+        "694–729 /functions/v1/genesis-athlete-boundary",
+        "733–747 /rest/v1/athlete_programs",
+        "828–854 /rest/v1/rpc/genesis_protocol_reevaluation",
+        "829–859 /rest/v1/rpc/genesis_goal_change",
+        "829–871 /rest/v1/rpc/genesis_athlete_reminders",
+        "830–859 /rest/v1/system_notifications"
+      ],
+      "counts": {
+        "auth": 1,
+        "idioma": 2,
+        "identidad": 3,
+        "perfil de atleta": 3,
+        "perfil de coach": 2,
+        "firma": 1,
+        "acceso de marca": 1,
+        "otras": 7
+      },
+      "profile": 8,
+      "theme": 2,
+      "seats": 0,
+      "errors": []
+    },
+    "sa": {
+      "readyMs": 1390,
+      "readyInPage": 980,
+      "probe": {
+        "frames": 49,
+        "maxSimultaneous": 1,
+        "instances": [
+          {
+            "id": 1,
+            "kind": "giro en el botón",
+            "first": 53,
+            "last": 122
+          },
+          {
+            "id": 2,
+            "kind": "anillo",
+            "first": 194,
+            "last": 210
+          },
+          {
+            "id": 3,
+            "kind": "texto «Validando seguridad Genesis...»",
+            "first": 238,
+            "last": 299
+          },
+          {
+            "id": 4,
+            "kind": "giro + «Validando seguridad Genesis...»",
+            "first": 318,
+            "last": 873
+          },
+          {
+            "id": 5,
+            "kind": "anillo",
+            "first": 885,
+            "last": 885
+          }
+        ],
+        "timeline": [
+          {
+            "t": 53,
+            "visible": [
+              1
+            ]
+          },
+          {
+            "t": 140,
+            "visible": []
+          },
+          {
+            "t": 194,
+            "visible": [
+              2
+            ]
+          },
+          {
+            "t": 238,
+            "visible": [
+              3
+            ]
+          },
+          {
+            "t": 318,
+            "visible": [
+              4
+            ]
+          },
+          {
+            "t": 885,
+            "visible": [
+              5
+            ]
+          },
+          {
+            "t": 980,
+            "visible": []
+          }
+        ],
+        "readyAt": 980
+      },
+      "resources": [
+        "46–132 auth",
+        "137–204 idioma",
+        "137–177 identidad",
+        "137–184 identidad",
+        "179–193 ajustes globales",
+        "194–204 /favicon.svg",
+        "198–210 firma",
+        "212–222 acceso de marca",
+        "240–254 identidad",
+        "240–255 idioma",
+        "256–288 perfil de coach",
+        "290–306 perfil de atleta",
+        "309–332 SuperAdminDashboard-Djg7rkGt.js",
+        "310–334 Chat-dSbxHNAe.js",
+        "310–337 coachTriage-BvRYShZ5.js",
+        "310–337 trainingExecutionReasons-B_3o0Gve.js",
+        "311–335 goalContract-oLjB1TFr.js",
+        "311–339 triageService-Bl4e3I8m.js",
+        "311–343 programActivationText-dm8Gzs8T.js",
+        "311–345 NotificationCenter-CvR434xh.js",
+        "312–345 CommandCenterShell-r9ikPdfD.js",
+        "312–345 commandCenterViews-DaRWtOqP.js",
+        "875–886 ajustes globales",
+        "875–888 perfil de coach",
+        "876–887 identidad",
+        "876–890 perfil de atleta",
+        "876–891 /rest/v1/admin_requests",
+        "908–917 /rest/v1/system_notifications",
+        "989–1002 /rest/v1/system_notifications"
+      ],
+      "counts": {
+        "auth": 1,
+        "idioma": 2,
+        "identidad": 4,
+        "ajustes globales": 2,
+        "firma": 1,
+        "acceso de marca": 1,
+        "perfil de coach": 2,
+        "perfil de atleta": 2,
+        "otras": 3
+      },
+      "profile": 8,
+      "theme": 4,
+      "seats": 0,
+      "errors": []
+    }
+  },
+  "bootNavigation": {
+    "perfil de coach": 2,
+    "otras": 5,
+    "ajustes globales": 1,
+    "idioma": 1,
+    "perfil de atleta": 1,
+    "plazas": 1
+  },
+  "cleanup": {
+    "ok": true,
+    "changedTables": [],
+    "stderr": ""
+  },
+  "checks": [
+    {
+      "id": "K0",
+      "description": "paquete compilado contra el laboratorio, sin el ref de producción; candidata 9d29feb",
+      "ok": true,
+      "detail": "60 archivos"
+    },
+    {
+      "id": "SETUP",
+      "description": "Super Admin, coach Élite con Instagram, coach Élite sin Instagram, coach Evolución con Instagram guardado y dos atletas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.ce.I",
+      "description": "coach Élite: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)",
+      "ok": false,
+      "detail": "4 instancias · máx. 1 a la vez · anillo 620–654 ms → texto «Validando seguridad Genesis...» 684–741 ms → giro + «Validando seguridad Genesis...» 760–1042 ms → anillo 1061–1094 ms"
+    },
+    {
+      "id": "B.ce.R",
+      "description": "coach Élite: lecturas hasta la pantalla lista y la red en reposo",
+      "ok": true,
+      "detail": "perfil 8 (identidad 3, perfil de coach 3, perfil de atleta 2) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 1 · idioma 2 · auth 1 · lista en 1434 ms (en la página 1221 ms)"
+    },
+    {
+      "id": "B.ce.N",
+      "description": "coach: ir a Ajustes y volver al panel no relee la identidad (users_master) ni el tema de la sesión",
+      "ok": true,
+      "detail": "identidad 0 · perfil de coach 2 · perfil de atleta 1 · tema 1 · plazas 1"
+    },
+    {
+      "id": "B.ce.HA",
+      "description": "coach Élite: abrir «Hoy» hace 0 llamadas a Embudos y Cohortes y no descarga su fragmento",
+      "ok": true,
+      "detail": "analítica 0 · fragmentos 0"
+    },
+    {
+      "id": "B.ce.E",
+      "description": "coach Élite: sin errores de página ni respuestas ≥400 inesperadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "B.a1.I",
+      "description": "atleta: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)",
+      "ok": false,
+      "detail": "5 instancias · máx. 1 a la vez · giro en el botón 47–153 ms → anillo 238–274 ms → texto «Validando seguridad Genesis...» 308–326 ms → giro + «Validando seguridad Genesis...» 347–645 ms → anillo 679–733 ms"
+    },
+    {
+      "id": "B.a1.R",
+      "description": "atleta: lecturas hasta la pantalla lista y la red en reposo",
+      "ok": true,
+      "detail": "perfil 8 (identidad 3, perfil de coach 2, perfil de atleta 3) · tema 2 (ajustes globales 0, firma 1, acceso de marca 1) · plazas 0 · idioma 2 · auth 1 · lista en 1043 ms (en la página 826 ms)"
+    },
+    {
+      "id": "B.a1.E",
+      "description": "atleta: sin errores de página ni respuestas ≥400 inesperadas",
+      "ok": true,
+      "detail": "404 /functions/v1/genesis-athlete-boundary (entorno Docker)"
+    },
+    {
+      "id": "B.sa.I",
+      "description": "Super Admin: un solo indicador visible desde el envío hasta la primera pantalla operativa (instancias distintas = 1 y nunca dos a la vez)",
+      "ok": false,
+      "detail": "5 instancias · máx. 1 a la vez · giro en el botón 53–122 ms → anillo 194–210 ms → texto «Validando seguridad Genesis...» 238–299 ms → giro + «Validando seguridad Genesis...» 318–873 ms → anillo 885–885 ms"
+    },
+    {
+      "id": "B.sa.R",
+      "description": "Super Admin: lecturas hasta la pantalla lista y la red en reposo",
+      "ok": true,
+      "detail": "perfil 8 (identidad 4, perfil de coach 2, perfil de atleta 2) · tema 4 (ajustes globales 2, firma 1, acceso de marca 1) · plazas 0 · idioma 2 · auth 1 · lista en 1390 ms (en la página 980 ms)"
+    },
+    {
+      "id": "B.sa.E",
+      "description": "Super Admin: sin errores de página ni respuestas ≥400 inesperadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: base idéntica a la instantánea inicial (todas las tablas, auth y storage)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": false
+}

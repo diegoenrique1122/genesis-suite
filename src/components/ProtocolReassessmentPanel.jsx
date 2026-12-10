@@ -5,7 +5,10 @@ import { supabase } from '../supabaseClient';
 import { useLocale } from '../contexts/LocaleContext.jsx';
 import { uiText } from '../i18n/interfaceText.js';
 import { goalLabel } from '../utils/goalContract.js';
-import { generateAfterRevision } from '../services/nutritionProposalService.js';
+import { prepareProposalAfterRevision } from '../services/programDraftsService.js';
+import { questionErrors, questionnaireText, summaryBlocks } from '../utils/questionnaireChoices.js';
+import QuestionnaireForm from './questionnaire/QuestionnaireForm.jsx';
+import { QuestionSet } from './questionnaire/QuestionSet.jsx';
 import {
   ATHLETE_INFO_STEPS, FIELD_LABELS, OPEN_STATUSES, REASSESSMENT_REASONS, composeRequestNote, dataToReview, evaluationError,
   answersForScopes, coachNeedsAttention, nextStepInfo, originLabel, prefillAnswers, reasonById,
@@ -48,6 +51,25 @@ const tones = {
   ok: 'border-emerald-500/20 bg-emerald-500/5 text-emerald-200',
   muted: 'border-neutral-700 bg-black/20 text-neutral-300',
 };
+// F7.4.B · Cuestionario de selección en la reevaluación: mismas claves por módulo; solo se pintan y validan los pedidos.
+const REASSESSMENT_NUTRITION = ['goal', 'foods', 'allergies', 'avoid', 'activityLevel', 'trainingSessions', 'meals', 'schedule'];
+const REASSESSMENT_TRAINING = ['experience', 'daysPerWeek', 'sessionMinutes', 'equipment', 'limitations'];
+const reassessmentFields = (scopes) => [
+  ...(scopes.includes('NUTRITION') ? REASSESSMENT_NUTRITION : []), ...(scopes.includes('TRAINING') ? REASSESSMENT_TRAINING : []),
+  ...(scopes.includes('WOMENS_PERFORMANCE') ? ['openApp'] : []),
+];
+const flatAnswers = (values, scopes) => ({
+  ...(scopes.includes('NUTRITION') ? values.nutrition : {}), ...(scopes.includes('TRAINING') ? values.training : {}),
+  ...(scopes.includes('WOMENS_PERFORMANCE') ? { openApp: values.womensPerformance?.openApp === true } : {}),
+});
+function reassessmentErrors(values, scopes, locale) {
+  const errors = {
+    ...(scopes.includes('NUTRITION') ? questionErrors(values.nutrition, REASSESSMENT_NUTRITION, locale) : {}),
+    ...(scopes.includes('TRAINING') ? questionErrors(values.training, REASSESSMENT_TRAINING, locale) : {}),
+  };
+  if (scopes.includes('WOMENS_PERFORMANCE') && values.womensPerformance?.openApp !== true) errors.openApp = questionnaireText(locale).required;
+  return errors;
+}
 const KEPT = 'Se conserva todo: cuenta, alta inicial, fotos, historial, respuestas anteriores, planes aprobados y plan vigente. Nada se borra ni se reinicia, y el estado global del protocolo no cambia.';
 const RELOAD_CODES = /ALREADY_OPEN|STALE|REPLACE_FORBIDDEN|SUBMIT_FORBIDDEN/;
 
@@ -118,7 +140,10 @@ export default function ProtocolReassessmentPanel({ athleteId, coach = false, at
   const prefilled = prefillAnswers(state?.previous, { goalText: goalLabel(profile.goal, locale) || '' });
   prefilled.nutrition.goal = goalLabel(prefilled.nutrition.goal, locale) || prefilled.nutrition.goal;
   const values = form || prefilled;
-  const setValue = (group, key, value) => setForm({ ...values, [group]: { ...values[group], [key]: value } });
+  const setValue = (group, key, value) => setForm((current) => {
+    const base = current || prefilled;
+    return { ...base, [group]: { ...base[group], [key]: value } };
+  });
   const toggleScope = (scope) => { setConfirming(false); setSelectedScopes((current) => current.includes(scope) ? current.filter((item) => item !== scope) : [...current, scope]); };
   const chooseReason = (id) => { setConfirming(false); setReasonId(id); const chosen = reasonById(id); if (chosen) setSelectedScopes(chosen.scopes); };
   const reason = reasonById(reasonId);
@@ -156,7 +181,11 @@ export default function ProtocolReassessmentPanel({ athleteId, coach = false, at
         }[action] || 'Decisión guardada y notificada.');
         // F2: aprobar con nutrición inserta una revisión de la encuesta; se prepara su propuesta en este mismo paso (no en un efecto).
         // Después se vuelve a leer para que el siguiente paso refleje la propuesta ya preparada.
-        if (action === 'APPROVE' && coach && athleteId && (request?.scopes || []).includes('NUTRITION')) { await generateAfterRevision(supabase, athleteId); reload = {}; }
+        // F7.6: con el procesador activo la prepara el servidor (aparece en «Hoy» como borrador del programa).
+        if (action === 'APPROVE' && coach && athleteId && (request?.scopes || []).includes('NUTRITION')) {
+          if (await prepareProposalAfterRevision(supabase, athleteId) === 'SERVER') setMessage('Evaluación aprobada. Se guardó como nueva revisión; las anteriores se conservan. La propuesta se prepara automáticamente y aparecerá en Hoy para revisarla.');
+          reload = {};
+        }
       }
     } finally {
       mutating.current = false;
@@ -251,35 +280,30 @@ export default function ProtocolReassessmentPanel({ athleteId, coach = false, at
 
       {request && (open || coach) ? <div className="rounded-xl border border-neutral-700 bg-black/20 p-3 text-xs"><strong>{uiText('Módulos solicitados:', locale)}</strong> {activeScopes.map((scope) => uiText(scopeLabel(scope), locale)).join(' · ')}<br /><strong>{uiText('Motivo del coach:', locale)}</strong> {request.request_note}{!open ? <><br /><strong>{uiText('Estado:', locale)}</strong> {uiText(statuses[request.status], locale)}</> : null}</div> : null}
 
-      {!coach && request?.status === 'PENDING_ATHLETE' && answering ? <form ref={formRef} data-testid="reevaluation-athlete-form" className="space-y-4" onSubmit={(event) => { event.preventDefault(); void act('SUBMIT'); }}>
+      {!coach && request?.status === 'PENDING_ATHLETE' && answering ? <div ref={formRef} className="space-y-4">
         <p className="text-xs text-neutral-300">{state.previous?.nutrition ? `${uiText('Tus respuestas anteriores están precargadas', locale)} (${uiText('revisión', locale)} ${state.previous.nutrition.revision}, ${new Date(state.previous.nutrition.answeredAt).toLocaleDateString(locale)}). ${uiText('Revisa y corrige lo que haya cambiado.', locale)}` : uiText('Responde según tu situación actual.', locale)}</p>
-        {activeScopes.includes('NUTRITION') ? <fieldset className="space-y-3 rounded-xl border border-amber-500/20 p-4"><legend className="px-1 font-bold text-amber-200">{uiText('Nutrición', locale)}</legend>
-          <Field text={uiText('Objetivo que quieres trabajar', locale)} missing={missing.includes('goal')} locale={locale}><input required maxLength={250} className={input} value={values.nutrition.goal} onChange={(event) => setValue('nutrition', 'goal', event.target.value)} /></Field>
-          <Field text={uiText('Alimentos que disfrutas y puedes conseguir', locale)} missing={missing.includes('foods')} locale={locale}><textarea required maxLength={2000} className={input} value={values.nutrition.foods} onChange={(event) => setValue('nutrition', 'foods', event.target.value)} /></Field>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field text={uiText('Alergias o intolerancias', locale)} missing={missing.includes('allergies')} locale={locale}><input required maxLength={1000} className={input} value={values.nutrition.allergies} onChange={(event) => setValue('nutrition', 'allergies', event.target.value)} /></Field>
-            <Field text={uiText('Alimentos que prefieres evitar', locale)} missing={missing.includes('avoid')} locale={locale}><input maxLength={1000} className={input} value={values.nutrition.avoid} onChange={(event) => setValue('nutrition', 'avoid', event.target.value)} /></Field>
-          </div>
-          <Field text={uiText('Horarios, presupuesto y tiempo disponible para cocinar', locale)} missing={missing.includes('schedule')} locale={locale}><textarea maxLength={1000} className={input} value={values.nutrition.schedule} onChange={(event) => setValue('nutrition', 'schedule', event.target.value)} /></Field>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Field text={uiText('Comidas al día', locale)} missing={missing.includes('meals')} locale={locale}><select required className={input} value={values.nutrition.meals} onChange={(event) => setValue('nutrition', 'meals', event.target.value)}><option value="">{uiText('Selecciona una opción', locale)}</option>{[2, 3, 4, 5, 6].map((item) => <option key={item} value={String(item)}>{item}</option>)}</select></Field>
-            <Field text={uiText('Nivel de actividad habitual', locale)} missing={missing.includes('activityLevel')} locale={locale}><select required className={input} value={values.nutrition.activityLevel} onChange={(event) => setValue('nutrition', 'activityLevel', event.target.value)}><option value="">{uiText('Selecciona una opción', locale)}</option>{activityLevels.map(([value, label]) => <option key={value} value={value}>{uiText(label, locale)}</option>)}</select></Field>
-            <Field text={uiText('Sesiones de entrenamiento por semana', locale)} missing={missing.includes('trainingSessions')} locale={locale}><input required type="number" min="0" max="14" className={input} value={values.nutrition.trainingSessions} onChange={(event) => setValue('nutrition', 'trainingSessions', event.target.value)} /></Field>
-          </div>
-        </fieldset> : null}
-        {activeScopes.includes('TRAINING') ? <fieldset className="space-y-3 rounded-xl border border-cyan-500/20 p-4"><legend className="px-1 font-bold text-cyan-200">{uiText('Entrenamiento', locale)}</legend>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Field text={uiText('Experiencia de entrenamiento', locale)} locale={locale}><select required className={input} value={values.training.experience} onChange={(event) => setValue('training', 'experience', event.target.value)}><option value="">{uiText('Selecciona una opción', locale)}</option><option value="BEGINNER">{uiText('Principiante', locale)}</option><option value="INTERMEDIATE">{uiText('Intermedia', locale)}</option><option value="ADVANCED">{uiText('Avanzada', locale)}</option></select></Field>
-            <Field text={uiText('Días disponibles por semana', locale)} locale={locale}><input required type="number" min="1" max="7" className={input} value={values.training.daysPerWeek} onChange={(event) => setValue('training', 'daysPerWeek', event.target.value)} /></Field>
-            <Field text={uiText('Minutos disponibles por sesión', locale)} locale={locale}><input required type="number" min="20" max="180" step="10" className={input} value={values.training.sessionMinutes} onChange={(event) => setValue('training', 'sessionMinutes', event.target.value)} /></Field>
-          </div>
-          <Field text={uiText('Equipamiento disponible', locale)} locale={locale}><textarea required maxLength={1000} className={input} value={values.training.equipment} onChange={(event) => setValue('training', 'equipment', event.target.value)} placeholder={uiText('Gimnasio, mancuernas, bandas, peso corporal…', locale)} /></Field>
-          <Field text={uiText('Lesiones, molestias o limitaciones actuales', locale)} locale={locale}><textarea maxLength={2000} className={input} value={values.training.limitations} onChange={(event) => setValue('training', 'limitations', event.target.value)} /></Field>
-        </fieldset> : null}
-        {activeScopes.includes('WOMENS_PERFORMANCE') ? <fieldset className="space-y-3 rounded-xl border border-fuchsia-500/20 p-4"><legend className="px-1 font-bold">{uiText('Women’s Performance', locale)}</legend><label className="flex gap-2"><input required type="checkbox" checked={values.womensPerformance.openApp} onChange={(event) => setValue('womensPerformance', 'openApp', event.target.checked)} /><span>{uiText('Quiero continuar voluntariamente en Women’s Performance para registrar mis datos de energía, recuperación y síntomas.', locale)}</span></label><p className="text-xs text-neutral-400">{uiText('Esta reevaluación no comparte datos íntimos ni médicos. Tú decides qué resumen compartir con tu coach dentro de Women’s Performance.', locale)}</p></fieldset> : null}
-        <p className="text-xs text-neutral-400">{uiText('Tu historial, tus fotos y tu plan vigente se conservan. Tu entrenador revisará tus respuestas antes de preparar una propuesta.', locale)}</p>
-        <button disabled={busy} type="submit" data-testid="reevaluation-submit" className="genesis-workflow-primary">{busy ? <Loader2 className="mr-2 inline animate-spin" size={14} aria-hidden="true" /> : null}{uiText('Enviar evaluación al coach', locale)}</button>
-      </form> : null}
+        {/* F7.4.B · Cuestionario de selección: solo los módulos solicitados, «Sigue igual» para cada respuesta anterior y resumen
+            editable antes de enviar. La carga útil sigue siendo answersForScopes(values, activeScopes). */}
+        {/* Si la solicitud cambia en otra sesión (reemplazo), el resumen se cierra y se vuelve al formulario sin perder lo escrito. */}
+        <QuestionnaireForm key={`${request.id}:${request.revision}`} testId="reevaluation-athlete-form" locale={locale} busy={busy} sendTestId="reevaluation-submit"
+          validate={() => reassessmentErrors(values, activeScopes, locale)}
+          blocks={() => summaryBlocks(flatAnswers(values, activeScopes), reassessmentFields(activeScopes), locale)}
+          onSend={() => act('SUBMIT')} sendLabel={uiText('Enviar evaluación al coach', locale)}>
+          {(errors) => <>
+            {activeScopes.includes('NUTRITION') ? <fieldset className="space-y-3 rounded-xl border border-amber-500/20 p-4"><legend className="px-1 font-bold text-amber-200">{uiText('Nutrición', locale)}</legend>
+              <QuestionSet fields={REASSESSMENT_NUTRITION} values={values.nutrition} previous={prefilled.nutrition} missing={missing} errors={errors}
+                labels={{ goal: 'Objetivo que quieres trabajar' }} captions={state.previous?.nutrition?.answers?.goal ? {} : { goal: questionnaireText(locale).currentGoal }}
+                locale={locale} testPrefix="reevaluation" onChange={(key, value) => setValue('nutrition', key, value)} />
+            </fieldset> : null}
+            {activeScopes.includes('TRAINING') ? <fieldset className="space-y-3 rounded-xl border border-cyan-500/20 p-4"><legend className="px-1 font-bold text-cyan-200">{uiText('Entrenamiento', locale)}</legend>
+              <QuestionSet fields={REASSESSMENT_TRAINING} values={values.training} previous={prefilled.training} errors={errors}
+                locale={locale} testPrefix="reevaluation" onChange={(key, value) => setValue('training', key, value)} />
+            </fieldset> : null}
+            {activeScopes.includes('WOMENS_PERFORMANCE') ? <fieldset className={`space-y-3 rounded-xl border border-fuchsia-500/20 p-4${errors.openApp ? ' genesis-q--invalid' : ''}`} data-q-field="openApp" data-q-block="womens"><legend className="px-1 font-bold">{uiText('Women’s Performance', locale)}</legend><label className="flex gap-2"><input type="checkbox" checked={values.womensPerformance.openApp} onChange={(event) => setValue('womensPerformance', 'openApp', event.target.checked)} /><span>{uiText('Quiero continuar voluntariamente en Women’s Performance para registrar mis datos de energía, recuperación y síntomas.', locale)}</span></label><p className="text-xs text-neutral-400">{uiText('Esta reevaluación no comparte datos íntimos ni médicos. Tú decides qué resumen compartir con tu coach dentro de Women’s Performance.', locale)}</p>{errors.openApp ? <p className="genesis-q__error">{errors.openApp}</p> : null}</fieldset> : null}
+            <p className="text-xs text-neutral-400">{uiText('Tu historial, tus fotos y tu plan vigente se conservan. Tu entrenador revisará tus respuestas antes de preparar una propuesta.', locale)}</p>
+          </>}
+        </QuestionnaireForm>
+      </div> : null}
       {!coach && request?.status === 'PENDING_COACH' ? <p className={`rounded-xl border p-3 ${tones.info}`}>{uiText(nextStepInfo('REASSESSMENT_PENDING_COACH').athlete, locale)}</p> : null}
 
       {request?.answers && (coach || open) ? <AssessmentSummary request={request} locale={locale} /> : null}
@@ -296,10 +320,6 @@ export default function ProtocolReassessmentPanel({ athleteId, coach = false, at
       {state.history?.length ? <details><summary className="cursor-pointer text-xs">{uiText('Historial de evaluaciones', locale)} ({state.history.length})</summary><ol className="mt-2 space-y-1 text-xs text-neutral-400">{state.history.map((item) => <li key={item.id}>{new Date(item.requested_at).toLocaleDateString(locale)} · {uiText(statuses[item.status], locale)} · {(item.scopes || []).map((scope) => uiText(scopeLabel(scope), locale)).join(', ')}{item.review_note ? ` · ${item.review_note}` : ''}</li>)}</ol></details> : null}
     </div>
   </details>;
-}
-
-function Field({ text, missing = false, locale, children }) {
-  return <label className="block">{text}{children}{missing ? <span className="mt-1 block text-xs font-bold text-amber-200">{uiText('Falta en tu respuesta anterior: complétalo.', locale)}</span> : null}</label>;
 }
 
 // EV-15: solo se muestran los módulos solicitados. Una solicitud guardada antes de EVAL.5 pudo almacenar la precarga de un

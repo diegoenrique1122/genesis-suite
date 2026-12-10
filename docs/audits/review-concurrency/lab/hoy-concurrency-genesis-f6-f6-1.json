@@ -1,0 +1,411 @@
+{
+  "label": "f6-1",
+  "lab": "genesis-f6",
+  "run": "hoycae76a2",
+  "at": "2026-12-07T04:45:09.516Z",
+  "server": {
+    "network": {
+      "calls": 0,
+      "meanMs": null,
+      "samples": 22,
+      "backendsSeen": 2,
+      "newBackends": 0,
+      "maxActive": 0,
+      "activeSamples": 0,
+      "waitShare": {},
+      "memSamples": 21,
+      "memPeakSumMb": 57.9,
+      "memPeakOverBaselineMb": 5.7,
+      "memPeakProcessMb": 18.4,
+      "wallMs": 486
+    },
+    "L1": {
+      "calls": 100,
+      "meanMs": 16.9,
+      "samples": 88,
+      "backendsSeen": 2,
+      "newBackends": 0,
+      "maxActive": 1,
+      "activeSamples": 30,
+      "waitShare": {
+        "CPU": 1
+      },
+      "memSamples": 82,
+      "memPeakSumMb": 64.3,
+      "memPeakOverBaselineMb": 12,
+      "memPeakProcessMb": 30.4,
+      "wallMs": 3120
+    },
+    "L2": {
+      "calls": 90,
+      "meanMs": 15,
+      "samples": 76,
+      "backendsSeen": 2,
+      "newBackends": 0,
+      "maxActive": 1,
+      "activeSamples": 24,
+      "waitShare": {
+        "CPU": 0.917,
+        "IO:WalSync": 0.083
+      },
+      "memSamples": 71,
+      "memPeakSumMb": 73.3,
+      "memPeakOverBaselineMb": 21.1,
+      "memPeakProcessMb": 30.8,
+      "wallMs": 2664
+    },
+    "L3": {
+      "calls": 80,
+      "meanMs": 102.6,
+      "samples": 57,
+      "backendsSeen": 9,
+      "newBackends": 7,
+      "maxActive": 8,
+      "activeSamples": 153,
+      "waitShare": {
+        "CPU": 1
+      },
+      "memSamples": 47,
+      "memPeakSumMb": 244.1,
+      "memPeakOverBaselineMb": 191.9,
+      "memPeakProcessMb": 29.9,
+      "wallMs": 1691
+    },
+    "C1": {
+      "calls": 80,
+      "meanMs": 18.7,
+      "samples": 80,
+      "backendsSeen": 9,
+      "newBackends": 0,
+      "maxActive": 1,
+      "activeSamples": 27,
+      "waitShare": {
+        "CPU": 1
+      },
+      "memSamples": 72,
+      "memPeakSumMb": 252.1,
+      "memPeakOverBaselineMb": 199.8,
+      "memPeakProcessMb": 29,
+      "wallMs": 2418
+    },
+    "L4": {
+      "calls": 0,
+      "meanMs": null,
+      "samples": 54,
+      "backendsSeen": 9,
+      "newBackends": 0,
+      "maxActive": 1,
+      "activeSamples": 10,
+      "waitShare": {
+        "CPU": 1
+      },
+      "memSamples": 50,
+      "memPeakSumMb": 249.9,
+      "memPeakOverBaselineMb": 197.6,
+      "memPeakProcessMb": 27.5,
+      "wallMs": 1552
+    }
+  },
+  "lab_state": {
+    "f6": true,
+    "coverageDaysLanguage": "plpgsql",
+    "settings": {
+      "jit": "on",
+      "max_connections": "100",
+      "server_version": "17.6",
+      "shared_buffers": "16384",
+      "work_mem": "4096"
+    },
+    "roleTimeouts": {
+      "authenticated": "statement_timeout=8s",
+      "authenticator": "session_preload_libraries=supautils, safeupdate,statement_timeout=8s,lock_timeout=8s"
+    },
+    "host": {
+      "cpus": 12,
+      "memTotalMb": 7785
+    }
+  },
+  "network": {
+    "n": 30,
+    "median": 16,
+    "p95": 23.6,
+    "p99": 26.9,
+    "max": 26.9
+  },
+  "L1": {
+    "n": 100,
+    "median": 30.2,
+    "p95": 43.9,
+    "p99": 47.8,
+    "max": 56.8
+  },
+  "L2": {
+    "revalidate": {
+      "n": 30,
+      "median": 27.5,
+      "p95": 40.9,
+      "p99": 41.1,
+      "max": 41.1
+    },
+    "requestInfo": {
+      "n": 30,
+      "median": 28.4,
+      "p95": 43.2,
+      "p99": 44.4,
+      "max": 44.4
+    },
+    "reopen": {
+      "n": 30,
+      "median": 28,
+      "p95": 34.8,
+      "p99": 42.8,
+      "max": 42.8
+    },
+    "applied": 60
+  },
+  "L3": {
+    "n": 80,
+    "median": 85.6,
+    "p95": 395.7,
+    "p99": 470.4,
+    "max": 470.4,
+    "rounds": {
+      "n": 10,
+      "median": 105.1,
+      "p95": 470.7,
+      "p99": 470.7,
+      "max": 470.7
+    }
+  },
+  "C1": {
+    "n": 80,
+    "median": 29.9,
+    "p95": 41.1,
+    "p99": 46.6,
+    "max": 46.6
+  },
+  "L4": {
+    "reminders": {
+      "n": 50,
+      "median": 14.8,
+      "p95": 24.7,
+      "p99": 32.6,
+      "max": 32.6
+    },
+    "discipline": {
+      "n": 50,
+      "median": 15.7,
+      "p95": 25.3,
+      "p99": 33,
+      "max": 33
+    }
+  },
+  "memBaselineMb": 52.2,
+  "sql": {
+    "reads": [
+      {
+        "i": 1,
+        "ms": 61.97,
+        "cards": 1
+      },
+      {
+        "i": 2,
+        "ms": 38.55,
+        "cards": 1
+      },
+      {
+        "i": 3,
+        "ms": 17.91,
+        "cards": 1
+      },
+      {
+        "i": 4,
+        "ms": 15.56,
+        "cards": 1
+      },
+      {
+        "i": 5,
+        "ms": 15.78,
+        "cards": 1
+      },
+      {
+        "i": 6,
+        "ms": 17.05,
+        "cards": 1
+      }
+    ],
+    "functions": [
+      {
+        "fn": "private.genesis_triage_cards",
+        "calls": 6,
+        "totalMs": 152.15,
+        "selfMs": 38.45
+      },
+      {
+        "fn": "private.genesis_triage_coverage_days",
+        "calls": 18,
+        "totalMs": 29.01,
+        "selfMs": 29.01
+      },
+      {
+        "fn": "private.genesis_training_insight_rows",
+        "calls": 6,
+        "totalMs": 51.49,
+        "selfMs": 27.82
+      },
+      {
+        "fn": "private.genesis_triage_zones",
+        "calls": 12,
+        "totalMs": 25.46,
+        "selfMs": 16.82
+      },
+      {
+        "fn": "public.genesis_coach_triage",
+        "calls": 6,
+        "totalMs": 166.23,
+        "selfMs": 11.59
+      },
+      {
+        "fn": "private.genesis_time_zone_valid",
+        "calls": 84,
+        "totalMs": 7.7,
+        "selfMs": 7.7
+      },
+      {
+        "fn": "private.genesis_triage_inactivity",
+        "calls": 18,
+        "totalMs": 8.4,
+        "selfMs": 6.16
+      },
+      {
+        "fn": "private.genesis_triage_params",
+        "calls": 100,
+        "totalMs": 5.79,
+        "selfMs": 5.79
+      },
+      {
+        "fn": "private.genesis_triage_coverage_trend",
+        "calls": 18,
+        "totalMs": 38.42,
+        "selfMs": 4.89
+      },
+      {
+        "fn": "private.genesis_triage_latest_program",
+        "calls": 90,
+        "totalMs": 4.32,
+        "selfMs": 4.32
+      },
+      {
+        "fn": "private.genesis_nutrition_effective_version_id",
+        "calls": 24,
+        "totalMs": 3.12,
+        "selfMs": 3.12
+      },
+      {
+        "fn": "private.genesis_triage_coverage_drop",
+        "calls": 36,
+        "totalMs": 4.22,
+        "selfMs": 2.1
+      }
+    ],
+    "memoryMb": {
+      "total": 5.6,
+      "cache": 3.6
+    },
+    "contexts": [
+      {
+        "name": "CacheMemoryContext",
+        "mb": 2
+      },
+      {
+        "name": "CachedPlan",
+        "mb": 0.26
+      },
+      {
+        "name": "PL/pgSQL function",
+        "mb": 0.25
+      },
+      {
+        "name": "CachedPlan",
+        "mb": 0.13
+      },
+      {
+        "name": "CachedPlanSource",
+        "mb": 0.13
+      },
+      {
+        "name": "CachedPlanSource",
+        "mb": 0.13
+      }
+    ],
+    "plans": {
+      "status": 3,
+      "nested": 0,
+      "outerMs": null,
+      "top": [],
+      "nodes": {},
+      "tempBlocksWritten": 0,
+      "rawHead": "{\"sub\":\"<uuid>\",\"role\":\"authenticated\",\"aud\":\"authenticated\",\"aal\":\"aal1\",\"session_id\":\"<uuid>\"}\nt\n\nERROR:  access to library \"auto_explain\" is not allowed\n"
+    }
+  },
+  "errors": [],
+  "timeouts57014": {
+    "total": 0,
+    "L3": 0
+  },
+  "cleanup": {
+    "authUsers": 0,
+    "usersMaster": 0,
+    "athleteProfiles": 0,
+    "programs": 0,
+    "triageDecisions": 0,
+    "triageEvents": 0,
+    "disciplineContexts": 0,
+    "nutritionPlans": 0,
+    "anyQaHoyc": 0
+  },
+  "results": [
+    {
+      "id": "S.0",
+      "desc": "Cuentas sintéticas: 2 coaches Élite y 3 atletas Élite; plan nutricional aprobado y seleccionado",
+      "pass": true,
+      "observed": "5 cuentas"
+    },
+    {
+      "id": "S.1",
+      "desc": "Tarjeta de inactividad de arranque del atleta (igual que en revisión)",
+      "pass": true,
+      "observed": "STARTUP/CONTACT"
+    },
+    {
+      "id": "H.1",
+      "desc": "Concurrencia 1: 100 lecturas sin errores",
+      "pass": true,
+      "observed": "0 errores"
+    },
+    {
+      "id": "H.2",
+      "desc": "L.2: 60 decisiones APPLIED",
+      "pass": true,
+      "observed": "60/60"
+    },
+    {
+      "id": "H.3",
+      "desc": "Concurrencia 8: 80 lecturas, cancelaciones por statement_timeout",
+      "pass": true,
+      "observed": "0 cancelaciones · 0 errores"
+    },
+    {
+      "id": "H.4",
+      "desc": "Aislamiento: el coach ajeno lee 0 tarjetas y no ve al atleta",
+      "pass": true,
+      "observed": "0/0"
+    },
+    {
+      "id": "Z",
+      "desc": "Limpieza: 0 cuentas, perfiles, programas, decisiones, eventos, contextos y planes de la corrida",
+      "pass": true,
+      "observed": "{\"authUsers\":0,\"usersMaster\":0,\"athleteProfiles\":0,\"programs\":0,\"triageDecisions\":0,\"triageEvents\":0,\"disciplineContexts\":0,\"nutritionPlans\":0,\"anyQaHoyc\":0}"
+    }
+  ]
+}

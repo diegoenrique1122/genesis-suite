@@ -1,0 +1,1 @@
+F7.2b · aceptación visual · comprobación tras la limpieza: {"qaThisRun":"0","qaVisualAny":"0","qaAll":"19","f0Accounts":"0","coachProfileLeft":"0","athleteLeft":"0","programsLeft":"0","brandObjectsLeft":"0","instagramHandleLeft":"0","migrationHistory":"105","lastMigration":"20261207010000","accessFolder":"borrada"}

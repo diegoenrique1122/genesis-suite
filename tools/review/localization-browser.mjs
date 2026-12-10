@@ -6,6 +6,8 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
 import { assertServedCandidate, servedApp } from './served-app.mjs';
+// F7.4.B · Respuestas válidas para la interfaz base y para el cuestionario de selección (solo cambia cómo se responde).
+import { choiceControl, choiceValue, choose, chosenLabel } from './questionnaire-ui.mjs';
 // GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite local; se verifica antes de crear cuentas QA.
 const SERVED = servedApp();
 if (SERVED) console.log(`paquete servido ${SERVED.host} · commit ${(await assertServedCandidate(SERVED)).commit}`);
@@ -48,7 +50,7 @@ try{
  await route(pc,'/coach/client/'+ap.id,'Global protocol status');await contains(pc,'Female');await contains(pc,'Muscle gain');
  assert.equal(await pc.getByRole('combobox',{name:'Global protocol status',exact:true}).inputValue(),'APPROVED');
  const help=pc.getByTestId('protocol-status-help');await help.locator('summary').click();await contains(pc,'Versioned nutrition requires its own');
- await pc.goto(app+'/coach/client/'+ap.id+'?tab=history');await pc.waitForFunction(()=>document.documentElement.lang==='en');await contains(pc,'Statistics and history');await pc.getByTestId('athlete-statistics').locator(':scope > summary').click();await contains(pc,'Athlete statistics and history');await contains(pc,'Stimulus distribution');
+ await pc.goto(app+'/coach/client/'+ap.id+'?tab=history');await pc.waitForFunction(()=>document.documentElement.lang==='en');await contains(pc,'Statistics and history');await pc.getByTestId('athlete-statistics').locator(':scope > summary').click();await contains(pc,'Athlete statistics and history');/* F5.3 (0cd4a21) retiró «Distribución del estímulo» del historial: la atleta sin sesiones ve el aviso, en inglés */await contains(pc,'No sessions saved with this coach.');
  assert.ok(!(await pc.locator('body').innerText()).includes('Estado Global del Protocolo'));
  await pc.getByRole('button',{name:'Nutrition and display',exact:true}).click();await contains(pc,'Nutrition plan versions');await contains(pc,'Nutrition survey');
  await pc.getByRole('button',{name:'New draft',exact:true}).click();await contains(pc,'Plan title');await pc.getByRole('button',{name:'Save draft',exact:true}).click();await contains(pc,'Title is required');
@@ -58,19 +60,19 @@ try{
  await route(pa,'/client/arquitecto','Approved nutrition plan');await contains(pa,'Nutrition survey');await contains(pa,'Which goal would you like to agree on with your coach?');await pa.getByText('Previous survey preferences',{exact:true}).click();await contains(pa,'Chicken breast');
  // Desde F3 (Disciplina · Hoy) el formulario antiguo de hábitos ya no existe: se comprueba la pantalla nueva en inglés.
  await route(pa,'/client/disciplina','Discipline · Today');await contains(pa,'What is planned');await contains(pa,'Habits (optional)');
- await route(pa,'/client/womens-performance','Personal check-in');await contains(pa,'Perceived energy');await contains(pa,'Cramps');await contains(pa,'Consult my coach');
+ await route(pa,'/client/womens-performance','Personal check-in');await contains(pa,'Perceived energy');await contains(pa,'Cramps');/* F6.2–F6.4 (2a5c54b) retiró «Consultar a mi entrenador»; «Historial privado» sigue en la página */await contains(pa,'Private history');
  await route(pa,'/chat','Global wall');
- // Verify the three status values through the assigned coach's real control.
- await pc.goto(app+'/coach/client/'+ap.id);const status=pc.getByRole('combobox',{name:'Global protocol status',exact:true});await status.waitFor();
- for(const value of ['NEW','PENDING_AUDIT','APPROVED']){
+ // Verify the status values through the assigned coach's real control. Desde EVAL.2 (e2c0029) «Nuevo» ya no se ofrece cuando el protocolo avanzó (V9.1 de la continuidad): solo En auditoría y Aprobado.
+ await pc.goto(app+'/coach/client/'+ap.id);const status=pc.getByRole('combobox',{name:'Global protocol status',exact:true});await status.waitFor();assert.equal(await status.locator('option[value="NEW"]').count(),0);
+ for(const value of ['PENDING_AUDIT','APPROVED']){
   await status.selectOption(value);for(let i=0;i<40;i++){const current=checked(await coach.c.from('athletes_profile').select('routine_status').eq('id',ap.id).single());if(current.routine_status===value)break;await pc.waitForTimeout(100);}
   await pa.goto(app+'/client/entrenamiento');
-  if(value==='NEW')await pa.getByRole('button',{name:'Send to coach for review',exact:true}).waitFor();
+  // «Send to coach for review» solo se ve con «Nuevo», que el coach ya no puede volver a elegir.
   if(value==='PENDING_AUDIT')await contains(pa,'Review pending');
   const complete=pa.getByRole('button',{name:value==='APPROVED'?/Complete day/:/Locked: awaiting coach review/});await complete.waitFor();assert.equal(await complete.isEnabled(),value==='APPROVED');
  }
- const requested=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'REQUEST',p_note:'QA English assessment'}));await pa.goto(app+'/client');await contains(pa,'Proposed new goal');await contains(pa,'Awaiting athlete response');await contains(pa,'Muscle gain');const goals=pa.getByRole('combobox',{name:'Proposed new goal',exact:true});await goals.selectOption('FAT_LOSS');assert.equal(await goals.inputValue(),'FAT_LOSS');assert.equal(await goals.locator('option:checked').innerText(),'Fat loss while preserving muscle');checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'CANCEL',p_request:requested.request.id,p_revision:requested.request.revision,p_note:'QA complete'}));
- assert.equal(checked(await coach.c.from('athletes_profile').select('goal').eq('id',ap.id).single()).goal,'Ganancia Muscular');pass('NEW/PENDING_AUDIT/APPROVED preserve canonical values and control recording correctly; goal unaffected');
+ const requested=checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'REQUEST',p_note:'QA English assessment'}));await pa.goto(app+'/client');await contains(pa,'Proposed new goal');await contains(pa,'Awaiting athlete response');await contains(pa,'Muscle gain');const goals=await choiceControl(pa,'goal','Proposed new goal',{exact:true});await choose(goals,'FAT_LOSS');assert.equal(await choiceValue(goals),'FAT_LOSS');assert.equal(await chosenLabel(goals),'Fat loss while preserving muscle');checked(await coach.c.rpc('genesis_goal_change',{p_athlete:ap.id,p_action:'CANCEL',p_request:requested.request.id,p_revision:requested.request.revision,p_note:'QA complete'}));
+ assert.equal(checked(await coach.c.from('athletes_profile').select('goal').eq('id',ap.id).single()).goal,'Ganancia Muscular');pass('PENDING_AUDIT/APPROVED preserve canonical values and control recording correctly (NEW no longer offered); goal unaffected');
  await pc.reload();await contains(pc,'Global protocol status');assert.equal(await pc.locator('html').getAttribute('lang'),'en');
  // Onboarding language selector now drives the whole questionnaire immediately.
  await po.waitForURL(/client\/onboarding/);await po.locator('select:has(option[value="en"])').selectOption('en');await contains(po,'Initial setup');await contains(po,'Coach invitation code');

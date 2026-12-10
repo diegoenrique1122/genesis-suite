@@ -162,7 +162,9 @@ export const ATHLETE_PLANS = {
     features: {
       community: false,
       wearables: false,
-      badges: false,
+      // F7.4 de diciembre (política B, decidida por Diego): todo atleta activo y asignado puede recibir insignias de su
+      // Coach Élite y ver «Mis insignias», sea cual sea su plan. El servidor decide la elegibilidad.
+      badges: true,
     },
   },
 
@@ -183,7 +185,7 @@ export const ATHLETE_PLANS = {
     features: {
       community: false,
       wearables: false,
-      badges: false,
+      badges: true, // F7.4 · política B
     },
   },
 

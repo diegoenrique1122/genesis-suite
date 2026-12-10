@@ -1,0 +1,949 @@
+{
+  "target": "staging",
+  "at": "2026-12-09T12:30:23.729Z",
+  "report": [
+    {
+      "file": "10_commercial_analytics.sql",
+      "ms": 5398,
+      "results": [
+        {
+          "id": "CA.00",
+          "ok": true,
+          "seq": 1,
+          "detail": "{\"cut\": \"2026-12-09T12:30:11.21136+00:00\", \"plan\": \"ALL\", \"view\": \"FUNNEL\", \"zone\": \"UTC\", \"range\": \"ALL\", \"scope\": \"ADMIN\", \"stages\": [{\"id\": \"ENTRY\", \"count\": 12, \"unknown\": 0, \"eligible\": 12, \"rateStep\": null, \"rateGlobal\": null}, {\"id\": \"LICENSE\", \"count\": 0, \"unknown\": 12, \"eligible\": 0, \"rateS",
+          "description": "Línea base: Super Admin lee el embudo antes de crear datos de prueba"
+        },
+        {
+          "id": "CA.01",
+          "ok": true,
+          "seq": 2,
+          "detail": "ERR:42501:GENESIS_ANALYTICS_AUTH_REQUIRED",
+          "description": "Sin identidad: 42501 GENESIS_ANALYTICS_AUTH_REQUIRED; anon no tiene EXECUTE"
+        },
+        {
+          "id": "CA.02",
+          "ok": true,
+          "seq": 3,
+          "detail": "ERR:42501:GENESIS_ANALYTICS_PLAN_REQUIRED",
+          "description": "Coach Evolución e Ignición: 42501 GENESIS_ANALYTICS_PLAN_REQUIRED en agregado y detalle"
+        },
+        {
+          "id": "CA.03",
+          "ok": true,
+          "seq": 4,
+          "detail": "ERR:42501:GENESIS_ANALYTICS_ACCESS_DENIED",
+          "description": "Atleta: 42501 GENESIS_ANALYTICS_ACCESS_DENIED"
+        },
+        {
+          "id": "CA.04",
+          "ok": true,
+          "seq": 5,
+          "detail": "ERR:42501:GENESIS_ANALYTICS_ACCESS_DENIED",
+          "description": "Coach Élite suspendido: 42501 GENESIS_ANALYTICS_ACCESS_DENIED (cuenta activa en cada llamada)"
+        },
+        {
+          "id": "CA.05",
+          "ok": true,
+          "seq": 6,
+          "detail": "ERR:42501:permission denied for function genesis_ca_coach_athletes",
+          "description": "Funciones privadas sin EXECUTE para authenticated; un Coach Élite no puede llamarlas"
+        },
+        {
+          "id": "CA.06",
+          "ok": true,
+          "seq": 7,
+          "detail": "ERR:22023:GENESIS_ANALYTICS_PLAN_FILTER_INVALID",
+          "description": "El coach no puede usar el filtro de plan de Super Admin; Super Admin sí"
+        },
+        {
+          "id": "CA.07",
+          "ok": true,
+          "seq": 8,
+          "detail": "ERR:22023:GENESIS_ANALYTICS_PAGE_INVALID",
+          "description": "Parámetros inválidos: 22023 con código propio, validados como texto antes de convertir"
+        },
+        {
+          "id": "CA.10",
+          "ok": true,
+          "seq": 9,
+          "detail": "{\"cut\": \"2026-12-09T12:30:11.21136+00:00\", \"view\": \"FUNNEL\", \"zone\": \"UTC\", \"range\": \"90\", \"scope\": \"COACH\", \"stages\": [{\"id\": \"ENTRY\", \"count\": 9, \"future\": 0, \"unknown\": 0, \"eligible\": 9, \"rateStep\": null, \"rateGlobal\": null}, {\"id\": \"PROGRAM\", \"count\": 8, \"future\": 0, \"unknown\": 0, \"eligible\": 9,",
+          "description": "Embudo CE 90 d: altas atribuibles 9 (A6 fuera de ventana) y 1 omitida por atribución (A5 reasignado)"
+        },
+        {
+          "id": "CA.11",
+          "ok": true,
+          "seq": 10,
+          "detail": "{\"id\": \"PROGRAM\", \"count\": 8, \"future\": 0, \"unknown\": 0, \"eligible\": 9, \"rateStep\": 88.9, \"rateGlobal\": 88.9}",
+          "description": "PROGRAMA 8 de 9: tasa global 88.9 y respecto a la etapa anterior 88.9"
+        },
+        {
+          "id": "CA.12",
+          "ok": true,
+          "seq": 11,
+          "detail": "{\"id\": \"PLAN\", \"count\": 4, \"future\": 0, \"unknown\": 0, \"eligible\": 8, \"rateStep\": 50.0, \"rateGlobal\": 44.4}",
+          "description": "PLAN verificable 4 (aprobación nutricional o primera sesión): 44.4 global, 50.0 sobre PROGRAMA"
+        },
+        {
+          "id": "CA.13",
+          "ok": true,
+          "seq": 12,
+          "detail": "{\"id\": \"S4\", \"count\": 3, \"future\": 0, \"unknown\": 1, \"eligible\": 3, \"rateStep\": 100.0, \"rateGlobal\": null}",
+          "description": "S4 = 3 de 3 cumplidos; A8 en PAUSED cuenta como desconocido y oculta la tasa global"
+        },
+        {
+          "id": "CA.14",
+          "ok": true,
+          "seq": 13,
+          "detail": "{\"id\": \"S8\", \"count\": 2, \"future\": 1, \"unknown\": 1, \"eligible\": 2, \"rateStep\": 100.0, \"rateGlobal\": null} {\"id\": \"S10\", \"count\": 1, \"future\": 1, \"unknown\": 1, \"eligible\": 1, \"rateStep\": 100.0, \"rateGlobal\": null}",
+          "description": "S8 = 2 (A11 futuro); S10 = 1 (A2 futuro): hitos de tiempo transcurrido, no de actividad"
+        },
+        {
+          "id": "CA.15",
+          "ok": true,
+          "seq": 14,
+          "detail": "{\"rate\": 66.7, \"future\": 5, \"gapDays\": 14, \"renewed\": 2, \"eligible\": 3, \"gapOverDays\": 1}",
+          "description": "Renovación ≠ S10: 2 renovadas de 3 debidas (una con interrupción de 23 d), 5 aún no debidas; 66.7"
+        },
+        {
+          "id": "CA.16",
+          "ok": true,
+          "seq": 15,
+          "detail": "{\"rate\": 12.5, \"eligible\": 8, \"completed\": 1}",
+          "description": "Encuesta como indicador propio: 1 de 8 con programa que incluye nutrición"
+        },
+        {
+          "id": "CA.17",
+          "ok": true,
+          "seq": 16,
+          "detail": "{\"rate\": 25.0, \"issued\": 5, \"pending\": 1, \"accepted\": 1, \"resolved\": 4}",
+          "description": "Invitaciones: 5 emitidas, 4 resueltas, 1 aceptada que sigue en cartera (la del atleta reasignado no), 1 pendiente"
+        },
+        {
+          "id": "CA.18",
+          "ok": true,
+          "seq": 17,
+          "detail": "[{\"id\": \"S4\", \"rate\": 50.0, \"week\": 3, \"state\": \"MEASURED\", \"active\": 2, \"future\": 0, \"eligible\": 4, \"uncovered\": 0, \"observable\": 4, \"outOfForce\": 0}, {\"id\": \"S8\", \"rate\": 100.0, \"week\": 7, \"state\": \"MEASURED\", \"active\": 2, \"future\": 2, \"eligible\": 2, \"uncovered\": 0, \"observable\": 2, \"outOfForce\": 0}, {\"id\": \"S10\", \"rate\": 100.0, \"week\": 9, \"state\": \"MEASURED\", \"active\": 1, \"future\": 3, \"eligible\": 1, \"uncovered\": 0, \"observable\": 1, \"outOfForce\": 0}]",
+          "description": "Actividad en la semana previa a cada hito: S4 2 de 4 observables; S8 2 de 2 (2 futuros); S10 1 de 1 (3 futuros)"
+        },
+        {
+          "id": "CA.19",
+          "ok": true,
+          "seq": 18,
+          "detail": "{\"reason\": \"SAMPLE\", \"available\": false}",
+          "description": "Comparación de CE oculta por muestra insuficiente (periodo anterior < 5 altas) con motivo explícito"
+        },
+        {
+          "id": "CA.20",
+          "ok": true,
+          "seq": 19,
+          "detail": "{\"cut\": \"2026-12-09T12:30:11.21136+00:00\", \"view\": \"FUNNEL\", \"zone\": \"UTC\", \"range\": \"90\", \"scope\": \"COACH\", \"stages\": [{\"id\": \"ENTRY\", \"count\": 9, \"future\": 0, \"unknown\": 0, \"eligible\": 9, \"rateStep\"",
+          "description": "Los agregados no llevan identificadores ni nombres (ni de atletas ni de usuarios)"
+        },
+        {
+          "id": "CA.21",
+          "ok": true,
+          "seq": 20,
+          "detail": "FUTURE",
+          "description": "Detalle por etapa y estado: A1 S10 alcanzado, A2 S10 futuro, A8 S4 desconocido, A3 PLAN no alcanzado, A5 ENTRY desconocido"
+        },
+        {
+          "id": "CA.22",
+          "ok": true,
+          "seq": 21,
+          "detail": "{\"page\": 0, \"view\": \"FUNNEL\", \"items\": [{\"name\": \"F0 f72-a1\", \"plan\": \"ELITE\", \"planAt\": \"2026-09-23T03:00:00+00:00\", \"userId\": \"<uuid>\", \"athleteId\": \"<uuid>\", \"renewedAt\": null, \"programEnd\": \"2026-12-15T03:00:00+00:00\", \"programStart\": \"",
+          "description": "Detalle con campos operativos mínimos (sin correo, diario, síntomas, fotos ni Women's)"
+        },
+        {
+          "id": "CA.23",
+          "ok": true,
+          "seq": 22,
+          "detail": null,
+          "description": "Un coach nunca ve atletas ajenos: A7 no aparece en el detalle de CE"
+        },
+        {
+          "id": "CA.24",
+          "ok": true,
+          "seq": 23,
+          "detail": "27 2",
+          "description": "Paginación de 25: 27 altas = 25 + 2 + 0, sin repetidos entre páginas"
+        },
+        {
+          "id": "CA.25",
+          "ok": true,
+          "seq": 24,
+          "detail": "{\"cut\": \"2026-11-09T12:30:11.21136+00:00\", \"stages\": [{\"id\": \"ENTRY\", \"count\": 6}, {\"id\": \"PROGRAM\", \"count\": 2, \"rateStep\": 33.3}, {\"id\": \"PLAN\", \"count\": 0, \"rateStep\": 0.0}, {\"id\": \"S4\", \"count\": 0, \"eligible\": 0, \"rateStep\": null}, {\"id\": \"S8\", \"count\": 0, \"eligible\": 0, \"rateStep\": null}, {\"id\": \"S10\", \"count\": 0, \"eligible\": 0, \"rateStep\": null}], \"window\": {\"to\": \"2026-11-09T12:30:11.21136+00:00\", \"from\": \"2026-10-10T12:30:11.21136+00:00\"}, \"available\": true}",
+          "description": "Comparación 30 d equivalente: mismo corte desplazado; el programa creado tras el corte anterior no cuenta"
+        },
+        {
+          "id": "CA.26",
+          "ok": true,
+          "seq": 25,
+          "detail": null,
+          "description": "«Todo» nunca compara (ALL_RANGE) y la ventana no tiene inicio"
+        },
+        {
+          "id": "CA.27",
+          "ok": true,
+          "seq": 26,
+          "detail": "{\"reason\": \"SAMPLE\", \"available\": false}",
+          "description": "Cobertura: la comparación solo se ofrece si el periodo anterior empieza después del primer registro de cada fuente"
+        },
+        {
+          "id": "CA.30",
+          "ok": true,
+          "seq": 27,
+          "detail": "{\"cut\": \"2026-12-09T12:30:11.21136+00:00\", \"best\": {}, \"view\": \"COHORT\", \"zone\": \"UTC\", \"range\": \"ALL\", \"scope\": \"COACH\", \"cohorts\": [{\"cells\": {\"S0\": {\"vigency\": {\"rate\": 100.0, \"known\": 2, \"state\": \"MEASURED\", \"future\": 0, \"vigent\": 2, \"unknown\": 0, \"eligible\": 2}, \"activity\": {\"rate\": 100.0, \"sta",
+          "description": "Cohortes por mes de inicio: 10 unidades (renovación enlazada = 1 unidad; interrupción > 14 d = otra unidad; A5 omitido)"
+        },
+        {
+          "id": "CA.31",
+          "ok": true,
+          "seq": 28,
+          "detail": "INACTIVE",
+          "description": "Frontera de semana en la zona del atleta (America/Mexico_City): la sesión del día local 7 es S1, no S0"
+        },
+        {
+          "id": "CA.32",
+          "ok": true,
+          "seq": 29,
+          "detail": "CONTINUOUS",
+          "description": "A1: continuidad comprobada hasta S10; S12 futura en actividad y vigencia"
+        },
+        {
+          "id": "CA.33",
+          "ok": true,
+          "seq": 30,
+          "detail": "NOT_VIGENT",
+          "description": "A2: en S4 la vigencia es NO (cae en la interrupción) y la continuidad SÍ (renovación enlazada ≤ 14 d)"
+        },
+        {
+          "id": "CA.34",
+          "ok": true,
+          "seq": 31,
+          "detail": "UNKNOWN",
+          "description": "Legado PAUSED: vigencia y continuidad desconocidas; la actividad sí se mide"
+        },
+        {
+          "id": "CA.35",
+          "ok": true,
+          "seq": 32,
+          "detail": "UNCOVERED",
+          "description": "Sin fuente elegible (Ignición solo nutrición): sin cobertura, nunca 0 %; Disciplina Élite mide 1 y 0 con cobertura"
+        },
+        {
+          "id": "CA.36",
+          "ok": true,
+          "seq": 33,
+          "detail": null,
+          "description": "Renovación con interrupción > 14 d: dos unidades de A13 en meses distintos; A5 en ninguna"
+        },
+        {
+          "id": "CA.37",
+          "ok": true,
+          "seq": 34,
+          "detail": null,
+          "description": "Filtro de periodo en cohortes: con 30 días no aparece el mes de A6 (inicio hace 99 días)"
+        },
+        {
+          "id": "CA.38",
+          "ok": false,
+          "seq": 35,
+          "detail": "{\"vigency\": {\"rate\": 0.0, \"known\": 3, \"state\": \"MEASURED\", \"future\": 1, \"vigent\": 0, \"unknown\": 0, \"eligible\": 3}, \"activity\": {\"rate\": null, \"state\": \"OUT_OF_FORCE\", \"active\": 0, \"future\": 3, \"eligible\": 0, \"uncovered\": 0, \"observable\": 0, \"outOfForce\": 1}, \"continuity\": {\"rate\": 0.0, \"known\": 1, \"state\": \"MEASURED\", \"future\": 3, \"unknown\": 0, \"eligible\": 1, \"continuous\": 0}}",
+          "description": "Celda con estados explícitos: S12 del mes de A1 sin unidades cumplidas = FUTURE en actividad"
+        },
+        {
+          "id": "CA.39",
+          "ok": true,
+          "seq": 36,
+          "detail": "{\"S2\": {\"rate\": 83.3, \"month\": \"2026-11\", \"observable\": 6}} {\"vigency\": {\"rate\": 85.7, \"known\": 7, \"state\": \"MEASURED\", \"future\": 0, \"vigent\": 6, \"unknown\": 0, \"eligible\": 7}, \"activity\": {\"rate\": 83.3, \"state\": \"MEASURED\", \"active\": 5, \"future\": 1, \"eligible\": 6, \"uncovered\": 0, \"observable\": 6, \"outOfForce\": 0}, \"continuity\": {\"rate\": 83.3, \"known\": 6, \"state\": \"MEASURED\", \"future\": 1, \"unknown\": 0, \"eligible\": 6, \"continuous\": 5}}",
+          "description": "Mejor cohorte solo con muestra >= 5 y cobertura >= 80 %: S2 de CB = 83.3; S4 futura no compite"
+        },
+        {
+          "id": "CA.44",
+          "ok": true,
+          "seq": 37,
+          "detail": "{\"rate\": 83.3, \"units\": 9, \"active\": 5, \"coverage\": 100.0, \"eligible\": 6, \"uncovered\": 0, \"observable\": 6, \"outOfForce\": 2}",
+          "description": "Unidad sin programa vigente en la semana: OUT_OF_FORCE (no «sin cobertura» ni inactiva); vigencia NO y continuidad rota; 9 = 6 vigentes + 2 fuera + 1 futura"
+        },
+        {
+          "id": "CA.40",
+          "ok": true,
+          "seq": 38,
+          "detail": "{\"cut\": \"2026-12-09T12:30:11.21136+00:00\", \"best\": {}, \"view\": \"COHORT\", \"zone\": \"UTC\", \"range\": \"ALL\", \"scope\": \"COACH\", \"cohorts\": [], \"columns\": [\"S0\", \"S1\", \"S2\", \"S4\", \"S8\", \"S10\", \"S12\"], \"cover",
+          "description": "Cartera vacía: cohortes vacías, sin indicadores ni mejor cohorte"
+        },
+        {
+          "id": "CA.41",
+          "ok": true,
+          "seq": 39,
+          "detail": "{\"id\": \"PROGRAM\", \"count\": 0, \"future\": 0, \"unknown\": 0, \"eligible\": 1, \"rateStep\": 0.0, \"rateGlobal\": 0.0}",
+          "description": "Sin denominador no hay tasa (nulo); con denominador y numerador medido 0 sí hay 0 %"
+        },
+        {
+          "id": "CA.42",
+          "ok": true,
+          "seq": 40,
+          "detail": "{\"entries\": 8, \"portfolio\": 10, \"omittedAttribution\": 1} {\"entries\": 0, \"portfolio\": 1, \"omittedAttribution\": 1}",
+          "description": "Reasignación: el coach anterior deja de ver al atleta en la siguiente consulta; el nuevo lo ve omitido (hechos de otro coach)"
+        },
+        {
+          "id": "CA.43",
+          "ok": true,
+          "seq": 41,
+          "detail": null,
+          "description": "Coach ajeno: el detalle de A1 no existe para él (ni agregado ni detalle cruzan carteras)"
+        },
+        {
+          "id": "CA.50",
+          "ok": true,
+          "seq": 42,
+          "detail": "[{\"id\": \"ENTRY\", \"count\": 29, \"unknown\": 0, \"eligible\": 29, \"rateStep\": null, \"rateGlobal\": null}, {\"id\": \"LICENSE\", \"count\": 3, \"unknown\": 25, \"eligible\": 4, \"rateStep\": 75.0, \"rateGlobal\": null}, {\"id\": \"FIRST_ATHLETE\", \"count\": 3, \"unknown\": 0, \"eligible\": 3, \"rateStep\": 100.0, \"rateGlobal\": null}, {\"id\": \"TRACTION_5\", \"count\": 1, \"unknown\": 0, \"eligible\": 3, \"rateStep\": 33.3, \"rateGlobal\": null}]",
+          "description": "Super Admin «Todo»: altas +17, licencias +3, licencias desconocidas +13 respecto a la línea base"
+        },
+        {
+          "id": "CA.51",
+          "ok": true,
+          "seq": 43,
+          "detail": "REACHED",
+          "description": "Embudo de coaches: KA llega a tracción 5; KD a primer atleta; KB licencia desconocida; KC pendiente"
+        },
+        {
+          "id": "CA.52",
+          "ok": true,
+          "seq": 44,
+          "detail": null,
+          "description": "Filtro «Plan actual»: Ignición incluye a KC y excluye a KA"
+        },
+        {
+          "id": "CA.53",
+          "ok": true,
+          "seq": 45,
+          "detail": "NOT_VIGENT",
+          "description": "Cohorte de KA: actividad M0 y M1 sí, M2 no; vigencia M1 no (suspendido al cierre) y M2 sí; continuidad rota desde M1"
+        },
+        {
+          "id": "CA.54",
+          "ok": true,
+          "seq": 46,
+          "detail": null,
+          "description": "Estados desconocidos se conservan: KB sin historial = UNKNOWN; KC con M0 sin cumplir = FUTURE"
+        },
+        {
+          "id": "CA.55",
+          "ok": true,
+          "seq": 47,
+          "detail": "{\"cut\": \"2026-11-09T12:30:11.21136+00:00\", \"stages\": [{\"id\": \"ENTRY\", \"count\": 5}, {\"id\": \"LICENSE\", \"count\": 0, \"rateStep\": null}, {\"id\": \"FIRST_ATHLETE\", \"count\": 0, \"rateStep\": null}, {\"id\": \"TRACTION_5\", \"count\": 0, \"rateStep\": null}], \"window\": {\"to\": \"2026-11-09T12:30:11.21136+00:00\", \"from\": \"2026-10-10T12:30:11.21136+00:00\"}, \"available\": true}",
+          "description": "Comparación de Super Admin 30 d disponible con >= 5 altas en ambos periodos"
+        },
+        {
+          "id": "CA.56",
+          "ok": true,
+          "seq": 48,
+          "detail": null,
+          "description": "Agregados de Super Admin sin identificadores; columnas M0..M6 de 30 días"
+        },
+        {
+          "id": "CA.57",
+          "ok": true,
+          "seq": 49,
+          "detail": "{\"page\": 0, \"view\": \"COHORT\", \"items\": [{\"name\": \"F0 f72-ka\", \"plan\": \"ELITE\", \"status\": \"ACTIVE\", \"userId\": \"<uuid>\", \"coachId\": \"<uuid>\", \"licenseAt\": \"2026-05-09T03:00:00+00:00\", \"registeredAt\": \"2026-05-08T03:00:00+00:00\"}, {\"name\": \"F0",
+          "description": "Detalle de Super Admin con campos mínimos del coach"
+        },
+        {
+          "id": "CA.60",
+          "ok": true,
+          "seq": 50,
+          "detail": null,
+          "description": "Catálogo: 7 funciones nuevas; la RPC es STABLE, SECURITY DEFINER, search_path vacío y sin DML"
+        },
+        {
+          "id": "CA.61",
+          "ok": true,
+          "seq": 51,
+          "detail": null,
+          "description": "Fuentes excluidas: ninguna función nueva lee diarios, fotos, Women's, síntomas ni chat"
+        }
+      ]
+    },
+    {
+      "file": "20_custom_badges.sql",
+      "ms": 3758,
+      "results": [
+        {
+          "id": "CB.00",
+          "ok": true,
+          "seq": 1,
+          "detail": "ERR:42501:GENESIS_BADGES_AUTH_REQUIRED",
+          "description": "Sin identidad: rechazo 42501 GENESIS_BADGES_AUTH_REQUIRED"
+        },
+        {
+          "id": "CB.01a",
+          "ok": true,
+          "seq": 2,
+          "detail": "ERR:42501:GENESIS_BADGES_COACH_REQUIRED",
+          "description": "Super Admin: sin acciones de coach (COACH_REQUIRED)"
+        },
+        {
+          "id": "CB.01b",
+          "ok": true,
+          "seq": 3,
+          "detail": "ERR:42501:GENESIS_BADGES_COACH_REQUIRED",
+          "description": "Super Admin: no entrega en nombre de un coach (AWARD → COACH_REQUIRED)"
+        },
+        {
+          "id": "CB.01c",
+          "ok": true,
+          "seq": 4,
+          "detail": "ERR:42501:GENESIS_BADGES_ATHLETE_REQUIRED",
+          "description": "Super Admin: sin vitrina (MY_BADGES → ATHLETE_REQUIRED)"
+        },
+        {
+          "id": "CB.02a",
+          "ok": true,
+          "seq": 5,
+          "detail": "ERR:42501:GENESIS_BADGES_ELITE_REQUIRED",
+          "description": "Coach Evolución: ELITE_REQUIRED (vista)"
+        },
+        {
+          "id": "CB.02b",
+          "ok": true,
+          "seq": 6,
+          "detail": "ERR:42501:GENESIS_BADGES_ELITE_REQUIRED",
+          "description": "Coach Ignición: ELITE_REQUIRED (crear)"
+        },
+        {
+          "id": "CB.02c",
+          "ok": true,
+          "seq": 7,
+          "detail": "{\"coach\": {\"id\": \"<uuid>\", \"name\": \"Coach Elite CB\"}, \"params\": {\"icons\": [\"MEDAL\", \"TROPHY\", \"STAR\", \"FLAME\", \"CALENDAR_CHECK\", \"TARGET\", \"DUMBBELL\", \"SHIELD\", \"HEART_HANDSHAKE\", \"MOUNTAIN\", \"SUNRISE\", \"SPROUT\"], \"accents\": [\"BRAND\", \"GOLD\", \"EMERALD\", \"SKY\", \"VIOLET\", \"ROSE\"], \"noteMax\": 180, \"pageSize\": 25, \"titleMax\": 48, \"titleMin\": 3, \"recentListed\": 10, \"rulesVersion\": \"f74-badges-1\", \"archivedListed\": 50, \"descriptionMax\": 140, \"recipientPolicy\": \"ASSIGNED_ACTIVE_ANY_PLAN\", \"maxActiveTemplates\": 24}, \"recent\": [], \"archived\": [], \"templates\": [], \"serverTime\": \"2026-12-09T12:30:19.981171+00:00\", \"activeCount\": 0}",
+          "description": "Coach Élite: autorizado (vista con parámetros: tope 24, política B)"
+        },
+        {
+          "id": "CB.03",
+          "ok": true,
+          "seq": 8,
+          "detail": "ERR:42501:GENESIS_BADGES_AUTH_REQUIRED",
+          "description": "Coach Élite con la cuenta suspendida: AUTH_REQUIRED"
+        },
+        {
+          "id": "CB.04",
+          "ok": true,
+          "seq": 9,
+          "detail": "ERR:42501:GENESIS_BADGES_COACH_REQUIRED",
+          "description": "Atleta: sin acciones de coach (COACH_REQUIRED)"
+        },
+        {
+          "id": "CB.05a",
+          "ok": true,
+          "seq": 10,
+          "detail": "ERR:42501:permission denied for table coach_badge_templates",
+          "description": "Cliente autenticado: sin lectura directa de las plantillas"
+        },
+        {
+          "id": "CB.05b",
+          "ok": true,
+          "seq": 11,
+          "detail": "ERR:42501:permission denied for table coach_badge_awards",
+          "description": "Cliente autenticado: sin escritura directa de entregas"
+        },
+        {
+          "id": "CB.05c",
+          "ok": true,
+          "seq": 12,
+          "detail": "ERR:42501:permission denied for function genesis_cb_ineligible_reason",
+          "description": "Cliente autenticado: sin EXECUTE en las auxiliares privadas"
+        },
+        {
+          "id": "CB.05d",
+          "ok": true,
+          "seq": 13,
+          "detail": null,
+          "description": "anon sin EXECUTE en la RPC; authenticated con EXECUTE"
+        },
+        {
+          "id": "CB.06a",
+          "ok": true,
+          "seq": 14,
+          "detail": "ERR:22023:GENESIS_BADGES_INVALID_INPUT:payload",
+          "description": "Payload que no es objeto: INVALID_INPUT:payload"
+        },
+        {
+          "id": "CB.06b",
+          "ok": true,
+          "seq": 15,
+          "detail": "ERR:22023:GENESIS_BADGES_INVALID_INPUT:title",
+          "description": "Título de 2 caracteres: INVALID_INPUT:title"
+        },
+        {
+          "id": "CB.06c",
+          "ok": true,
+          "seq": 16,
+          "detail": "ERR:22023:GENESIS_BADGES_INVALID_INPUT:title",
+          "description": "Título de 49 caracteres: INVALID_INPUT:title"
+        },
+        {
+          "id": "CB.06d",
+          "ok": true,
+          "seq": 17,
+          "detail": "ERR:22023:GENESIS_BADGES_INVALID_INPUT:title",
+          "description": "Título con salto de línea (carácter de control): INVALID_INPUT:title"
+        },
+        {
+          "id": "CB.06e",
+          "ok": true,
+          "seq": 18,
+          "detail": "ERR:22023:GENESIS_BADGES_INVALID_INPUT:icon",
+          "description": "Icono fuera del catálogo: INVALID_INPUT:icon"
+        },
+        {
+          "id": "CB.06f",
+          "ok": true,
+          "seq": 19,
+          "detail": "ERR:22023:GENESIS_BADGES_INVALID_INPUT:accent",
+          "description": "Acento fuera del catálogo: INVALID_INPUT:accent"
+        },
+        {
+          "id": "CB.06g",
+          "ok": true,
+          "seq": 20,
+          "detail": "ERR:22023:GENESIS_BADGES_INVALID_INPUT:description",
+          "description": "Descripción de 141 caracteres: INVALID_INPUT:description"
+        },
+        {
+          "id": "CB.06h",
+          "ok": true,
+          "seq": 21,
+          "detail": "ERR:22023:GENESIS_BADGES_INVALID_INPUT:title",
+          "description": "Título numérico (tipo inválido antes de convertir): INVALID_INPUT:title"
+        },
+        {
+          "id": "CB.06i",
+          "ok": true,
+          "seq": 22,
+          "detail": "ERR:22023:GENESIS_BADGES_INVALID_INPUT:templateId",
+          "description": "Identificador que no es UUID: INVALID_INPUT:templateId (sin intentar convertirlo)"
+        },
+        {
+          "id": "CB.07",
+          "ok": true,
+          "seq": 23,
+          "detail": "ERR:22023:GENESIS_BADGES_ACTION_INVALID",
+          "description": "Acción desconocida: ACTION_INVALID"
+        },
+        {
+          "id": "CB.10",
+          "ok": true,
+          "seq": 24,
+          "detail": "{\"outcome\": \"CREATED\", \"template\": {\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"archived\": false, \"revision\": 1, \"createdAt\": \"2026-12-09T12:30:19.981171+00:00\", \"updatedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"archivedAt\": null, \"awardCount\": 0, \"description\": \"Cuatro semanas seguidas\"}, \"activeCount\": 1}",
+          "description": "Crear: correcto, recorta espacios, revisión 1 y activas = 1"
+        },
+        {
+          "id": "CB.11",
+          "ok": true,
+          "seq": 25,
+          "detail": "ERR:P0001:GENESIS_BADGES_TITLE_TAKEN",
+          "description": "Título activo repetido (sin distinguir mayúsculas): TITLE_TAKEN"
+        },
+        {
+          "id": "CB.11b",
+          "ok": true,
+          "seq": 26,
+          "detail": null,
+          "description": "Otro coach puede usar el mismo título (unicidad por coach)"
+        },
+        {
+          "id": "CB.12a",
+          "ok": true,
+          "seq": 27,
+          "detail": "ERR:P0001:GENESIS_BADGES_TEMPLATE_LIMIT",
+          "description": "Con 24 activas, la 25.ª se rechaza (TEMPLATE_LIMIT)"
+        },
+        {
+          "id": "CB.12b",
+          "ok": true,
+          "seq": 28,
+          "detail": null,
+          "description": "Archivar libera un hueco: la 25.ª se crea"
+        },
+        {
+          "id": "CB.12c",
+          "ok": true,
+          "seq": 29,
+          "detail": "ERR:P0001:GENESIS_BADGES_TEMPLATE_LIMIT",
+          "description": "Restaurar con 24 activas: TEMPLATE_LIMIT (archivado intacto)"
+        },
+        {
+          "id": "CB.12d",
+          "ok": true,
+          "seq": 30,
+          "detail": null,
+          "description": "La vista separa 24 activas y 1 archivada"
+        },
+        {
+          "id": "CB.14a",
+          "ok": true,
+          "seq": 31,
+          "detail": "ERR:P0001:GENESIS_BADGES_TEMPLATE_STALE",
+          "description": "Editar con una revisión antigua: TEMPLATE_STALE"
+        },
+        {
+          "id": "CB.14b",
+          "ok": true,
+          "seq": 32,
+          "detail": null,
+          "description": "Editar sin cambios: UNCHANGED y la revisión no sube"
+        },
+        {
+          "id": "CB.14c",
+          "ok": true,
+          "seq": 33,
+          "detail": "ERR:P0002:GENESIS_BADGES_TEMPLATE_NOT_FOUND",
+          "description": "Coach ajeno: no puede editar la plantilla (NOT_FOUND)"
+        },
+        {
+          "id": "CB.14d",
+          "ok": true,
+          "seq": 34,
+          "detail": null,
+          "description": "Coach ajeno: no ve las plantillas de otro coach"
+        },
+        {
+          "id": "CB.20",
+          "ok": true,
+          "seq": 35,
+          "detail": "{\"award\": {\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": \"¡Gran mes!\", \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"awardDay\": \"2026-12-09\", \"athleteId\": \"<uuid>\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"templateId\": \"<uuid>\", \"athleteName\": \"F0 cb-ae\", \"description\": \"Cuatro semanas seguidas\", \"awardTimeZone\": \"UTC\"}, \"outcome\": \"AWARDED\", \"sameRequest\": false}",
+          "description": "Entregar a un atleta Élite activo y asignado: AWARDED con copia visible y nota recortada"
+        },
+        {
+          "id": "CB.21a",
+          "ok": true,
+          "seq": 36,
+          "detail": null,
+          "description": "Política B: un atleta Evolución activo y asignado la recibe"
+        },
+        {
+          "id": "CB.21b",
+          "ok": true,
+          "seq": 37,
+          "detail": null,
+          "description": "Política B: un atleta Ignición activo y asignado la recibe"
+        },
+        {
+          "id": "CB.21c",
+          "ok": true,
+          "seq": 38,
+          "detail": null,
+          "description": "Programa PAUSED vigente (ocupa plaza en F0): la recibe"
+        },
+        {
+          "id": "CB.21d",
+          "ok": true,
+          "seq": 39,
+          "detail": null,
+          "description": "Programa SCHEDULED vigente (ocupa plaza en F0): la recibe"
+        },
+        {
+          "id": "CB.20b",
+          "ok": true,
+          "seq": 40,
+          "detail": null,
+          "description": "Cinco entregas no escriben nada fuera de F7.4 (sin avisos, correos, colas ni cambios de cuentas, perfiles o programas)"
+        },
+        {
+          "id": "CB.22a",
+          "ok": true,
+          "seq": 41,
+          "detail": "ERR:42501:GENESIS_BADGES_RECIPIENT_NOT_ELIGIBLE:NOT_ASSIGNED",
+          "description": "Excluido: atleta de otro coach (NOT_ASSIGNED)"
+        },
+        {
+          "id": "CB.22b",
+          "ok": true,
+          "seq": 42,
+          "detail": "ERR:42501:GENESIS_BADGES_RECIPIENT_NOT_ELIGIBLE:NO_ACTIVE_PROGRAM",
+          "description": "Excluido: atleta asignado sin programa (NO_ACTIVE_PROGRAM)"
+        },
+        {
+          "id": "CB.22c",
+          "ok": true,
+          "seq": 43,
+          "detail": "ERR:42501:GENESIS_BADGES_RECIPIENT_NOT_ELIGIBLE:NO_ACTIVE_PROGRAM",
+          "description": "Excluido: atleta con el programa vencido (NO_ACTIVE_PROGRAM)"
+        },
+        {
+          "id": "CB.22d",
+          "ok": true,
+          "seq": 44,
+          "detail": "ERR:42501:GENESIS_BADGES_RECIPIENT_NOT_ELIGIBLE:ACCOUNT_INACTIVE",
+          "description": "Excluido: atleta con la cuenta suspendida (ACCOUNT_INACTIVE)"
+        },
+        {
+          "id": "CB.22e",
+          "ok": true,
+          "seq": 45,
+          "detail": "ERR:P0002:GENESIS_BADGES_TEMPLATE_NOT_FOUND",
+          "description": "Excluido: plantilla de otro coach (NOT_FOUND)"
+        },
+        {
+          "id": "CB.22f",
+          "ok": true,
+          "seq": 46,
+          "detail": "ERR:P0001:GENESIS_BADGES_TEMPLATE_ARCHIVED",
+          "description": "Excluido: plantilla archivada (TEMPLATE_ARCHIVED)"
+        },
+        {
+          "id": "CB.22g",
+          "ok": true,
+          "seq": 47,
+          "detail": "ERR:22023:GENESIS_BADGES_INVALID_INPUT:note",
+          "description": "Nota de 181 caracteres: INVALID_INPUT:note"
+        },
+        {
+          "id": "CB.22h",
+          "ok": true,
+          "seq": 48,
+          "detail": "{\"items\": [{\"id\": \"<uuid>\", \"name\": \"F0 cb-ae\", \"plan\": \"ELITE\", \"reason\": null, \"eligible\": true}, {\"id\": \"<uuid>\", \"name\": \"F0 cb-ai\", \"plan\": \"IGNICION\", \"reason\": null, \"eligible\": true}, {\"id\": \"<uuid>\", \"name\": \"F0 cb-apau\", \"plan\": \"EVOLUCION\", \"reason\": null, \"eligible\": true}, {\"id\": \"<uuid>\", \"name\": \"F0 cb-asch\", \"plan\": \"IGNICION\", \"reason\": null, \"eligible\": true}, {\"id\": \"<uuid>\", \"name\": \"F0 cb-av\", \"plan\": \"EVOLUCION\", \"reason\": null, \"eligible\": true}, {\"id\": \"<uuid>\", \"name\": \"F0 cb-aexp\", \"plan\": \"ELITE\", \"reason\": \"NO_ACTIVE_PROGRAM\", \"eligible\": false}, {\"id\": \"<uuid>\", \"name\": \"F0 cb-anop\", \"plan\": \"ELITE\", \"reason\": \"NO_ACTIVE_PROGRAM\", \"eligible\": false}, {\"id\": \"<uuid>\", \"name\": \"F0 cb-asus\", \"plan\": \"ELITE\", \"reason\": \"ACCOUNT_INACTIVE\", \"eligible\": false}], \"policy\": \"ASSIGNED_ACTIVE_ANY_PLAN\"}",
+          "description": "Destinatarios: 5 elegibles (Élite, Evolución, Ignición, PAUSED, SCHEDULED) y 3 excluidos con motivo; nunca los de otro coach"
+        },
+        {
+          "id": "CB.22i",
+          "ok": true,
+          "seq": 49,
+          "detail": null,
+          "description": "Destinatario concreto de otro coach: NOT_ASSIGNED sin revelar el nombre"
+        },
+        {
+          "id": "CB.23a",
+          "ok": true,
+          "seq": 50,
+          "detail": "{\"award\": {\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": \"¡Gran mes!\", \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"awardDay\": \"2026-12-09\", \"athleteId\": \"<uuid>\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"templateId\": \"<uuid>\", \"athleteName\": \"F0 cb-ae\", \"description\": \"Cuatro semanas seguidas\", \"awardTimeZone\": \"UTC\"}, \"outcome\": \"ALREADY_AWARDED\", \"sameRequest\": true}",
+          "description": "Reintento con la misma solicitud: ALREADY_AWARDED, sameRequest y sin fila nueva"
+        },
+        {
+          "id": "CB.23b",
+          "ok": true,
+          "seq": 51,
+          "detail": "{\"award\": {\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": \"¡Gran mes!\", \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"awardDay\": \"2026-12-09\", \"athleteId\": \"<uuid>\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"templateId\": \"<uuid>\", \"athleteName\": \"F0 cb-ae\", \"description\": \"Cuatro semanas seguidas\", \"awardTimeZone\": \"UTC\"}, \"outcome\": \"ALREADY_AWARDED\", \"sameRequest\": false}",
+          "description": "Otra solicitud el mismo día local: ALREADY_AWARDED (no sameRequest) con la entrega existente"
+        },
+        {
+          "id": "CB.23c",
+          "ok": true,
+          "seq": 52,
+          "detail": "ERR:22023:GENESIS_BADGES_INVALID_INPUT:requestId",
+          "description": "Solicitud reutilizada para otro atleta: INVALID_INPUT:requestId"
+        },
+        {
+          "id": "CB.24",
+          "ok": true,
+          "seq": 53,
+          "detail": null,
+          "description": "Regla diaria: la entrega de ayer convive con la de hoy (2 de la misma plantilla y atleta)"
+        },
+        {
+          "id": "CB.25",
+          "ok": true,
+          "seq": 54,
+          "detail": "{\"award\": {\"id\": \"<uuid>\", \"icon\": \"MEDAL\", \"note\": null, \"title\": \"Zona horaria\", \"accent\": \"GOLD\", \"awardDay\": \"2026-12-10\", \"athleteId\": \"<uuid>\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"templateId\": \"<uuid>\", \"athleteName\": \"F0 cb-av\", \"description\": null, \"awardTimeZone\": \"Pacific/Kiritimati\"}, \"outcome\": \"AWARDED\", \"sameRequest\": false}",
+          "description": "Día local en la zona del atleta (F4) y la zona guardada con la entrega"
+        },
+        {
+          "id": "CB.26a",
+          "ok": true,
+          "seq": 55,
+          "detail": "{\"coach\": [{\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": \"¡Gran mes!\", \"seen\": false, \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"seenAt\": null, \"awardDay\": \"2026-12-09\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"issuerName\": \"Coach Elite CB\", \"description\": \"Cuatro semanas seguidas\", \"awardTimeZone\": \"UTC\", \"issuerInstagram\": \"cb.brand\", \"issuerIsCurrentCoach\": true}, {\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": null, \"seen\": false, \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"seenAt\": null, \"awardDay\": \"2026-12-08\", \"awardedAt\": \"2026-12-08T12:30:19.981171+00:00\", \"issuerName\": \"Coach Elite CB\", \"description\": null, \"awardTimeZone\": \"UTC\", \"issuerInstagram\": \"cb.brand\", \"issuerIsCurrentCoach\": true}], \"unseen\": 2, \"genesis\": [], \"serverTime\": \"2026-12-09T12:30:19.981171+00:00\", \"rulesVersion\": \"f74-badges-1\"}",
+          "description": "Editar la plantilla no cambia lo recibido (título, icono y acento de la copia)"
+        },
+        {
+          "id": "CB.26b",
+          "ok": true,
+          "seq": 56,
+          "detail": null,
+          "description": "Archivar la plantilla no retira lo recibido"
+        },
+        {
+          "id": "CB.26c",
+          "ok": true,
+          "seq": 57,
+          "detail": null,
+          "description": "Archivar otra vez: ALREADY_ARCHIVED; editar archivada: TEMPLATE_ARCHIVED"
+        },
+        {
+          "id": "CB.27a",
+          "ok": true,
+          "seq": 58,
+          "detail": "GENESIS_BADGES_AWARD_IMMUTABLE",
+          "description": "La nota de una entrega no se puede cambiar (ni desde el servidor)"
+        },
+        {
+          "id": "CB.27b",
+          "ok": true,
+          "seq": 59,
+          "detail": "GENESIS_BADGES_AWARD_IMMUTABLE",
+          "description": "El receptor de una entrega no se puede cambiar"
+        },
+        {
+          "id": "CB.27c",
+          "ok": true,
+          "seq": 60,
+          "detail": "GENESIS_BADGES_AWARD_IMMUTABLE",
+          "description": "La fecha de una entrega no se puede cambiar"
+        },
+        {
+          "id": "CB.40",
+          "ok": true,
+          "seq": 61,
+          "detail": "{\"coach\": [{\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": \"¡Gran mes!\", \"seen\": false, \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"seenAt\": null, \"awardDay\": \"2026-12-09\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"issuerName\": \"Coach Elite CB\", \"description\": \"Cuatro semanas seguidas\", \"awardTimeZone\": \"UTC\", \"issuerInstagram\": \"cb.brand\", \"issuerIsCurrentCoach\": true}, {\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": null, \"seen\": false, \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"seenAt\": null, \"awardDay\": \"2026-12-08\", \"awardedAt\": \"2026-12-08T12:30:19.981171+00:00\", \"issuerName\": \"Coach Elite CB\", \"description\": null, \"awardTimeZone\": \"UTC\", \"issuerInstagram\": \"cb.brand\", \"issuerIsCurrentCoach\": true}], \"unseen\": 2, \"genesis\": [], \"serverTime\": \"2026-12-09T12:30:19.981171+00:00\", \"rulesVersion\": \"f74-badges-1\"}",
+          "description": "Vitrina: solo las entregas propias (2 de ae), con nombre del emisor y @usuario válido del Coach Élite activo"
+        },
+        {
+          "id": "CB.41a",
+          "ok": true,
+          "seq": 62,
+          "detail": "{\"award\": {\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": \"¡Gran mes!\", \"seen\": true, \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"seenAt\": \"2026-12-09T12:30:19.981171+00:00\", \"awardDay\": \"2026-12-09\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"issuerName\": \"Coach Elite CB\", \"description\": \"Cuatro semanas seguidas\", \"awardTimeZone\": \"UTC\", \"issuerInstagram\": \"cb.brand\", \"issuerIsCurrentCoach\": true}, \"outcome\": \"MARKED\"}",
+          "description": "Marcar como vista: MARKED y persiste"
+        },
+        {
+          "id": "CB.41b",
+          "ok": true,
+          "seq": 63,
+          "detail": "{\"award\": {\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": \"¡Gran mes!\", \"seen\": true, \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"seenAt\": \"2026-12-09T12:30:19.981171+00:00\", \"awardDay\": \"2026-12-09\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"issuerName\": \"Coach Elite CB\", \"description\": \"Cuatro semanas seguidas\", \"awardTimeZone\": \"UTC\", \"issuerInstagram\": \"cb.brand\", \"issuerIsCurrentCoach\": true}, \"outcome\": \"ALREADY_SEEN\"}",
+          "description": "Marcar otra vez: ALREADY_SEEN sin cambiar la fecha (idempotente)"
+        },
+        {
+          "id": "CB.41c",
+          "ok": true,
+          "seq": 64,
+          "detail": "ERR:P0002:GENESIS_BADGES_AWARD_NOT_FOUND",
+          "description": "Otro atleta no puede marcar una entrega ajena (AWARD_NOT_FOUND)"
+        },
+        {
+          "id": "CB.41d",
+          "ok": true,
+          "seq": 65,
+          "detail": "ERR:42501:GENESIS_BADGES_ATHLETE_REQUIRED",
+          "description": "El coach no marca como vista por el atleta (ATHLETE_REQUIRED)"
+        },
+        {
+          "id": "CB.27d",
+          "ok": true,
+          "seq": 66,
+          "detail": "GENESIS_BADGES_AWARD_IMMUTABLE",
+          "description": "«Vista» solo cambia una vez"
+        },
+        {
+          "id": "CB.40b",
+          "ok": true,
+          "seq": 67,
+          "detail": null,
+          "description": "Otro atleta no ve las entregas de ae"
+        },
+        {
+          "id": "CB.42a",
+          "ok": true,
+          "seq": 68,
+          "detail": "OK:{\"code\": \"OK\", \"allowed\": true, \"fenix_12w\": true, \"new_badges\": 1, \"total_badges\": 1}",
+          "description": "La evaluación automática (Fénix a los 84 días) sigue igual: concede FENIX_12W"
+        },
+        {
+          "id": "CB.42b",
+          "ok": true,
+          "seq": 69,
+          "detail": "{\"coach\": [{\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": \"¡Gran mes!\", \"seen\": true, \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"seenAt\": \"2026-12-09T12:30:19.981171+00:00\", \"awardDay\": \"2026-12-09\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"issuerName\": \"Coach Elite CB\", \"description\": \"Cuatro semanas seguidas\", \"awardTimeZone\": \"UTC\", \"issuerInstagram\": \"cb.brand\", \"issuerIsCurrentCoach\": true}, {\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": null, \"seen\": false, \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"seenAt\": null, \"awardDay\": \"2026-12-08\", \"awardedAt\": \"2026-12-08T12:30:19.981171+00:00\", \"issuerName\": \"Coach Elite CB\", \"description\": null, \"awardTimeZone\": \"UTC\", \"issuerInstagram\": \"cb.brand\", \"issuerIsCurrentCoach\": true}], \"unseen\": 1, \"genesis\": [{\"id\": \"<uuid>\", \"code\": \"FENIX_12W\", \"name\": \"Fénix\", \"source\": \"GENESIS\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"description\": \"Doce semanas de protocolo\"}], \"serverTime\": \"2026-12-09T12:30:19.981171+00:00\", \"rulesVersion\": \"f74-badges-1\"}",
+          "description": "La vitrina distingue la insignia de Génesis (source GENESIS) de las del entrenador"
+        },
+        {
+          "id": "CB.28a",
+          "ok": true,
+          "seq": 70,
+          "detail": null,
+          "description": "Antes de reasignar: el coach ve sus entregas al atleta"
+        },
+        {
+          "id": "CB.28b",
+          "ok": true,
+          "seq": 71,
+          "detail": "{\"page\": 0, \"items\": [], \"total\": 0, \"pageSize\": 25}",
+          "description": "Tras reasignar: el coach anterior pierde el acceso a esas entregas (0) y a la vista reciente"
+        },
+        {
+          "id": "CB.28c",
+          "ok": true,
+          "seq": 72,
+          "detail": "ERR:42501:GENESIS_BADGES_RECIPIENT_NOT_ELIGIBLE:NOT_ASSIGNED",
+          "description": "Tras reasignar: el coach anterior ya no puede entregarle (NOT_ASSIGNED)"
+        },
+        {
+          "id": "CB.28d",
+          "ok": true,
+          "seq": 73,
+          "detail": null,
+          "description": "Tras reasignar: el coach nuevo no ve las entregas del anterior"
+        },
+        {
+          "id": "CB.28e",
+          "ok": true,
+          "seq": 74,
+          "detail": "{\"coach\": [{\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": \"¡Gran mes!\", \"seen\": true, \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"seenAt\": \"2026-12-09T12:30:19.981171+00:00\", \"awardDay\": \"2026-12-09\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"issuerName\": \"Coach Elite CB\", \"description\": \"Cuatro semanas seguidas\", \"awardTimeZone\": \"UTC\", \"issuerInstagram\": \"cb.brand\", \"issuerIsCurrentCoach\": false}, {\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": null, \"seen\": false, \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"seenAt\": null, \"awardDay\": \"2026-12-08\", \"awardedAt\": \"2026-12-08T12:30:19.981171+00:00\", \"issuerName\": \"Coach Elite CB\", \"description\": null, \"awardTimeZone\": \"UTC\", \"issuerInstagram\": \"cb.brand\", \"issuerIsCurrentCoach\": false}], \"unseen\": 1, \"genesis\": [{\"id\": \"<uuid>\", \"code\": \"FENIX_12W\", \"name\": \"Fénix\", \"source\": \"GENESIS\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"description\": \"Doce semanas de protocolo\"}], \"serverTime\": \"2026-12-09T12:30:19.981171+00:00\", \"rulesVersion\": \"f74-badges-1\"}",
+          "description": "Tras reasignar: el atleta conserva sus logros, con el emisor original y no atribuidos al coach actual"
+        },
+        {
+          "id": "CB.29a",
+          "ok": true,
+          "seq": 75,
+          "detail": "ERR:42501:GENESIS_BADGES_ELITE_REQUIRED",
+          "description": "Downgrade: el coach ya no puede entregar (ELITE_REQUIRED)"
+        },
+        {
+          "id": "CB.29b",
+          "ok": true,
+          "seq": 76,
+          "detail": "{\"coach\": [{\"id\": \"<uuid>\", \"icon\": \"MEDAL\", \"note\": null, \"seen\": false, \"title\": \"Zona horaria\", \"accent\": \"GOLD\", \"seenAt\": null, \"awardDay\": \"2026-12-10\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"issuerName\": \"Coach Elite CB\", \"description\": null, \"awardTimeZone\": \"Pacific/Kiritimati\", \"issuerInstagram\": null, \"issuerIsCurrentCoach\": true}, {\"id\": \"<uuid>\", \"icon\": \"CALENDAR_CHECK\", \"note\": null, \"seen\": false, \"title\": \"Constancia de hierro\", \"accent\": \"GOLD\", \"seenAt\": null, \"awardDay\": \"2026-12-09\", \"awardedAt\": \"2026-12-09T12:30:19.981171+00:00\", \"issuerName\": \"Coach Elite CB\", \"description\": \"Cuatro semanas seguidas\", \"awardTimeZone\": \"UTC\", \"issuerInstagram\": null, \"issuerIsCurrentCoach\": true}], \"unseen\": 2, \"genesis\": [], \"serverTime\": \"2026-12-09T12:30:19.981171+00:00\", \"rulesVersion\": \"f74-badges-1\"}",
+          "description": "Downgrade: los logros del atleta siguen y el @usuario del emisor deja de mostrarse (ya no es Élite)"
+        },
+        {
+          "id": "CB.30a",
+          "ok": true,
+          "seq": 77,
+          "detail": null,
+          "description": "@usuario inválido guardado (bad..handle): se omite"
+        },
+        {
+          "id": "CB.30b",
+          "ok": true,
+          "seq": 78,
+          "detail": null,
+          "description": "Emisor suspendido: su @usuario no se muestra"
+        },
+        {
+          "id": "CB.27e",
+          "ok": true,
+          "seq": 79,
+          "detail": null,
+          "description": "Borrar la plantilla (servidor) deja la entrega intacta con template_id nulo"
+        },
+        {
+          "id": "CB.60",
+          "ok": true,
+          "seq": 80,
+          "detail": null,
+          "description": "RPC SECURITY DEFINER, VOLATILE y search_path vacío; tablas con RLS y sin permisos para clientes; disparador de guarda"
+        },
+        {
+          "id": "CB.61",
+          "ok": true,
+          "seq": 81,
+          "detail": null,
+          "description": "La RPC no lee Women's, diarios, fotos, chat ni notificaciones (no amplía accesos)"
+        },
+        {
+          "id": "CB.62",
+          "ok": true,
+          "seq": 82,
+          "detail": null,
+          "description": "badges_dictionary y athlete_earned_badges sin cambios de definición (políticas de 002B4.B.2A)"
+        }
+      ]
+    }
+  ]
+}

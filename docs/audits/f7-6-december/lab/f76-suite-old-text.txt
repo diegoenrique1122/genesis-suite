@@ -1,0 +1,58 @@
+F0 SQL/RLS · destino: Docker local genesis-f7 (puerto 54542)
+F0 SQL/RLS · ensayo transaccional con .lab/f76/old-main-migration.sql (se revierte con cada suite; no se persiste)
+
+▶ 10_program_drafts.sql (1.0 s)
+  ✓ A.0    Instalado: procesamiento desactivado, sin tareas (no se rellena la cartera) y permisos de cliente cerrados
+  ✓ A.1    Encuesta sin programa: la propuesta F2 queda BLOCKED y no hay tarea (faltan permisos de programa)
+  ✓ A.2    Programa activado (ambos servicios): una tarea por servicio, nutrición con la clave de la encuesta
+  ✓ A.3    Programa sin encuesta: nutrición queda «Faltan datos: encuesta» (sin procesar) y entrenamiento pendiente
+  ✓ A.4    Al responder la encuesta: tarea nueva SURVEY:1 (en preparación) y la que esperaba la encuesta queda sustituida
+  ✓ A.5    Solo nutrición → solo tarea de nutrición; solo entrenamiento → solo de entrenamiento; coach Ignición → ninguna
+  ✓ A.6    Reanudar el mismo programa no duplica tareas (única por atleta, programa, servicio y origen)
+  ✓ A.7    Atleta con rutina aprobada: activar o renovar el programa NO prepara un borrador de entrenamiento
+  ✗ A.7b   Rutina heredada que no es lista (objeto o texto) y aprobada: activar el programa no falla y encola entrenamiento
+           → ERR:22023:cannot get array length of a non-array
+  ✓ A.8    Reevaluación de entrenamiento aprobada por el coach → tarea de entrenamiento con sus entradas
+  ✓ B.1    Desactivado: CLAIM no entrega tareas
+  ✓ B.2    Sin zona del plan ni del atleta: no se inventa (ni UTC); queda «Faltan datos: zona horaria»
+  ✓ B.3    Zona inválida se rechaza (22023) y solo el propio atleta puede informar su zona (42501)
+  ✓ B.4    El atleta informa la zona de su dispositivo → la misma tarea vuelve a la cola (sin crear otra)
+  ✓ B.21   serverDrafts = interruptor del procesador (activo: el servidor prepara; apagado: el navegador como en F2); misma zona = sin cambios
+  ✓ B.5    CONTEXT de nutrición: encuesta del atleta (sus RPC), catálogo, zona del dispositivo y credenciales restauradas
+  ✓ B.6    COMMIT de nutrición: FULFILL de F2 en nombre del atleta → borrador (DRAFT) de autoría del atleta, tarea READY, traza
+  ✓ B.7    El procesador no aprueba, no activa ni envía avisos (sin notificaciones nuevas; plan sin versión activa)
+  ✓ B.8    Entrega tardía o repetida con el arriendo ya cerrado: LEASE_LOST, sin segunda versión
+  ✓ B.9    Revisión nueva de la encuesta durante el cálculo: la tarea vieja queda SUPERSEDED y la nueva (SURVEY:2) pendiente
+  ✓ B.10   Arriendo vencido: la tarea vuelve como RETRY con espera exponencial (no se pierde ni se duplica)
+  ✓ B.11   Tras el máximo de intentos: FAILED, visible como «Requiere revisión» (fallo de preparación)
+  ✓ B.12   El coach reintenta desde el borrador: la misma tarea vuelve a la cola con los intentos a cero
+  ✓ B.13   CONTEXT de entrenamiento sin respuestas → borrador NEEDS_DATA sin plan y «Faltan datos» con los campos
+  ✓ B.14   Plan inválido del motor: no se guarda; la tarea pasa a RETRY con el código del problema
+  ✓ B.15   Borrador de entrenamiento READY ligado a programa y origen; el anterior sin datos queda sustituido; la rutina del atleta no cambia
+  ✓ C.1    READ del coach asignado (Élite): EDITOR, ambos servicios listos, respuestas usadas y plan actual
+  ✓ C.2    Coach ajeno: FORBIDDEN; Super Admin: solo lectura de estados (sin respuestas ni entradas) y sin escrituras
+  ✓ C.3    Coach en Ignición: VIEWER (solo lectura) y no puede aprobar
+  ✓ C.4    Editar el borrador: revisión esperada obligatoria (STALE), plan validado y generado intacto
+  ✓ C.5    Mismo origen: la tarea no se duplica y una pasada tardía termina NOOP sin otro borrador ni tocar la edición
+  ✓ D.1    «Hoy»: tarjeta PROGRAM_DRAFT (cola REVIEWS) en preparación, sin tarjeta PROPOSAL duplicada
+  ✓ D.2    Un reintento interno no cambia el sello de la tarjeta (sigue «En preparación»)
+  ✓ D.3    Listos: «Listo para revisar» (nutrición) y «Requiere revisión» (entrenamiento) con enlace exacto a cada borrador
+  ✓ D.4    Aplazar la tarjeta PROGRAM_DRAFT funciona (la categoría es válida en las decisiones de «Hoy»)
+  ✓ E.1    Aprobar nutrición: revisión esperada, versión APPROVED y seleccionada; registro de quién, qué versión y desde cuándo
+  ✓ E.2    Aprobar entrenamiento: rutina del atleta = plan revisado (APPROVED), anterior guardada, registro y aviso de siempre
+  ✓ E.3    Tras aprobar ambos planes la tarjeta desaparece de «Hoy» y no hay más trabajo para ese atleta
+  ✓ E.4    Con plan vigente: la zona es la del plan, la aprobación queda PROGRAMADA y el plan actual sigue vigente
+  ✓ E.5    Cambio de objetivo con un borrador editado: se prepara otro y el editado NO se sustituye (se ofrece en READ)
+  ✓ E.6    Aprobar el borrador editado: queda APPROVED y el otro abierto pasa a SUPERSEDED
+  ✓ E.7    Coach bajado a Ignición durante la tarea: se cierra BLOCKED (COACH_READ_ONLY) sin borrador
+  ✓ E.8    Atleta reasignado a otro coach: la tarea se cierra (ASSIGNMENT_MISMATCH) y el coach anterior ya no ve los borradores
+  ✓ F.1    Un cliente no puede usar la puerta del procesador (42501) y el atleta no lee los borradores del coach
+  ✓ F.2    STATUS del procesador: recuentos por estado sin datos de atletas
+  ✓ B.16   Falta el objetivo (heredado ambiguo): el servidor rechaza cifras sin él y queda «Faltan datos: objetivo» sin borrador
+  ✓ B.17   Al completar el dato en el perfil, la misma tarea vuelve a la cola (sin crear otra)
+  ✓ B.18   Alergia no reconocida: «Faltan datos: aclaración de alergia», sin borrador
+  ✓ B.19   El coach aclara la alergia (flujo de F2): la misma tarea vuelve a la cola sola
+  ✓ B.20   Con la aclaración: el contexto la incluye y el borrador queda listo para revisar
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · local: 49/50 comprobaciones correctas, 1 fallos.

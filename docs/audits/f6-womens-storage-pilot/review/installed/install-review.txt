@@ -1,0 +1,67 @@
+F6 staging · estado del catálogo: f54
+  huella 221|82|44|56|3ef67ee0aaeda80fcdc506d28592e88a|e0995e2c01eea2db2a1e02e48b615382|9529dbab208814e3e9ce94515dc55f65|7f9fb3ee301cab6d042932913af64371|dc2343178a931a5e0a17348d1e674cf3|b979a1f0c7a5cab65ba979e8b86c18e2
+  F6 registradas: ninguna · última 20261205040000 · historial: 101
+  cron: 1:5b103bf55197048e8789b4a1a7b7a8b8 · trabajos de retención: 0 · huella de push 20e45bfc0819ffd82d55bfcd7aa9baa9
+F6 · instantánea guardada: 60 tablas previas (recuentos y md5) · push 20e45bfc0819ffd82d55bfcd7aa9baa9 · <copia>\.lab\f6\review-tables-before-install.json
+F6 · ensayo combinado en staging tmavvpogmyhecocmhrtz (revertido; F6.1 d5dc13a9e402…, F6.2 3e6457cb5e0e…, F6.3 26a2dc4c65cb…)
+  huellas dentro del ensayo: f54 → f61 → f62 → f63 (las cuatro IDÉNTICAS a las medidas en Docker); reversión f63 → f62 → f61 → f54 (idénticas)
+  tablas previas comparadas tras aplicar: 60; con filas o contenido distintos: none
+  tablas previas comparadas tras revertir: 60; con filas o contenido distintos: none; tablas de archivo: 0
+  objetos de push iguales: true · trabajos de cron iguales: true · cron de retención: 0
+  política activa sin ejecución real / con ejecución real: 1/0
+  filas en las tablas nuevas tras aplicar: email_preference_events=0,email_preferences=0,meal_evidence_lifecycle=0,meal_evidence_policy=1,meal_evidence_purge_runs=0,pilot_metric_events=0,pilot_nutrition_baselines=0,womens_performance_clinical=0,womens_performance_permissions=0
+  RESULTADO: correcto
+F6 · comparación con la instantánea de 2026-12-06T04:14:07.277Z: 60/60 tablas previas idénticas (con sus columnas anteriores)
+  ninguna distinta
+  push igual · cron igual · trabajos de retención 0
+  RESULTADO: correcto
+F6 · ensayo de aplicación de 20261206010000 en staging: revertido (sha256 d5dc13a9e402…).
+  huella dentro del ensayo 227|82|44|59|1bd4a47e6315dc504720076d4064dd30|e0995e2c01eea2db2a1e02e48b615382|a7784cf4df7915b46b69116dcfb82bf1|7f9fb3ee301cab6d042932913af64371|18280ed976f8724f9caec0ade9e70988|eb339ce637d3ceb20fd7c7c44c749cb0
+  IDÉNTICA al estado f61 probado en Docker
+  tablas previas comparadas: 60; con filas o contenido distintos: none
+F6 · 20261206010000 aplicada en staging. Catálogo idéntico al estado probado en Docker (f61).
+  huella 227|82|44|59|1bd4a47e6315dc504720076d4064dd30|e0995e2c01eea2db2a1e02e48b615382|a7784cf4df7915b46b69116dcfb82bf1|7f9fb3ee301cab6d042932913af64371|18280ed976f8724f9caec0ade9e70988|eb339ce637d3ceb20fd7c7c44c749cb0
+F6 · registro (ensayo) de 20261206010000: todas las guardas se cumplen; revertido.
+F6 · registro: versión 20261206010000 · genesis_f6_meal_evidence_lifecycle · 1 sentencia · sha256 d5dc13a9e402… · historial con 102 versiones.
+F6 staging · estado del catálogo: f61
+  huella 227|82|44|59|1bd4a47e6315dc504720076d4064dd30|e0995e2c01eea2db2a1e02e48b615382|a7784cf4df7915b46b69116dcfb82bf1|7f9fb3ee301cab6d042932913af64371|18280ed976f8724f9caec0ade9e70988|eb339ce637d3ceb20fd7c7c44c749cb0
+  F6 registradas: 20261206010000 · última 20261206010000 · historial: 102
+  cron: 1:5b103bf55197048e8789b4a1a7b7a8b8 · trabajos de retención: 0 · huella de push 20e45bfc0819ffd82d55bfcd7aa9baa9
+F6 · ensayo de aplicación de 20261206020000 en staging: revertido (sha256 3e6457cb5e0e…).
+  huella dentro del ensayo 234|82|45|61|1aef626a2d46068523040f18fb9dfb0d|e0995e2c01eea2db2a1e02e48b615382|ade2b03c55b367fc0d185a068e2f6882|7f9fb3ee301cab6d042932913af64371|4652031fe731fa69053b2ff7d6313d87|1a1cbf277aa18cde80c23207f75f51a6
+  IDÉNTICA al estado f62 probado en Docker
+  tablas previas comparadas: 63; con filas o contenido distintos: none
+F6 · 20261206020000 aplicada en staging. Catálogo idéntico al estado probado en Docker (f62).
+  huella 234|82|45|61|1aef626a2d46068523040f18fb9dfb0d|e0995e2c01eea2db2a1e02e48b615382|ade2b03c55b367fc0d185a068e2f6882|7f9fb3ee301cab6d042932913af64371|4652031fe731fa69053b2ff7d6313d87|1a1cbf277aa18cde80c23207f75f51a6
+F6 · registro (ensayo) de 20261206020000: todas las guardas se cumplen; revertido.
+F6 · registro: versión 20261206020000 · genesis_f6_womens_route · 1 sentencia · sha256 3e6457cb5e0e… · historial con 103 versiones.
+F6 staging · estado del catálogo: f62
+  huella 234|82|45|61|1aef626a2d46068523040f18fb9dfb0d|e0995e2c01eea2db2a1e02e48b615382|ade2b03c55b367fc0d185a068e2f6882|7f9fb3ee301cab6d042932913af64371|4652031fe731fa69053b2ff7d6313d87|1a1cbf277aa18cde80c23207f75f51a6
+  F6 registradas: 20261206010000,20261206020000 · última 20261206020000 · historial: 103
+  cron: 1:5b103bf55197048e8789b4a1a7b7a8b8 · trabajos de retención: 0 · huella de push 20e45bfc0819ffd82d55bfcd7aa9baa9
+F6 · ensayo de aplicación de 20261206030000 en staging: revertido (sha256 26a2dc4c65cb…).
+  huella dentro del ensayo 238|82|46|65|756226c219e0169383eeb7d3a06c3303|e0995e2c01eea2db2a1e02e48b615382|91a8e3e7357a22d1b557367529bf91df|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70
+  IDÉNTICA al estado f63 probado en Docker
+  tablas previas comparadas: 65; con filas o contenido distintos: none
+F6 · 20261206030000 aplicada en staging. Catálogo idéntico al estado probado en Docker (f63).
+  huella 238|82|46|65|756226c219e0169383eeb7d3a06c3303|e0995e2c01eea2db2a1e02e48b615382|91a8e3e7357a22d1b557367529bf91df|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70
+F6 · registro (ensayo) de 20261206030000: todas las guardas se cumplen; revertido.
+F6 · registro: versión 20261206030000 · genesis_f6_preferences_metrics · 1 sentencia · sha256 26a2dc4c65cb… · historial con 104 versiones.
+F6 staging · estado del catálogo: f63
+  huella 238|82|46|65|756226c219e0169383eeb7d3a06c3303|e0995e2c01eea2db2a1e02e48b615382|91a8e3e7357a22d1b557367529bf91df|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70
+  F6 registradas: 20261206010000,20261206020000,20261206030000 · última 20261206030000 · historial: 104
+  cron: 1:5b103bf55197048e8789b4a1a7b7a8b8 · trabajos de retención: 0 · huella de push 20e45bfc0819ffd82d55bfcd7aa9baa9
+F6 · comparación con la instantánea de 2026-12-06T04:14:07.277Z: 60/60 tablas previas idénticas (con sus columnas anteriores)
+  ninguna distinta
+  push igual · cron igual · trabajos de retención 0
+  RESULTADO: correcto
+registro F6: 20261206010000=d5dc13a9e402,20261206020000=3e6457cb5e0e,20261206030000=26a2dc4c65cb
+política: f6-docker-72h-24h:false:true · filas en las otras 8 tablas nuevas: 0
+  genesis-account-lifecycle · v1 · ACTIVE · verify_jwt true
+  genesis-athlete-boundary · v2 · ACTIVE · verify_jwt true
+  genesis-meal-evidence-retention · v1 · ACTIVE · verify_jwt false
+F6 · funciones en revisión: 3; genesis-meal-evidence-retention DESPLEGADA
+index.ts      desplegado eb50331f12bedab3 · lote eb50331f12bedab3 IGUAL
+retention.js  desplegado 916082894decd70c · lote 916082894decd70c IGUAL
+deno.json     desplegado f88b21c913a5ec12 · lote f88b21c913a5ec12 IGUAL
+función desplegada = lote aprobado (3/3)

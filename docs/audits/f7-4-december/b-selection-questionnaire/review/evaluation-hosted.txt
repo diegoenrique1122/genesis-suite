@@ -1,0 +1,68 @@
+PASS K0 | paquete de esta rama: apunta a revisión y no contiene el ref de producción | esperado: true/false | observado: true/false
+PASS K1 | EVAL instalada en revisión (servidor) | esperado: true | observado: true
+PASS S0 | fixtures: J sin propuesta, X con cuestionario v1, C2 sin programa, N2 nuevo con datos heredados | esperado: PREPARE_PROPOSAL/COMPLETE_MISSING/SURVEY_WAITS_PROGRAM/NUTRITION_NOT_INCLUDED | observado: PREPARE_PROPOSAL/COMPLETE_MISSING/SURVEY_WAITS_PROGRAM/NUTRITION_NOT_INCLUDED
+PASS S0b | fixture M: el servidor indica exactamente los datos que faltan y el siguiente paso | esperado: schedule,meals,activityLevel,trainingSessions/COMPLETE_MISSING | observado: schedule,meals,activityLevel,trainingSessions/COMPLETE_MISSING
+PASS V1.1 | J: General explica el siguiente paso único (preparar la propuesta) | esperado: PREPARE_PROPOSAL | observado: PREPARE_PROPOSAL
+PASS V1.2 | J: el texto dice que no hace falta volver a preguntar | esperado: true | observado: true
+PASS V1.3 | J: «Abrir Nutrición» lleva a la pestaña con «Preparar propuesta» | esperado: true | observado: true
+PASS V1.3b | J: sin zona horaria confirmada no se puede preparar (no se inventa) | esperado: true | observado: true
+PASS V1.4 | J: la propuesta queda como borrador (READY), no aprobada | esperado: true | observado: true
+PASS V1.5 | J: la encuesta sigue teniendo una sola revisión (no se re-preguntó) | esperado: 1 | observado: 1
+PASS V2.1 | X: la encuesta muestra versión del cuestionario y lo que falta | esperado: true | observado: true
+PASS V2.2 | X: ya no hay botón para reabrir la encuesta por un segundo canal | esperado: 0 | observado: 0
+PASS V2.3 | X: «Preparar propuesta semanal» se aclaró como borrador manual | esperado: 0 | observado: 0
+PASS V2.4 | X: lleva a General con el formulario y el motivo nutricional preseleccionado | esperado: true | observado: true
+PASS V3.1 | confirmación previa: atleta, alcance, motivo, datos a revisar (con lo que falta), qué se conserva y estado del plan | esperado: true | observado: true
+PASS V3.2 | el envío no ocurre hasta confirmar | esperado: 0 | observado: 0
+PASS V3.3 | una sola solicitud abierta; siguiente paso: esperar al atleta | esperado: 1/REASSESSMENT_PENDING_ATHLETE | observado: 1/REASSESSMENT_PENDING_ATHLETE
+PASS V3.4 | un solo aviso al atleta con el título acordado y destino /client | esperado: 1/Actualiza tu evaluación//client | observado: 1/Actualiza tu evaluación//client
+PASS V3.5 | pestaña antigua: mensaje accionable y muestra la solicitud vigente para continuarla | esperado: 1/1 | observado: 1/1
+PASS V4.1 | El Arquitecto remite a «Revisar mi evaluación» y no ofrece otro formulario (ni encuesta, ni actividad, ni datos que faltan) | esperado: 0/0/0 | observado: 0/0/0
+PASS V5.1 | mensaje recomendado al atleta | esperado: true | observado: true
+PASS V5.2 | contraste del aviso (tema oscuro) ≥ 4,5:1 | esperado: true | observado: true
+PASS V5.3 | foco en el primer campo del formulario | esperado: true | observado: true
+PASS V5.4 | respuestas anteriores precargadas; lo que falta, vacío y resaltado | esperado: avena, yogur, pollo, arroz//2 | observado: avena, yogur, pollo, arroz//2
+PASS V5.5 | sin desbordamiento horizontal en móvil | esperado: true | observado: true
+PASS V6.1 | confirmación de reemplazo | esperado: true | observado: true
+PASS V6.2 | la anterior queda cancelada y hay una sola abierta; un aviso nuevo (2 en total) | esperado: CANCELLED,PENDING_ATHLETE/1/2 | observado: CANCELLED,PENDING_ATHLETE/1/2
+PASS V7.1 | el envío sobre la solicitud reemplazada se rechaza con un mensaje accionable | esperado: PENDING_ATHLETE | observado: PENDING_ATHLETE
+PASS V7.2 | la pestaña se actualiza a la solicitud vigente sin perder lo escrito | esperado: HIGH/5 | observado: HIGH/5
+PASS V7.3 | enviada: el coach revisa; un solo aviso al coach | esperado: PENDING_COACH/1 | observado: PENDING_COACH/1
+PASS V8.1 | nueva revisión 2 con origen REASSESSMENT y cuestionario v2; la revisión 1 intacta | esperado: 2/REASSESSMENT/2/81e21680c19d9739f741d2b1be0f0da5 | observado: 2/REASSESSMENT/2/81e21680c19d9739f741d2b1be0f0da5
+PASS V8.2 | objetivo, estado global, alta y datos del perfil sin cambios | esperado: {"goal":"MUSCLE_GAIN","routine_status":"APPROVED","is_onboarded":true,"food_preferences":null,"weight":78} | observado: {"goal":"MUSCLE_GAIN","routine_status":"APPROVED","is_onboarded":true,"food_preferences":null,"weight":78}
+PASS V8.3 | sin zona del plan no se inventa: siguiente paso «preparar la propuesta» de la revisión nueva | esperado: PREPARE_PROPOSAL | observado: PREPARE_PROPOSAL
+PASS V8.4 | un aviso individual al atleta con destino /client; ninguno al propio coach | esperado: 1//client/0 | observado: 1//client/0
+PASS V8.5 | propuesta de la revisión 2 como borrador (no aprobada); siguiente paso: revisarla | esperado: true/2/PROPOSAL_READY | observado: true/2/PROPOSAL_READY
+PASS V9.1 | sin opción «Nuevo» cuando el protocolo ya avanzó | esperado: 0 | observado: 0
+PASS V9.2 | Aprobado → En auditoría sigue disponible | esperado: PENDING_AUDIT | observado: PENDING_AUDIT
+PASS V9.3 | volver a «Nuevo» por la API se rechaza en el servidor | esperado: true | observado: true
+PASS V9.4 | atleta nuevo: «Nuevo» se muestra como estado inicial, deshabilitado | esperado: true/true | observado: true/true
+PASS V9.5 | programa solo de entrenamiento: el siguiente paso lo dice | esperado: NUTRITION_NOT_INCLUDED | observado: NUTRITION_NOT_INCLUDED
+PASS V10.1 | el paso tiene salida al portal (no bloquea la plataforma) | esperado: true | observado: true
+PASS V10.2 | solo cambia el peso: preferencias y dieta conservadas | esperado: {"fats":["aguacate","oliva"],"carbs":["arroz","avena"],"proteins":["pollo","huevo"]}|{"meals":[],"totals":{"fats":60,"carbs":250,"protein":150},"weekly_calendar":[]}|80 | observado: {"fats":["aguacate","oliva"],"carbs":["arroz","avena"],"proteins":["pollo","huevo"]}|{"meals":[],"totals":{"fats":60,"carbs":250,"protein":150},"weekly_calendar":[]}|80
+PASS V10.3 | con preferencias previas no se abre el laboratorio: pasa a revisión del coach | esperado: PENDING_AUDIT/0 | observado: PENDING_AUDIT/0
+PASS V11.1 | EN: título y texto del paso pendiente traducidos | esperado: true | observado: true
+PASS V11.2 | tema claro de la marca del coach y contraste ≥ 4,5:1 | esperado: light/true | observado: light/true
+PASS V11.3 | la encuesta no se pidió sin programa (no aparece como pendiente de responder) | esperado: SURVEY_WAITS_PROGRAM | observado: SURVEY_WAITS_PROGRAM
+PASS V12.1 | un coach ajeno no lee ni solicita (42501) | esperado: 42501/42501 | observado: 42501/42501
+PASS V14.1 | J (respuesta completa sin versión registrada): El Arquitecto no pide ningún dato ni la encuesta | esperado: 0/0 | observado: 0/0
+PASS V14.2 | M: se piden solo los 4 datos que faltan (horario, comidas, actividad, sesiones); ni la encuesta completa ni lo ya respondido | esperado: schedule,meals,activityLevel,trainingSessions/4/0/0 | observado: schedule,meals,activityLevel,trainingSessions/4/0/0
+PASS V14.2b | M: contraste del aviso y de las etiquetas del formulario (tema light) ≥ 4,5:1 | esperado: ≥ 4.5 | observado: 6.5 / 16.44
+PASS V14.3 | M: no se puede guardar hasta completar cada dato con un valor válido | esperado: true | observado: true
+PASS V14.4 | M: viajan solo los datos que faltaban; nueva revisión 2 con origen «datos que faltaban» (desde la 1, con sus campos) y cuestionario v2 | esperado: 200/activityLevel,meals,schedule,trainingSessions/2/MISSING_UPDATE/2/1/["schedule", "meals", "activityLevel", "trainingSessions"] | observado: 200/activityLevel,meals,schedule,trainingSessions/2/MISSING_UPDATE/2/1/["schedule", "meals", "activityLevel", "trainingSessions"]
+PASS V14.5 | M: la revisión 1 queda intacta y la 2 conserva objetivo, alimentos, alergias y evitar, con los datos aportados | esperado: 46b887dd45bf18115dd70c2424054e21/Ganar masa muscular|huevo, arepa, pollo, arroz, avena|Ninguna|Pescado|Mañanas; cocino los domingos|3|LIGHT|2 | observado: 46b887dd45bf18115dd70c2424054e21/Ganar masa muscular|huevo, arepa, pollo, arroz, avena|Ninguna|Pescado|Mañanas; cocino los domingos|3|LIGHT|2
+PASS V14.5b | M: la revisión 1 sigue sin los datos que faltaban (no se reescribe el historial) | esperado: /// | observado: ///
+PASS V14.6 | M: el plan vigente, el objetivo, las preferencias y el semáforo no cambian | esperado: MUSCLE_GAIN|APPROVED|07d83f1581f5f1f8d712f27f876ffc9a|d41d8cd98f00b204e9800998ecf8427e|d41d8cd98f00b204e9800998ecf8427e | observado: MUSCLE_GAIN|APPROVED|07d83f1581f5f1f8d712f27f876ffc9a|d41d8cd98f00b204e9800998ecf8427e|d41d8cd98f00b204e9800998ecf8427e
+PASS V14.7 | M: el siguiente paso deja de ser «completar datos» y El Arquitecto ya no pide nada | esperado: false/0 | observado: false/0
+PASS V14.8 | pestaña antigua (móvil): mensaje accionable, el formulario desaparece y no se crea otra revisión | esperado: 0/2 | observado: 0/2
+PASS V14.8b | pestaña antigua (móvil): el estado de la propuesta se lee (≥ 4,5:1) | esperado: ≥ 4.5 | observado: 5.44
+PASS V14.9 | coach: la revisión muestra su origen y el cuestionario v2, sin datos pendientes | esperado: 0 | observado: 0
+PASS V13.1 | solo nutrición: el formulario no muestra campos de entrenamiento | esperado: 0 | observado: 0
+PASS V13.2 | solo nutrición (precargada de la encuesta) enviada: PENDING_COACH, se guarda solo «nutrition» y sin base de entrenamiento | esperado: PENDING_COACH/nutrition/ | observado: PENDING_COACH/nutrition/
+PASS V13.3 | solo entrenamiento: el formulario no muestra campos de nutrición | esperado: 0 | observado: 0
+PASS V13.4 | solo entrenamiento enviada: PENDING_COACH, se guarda solo «training» y la base usa sus 3 días | esperado: PENDING_COACH/training/3 | observado: PENDING_COACH/training/3
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, avisos, programas, filas private y cuentas qa-eval de esta corrida | esperado: 0/0/0/0/0/0/0 | observado: 0/0/0/0/0/0/0
+RESUMEN EVAL E2E ALOJADA ev935aba: 66 PASS, 0 FAIL. Evidencia: <repo>\.lab\review-evidence\eval-hosted-ev935aba.json
+exit=0

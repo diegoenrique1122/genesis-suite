@@ -1,0 +1,42 @@
+{
+  "at": "2026-12-09T14:30:44.465Z",
+  "lab": "genesis-f5-review (tmavvpogmyhecocmhrtz)",
+  "run": "0c3ce9",
+  "head": "fb918edd89f49b9594b35eeb42b6109465f8ee72",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "cleanup": {
+    "ok": true,
+    "changedTables": [],
+    "accountsLeft": "0",
+    "errors": []
+  },
+  "checks": [
+    {
+      "id": "K0",
+      "description": "paquete compilado contra revisión, sin el ref de producción; candidata fb918ed",
+      "ok": true,
+      "detail": "70 archivos"
+    },
+    {
+      "id": "X",
+      "description": "ejecución del arnés",
+      "ok": false,
+      "detail": "locator.click: Timeout 30000ms exceeded. · Call log: · \u001b[2m  - waiting for locator('[data-testid=\"award-dialog\"]').locator('label').filter({ hasText: 'QA dark en 0c3ce9' })\u001b[22m · at coachRun (<repo>\\tools\\review\\f74-badges-browser.mjs:270:53)"
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: solo datos QA de la corrida; base idéntica a la instantánea inicial (todas las tablas, auth y storage) y 0 cuentas QA",
+      "ok": true,
+      "detail": "sin diferencias · cuentas 0"
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": false,
+  "compact": "sin `results` (mediciones elemento a elemento: quedan en .lab, fuera de Git); comprobaciones completas"
+}

@@ -1,0 +1,137 @@
+{
+  "at": "2026-12-09T21:48:22.170Z",
+  "lab": "genesis-f7",
+  "timings": {
+    "journeys": 94692,
+    "concurrentCalls": 526,
+    "concurrency": 271,
+    "crash": 107440
+  },
+  "results": [
+    {
+      "id": "P.01",
+      "description": "Función servida: con la clave secreta responde 200, procesamiento apagado y nada reclamado",
+      "ok": true
+    },
+    {
+      "id": "P.02",
+      "description": "Sin clave, anónima o publicable: 401; GET: 405; cuerpo inválido: 400",
+      "ok": true
+    },
+    {
+      "id": "P.03",
+      "description": "Secretos del disparo en Vault (URL interna del laboratorio y clave secreta), sin imprimirlos",
+      "ok": true
+    },
+    {
+      "id": "J.01",
+      "description": "Envío de encuestas, programas y respuestas: 10 tareas persistentes (una por servicio habilitado), ninguna procesada aún",
+      "ok": true
+    },
+    {
+      "id": "J.02",
+      "description": "Navegador cerrado: el disparo programado prepara todo sin ninguna llamada del cliente (95 s, 2 disparos)",
+      "ok": true
+    },
+    {
+      "id": "J.03",
+      "description": "Ambos servicios (encuesta → programa): nutrición «Listo para revisar» (borrador DRAFT del atleta) y entrenamiento listo",
+      "ok": true
+    },
+    {
+      "id": "J.04",
+      "description": "Ambos servicios (programa → encuesta): los dos borradores preparados",
+      "ok": true
+    },
+    {
+      "id": "J.05",
+      "description": "Solo nutrición con restricción (lácteos): borrador listo sin ningún alimento con lácteos y sin tarea de entrenamiento",
+      "ok": true
+    },
+    {
+      "id": "J.06",
+      "description": "Solo entrenamiento: borrador preparado y sin tarea de nutrición",
+      "ok": true
+    },
+    {
+      "id": "J.07",
+      "description": "Entrenamiento sin respuestas: «Faltan datos» con los cuatro campos indispensables y sin plan",
+      "ok": true
+    },
+    {
+      "id": "J.08",
+      "description": "Alergia no reconocida: «Faltan datos: aclaración de alergia» y ningún plan preparado",
+      "ok": true
+    },
+    {
+      "id": "J.09",
+      "description": "Limitación declarada: «Requiere revisión» con el motivo y un plan editable",
+      "ok": true
+    },
+    {
+      "id": "J.10",
+      "description": "Sin zona horaria: «Faltan datos: zona horaria» (no se inventa)",
+      "ok": true
+    },
+    {
+      "id": "J.11",
+      "description": "Paridad de nutrición: explicación, cifras, días, comidas, alimentos y porciones idénticos al cálculo del navegador",
+      "ok": true
+    },
+    {
+      "id": "J.12",
+      "description": "Horarios desconocidos: ninguna comida con hora asignada",
+      "ok": true
+    },
+    {
+      "id": "J.13",
+      "description": "Paridad de entrenamiento: plan, explicación y estado idénticos al motor de src con las mismas entradas",
+      "ok": true
+    },
+    {
+      "id": "J.14",
+      "description": "El perfil del atleta no cambia: sin rutina nueva ni estado de rutina tocado (el procesador solo prepara)",
+      "ok": true
+    },
+    {
+      "id": "J.15",
+      "description": "«Hoy»: una tarjeta PROGRAM_DRAFT por atleta (8), sin PROPOSAL duplicada, con el estado de cada servicio y su borrador",
+      "ok": true
+    },
+    {
+      "id": "J.16",
+      "description": "Dos procesadores a la vez: 12 tareas, cada una una sola vez (un intento, una versión por propuesta) en 1 s",
+      "ok": true
+    },
+    {
+      "id": "J.17",
+      "description": "Las respuestas de la función solo traen recuentos y códigos (sin identificadores de atletas)",
+      "ok": true
+    },
+    {
+      "id": "J.18",
+      "description": "Caída a mitad del trabajo: el arriendo vence, la tarea vuelve con espera y se completa una sola vez (107 s)",
+      "ok": true
+    },
+    {
+      "id": "J.19",
+      "description": "Detalle del coach: respuestas usadas, resumen semanal y plan actual por servicio (EDITOR)",
+      "ok": true
+    },
+    {
+      "id": "J.20",
+      "description": "Coach ajeno: sin acceso (42501)",
+      "ok": true
+    },
+    {
+      "id": "J.21",
+      "description": "Aprobación explícita por plan: el atleta ve la nutrición aprobada como vigente y su rutina es el plan revisado",
+      "ok": true
+    },
+    {
+      "id": "J.22",
+      "description": "Tras aprobar los dos planes, la tarjeta del atleta desaparece de «Hoy»",
+      "ok": true
+    }
+  ]
+}

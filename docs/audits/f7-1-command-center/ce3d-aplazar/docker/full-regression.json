@@ -1,0 +1,968 @@
+{
+  "at": "2026-12-08T05:10:27.631Z",
+  "lab": "genesis-f7",
+  "tag": "f715ee53a",
+  "only": null,
+  "timings": {
+    "paletteOpenMs": 47,
+    "ce3d": {
+      "actionMs": 28,
+      "answerToRereadMs": 3,
+      "rereadMs": 24,
+      "rereadToBoardMs": 9,
+      "noticeToBoardMs": 29,
+      "fixed1200WouldSeeNewBoard": true
+    },
+    "ce4slow": {
+      "simulatedRereadMs": 2900,
+      "rereadMs": 2907,
+      "noticeToBoardMs": 2910,
+      "fixed1200WouldSeeNewBoard": false
+    }
+  },
+  "motion": {
+    "reduced": 0,
+    "active": {
+      "events": [
+        "transition:color:180ms:genesis-cc-nav__item",
+        "transition:transform:120ms:genesis-cc-nav__item",
+        "transition:transform:120ms:genesis-cc-nav__item",
+        "transition:color:180ms:genesis-cc-nav__item",
+        "transition:transform:260ms:genesis-cc-nav__pill",
+        "transition:opacity:120ms:genesis-control",
+        "animation:genesis-enter:260ms:genesis-surface-panel",
+        "animation:genesis-enter:260ms:genesis-surface-panel",
+        "animation:genesis-enter:260ms:genesis-surface-panel",
+        "animation:genesis-enter:260ms:genesis-surface-panel",
+        "animation:genesis-enter:260ms:genesis-surface-panel",
+        "animation:genesis-enter:260ms:genesis-surface-panel",
+        "animation:genesis-enter:260ms:genesis-surface-panel",
+        "transition:transform:180ms:genesis-layout-switch__pill",
+        "animation:genesis-enter:180ms:genesis-flow__item",
+        "animation:genesis-enter:180ms:genesis-flow__item",
+        "animation:genesis-enter:180ms:genesis-flow__item",
+        "animation:genesis-enter:180ms:genesis-flow__item",
+        "animation:genesis-enter:180ms:genesis-flow__item",
+        "animation:genesis-enter-scale:180ms:genesis-dialog"
+      ],
+      "shifts": 0,
+      "shiftsWithInput": 0.0031
+    }
+  },
+  "commit": "3705fa83b18095c200b5bba4ceaf9b0c9218301b",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "ce4ExpectedFailures": {
+    "http": 2,
+    "console": 2
+  },
+  "cleanup": {
+    "ok": true,
+    "changedTables": [],
+    "stderr": ""
+  },
+  "forbiddenRequests": 0,
+  "checks": [
+    {
+      "id": "K0",
+      "description": "paquete compilado contra el destino (laboratorio), sin el ref de producción; candidata 3705fa8",
+      "ok": true,
+      "detail": "árbol limpio"
+    },
+    {
+      "id": "SETUP",
+      "description": "7 perfiles + atletas de apoyo con estados reales; Women's compartido y chat sin responder por la atleta",
+      "ok": true,
+      "detail": "17 cuentas · código del coach Élite sin asignar"
+    },
+    {
+      "id": "P1.ACC.C",
+      "description": "móvil ES · / (apariencia fija): contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "25 textos · peor 4.85:1 («GENESIS OS ·»)"
+    },
+    {
+      "id": "P1.ACC.N",
+      "description": "móvil ES · / (apariencia fija): controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P1.ACC.L",
+      "description": "móvil ES · / (apariencia fija): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "P1.ATH.C",
+      "description": "móvil ES · /register/athlete (apariencia fija): contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "13 textos · peor 8.79:1 («Crea tu cuenta para iniciar tu programa.»)"
+    },
+    {
+      "id": "P1.ATH.N",
+      "description": "móvil ES · /register/athlete (apariencia fija): controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P1.ATH.L",
+      "description": "móvil ES · /register/athlete (apariencia fija): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "P1.COA.C",
+      "description": "móvil ES · /register/coach (apariencia fija): contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "13 textos · peor 8.79:1 («SaaS profesional para entrenadores B2B.»)"
+    },
+    {
+      "id": "P1.COA.N",
+      "description": "móvil ES · /register/coach (apariencia fija): controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P1.COA.L",
+      "description": "móvil ES · /register/coach (apariencia fija): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "P1.X",
+      "description": "páginas públicas móvil ES: sin errores de consola ni respuestas HTTP >= 400",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P2.ACC.C",
+      "description": "escritorio EN · / (apariencia fija): contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "25 textos · peor 4.85:1 («GENESIS OS ·»)"
+    },
+    {
+      "id": "P2.ACC.N",
+      "description": "escritorio EN · / (apariencia fija): controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P2.ACC.L",
+      "description": "escritorio EN · / (apariencia fija): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "P2.ATH.C",
+      "description": "escritorio EN · /register/athlete (apariencia fija): contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "13 textos · peor 8.79:1 («Create your account to begin your program.»)"
+    },
+    {
+      "id": "P2.ATH.N",
+      "description": "escritorio EN · /register/athlete (apariencia fija): controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P2.ATH.L",
+      "description": "escritorio EN · /register/athlete (apariencia fija): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "P2.COA.C",
+      "description": "escritorio EN · /register/coach (apariencia fija): contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "13 textos · peor 8.79:1 («Professional SaaS for B2B coaches.»)"
+    },
+    {
+      "id": "P2.COA.N",
+      "description": "escritorio EN · /register/coach (apariencia fija): controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P2.COA.L",
+      "description": "escritorio EN · /register/coach (apariencia fija): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "P2.X",
+      "description": "páginas públicas escritorio EN: sin errores de consola ni respuestas HTTP >= 400",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "AL.WP.C",
+      "description": "atleta Élite (móvil ES, marca crimson heredada) · /client/womens-performance: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "35 textos · peor 4.92:1 («Seguir el plan»)"
+    },
+    {
+      "id": "AL.WP.N",
+      "description": "atleta Élite (móvil ES, marca crimson heredada) · /client/womens-performance: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "AL.WP.L",
+      "description": "atleta Élite (móvil ES, marca crimson heredada) · /client/womens-performance: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "AL.A",
+      "description": "atleta Élite (móvil ES, marca crimson heredada): Inicio, Trainer Pro, El Arquitecto, Disciplina, Women's siguen funcionando (ruta conservada)",
+      "ok": true,
+      "detail": "/client→ok · /client/entrenamiento→ok · /client/arquitecto→ok · /client/disciplina→ok · /client/womens-performance→ok"
+    },
+    {
+      "id": "AL.M",
+      "description": "atleta Élite (móvil ES, marca crimson heredada): el portal hereda la marca del coach Élite",
+      "ok": true,
+      "detail": "#ef4444"
+    },
+    {
+      "id": "AL.X",
+      "description": "atleta Élite (móvil ES, marca crimson heredada): sin errores de consola ni respuestas HTTP >= 400",
+      "ok": false,
+      "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | POST /functions/v1/genesis-athlete-boundary 404 Function not found · entorno del laboratorio: 2 (Realtime/Edge no servidos)"
+    },
+    {
+      "id": "AI.A",
+      "description": "atleta Ignición (escritorio EN): Trainer Pro siguen funcionando (ruta conservada)",
+      "ok": true,
+      "detail": "/client/entrenamiento→ok"
+    },
+    {
+      "id": "AI.X",
+      "description": "atleta Ignición (escritorio EN): sin errores de consola ni respuestas HTTP >= 400",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "AE.A",
+      "description": "atleta Evolución (móvil EN): Trainer Pro, El Arquitecto siguen funcionando (ruta conservada)",
+      "ok": true,
+      "detail": "/client/entrenamiento→ok · /client/arquitecto→ok"
+    },
+    {
+      "id": "AE.X",
+      "description": "atleta Evolución (móvil EN): sin errores de consola ni respuestas HTTP >= 400",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE1.P",
+      "description": "plazas del coach Élite desde el servidor (genesis_coach_athlete_capacity): barra lateral y resumen «activos / 149»",
+      "ok": true,
+      "detail": "servidor {\"plan\":\"ELITE\",\"limit\":149,\"active\":4,\"available\":145,\"requires_custom_plan_study\":false} · barra «Plazas del plan 4 / 149» · resumen «Plazas del plan: 4 / 149 Cuenta el servidor: programas activos, programados y en»"
+    },
+    {
+      "id": "CE1.S",
+      "description": "marco de escritorio: barra lateral, navegación con ubicación actual, búsqueda visible con atajo e idioma",
+      "ok": true,
+      "detail": "{\"sidebar\":\"flex\",\"mobileNav\":\"none\",\"location\":\"Ubicación actual: Centro de Control/Mi Tribu\",\"search\":\"Búsqueda rápida\",\"shortcut\":\"Control+K Meta+K\",\"locale\":true} · Mi Tribu/Hoy/Seguimiento/Embudos y cohortes"
+    },
+    {
+      "id": "CE1.R.C",
+      "description": "escritorio ES oscuro · Mi Tribu (marco completo): contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "118 textos · peor 7.28:1 («Plazas del plan»)"
+    },
+    {
+      "id": "CE1.R.N",
+      "description": "escritorio ES oscuro · Mi Tribu (marco completo): controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE1.R.L",
+      "description": "escritorio ES oscuro · Mi Tribu (marco completo): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CE1.U",
+      "description": "vistas en la URL: Hoy (1 lectura), recarga conserva la vista, lista→tablero sin releer, Atrás/Adelante restauran",
+      "ok": true,
+      "detail": "lecturas 1/0 · recarga TODAY · atrás ROSTER · /coach?view=today&layout=board"
+    },
+    {
+      "id": "CE1.B1",
+      "description": "tablero: 4 columnas en orden y cada atleta UNA vez",
+      "ok": true,
+      "detail": "SURVEY_DRAFT,ATTENTION,ACTIVE,MILESTONE_RENEWAL · 5 atletas"
+    },
+    {
+      "id": "CE1.B2",
+      "description": "colisiones con estados reales: chat + Women's + hito + renovación → Atención; chat + objetivo ambiguo → Atención",
+      "ok": true,
+      "detail": "al ATTENTION [CHAT,MILESTONE,RENEWAL,WOMENS] · at ATTENTION [CHAT,GOAL_AMBIGUOUS]"
+    },
+    {
+      "id": "CE1.B3",
+      "description": "objetivo ambiguo → Encuesta/Borrador; sala de espera (roster) → Encuesta/Borrador; activo sin tarjetas → «Activo», sin decir «al día»",
+      "ok": true,
+      "detail": "ar SURVEY_DRAFT · aw SURVEY_DRAFT · ak ACTIVE"
+    },
+    {
+      "id": "CE1.B4",
+      "description": "cobertura declarada: página completa, número de tarjetas cargadas y orden de prioridad visibles",
+      "ok": true,
+      "detail": "Cubre las 7 tarjetas abiertas y los 5 atletas del roster cargado. Si un atleta tiene señales de varias columnas aparece una vez, en la de mayor prioridad: Atención > Encuesta / Borrador > Hito / Renov"
+    },
+    {
+      "id": "CE1.T.C",
+      "description": "escritorio ES oscuro · Tablero de flujo: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "69 textos · peor 7.67:1 («Élite · Programa activo»)"
+    },
+    {
+      "id": "CE1.T.N",
+      "description": "escritorio ES oscuro · Tablero de flujo: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE1.T.L",
+      "description": "escritorio ES oscuro · Tablero de flujo: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CE1.B5",
+      "description": "«Abrir ficha» (General) y «Revisar» de la tarjeta (objetivo ambiguo) enlazan con su revisión; Atrás devuelve al tablero",
+      "ok": true,
+      "detail": "/coach?view=today&layout=board"
+    },
+    {
+      "id": "CE1.K1",
+      "description": "paleta: Ctrl+K abre con foco en la búsqueda; con 1 carácter muestra vistas y acciones; sin invitaciones (compuerta apagada)",
+      "ok": true,
+      "detail": "9 entradas · «Vistas y acciones · 5 atletas del roster»"
+    },
+    {
+      "id": "CE1.K2",
+      "description": "búsqueda ES/EN sin acentos ni mayúsculas: «nunez» → los 5 destinos de la atleta (General, Entreno, Nutrición, Seguimiento, Chat)",
+      "ok": true,
+      "detail": "5 · «5 resultados · 5 atletas del roster» · primero con acentos nutrition"
+    },
+    {
+      "id": "CE1.K3",
+      "description": "flechas mueven la opción activa (aria-activedescendant) e Intro abre ese destino; sin lecturas nuevas para buscar",
+      "ok": true,
+      "detail": "overview · /coach/client/<uuid>?tab=overview"
+    },
+    {
+      "id": "CE1.K4",
+      "description": "Escape cierra y devuelve el foco al botón de búsqueda; «Tablero de flujo» desde la paleta abre Hoy en tablero",
+      "ok": true,
+      "detail": "foco command-palette-open · /coach?view=today&layout=board"
+    },
+    {
+      "id": "CE1.KP.C",
+      "description": "escritorio ES oscuro · paleta abierta: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "14 textos · peor 5.05:1 («Chat»)"
+    },
+    {
+      "id": "CE1.KP.N",
+      "description": "escritorio ES oscuro · paleta abierta: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE1.KP.L",
+      "description": "escritorio ES oscuro · paleta abierta: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CE1.CH",
+      "description": "chat con ?con=<usuario del roster> abre esa conversación; un id ajeno se ignora (vista por defecto del chat, sin error)",
+      "ok": true,
+      "detail": "seleccionado 1 · con id ajeno 0"
+    },
+    {
+      "id": "CE1.M1",
+      "description": "modal de códigos: <dialog> modal con el foco dentro; Escape cierra y devuelve el foco al botón que lo abrió",
+      "ok": true,
+      "detail": "{\"open\":true,\"modal\":true,\"focusInside\":true} · foco devuelto true"
+    },
+    {
+      "id": "CE1.M2",
+      "description": "sin código asignado: el botón de copiar queda deshabilitado (ES/EN por el dato, no por el texto)",
+      "ok": true,
+      "detail": "Pendiente Súper Admin"
+    },
+    {
+      "id": "CE1.MD.C",
+      "description": "escritorio ES oscuro · modal de códigos: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "9 textos · peor 7.49:1 («Genesis B2C»)"
+    },
+    {
+      "id": "CE1.MD.N",
+      "description": "escritorio ES oscuro · modal de códigos: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE1.MD.L",
+      "description": "escritorio ES oscuro · modal de códigos: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CE1.X",
+      "description": "coach Élite escritorio ES oscuro: sin errores de consola ni respuestas HTTP >= 400",
+      "ok": true,
+      "detail": " · entorno del laboratorio: 5 (Realtime/Edge no servidos)"
+    },
+    {
+      "id": "CE2.S",
+      "description": "marco móvil EN (marca Élite «light»): navegación compacta, búsqueda visible, plazas, sin desbordamiento",
+      "ok": true,
+      "detail": "{\"sidebar\":\"none\",\"mobileNav\":\"block\",\"searchVisible\":true,\"overflow\":0,\"accent\":\"#2563eb\"} · My Roster/Today/Tracking/Funnels and cohorts"
+    },
+    {
+      "id": "CE2.R.C",
+      "description": "móvil EN claro · My Roster: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "109 textos · peor 4.89:1 («Today»)"
+    },
+    {
+      "id": "CE2.R.N",
+      "description": "móvil EN claro · My Roster: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE2.R.L",
+      "description": "móvil EN claro · My Roster: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CE2.B",
+      "description": "tablero en móvil EN: columnas apiladas sin desbordamiento; cobertura en inglés",
+      "ok": true,
+      "detail": "dx 0"
+    },
+    {
+      "id": "CE2.T.C",
+      "description": "móvil EN claro · Flow board: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "65 textos · peor 5.19:1 («Today’s decisions»)"
+    },
+    {
+      "id": "CE2.T.N",
+      "description": "móvil EN claro · Flow board: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE2.T.L",
+      "description": "móvil EN claro · Flow board: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CE2.KP.C",
+      "description": "móvil EN claro · paleta: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "6 textos · peor 4.52:1 («Training»)"
+    },
+    {
+      "id": "CE2.KP.N",
+      "description": "móvil EN claro · paleta: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE2.KP.L",
+      "description": "móvil EN claro · paleta: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CE2.K",
+      "description": "paleta móvil (botón visible): «ibanez train» → Entreno del atleta; Escape devuelve el foco al botón",
+      "ok": true,
+      "detail": "athlete:<uuid>:training · foco command-palette-open"
+    },
+    {
+      "id": "CE2.NH.C",
+      "description": "móvil EN claro · ficha · Nutrition (plan heredado con «Override»): contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "94 textos · peor 4.74:1 («Elite 360 plan»)"
+    },
+    {
+      "id": "CE2.NH.N",
+      "description": "móvil EN claro · ficha · Nutrition (plan heredado con «Override»): controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE2.NH.L",
+      "description": "móvil EN claro · ficha · Nutrition (plan heredado con «Override»): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CE2.F",
+      "description": "ficha: ?tab= se conserva al recargar; cambiar de pestaña deja historial y Atrás vuelve a Nutrition",
+      "ok": true,
+      "detail": "NUTRITION AND DISPLAY"
+    },
+    {
+      "id": "CE2.X",
+      "description": "coach Élite móvil EN claro: sin errores de consola ni respuestas HTTP >= 400",
+      "ok": true,
+      "detail": " · entorno del laboratorio: 2 (Realtime/Edge no servidos)"
+    },
+    {
+      "id": "RM",
+      "description": "prefers-reduced-motion: sin animaciones ni transiciones propias (vistas, tablero y paleta funcionan igual)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CI.P",
+      "description": "Ignición al tope: «5 / 5» del servidor, estado lleno y aviso semántico (sin ámbar 300)",
+      "ok": true,
+      "detail": "Plazas del plan 5 / 5 Tope alcanzado · Plazas del plan: 5 / 5 Cuenta el servidor: programas activos"
+    },
+    {
+      "id": "CI.B",
+      "description": "tablero Ignición: rutina por auditar → Atención (tarjeta ROUTINE + señal del roster); las 4 plazas restantes en «Activo»",
+      "ok": true,
+      "detail": "ai ATTENTION [ROUTINE] · activos 4"
+    },
+    {
+      "id": "CI.K",
+      "description": "paleta Ignición: General, Entreno y Chat; sin Nutrición ni Seguimiento (no los gestiona el plan); «Revisar» abre Entreno",
+      "ok": true,
+      "detail": "chat,training,overview"
+    },
+    {
+      "id": "CI.M",
+      "description": "códigos: Evolución y Élite bloqueados para Ignición (botón deshabilitado)",
+      "ok": true,
+      "detail": "[true,true]"
+    },
+    {
+      "id": "CI.MD.C",
+      "description": "escritorio ES · modal de códigos (Ignición): contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "11 textos · peor 7.49:1 («Genesis B2C»)"
+    },
+    {
+      "id": "CI.MD.N",
+      "description": "escritorio ES · modal de códigos (Ignición): controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CI.MD.L",
+      "description": "escritorio ES · modal de códigos (Ignición): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CI.X",
+      "description": "coach Ignición: sin errores de consola ni respuestas HTTP >= 400",
+      "ok": true,
+      "detail": " · entorno del laboratorio: 2 (Realtime/Edge no servidos)"
+    },
+    {
+      "id": "CV.P",
+      "description": "Evolución: plazas «2 / 15» del servidor",
+      "ok": true,
+      "detail": "Plazas del plan: 2 / 15 Cuenta el servidor: programas activo"
+    },
+    {
+      "id": "CV.B",
+      "description": "Evolución (enlace directo al tablero): ambiguo + hito + renovación → Encuesta/Borrador; solo hito + renovación → Hito/Renovación; sin Women's ni inactividad",
+      "ok": true,
+      "detail": "ae SURVEY_DRAFT [GOAL_AMBIGUOUS,MILESTONE,RENEWAL] · aem MILESTONE_RENEWAL [MILESTONE,RENEWAL]"
+    },
+    {
+      "id": "CV.T.C",
+      "description": "móvil ES oscuro · Tablero (Evolución): contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "57 textos · peor 7.49:1 («Evolución»)"
+    },
+    {
+      "id": "CV.T.N",
+      "description": "móvil ES oscuro · Tablero (Evolución): controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CV.T.L",
+      "description": "móvil ES oscuro · Tablero (Evolución): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CV.K",
+      "description": "paleta Evolución: General, Entreno, Nutrición y Chat; sin Seguimiento (módulo Élite)",
+      "ok": true,
+      "detail": "chat,training,overview,nutrition"
+    },
+    {
+      "id": "CV.X",
+      "description": "coach Evolución móvil: sin errores de consola ni respuestas HTTP >= 400",
+      "ok": true,
+      "detail": " · entorno del laboratorio: 3 (Realtime/Edge no servidos)"
+    },
+    {
+      "id": "SA1.S",
+      "description": "marco Super Admin (escritorio EN claro): navegación con estado accesible, idioma visible y sin desbordamiento",
+      "ok": true,
+      "detail": "Overview/Athletes/Settings/Pilot metrics/Funnels and cohorts · idioma 3"
+    },
+    {
+      "id": "SA1.R.C",
+      "description": "escritorio EN claro · Super Admin (resumen): contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "135 textos · peor 4.53:1 («0»)"
+    },
+    {
+      "id": "SA1.R.N",
+      "description": "escritorio EN claro · Super Admin (resumen): controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA1.R.L",
+      "description": "escritorio EN claro · Super Admin (resumen): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "SA1.U",
+      "description": "vistas en la URL: Métricas del piloto se conserva al recargar y Atrás vuelve al resumen",
+      "ok": true,
+      "detail": "/super-admin"
+    },
+    {
+      "id": "SA1.K1",
+      "description": "paleta del Super Admin: coach por nombre y atleta sin acentos; cobertura «cargados»; nada de Women's, diarios ni ids",
+      "ok": true,
+      "detail": "coach coach:<uuid>:detail,coach:<uuid>:athletes · atleta athlete:<uuid> · «2 results · 12 athletes and 4 coaches loaded»"
+    },
+    {
+      "id": "SA1.KP.C",
+      "description": "escritorio EN claro · paleta del Super Admin: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "6 textos · peor 4.52:1 («View in the athlete directory»)"
+    },
+    {
+      "id": "SA1.KP.N",
+      "description": "escritorio EN claro · paleta del Super Admin: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA1.KP.L",
+      "description": "escritorio EN claro · paleta del Super Admin: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "SA1.K2",
+      "description": "Intro sobre el atleta abre el directorio filtrado; la búsqueda del directorio ignora acentos y mayúsculas",
+      "ok": true,
+      "detail": "/super-admin?view=athletes"
+    },
+    {
+      "id": "SA1.D.C",
+      "description": "escritorio EN claro · directorio de atletas: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "13 textos · peor 5.17:1 («Messages»)"
+    },
+    {
+      "id": "SA1.D.N",
+      "description": "escritorio EN claro · directorio de atletas: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA1.D.L",
+      "description": "escritorio EN claro · directorio de atletas: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "SA1.X",
+      "description": "Super Admin escritorio EN claro: sin errores de consola ni respuestas HTTP >= 400",
+      "ok": true,
+      "detail": " · entorno del laboratorio: 4 (Realtime/Edge no servidos)"
+    },
+    {
+      "id": "SA2.S",
+      "description": "marco Super Admin (móvil ES oscuro): navegación con estado accesible, idioma visible y sin desbordamiento",
+      "ok": true,
+      "detail": "Resumen/Atletas/Ajustes/Métricas del piloto/Embudos y cohortes · idioma 3"
+    },
+    {
+      "id": "SA2.R.C",
+      "description": "móvil ES oscuro · Super Admin (resumen): contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "132 textos · peor 5.15:1 («Editar»)"
+    },
+    {
+      "id": "SA2.R.N",
+      "description": "móvil ES oscuro · Super Admin (resumen): controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA2.R.L",
+      "description": "móvil ES oscuro · Super Admin (resumen): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "SA2.U",
+      "description": "vistas en la URL: Métricas del piloto se conserva al recargar y Atrás vuelve al resumen",
+      "ok": true,
+      "detail": "/super-admin"
+    },
+    {
+      "id": "SA2.K1",
+      "description": "paleta del Super Admin: coach por nombre y atleta sin acentos; cobertura «cargados»; nada de Women's, diarios ni ids",
+      "ok": true,
+      "detail": "coach coach:<uuid>:detail,coach:<uuid>:athletes · atleta athlete:<uuid> · «2 resultados · 12 atletas y 4 coaches cargados»"
+    },
+    {
+      "id": "SA2.KP.C",
+      "description": "móvil ES oscuro · paleta del Super Admin: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "6 textos · peor 5.05:1 («Ver en el directorio de atletas»)"
+    },
+    {
+      "id": "SA2.KP.N",
+      "description": "móvil ES oscuro · paleta del Super Admin: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA2.KP.L",
+      "description": "móvil ES oscuro · paleta del Super Admin: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "SA2.K2",
+      "description": "Intro sobre el atleta abre el directorio filtrado; la búsqueda del directorio ignora acentos y mayúsculas",
+      "ok": true,
+      "detail": "/super-admin?view=athletes"
+    },
+    {
+      "id": "SA2.D.C",
+      "description": "móvil ES oscuro · directorio de atletas: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "13 textos · peor 9.49:1 («Vista administrativa de vinculación y plan. El seguimiento c»)"
+    },
+    {
+      "id": "SA2.D.N",
+      "description": "móvil ES oscuro · directorio de atletas: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "SA2.D.L",
+      "description": "móvil ES oscuro · directorio de atletas: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "SA2.X",
+      "description": "Super Admin móvil ES oscuro: sin errores de consola ni respuestas HTTP >= 400",
+      "ok": true,
+      "detail": " · entorno del laboratorio: 4 (Realtime/Edge no servidos)"
+    },
+    {
+      "id": "CE3.R.C",
+      "description": "escritorio EN marca crimson · My Roster: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "118 textos · peor 4.91:1 («Coach Portal»)"
+    },
+    {
+      "id": "CE3.R.N",
+      "description": "escritorio EN marca crimson · My Roster: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE3.R.L",
+      "description": "escritorio EN marca crimson · My Roster: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CE3.MV",
+      "description": "movimiento activo: píldora, tablero y paleta animan solo transform/opacity (o color) en 120–260 ms; fondo del diálogo fijo; CLS < 0,1",
+      "ok": true,
+      "detail": "20 eventos · geometría 0 · fuera de rango [] · fondo 0 · CLS 0.0000"
+    },
+    {
+      "id": "CE3.T.C",
+      "description": "escritorio EN marca crimson · Flow board: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "77 textos · peor 5.27:1 («en»)"
+    },
+    {
+      "id": "CE3.T.N",
+      "description": "escritorio EN marca crimson · Flow board: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE3.T.L",
+      "description": "escritorio EN marca crimson · Flow board: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CE3.AC",
+      "description": "marca crimson aplicada al marco",
+      "ok": true,
+      "detail": "#ef4444"
+    },
+    {
+      "id": "CE3.E",
+      "description": "error de red al aplazar desde el tablero: aviso de error accesible (status/aria-live) con «Retry», tarjeta y acciones conservadas, sin éxito",
+      "ok": true,
+      "detail": "cortes 1 · {\"tone\":\"error\",\"text\":\"No connection to the server. Nothing was lost: press “Retry”.\",\"role\":\"status\",\"live\":\"polite\",\"retry\":true,\"card\":true,\"enabled\":true} · ar SURVEY_DRAFT · errores de consola esperados 1"
+    },
+    {
+      "id": "CE3.EN.C",
+      "description": "escritorio EN marca crimson · aviso de error: contraste AA (≥ 4,5:1; 3:1 en texto grande)",
+      "ok": true,
+      "detail": "2 textos · peor 15.37:1 («No connection to the server. Nothing was lost: press “Retry”»)"
+    },
+    {
+      "id": "CE3.EN.N",
+      "description": "escritorio EN marca crimson · aviso de error: controles visibles con nombre accesible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CE3.EN.L",
+      "description": "escritorio EN marca crimson · aviso de error: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "CE3.D1",
+      "description": "aplazar desde el tablero: UNA sola petición pese al doble clic, dirigida a la tarjeta de objetivo ambiguo del atleta (clave y atleta del servidor, 1 día)",
+      "ok": true,
+      "detail": "envíos 1 · clave = tarjeta · atleta = ar · días 1"
+    },
+    {
+      "id": "CE3.D2",
+      "description": "respuesta de la acción: HTTP 200, ok, APPLIED, estado SNOOZED de esa tarjeta y vuelta en ~24 h; aviso de éxito",
+      "ok": true,
+      "detail": "HTTP 200 · APPLIED/SNOOZED · vuelve en 24.00 h · aviso ok · acción 28 ms"
+    },
+    {
+      "id": "CE3.D3",
+      "description": "la relectura pedida tras la respuesta ya no trae la tarjeta y el tablero la aplica: el atleta pasa a «Activo» sin ella",
+      "ok": true,
+      "detail": "relectura HTTP 200 en 24 ms (pedida 3 ms tras la respuesta) · aplicada 9 ms después · aviso→tablero 29 ms · ar ACTIVE []"
+    },
+    {
+      "id": "CE3.D4",
+      "description": "persistencia: tras recargar sigue en «Activo» sin la tarjeta; el servidor la devuelve aplazada (lectura SNOOZED y decisión guardada con el mismo vencimiento)",
+      "ok": true,
+      "detail": "recarga HTTP 200 · ar ACTIVE · lectura SNOOZED SNOOZED · decisión SNOOZED (mismo vencimiento)"
+    },
+    {
+      "id": "CE3.W1",
+      "description": "Women's revocado con el tablero abierto: «ya no aplica», la tarjeta desaparece y la atleta sigue en Atención por el chat",
+      "ok": true,
+      "detail": "1 · revocado · respuesta SOURCE_RESOLVED · relectura 20 ms · «This card no longer applies: its source changed or was already resolved.» · [CHAT,MILESTONE,RENEWAL]"
+    },
+    {
+      "id": "CE3.W2",
+      "description": "reasignación a otro coach Élite: el anterior ya no ve a la atleta ni su Women's; el nuevo no hereda la solicitud; permiso revocado",
+      "ok": true,
+      "detail": "compartido · antes ausente · nuevo [RENEWAL,MILESTONE] · permisos activos 0"
+    },
+    {
+      "id": "CE3.HA",
+      "description": "coach Élite: Mi Tribu, «Hoy», tablero y paleta: 0 llamadas a la analítica comercial (RPC y fragmento del panel)",
+      "ok": true,
+      "detail": "RPC 0 · fragmento 0"
+    },
+    {
+      "id": "CE3.X",
+      "description": "coach Élite marca crimson (movimiento activo): sin errores de consola ni respuestas HTTP >= 400",
+      "ok": true,
+      "detail": " · entorno del laboratorio: 6 (Realtime/Edge no servidos)"
+    },
+    {
+      "id": "CE4.S5",
+      "description": "error 500 del servidor al aplazar: aviso de error (nunca de éxito), tarjeta y acciones intactas, sin relectura y sin decisión guardada",
+      "ok": true,
+      "detail": "HTTP 500 · aviso error «The operation could not be completed.» · tarjeta true · acciones activas · relecturas 0 · decisión ninguna"
+    },
+    {
+      "id": "CE4.S4",
+      "description": "rechazo real del servidor (GENESIS_TRIAGE_SNOOZE_INVALID): aviso de error con su texto, nunca de éxito; tras recargar la tarjeta sigue abierta y no hay decisión",
+      "ok": true,
+      "detail": "HTTP 400 GENESIS_TRIAGE_SNOOZE_INVALID · aviso error «Choose to snooze for 1, 3 or 7 days.» · relecturas 0 · tras recargar tarjeta true · decisión ninguna"
+    },
+    {
+      "id": "CE4.L1",
+      "description": "respuesta lenta del aplazamiento: mientras no llega, ni aviso ni cambio; la tarjeta queda bloqueada (sin segundo envío)",
+      "ok": true,
+      "detail": "aviso ninguno · tarjeta true · acciones bloqueadas · envíos 1"
+    },
+    {
+      "id": "CE4.L2",
+      "description": "relectura lenta: con el aviso de éxito ya visible el tablero aún no cambia («Actualizar» ocupado); al llegar, la tarjeta desaparece y el atleta sigue en Atención por su chat",
+      "ok": true,
+      "detail": "aviso ok con la tarjeta aún visible · «Actualizar» ocupado · relectura 2907 ms · aviso→tablero 2910 ms (una lectura fija a 1,2 s habría visto el tablero anterior: sí) · at ATTENTION"
+    },
+    {
+      "id": "CE4.L3",
+      "description": "persistencia tras la respuesta lenta: UNA petición; tras recargar la tarjeta no vuelve y el servidor la guarda aplazada",
+      "ok": true,
+      "detail": "envíos 1 · recarga HTTP 200 · tarjeta ausente · lectura SNOOZED SNOOZED · decisión SNOOZED"
+    },
+    {
+      "id": "CE4.HA",
+      "description": "coach Élite: «Hoy» (tablero) con aplazamientos: 0 llamadas a la analítica comercial (RPC y fragmento del panel)",
+      "ok": true,
+      "detail": "RPC 0 · fragmento 0"
+    },
+    {
+      "id": "CE4.X",
+      "description": "coach Élite: aplazamientos controlados (fallos provocados retirados: HTTP 2, consola 2): sin errores de consola ni respuestas HTTP >= 400",
+      "ok": true,
+      "detail": " · entorno del laboratorio: 6 (Realtime/Edge no servidos)"
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: solo datos QA de la corrida; base idéntica a la de antes (todas las tablas, auth y storage)",
+      "ok": true,
+      "detail": "sin diferencias"
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción (bloqueadas y contadas)",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": false
+}

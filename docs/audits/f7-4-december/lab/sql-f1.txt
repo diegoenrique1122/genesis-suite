@@ -1,0 +1,39 @@
+F0 SQL/RLS · destino: Docker local genesis-f7 (puerto 54542)
+
+▶ 10_goal_contract.sql (0.4 s)
+  ✓ G.1    Contrato: 4 códigos y 3 textos heredados aceptados; variantes rechazadas
+  ✓ G.2    Código canónico solo si la correspondencia es inequívoca (Recomposición heredada → NULL)
+  ✓ G.3    Los auxiliares no se exponen a anon, authenticated ni service_role
+  ✓ G.4    Los cuatro códigos se guardan y se leen sin cambios
+  ✓ G.5    Un objetivo fuera del contrato se rechaza
+  ✓ G.6    Heredado ambiguo: cambiar el peso conserva «Recomposición», el plan y las macros aprobadas
+  ✓ G.7    Alta con MAINTENANCE y sin fotos: completada y guardada con el código
+  ✓ G.8    Alta con un texto heredado (interfaz anterior) sigue funcionando y se guarda tal cual
+  ✓ G.9    Alta con un objetivo fuera del contrato: rechazada sin completar el perfil
+  ✓ G.10   El atleta no puede cambiar su objetivo sin la aprobación del coach
+  ✓ G.11   El atleta propone FAT_LOSS; su objetivo vigente se conserva hasta la aprobación
+  ✓ G.12   El atleta no puede aprobar su propio cambio
+  ✓ G.13   Un coach no asignado no puede aprobar ni leer el cambio
+  ✓ G.14   Sin sesión no hay acceso al cambio de objetivo
+  ✓ G.15   Aprobación del coach: el objetivo pasa a FAT_LOSS y queda en el historial
+  ✓ G.16   La aprobación no recalcula ni cambia el plan, las macros ni el programa
+  ✓ G.17   La encuesta conserva las respuestas anteriores y añade una revisión con el objetivo aprobado
+  ✓ G.18   «Pérdida de Grasa» → FAT_LOSS es el mismo objetivo: rechazado
+  ✓ G.19   Un objetivo fuera del contrato en el cambio: rechazado
+  ✓ G.20   Un objetivo distinto (MUSCLE_GAIN) sí se envía a revisión
+  ✓ G.21   Aclaración voluntaria: «Recomposición» → MAINTENANCE, con el texto anterior en el historial
+  ✓ G.22   La aclaración conserva las macros aprobadas y el programa vigente
+  ✓ G.23   El heredado ambiguo también puede aclararse como RECOMPOSITION
+  ✓ G.24   Ningún objetivo se convierte sin una decisión: el heredado sin aprobar sigue tal cual
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 20_notification_index.sql (0.4 s)
+  ✓ X.1    Índice con la definición exacta, válido y listo
+  ✓ X.2    Un solo índice que empieza por created_at (sin duplicados equivalentes)
+  ✓ X.3    Los índices previos de la bandeja siguen presentes
+  ✓ X.4    Actividad del Super Admin: los 12 avisos ajenos más recientes, en orden
+  ✓ X.5    Un atleta no ve avisos ajenos (la RLS no cambia con el índice)
+  ✓ X.6    Bandeja propia del atleta: sus 30 avisos más recientes
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · local: 30/30 comprobaciones correctas, 0 fallos.

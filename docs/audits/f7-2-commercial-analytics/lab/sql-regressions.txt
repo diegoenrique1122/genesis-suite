@@ -1,0 +1,56 @@
+F7.2 · Regresiones SQL en Docker genesis-f7 con F7.2 aplicada (en serie, una transacción revertida por suite; arnés F0)
+Comando: GENESIS_LAB=genesis-f7 node scripts/lab/f0-sql.mjs --target local --suite-dir supabase/tests/<suite>
+
+== Con F7.2 aplicada
+  f0: F0 SQL/RLS · local: 117/117 comprobaciones correctas, 0 fallos.
+  f1: F0 SQL/RLS · local: 30/30 comprobaciones correctas, 0 fallos.
+  f2: F0 SQL/RLS · local: 107/107 comprobaciones correctas, 0 fallos.
+  f3: F0 SQL/RLS · local: 74/74 comprobaciones correctas, 0 fallos.
+  f4: F0 SQL/RLS · local: 92/92 comprobaciones correctas, 0 fallos.
+  f5: F0 SQL/RLS · local: 93/119 comprobaciones correctas, 26 fallos.
+  f6:   ✗ la suite no devolvió resultados: ERROR:  invalid input syntax for type json
+  f6: F0 SQL/RLS · local: 60/60 comprobaciones correctas, 1 fallos.
+  d13: F0 SQL/RLS · local: 12/12 comprobaciones correctas, 0 fallos.
+  evaluation: F0 SQL/RLS · local: 125/125 comprobaciones correctas, 0 fallos.
+  onboarding: F0: no hay suites que ejecutar.
+  f7: F0 SQL/RLS · local: 51/51 comprobaciones correctas, 0 fallos.
+
+== Suites con fallos: mismas cifras con F7.2 revertida (base)
+  === f5 (base sin F7.2): F0 SQL/RLS · local: 93/119 comprobaciones correctas, 26 fallos.
+  === f6 (base sin F7.2):   ✗ la suite no devolvió resultados: ERROR:  invalid input syntax for type json
+  === f6 (base sin F7.2): F0 SQL/RLS · local: 60/60 comprobaciones correctas, 1 fallos.
+  === onboarding (base sin F7.2): F0: no hay suites que ejecutar.
+
+== Comprobaciones que fallan en F5 (idénticas en la base)
+    ✗ E.18   F5 válida: raíz con schema_version 2 y contract_revision f5-execution-1
+    ✗ E.19   Omisión guardada con motivo, nota normalizada, autor ATHLETE y hora del servidor (= completed_at)
+    ✗ E.20   Sustitución con catálogo: nombre normalizado, entrada, versión, grupo y equipo del servidor; prescrito intacto
+    ✗ E.21   Nombre en inglés de la entrada del catálogo aceptado; ejercicio personalizado sustituido sin series
+    ✗ E.23   Mismo día y fecha: already_completed y se conserva la ejecución original (sin sobrescribir)
+    ✗ I.01   Coach Élite: «tendencia de rendimiento a la baja» de Press de Banca en la cola real (RECORDS), con salvaguarda por pérdida de grasa
+    ✗ I.03   Sin referencia configurada: no hay tarjeta de volumen (sin valores predeterminados)
+    ✗ I.05   Coach Evolución: tendencia (en libras convertidas) y señal de dolor de su atleta
+    ✗ I.11   Descartar la tendencia: APPLIED y deja de estar abierta; aparece en Descartadas
+    ✗ I.14   Evidencia nueva relevante: la misma tarjeta (misma clave) se reabre con otro sello y sin duplicarse
+    ✗ I.15   Aplazar 3 días: queda en Aplazadas hasta su fecha
+    ✗ I.21   Volumen de la semana (Pecho): solo series completadas con repeticiones; RIR 0–4 = 4, RIR 5 = 2, > 5 = 1, sin RIR = 1 (no cuentan 0 reps ni omitidas)
+    ✗ I.22   La sustitución con catálogo cuenta en el grupo del ejercicio ejecutado (Hombros) y el personalizado queda sin clasificar
+    ✗ I.23   Semana anterior: la sustitución D4 sin catálogo queda sin clasificar (no se asigna en silencio)
+    ✗ I.24   Tendencia: tres observaciones comparables A > B > C con la serie de mayor e1RM de cada sesión (sin elegir a posteriori)
+    ✗ I.25   Identificado por nombre exacto (marcado) y la sustitución interrumpe su serie
+    ✗ I.26   El sustituto con catálogo tiene su propia serie (1 aparición: insuficiente)
+    ✗ I.30   Sin referencias: «Sin referencia configurada» en todos los grupos (ninguna cifra inventada)
+    ✗ I.32   Sustitución que interrumpe la comparación del prescrito y cambio de equipo que la impide
+    ✗ I.33   Libras convertidas a kg (0,45359237) y empate de e1RM resuelto por la serie de menor número
+    ✗ I.51   Con MRV configurado y 4 series RIR 0–4 > 2: tarjeta de volumen en Registros, enlazada a Entreno, con salvaguarda
+    ✗ I.52   Referencia general del coach aplicada al atleta (Hombros) y estado por debajo de MEV en la semana
+    ✗ I.60   Reasignación: el coach nuevo empieza en limpio (tarjetas abiertas, sin decisiones ni referencias del anterior)
+    ✗ H.05   Revisión F5: la omisión por dolor y la sustitución de catálogo quedan en los hechos; la sustitución crea una aparición SUBSTITUTE de la identidad ejecutada y el prescrito una PRESCRIBED marcada SUBSTITUTED
+    ✗ H.09   Doble envío del mismo día: already_completed y los hechos no se duplican ni cambian
+    ✗ H.11   El rechazo no deja hechos ni sesión
+
+== Causa (laboratorio espejo de solo esquema, sin filas semilla)
+  private.training_exercise_catalog = 0   (F5: sustitución por catálogo → GENESIS_TRAINING_SESSION_PERFORMANCE_SUBSTITUTION_INVALID)
+  private.nutrition_food_catalog = 0
+  private.meal_evidence_policy = 0   (F6 10_meal_evidence: la purga devuelve error y el arnés falla al convertirlo a JSON)
+  supabase/tests/onboarding: optional_photos_restore.sql (no sigue el patrón NN_*.sql del runner; se cubre con el E2E alojado de alta)

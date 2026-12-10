@@ -1,0 +1,43 @@
+# Laboratorio local de F6 (lote de diciembre: Women's «Mi ruta», ciclo de vida de la evidencia de comidas, permisos,
+# preferencias y métricas del piloto). Lo copia `GENESIS_LAB=genesis-f6 npm run lab:f0:up` a .lab/f6lab/supabase/config.toml.
+# Puertos 54530-54539: no solapan con genesis-f5 (54520-54529), genesis-f4 (54510-54519), genesis-f3 (54500-54509), genesis-f2 (54490-54499), genesis-f1 (54480-54489), genesis-local-lab (54321-54329), genesis-a25 (54420-54429), genesis-f0 (54460-54469)
+# ni con el laboratorio de restauración de producción (54470-54479).
+# Storage queda activo (alta y evidencia de comidas) y Edge Runtime también (función interna de retención de F6).
+project_id = "genesis-f6"
+
+[api]
+enabled = true
+port = 54531
+
+[db]
+port = 54532
+shadow_port = 54530
+major_version = 17
+
+[db.pooler]
+enabled = false
+port = 54539
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+port = 54533
+
+[inbucket]
+enabled = false
+port = 54534
+
+[storage]
+enabled = true
+
+[edge_runtime]
+enabled = true
+
+[analytics]
+enabled = false
+port = 54537
+
+[auth]
+enable_signup = false

@@ -7,20 +7,23 @@ import { useLocale } from '../contexts/LocaleContext.jsx';
 import GoalChangePanel from '../components/GoalChangePanel';
 import ProtocolReassessmentPanel from '../components/ProtocolReassessmentPanel';
 import { routineStatusOptions } from '../utils/evaluationContract.js';
-import GenesisLoading from '../components/GenesisLoading';
 import AthleteStatisticsCard from '../components/AthleteStatisticsCard';
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { PROFILE_TABS, paramForView, viewFromParam } from '../utils/commandCenterViews.js';
 import { supabase } from '../supabaseClient';
 import {
   ArrowLeft, User, Image as ImageIcon, BarChart3, Activity, Loader2,
   Dumbbell, CheckCircle2, Lock, Plus, MessageSquareQuote, Utensils,
   Target, LayoutDashboard, Camera,
   Save, Calendar, FileText, FileSpreadsheet, Edit3, Bell,
-  X
+  X, Medal
 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
+import { brandInstagramFor } from '../utils/instagramHandle.js';
+import { drawPdfBrandFooter } from '../utils/pdfBrandFooter.js';
 import NutritionVersionsPanel from '../components/NutritionVersionsPanel';
+import TrainingDraftPanel from '../components/TrainingDraftPanel';
 import {
   centimetersToFeetInches,
   formatMeasurementInput,
@@ -42,6 +45,11 @@ import { ATHLETE_LIMIT_MESSAGE, CUSTOM_PLAN_STUDY_MESSAGE, buildCustomPlanStudyR
 import { programActivationConfirmText, programPlanLabel, programSummaryText } from '../utils/programActivationText.js';
 import { goalLabel, goalNeedsClarification, goalReviewMessage } from '../utils/goalContract.js';
 import { legacyMacroTotals } from '../utils/legacyMacros.js';
+import ProgressZipButton from '../components/ProgressZipButton';
+import { BootTask } from '../components/session/BootIndicator.jsx';
+
+// F7.4 de diciembre: «Otorgar insignia» (Coach Élite) se descarga y lee datos solo al pulsarlo; abrir la ficha no lo carga.
+const AwardBadgeDialog = lazy(() => import('../components/badges/AwardBadgeDialog.jsx'));
 
 const roundToHalf = (num) => Math.round(num * 2) / 2;
 
@@ -109,17 +117,30 @@ const FROZEN_MESSAGE_UNCONFIRMED = `${FROZEN_NOT_SAVED}No se pudo confirmar la c
 // La ficha se monta UNA vez por atleta de la ruta (key = :id): al cambiar de atleta se descarta todo el estado anterior
 // (datos, editor, pestañas) y cualquier respuesta tardía de una carga anterior se aplica a una instancia ya desmontada,
 // por lo que no puede reintroducir datos ni acciones de otro atleta.
+// F7.1: la pestaña vive en la URL (?tab=): cambiar de pestaña la actualiza, y recargar o usar Atrás/Adelante la conserva sin
+// volver a montar la ficha (la clave ya no incluye la pestaña; sigue incluyendo el atleta y el alcance de ?evaluar=).
+// F7.6: identificador de borrador aceptado en ?borrador= (cualquier otro valor se ignora).
+const DRAFT_PARAM_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default function ClientProfile() {
   const { id } = useParams();
-  const [searchParams] = useSearchParams();
-  // Enlaces de la bandeja «Hoy» (F4) y del resto de la app: pestaña inicial explícita; cualquier otro valor abre «General».
-  const initialTab = { training:'TRAINING', nutrition:'NUTRITION', discipline:'DISCIPLINE', overview:'OVERVIEW', gallery:'GALLERY', history:'HISTORY' }[searchParams.get('tab')] || 'OVERVIEW';
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Enlaces de la bandeja «Hoy» (F4) y del resto de la app: pestaña explícita; cualquier otro valor abre «General».
+  const activeTab = viewFromParam(PROFILE_TABS, searchParams.get('tab'));
+  const selectTab = useCallback((tab) => {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set('tab', paramForView(PROFILE_TABS, tab) || 'overview');
+      return next;
+    });
+  }, [setSearchParams]);
   // EVAL: ?evaluar=nutrition|training abre «Actualizar evaluación» con ese alcance preseleccionado.
   const initialEvaluation = ['nutrition', 'training'].includes(searchParams.get('evaluar')) ? searchParams.get('evaluar') : null;
-  return <ClientProfileContent key={`${id}:${initialTab}:${initialEvaluation || ''}`} initialTab={initialTab} initialEvaluation={initialEvaluation} />;
+  // F7.6: ?borrador=<id> (desde «Hoy») lleva al borrador automático exacto de la pestaña; no vuelve a montar la ficha.
+  const focusDraft = DRAFT_PARAM_RE.test(searchParams.get('borrador') || '') ? searchParams.get('borrador') : null;
+  return <ClientProfileContent key={`${id}:${initialEvaluation || ''}`} activeTab={activeTab} setActiveTab={selectTab} initialEvaluation={initialEvaluation} focusDraft={focusDraft} />;
 }
 
-function ClientProfileContent({ initialTab, initialEvaluation = null }) {
+function ClientProfileContent({ activeTab, setActiveTab, initialEvaluation = null, focusDraft = null }) {
   const { locale } = useLocale();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -128,6 +149,8 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [athlete, setAthlete] = useState(null);
+  // F7.2b: Instagram de la marca Élite del coach autorizado de este atleta, de la marca ya cargada (cero peticiones).
+  const brandInstagram = brandInstagramFor({ theme, athleteCoachId: athlete?.coach_id });
   // Plan B2B del coach que abre la ficha. Las capacidades salen de planDefinitions (F0); el servidor sigue decidiendo.
   const [coachPlan, setCoachPlan] = useState(null);
   const [coachProfileId, setCoachProfileId] = useState(null);
@@ -136,6 +159,11 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
   const canEditTraining = canCoachEditTraining({ coachPlan });
   const canUseDiscipline = canCoachUseEliteModule({ coachPlan, module: 'discipline' });
   const sellablePlans = getSellableAthletePlans(coachPlan);
+  // F7.4: misma acción que en «Insignias», con el atleta de la ficha preseleccionado. El servidor vuelve a comprobar plan,
+  // asignación y estado; el Super Admin no otorga insignias.
+  const canAwardBadges = theme?.role === 'COACH' && coachPlan === 'ELITE' && Boolean(coachProfileId) && athlete?.coach_id === coachProfileId;
+  const [badgeDialog, setBadgeDialog] = useState(null);
+  const closeBadgeDialog = useCallback(() => setBadgeDialog((state) => (state ? { ...state, open: false } : state)), []);
   const [allPhotos, setAllPhotos] = useState([]);
   const [photoLoadFailed, setPhotoLoadFailed] = useState(false);
   const [signedGalleryUrls, setSignedGalleryUrls] = useState({
@@ -157,7 +185,6 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
   const [exerciseLibraryTarget, setExerciseLibraryTarget] = useState(null);
   const [calculatedCurrentDay, setCalculatedCurrentDay] = useState(1);
 
-  const [activeTab, setActiveTab] = useState(initialTab);
   // EVAL: «Actualizar evaluación» con alcance preseleccionado (desde Nutrición o con ?evaluar=nutrition|training).
   const [evaluationScope, setEvaluationScope] = useState(initialEvaluation);
   const requestEvaluation = (scope) => { setEvaluationScope(scope); setActiveTab('OVERVIEW'); };
@@ -711,6 +738,15 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
     setExerciseLibraryTarget({dayNumber:next,replaceIndex:null});
   };
 
+  // F7.6: el servidor ya aprobó el borrador (y guardó la rutina anterior); aquí solo se refleja en el editor de la ficha, sin
+  // recargar el resto (no se pisan cambios sin guardar de otras pestañas).
+  const handleDraftApproved = (plan) => {
+    if (!Array.isArray(plan)) return;
+    setEditablePlan(plan);
+    setRoutineStatus('APPROVED');
+    setAthlete((current) => (current ? { ...current, training_plan: plan, routine_status: 'APPROVED' } : current));
+  };
+
   const handleApproveRoutine = async () => {
     const issue=routineDraftIssue(editablePlan);
     if(issue){alert(uiText(issue,locale));return;}
@@ -732,7 +768,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
     }
   };
 
-  if (loading) return <div data-testid="profile-loading" className="min-h-screen bg-[#0a0a0a] flex items-center justify-center"><GenesisLoading /></div>;
+  if (loading) return <><BootTask name="client-profile" /><div data-testid="profile-loading" hidden /></>;
   if (loadFailed) return (
     <div data-testid="profile-load-failed" className="min-h-screen bg-[#0a0a0a] flex flex-col items-center justify-center gap-4">
       <p className="text-red-500">{uiText("No se pudo cargar el expediente del atleta.", locale)}</p>
@@ -792,19 +828,41 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
                 <h1 className="text-2xl font-black uppercase tracking-tight">{uiText("Expediente 360°", locale)}</h1>
               </div>
               <p className="text-xs text-neutral-400 font-mono mt-0.5">{uiText("Atleta: ", locale)}<span className="font-bold text-white uppercase">{athlete.full_name || uiText("Sin Nombre", locale)}</span>{uiText(" | Plan: ", locale)}<span style={{ color: theme?.brandColor || '#f59e0b' }} className="font-bold">{programPlanLabel(athlete.b2c_plan, locale) || uiText("N/A", locale)}</span></p>
+              {canAwardBadges ? (
+                <button
+                  type="button"
+                  className="genesis-ca__button mt-3"
+                  onClick={() => setBadgeDialog((state) => ({ key: (state?.key ?? 0) + 1, open: true }))}
+                  data-testid="profile-award-badge"
+                >
+                  <Medal size={14} aria-hidden="true" /> {locale === 'en' ? 'Award badge' : 'Otorgar insignia'}
+                </button>
+              ) : null}
             </div>
 
             <div className="flex overflow-x-auto w-full sm:w-auto gap-2 pb-1 scrollbar-hide">
-              <button onClick={() => setActiveTab('OVERVIEW')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'OVERVIEW' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><LayoutDashboard size={14}/>{uiText(" General", locale)}</button>
-              <button onClick={() => setActiveTab('TRAINING')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'TRAINING' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Dumbbell size={14}/>{uiText(" Entreno", locale)}</button>
-              <button onClick={() => setActiveTab('NUTRITION')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'NUTRITION' ? 'bg-white text-black shadow border border-amber-500/30' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Utensils size={14}/>{uiText(" Nutrición y UI", locale)}</button>
-              <button onClick={() => setActiveTab('DISCIPLINE')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'DISCIPLINE' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Activity size={14}/>{uiText(" Seguimiento", locale)}</button>
-              <button onClick={() => setActiveTab('GALLERY')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'GALLERY' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Camera size={14}/>{uiText(" Galería", locale)}</button>
-              <button onClick={() => setActiveTab('HISTORY')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'HISTORY' ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(34,211,238,0.32)]' : 'bg-neutral-900 text-cyan-300 hover:text-white border border-cyan-900/50'}`}><BarChart3 size={14}/>{uiText(" Historial", locale)}</button>
+              <button type="button" aria-pressed={activeTab === 'OVERVIEW'} onClick={() => setActiveTab('OVERVIEW')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'OVERVIEW' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><LayoutDashboard size={14}/>{uiText(" General", locale)}</button>
+              <button type="button" aria-pressed={activeTab === 'TRAINING'} onClick={() => setActiveTab('TRAINING')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'TRAINING' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Dumbbell size={14}/>{uiText(" Entreno", locale)}</button>
+              <button type="button" aria-pressed={activeTab === 'NUTRITION'} onClick={() => setActiveTab('NUTRITION')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'NUTRITION' ? 'bg-white text-black shadow border border-amber-500/30' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Utensils size={14}/>{uiText(" Nutrición y UI", locale)}</button>
+              <button type="button" aria-pressed={activeTab === 'DISCIPLINE'} onClick={() => setActiveTab('DISCIPLINE')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'DISCIPLINE' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Activity size={14}/>{uiText(" Seguimiento", locale)}</button>
+              <button type="button" aria-pressed={activeTab === 'GALLERY'} onClick={() => setActiveTab('GALLERY')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'GALLERY' ? 'bg-white text-black' : 'bg-neutral-900 text-neutral-500 hover:text-white border border-neutral-800'}`}><Camera size={14}/>{uiText(" Galería", locale)}</button>
+              <button type="button" aria-pressed={activeTab === 'HISTORY'} onClick={() => setActiveTab('HISTORY')} className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'HISTORY' ? 'bg-cyan-400 text-black shadow-[0_0_15px_rgba(34,211,238,0.32)]' : 'bg-neutral-900 text-cyan-300 hover:text-white border border-cyan-900/50'}`}><BarChart3 size={14}/>{uiText(" Historial", locale)}</button>
             </div>
           </div>
         </div>
       </div>
+
+      {badgeDialog ? (
+        <Suspense fallback={<span role="status" className="sr-only">{locale === 'en' ? 'Loading…' : 'Cargando…'}</span>}>
+          <AwardBadgeDialog
+            key={badgeDialog.key}
+            client={supabase}
+            open={badgeDialog.open}
+            onClose={closeBadgeDialog}
+            athlete={{ id: athlete.id, name: athlete.full_name || '' }}
+          />
+        </Suspense>
+      ) : null}
 
       <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-8">
 
@@ -815,7 +873,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
           <div className="space-y-6">
           <ProtocolReassessmentPanel key={evaluationScope || 'default'} athleteId={athlete.id} coach athleteGender={athlete.gender} athleteName={athlete.full_name || ''} initialScope={evaluationScope} onOpenNutrition={() => { setEvaluationScope(null); setActiveTab('NUTRITION'); }}/>
           <GoalChangePanel athleteId={athlete.id} coach onChanged={profile=>setAthlete(current=>({...current,goal:profile.goal}))}/>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 genesis-enter">
             <div className="space-y-6">
               <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl h-fit">
                 <h2 className="text-xs font-black uppercase text-neutral-400 mb-6 flex items-center gap-2"><User size={16} style={{ color: theme?.brandColor || '#f59e0b' }}/>{uiText(" Biometría Base", locale)}</h2>
@@ -924,7 +982,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
                     <div data-testid="coach-capacity" data-state={capacityState.atLimit ? 'full' : 'available'} className="mt-4 rounded-xl border border-neutral-800 bg-black/40 p-3 text-[11px] text-neutral-300">
                       <p>{uiText("Atletas activos de tu plan", locale)}: <strong className="tabular-nums text-white">{capacityState.active} / {capacityState.limit}</strong></p>
                       {capacityState.atLimit && (
-                        <div role="alert" data-testid="coach-capacity-limit" className="mt-2 text-amber-300">
+                        <div role="alert" data-testid="coach-capacity-limit" className="mt-2 genesis-text-warning">
                           <p>{uiText(capacityState.requiresCustomPlanStudy ? CUSTOM_PLAN_STUDY_MESSAGE : ATHLETE_LIMIT_MESSAGE, locale)}</p>
                           {capacityState.requiresCustomPlanStudy ? (
                             <button type="button" data-testid="custom-plan-study-request" onClick={handleRequestCustomPlanStudy} disabled={studyRequest === 'sending' || studyRequest === 'sent'} className="genesis-workflow-secondary mt-3 text-xs">
@@ -999,8 +1057,8 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
         {/* 🍎 PESTAÑA DE NUTRICIÓN Y CONSTRUCTOR B2B (COACH OVERRIDE)                          */}
         {/* =================================================================================== */}
         {activeTab === 'NUTRITION' && (
-          <div className="space-y-6 animate-in fade-in duration-300">
-            {athlete?.id ? <NutritionVersionsPanel key={nutritionPanelKey} athleteId={athlete.id} onRequestEvaluation={() => requestEvaluation('nutrition')} /> : null}
+          <div className="space-y-6 genesis-fade">
+            {athlete?.id ? <NutritionVersionsPanel key={nutritionPanelKey} athleteId={athlete.id} athleteUserId={athlete.user_id} focusDraft={focusDraft} onRequestEvaluation={() => requestEvaluation('nutrition')} /> : null}
             <div role="note" className="rounded-2xl border border-neutral-700 bg-black/40 p-4 text-xs leading-relaxed text-neutral-300">
               {usesVersionedNutrition === true ? (
                 <>
@@ -1205,6 +1263,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
                     headStyles: { fillColor: [20, 20, 20], textColor: [245, 158, 11] },
                     columnStyles: { 0: { fontStyle: 'bold' }, 4: { fontStyle: 'bold', textColor: [59, 130, 246] } }
                   });
+                  drawPdfBrandFooter(doc, { instagram: brandInstagram });
                   doc.save(`Calendario_VIP_${athlete?.full_name?.replace(/\s+/g, '_')}.pdf`);
                 }} className="bg-red-500/10 text-red-500 border border-red-500/30 hover:bg-red-500 hover:text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-colors flex items-center gap-2">
                   <FileText size={14}/>{uiText(" PDF", locale)}</button>
@@ -1242,7 +1301,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
             )}
 
             {usesVersionedNutrition === true && hasLegacyCalendar(athlete?.custom_macros) && (
-              <LegacyNutritionHistory audience="coach" calendar={athlete.custom_macros.weekly_calendar} athleteName={athlete?.full_name} />
+              <LegacyNutritionHistory audience="coach" calendar={athlete.custom_macros.weekly_calendar} athleteName={athlete?.full_name} brandInstagram={brandInstagram} />
             )}
 
             {usesVersionedNutrition !== null && (
@@ -1257,7 +1316,8 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
         {/* 🏋️ PESTAÑA: ENTRENAMIENTO (DONDE SE APRUEBA LA RUTINA TAMBIÉN)                      */}
         {/* =================================================================================== */}
         {activeTab === 'TRAINING' && (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <div className="space-y-6 genesis-enter">
+            {athlete?.id ? <TrainingDraftPanel athleteId={athlete.id} athleteUserId={athlete.user_id} focusDraft={focusDraft} onApproved={handleDraftApproved} onRequestEvaluation={() => requestEvaluation('training')} /> : null}
             <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl relative overflow-hidden max-w-4xl mx-auto">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <div className="flex items-center gap-3">
@@ -1340,7 +1400,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
         {/* 📊 PESTAÑA: MONITOREO CANÓNICO DE DISCIPLINA + WEARABLE                            */}
         {/* =================================================================================== */}
         {activeTab === 'DISCIPLINE' && (
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-300 max-w-5xl mx-auto">
+          <div className="genesis-enter max-w-5xl mx-auto">
             <CoachMonitoringPanel athlete={athlete} disciplineEnabled={canUseDiscipline} onOpenNutrition={() => setActiveTab('NUTRITION')} onOpenTraining={() => setActiveTab('TRAINING')} />
           </div>
         )}
@@ -1349,7 +1409,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
         {/* 📷 PESTAÑA: GALERÍA VISUAL                                                          */}
         {/* =================================================================================== */}
         {activeTab === 'GALLERY' && (
-          <div className="space-y-6 animate-in fade-in duration-300 max-w-5xl mx-auto">
+          <div className="space-y-6 genesis-fade max-w-5xl mx-auto">
 
             <div className="bg-[#111] border border-neutral-800 p-6 rounded-3xl">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-neutral-800 pb-4">
@@ -1357,6 +1417,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
                   <h2 className="text-sm font-black uppercase text-white flex items-center gap-2">
                     <Camera size={18} style={{ color: theme?.brandColor || '#f59e0b' }}/>{uiText(" Galería de Evaluación Corporal", locale)}</h2>
                   <p className="text-[10px] text-neutral-500 font-mono mt-1">{uiText("Fotos opcionales de frente, perfil y espalda. Un espacio vacío indica que no se compartió esa vista.", locale)}</p>
+                  <div className="mt-3"><ProgressZipButton photoSets={allPhotos} fileLabel={String(athlete?.id ?? '').slice(0, 8) || 'atleta'} /></div>
                 </div>
 
                 <div className="flex gap-2 overflow-x-auto w-full md:w-auto pb-1 scrollbar-hide">
@@ -1425,7 +1486,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
         )}
 
         {activeTab === 'HISTORY' && (
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <div className="genesis-enter">
             <AthleteStatisticsCard key={athlete.id}>
               <TrainingExecutionReport
                 key={`${athlete.id}:${program?.id ?? 'sin-programa'}`}
@@ -1435,6 +1496,7 @@ function ClientProfileContent({ initialTab, initialEvaluation = null }) {
                 weighIns={photoLoadFailed ? null : allPhotos}
                 unitSystem={coachUnitSystem}
                 onOpenTraining={() => setActiveTab('TRAINING')}
+                brandInstagram={brandInstagram}
               />
             </AthleteStatisticsCard>
           </div>

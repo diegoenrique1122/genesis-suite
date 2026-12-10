@@ -1,0 +1,202 @@
+F7.1 · candidata de revisión servida en local (037569c) · sin despliegue
+CLOUDFLARE BUILD review · genesis-os-review · commit 037569cf4f3e · rama feat/fase-7-3-guided-tours
+  71 archivos, 3226 KiB en dist-cloudflare/review · Supabase tmavvpogmyhecocmhrtz
+  compuertas: VITE_TRAINER_PRO_V2_WRITE=false, VITE_COACH_ATHLETE_INVITATIONS=false · push VAPID: no · clave pública: publishable
+  variables incrustadas: VITE_COACH_ATHLETE_INVITATIONS, VITE_SUPABASE_ANON_KEY, VITE_SUPABASE_URL, VITE_TRAINER_PRO_V2_WRITE
+
+=== tools/review/register-contrast-browser.mjs · http://127.0.0.1:5297
+  /register/athlete es 1280px: 6 textos secundarios (lang=es; p. ej. «Crea tu cuenta para iniciar tu programa.»)
+  /register/coach es 1280px: 7 textos secundarios (lang=es; p. ej. «SaaS profesional para entrenadores B2B.»)
+  /register/athlete en 1280px: 6 textos secundarios (lang=en; p. ej. «Create your account to begin your progra»)
+  /register/coach en 1280px: 7 textos secundarios (lang=en; p. ej. «Professional SaaS for B2B coaches.»)
+  /register/athlete es 390px: 6 textos secundarios (lang=es; p. ej. «Crea tu cuenta para iniciar tu programa.»)
+  /register/coach es 390px: 7 textos secundarios (lang=es; p. ej. «SaaS profesional para entrenadores B2B.»)
+  /register/athlete en 390px: 6 textos secundarios (lang=en; p. ej. «Create your account to begin your progra»)
+  /register/coach en 390px: 7 textos secundarios (lang=en; p. ej. «Professional SaaS for B2B coaches.»)
+PASS D10 registro: 52 textos medidos, mínimo 8.79:1, bajo 4,5:1: 0
+
+=== tools/review/admin-labels-browser.mjs · http://127.0.0.1:5297
+paquete servido: 037569cf4f3e412b19ac285da7f0cfdd5e8de04d (http://127.0.0.1:5297)
+PASS ES.1 | filtro de licencia: valores canónicos y textos con etiqueta | esperado: [["ALL","Todas"],["IGNICION","Ignición"],["EVOLUCION","Evolución"],["ELITE","Élite"]] | observado: [["ALL","Todas"],["IGNICION","Ignición"],["EVOLUCION","Evolución"],["ELITE","Élite"]]
+PASS ES.2 | tabla de coaches: plan y estado con etiqueta | esperado: ["Evolución","Activa"] | observado: ["Evolución","Activa"]
+PASS ES.3 | solicitud pendiente: tipo y plan con etiqueta | esperado: "Upgrade de plan · Élite" | observado: "Upgrade de plan · Élite"
+PASS ES.4 | filtro EVOLUCION: medidores con nombre accesible de etiqueta, sin códigos | esperado: ["Ignición","Evolución","Élite"] | observado: ["Ignición","Evolución","Élite"]
+PASS ES.5 | desglose: el directorio filtra por el coach (valor canónico) y muestra el plan del atleta con etiqueta | esperado: ["<uuid>","Evolución","Ignición"] | observado: ["<uuid>","Evolución","Ignición"]
+PASS ES.6 | directorio: ninguna fila muestra el plan del atleta como código | esperado: [] | observado: []
+PASS ES.7 | tabla de coaches: ninguna fila muestra plan o estado como código | esperado: [] | observado: []
+  ES: 2 atletas y 13 coaches revisados
+PASS EN.1 | filtro de licencia: valores canónicos y textos con etiqueta | esperado: [["ALL","All"],["IGNICION","Ignition"],["EVOLUCION","Evolution"],["ELITE","Elite"]] | observado: [["ALL","All"],["IGNICION","Ignition"],["EVOLUCION","Evolution"],["ELITE","Elite"]]
+PASS EN.2 | tabla de coaches: plan y estado con etiqueta | esperado: ["Evolution","Active"] | observado: ["Evolution","Active"]
+PASS EN.3 | solicitud pendiente: tipo y plan con etiqueta | esperado: "Plan upgrade · Elite" | observado: "Plan upgrade · Elite"
+PASS EN.4 | filtro EVOLUCION: medidores con nombre accesible de etiqueta, sin códigos | esperado: ["Ignition","Evolution","Elite"] | observado: ["Ignition","Evolution","Elite"]
+PASS EN.5 | desglose: el directorio filtra por el coach (valor canónico) y muestra el plan del atleta con etiqueta | esperado: ["<uuid>","Evolution","Ignition"] | observado: ["<uuid>","Evolution","Ignition"]
+PASS EN.6 | directorio: ninguna fila muestra el plan del atleta como código | esperado: [] | observado: []
+PASS EN.7 | tabla de coaches: ninguna fila muestra plan o estado como código | esperado: [] | observado: []
+  EN: 2 atletas y 13 coaches revisados
+PASS N.0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N.1 | sin errores de página | esperado: [] | observado: []
+PASS Z | limpieza: cuentas, perfiles, preferencias, solicitudes QA y sus avisos a otros Super Admin | esperado: [] | observado: []
+RESUMEN D9 SUPER ADMIN adlf32241: 17 PASS, 0 FAIL
+
+=== tools/review/ui-sweep-browser.mjs · http://127.0.0.1:5297
+paquete servido: 037569cf4f3e412b19ac285da7f0cfdd5e8de04d (esperado 037569cf4f3e412b19ac285da7f0cfdd5e8de04d) apto=true
+volumen sembrado: sesiones ok · telemetría 180 días
+  sesiones del atleta con volumen: 60
+coach-elite-es /coach 1280x900 → /coach | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/52 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 15 (dup 3) | 335 KB, JS 311 KB/23 · DCL 74 · LCP 0 · estable 1899 ms
+coach-elite-es /coach/notifications 1280x900 → /coach/notifications | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/10 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 8 (dup 0) | 259 KB, JS 235 KB/8 · DCL 99 · LCP 0 · estable 1354 ms
+coach-elite-es /coach/settings 1280x900 → /coach/settings | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/27 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 14 (dup 2) | 270 KB, JS 246 KB/10 · DCL 94 · LCP 0 · estable 1608 ms
+coach-elite-es /coach/client/<uuid>?tab=overview 1280x900 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/73 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 16 (dup 0) | 408 KB, JS 384 KB/26 · DCL 68 · LCP 0 · estable 4113 ms
+coach-elite-es /coach/client/<uuid>?tab=training 1280x900 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/98 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 14 (dup 0) | 408 KB, JS 384 KB/26 · DCL 87 · LCP 0 · estable 2041 ms
+coach-elite-es /coach/client/<uuid>?tab=nutrition 1280x900 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/44 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 24 (dup 3) | 408 KB, JS 384 KB/26 · DCL 72 · LCP 0 · estable 2843 ms
+coach-elite-es /coach/client/<uuid>?tab=discipline 1280x900 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/105 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 17 (dup 0) | 408 KB, JS 384 KB/26 · DCL 82 · LCP 0 · estable 2092 ms
+coach-elite-es /coach/client/<uuid>?tab=gallery 1280x900 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/27 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 14 (dup 0) | 408 KB, JS 384 KB/26 · DCL 90 · LCP 0 · estable 1736 ms
+coach-elite-es /coach/client/<uuid>?tab=history 1280x900 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/27 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 16 (dup 2) | 408 KB, JS 384 KB/26 · DCL 82 · LCP 0 · estable 1670 ms
+coach-elite-es /chat 1280x900 → /chat | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/8 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 13 (dup 1) | 286 KB, JS 262 KB/12 · DCL 71 · LCP 0 · estable 2243 ms
+coach-elite-es /coach 390x844 → /coach | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/44 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 15 (dup 3) | 335 KB, JS 311 KB/23 · DCL 82 · LCP 0 · estable 2037 ms
+coach-elite-es /coach/notifications 390x844 → /coach/notifications | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/10 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 10 (dup 0) | 259 KB, JS 235 KB/8 · DCL 84 · LCP 0 · estable 1287 ms
+coach-elite-es /coach/settings 390x844 → /coach/settings | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/27 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 12 (dup 0) | 270 KB, JS 246 KB/10 · DCL 74 · LCP 0 · estable 1666 ms
+coach-elite-es /coach/client/<uuid>?tab=overview 390x844 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/73 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 18 (dup 2) | 408 KB, JS 384 KB/26 · DCL 87 · LCP 0 · estable 1893 ms
+coach-elite-es /coach/client/<uuid>?tab=training 390x844 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/98 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 14 (dup 0) | 408 KB, JS 384 KB/26 · DCL 76 · LCP 0 · estable 2180 ms
+coach-elite-es /coach/client/<uuid>?tab=nutrition 390x844 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/44 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 24 (dup 3) | 408 KB, JS 384 KB/26 · DCL 82 · LCP 0 · estable 2684 ms
+coach-elite-es /coach/client/<uuid>?tab=discipline 390x844 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/105 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 17 (dup 0) | 408 KB, JS 384 KB/26 · DCL 67 · LCP 0 · estable 1996 ms
+coach-elite-es /coach/client/<uuid>?tab=gallery 390x844 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/27 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 14 (dup 0) | 408 KB, JS 384 KB/26 · DCL 76 · LCP 0 · estable 1716 ms
+coach-elite-es /coach/client/<uuid>?tab=history 390x844 → /coach/client/<uuid> | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/26 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 16 (dup 2) | 408 KB, JS 384 KB/26 · DCL 75 · LCP 0 · estable 1731 ms
+coach-elite-es /chat 390x844 → /chat | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/8 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 15 (dup 3) | 286 KB, JS 262 KB/12 · DCL 72 · LCP 0 · estable 1792 ms
+atleta-elite-en /client 390x844 → /client | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/33 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 18 (dup 2) | 345 KB, JS 321 KB/22 · DCL 72 · LCP 0 · estable 2554 ms
+atleta-elite-en /client/entrenamiento 390x844 → /client/entrenamiento | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/51 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 9 (dup 0) | 280 KB, JS 256 KB/13 · DCL 67 · LCP 0 · estable 1583 ms
+atleta-elite-en /client/arquitecto 390x844 → /client/arquitecto | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/26 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 13 (dup 1) | 368 KB, JS 345 KB/14 · DCL 79 · LCP 0 · estable 1993 ms
+atleta-elite-en /client/disciplina 390x844 → /client/disciplina | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/49 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 8 (dup 0) | 288 KB, JS 265 KB/15 · DCL 76 · LCP 0 · estable 1570 ms
+atleta-elite-en /chat 390x844 → /chat | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/7 (<3:0) | foco sin indicador 0/10 | consola 0 | supabase 13 (dup 1) | 286 KB, JS 262 KB/12 · DCL 78 · LCP 0 · estable 2072 ms
+atleta-elite-en /client 1280x900 → /client | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/34 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 18 (dup 2) | 345 KB, JS 321 KB/22 · DCL 71 · LCP 0 · estable 2355 ms
+atleta-elite-en /client/entrenamiento 1280x900 → /client/entrenamiento | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/51 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 9 (dup 0) | 280 KB, JS 256 KB/13 · DCL 86 · LCP 0 · estable 1638 ms
+atleta-elite-en /client/arquitecto 1280x900 → /client/arquitecto | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/26 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 13 (dup 1) | 368 KB, JS 345 KB/14 · DCL 80 · LCP 0 · estable 1764 ms
+atleta-elite-en /client/disciplina 1280x900 → /client/disciplina | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/49 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 8 (dup 0) | 288 KB, JS 265 KB/15 · DCL 65 · LCP 0 · estable 1750 ms
+atleta-elite-en /chat 1280x900 → /chat | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/7 (<3:0) | foco sin indicador 0/10 | consola 0 | supabase 12 (dup 1) | 286 KB, JS 262 KB/12 · DCL 63 · LCP 0 · estable 1996 ms
+atleta-evo-es /client 390x844 → /client | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/30 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 18 (dup 2) | 345 KB, JS 321 KB/22 · DCL 47 · LCP 0 · estable 2138 ms
+atleta-evo-es /client/entrenamiento 390x844 → /client/entrenamiento | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/51 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 9 (dup 0) | 280 KB, JS 256 KB/13 · DCL 56 · LCP 0 · estable 1503 ms
+atleta-evo-es /client/arquitecto 390x844 → /client/arquitecto | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/26 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 13 (dup 1) | 368 KB, JS 345 KB/14 · DCL 48 · LCP 0 · estable 1906 ms
+atleta-evo-es /client/disciplina 390x844 → /client/disciplina | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/5 (<3:0) | foco sin indicador 0/7 | consola 0 | supabase 7 (dup 0) | 256 KB, JS 233 KB/7 · DCL 57 · LCP 0 · estable 1051 ms
+superadmin-es /super-admin 1280x900 → /super-admin | desborde 0px | sin nombre 0 | códigos 3 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/192 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 19 (dup 5) | 329 KB, JS 306 KB/18 · DCL 62 · LCP 0 · estable 1795 ms
+superadmin-es /super-admin 390x844 → /super-admin | desborde 0px | sin nombre 0 | códigos 3 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/186 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 19 (dup 5) | 329 KB, JS 306 KB/18 · DCL 120 · LCP 0 · estable 1780 ms
+
+BARRIDO uis0d144e: 36 pantallas medidas · limpieza: sin restos
+detalle: .lab/acceptance/ui-sweep/ui-sweep-uis0d144e.json
+
+=== tools/review/acceptance-gaps-e2e.mjs · http://127.0.0.1:5297
+PASS G0 | claves y URL corresponden solo a genesis-f5-review | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+PASS K0.S | paquete servido por 127.0.0.1:5297: version.json de revisión, commit esperado, árbol limpio y compuertas apagadas | esperado: 037569cf4f3e412b19ac285da7f0cfdd5e8de04d | observado: 037569cf4f3e412b19ac285da7f0cfdd5e8de04d
+PASS S0 | datos QA: 4 coaches (Ignición, 3 Evolución) y 17 atletas | esperado: 4/17 | observado: 4/17
+PASS CAP.1 | servidor: capacidad inicial del coach Ignición = IGNICION 5, 0 activos, 5 libres | esperado: IGNICION/5/0/5 | observado: IGNICION/5/0/5
+PASS CAP.2 | navegador (coach Ignición): capacidad «0 / 5», sin Evolución ni Élite a la venta, doble clic → 1 llamada, RPC 200 y 1 programa Ignición activo | esperado: true/0/0/1/200/1/IGNICION | observado: true/0/0/1/200/1/IGNICION
+PASS CAP.2b | diálogo de confirmación de activación sin códigos internos (plan y unidad legibles) | esperado: sin códigos | observado: ¿Activar Plan Ignición durante 4 semanas?
+PASS CAP.3 | servidor: dos activaciones más por RPC → 3 de 5 activos | esperado: ok/ok/3 | observado: ok/ok/3
+PASS CAP.4 | servidor: 4 activaciones SIMULTÁNEAS por los 2 últimos cupos → 2 aceptadas, 2 rechazadas por tope, 5 activos (nunca 6) | esperado: 2/2/0/5 | observado: 2/2/0/5
+PASS CAP.5 | servidor: capacidad tras la carrera = 5 / 5, 0 libres | esperado: 5/5/0 | observado: 5/5/0
+PASS CAP.6 | navegador al tope: «5 / 5», estado full, aviso de tope con salida a Ajustes, botón desactivado y ninguna llamada | esperado: full/true/true/true/0 | observado: full/true/true/true/0
+PASS CAP.7 | servidor: activar el 6.º con la interfaz eludida → GENESIS_COACH_ATHLETE_LIMIT_REACHED (plan, tope y activos en el detalle) | esperado: true/IGNICION/5/5 | observado: true/IGNICION/5/5
+PASS CAP.8 | servidor: un coach Ignición no puede vender Evolución (GENESIS_PROGRAM_PACKAGE_NOT_AUTHORIZED) | esperado: true | observado: true
+PASS INV.1 | navegador: código inexistente rechazado por la Edge, aviso visible, sigue en el paso 1 y sin alta ni coach | esperado: true/true/true/false/null | observado: true/true/true/false/null
+  aviso mostrado: ❌ Error: El código de invitación no existe o ya no está disponible.
+PASS INV.2 | Edge real: invitación nominal EXPIRADA rechazada (404 INVALID_OR_UNAUTHORIZED_INVITE_CODE), sin alta; el coach la ve EXPIRED | esperado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false/EXPIRED | observado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false/EXPIRED
+PASS INV.3 | Edge real: invitación REVOCADA rechazada con el mismo código genérico, sin alta | esperado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false | observado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false
+PASS INV.4 | Edge real: invitación nominal usada por OTRO correo rechazada, sin alta y la invitación sigue PENDING | esperado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false/PENDING | observado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false/PENDING
+PASS INV.5 | alta interrumpida en el paso de fotos: tras recargar vuelve al mismo paso, 1 borrador con código, edad, peso, estatura y objetivo, y aún sin alta ni coach | esperado: true/1/34/81/176/FAT_LOSS/false/null | observado: true/1/34/81/176/FAT_LOSS/false/null
+PASS R.1 | sin sesión: /coach/notifications muestra el acceso, sin datos ni bucle de navegación (≤ 3 navegaciones) | esperado: true/true | observado: true/true
+  navegaciones: /coach/notifications → /coach/notifications → /
+PASS R.2 | atleta: /coach, /coach/settings, /coach/client/:id y /super-admin redirigen a /client, sin datos de otro atleta | esperado: true/0 | observado: true/0
+  /coach→/client · /coach/settings→/client · /coach/client/:id→/client · /super-admin→/client
+PASS R.3 | coach: /client, /client/disciplina, /client/arquitecto y /super-admin → acceso denegado o redirección a /coach, sin pantalla de atleta | esperado: true | observado: true
+  /client→/client (denegado) · /client/disciplina→/client/disciplina (denegado) · /client/arquitecto→/client/arquitecto (denegado) · /super-admin→/coach
+PASS R.4 | coach: la ficha de un atleta de otro coach por URL directa no muestra su nombre ni sus datos | esperado: 0 | observado: 0
+  pantalla mostrada: Atleta no encontrado Tecnología GENESIS OS
+PASS R.5 | atleta: «Cerrar sesión» vuelve al acceso, borra la sesión local y una ruta protegida posterior pide acceso sin datos | esperado: null/true/0 | observado: null/true/0
+PASS R.6 | sesión caducada sin renovación posible: vuelve al acceso, sin bucle (≤ 4 navegaciones) ni recarga de recuperación de módulos | esperado: true/true/null | observado: true/true/null
+  navegaciones: /client/disciplina → /client/disciplina → /
+PASS R.7 | cuenta suspendida: pantalla «Cuenta suspendida» también en rutas profundas; no ocupa plaza del coach (2 activos de 3 programas) | esperado: true/true/2 | observado: true/true/2
+PASS M.1 | atleta: cambiar su rol a SUPER_ADMIN o reactivarse a sí mismo no surte efecto | esperado: ATHLETE/SUSPENDED | observado: ATHLETE/SUSPENDED
+  respuestas: rol 0 filas · estado 0 filas
+PASS M.2 | coach Ignición no se sube a Élite; atleta no cambia su plan ni su coach ni se crea un programa Élite | esperado: IGNICION/IGNICION/EVOLUCION/true/true/1:EVOLUCION | observado: IGNICION/IGNICION/EVOLUCION/true/true/1:EVOLUCION
+  respuestas: coach GENESIS_AUTH: protected coach authority field P0001 · atleta GENESIS_AUTH: protected athlete authority field P0001
+PASS M.3 | lecturas ajenas: atleta → perfiles y programas de otros 0; coach ajeno → perfiles, programas y diarios de atletas de otro coach 0 | esperado: 0/0/0/0/0 | observado: 0/0/0/0/0
+PASS M.4 | RPC de coach con sesión de atleta → GENESIS_PROGRAM_ACTOR_FORBIDDEN; coach ajeno → COACH_NOT_ASSIGNED; bandeja del coach con sesión de atleta → rechazo | esperado: true/true/true | observado: true/true/true
+PASS T.1 | atleta (móvil): lb por defecto; 100 lb × 8 @RIR 2 en la serie 1 y la 2 vacía; doble clic → 1 llamada y 1 sesión; se guarda LB/100 sin convertir ni inventar la serie 2 | esperado: true/1/200/1/LB/100/8/2/true | observado: true/1/200/1/LB/100/8/2/true
+  diálogos: ✅ Día 1 completado y guardado en tu historial.
+PASS T.2 | tras cambiar la rutina: la sesión conserva su instantánea; el historial del coach muestra 1 sesión con el título registrado y, al abrirla, Sentadilla con 100 lb (nunca 100 kg) y la serie 2 sin registro | esperado: true/1/true/true/true/false/true | observado: true/1/true/true/true/false/true
+  tarjeta: 08/12/2026 · 22:28 · Día 1 · Acc D1 accb4cd8e Con series registradas · detalle: Rutina guardada en esta sesión: no cambia si después se edita el plan vigente. Unidad de peso registrada: LB. Formato anterior: no distingue series omitidas. Las series sin dato se muestran como «Sin registro» y no se sa
+PASS CH.1 | Realtime sin recargar: coach → atleta (móvil) y atleta → coach | esperado: true/true | observado: true/true
+  latencia observada coach→atleta: 384 ms
+PASS CH.2 | sin duplicados: cada mensaje aparece una vez en cada pantalla y hay 3 filas en la base | esperado: 11,11,11/3 | observado: 11,11,11/3
+PASS CH.3 | reconexión: el mensaje enviado durante el corte llega al volver la red sin recargar | esperado: true | observado: true
+PASS CH.4 | aislamiento: un coach ajeno lee 0 mensajes, no ve a la atleta en su directorio y no puede enviar en nombre de otro | esperado: 0/0/true | observado: 0/0/true
+PASS EN.1 | coach en inglés: el diálogo de confirmación de activación está en inglés y sin códigos internos | esperado: inglés sin códigos | observado: Activate Ignition plan for 4 weeks?
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, mensajes, avisos, programas, invitaciones y audit_logs QA | esperado: sin restos | observado: sin restos
+
+RESULTADO acceptance-gaps (accb4cd8e): 38/38
+
+=== tools/review/statistics-notifications-browser.mjs · http://127.0.0.1:5297
+paquete servido 127.0.0.1:5297 · commit 037569cf4f3e412b19ac285da7f0cfdd5e8de04d · VAPID pública no
+PASS program event generated once; unchanged status does not duplicate
+PASS Elite shortcut inherited by athlete, safe Instagram URL, owner/foreign isolation
+PASS statistics closed by default, compact height and full profile width, report lazy-loaded
+PASS keyboard expands report inline with matching width
+PASS coach bell opens unclipped portal; without a public VAPID key push stays disabled with the pending-configuration notice (push NOT accepted here)
+PASS routine review reaches assigned coach only, opens Entreno and persists read state
+PASS athlete sees approval and opens training
+PASS legacy survey renders food names in Spanish, with no raw JSON block
+PASS private chat creates safe alert; foreign coach cannot read or mutate it
+PASS approved selected nutrition creates athlete alert; self-review alert suppressed
+PASS nutrition notification opens El Arquitecto
+PASS network failure retains last inbox and retry recovers
+PASS mobile panel remains inside viewport, outside click closes, no JavaScript exceptions
+PASS coach requests, athlete reevaluates, coach approves through UI; goal changes only on approval, baseline/selected diet preserved, snapshots and notifications retained
+PASS foreign/self-approval/direct-goal/duplicate requests rejected; decline and cancellation preserve goal and history
+PASS reopening existing nutrition survey also notifies athlete without replacing selected diet
+PASS all six palettes: muscle label and kg/lb foreground/background, selected unit accessibility
+PASS isolated synthetic accounts and their chat messages removed
+
+=== tools/review/theme-brand-browser.mjs · http://127.0.0.1:5297
+paquete servido 127.0.0.1:5297 · commit 037569cf4f3e412b19ac285da7f0cfdd5e8de04d
+PASS crimson /coach
+PASS crimson /coach/settings
+PASS crimson /coach/client/<uuid>
+PASS crimson /client
+PASS crimson /client/entrenamiento
+PASS crimson /client/arquitecto
+PASS crimson /client/disciplina
+PASS crimson /client/womens-performance
+PASS light /coach
+PASS light /coach/settings
+PASS light /coach/client/<uuid>
+PASS light /client
+PASS light /client/entrenamiento
+PASS light /client/arquitecto
+PASS light /client/disciplina
+PASS light /client/womens-performance
+PASS actualización de marca del coach en sesión abierta del atleta
+PASS limpieza: cuentas, perfiles, avisos y logo de prueba de la corrida 0c2b6783 {"auth":0,"users_master":0,"coaches":0,"athletes":0,"avisos":0,"objetos":0}
+
+=== tools/review/export-browser.mjs · http://127.0.0.1:5297
+PASS K0.S | paquete servido por 127.0.0.1:5297: commit esperado y paquete apto | 037569cf4f3e412b19ac285da7f0cfdd5e8de04d
+PASS escritorio.1 | calendario semanal → PDF | Calendario_VIP_QA_export_<corrida>.pdf · 6212 B
+PASS escritorio.2 | calendario semanal → Excel | Calendario_VIP_QA_export_<corrida>.xlsx · 16686 B
+PASS escritorio.3 | historial → PDF | historial-atleta-<uuid>.pdf · 13267 B
+PASS escritorio.4 | historial → Excel | historial-atleta-<uuid>.xlsx · 19792 B
+PASS escritorio.5 | módulos JS (incluidos los diferidos de exportación) del mismo origen, 200 y tipo JavaScript | 71 módulos (10 diferidos al exportar) · ajenos 0 · fallidos 0
+PASS escritorio.6 | sin errores de página | 0
+PASS movil.1 | calendario semanal → PDF | Calendario_VIP_QA_export_<corrida>.pdf · 6212 B
+PASS movil.2 | calendario semanal → Excel | Calendario_VIP_QA_export_<corrida>.xlsx · 16686 B
+PASS movil.3 | historial → PDF | historial-atleta-<uuid>.pdf · 13267 B
+PASS movil.4 | historial → Excel | historial-atleta-<uuid>.xlsx · 19792 B
+PASS movil.5 | módulos JS (incluidos los diferidos de exportación) del mismo origen, 200 y tipo JavaScript | 71 módulos (10 diferidos al exportar) · ajenos 0 · fallidos 0
+PASS movil.6 | sin errores de página | 0
+PASS S.1 | módulo de una publicación anterior → una sola recarga con marca anti-bucle | módulo sustituido document-export-DGNh4T8w.js · recarga true · marca sí
+PASS S.2 | tras la recarga sigue en la ruta profunda | http://127.0.0.1:5297/coach/client/<uuid>?tab=history
+PASS S.3 | tras la recarga la exportación PDF funciona | 13267 B
+PASS S.4 | sin errores de página no gestionados | 0
+PASS Z | limpieza: cuentas, users_master y perfiles de la corrida | {"auth":0,"users_master":0,"athletes":0,"coaches":0}
+RESUMEN EXPORTACIÓN 5214e0d4: 18 PASS, 0 FAIL. Evidencia: <repo>\.lab\review-evidence\export-5214e0d4.json
+
+F7.1 · arneses servidos: register-contrast-browser.mjs OK · admin-labels-browser.mjs OK · ui-sweep-browser.mjs OK · acceptance-gaps-e2e.mjs OK · statistics-notifications-browser.mjs OK · theme-brand-browser.mjs OK · export-browser.mjs OK
+exit=0

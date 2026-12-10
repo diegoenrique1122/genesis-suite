@@ -1,0 +1,30 @@
+EVAL · concurrencia de «Actualizar evaluación» · Docker local genesis-f4 · 10 rondas
+
+▶ 1. Dos pestañas del coach solicitan la actualización a la vez
+  ✓ 1.1   en cada ronda exactamente una abre; la otra recibe ALREADY_OPEN; un solo aviso al atleta · 10/10 · PENDING_ATHLETE/PROTOCOL_REASSESSMENT_ALREADY_OPEN
+
+▶ 2. Dos pestañas del atleta envían la misma solicitud a la vez
+  ✓ 2.1   en cada ronda una envía; la otra STALE; la revisión avanza una vez y el coach recibe un solo aviso · 10/10 · PENDING_COACH/PROTOCOL_REASSESSMENT_STALE
+
+▶ 3. El coach reemplaza mientras el atleta envía
+  ✓ 3.1   en cada ronda gana uno y el otro recibe STALE; una sola solicitud abierta; respuestas enviadas conservadas · 10/10 (reemplazo 6, envío 4) · PROTOCOL_REASSESSMENT_STALE/PENDING_COACH PENDING_ATHLETE/PROTOCOL_REASSESSMENT_STALE
+
+▶ 4. Reevaluación nutricional frente a cambio de objetivo, a la vez
+  ✓ 4.1   en cada ronda solo se abre uno de los dos canales y el otro recibe un código accionable · 10/10 · PROTOCOL_REASSESSMENT_GOAL_CHANGE_OPEN/PENDING_ATHLETE PENDING_ATHLETE/GOAL_CHANGE_REASSESSMENT_OPEN
+
+▶ 5. Reabrir la encuesta frente a la solicitud de reevaluación, a la vez
+  ✓ 5.1   sin interbloqueo; la reevaluación queda abierta y la encuesta solo se reabre si llegó antes · 10/10 · true/PENDING_ATHLETE
+  ✓ 5.2   encuesta pendiente + reevaluación abierta: responder la encuesta se rechaza y el siguiente paso es la reevaluación · CONTEXT:  PL/pgSQL function public.genesis_nutrition_survey(uuid,text,integer,jsonb) line 39 at RAISE · REASSESSMENT_PENDING_ATHLETE
+
+▶ 6. Intercalado determinista: la segunda pestaña espera el bloqueo del perfil
+  ✓ 6.1   A abre la solicitud (transacción sin confirmar)
+  ✓ 6.2   B espera el bloqueo que retiene A · espera=Lock|90167
+  ✓ 6.3   al confirmar A, B recibe ALREADY_OPEN y queda una sola solicitud · PROTOCOL_REASSESSMENT_ALREADY_OPEN · abiertas=1
+
+▶ 7. EVAL.5 · Completar solo los datos que faltan, en concurrencia
+  ✓ 7.1   dos pestañas completan a la vez: una crea la revisión 2 (MISSING_UPDATE), la otra STALE; la revisión 1 intacta · 10/10 · 2/NUTRITION_SURVEY_STALE
+  ✓ 7.2   completar frente a la reevaluación nutricional: sin interbloqueo; uno primero y el otro coherente; un solo canal abierto · 10/10 (completar primero 9) · 2/PENDING_ATHLETE NUTRITION_SURVEY_REASSESSMENT_OPEN/PENDING_ATHLETE
+  ✓ 7.3   completar frente al cambio de objetivo: sin interbloqueo; uno primero y el otro coherente; un solo canal abierto · 10/10 (completar primero 8) · 2/PENDING_ATHLETE NUTRITION_SURVEY_GOAL_CHANGE_OPEN/PENDING_ATHLETE
+  ✓ L     limpieza: 0 filas de prueba en public/private
+
+EVAL · concurrencia: 13/13 correctas.

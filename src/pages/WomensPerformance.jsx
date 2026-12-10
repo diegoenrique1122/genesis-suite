@@ -12,6 +12,7 @@ import { useWomensPerformance, womensPerformanceRequest, WOMENS_FOCUS } from '..
 import { summarizeNutrition } from '../utils/athleteHistoryAnalytics';
 import { analyzeWomensPerformance } from '../utils/womensPerformanceInsights';
 import { buildWomensPerformanceGuidance } from '../utils/womensPerformanceGuidance';
+import WomensRouteSection from '../components/WomensRouteSection';
 
 const symptoms = { CRAMPS: 'Cólicos', HEADACHE: 'Dolor de cabeza', BLOATING: 'Hinchazón', FATIGUE: 'Fatiga' };
 const inputClass = 'mt-1 block w-full rounded-xl border genesis-brand-border bg-[var(--genesis-surface)] p-3 text-white';
@@ -83,14 +84,13 @@ export default function WomensPerformance({ apps }) {
   const { data, failed, loading, refresh } = useWomensPerformance();
   const [day, setDay] = useState(todayKey);
   const [draft, setDraft] = useState(null);
-  const [focus, setFocus] = useState('TRAINING');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
-  const [shareSummary, setShareSummary] = useState(true);
 
   const record = data?.checkins?.find((checkin) => checkin.day === day);
   const insight = analyzeWomensPerformance(data?.checkins);
-  const guidance = ['TRAINING', 'NUTRITION', 'RECOVERY'].map((item) => buildWomensPerformanceGuidance(insight, item));
+  const professionalReview = data?.guard?.professionalReview === true;
+  const guidance = ['TRAINING', 'NUTRITION', 'RECOVERY'].map((item) => buildWomensPerformanceGuidance(insight, item, { professionalReview }));
   const form = draft?.day === day ? draft.value : record ?? empty;
   const change = (field, value) => setDraft({ day, value: { ...form, [field]: value } });
 
@@ -131,6 +131,8 @@ export default function WomensPerformance({ apps }) {
         {!loading && !failed && !data?.available && <p className="text-neutral-300">{uiText("Women’s Performance no está disponible para tu perfil actual.", locale)}</p>}
         {data?.available && (
           <>
+            <WomensRouteSection data={data} refresh={refresh} />
+
             <GenesisSurface className="p-5 sm:p-6">
               <div className="mb-4 flex gap-3">
                 <HeartPulse size={23} className="mt-1 genesis-brand-text" aria-hidden="true" />
@@ -201,31 +203,6 @@ export default function WomensPerformance({ apps }) {
                 ))}
               </div>
               <p className="text-xs text-neutral-400">{uiText("Estas sugerencias son editables y orientativas. Nunca sustituyen el criterio del coach ni modifican planes aprobados.", locale)}</p>
-            </GenesisSurface>
-
-            <GenesisSurface className="space-y-3 p-5">
-              <h2 className="text-lg font-bold text-white">{uiText("Consultar a mi entrenador", locale)}</h2>
-              <p className="text-sm text-neutral-300">{uiText("Si eliges compartir, tu entrenador asignado verá el tema de consulta y podrá responder. Tu registro personal permanece privado. Puedes retirar el acceso desde aquí.", locale)}</p>
-              {data.share ? (
-                <>
-                  <p className="text-sm text-neutral-200">{uiText("Tema compartido: ", locale)}<strong>{uiText(WOMENS_FOCUS[data.share.focus], locale)}</strong></p>
-                  {data.share.response && <p className="break-words rounded-xl genesis-brand-tint p-3 text-sm text-white">{data.share.response}</p>}
-                  <button type="button" disabled={busy} onClick={() => save('share', { p_focus: null }, 'Acceso retirado.')}
-                    className="rounded-lg border genesis-brand-border px-4 py-2 text-sm genesis-brand-text">{uiText("Retirar acceso", locale)}</button>
-                </>
-              ) : data.coachId ? (
-                <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); void save('share', { p_focus: focus, p_share_summary: shareSummary }, 'Tema compartido.'); }}>
-                  <label className="text-sm text-neutral-200">{uiText("Tema de consulta", locale)}<select className={inputClass} value={focus} onChange={(event) => setFocus(event.target.value)}>
-                      {Object.entries(WOMENS_FOCUS).map(([value, label]) => <option key={value} value={value}>{uiText(label, locale)}</option>)}
-                    </select>
-                  </label>
-                  <label className="flex max-w-md items-start gap-2 rounded-xl border genesis-brand-border p-3 text-sm text-neutral-200">
-                    <input type="checkbox" className="mt-1" checked={shareSummary} onChange={(event) => setShareSummary(event.target.checked)} />
-                    {uiText("Compartir también un resumen de tendencias. El entrenador no verá fechas ni registros diarios.", locale)}
-                  </label>
-                  <button type="submit" disabled={busy} className={buttonClass}>{uiText("Compartir tema", locale)}</button>
-                </form>
-              ) : <p className="text-sm text-neutral-400">{uiText("Aún no tienes un entrenador asignado.", locale)}</p>}
             </GenesisSurface>
 
             <GenesisSurface className="space-y-3 p-5">

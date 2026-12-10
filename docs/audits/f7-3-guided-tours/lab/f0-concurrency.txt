@@ -1,0 +1,22 @@
+F0 · concurrencia en la última plaza · Docker local genesis-f7
+
+▶ 1. A activa la 5.ª plaza y no confirma; B intenta la 6.ª
+  ✓ 1.1   A obtiene la 5.ª plaza (transacción abierta)
+  ✓ 1.2   B queda esperando el bloqueo de la fila del coach que retiene A · espera=Lock|2607492
+  ✓ 1.3   al confirmar A, B recibe GENESIS_COACH_ATHLETE_LIMIT_REACHED · LIMIT
+  ✓ 1.4   plazas ocupadas al final: 5 de 5 · ocupadas=5
+
+▶ 2. Carrera libre Ignición 4/5, 10 rondas de 2 activaciones simultáneas
+  ✓ 2.1   en cada ronda gana exactamente una y quedan 5/5 (10/10) · LIMIT/OK ; OK/LIMIT
+
+▶ 3. Activación del coach (4/5) frente a reasignación del Super Admin hacia ese coach
+  ✓ 3.1   exactamente una de las dos operaciones obtiene la plaza · LIMIT/OK
+  ✓ 3.2   el coach queda en 5/5 · ocupadas=5
+
+▶ 4. Élite 148/149, dos activaciones simultáneas
+  ✓ 4.1   exactamente una gana la plaza 149 · LIMIT/OK
+  ✓ 4.2   el coach Élite queda en 149/149 · ocupadas=149
+
+F0 · concurrencia: 9/9 correctas.
+F0 · RESIDUOS tras limpiar: private.genesis_time_zone_names=1196
+exit=1

@@ -16,6 +16,8 @@ import { resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { createClient } from '@supabase/supabase-js';
 import { assertServedCandidate, servedApp } from './served-app.mjs';
+// F7.4.B · Respuestas válidas para la interfaz base y para el cuestionario de selección (solo cambia cómo se responde).
+import { choose } from './questionnaire-ui.mjs';
 import { linkedQuery } from '../../scripts/lab/linked-query.mjs';
 
 const REF = 'tmavvpogmyhecocmhrtz';
@@ -366,7 +368,7 @@ try {
     await page.getByPlaceholder('70.5', { exact: true }).waitFor({ timeout: 30000 });
     await page.getByPlaceholder('70.5', { exact: true }).fill('81');
     await page.getByPlaceholder('175', { exact: true }).fill('176');
-    await page.getByTestId('onboarding-goal').selectOption('FAT_LOSS');
+    await choose(page.getByTestId('onboarding-goal'), 'FAT_LOSS');
     const draftSaved = page.waitForResponse((r) => r.url().startsWith(EDGE) && r.request().postDataJSON()?.action === 'SAVE_ONBOARDING_DRAFT', { timeout: 60000 });
     await page.getByRole('button', { name: 'Siguiente', exact: true }).click();
     await page.getByTestId('defer-onboarding-photos').waitFor({ timeout: 30000 });

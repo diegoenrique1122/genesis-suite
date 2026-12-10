@@ -18,8 +18,21 @@ function unique(values) {
   return [...new Set(values.filter(Boolean))];
 }
 
-export function buildWomensPerformanceGuidance(insight = {}, focus = 'TRAINING') {
+// F6 · Guarda clínica: con embarazo, posparto, otra condición declarada o ausencia inesperada durante una pérdida de grasa,
+// la orientación pasa a revisión profesional y nunca propone intensificar el déficit ni la exigencia.
+export const PROFESSIONAL_REVIEW_GUIDANCE = Object.freeze({
+  status: 'PROFESSIONAL_REVIEW',
+  title: 'Revisión profesional recomendada',
+  summary: 'La atleta declaró una situación que requiere criterio profesional. No se proponen aumentos de déficit ni de exigencia.',
+  actions: Object.freeze([
+    'Mantener el plan aprobado mientras un profesional de salud revisa la situación.',
+    'Coordinar cualquier ajuste con el profesional que acompaña a la atleta.',
+  ]),
+});
+
+export function buildWomensPerformanceGuidance(insight = {}, focus = 'TRAINING', { professionalReview = false } = {}) {
   const selectedFocus = VALID_FOCUS.has(focus) ? focus : 'TRAINING';
+  if (professionalReview) return { focus: selectedFocus, ...PROFESSIONAL_REVIEW_GUIDANCE, actions: [...PROFESSIONAL_REVIEW_GUIDANCE.actions] };
   const metrics = metricsFrom(insight);
   const lowEnergy = metrics.averageEnergy !== null && metrics.averageEnergy <= 2.5;
   const lowRecovery = metrics.averageRecovery !== null && metrics.averageRecovery <= 2.5;
@@ -70,10 +83,10 @@ export function buildWomensPerformanceGuidance(insight = {}, focus = 'TRAINING')
   };
 }
 
-export function buildWomensPerformanceCoachDraft(guidance) {
+export function buildWomensPerformanceCoachDraft(guidance, { summaryShared = true } = {}) {
   if (!guidance) return [];
   return unique([
-    'Hola. Revisé el resumen que decidiste compartir.',
+    summaryShared ? 'Hola. Revisé el resumen que decidiste compartir.' : 'Hola. Revisé tu consulta.',
     guidance.summary,
     ...guidance.actions.slice(0, 2),
     'Antes de modificar tu plan, cuéntame cómo te has sentido y revisaremos juntas la mejor opción.',

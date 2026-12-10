@@ -1,0 +1,30 @@
+verify-write-result OK
+verify-lint-changed OK
+verify-lab-scripts OK
+verify-coach-nutrition-gate OK
+verify-revalidation OK
+verify-read-errors OK
+verify-legacy-edits OK
+verify-training-report: OK
+verify-workout-performance-v2: OK
+verify-training-execution-audit: OK
+verify-trainer-pro-flag: OK
+verify-admin-analytics: OK
+Discipline prescribed-meal integrity (F3): OK
+✔ paquete correcto de revisión (2.2321ms)
+✔ vite:preloadError recarga una vez y evita el error por defecto solo cuando recarga (0.7574ms)
+✔ los mensajes de tope tienen traducción al inglés (0.4207ms)
+✔ errores: códigos conocidos con texto propio, red reintentable y nunca el texto crudo del servidor (2.1641ms)
+✔ errores del servidor → mensajes accionables, con alternativa (2.9005ms)
+✔ mensajes comprensibles en español e inglés para cada error (0.9003ms)
+✔ códigos de error estables y sin datos (nunca la ruta ni el mensaje libre) (0.9091ms)
+✔ error de Storage (respuesta o excepción): FAILED con código saneado, sin archivar; el reintento lo completa (6.5117ms)
+✔ errores de la RPC: código estable sin el mensaje del servidor (0.4728ms)
+✔ errores de la propuesta: código reconocido, mensaje propio y sin texto crudo del servidor (0.6746ms)
+✔ regenerar, fijar y programar envían la revisión esperada correcta (0.8367ms)
+✔ CONFLICT y UNCHANGED llegan como datos; los errores se traducen sin mostrar texto crudo (1.7919ms)
+ℹ tests 203
+ℹ suites 0
+ℹ pass 203
+ℹ fail 0
+✓ built in 3.41s

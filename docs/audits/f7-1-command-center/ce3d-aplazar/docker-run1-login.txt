@@ -1,0 +1,28 @@
+F7.1 · CE3.D · corrida 1 de Docker (genesis-f7, candidata 3705fa8, etiqueta f71496fea): fallo de entorno en el inicio de sesión
+==========================================================================================================================
+
+Resultado del arnés: K0 ✓, SETUP ✓, X ✗ «page.waitForURL: Timeout 60000ms exceeded.», CLEAN ✓ (base idéntica), PROD ✓ (0).
+La corrida no llegó a CE3 ni a CE4: falló al abrir la sesión del coach Élite (session(), antes del primer paso de «Aplazar»).
+
+Registros del laboratorio (pasarela kong y GoTrue del Docker genesis-f7, 8 dic 2026; sin IP, identificadores ni tokens):
+  05:02:02.531 UTC  GoTrue: login con contraseña correcto (evento «login»).
+  05:02:02.542      POST /auth/v1/token?grant_type=password                      200
+  05:02:02.600      GET  /rest/v1/users_master?select=role&id=eq.<uuid>           200
+  05:02:02.610      GET  /rest/v1/users_master?select=role&id=eq.<uuid>           401   (cuerpo de 79 bytes)
+  05:02:02.610      GET  /rest/v1/user_preferences                                200
+  05:02:02.615      GET  /rest/v1/coaches_profile                                 200
+  05:02:02.631      POST /rest/v1/rpc/genesis_platform_signature                  200
+  05:02:02.642      POST /rest/v1/rpc/genesis_coach_shortcut                      200
+  (59 s sin peticiones; la página sigue en el acceso)
+  05:03:01.609      GET  /rest/v1/users_master (y las demás lecturas del panel)   200
+  05:03:02 aprox.   el arnés agota los 60 s de espera de /coach.
+
+Lectura: la segunda lectura del rol, 70 ms después del token, recibió un 401. Su cuerpo mide 79 bytes, exactamente lo que
+mide {"code":"PGRST303","details":null,"hint":null,"message":"JWT issued at future"}, el rechazo de PostgREST por un token
+«emitido en el futuro» que el laboratorio ya produjo en F7.1 (CLOSING_REPORT_F7_1.md, D.2: 134/135 por PGRST303) y que el
+arnés clasifica como entorno solo en Docker. La interfaz no resolvió el rol y se quedó en el acceso.
+
+Clasificación: fallo de entorno del laboratorio, ajeno a CE3.D y a F7.2 (ocurre antes de abrir «Hoy»). Compatible con
+PGRST303 por el tamaño del cuerpo; el cuerpo en sí no quedó registrado. En revisión no se clasifica nada como entorno.
+Relojes comprobados después (05:06:19 UTC): base de datos, GoTrue y anfitrión coinciden al segundo.
+Las corridas 2–5 siguientes, con la misma candidata, dieron 31/31.

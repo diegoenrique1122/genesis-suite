@@ -1,0 +1,220 @@
+=== f5 (with-review-keys, revisión tmavvpogmyhecocmhrtz)
+PASS G0 | destino: genesis-f5-review (nunca producción) | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+  F5.2b (hechos derivados): instalada
+PASS K0 | paquetes: ambos apuntan al destino, sin el ref de producción ni archivos .env; candidata identificada por commit sin cambios locales en src | esperado: true/false/true/false/0/false | observado: true/false/true/false/0/false
+candidata V2 encendida: commit da99956 (corrida f5e81b6f); paquete sin compuerta: mismo commit
+PASS S0 | datos QA: Super Admin, 3 coaches y 3 atletas con programa activo y rutina aprobada; 3 sesiones anteriores de la atleta Élite | esperado: 4/3 | observado: 4/3
+PASS T.0 | candidata V2 encendida: Trainer Pro ofrece «Hice otro ejercicio» y omitir serie | esperado: true/true | observado: true/true
+PASS T.1 | series omitidas sin motivo: aviso claro y no se guarda nada | esperado: true/0 | observado: true/0
+PASS T.2 | sustitución sin motivo: aviso claro y no se guarda nada; el catálogo no ofrece el propio prescrito y rellena el nombre | esperado: true/0/0/Jalón al Pecho | observado: true/0/0/Jalón al Pecho
+PASS T.3 | se guarda una sesión con la revisión f5-execution-1; aviso de dolor visible al elegir ese motivo | esperado: true/1/f5-execution-1/1 | observado: true/1/f5-execution-1/1
+PASS T.4 | sustitución auditada: catálogo, versión, grupo y equipo del servidor, motivo, autor ATHLETE y hora del servidor | esperado: Jalón al Pecho/exercise-jalon-al-pecho/f5-catalog-1/BACK/CABLE/EQUIPMENT_UNAVAILABLE/ATHLETE/true | observado: Jalón al Pecho/exercise-jalon-al-pecho/f5-catalog-1/BACK/CABLE/EQUIPMENT_UNAVAILABLE/ATHLETE/true
+PASS T.5 | omisión auditada: motivo de dolor, nota normalizada, autor y hora del servidor; series 2 completadas y 1 omitida | esperado: PAIN_OR_DISCOMFORT/QA molestia en el hombro/ATHLETE/true/COMPLETED,COMPLETED,SKIPPED | observado: PAIN_OR_DISCOMFORT/QA molestia en el hombro/ATHLETE/true/COMPLETED,COMPLETED,SKIPPED
+PASS T.6 | la rutina aprobada no cambia por la sustitución (comparación profunda; jsonb no conserva el orden de las claves) | esperado: true | observado: true
+PASS T.6b | F5.2b: la sesión guardada desde el navegador queda derivada por el disparador (igual que la derivación), con la aparición del sustituto | esperado: true/1 | observado: true/1
+PASS D.1 | Disciplina muestra la sesión auditada como parcial (7 completadas y 1 omitida de 8) sin volver a preguntar por el entrenamiento | esperado: true/0 | observado: true/0
+PASS D.2 | el servidor rechaza una declaración manual del entrenamiento de un día con sesión registrada | esperado: GENESIS_DISCIPLINE_TRAINING_SESSION_RECORDED | observado: GENESIS_DISCIPLINE_TRAINING_SESSION_RECORDED
+PASS T.7 | la atleta no puede leer el análisis de entrenamiento del coach (ACCESS_DENIED) | esperado: true | observado: true
+PASS T.8 | atleta Ignición: sustituto escrito a mano con motivo; aviso de que no se compara; sin catálogo no se inventa ninguno | esperado: true/1/Press en máquina QA/TIME/false | observado: true/1/Press en máquina QA/TIME/false
+PASS T.9 | paquete SIN compuerta: sin sustituciones ni omisiones y se guarda en el formato 1, sin revisión del contrato | esperado: 0/true/1/false | observado: 0/true/1/false
+PASS P.1 | Super Admin lee sin poder configurar; Ignición no configura; un coach no asignado y los atletas no leen | esperado: OK/false/denegado/PLAN_REQUIRED/ACCESS_DENIED/ACCESS_DENIED,ACCESS_DENIED | observado: OK/false/denegado/PLAN_REQUIRED/ACCESS_DENIED/ACCESS_DENIED,ACCESS_DENIED
+PASS P.2 | Super Admin entra a su panel (no a la ficha de un atleta) | esperado: /super-admin | observado: /super-admin
+PASS E.1 | Entreno: ventana, contexto energético (consumo real desconocido, salvaguarda sin déficit demostrado), tendencia a la baja, dolor reciente y editor | esperado: true/true/true/1/true/1 | observado: true/true/true/1/true/1
+PASS E.2 | leer Entreno no escribe: 0 referencias del coach | esperado: 0 | observado: 0
+PASS E.3 | guardar Pecho (MEV 1, MRV 1) en este atleta: revisión 1; la semana actual queda «Por encima del MRV» con 2 series RIR 0–4 | esperado: APPLIED/1/true/1 | observado: APPLIED/1/true/1
+PASS E.4 | MV > MEV: aviso de incoherencia antes de enviar y ninguna fila nueva | esperado: true/1 | observado: true/1
+PASS E.5 | guardar los mismos valores: UNCHANGED con aviso «Sin cambios» y sin fila nueva | esperado: UNCHANGED/true/1 | observado: UNCHANGED/true/1
+PASS E.6 | dos sesiones del coach: la segunda recibe CONFLICT con aviso, se recarga con el valor vigente y al volver a guardar obtiene la revisión 2; sin desbordes en móvil | esperado: APPLIED/CONFLICT/true/APPLIED/2/0 | observado: APPLIED/CONFLICT/true/APPLIED/2/0
+PASS E.7 | referencia general del coach (Cuádriceps): se guarda y se quita como nueva revisión; después «Sin referencia en este ámbito» | esperado: APPLIED/APPLIED/2/true | observado: APPLIED/APPLIED/2/true
+PASS E.8 | «Ver detalle en Historial» abre la pestaña Historial de la misma ficha | esperado: true | observado: true
+PASS H.1 | Historial: tendencia del Press (123,5 → 120,3 → 76 kg) con limitaciones, dolor con la nota del atleta, no comparables (personalizado y sustituto a mano) | esperado: true/true/true/true/true | observado: true/true/true/true/true
+PASS H.2 | Historial ya no calcula en el navegador la distribución ni la fuerza estimada (secciones retiradas); método documentado | esperado: 0/0/true | observado: 0/0/true
+PASS H.3 | informe de la sesión: revisión del contrato, motivo y autor de la sustitución, omisión por dolor con aviso sin diagnóstico | esperado: 1/true/true/true/1 | observado: 1/true/true/true/1
+PASS H.4 | Excel: hojas de la misma fuente (Volumen, Patrones, Referencias, Tendencias, No comparables, Dolor) y la tendencia con los mismos valores | esperado: true/Tendencia de rendimiento a la baja/123.5/120.3/76 | observado: true/Tendencia de rendimiento a la baja/123.5/120.3/76
+PASS H.5 | PDF generado con las secciones del servidor | esperado: true | observado: true
+PASS Q.1 | «Hoy» del coach Élite: una tarjeta por evidencia (tendencia; volumen de Pecho en la semana actual y en la anterior, con salvaguarda energética; dolor), sin UUID | esperado: 1:DECLINING_ENERGY_SAFEGUARD/2:ABOVE_MRV_ENERGY_SAFEGUARD/1:REPORTED/false/true/true/true | observado: 1:DECLINING_ENERGY_SAFEGUARD/2:ABOVE_MRV_ENERGY_SAFEGUARD/1:REPORTED/false/true/true/true
+PASS Q.2 | «Revisar»: dolor abre Historial y volumen abre Entreno de la misma atleta | esperado: <uuid>/history/<uuid>/training | observado: <uuid>/history/<uuid>/training
+PASS Q.3 | descartar la tendencia y aplazar el dolor persisten tras recargar (el volumen sigue pendiente); la tendencia aparece en «Descartadas» | esperado: APPLIED/APPLIED/0/0/2/1 | observado: APPLIED/APPLIED/0/0/2/1
+PASS L.1 | Entreno en inglés y móvil: etiquetas EN (sin español residual de F5) y sin desbordes | esperado: true/true/true/false/0 | observado: true/true/true/false/0
+PASS C.1 | coach Evolución con el paquete SIN compuerta: la lectura no depende de la compuerta, cuenta la sesión v1 y ofrece el editor | esperado: true/1/true | observado: true/1/true
+PASS C.2 | coach Ignición: solo lectura (sin editor), el sustituto escrito a mano figura como no comparable y sin tarjetas de tendencia ni volumen | esperado: 1/0/true/0 | observado: 1/0/true/0
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, programas, sesiones, avisos y filas privadas de F5 y de la cola de la corrida | esperado: 0/0/0/0/0/0/0 | observado: 0/0/0/0/0/0/0
+RESUMEN F5 E2E REVIEW f5e81b6f: 40 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f5-review-f5e81b6f.json
+exit=0
+
+=== f4 (with-review-keys, revisión tmavvpogmyhecocmhrtz)
+PASS G0 | destino: genesis-f5-review (nunca producción) | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+PASS K0 | paquete de F4: apunta al destino, sin el ref de producción, sin compuertas en el entorno ni archivos .env | esperado: true/false/0/0 | observado: true/false/0/0
+PASS S0 | datos QA: Super Admin (con su perfil base), 4 coaches y 5 atletas; plan F2 aprobado y seleccionado por el coach; mensaje y Women's compartido por la atleta | esperado: 5/5 | observado: 5/5
+PASS H.1 | coach Élite (EN): chat pendiente, Women's, arranque sin registros, renovación, hito y objetivo ambiguo; sin UUID ni texto del mensaje; resumen de no evaluables; ≤ 32 KiB | esperado: CHAT,GOAL_AMBIGUOUS,INACTIVITY,MILESTONE,RENEWAL,WOMENS/Today/false/false/1/true | observado: CHAT,GOAL_AMBIGUOUS,INACTIVITY,MILESTONE,RENEWAL,WOMENS/Today/false/false/1/true
+PASS H.1b | arranque: motivo, día de programa, horas ≥ 72, ancla «program start» y zona explícita | esperado: true/true/true | observado: true/true/true
+PASS H.2 | coach Evolución (móvil, ES): objetivo ambiguo, hito y renovación; ni Women's ni inactividad; «sin cadencia autorizada»; sin desbordamiento horizontal | esperado: GOAL_AMBIGUOUS,MILESTONE,RENEWAL/Hoy/true/0 | observado: GOAL_AMBIGUOUS,MILESTONE,RENEWAL/Hoy/true/0
+PASS H.3 | coach Ignición: solo la rutina por auditar (sin propuestas ni nutrición versionada); «Revisar» abre la ficha en Entreno | esperado: ROUTINE/<uuid>/training | observado: ROUTINE/<uuid>/training
+PASS H.4 | Super Admin, atleta Ignición, Evolución y Élite: la bandeja del coach se rechaza en el servidor; Super Admin entra a su panel | esperado: DENIED/DENIED/DENIED/DENIED//super-admin | observado: DENIED/DENIED/DENIED/DENIED//super-admin
+PASS D.1 | las lecturas no envían mensajes, ni crean avisos, ni cambian programas o planes, ni registran eventos | esperado: 1/12/5/1/0 | observado: 1/12/5/1/0
+PASS L.1 | «Responder»: chat directo con la atleta seleccionada, sin borrador; «Revisar» de inactividad: ficha en Seguimiento (Disciplina) | esperado: true//0/1 | observado: true//0/1
+PASS C.1 | borrador preparado para el atleta correcto, sin datos íntimos y SIN envío automático | esperado: true/true/0 | observado: true/true/0
+PASS C.2 | confirmación con el texto editado y revalidación VALID; envío al confirmar; tarjeta marcada «información pedida» (misma clave, revisión 1) | esperado: true/0/1/true/APPLIED/INFO_REQUESTED/inactivity:<uuid>:1796285734143/1/true | observado: true/0/1/true/APPLIED/INFO_REQUESTED/inactivity:<uuid>:1796285734143/1/true
+PASS C.3 | recargar el chat no vuelve a preparar el borrador | esperado: 0 | observado: 0
+PASS C.4 | felicitar → borrador con el hito; «Descartar borrador» lo vacía, no envía y la tarjeta sigue abierta | esperado: true//0/OPEN/0 | observado: true//0/OPEN/0
+  W.1 relectura tras SOURCE_RESOLVED: 211 ms
+PASS W.1 | Women's revocado con la página abierta: aplazar devuelve SOURCE_RESOLVED, aviso «ya no aplica» y la tarjeta desaparece al releer | esperado: 1/SOURCE_RESOLVED/true/0/null | observado: 1/SOURCE_RESOLVED/true/0/null
+  K.1 relectura de B tras CONFLICT: 219 ms
+PASS K.1 | A descarta; B (móvil, página antigua) aplaza la misma tarjeta → CONFLICT visible, B relee y la tarjeta ya no está pendiente; queda DISMISSED revisión 1; sin desbordes | esperado: APPLIED/CONFLICT/true/0/DISMISSED/1/0 | observado: APPLIED/CONFLICT/true/0/DISMISSED/1/0
+PASS K.2 | «Descartadas» → Reabrir: la tarjeta vuelve a pendientes (revisión 2); descartar no borró el origen | esperado: APPLIED/OPEN/2 | observado: APPLIED/OPEN/2
+PASS A.1 | atleta Élite (EN, móvil): renovación e hito sin cobros ni puntuaciones; descartar el hito lo retira y persiste tras recargar; sin desbordes | esperado: MILESTONE,RENEWAL/true/APPLIED/0/RENEWAL/0 | observado: MILESTONE,RENEWAL/true/APPLIED/0/RENEWAL/0
+PASS A.2 | descartar otra vez: ALREADY_DISMISSED; atleta Evolución ve renovación e hito; atleta Ignición (programa reciente) sin recordatorios | esperado: ALREADY_DISMISSED/MILESTONE,RENEWAL/0 | observado: ALREADY_DISMISSED/MILESTONE,RENEWAL/0
+PASS R.1 | coaches referidos: lector canónico (0 atletas activos / tope 149) en el servidor y en Ajustes | esperado: 1/0/149/true | observado: 1/0/149/true
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, mensajes, avisos, programas, planes y filas privadas (F4 y Women's) de la corrida | esperado: 0/0/0/0/0/0/0/0 | observado: 0/0/0/0/0/0/0/0
+RESUMEN F4 E2E REVIEW f4e15a09: 23 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f4-review-f4e15a09.json
+exit=0
+
+=== f3 (with-review-keys, revisión tmavvpogmyhecocmhrtz)
+PASS G0 | destino: genesis-f5-review (nunca producción) | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+PASS K0 | paquete de F3: apunta al destino, sin el ref de producción, sin compuertas en el entorno ni archivos .env | esperado: true/false/0/0 | observado: true/false/0/0
+PASS S0 | datos QA: Super Admin, 4 coaches y 6 atletas; planes semanales F2 aprobados y seleccionados con las RPC del coach | esperado: 5/6 | observado: 5/6
+PASS P.1 | el coach Élite define el calendario en la interfaz (EN): hoy entreno, mañana descanso, desde hoy y en la zona del plan | esperado: 200/true/America/Bogota | observado: 200/true/America/Bogota
+PASS P.2 | atleta (móvil, ES): hoy entreno por el calendario del coach, variante de entreno con 3 comidas y ninguna respuesta preseleccionada | esperado: true/true/3/0/0 de 3 con registro | observado: true/true/3/0/0 de 3 con registro
+PASS P.3 | comida declarada sin foto: REALIZADO con su versión e identidad; ninguna foto exigida ni subida | esperado: 200/Realizado/REALIZADO/<uuid>/false/0 | observado: 200/Realizado/REALIZADO/<uuid>/false/0
+PASS P.4 | día de descanso explícito (EN, escritorio): variante de descanso con 2 comidas; entrenamiento no programado | esperado: true/2/true | observado: true/2/true
+PASS P.5 | Disciplina muestra la sesión registrada (1 de 3 series, el resto sin dato) sin volver a preguntar por el entrenamiento | esperado: true/true/0/1 registrada sin detalle; 1 de 1 con registro | observado: true/true/0/1 registrada sin detalle; 1 de 1 con registro
+PASS P.5b | sesión sin detalle en día de descanso: «registrada; ejecución detallada no disponible», actividad adicional sin penalización | esperado: true/true/Not applicable | observado: true/true/Not applicable
+PASS P.6 | edición obsoleta desde otra sesión: conflicto visible, no sobrescribe; al recargar se ve el cambio del móvil | esperado: false/Parcial/PARCIAL/2 | observado: false/Parcial/PARCIAL/2
+PASS P.7 | foto opcional: comprimida y guardada en Storage privado; el estado sigue «Sin registrar» y las métricas no cambian | esperado: 200/Sin registrar/1 realizada y 1 parcial; 2 de 3 con registro/1/true | observado: 200/Sin registrar/1 realizada y 1 parcial; 2 de 3 con registro/1/true
+PASS P.8 | corte de red tras aplicar: «Reintentar» reenvía la misma petición; el servidor la reconoce (replayed) y la revisión sube una sola vez | esperado: 4/true/4 | observado: 4/true/4
+PASS P.9 | subida fallida (conflicto): la foto temporal propia se borra; la evidencia ya referenciada sigue intacta | esperado: 200/false/200/1/true | observado: 200/false/200/1/true
+PASS P.10 | comida fuera del plan (no cuenta) y hábitos: 2,5 L; sueño y pasos vacíos quedan null | esperado: 1/Fruta a media tarde/2.5/null/null/2 realizadas y 1 parcial; 3 de 3 con registro | observado: 1/Fruta a media tarde/2.5/null/null/2 realizadas y 1 parcial; 3 de 3 con registro
+PASS P.11 | cambio de plan el mismo día: lo previsto pasa a la versión 2 (2 comidas); las 3 declaraciones de la versión 1 se conservan aparte, sin inflar el denominador | esperado: 2/3/0 de 2 con registro/3/<uuid> | observado: 2/3/0 de 2 con registro/3/<uuid>
+PASS P.12 | coach Élite (EN): previsto con versión 2 y aviso de cambio en el día; Trainer Pro sin clasificar por detalle insuficiente; declaraciones de la versión 1 como superadas; detalle técnico; hábitos sin dato visibles | esperado: true/true/true/true/true/true | observado: true/true/true/true/true/true
+PASS P.13 | día sin interacción: nada preseleccionado, 0 de 3 con registro, sin calendario = planificación desconocida (sin descanso ni incumplimiento inventados); sin registro diario creado | esperado: 0/0 de 3 con registro/true/null/OPEN | observado: 0/0 de 3 con registro/true/null/OPEN
+PASS P.14 | servidor: Evolución, Ignición, Élite ajeno y otro atleta rechazados; atleta Evolución no elegible; Super Admin solo lectura; UI de Evolución sin Disciplina | esperado: DENIED/DENIED/DENIED/DENIED/NOT_ELIGIBLE/OK/FORBIDDEN/1 | observado: DENIED/DENIED/DENIED/DENIED/NOT_ELIGIBLE/OK/FORBIDDEN/1
+PASS P.15 | Women's: la respuesta de Disciplina no contiene datos hormonales ni del diario, y las funciones de F3 no leen sus tablas | esperado: false/false | observado: false/false
+PASS G.escritorio | 7 perfiles × 4 apps (escritorio): acceso solo donde corresponde y bloqueo esperado en el resto | esperado: 0 | observado: 0
+PASS G.movil | 7 perfiles × 4 apps (movil): acceso solo donde corresponde y bloqueo esperado en el resto | esperado: 0 | observado: 0
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, avisos, programas, planes, diarios, sesiones, fotos y filas privadas de F3 de la corrida | esperado: 0/0/0/0/0/0/0/0/0/0 | observado: 0/0/0/0/0/0/0/0/0/0
+RESUMEN F3 E2E REVIEW f302390b: 24 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f3-review-f302390b.json
+exit=0
+
+=== f2 (with-review-keys, revisión tmavvpogmyhecocmhrtz)
+PASS G0 | claves y URL corresponden solo a genesis-f5-review | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+PASS K0 | paquete de F2: apunta a revisión, sin el ref de producción, sin compuertas en el entorno ni archivos .env | esperado: true/false/0/0 | observado: true/false/0/0
+PASS S0 | datos QA: Super Admin, 3 coaches (Ignición, Evolución, Élite) y 15 atletas | esperado: 4/15 | observado: 4/15
+PASS J.1 | el atleta responde (móvil, ES) y su navegador completa la propuesta: el servidor la guarda sin el coach conectado | esperado: 200/200/true/READY | observado: 200/200/true/READY
+PASS J.1b | borrador de la propuesta: DRAFT, ATHLETE_PROPOSAL, autor = atleta, 7 × 4 comidas, empieza mañana (Bogotá) | esperado: DRAFT/ATHLETE_PROPOSAL/true/28/2026-12-09 | observado: DRAFT/ATHLETE_PROPOSAL/true/28/2026-12-09
+PASS J.1c | el coach recibe un único aviso NUTRITION_PROPOSAL sin datos de la encuesta | esperado: 1/false | observado: 1/false
+PASS J.2 | la tarea del coach muestra la propuesta lista para revisar | esperado: READY | observado: READY
+PASS J.2b | el coach abre «Cómo se calculó»: método, factor de actividad con ejercicio incluido, datos con unidad y sin suplementos | esperado: true | observado: true
+PASS J.2c | comparar vigente y borrador: 7 días y, como el plan actual tiene nutrientes desconocidos, la diferencia no se inventa | esperado: 7/true | observado: 7/true
+PASS J.3 | el coach fija la comida 1 del lunes por su clave estable; queda guardada y la interfaz la bloquea | esperado: 200/1:EVERY_DAY:1/true | observado: 200/1:EVERY_DAY:1/true
+PASS J.4 | sustituir un alimento recalcula con el catálogo y se guarda; la comida fijada no cambia | esperado: 200/USDA_FDC:171477/true | observado: 200/USDA_FDC:171477/true
+PASS J.5 | regenerar: la comida fijada queda idéntica, la libre se recalcula y queda traza (ajuste manual y regeneración) | esperado: 200/true/true/true | observado: 200/true/true/true
+PASS J.6 | guardar y recargar: el ajuste persiste y la comida sigue fijada tras recargar | esperado: 200/true/Martes · Comida 3 (ajustada por el coach) | observado: 200/true/Martes · Comida 3 (ajustada por el coach)
+PASS J.7 | aprobar ≠ vigente: seleccionarla para mañana la programa y la tarea se cierra | esperado: <uuid>/CLOSED | observado: <uuid>/CLOSED
+PASS J.8 | hoy el atleta sigue con su plan actual y ve el cambio programado | esperado: EFFECTIVE/<uuid>/<uuid>/2026-12-09 | observado: EFFECTIVE/<uuid>/<uuid>/2026-12-09
+PASS J.9 | repetir semana: versión NUEVA aprobada (REPEAT:origen) en cola tras la programada; la aprobada no cambia y hoy sigue el plan actual | esperado: APPROVED/REPEAT:<uuid>/2026-12-16/2/2026-12-09/<uuid> | observado: APPROVED/REPEAT:<uuid>/2026-12-16/2/2026-12-09/<uuid>
+PASS X.1 | alergia reconocida (EN, escritorio): leche y yogur excluidos, ningún alimento con leche en el borrador | esperado: READY/0/leche,yogur | observado: READY/0/leche,yogur
+PASS X.2 | guarda del servidor: un menú con una aclaración inventada en el cliente se rechaza y no crea nada | esperado: READY/true/0 | observado: READY/true/0
+PASS X.2b | alergia no reconocida: ficha REVIEW_REQUIRED sin menú (no equivale a «ninguna»), término pendiente y aviso | esperado: REVIEW_REQUIRED/0/kiwi/1/true/true | observado: REVIEW_REQUIRED/0/kiwi/1/true/true
+PASS X.2c | el coach registra la aclaración en la interfaz (ninguna vía de preparar menú mientras falta, tampoco la precarga manual) y, sin zona del plan, confirma la zona: menú READY con la restricción, zona confirmada y aclaración trazada antes de generar | esperado: 0/1/1/PENDING/true/READY/America/Lima/CONFIRMED/kiwi/true/<uuid>/1/true | observado: 0/1/1/PENDING/true/READY/America/Lima/CONFIRMED/kiwi/true/<uuid>/1/true
+PASS X.3 | rechazo de suplementos: preferencia registrada, cero sugerencias y no se confunde con alergia a la leche | esperado: DECLINED/0/ | observado: DECLINED/0/
+PASS X.4 | objetivo heredado ambiguo: ficha REVIEW_REQUIRED sin cifras ni borrador | esperado: REVIEW_REQUIRED/0 | observado: REVIEW_REQUIRED/0
+  X.5 avisos existentes sobre el atleta (otros flujos): ROUTINE_APPROVED
+PASS X.5 | sin coach: propuesta BLOCKED (NO_COACH) visible para el atleta, sin aviso de propuesta para nadie | esperado: BLOCKED/NO_COACH/0 | observado: BLOCKED/NO_COACH/0
+PASS X.6 | coach Ignición: propuesta BLOCKED (COACH_READ_ONLY), ninguna acción en su interfaz y el servidor rechaza preparar | esperado: BLOCKED/COACH_READ_ONLY/0/true | observado: BLOCKED/COACH_READ_ONLY/0/true
+  X.6 texto de solo lectura visible: 1
+PASS X.7 | coach ajeno: no puede leer ni actuar sobre la propuesta de otro atleta | esperado: true | observado: true
+PASS X.8 | dos FULFILL simultáneos (atleta y coach) y un reintento: una sola versión creada, el resto recibe la existente | esperado: 1/false/1 | observado: 1/false/1
+PASS X.9 | coach Élite (EN, móvil): tarea y «How it was calculated» en inglés | esperado: READY/true | observado: READY/true
+PASS X.10 | Disciplina (F3; camino antiguo retirado) registra hoy un plan semanal de 7 días (3 comidas del día resuelto) | esperado: EFFECTIVE/2026-12-08/3/3/null/<uuid> | observado: EFFECTIVE/2026-12-08/3/3/null/<uuid>
+PASS X.11 | reevaluación aprobada en la interfaz: nueva revisión, su propuesta queda lista sin pasos extra y la anterior se reemplaza | esperado: 2/READY/true | observado: 2/READY/true
+PASS X.12 | interrupción tras guardar: la respuesta queda guardada (200), la propuesta de esa revisión PENDING y sin borrador | esperado: 200/pollo, pavo, arroz, avena, aceite de oliva, banano, brócoli/1/PENDING/0 | observado: 200/pollo, pavo, arroz, avena, aceite de oliva, banano, brócoli/1/PENDING/0
+PASS X.12b | al volver a abrir la app se recupera sola: un único FULFILL creado, READY, una versión y la respuesta intacta; abrirla otra vez no repite nada | esperado: READY/1/true/READY/1/1/true | observado: READY/1/true/READY/1/1/true
+PASS X.13 | cambio de objetivo aprobado en la interfaz: nueva revisión con la última actividad declarada (HIGH, 5), su revisión y fecha de origen; propuesta lista y el coach la ve pendiente de confirmar | esperado: 2/HIGH/5/1/true/READY/SURVEY_INHERITED/1/true | observado: 2/HIGH/5/1/true/READY/SURVEY_INHERITED/1/true
+PASS X.13b | el atleta confirma la actividad heredada en su interfaz: queda registrada (rol, fecha y revisión de origen) sin nueva revisión | esperado: 200/OWNER/1/true/2 | observado: 200/OWNER/1/true/2
+PASS X.14 | el atleta cambia solo su actividad: nueva revisión (LIGHT, 2) sin procedencia heredada, resto de respuestas intacto, propuesta nueva lista y la anterior reemplazada | esperado: READY/200/3/LIGHT/2/false/true/READY/SUPERSEDED | observado: READY/200/3/LIGHT/2/false/true/READY/SUPERSEDED
+PASS X.15 | sin actividad previa no se inventa; sin zona del plan el coach no prepara en silencio: su ficha exige confirmar la zona | esperado: null/PENDING/false/false/true | observado: null/PENDING/false/false/true
+PASS X.15b | al abrir la app la ficha pide solo la actividad; el atleta aporta solo esos datos en su interfaz: nueva revisión (origen «datos que faltaban», cuestionario vigente) con el resto intacto y propuesta lista con la zona de su dispositivo | esperado: REVIEW_REQUIRED/activityLevel/activityLevel,trainingSessions/2/activityLevel,trainingSessions/200/3/MODERATE/3/MISSING_UPDATE:2/2/true/READY/ATHLETE_DEVICE | observado: REVIEW_REQUIRED/activityLevel/activityLevel,trainingSessions/2/activityLevel,trainingSessions/200/3/MODERATE/3/MISSING_UPDATE:2/2/true/READY/ATHLETE_DEVICE
+PASS G.escritorio | 7 perfiles × 4 apps (escritorio): acceso solo donde corresponde y bloqueo esperado en el resto | esperado: 0 | observado: 0
+PASS G.movil | 7 perfiles × 4 apps (movil): acceso solo donde corresponde y bloqueo esperado en el resto | esperado: 0 | observado: 0
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, avisos, programas, planes, diarios y audit_logs QA | esperado: 0/0/0/0/0/0/0/0 | observado: 0/0/0/0/0/0/0/0
+RESUMEN F2 E2E ALOJADA f2ab9185: 41 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f2-hosted-f2ab9185.json
+exit=0
+
+=== f1 (with-review-keys, revisión tmavvpogmyhecocmhrtz)
+PASS G0 | claves y URL corresponden solo a genesis-f5-review | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+PASS K0 | paquete de F1: apunta a revisión, sin el ref de producción, sin compuertas en el entorno ni archivos .env | esperado: true/false/0/0 | observado: true/false/0/0
+PASS S0 | datos QA: Super Admin, 3 coaches (Ignición, Evolución, Élite) y 5 atletas | esperado: 4/5 | observado: 4/5
+PASS A.1 | selector de objetivo: los 4 códigos como valor, etiquetas en español y sin preselección | esperado: MAINTENANCE,MUSCLE_GAIN,RECOMPOSITION,FAT_LOSS|Equilibrio / mantenimiento| | observado: MAINTENANCE,MUSCLE_GAIN,RECOMPOSITION,FAT_LOSS|Equilibrio / mantenimiento|
+PASS A.2 | alta sin fotos completada por la Edge real enviando el código MAINTENANCE | esperado: 200/MAINTENANCE | observado: 200/MAINTENANCE
+PASS A.3 | perfil guardado con el código (sin traducir) y sin rutas de fotos | esperado: MAINTENANCE/true/0 | observado: MAINTENANCE/true/0
+PASS B.1 | selector en inglés con los mismos códigos | esperado: Fat loss while preserving muscle|FAT_LOSS | observado: Fat loss while preserving muscle|FAT_LOSS
+PASS B.2 | Storage recibió la foto comprimida: tipo de contenido, extensión y bytes coherentes | esperado: true | observado: true
+PASS B.3 | objeto ≤ 1080 px de lado mayor, proporción conservada y mucho menor que el original (5,3 MB) | esperado: true | observado: true
+PASS B.4 | alta completada con la foto declarada y el objetivo FAT_LOSS | esperado: 200/FAT_LOSS/true | observado: 200/FAT_LOSS/true
+PASS C.1 | el coach ve el objetivo vigente legible y solicita la revisión | esperado: Equilibrio / mantenimiento/200 | observado: Equilibrio / mantenimiento/200
+PASS C.2 | el atleta no puede proponer su mismo objetivo y envía MUSCLE_GAIN como código | esperado: MAINTENANCE/MUSCLE_GAIN | observado: MAINTENANCE/MUSCLE_GAIN
+PASS C.3 | mientras se revisa, el objetivo vigente se conserva | esperado: MAINTENANCE | observado: MAINTENANCE
+PASS C.4 | aprobación del coach: objetivo MUSCLE_GAIN, historial con el anterior y etiqueta legible en la ficha | esperado: MUSCLE_GAIN/MAINTENANCE→MUSCLE_GAIN/Ganancia muscular | observado: MUSCLE_GAIN/MAINTENANCE→MUSCLE_GAIN/Ganancia muscular
+PASS C.5 | el coach reabre la encuesta (RPC; en la interfaz el único canal es «Actualizar evaluación») sin tocar el objetivo | esperado: 0/true | observado: 0/true
+PASS C.5b | recalibración heredada: objetivo legible de solo lectura y sin reescribirlo al guardar | esperado: Ganancia muscular/MUSCLE_GAIN→MUSCLE_GAIN | observado: Ganancia muscular/MUSCLE_GAIN→MUSCLE_GAIN
+PASS C.6 | encuesta reabierta: el objetivo aparece legible (no MUSCLE_GAIN) y la respuesta se guarda | esperado: Ganancia muscular/200 | observado: Ganancia muscular/200
+PASS C.7 | responder la encuesta no cambia el objetivo vigente | esperado: MUSCLE_GAIN | observado: MUSCLE_GAIN
+PASS D.1 | reevaluación desde la interfaz con el objetivo legible precargado | esperado: Ganancia muscular/PENDING_ATHLETE | observado: Ganancia muscular/PENDING_ATHLETE
+PASS D.2 | tras aprobarla: nueva revisión de encuesta, historial de objetivos intacto y objetivo sin cambios | esperado: 4/1/MUSCLE_GAIN | observado: 4/1/MUSCLE_GAIN
+PASS E.1 | la interfaz anterior (texto heredado) sigue pudiendo dar de alta: Edge 200 y el texto se guarda tal cual | esperado: 200/Recomposición | observado: 200/Recomposición
+PASS E.2 | El Arquitecto muestra el plan aprobado (2050 kcal) sin recalcular ni pedir revisión | esperado: 2050/0 | observado: 2050/0
+PASS E.3 | el coach ve el valor heredado legible, la marca «por aclarar» y cómo aclararlo | esperado: true | observado: true
+PASS E.4 | tras abrir app, ficha y nutrición: objetivo y plan aprobados intactos | esperado: true | observado: true
+PASS F.1 | foto de comida: comprimida (≤ 720 px), en Storage y visible de nuevo por URL firmada | esperado: true | observado: true
+PASS F.2 | informe de progreso: 3 fotos comprimidas (≤ 1080 px), tipo coherente y peso guardado | esperado: true | observado: true
+PASS F.3 | el coach Élite recupera desde Storage privado la foto del alta y las 3 de progreso | esperado: true | observado: true
+PASS G.escritorio | 7 perfiles × 4 apps (escritorio): acceso solo donde corresponde y bloqueo esperado en el resto | esperado: 0 | observado: 0
+PASS G.movil | 7 perfiles × 4 apps (movil): acceso solo donde corresponde y bloqueo esperado en el resto | esperado: 0 | observado: 0
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+PASS Z | limpieza: 0 cuentas, perfiles, avisos, programas, fotos, diarios, audit_logs y objetos QA | esperado: 0/0/0/0/0/0/0/0/0 | observado: 0/0/0/0/0/0/0/0/0
+  limpieza: 5 objetos QA borrados por la API de Storage
+RESUMEN F1 E2E ALOJADA f1c1a605: 32 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f1-hosted-f1c1a605.json
+exit=0
+
+=== onboarding (with-review-keys, revisión tmavvpogmyhecocmhrtz)
+PASS G0 | claves y URL corresponden solo a genesis-f5-review | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+PASS K0 | paquete candidato: apunta a revisión, sin el ref de producción, sin compuertas en el entorno de compilación ni archivos .env | esperado: true/false/0/0 | observado: true/false/0/0
+PASS S0 | datos QA: 2 coaches Evolución (uno con código propio) y 5 atletas sin alta | esperado: 2/5 | observado: 2/5
+PASS A0.1 | navegador: alta omitiendo fotos (aviso «0/3», photosDeferred, 3 rutas nulas, 200 OK, plan Evolución) | esperado: true/true/null,null,null/200/true/EVOLUCION | observado: true/true/null,null,null/200/true/EVOLUCION
+PASS A0.2 | perfil confirmado (también por la sesión del atleta), asignado al coach con plan Evolución, en Sala de Espera (sin programa hasta que el coach lo active) y semana 0 con peso y sin rutas | esperado: true/true/true/EVOLUCION/0/1:80:null,null,null | observado: true/true/true/EVOLUCION/0/1:80:null,null,null
+PASS A1.1 | navegador: foto subida a la carpeta propia (Storage 200) y alta con esa foto (aviso «1/3», 200 OK) | esperado: true/true/true/null,null/200/true | observado: true/true/true/null,null/200/true
+PASS A1.2 | semana 0 con la ruta de la foto propia y el objeto presente en el bucket privado; perfil asignado | esperado: true/null,null/1/true | observado: true/null,null/1/true
+PASS F.1 | Storage: otro atleta no puede subir a la carpeta ajena, ni firmar ni descargar la foto ajena | esperado: true/true/true | observado: true/true/true
+PASS F.2 | Edge real: alta declarando la foto de otro atleta rechazada (400 FRONT_PHOTO_PATH_OWNERSHIP_INVALID), sin alta ni programa | esperado: 400/FRONT_PHOTO_PATH_OWNERSHIP_INVALID/false/0 | observado: 400/FRONT_PHOTO_PATH_OWNERSHIP_INVALID/false/0
+PASS F.3 | coach ajeno: 0 perfiles, sin acceso a la foto y sin avisos | esperado: 0/true/0 | observado: 0/true/0
+PASS I.1 | el coach crea una invitación nominal por su RPC (sin la compuerta de interfaz): PENDING, Evolución | esperado: PENDING/EVOLUCION/true | observado: PENDING/EVOLUCION/true
+PASS I.2 | Edge real: el invitado resuelve y completa el alta sin fotos; invitación ACCEPTED; asignado al coach | esperado: 200/200/EVOLUCION/ACCEPTED/true | observado: 200/200/EVOLUCION/ACCEPTED/true
+PASS I.3 | navegador: otra cuenta con el código nominal ya usado recibe el rechazo y no avanza del paso 1 | esperado: true/true/true | observado: true/true/true
+  rechazo observado en la interfaz: HTTP 404 INVITE_NOT_FOUND
+PASS I.4 | Edge real: completar el alta con la invitación ya consumida se rechaza (404 INVALID_OR_UNAUTHORIZED_INVITE_CODE), sin alta | esperado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false | observado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false
+PASS C.0 | panel del coach sin «Invitar atleta» (compuerta de invitaciones apagada en el paquete) | esperado: 0 | observado: 0
+PASS C.1 | navegador: el coach recibe 3 avisos legibles con el número real de fotos (0/3, 1/3, 0/3) y sin texto mal codificado | esperado: 3/true/true/true/false | observado: 3/true/true/true/false
+PASS C.2 | avisos en la base vistos por el coach: 3 NEW_ATHLETE con título «¡Nuevo Atleta…» bien codificado | esperado: 3/3/0 | observado: 3/3/0
+PASS C.3 | navegador: roster del coach con los 3 atletas dados de alta y sin los rechazados | esperado: true/true/true/false/false | observado: true/true/true/false/false
+PASS C.4 | ficha del atleta con 1 foto: «1/3», la foto de frente se carga (64 px) y perfil y espalda sin foto | esperado: 1/3/64/true/true | observado: 1/3/64/true/true
+PASS C.5a | navegador: el coach activa el programa desde la ficha (capacidad «0 / 15», solo planes vendibles sin Élite, RPC 200, «Vigente», programa Evolución activo) | esperado: true/true/true/0/200/active/1:EVOLUCION:ACTIVE | observado: true/true/true/0/200/active/1:EVOLUCION:ACTIVE
+PASS C.5 | ficha del atleta sin fotos: «0/3» y las tres vistas sin foto | esperado: 0/3/true/true/true | observado: 0/3/true/true/true
+PASS C.6 | límite por plan tras activar: Evolución 1 de 15 activos (14 libres); las altas en Sala de Espera no consumen plaza | esperado: EVOLUCION/15/1/14 | observado: EVOLUCION/15/1/14
+PASS C.7 | servidor: un coach Evolución no puede activar un programa Élite (rechazo y sin programa) | esperado: true/0 | observado: true/0
+  rechazo Élite observado: GENESIS_PROGRAM_PACKAGE_NOT_AUTHORIZED
+PASS T.1 | Trainer Pro (atleta Evolución) en el paquete candidato: modo v1, sin omitir, omitir restantes ni sustituciones | esperado: true/0/0/0 | observado: true/0/0/0
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+  limpieza: 1 objetos QA borrados por la API de Storage
+PASS Z | limpieza: 0 cuentas, usuarios, perfiles, preferencias, avisos, programas, fotos, invitaciones, borradores, audit_logs y objetos QA; total de cuentas igual al inicial | esperado: 0/0/0/0/0/0/0/0/0/0/0/23 | observado: 0/0/0/0/0/0/0/0/0/0/0/23
+RESUMEN ALTA E2E ALOJADA alt9dbb01: 27 PASS, 0 FAIL. Evidencia: .lab/review-evidence/onboarding-hosted-alt9dbb01.json
+exit=0

@@ -1,0 +1,123 @@
+Instantáneas de solo lectura de revisión (.lab/f75/snap.mjs: recuento y md5 por tabla de public/private, auth.users, auth.identities, storage; huella del catálogo; md5 de las cuentas protegidas).
+
+s0-before-ee36: 2026-12-09T17:59:57.998Z · 71 tablas · 1493 filas · historial 106 (20261209010000) · fn_hash 32e3e2e7f8180d678a3b0e524f08424e · protegidas 13, sesiones 15
+s6-after-batch: 2026-12-09T18:13:48.473Z · 71 tablas · 1487 filas · historial 106 (20261209010000) · fn_hash 32e3e2e7f8180d678a3b0e524f08424e · protegidas 13, sesiones 15
+s7-before-coach: 2026-12-09T18:19:44.198Z · 71 tablas · 1487 filas · historial 106 (20261209010000) · fn_hash 32e3e2e7f8180d678a3b0e524f08424e · protegidas 13, sesiones 15
+s9-after-cleanup: 2026-12-09T18:39:21.027Z · 71 tablas · 1498 filas · historial 106 (20261209010000) · fn_hash 32e3e2e7f8180d678a3b0e524f08424e · protegidas 13, sesiones 15
+s11-after-protected: 2026-12-09T18:49:19.830Z · 71 tablas · 1498 filas · historial 106 (20261209010000) · fn_hash 32e3e2e7f8180d678a3b0e524f08424e · protegidas 13, sesiones 15
+
+== s0-before-ee36 → s1-after-ee36-reset: reinicio de un atleta (f75-review-ee36-1)
+  ≠ athlete_photos: filas 1 → 0
+  ≠ athlete_programs: filas 6 → 5
+  ≠ athlete_training_sessions: filas 2 → 1
+  ≠ athletes_profile: filas 10 → 10
+  ≠ audit_logs: filas 12 → 14
+  ≠ private.training_exercise_facts: filas 8 → 1
+  ≠ private.training_exercise_occurrences: filas 7 → 0
+  ≠ storage.objects: filas 6 → 3
+tablas con cambios: 8/71 · catálogo idéntico · historial 106→106 · cuentas protegidas: idénticas (sesiones 15→15)
+
+== s1-after-ee36-reset → s2-after-ee36-restore: restauración (f75-review-ee36-restore-1)
+  ≠ athlete_photos: filas 0 → 1
+  ≠ athlete_programs: filas 5 → 6
+  ≠ athlete_training_sessions: filas 1 → 2
+  ≠ athletes_profile: filas 10 → 10
+  ≠ audit_logs: filas 14 → 16
+  ≠ private.training_exercise_facts: filas 1 → 8
+  ≠ private.training_exercise_occurrences: filas 0 → 7
+  ≠ storage.objects: filas 3 → 6
+tablas con cambios: 8/71 · catálogo idéntico · historial 106→106 · cuentas protegidas: idénticas (sesiones 15→15)
+
+== s0-before-ee36 → s2-after-ee36-restore: estado original frente a restaurado
+  ≠ audit_logs: filas 12 → 16
+tablas con cambios: 1/71 · catálogo idéntico · historial 106→106 · cuentas protegidas: idénticas (sesiones 15→15)
+
+== s2-after-ee36-restore → s3-after-ee36-reset2: segundo reinicio (f75-review-ee36-2)
+  ≠ athlete_photos: filas 1 → 0
+  ≠ athlete_programs: filas 6 → 5
+  ≠ athlete_training_sessions: filas 2 → 1
+  ≠ athletes_profile: filas 10 → 10
+  ≠ audit_logs: filas 16 → 18
+  ≠ private.training_exercise_facts: filas 8 → 1
+  ≠ private.training_exercise_occurrences: filas 7 → 0
+  ≠ storage.objects: filas 6 → 3
+tablas con cambios: 8/71 · catálogo idéntico · historial 106→106 · cuentas protegidas: idénticas (sesiones 15→15)
+
+== s3-after-ee36-reset2 → s4-after-gate-browser: verificación del cuestionario en el navegador (base y candidata)
+  ≠ athlete_onboarding_drafts: filas 0 → 1
+tablas con cambios: 1/71 · catálogo idéntico · historial 106→106 · cuentas protegidas: idénticas (sesiones 15→15)
+
+== s5-before-batch → s6-after-batch: reinicio del lote de 9 atletas (f75-review-lote-1)
+  ≠ athlete_programs: filas 5 → 0
+  ≠ athlete_training_sessions: filas 1 → 0
+  ≠ athletes_profile: filas 10 → 10
+  ≠ audit_logs: filas 18 → 36
+  ≠ daily_logs: filas 1 → 0
+  ≠ private.training_exercise_facts: filas 1 → 0
+  ≠ private.womens_performance_checkins: filas 1 → 0
+  ≠ private.womens_performance_shares: filas 1 → 0
+  ≠ system_notifications: filas 9 → 8
+tablas con cambios: 9/71 · catálogo idéntico · historial 106→106 · cuentas protegidas: idénticas (sesiones 15→15)
+
+== s7-before-coach → s8-after-coach: alta nueva y qué recibe el coach (corrida fallida 3f4668 + reinicio f75-review-ee36-3 + corrida 8e492f)
+  ≠ athlete_nutrition_meal_items: filas 0 → 168
+  ≠ athlete_nutrition_meals: filas 0 → 42
+  ≠ athlete_nutrition_plan_versions: filas 0 → 2
+  ≠ athlete_nutrition_plans: filas 0 → 2
+  ≠ athlete_onboarding_drafts: filas 1 → 0
+  ≠ athlete_photos: filas 0 → 5
+  ≠ athlete_programs: filas 0 → 5
+  ≠ athletes_profile: filas 10 → 10
+  ≠ audit_logs: filas 36 → 38
+  ≠ coach_athlete_invitations: filas 0 → 6
+  ≠ private.nutrition_proposals: filas 0 → 4
+  ≠ private.nutrition_survey_answers: filas 0 → 4
+  ≠ private.nutrition_survey_requests: filas 0 → 5
+  ≠ private.pilot_nutrition_baselines: filas 0 → 2
+  ≠ system_notifications: filas 8 → 28
+  ≠ user_preferences: filas 1 → 5
+tablas con cambios: 16/71 · catálogo idéntico · historial 106→106 · cuentas protegidas: idénticas (sesiones 15→15)
+
+== s8-after-coach → s9-after-cleanup: limpieza: reinicio f75-review-casos-1 y residuos compartidos por id
+  ≠ athlete_nutrition_meal_items: filas 168 → 0
+  ≠ athlete_nutrition_meals: filas 42 → 0
+  ≠ athlete_nutrition_plan_versions: filas 2 → 0
+  ≠ athlete_nutrition_plans: filas 2 → 0
+  ≠ athlete_photos: filas 5 → 0
+  ≠ athlete_programs: filas 5 → 0
+  ≠ athletes_profile: filas 10 → 10
+  ≠ audit_logs: filas 38 → 48
+  ≠ coach_athlete_invitations: filas 6 → 0
+  ≠ private.nutrition_proposals: filas 4 → 0
+  ≠ private.nutrition_survey_answers: filas 4 → 0
+  ≠ private.nutrition_survey_requests: filas 5 → 0
+  ≠ private.pilot_nutrition_baselines: filas 2 → 0
+  ≠ system_notifications: filas 28 → 8
+  ≠ user_preferences: filas 5 → 1
+tablas con cambios: 15/71 · catálogo idéntico · historial 106→106 · cuentas protegidas: idénticas (sesiones 15→15)
+
+== s7-before-coach → s9-after-cleanup: antes de los casos frente a después de la limpieza
+  ≠ athlete_onboarding_drafts: filas 1 → 0
+  ≠ audit_logs: filas 36 → 48
+tablas con cambios: 2/71 · catálogo idéntico · historial 106→106 · cuentas protegidas: idénticas (sesiones 15→15)
+
+== s9-after-cleanup → s10-final: cuestionario del lote completo en el navegador y borrado de sus 10 borradores
+tablas con cambios: 0/71 · catálogo idéntico · historial 106→106 · cuentas protegidas: idénticas (sesiones 15→15)
+
+== s10-final → s11-after-protected: cuentas protegidas en el navegador
+tablas con cambios: 0/71 · catálogo idéntico · historial 106→106 · cuentas protegidas: idénticas (sesiones 15→15)
+
+== s0-before-ee36 → s11-after-protected: efecto total de F7.5 en revisión
+  ≠ athlete_photos: filas 1 → 0
+  ≠ athlete_programs: filas 6 → 0
+  ≠ athlete_training_sessions: filas 2 → 0
+  ≠ athletes_profile: filas 10 → 10
+  ≠ audit_logs: filas 12 → 48
+  ≠ daily_logs: filas 1 → 0
+  ≠ private.training_exercise_facts: filas 8 → 0
+  ≠ private.training_exercise_occurrences: filas 7 → 0
+  ≠ private.womens_performance_checkins: filas 1 → 0
+  ≠ private.womens_performance_shares: filas 1 → 0
+  ≠ storage.objects: filas 6 → 3
+  ≠ system_notifications: filas 9 → 8
+tablas con cambios: 12/71 · catálogo idéntico · historial 106→106 · cuentas protegidas: idénticas (sesiones 15→15)

@@ -6,7 +6,9 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { invokeAthleteBoundary } from '../services/athleteBoundaryService';
 import { clearStashedInviteCode, isCoachAthleteInvitationsEnabled, takeStashedInviteCode } from '../utils/invitationFlags';
-import { goalLabel, goalNeedsClarification, goalOptions, preselectableGoalCode } from '../utils/goalContract.js';
+import { goalLabel, goalNeedsClarification, preselectableGoalCode } from '../utils/goalContract.js';
+import { goalCards, questionnaireText } from '../utils/questionnaireChoices.js';
+import { ChoiceCards } from '../components/questionnaire/QuestionnaireControls.jsx';
 import { preparePhotoForUpload, storageAttributesFor } from '../services/photoCompressionService.js';
 import { PhotoCompressionError, compressionErrorMessage } from '../utils/imageCompression.js';
 import {
@@ -15,7 +17,6 @@ import {
   Camera,
   CheckCircle2,
   Loader2,
-  LogOut,
   Scale,
 } from 'lucide-react';
 import {
@@ -25,6 +26,10 @@ import {
   kilogramsToPounds,
   poundsToKilograms,
 } from '../core/measurementUnits';
+import { BootTask } from '../components/session/BootIndicator.jsx';
+import { SignOutButton } from '../components/session/SessionUi.jsx';
+import { refreshIdentity } from '../session/sessionStore.js';
+import { enterPortalAfterOnboarding } from '../session/onboardingGate.js';
 
 const DRAFT_SAVE_DELAY_MS = 800;
 
@@ -339,11 +344,6 @@ export default function ClientOnboarding() {
     buildDraft,
   ]);
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    navigate('/');
-  };
-
   // Solo sube fotos ya preparadas (comprimidas y verificadas): extensión y tipo de contenido salen del archivo preparado.
   const uploadPhotoToStorage = async (file, viewName) => {
     const { extension: fileExt, contentType } = storageAttributesFor(file);
@@ -531,7 +531,7 @@ export default function ClientOnboarding() {
         uiText("✅ Contrato firmado y datos registrados con éxito. Redirigiendo a tu Portal...", locale)
       );
 
-      navigate('/client');
+      await enterPortalAfterOnboarding(navigate, { refresh: refreshIdentity });
     } catch (err) {
       console.error('Client onboarding error:', err);
       alert(uiText("❌ Error: ", locale) + err.message);
@@ -540,14 +540,7 @@ export default function ClientOnboarding() {
     }
   };
 
-  if (!draftReady) {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] text-white flex items-center justify-center p-4">
-        <div className="flex items-center gap-3 text-sm font-mono text-neutral-300">
-          <Loader2 size={18} className="animate-spin text-amber-500" />{uiText("Restaurando tu configuración segura...", locale)}</div>
-      </div>
-    );
-  }
+  if (!draftReady) return <BootTask name="athlete-onboarding" />;
 
   const stepTitle =
     step === 1
@@ -571,12 +564,11 @@ export default function ClientOnboarding() {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex items-center gap-1.5 text-xs text-neutral-400 hover:text-red-400 transition-colors font-mono bg-neutral-900/50 px-3 py-1.5 rounded-lg border border-neutral-800"
-          >
-            <LogOut size={14} />{uiText("Cerrar Sesión", locale)}</button>
+          <SignOutButton
+            showLabel
+            iconSize={14}
+            className="flex min-h-11 items-center gap-1.5 text-xs text-neutral-400 hover:text-red-400 transition-colors font-mono bg-neutral-900/50 px-3 py-1.5 rounded-lg border border-neutral-800"
+          />
         </div>
 
         <div className="text-center mb-4 relative z-10">
@@ -620,7 +612,7 @@ export default function ClientOnboarding() {
           className="space-y-5 relative z-10"
         >
           {step === 1 && (
-            <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-500">
+            <div className="space-y-4 genesis-enter">
               <div>
                 <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Código de Invitación del Coach", locale)}</label>
                 <input
@@ -711,7 +703,7 @@ export default function ClientOnboarding() {
           )}
 
           {step === 2 && (
-            <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-500">
+            <div className="space-y-4 genesis-enter">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">
@@ -771,21 +763,15 @@ export default function ClientOnboarding() {
                 )}
               </div>
 
-              <div>
-                <label htmlFor="onboarding-goal" className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Objetivo Físico", locale)}</label>
-                <select
-                  id="onboarding-goal"
-                  data-testid="onboarding-goal"
-                  required
-                  value={goal}
-                  onChange={(event) => { setGoal(event.target.value); setDraftGoalToClarify(null); }}
-                  className="w-full bg-black border border-neutral-800 rounded-xl p-3 text-sm text-white outline-none focus:border-amber-500"
-                >
-                  <option value="" disabled>{uiText("Selecciona un objetivo", locale)}</option>
-                  {goalOptions(locale).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
+              {/* F7.4.B · Objetivo con tarjetas: los cuatro códigos de siempre, con explicación (también de «Recomposición corporal»)
+                  y sin preselección para un atleta nuevo; un borrador guardado se restaura igual que antes (preselectableGoalCode). */}
+              <fieldset data-testid="onboarding-goal" data-q-value={goal} className="m-0 min-w-0 border-0 p-0">
+                <legend className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Objetivo Físico", locale)}</legend>
+                <p className="mb-2 text-xs text-neutral-400">{questionnaireText(locale).goalHint}</p>
+                <ChoiceCards name="onboarding-goal" options={goalCards(locale)} value={goal} required layout="grid"
+                  onChange={(value) => { setGoal(value); setDraftGoalToClarify(null); }} />
                 {draftGoalToClarify && <p role="note" className="mt-2 text-xs text-neutral-300">{uiText("Tu borrador anterior indicaba: ", locale)}«{goalLabel(draftGoalToClarify, locale)}»{uiText(". Elige el objetivo que mejor lo describe.", locale)}</p>}
-              </div>
+              </fieldset>
 
               <div>
                 <label className="text-[10px] uppercase font-bold text-neutral-500 block mb-1">{uiText("Lesiones o Patologías (Opcional)", locale)}</label>
@@ -813,7 +799,7 @@ export default function ClientOnboarding() {
           )}
 
           {step === 3 && (
-            <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-500">
+            <div className="space-y-5 genesis-enter">
               <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex items-start gap-3">
                 <AlertTriangle
                   size={20}
@@ -878,7 +864,7 @@ export default function ClientOnboarding() {
           )}
 
           {step === 4 && (
-            <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-500">
+            <div className="space-y-5 genesis-enter">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 rounded-xl bg-neutral-900 flex items-center justify-center border border-neutral-700">
                   <Scale className="text-white" size={20} />

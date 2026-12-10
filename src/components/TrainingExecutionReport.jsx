@@ -15,7 +15,7 @@ const NO_RECORD = 'Sin registro';
 const Cell = ({ cell, unit, testId, setState }) => {
   const { locale } = useLocale();
   if (setState === 'SKIPPED') {
-    return <span data-testid={testId} data-state="skipped" className="text-amber-300 font-bold">{uiText("Omitida", locale)}</span>;
+    return <span data-testid={testId} data-state="skipped" className="genesis-text-warning font-bold">{uiText("Omitida", locale)}</span>;
   }
   if (setState === 'UNREADABLE') {
     return <span data-testid={testId} data-state="unreadable" className="text-red-300 italic">{uiText("No interpretable", locale)}</span>;
@@ -70,7 +70,7 @@ function SessionDetail({ report }) {
       {report.status === 'NO_DETAIL' && (
         <p
           data-testid="no-detail"
-          className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[10px] font-mono text-amber-300"
+          className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[10px] font-mono genesis-text-warning"
         >{uiText("Sesión finalizada sin series registradas", locale)}</p>
       )}
 
@@ -135,7 +135,7 @@ function SessionDetail({ report }) {
           )}
 
           {exercise.unassociated.length > 0 && (
-            <div data-testid={`unassociated-${exercise.index}`} className="mt-3 text-[10px] font-mono text-amber-300">
+            <div data-testid={`unassociated-${exercise.index}`} className="mt-3 text-[10px] font-mono genesis-text-warning">
               {exercise.unassociated.map((cells, i) => (
                 <p key={i}>{uiText("Dato sin serie asociable: peso ", locale)}{cells.weight.state === 'RECORDED' ? `${cells.weight.value}${unit ? ` ${unit}` : ''}` : NO_RECORD}
                   {' · '}{uiText("reps ", locale)}{cells.reps.state === 'RECORDED' ? cells.reps.value : NO_RECORD}
@@ -146,15 +146,15 @@ function SessionDetail({ report }) {
           )}
 
           {exercise.limitations.map((text) => (
-            <p key={text} className="mt-2 text-[9px] font-mono text-amber-300">{text}</p>
+            <p key={text} className="mt-2 text-[9px] font-mono genesis-text-warning">{text}</p>
           ))}
         </div>
       ))}
 
       {report.orphans.map((orphan, index) => (
         <div key={`${orphan.label}-${index}`} data-testid="orphan" className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
-          <h4 className="text-xs font-bold text-amber-300">{orphan.label}</h4>
-          <p className="mt-1 text-[9px] font-mono text-amber-300">{orphan.reason}</p>
+          <h4 className="text-xs font-bold genesis-text-warning">{orphan.label}</h4>
+          <p className="mt-1 text-[9px] font-mono genesis-text-warning">{orphan.reason}</p>
           {orphan.sets.map((set, i) => (
             <p key={i} className="mt-1 text-[10px] font-mono text-neutral-300">{uiText("Serie ", locale)}{set.setNumber ?? '—'}{uiText(": peso ", locale)}{set.weight.state === 'RECORDED' ? `${set.weight.value}${unit ? ` ${unit}` : ''}` : NO_RECORD}
               {' · '}{uiText("reps ", locale)}{set.reps.state === 'RECORDED' ? set.reps.value : NO_RECORD}
@@ -175,7 +175,7 @@ function SessionDetail({ report }) {
  * historial existente y los permisos actuales (RLS); no escribe nada. El estado se asocia al atleta cargado
  * para que, al cambiar de atleta, nunca se muestre el historial del anterior.
  */
-export default function TrainingExecutionReport({ athleteId, userId, coachId, weighIns, unitSystem, onOpenTraining = null }) {
+export default function TrainingExecutionReport({ athleteId, userId, coachId, weighIns, unitSystem, onOpenTraining = null, brandInstagram = null }) {
   const { locale } = useLocale();
   const [state, setState] = useState({ key: null, status: 'loading', sessions: [] });
   const [expanded, setExpanded] = useState(null);
@@ -285,6 +285,7 @@ export default function TrainingExecutionReport({ athleteId, userId, coachId, we
         measurement={measurement}
         trainingStatus={current.status}
         onOpenTraining={onOpenTraining}
+        brandInstagram={brandInstagram}
       />
 
       {reports.length > 0 && (
@@ -342,7 +343,7 @@ export default function TrainingExecutionReport({ athleteId, userId, coachId, we
                     {formatLocalDate(report.localDate,locale)}{sessionTime(report)}{uiText(" · Día ", locale)}{report.routineDay ?? '—'}
                     {report.routineTitle ? ` · ${report.routineTitle}` : ''}
                   </span>
-                  <span className={`text-[9px] font-mono ${report.status === 'NO_DETAIL' ? 'text-amber-300' : 'text-neutral-500'}`}>
+                  <span className={`text-[9px] font-mono ${report.status === 'NO_DETAIL' ? 'genesis-text-warning' : 'text-neutral-500'}`}>
                     {report.status === 'NO_DETAIL' ? uiText("Sesión finalizada sin series registradas", locale) : uiText("Con series registradas", locale)}
                   </span>
                 </button>

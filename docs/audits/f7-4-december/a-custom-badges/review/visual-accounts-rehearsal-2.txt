@@ -1,0 +1,30 @@
+== 15:49:34 prepare (HEAD b4400af)
+F7.4 visual · preparando la corrida f74v37c47b en revisión (tmavvpogmyhecocmhrtz.supabase.co)
+  ✓ V.1 política B: Élite, Evolución e Ignición con plaza elegibles; «sin plaza» no elegible; el atleta del otro coach no aparece · política ASSIGNED_ACTIVE_ANY_PLAN · 7 atletas · sin plaza: NO_ACTIVE_PROGRAM
+  ✓ V.2 siguiente paso: sv = SURVEY_PENDING, cd y re = COMPLETE_MISSING (el coach puede pedir «Actualizar evaluación» a re) · {"sv":"SURVEY_PENDING","cd":"COMPLETE_MISSING","re":"COMPLETE_MISSING"}
+  ✓ V.3 el atleta nuevo no tiene alta ni coach (entra directo al alta) · false/true
+F7.4 visual · 11 cuentas QA listas (f74v37c47b). Usuarios, contraseña y código en <repo>\.lab\f74\visual\credentials.local.txt
+exit=0
+== 15:50:04 exercise
+F7.4 visual · ensayo de datos: plantilla CREATED · entrega AWARDED · vista MARKED · reevaluación PENDING_ATHLETE
+  filas de F7.4 de la corrida: 1+1 (plantillas+entregas)
+exit=0
+== 15:50:21 cleanup
+F7.4 visual · limpieza de f74v37c47b: correcta · cuentas restantes 0 · tablas distintas de la instantánea inicial: ninguna
+  credentials.local.txt y run.json borrados.
+exit=0
+credenciales locales tras cleanup: no · run.json: no
+== 15:50:57 estado de revisión
+F7.4 revisión · estado del catálogo: f74
+  huella 257|82|47|67|32e3e2e7f8180d678a3b0e524f08424e|e0995e2c01eea2db2a1e02e48b615382|5f72238015d93312b4eb4e34d46b75a7|7f9fb3ee301cab6d042932913af64371|994287aa7c68d6e1441d489952782e4e|2bbb1c887947d7f91bc21da96ae602cb
+  versiones previa/F7.4 registradas: 20261207010000,20261209010000 · historial: 106 (última 20261209010000) · cuentas f0-* residuales: 0
+  tablas F7.4: sí · RPC F7.4: sí · archivo private.f74_archive_*: no
+exit=0
+F7.4 · instantánea comparada con la de 2026-12-09T14:26:39.325Z:
+  tablas previas: 70 · con cambios: ninguna
+  tablas nuevas: ninguna
+  cron: igual
+  huella del catálogo: igual (f74)
+exit=0
+cuentas QA sintéticas (f0-*@example.test, qa-*@example.com/.test): 19
+exit=0

@@ -1,0 +1,31 @@
+F3 · concurrencia de Disciplina «Hoy» · Docker local genesis-f4
+
+▶ 1. Dos dispositivos, misma comida y misma revisión esperada
+  ✓ 1.1   A (móvil) declara REALIZADO con la transacción abierta
+  ✓ 1.2   B (escritorio) espera el bloqueo del día que retiene A
+  ✓ 1.3   al confirmar A, B recibe conflicto (su edición es obsoleta y no pisa) · GENESIS_DISCIPLINE_CONFLICT
+  ✓ 1.4   queda una sola declaración: la de A, revisión 1 · [["REALIZADO",1]]
+
+▶ 2. Doble clic / reintento simultáneo con el mismo request_id
+  ✓ 2.1   una petición se aplica y la otra se devuelve como repetición · false/true
+  ✓ 2.2   un solo evento y revisión del día 1 · eventos=1 rev=1
+
+▶ 3. Ítems distintos a la vez (comida 1 y comida 2, revisión 0)
+  ✓ 3.1   ambos se aplican sin conflicto ni interbloqueo · false/false
+  ✓ 3.2   dos declaraciones con su identidad y revisión del día 2 · rev=2
+
+▶ 4. Petición retrasada que llega después de un cambio más nuevo
+  ✓ 4.1   el reintento retrasado se reconoce como repetición y no sustituye el estado más reciente · [["{\"sub\":\"<uuid>\",\"role\":\"authenticated\",\"aal\":\"aal1\",\"session_id\":\"<uuid>\"}"],["RESULT","true"]] NO_REALIZADO
+
+▶ 5. Caminos antiguos frente a una escritura F3 en curso (F3.1: retirados)
+  ✓ 5.1   con F3 en curso, el RPC antiguo (retirado) y el UPDATE directo (sin permiso) se rechazan al momento, sin esperar el bloqueo · GENESIS_DISCIPLINE_LEGACY_WRITE_RETIRED/HINT:  Grant the required privileges to the current role with: GRANT UPDATE ON public.daily_logs TO authenticated;
+  ✓ 5.2   al confirmar F3, el registro es el de F3 (revisión 1, agua 2), sin rastro de los caminos antiguos · {"rev":1,"water":2,"legacy":false}
+
+▶ 6. Lecturas simultáneas del día abierto
+  ✓ 6.1   dos lecturas a la vez capturan UNA sola instantánea de lo previsto · OPEN/OPEN contextos=1
+
+▶ 7. Carrera libre: dos dispositivos sobre la misma comida, 10 rondas
+  ✓ 7.1   en cada ronda exactamente uno gana y el otro recibe conflicto; sin interbloqueos · 10/10 · GENESIS_DISCIPLINE_CONFLICT/false false/GENESIS_DISCIPLINE_CONFLICT
+  ✗ Z     limpieza: 0 filas de prueba en public/private (solo el catálogo de referencia) · private.genesis_time_zone_names=1196
+
+F3 · concurrencia: 13/14 correctas.

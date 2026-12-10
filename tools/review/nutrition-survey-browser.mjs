@@ -6,6 +6,8 @@ import { randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { createNutritionPlanService, emptyDraftForm, emptyMeal, emptyItem } from '../../src/services/nutritionPlanService.js';
 import { assertServedCandidate, servedApp } from './served-app.mjs';
+// F7.4.B · Respuestas válidas para la interfaz base y para el cuestionario de selección (solo cambia cómo se responde).
+import { answer, send } from './questionnaire-ui.mjs';
 // GENESIS_APP_URL: candidata publicada en Cloudflare (revisión) en lugar de vite local; se verifica antes de crear cuentas QA.
 const SERVED = servedApp();
 if (SERVED) console.log(`paquete servido ${SERVED.host} · commit ${(await assertServedCandidate(SERVED)).commit}`);
@@ -75,8 +77,8 @@ try{
  const athletePage=await pageFor(ath);
  await athletePage.goto(app+'/client/arquitecto');
  await athletePage.getByRole('heading',{name:'Encuesta nutricional',exact:true}).waitFor();
- await athletePage.getByLabel('¿Qué objetivo quieres acordar con tu entrenador?').fill('Objetivo corregido QA');
- await athletePage.getByRole('button',{name:'Enviar respuestas al entrenador'}).click();
+ await answer(athletePage,'goal','¿Qué objetivo quieres acordar con tu entrenador?','Objetivo corregido QA');
+ await send(athletePage,{name:'Enviar respuestas al entrenador'});
  await athletePage.getByText('Respuestas enviadas al entrenador.',{exact:true}).waitFor();
  await athletePage.getByText('Arroz QA',{exact:true}).first().waitFor();
  const coachPage=await pageFor(coach);

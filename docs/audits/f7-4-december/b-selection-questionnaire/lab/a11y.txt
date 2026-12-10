@@ -1,0 +1,95 @@
+F7.4.B · accesibilidad del cuestionario en genesis-f7 · d95272f (870e0f)
+  · dark/es recorrido
+  · dark/en recorrido
+  · light/es recorrido
+  · light/en recorrido
+  ✓ N.onboarding     onboarding: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones · 5 controles y grupos con nombre
+  ✓ T.onboarding     onboarding: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.64:1 «Mantener tu peso y tu composición mientr» span.genesis-q__card-detail (light-es-desktop)
+  ✓ F.onboarding     onboarding: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado · 1 paradas; anillo mínimo 5.81:1; salida TEXTAREA
+  ✓ G.onboarding     onboarding: objetivos táctiles ≥ 44 px (opciones, campos y botones) · mínimo 65.8 px
+  ✓ O.onboarding     onboarding: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.onboarding     onboarding: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.onboarding     onboarding: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.onboarding     onboarding: el tema aplicado es el del coach en cada combinación
+  ✓ N.survey         survey: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones · 108 controles y grupos con nombre
+  ✓ T.survey         survey: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.17:1 «Revisar respuestas» button.genesis-q-button (light-es-desktop)
+  ✓ S.survey         survey: lo elegido se distingue con borde y marca ≥ 3:1 · mínimo 5.82:1 «Sigue igual» pill-face borde (light-es-desktop)
+  ✓ B.survey         survey: cada campo de texto se identifica por su borde o su relleno ≥ 3:1 · mínimo 5.65:1 «Otros alimentos (separad» campo borde (light-es-desktop)
+  ✓ F.survey         survey: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado · 74 paradas; anillo mínimo 5.81:1; salida BUTTON
+  ✓ G.survey         survey: objetivos táctiles ≥ 44 px (opciones, campos y botones) · mínimo 44 px
+  ✓ O.survey         survey: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.survey         survey: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.survey         survey: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.survey         survey: el tema aplicado es el del coach en cada combinación
+  ✓ N.survey-errors  survey-errors: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones · 108 controles y grupos con nombre
+  ✓ T.survey-errors  survey-errors: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.17:1 «Revisar respuestas» button.genesis-q-button (light-es-desktop)
+  ✓ S.survey-errors  survey-errors: lo elegido se distingue con borde y marca ≥ 3:1 · mínimo 5.82:1 «Sigue igual» pill-face borde (light-es-desktop)
+  ✓ B.survey-errors  survey-errors: cada campo de texto se identifica por su borde o su relleno ≥ 3:1 · mínimo 5.65:1 «Otros alimentos que pref» campo borde (light-es-desktop)
+  ✓ G.survey-errors  survey-errors: objetivos táctiles ≥ 44 px (opciones, campos y botones) · mínimo 44 px
+  ✓ O.survey-errors  survey-errors: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.survey-errors  survey-errors: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.survey-errors  survey-errors: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.survey-errors  survey-errors: el tema aplicado es el del coach en cada combinación
+  ✓ N.survey-filled  survey-filled: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones · 108 controles y grupos con nombre
+  ✓ T.survey-filled  survey-filled: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 4.65:1 «3 a 5 sesiones por semana» span.genesis-q__card-detail (light-es-desktop)
+  ✓ S.survey-filled  survey-filled: lo elegido se distingue con borde y marca ≥ 3:1 · mínimo 4.79:1 «Pollo» chip-face marca (light-es-desktop)
+  ✓ B.survey-filled  survey-filled: cada campo de texto se identifica por su borde o su relleno ≥ 3:1 · mínimo 5.65:1 «Otros alimentos (separad» campo borde (light-es-desktop)
+  ✓ F.survey-filled  survey-filled: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado · 73 paradas; anillo mínimo 5.81:1; salida BUTTON
+  ✓ G.survey-filled  survey-filled: objetivos táctiles ≥ 44 px (opciones, campos y botones) · mínimo 44 px
+  ✓ O.survey-filled  survey-filled: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.survey-filled  survey-filled: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.survey-filled  survey-filled: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.survey-filled  survey-filled: el tema aplicado es el del coach en cada combinación
+  ✓ N.summary        summary: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones · 6 controles y grupos con nombre
+  ✓ T.summary        summary: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 5.17:1 «Enviar respuestas al entrenador» button.genesis-q-button (light-es-desktop)
+  ✓ F.summary        summary: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado · 6 paradas; anillo mínimo 5.83:1; salida BUTTON
+  ✓ G.summary        summary: objetivos táctiles ≥ 44 px (opciones, campos y botones) · mínimo 44 px
+  ✓ O.summary        summary: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.summary        summary: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.summary        summary: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.summary        summary: el tema aplicado es el del coach en cada combinación
+  ✓ N.missing        missing: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones · 17 controles y grupos con nombre
+  ✓ T.missing        missing: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 4.65:1 «3 a 5 sesiones por semana» span.genesis-q__card-detail (light-es-desktop)
+  ✓ S.missing        missing: lo elegido se distingue con borde y marca ≥ 3:1 · mínimo 4.79:1 «Moderada3 a 5 sesiones p» card-face marca (light-es-desktop)
+  ✓ F.missing        missing: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado · 3 paradas; anillo mínimo 5.81:1; salida BUTTON
+  ✓ G.missing        missing: objetivos táctiles ≥ 44 px (opciones, campos y botones) · mínimo 44 px
+  ✓ O.missing        missing: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.missing        missing: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.missing        missing: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.missing        missing: el tema aplicado es el del coach en cada combinación
+  ✓ N.reassessment   reassessment: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones · 108 controles y grupos con nombre
+  ✓ T.reassessment   reassessment: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 4.65:1 «3 a 5 sesiones por semana» span.genesis-q__card-detail (light-es-desktop)
+  ✓ S.reassessment   reassessment: lo elegido se distingue con borde y marca ≥ 3:1 · mínimo 4.79:1 «Pollo» chip-face marca (light-es-desktop)
+  ✓ B.reassessment   reassessment: cada campo de texto se identifica por su borde o su relleno ≥ 3:1 · mínimo 5.66:1 «Otros alimentos (separad» campo borde (light-es-desktop)
+  ✓ F.reassessment   reassessment: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado · 55 paradas; anillo mínimo 5.17:1; salida SUMMARY
+  ✓ G.reassessment   reassessment: objetivos táctiles ≥ 44 px (opciones, campos y botones) · mínimo 44 px
+  ✓ O.reassessment   reassessment: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.reassessment   reassessment: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.reassessment   reassessment: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.reassessment   reassessment: el tema aplicado es el del coach en cada combinación
+  ✓ N.goal           goal: cada control y grupo tiene nombre accesible (árbol de Chromium), en las 8 combinaciones · 101 controles y grupos con nombre
+  ✓ T.goal           goal: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro · mínimo 4.65:1 «Reducir grasa corporal de forma gradual,» span.genesis-q__card-detail (light-es-desktop)
+  ✓ S.goal           goal: lo elegido se distingue con borde y marca ≥ 3:1 · mínimo 4.79:1 «Pérdida de grasa preserv» card-face marca (light-es-desktop)
+  ✓ B.goal           goal: cada campo de texto se identifica por su borde o su relleno ≥ 3:1 · mínimo 5.66:1 «Otros alimentos (separad» campo borde (light-es-desktop)
+  ✓ F.goal           goal: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) y el foco sale sin quedar atrapado · 77 paradas; anillo mínimo 5.17:1; salida SUMMARY
+  ✓ G.goal           goal: objetivos táctiles ≥ 44 px (opciones, campos y botones) · mínimo 44 px
+  ✓ O.goal           goal: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)
+  ✓ L.goal           goal: sin textos de interfaz del otro idioma y html lang correcto
+  ✓ M.goal           goal: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)
+  ✓ Θ.goal           goal: el tema aplicado es el del coach en cada combinación
+  ✓ K.errors         Enter en «Revisar» con todo vacío: aviso y el foco va a la primera pregunta con error (alimentos) · foods
+  ✓ K.space          Espacio marca casillas (Pollo y Arroz) · CHICKEN,RICE
+  ✓ K.none           Espacio en «Ninguna»: queda marcada y bloquea «Otra» · true:true
+  ✓ K.arrows         flechas dentro del grupo de tarjetas: Sedentaria → Moderada · SEDENTARY>MODERATE
+  ✓ K.quick          opciones rápidas: Espacio y flecha derecha (2 → 3) y la nota del límite compartido · 3 · SHARED_LIMIT
+  ✓ K.meals          comidas con Espacio (4) · 4
+  ✓ K.enter          Enter en «Revisar respuestas» abre el resumen con el foco en su título · true
+  ✓ K.edit           «Editar» con Enter vuelve al formulario con el foco en la primera pregunta del bloque · goal
+  ✓ K.back           «Volver a editar» con Enter devuelve el foco a «Revisar respuestas» · true
+  ✓ K.onboarding     alta: la tarjeta «Recomposición corporal» se elige y ninguna venía marcada · RECOMPOSITION
+  ✓ M.default        sin «reducir movimiento» las transiciones existen y son cortas (≤ 0,2 s) · 0.12
+  ✓ W.none           solo se mira y se elige: ninguna escritura del atleta (SAVE, SUBMIT, COMPLETE_MISSING, UPDATE_ACTIVITY…) · 300 llamadas RPC de lectura o preparación
+  ✓ W.boundary       alta: solo se simuló el borrador (GET/SAVE_ONBOARDING_DRAFT); lo demás siguió su camino normal · EVALUATE_BADGES (sin simular), GET_ONBOARDING_DRAFT, SAVE_ONBOARDING_DRAFT
+  ✓ CLEAN            limpieza: base del laboratorio idéntica a la instantánea inicial (todas las tablas, auth y storage; catálogo vacío otra vez)
+  ✓ PROD             ninguna petición a producción ni a revisión · 0
+F7.4.B · accesibilidad: 89/89 correctas · <repo>\.lab\f74\a11y\870e0f\f74-a11y-870e0f.json

@@ -1,0 +1,11 @@
+== 2026-12-09T12:29:35Z apply (ensayo)
+F7.4 · ensayo de aplicación en revisión: correcto y revertido (sha256 b2db1543f399…).
+  huella dentro del ensayo 257|82|47|67|32e3e2e7f8180d678a3b0e524f08424e|e0995e2c01eea2db2a1e02e48b615382|5f72238015d93312b4eb4e34d46b75a7|7f9fb3ee301cab6d042932913af64371|994287aa7c68d6e1441d489952782e4e|2bbb1c887947d7f91bc21da96ae602cb = estado f74 probado en Docker
+  filas de las tablas previas sin cambios dentro de la transacción; tablas nuevas: private.coach_badge_awards y private.coach_badge_templates (vacías); catálogo de revisión sin cambios después
+exit=0
+== 2026-12-09T12:29:45Z register (ensayo: debe negarse en la base)
+F0: ensayo de registro no superado: F74_REGISTER_CATALOG_NOT_TESTED_STATE 245
+exit=1
+== 2026-12-09T12:29:49Z revert (ensayo: debe negarse en la base)
+F0: F7.4 no está aplicada en revisión (catálogo = base); no hay nada que revertir.
+exit=1

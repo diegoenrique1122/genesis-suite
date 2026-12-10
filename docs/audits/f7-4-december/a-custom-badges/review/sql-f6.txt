@@ -1,0 +1,111 @@
+== 2026-12-09T12:33:41Z suite SQL f6 con F7.4 antepuesta (transacción revertida)
+F0 SQL/RLS · destino: genesis-f5-review (tmavvpogmyhecocmhrtz)
+F0 SQL/RLS · ensayo transaccional con supabase/migrations/20261209010000_genesis_f7_4_custom_badges.sql (se revierte con cada suite; no se persiste)
+
+▶ 10_meal_evidence.sql (3.6 s)
+  ✓ E.01   Política activa f6-docker-72h-24h (72 h desde la recepción / 24 h tras revisión) y ejecución real desactivada
+  ✓ E.02   La purga es solo de servidor: atleta, coach Élite, Super Admin y anónimo autenticado rechazados (42501)
+  ✓ E.03   Simulación: lista solo comidas canónicas vencidas (72 h) de cualquier cuenta; excluye las recientes
+  ✓ E.04   Alta y progreso (week_0, week_3) nunca aparecen; una comida enlazada en athlete_photos queda protegida
+  ✓ E.05   Rutas ambiguas (anidada, prefijo que no es una atleta) se listan como ambiguas y no son candidatas
+  ✓ E.06   La simulación no crea metadatos ni reclama nada (solo su fila de auditoría DRY_RUN)
+  ✓ E.07   Coach Élite asignado marca revisada una foto adjunta: vence 24 h después (antes que 72 h desde la recepción)
+  ✓ E.08   Revisar otra vez es idempotente: sin cambio y misma hora de revisión
+  ✓ E.09   Revisión rechazada a la atleta, a Super Admin, a un coach Élite ajeno y al coach asignado no Élite
+  ✓ E.10   Revisión rechazada si la foto no está adjunta a un registro, es de otra atleta o no es de comida
+  ✓ E.11   Estado para la propia atleta: activa revisada, activa sin revisar; ajena, URL heredada y alta = UNAVAILABLE
+  ✓ E.12   Estado: coach Élite asignado y Super Admin leen; coach ajeno, coach no Élite y atleta ajena rechazados
+  ✓ E.13   Revisada hace 25 h (recibida hace 2 h): vence por revisión, motivo REVIEWED
+  ✓ E.14   EXECUTE con la política desactivada: rechazado (42501) y nada reclamado
+  ✓ E.15   Límites: lote 0, 51, modo desconocido y reclamación en simulación rechazados
+  ✓ E.16   Modo sintético con lote 2: reclama exactamente 2 objetos vencidos de cuentas @example.test
+  ✓ E.17   Segunda ejecución concurrente: no vuelve a reclamar lo de la primera y nunca la cuenta real
+  ✓ E.18   Confirmación: solo se archiva lo que ya no está en storage.objects
+  ✓ E.19   Fallo de Storage: sigue activa, intento +1, error saneado y reclamación liberada para reintentar
+  ✓ E.20   «Borrado» que no se confirma en storage.objects: STILL_PRESENT, no se archiva
+  ✓ E.21   Reintento: el objeto que falló vuelve a reclamarse en una ejecución nueva
+  ✓ E.22   Objeto ya ausente (ABSENT): se archiva como vencido; la ejecución queda cerrada
+  ✓ E.23   Confirmación repetida: ALREADY_ARCHIVED y contadores sin cambios
+  ✓ E.24   Una ejecución ajena no puede confirmar un objeto que no reclamó (NOT_CLAIMED)
+  ✓ E.25   Reclamación caducada: otra ejecución la toma y la antigua recibe NOT_CLAIMED
+  ✓ E.26   Cambio de referencia concurrente: se archiva la foto reclamada y la referencia nueva del registro se conserva
+  ✓ E.27   Estados archivados distinguen «revisada y archivada» de «vencida y archivada»; la activa sigue activa
+  ✓ E.28   El vencimiento por tiempo no acredita revisión: revisar después del archivo no la convierte en revisada
+  ✓ E.29   El objeto de la cuenta real (no sintética) y los de alta y progreso siguen en Storage
+  ✓ E.30   Registro intacto salvo el cambio propio de E.26: estado declarado, versión, notas y rutas sin tocar por la purga
+  ✓ E.31   La purga no escribe en daily_logs: el registro con las dos fotos archivadas es byte a byte el mismo
+  ✓ E.32   Auditoría: cada ejecución deja modo, política, lote y contadores; la simulación no reclama
+  ✓ E.33   La política de borrado propio de F3 (< 24 h, sin referencias) sigue instalada e intacta
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 20_womens_route.sql (3.7 s)
+  ✓ W.01   Mi ruta sin programa ni zona: objetivo con el contrato F1 (ambiguo = null); bloque, semana y actividad de hoy sin informar
+  ✓ W.02   Con programa vigente y zona del dispositivo: bloque y semana 1 de 4; tipo de día sin calendario = null; 0 sesiones
+  ✓ W.03   Mi ruta no lee ni infiere el ciclo: sin claves de ciclo, fase, ovulación, fertilidad u hormonas
+  ✓ W.04   Mi ruta solo para la atleta elegible: atleta masculino, plan no Élite y coach reciben available=false
+  ✓ W.05   Permiso sin solicitud: la atleta lo ve; el coach no ve nada hasta que haya una solicitud
+  ✓ W.06   Solicitud con resumen pedido pero permiso sin resumen: se envía sin resumen
+  ✓ W.07   Reintento con el mismo identificador: misma solicitud (deduplicada), misma hora; una sola tarjeta en «Hoy»
+  ✓ W.08   Coach Élite asignado: tema y solicitud, sin resumen ni datos del diario
+  ✓ W.09   Con permiso de resumen: el coach ve medias agregadas (sin fechas ni entradas del diario); nueva solicitud = nueva tarjeta
+  ✓ W.10   Tarjeta de «Hoy» del coach: solo foco y fecha de la solicitud vigente
+  ✓ W.11   Coach ajeno, coach no Élite y Super Admin no leen la solicitud ni el diario
+  ✓ W.12   El coach responde a la solicitud vigente; la atleta ve la respuesta
+  ✓ W.13   Retirar la solicitud: el coach deja de verla y de poder responder; el permiso sigue
+  ✓ W.14   Revocar el permiso: solicitud, tarjeta, lectura y respuesta del coach cortadas en la siguiente consulta
+  ✓ W.23   Sin copias persistentes: ningún mensaje de chat ni notificación creados por permiso, solicitudes, respuesta, retirada y revocación
+  ✓ W.15   Reasignación: el coach anterior pierde tarjeta, lectura y respuesta; el nuevo no hereda nada; permiso revocado
+  ✓ W.16   El coach deja de ser Élite: pierde el acceso en la siguiente consulta; la atleta no puede pedir ni conceder
+  ✓ W.17   Sin declaración, con valores desconocidos o sin registros recientes: sin aviso (null nunca activa nada)
+  ✓ W.18   Ausencia menstrual inesperada sin objetivo FAT_LOSS: sin aviso; con FAT_LOSS: aviso y bloqueo de intensificar
+  ✓ W.19   FAT_LOSS + ausencia inesperada comunicada: professionalReview e intensifyBlocked
+  ✓ W.20   Embarazo declarado: aviso con cualquier objetivo; la solicitud lleva solo la marca, sin detalle clínico para el coach
+  ✓ W.21   La declaración clínica solo la escribe la propia atleta (coach y Super Admin rechazados)
+  ✓ W.22   Nada cambia automáticamente: plan de entrenamiento, nutrición y objetivo idénticos tras permiso, solicitudes y declaración
+  ✓ W.24   Interfaz anterior: compartir sin tema retira permiso y solicitudes
+  ✓ W.25   Interfaz anterior: compartir con tema crea el permiso (origen REQUEST) con el alcance pedido
+  ✓ W.26   Permisos de ejecución: solo authenticated; la guarda y el coach Élite son privados
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 30_permissions_preferences_metrics.sql (4.3 s)
+  ✓ P.01   Disciplina: atleta propietaria Élite, coach Élite asignado y Super Admin leen; otros planes, coach ajeno y no Élite no
+  ✓ P.02   Fotos de comida: propietaria, coach Élite asignado y Super Admin; coach ajeno y coach no Élite no
+  ✓ P.03   Alta y progreso siguen otra regla (lectura del perfil): propietaria y coach asignado sí; coach ajeno no
+  ✓ P.04   Acceso revocado por reasignación: el coach anterior pierde Disciplina y fotos en la siguiente consulta
+  ✓ P.05   instagram_handle protegido en el servidor: un coach no Élite no lo cambia (antes de F6 sí podía)
+  ✓ P.06   Coach Élite y Super Admin sí lo cambian; un coach no Élite sigue editando campos que no son de marca
+  ✓ P.07   El resto de la marca blanca sigue protegido (logo, tema, marca de agua) para no Élite
+  ✓ P.08   Lecturas que el producto ya autoriza se conservan: la atleta lee la marca de su coach y la firma de plataforma
+  ✓ P.09   communication_mode: columna sin uso ni regla (por defecto BOTH); F6 no le da significado ni la cambia
+  ✓ P.10   Insignias: la atleta y su coach leen la suya; coach ajeno no; evaluar solo por la frontera del servidor; sin escritura del navegador
+  ✓ P.11   Atleta (B2B2C), sin decisiones: avisos operativos activados por defecto; seguimiento y ofertas desmarcados
+  ✓ P.12   Coach (B2B): solo avisos operativos y artículos/ofertas; el seguimiento del coach no aplica
+  ✓ P.13   Elección expresa en el alta: idioma, versión del texto, origen y fecha quedan guardados (estado e historial)
+  ✓ P.14   Repetir la misma elección no ensucia el historial
+  ✓ P.15   Baja en un paso: retira lo promocional, registra la revocación (origen UNSUBSCRIBE) y no toca los operativos
+  ✓ P.16   Entradas inválidas rechazadas; Super Admin sin audiencia; tablas privadas inaccesibles
+  ✓ P.17   Métricas sin datos del periodo: n = 0 y valores nulos (la interfaz muestra «Sin datos»), con uso y denominador
+  ✓ P.18   Métricas solo para Super Admin: atleta y coach Élite rechazados; rango inválido rechazado
+  ✓ P.19   Eventos mínimos: guardado de Disciplina (atleta), vista de «Hoy» (coach, una por día con el máximo) y error de permiso
+  ✓ P.20   Eventos sin texto libre: rol/tipo cruzados, código con espacios y duraciones fuera de rango rechazados
+  ✓ P.21   Al quedar lista la propuesta se guardan solo huellas md5 (3 comidas, 3 ítems), sin textos
+  ✓ P.22   Edición frente al motor: 1 de 3 comidas y 1 de 3 porciones editadas; tiempo transcurrido ~5 h
+  ✓ P.23   Tasa de acción de «Hoy»: revisadas, información pedida y descartadas frente a tarjetas-día (no precisión)
+  ✓ P.24   Disciplina apertura → guardado (mediana 30 s de 18 y 42 s) y errores de permiso por código, sin identificadores
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+▶ 40_push_regression.sql (3.5 s)
+  ✓ PU.01  Permisos de push intactos: anon no registra; authenticated no reclama ni liquida; service_role sí
+  ✓ PU.02  La atleta registra su suscripción por la RPC pública (allowed, OK) y la fila es suya
+  ✓ PU.03  Otra cuenta no se apropia del mismo extremo con otras claves (SUBSCRIPTION_OWNERSHIP_CONFLICT)
+  ✓ PU.04  Una notificación a la atleta encola exactamente un trabajo PENDING para su suscripción
+  ✓ PU.05  Sin suscripción no hay trabajo; una notificación sin destinatario tampoco encola
+  ✓ PU.06  El emisor (service_role) reclama el trabajo: PROCESSING, intento 1, con el extremo y el texto de la notificación
+  ✓ PU.07  La liquidación con un intento distinto se rechaza (GENESIS_PUSH_SETTLE_STALE_CLAIM)
+  ✓ PU.08  Liquidación DELIVERED 201 y su repetición idempotente (ALREADY_SETTLED)
+  ✓ PU.09  Respuesta 410 (GONE): trabajo DEAD y la suscripción queda desactivada
+  ✓ PU.10  Reactivar y dar de baja por la RPC: tras la baja, una notificación nueva no encola nada
+  ✓ sin residuos (0 cuentas f0-*@example.test tras la suite)
+
+F0 SQL/RLS · staging: 93/93 comprobaciones correctas, 0 fallos.
+exit=0

@@ -1,0 +1,1025 @@
+{
+  "at": "2026-12-09T03:05:28.913Z",
+  "lab": "genesis-f5-review (tmavvpogmyhecocmhrtz)",
+  "tag": "f6ui5fd381",
+  "combos": [
+    "movil-es-oscuro",
+    "movil-en-claro",
+    "escritorio-es-claro",
+    "escritorio-en-oscuro"
+  ],
+  "commit": "037569c",
+  "dirty": false,
+  "browser": "158.0.8127.108",
+  "cleanup": {
+    "ok": true,
+    "changedTables": [],
+    "errors": []
+  },
+  "forbiddenRequests": 0,
+  "checks": [
+    {
+      "id": "SETUP",
+      "description": "cuentas sintéticas, 4 fotos subidas por Storage; revisada y vencida archivadas por la función desplegada (EXECUTE_SYNTHETIC)",
+      "ok": true,
+      "detail": "{\"absent\":0,\"failed\":0,\"deleted\":2,\"stillPresent\":0} · EXPIRED,REVIEWED"
+    },
+    {
+      "id": "A1.R",
+      "description": "movil-es-oscuro · «Mi ruta»: objetivo y bloque desde las versiones vigentes; semana del bloque",
+      "ok": true,
+      "detail": "Mi ruta Tu objetivo, tu bloque y tu actividad de hoy según las versiones vigentes. Lo que no está registrado aparece como sin informar. Objetivo Pérdida de gras"
+    },
+    {
+      "id": "A1.F",
+      "description": "«Seguir el plan» solo confirma: sin solicitudes ni cambios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A1.P",
+      "description": "permiso y «Pedir adaptación»: una solicitud activa con identificador de envío y tema",
+      "ok": true,
+      "detail": "1;1;NUTRITION"
+    },
+    {
+      "id": "A1.MR.C",
+      "description": "movil-es-oscuro · «Mi ruta»: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "36 textos · peor 9.51:1 («Objetivo»)"
+    },
+    {
+      "id": "A1.MR.L",
+      "description": "movil-es-oscuro · «Mi ruta»: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "A1.MR.T",
+      "description": "movil-es-oscuro · «Mi ruta»: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A1.D",
+      "description": "movil-es-oscuro · Disciplina: revisada y vencida en texto; la activa se ve; sin URL firmada de lo archivado",
+      "ok": true,
+      "detail": "ARCHIVED_EXPIRED,ARCHIVED_REVIEWED · firmadas archivadas 0"
+    },
+    {
+      "id": "A1.DI.C",
+      "description": "movil-es-oscuro · Disciplina (estados archivados): contraste AA del texto de F6",
+      "ok": true,
+      "detail": "2 textos · peor 12.77:1 («Evidencia revisada y archivada»)"
+    },
+    {
+      "id": "A1.DI.L",
+      "description": "movil-es-oscuro · Disciplina (estados archivados): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "A1.DI.T",
+      "description": "movil-es-oscuro · Disciplina (estados archivados): textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A1.E0",
+      "description": "Correo (atleta): tres categorías; operativos sí; seguimiento y ofertas sin marcar",
+      "ok": true,
+      "detail": "[true,false,false]"
+    },
+    {
+      "id": "A1.E1",
+      "description": "Elección expresa guardada con origen, idioma y versión del texto",
+      "ok": true,
+      "detail": "true;SETTINGS;es;email-2026-12-v1"
+    },
+    {
+      "id": "A1.EM.C",
+      "description": "movil-es-oscuro · correo en Preferencias: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "14 textos · peor 7.49:1 («Cuenta, seguridad y cambios del servicio que necesitas conoc»)"
+    },
+    {
+      "id": "A1.EM.L",
+      "description": "movil-es-oscuro · correo en Preferencias: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "A1.EM.T",
+      "description": "movil-es-oscuro · correo en Preferencias: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A1.X",
+      "description": "movil-es-oscuro · sin errores de consola ni respuestas HTTP >= 400 (atleta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A2.R",
+      "description": "movil-en-claro · «Mi ruta»: objetivo y bloque desde las versiones vigentes; semana del bloque",
+      "ok": true,
+      "detail": "My route Your goal, your block and today’s activity from the current versions. Anything not recorded shows as not reported. Goal Fat loss while preserving muscl"
+    },
+    {
+      "id": "A2.P",
+      "description": "movil-en-claro · la solicitud activa se ve con su tema y se puede retirar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A2.G",
+      "description": "Embarazo declarado: aviso de revisión profesional",
+      "ok": true,
+      "detail": "avisos 1"
+    },
+    {
+      "id": "A2.MR.C",
+      "description": "movil-en-claro · «Mi ruta»: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "37 textos · peor 9.51:1 («Goal»)"
+    },
+    {
+      "id": "A2.MR.L",
+      "description": "movil-en-claro · «Mi ruta»: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "A2.MR.T",
+      "description": "movil-en-claro · «Mi ruta»: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A2.D",
+      "description": "movil-en-claro · Disciplina: revisada y vencida en texto; la activa se ve; sin URL firmada de lo archivado",
+      "ok": true,
+      "detail": "ARCHIVED_EXPIRED,ARCHIVED_REVIEWED · firmadas archivadas 0"
+    },
+    {
+      "id": "A2.DI.C",
+      "description": "movil-en-claro · Disciplina (estados archivados): contraste AA del texto de F6",
+      "ok": true,
+      "detail": "2 textos · peor 12.77:1 («Reviewed evidence archived»)"
+    },
+    {
+      "id": "A2.DI.L",
+      "description": "movil-en-claro · Disciplina (estados archivados): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "A2.DI.T",
+      "description": "movil-en-claro · Disciplina (estados archivados): textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A2.E2",
+      "description": "Baja en un paso: retira lo promocional, deja los operativos y queda en el historial",
+      "ok": true,
+      "detail": "ARTICLES_OFFERS=false:UNSUBSCRIBE,COACH_FOLLOW_UP=false:UNSUBSCRIBE · eventos 2"
+    },
+    {
+      "id": "A2.EM.C",
+      "description": "movil-en-claro · correo en Preferencias: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "18 textos · peor 7.49:1 («Account, security and service changes you need to know about»)"
+    },
+    {
+      "id": "A2.EM.L",
+      "description": "movil-en-claro · correo en Preferencias: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "A2.EM.T",
+      "description": "movil-en-claro · correo en Preferencias: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A2.X",
+      "description": "movil-en-claro · sin errores de consola ni respuestas HTTP >= 400 (atleta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A3.R",
+      "description": "escritorio-es-claro · «Mi ruta»: objetivo y bloque desde las versiones vigentes; semana del bloque",
+      "ok": true,
+      "detail": "Mi ruta Tu objetivo, tu bloque y tu actividad de hoy según las versiones vigentes. Lo que no está registrado aparece como sin informar. Revisión profesional rec"
+    },
+    {
+      "id": "A3.P",
+      "description": "escritorio-es-claro · la solicitud activa se ve con su tema y se puede retirar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A3.G",
+      "description": "Vuelta a «sin indicar» (null): sin aviso",
+      "ok": true,
+      "detail": "avisos 0"
+    },
+    {
+      "id": "A3.MR.C",
+      "description": "escritorio-es-claro · «Mi ruta»: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "36 textos · peor 9.51:1 («Objetivo»)"
+    },
+    {
+      "id": "A3.MR.L",
+      "description": "escritorio-es-claro · «Mi ruta»: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "A3.MR.T",
+      "description": "escritorio-es-claro · «Mi ruta»: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A3.D",
+      "description": "escritorio-es-claro · Disciplina: revisada y vencida en texto; la activa se ve; sin URL firmada de lo archivado",
+      "ok": true,
+      "detail": "ARCHIVED_EXPIRED,ARCHIVED_REVIEWED · firmadas archivadas 0"
+    },
+    {
+      "id": "A3.DI.C",
+      "description": "escritorio-es-claro · Disciplina (estados archivados): contraste AA del texto de F6",
+      "ok": true,
+      "detail": "2 textos · peor 12.77:1 («Evidencia revisada y archivada»)"
+    },
+    {
+      "id": "A3.DI.L",
+      "description": "escritorio-es-claro · Disciplina (estados archivados): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "A3.DI.T",
+      "description": "escritorio-es-claro · Disciplina (estados archivados): textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A3.EM.C",
+      "description": "escritorio-es-claro · correo en Preferencias: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "17 textos · peor 7.49:1 («Cuenta, seguridad y cambios del servicio que necesitas conoc»)"
+    },
+    {
+      "id": "A3.EM.L",
+      "description": "escritorio-es-claro · correo en Preferencias: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "A3.EM.T",
+      "description": "escritorio-es-claro · correo en Preferencias: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A3.X",
+      "description": "escritorio-es-claro · sin errores de consola ni respuestas HTTP >= 400 (atleta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A4.R",
+      "description": "escritorio-en-oscuro · «Mi ruta»: objetivo y bloque desde las versiones vigentes; semana del bloque",
+      "ok": true,
+      "detail": "My route Your goal, your block and today’s activity from the current versions. Anything not recorded shows as not reported. Goal Fat loss while preserving muscl"
+    },
+    {
+      "id": "A4.P",
+      "description": "escritorio-en-oscuro · la solicitud activa se ve con su tema y se puede retirar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A4.MR.C",
+      "description": "escritorio-en-oscuro · «Mi ruta»: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "35 textos · peor 9.51:1 («Goal»)"
+    },
+    {
+      "id": "A4.MR.L",
+      "description": "escritorio-en-oscuro · «Mi ruta»: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "A4.MR.T",
+      "description": "escritorio-en-oscuro · «Mi ruta»: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A4.D",
+      "description": "escritorio-en-oscuro · Disciplina: revisada y vencida en texto; la activa se ve; sin URL firmada de lo archivado",
+      "ok": true,
+      "detail": "ARCHIVED_EXPIRED,ARCHIVED_REVIEWED · firmadas archivadas 0"
+    },
+    {
+      "id": "A4.DI.C",
+      "description": "escritorio-en-oscuro · Disciplina (estados archivados): contraste AA del texto de F6",
+      "ok": true,
+      "detail": "2 textos · peor 12.77:1 («Reviewed evidence archived»)"
+    },
+    {
+      "id": "A4.DI.L",
+      "description": "escritorio-en-oscuro · Disciplina (estados archivados): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "A4.DI.T",
+      "description": "escritorio-en-oscuro · Disciplina (estados archivados): textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A4.EM.C",
+      "description": "escritorio-en-oscuro · correo en Preferencias: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "17 textos · peor 7.49:1 («Account, security and service changes you need to know about»)"
+    },
+    {
+      "id": "A4.EM.L",
+      "description": "escritorio-en-oscuro · correo en Preferencias: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "A4.EM.T",
+      "description": "escritorio-en-oscuro · correo en Preferencias: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "A4.X",
+      "description": "escritorio-en-oscuro · sin errores de consola ni respuestas HTTP >= 400 (atleta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C1.H",
+      "description": "movil-es-oscuro · «Hoy» muestra la solicitud Women's de la atleta",
+      "ok": true,
+      "detail": "1 tarjetas"
+    },
+    {
+      "id": "C1.V",
+      "description": "movil-es-oscuro · evento TRIAGE_VIEW enviado sin bloquear (una fila por coach y día)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C1.M0",
+      "description": "Panel del coach: activa sin revisar con «Marcar evidencia revisada»; revisada y vencida archivadas en texto",
+      "ok": true,
+      "detail": "ACTIVE,ARCHIVED_EXPIRED,ARCHIVED_REVIEWED"
+    },
+    {
+      "id": "C1.M1",
+      "description": "Revisión real del coach Élite: la activa vencerá 24 h después (no se borra ahora)",
+      "ok": true,
+      "detail": "24 h"
+    },
+    {
+      "id": "C1.CM.C",
+      "description": "movil-es-oscuro · evidencia en el panel del coach: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "7 textos · peor 7.5:1 («Revisada»)"
+    },
+    {
+      "id": "C1.CM.L",
+      "description": "movil-es-oscuro · evidencia en el panel del coach: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "C1.CM.T",
+      "description": "movil-es-oscuro · evidencia en el panel del coach: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C1.Z",
+      "description": "movil-es-oscuro · ZIP verificado: alta sin comidas + LEEME; se abre con Python zipfile",
+      "ok": true,
+      "detail": "alta/frente.webp,LEEME-README.txt · python «None 2»"
+    },
+    {
+      "id": "C1.ZB.C",
+      "description": "movil-es-oscuro · ZIP en la galería: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "5 textos · peor 7.5:1 («ZIP verificado:»)"
+    },
+    {
+      "id": "C1.ZB.L",
+      "description": "movil-es-oscuro · ZIP en la galería: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "C1.ZB.T",
+      "description": "movil-es-oscuro · ZIP en la galería: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C1.E",
+      "description": "movil-es-oscuro · correo del coach (B2B): dos categorías, sin seguimiento del coach",
+      "ok": true,
+      "detail": "2 casillas"
+    },
+    {
+      "id": "C1.CE.C",
+      "description": "movil-es-oscuro · correo en Ajustes del coach: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "7 textos · peor 7.49:1 («Cuenta, seguridad y cambios del servicio que necesitas conoc»)"
+    },
+    {
+      "id": "C1.CE.L",
+      "description": "movil-es-oscuro · correo en Ajustes del coach: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "C1.CE.T",
+      "description": "movil-es-oscuro · correo en Ajustes del coach: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C1.X",
+      "description": "movil-es-oscuro · sin errores de consola ni respuestas HTTP >= 400 (coach)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C2.H",
+      "description": "movil-en-claro · «Hoy» muestra la solicitud Women's de la atleta",
+      "ok": true,
+      "detail": "1 tarjetas"
+    },
+    {
+      "id": "C2.V",
+      "description": "movil-en-claro · evento TRIAGE_VIEW enviado sin bloquear (una fila por coach y día)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C2.M",
+      "description": "movil-en-claro · panel del coach: revisada con su fecha de archivo; archivadas en texto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C2.CM.C",
+      "description": "movil-en-claro · evidencia en el panel del coach: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "7 textos · peor 6.68:1 («View photo»)"
+    },
+    {
+      "id": "C2.CM.L",
+      "description": "movil-en-claro · evidencia en el panel del coach: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "C2.CM.T",
+      "description": "movil-en-claro · evidencia en el panel del coach: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C2.ZB.C",
+      "description": "movil-en-claro · ZIP en la galería: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "2 textos · peor 14.98:1 («Download verified ZIP»)"
+    },
+    {
+      "id": "C2.ZB.L",
+      "description": "movil-en-claro · ZIP en la galería: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "C2.ZB.T",
+      "description": "movil-en-claro · ZIP en la galería: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C2.E",
+      "description": "movil-en-claro · correo del coach (B2B): dos categorías, sin seguimiento del coach",
+      "ok": true,
+      "detail": "2 casillas"
+    },
+    {
+      "id": "C2.CE.C",
+      "description": "movil-en-claro · correo en Ajustes del coach: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "7 textos · peor 17.48:1 («Email»)"
+    },
+    {
+      "id": "C2.CE.L",
+      "description": "movil-en-claro · correo en Ajustes del coach: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "C2.CE.T",
+      "description": "movil-en-claro · correo en Ajustes del coach: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C2.X",
+      "description": "movil-en-claro · sin errores de consola ni respuestas HTTP >= 400 (coach)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C3.H",
+      "description": "escritorio-es-claro · «Hoy» muestra la solicitud Women's de la atleta",
+      "ok": true,
+      "detail": "1 tarjetas"
+    },
+    {
+      "id": "C3.V",
+      "description": "escritorio-es-claro · evento TRIAGE_VIEW enviado sin bloquear (una fila por coach y día)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C3.M",
+      "description": "escritorio-es-claro · panel del coach: revisada con su fecha de archivo; archivadas en texto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C3.CM.C",
+      "description": "escritorio-es-claro · evidencia en el panel del coach: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "7 textos · peor 6.68:1 («Ver foto»)"
+    },
+    {
+      "id": "C3.CM.L",
+      "description": "escritorio-es-claro · evidencia en el panel del coach: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "C3.CM.T",
+      "description": "escritorio-es-claro · evidencia en el panel del coach: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C3.ZB.C",
+      "description": "escritorio-es-claro · ZIP en la galería: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "2 textos · peor 14.99:1 («Descargar ZIP verificado»)"
+    },
+    {
+      "id": "C3.ZB.L",
+      "description": "escritorio-es-claro · ZIP en la galería: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "C3.ZB.T",
+      "description": "escritorio-es-claro · ZIP en la galería: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C3.E",
+      "description": "escritorio-es-claro · correo del coach (B2B): dos categorías, sin seguimiento del coach",
+      "ok": true,
+      "detail": "2 casillas"
+    },
+    {
+      "id": "C3.CE.C",
+      "description": "escritorio-es-claro · correo en Ajustes del coach: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "7 textos · peor 17.48:1 («Correo electrónico»)"
+    },
+    {
+      "id": "C3.CE.L",
+      "description": "escritorio-es-claro · correo en Ajustes del coach: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "C3.CE.T",
+      "description": "escritorio-es-claro · correo en Ajustes del coach: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C3.X",
+      "description": "escritorio-es-claro · sin errores de consola ni respuestas HTTP >= 400 (coach)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C4.H",
+      "description": "escritorio-en-oscuro · «Hoy» muestra la solicitud Women's de la atleta",
+      "ok": true,
+      "detail": "1 tarjetas"
+    },
+    {
+      "id": "C4.V",
+      "description": "escritorio-en-oscuro · evento TRIAGE_VIEW enviado sin bloquear (una fila por coach y día)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C4.M",
+      "description": "escritorio-en-oscuro · panel del coach: revisada con su fecha de archivo; archivadas en texto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C4.CM.C",
+      "description": "escritorio-en-oscuro · evidencia en el panel del coach: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "7 textos · peor 7.5:1 («Reviewed»)"
+    },
+    {
+      "id": "C4.CM.L",
+      "description": "escritorio-en-oscuro · evidencia en el panel del coach: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "C4.CM.T",
+      "description": "escritorio-en-oscuro · evidencia en el panel del coach: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C4.Z",
+      "description": "escritorio-en-oscuro · ZIP verificado: alta sin comidas + LEEME; se abre con Python zipfile",
+      "ok": true,
+      "detail": "alta/frente.webp,LEEME-README.txt · python «None 2»"
+    },
+    {
+      "id": "C4.ZB.C",
+      "description": "escritorio-en-oscuro · ZIP en la galería: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "5 textos · peor 7.5:1 («Verified ZIP:»)"
+    },
+    {
+      "id": "C4.ZB.L",
+      "description": "escritorio-en-oscuro · ZIP en la galería: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "C4.ZB.T",
+      "description": "escritorio-en-oscuro · ZIP en la galería: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C4.E",
+      "description": "escritorio-en-oscuro · correo del coach (B2B): dos categorías, sin seguimiento del coach",
+      "ok": true,
+      "detail": "2 casillas"
+    },
+    {
+      "id": "C4.CE.C",
+      "description": "escritorio-en-oscuro · correo en Ajustes del coach: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "7 textos · peor 7.49:1 («Account, security and service changes you need to know about»)"
+    },
+    {
+      "id": "C4.CE.L",
+      "description": "escritorio-en-oscuro · correo en Ajustes del coach: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "C4.CE.T",
+      "description": "escritorio-en-oscuro · correo en Ajustes del coach: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C4.X",
+      "description": "escritorio-en-oscuro · sin errores de consola ni respuestas HTTP >= 400 (coach)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S1.M",
+      "description": "movil-es-oscuro · métricas del piloto: grupos, «Sin datos» y tasa de acción rotulada (no precisión)",
+      "ok": true,
+      "detail": "Métricas del piloto Agregados sin identificadores, diarios, fotos ni textos privados. Sin muestras o sin denominador se muestra «Sin datos». Desde Hasta Actua"
+    },
+    {
+      "id": "S1.CSV",
+      "description": "CSV de agregados: cabecera fija, una fila por métrica, sin identificadores",
+      "ok": true,
+      "detail": "14 filas"
+    },
+    {
+      "id": "S1.SM.C",
+      "description": "movil-es-oscuro · métricas del piloto: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "75 textos · peor 7.5:1 («Agregados sin identificadores, diarios, fotos ni textos priv»)"
+    },
+    {
+      "id": "S1.SM.L",
+      "description": "movil-es-oscuro · métricas del piloto: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "S1.SM.T",
+      "description": "movil-es-oscuro · métricas del piloto: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S1.X",
+      "description": "movil-es-oscuro · sin errores de consola ni respuestas HTTP >= 400 (Super Admin)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S2.M",
+      "description": "escritorio-en-oscuro · métricas del piloto: grupos, «Sin datos» y tasa de acción rotulada (no precisión)",
+      "ok": true,
+      "detail": "Pilot metrics Aggregates with no identifiers, diaries, photos or private text. With no samples or no denominator, “No data” is shown. From Up to Refresh Expor"
+    },
+    {
+      "id": "S2.SM.C",
+      "description": "escritorio-en-oscuro · métricas del piloto: contraste AA del texto de F6",
+      "ok": true,
+      "detail": "75 textos · peor 16.44:1 («Elapsed time (median)»)"
+    },
+    {
+      "id": "S2.SM.L",
+      "description": "escritorio-en-oscuro · métricas del piloto: sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "S2.SM.T",
+      "description": "escritorio-en-oscuro · métricas del piloto: textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S2.X",
+      "description": "escritorio-en-oscuro · sin errores de consola ni respuestas HTTP >= 400 (Super Admin)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R1.A",
+      "description": "movil-es-oscuro · alta atleta (B2B2C): 2 casilla(s) de correo, todas sin marcar",
+      "ok": true,
+      "detail": "[false,false]"
+    },
+    {
+      "id": "R1.AA.C",
+      "description": "movil-es-oscuro · casillas de correo en el alta (athlete): contraste AA del texto de F6",
+      "ok": true,
+      "detail": "4 textos · peor 8.79:1 («Correo (opcional)»)"
+    },
+    {
+      "id": "R1.AA.L",
+      "description": "movil-es-oscuro · casillas de correo en el alta (athlete): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "R1.AA.T",
+      "description": "movil-es-oscuro · casillas de correo en el alta (athlete): textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R1.C",
+      "description": "movil-es-oscuro · alta coach (B2B): 1 casilla(s) de correo, todas sin marcar",
+      "ok": true,
+      "detail": "[false]"
+    },
+    {
+      "id": "R1.CA.C",
+      "description": "movil-es-oscuro · casillas de correo en el alta (coach): contraste AA del texto de F6",
+      "ok": true,
+      "detail": "3 textos · peor 8.79:1 («Correo (opcional)»)"
+    },
+    {
+      "id": "R1.CA.L",
+      "description": "movil-es-oscuro · casillas de correo en el alta (coach): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "R1.CA.T",
+      "description": "movil-es-oscuro · casillas de correo en el alta (coach): textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R1.X",
+      "description": "movil-es-oscuro · sin errores de consola ni respuestas HTTP >= 400 (alta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R2.A",
+      "description": "movil-en-claro · alta atleta (B2B2C): 2 casilla(s) de correo, todas sin marcar",
+      "ok": true,
+      "detail": "[false,false]"
+    },
+    {
+      "id": "R2.AA.C",
+      "description": "movil-en-claro · casillas de correo en el alta (athlete): contraste AA del texto de F6",
+      "ok": true,
+      "detail": "4 textos · peor 8.79:1 («Email (optional)»)"
+    },
+    {
+      "id": "R2.AA.L",
+      "description": "movil-en-claro · casillas de correo en el alta (athlete): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "R2.AA.T",
+      "description": "movil-en-claro · casillas de correo en el alta (athlete): textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R2.C",
+      "description": "movil-en-claro · alta coach (B2B): 1 casilla(s) de correo, todas sin marcar",
+      "ok": true,
+      "detail": "[false]"
+    },
+    {
+      "id": "R2.CA.C",
+      "description": "movil-en-claro · casillas de correo en el alta (coach): contraste AA del texto de F6",
+      "ok": true,
+      "detail": "3 textos · peor 8.79:1 («Email (optional)»)"
+    },
+    {
+      "id": "R2.CA.L",
+      "description": "movil-en-claro · casillas de correo en el alta (coach): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "R2.CA.T",
+      "description": "movil-en-claro · casillas de correo en el alta (coach): textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R2.X",
+      "description": "movil-en-claro · sin errores de consola ni respuestas HTTP >= 400 (alta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R3.A",
+      "description": "escritorio-es-claro · alta atleta (B2B2C): 2 casilla(s) de correo, todas sin marcar",
+      "ok": true,
+      "detail": "[false,false]"
+    },
+    {
+      "id": "R3.AA.C",
+      "description": "escritorio-es-claro · casillas de correo en el alta (athlete): contraste AA del texto de F6",
+      "ok": true,
+      "detail": "4 textos · peor 8.79:1 («Correo (opcional)»)"
+    },
+    {
+      "id": "R3.AA.L",
+      "description": "escritorio-es-claro · casillas de correo en el alta (athlete): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "R3.AA.T",
+      "description": "escritorio-es-claro · casillas de correo en el alta (athlete): textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R3.C",
+      "description": "escritorio-es-claro · alta coach (B2B): 1 casilla(s) de correo, todas sin marcar",
+      "ok": true,
+      "detail": "[false]"
+    },
+    {
+      "id": "R3.CA.C",
+      "description": "escritorio-es-claro · casillas de correo en el alta (coach): contraste AA del texto de F6",
+      "ok": true,
+      "detail": "3 textos · peor 8.79:1 («Correo (opcional)»)"
+    },
+    {
+      "id": "R3.CA.L",
+      "description": "escritorio-es-claro · casillas de correo en el alta (coach): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "R3.CA.T",
+      "description": "escritorio-es-claro · casillas de correo en el alta (coach): textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R3.X",
+      "description": "escritorio-es-claro · sin errores de consola ni respuestas HTTP >= 400 (alta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R4.A",
+      "description": "escritorio-en-oscuro · alta atleta (B2B2C): 2 casilla(s) de correo, todas sin marcar",
+      "ok": true,
+      "detail": "[false,false]"
+    },
+    {
+      "id": "R4.AA.C",
+      "description": "escritorio-en-oscuro · casillas de correo en el alta (athlete): contraste AA del texto de F6",
+      "ok": true,
+      "detail": "4 textos · peor 8.79:1 («Email (optional)»)"
+    },
+    {
+      "id": "R4.AA.L",
+      "description": "escritorio-en-oscuro · casillas de correo en el alta (athlete): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "R4.AA.T",
+      "description": "escritorio-en-oscuro · casillas de correo en el alta (athlete): textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R4.C",
+      "description": "escritorio-en-oscuro · alta coach (B2B): 1 casilla(s) de correo, todas sin marcar",
+      "ok": true,
+      "detail": "[false]"
+    },
+    {
+      "id": "R4.CA.C",
+      "description": "escritorio-en-oscuro · casillas de correo en el alta (coach): contraste AA del texto de F6",
+      "ok": true,
+      "detail": "3 textos · peor 8.79:1 («Email (optional)»)"
+    },
+    {
+      "id": "R4.CA.L",
+      "description": "escritorio-en-oscuro · casillas de correo en el alta (coach): sin desbordamiento horizontal ni imágenes rotas",
+      "ok": true,
+      "detail": "desborde false · rotas 0"
+    },
+    {
+      "id": "R4.CA.T",
+      "description": "escritorio-en-oscuro · casillas de correo en el alta (coach): textos en el idioma (sin mezcla en los de F6)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R4.X",
+      "description": "escritorio-en-oscuro · sin errores de consola ni respuestas HTTP >= 400 (alta)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: base idéntica a la de antes (todas las tablas, auth y storage por identidad)",
+      "ok": true,
+      "detail": "sin diferencias · cuentas restantes 0"
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción (bloqueadas y contadas)",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": true
+}

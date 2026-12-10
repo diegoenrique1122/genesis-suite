@@ -1,0 +1,272 @@
+== 01:28:59 inicio (docker) · HEAD b96197c · cambios en archivos con seguimiento: 0
+== 01:28:59 f73-docker
+  ✓ T.cv.m.2  coach Evolución · móvil · ES · oscuro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos today,drafts,board,palette,training · con destino 5/5 · Paso 1 de 5 · foco tour-next · dentro true · nota true · último «Terminar»
+  ✓ T.ci.d.2  coach Ignición · escritorio · EN · oscuro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos today,reviews,board,palette,training · con destino 5/5 · Step 1 of 5 · foco tour-next · dentro true · nota true · último «Finish»
+  ✓ T.ai.m.2  atleta Ignición · móvil · EN · oscuro: 4 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos apps,trainerPro,chat,help · con destino 4/4 · Step 1 of 4 · foco tour-next · dentro true · nota true · último «Finish»
+  ✓ T.av.d.2  atleta Evolución · escritorio · ES · oscuro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos apps,trainerPro,architect,chat,help · con destino 5/5 · Paso 1 de 5 · foco tour-next · dentro true · nota true · último «Terminar»
+  ✓ T.aef.m.2 atleta Élite (Women’s) · móvil · ES · claro: 6 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos apps,trainerPro,architect,discipline,womens,chat · con destino 6/6 · Paso 1 de 6 · foco tour-next · dentro true · nota true · último «Terminar»
+  ✓ T.aem.d.2 atleta Élite (no elegible) · escritorio · EN · claro: 6 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos apps,trainerPro,architect,discipline,chat,help · con destino 6/6 · Step 1 of 6 · foco tour-next · dentro true · nota true · último «Finish»
+F7.3 · E2E de interfaz: 133/133 correctas · <repo>\.lab\f73\ui\f73-ui-all-candidate-f732d9161.json
+exit=0
+== 01:31:06 f71-docker
+  ✗ AL.X       atleta Élite (móvil ES, marca crimson heredada): sin errores de consola ni respuestas HTTP >= 400 · Failed to load resource: the server responded with a status of 404 (Not Found) | POST /functions/v1/genesis-athlete-boundary 404 Function not found · entorno del laboratorio: 2 (Realtime/Edge no servidos)
+  ✓ CE1.U      vistas en la URL: Hoy (1 lectura), recarga conserva la vista, lista→tablero sin releer, Atrás/Adelante restauran · lecturas 1/0 · recarga TODAY · atrás ROSTER · /coach?view=today&layout=board
+F7.1 · E2E de interfaz: 149/150 correctas · <repo>\.lab\f71\ui\f71-ui.json
+exit=1
+== 01:32:46 f72-docker
+  ✓ RL.1     API sin sesión, atleta y coach Evolución: rechazados (anónimo sin EXECUTE; ACCESS_DENIED; PLAN_REQUIRED en agregado y detalle) · anon 42501 · atleta 42501 GENESIS_ANALYTICS_ACCESS_DENIED · evolución 42501/42501
+  ✓ F.4      Lectura bajo el puntero con cifra, tasa del paso y denominador · Semana 4: 3 · 100 % del paso anterior (3/3) · 60 % de la entrada
+F7.2 · E2E de interfaz: 78/78 correctas · <repo>\.lab\f72\ui\f72-ui.json
+exit=0
+== 01:33:36 f72b-docker
+  ✓ I.2      entradas inválidas (URL, dominio, espacios, dos @, puntos, parámetros, 31 caracteres, acentos): error visible antes de guardar y botón desactivado · 10/10
+F7.2b · E2E de interfaz: 102/102 correctas · <repo>\.lab\f72b\ui\f72b-ui-all-candidate-f72b35bfd6.json
+exit=0
+== 01:35:48 f0-concurrency
+▶ 2. Carrera libre Ignición 4/5, 10 rondas de 2 activaciones simultáneas
+  ✓ 2.1   en cada ronda gana exactamente una y quedan 5/5 (10/10) · LIMIT/OK ; OK/LIMIT
+▶ 3. Activación del coach (4/5) frente a reasignación del Super Admin hacia ese coach
+  ✓ 3.2   el coach queda en 5/5 · ocupadas=5
+▶ 4. Élite 148/149, dos activaciones simultáneas
+  ✓ 4.2   el coach Élite queda en 149/149 · ocupadas=149
+F0 · concurrencia: 9/9 correctas.
+exit=1
+== 01:37:09 hoy-concurrency
+exit=1
+== 01:37:09 f7-analytics-bench
+  ✓ P.2    Concurrencia 8: 0 cancelaciones (57014) y 0 errores en coach y Super Admin · 0/0 cancelaciones · 0/0 errores
+F7.2 · rendimiento: 6/6 correctas
+exit=0
+== 01:38:38 f2-concurrency
+  ✓ 2.1   en cada ronda exactamente una crea el borrador y la otra recibe el existente · 10/10 · true/false false/true
+  ✓ 4.1   sin interbloqueo: en todas las rondas ambas operaciones terminan · 10/10 · true/2 GENESIS_PROPOSAL_STALE/2
+  ✓ 4.2   estado final coherente: revisión 1 SUPERSEDED (borrador conservado si se creó) y revisión 2 PENDING · 10/10
+  ✓ 6.1   sin interbloqueo: el borrador se guarda y la encuesta se responde en todas las rondas · 10/10 · DRAFT/2
+  ✗ L     limpieza: 0 filas de prueba en public/private · private.genesis_time_zone_names=1196
+F2 · concurrencia: 14/15 correctas.
+exit=1
+== 01:40:01 f3-concurrency
+  ✓ 7.1   en cada ronda exactamente uno gana y el otro recibe conflicto; sin interbloqueos · 10/10 · false/GENESIS_DISCIPLINE_CONFLICT GENESIS_DISCIPLINE_CONFLICT/false
+  ✗ Z     limpieza: 0 filas de prueba en public/private (solo el catálogo de referencia) · private.genesis_time_zone_names=1196
+F3 · concurrencia: 13/14 correctas.
+exit=1
+== 01:41:16 f4-concurrency
+  ✓ 1.4   una sola decisión: la de A (SNOOZED, revisión 1); dos eventos auditados (aplicada y conflicto) · SNOOZED/1/2
+  ✓ 6.2   tras confirmar: la tarjeta sale de «Pendientes» y aparece en «Descartadas» (revisión 1); las lecturas no crean eventos · none/DISMISSED:1/1
+  ✓ 8.1   en cada ronda exactamente una gana y la otra recibe CONFLICT; sin interbloqueos · 10/10 · CONFLICT/APPLIED APPLIED/CONFLICT
+  ✗ Z     limpieza: 0 filas de prueba en public/private (solo el catálogo de referencia) · private.genesis_time_zone_names=1196
+F4 · concurrencia: 17/18 correctas.
+exit=1
+== 01:43:14 eval-concurrency
+  ✓ 3.1   en cada ronda gana uno y el otro recibe STALE; una sola solicitud abierta; respuestas enviadas conservadas · 10/10 (reemplazo 7, envío 3) · PROTOCOL_REASSESSMENT_STALE/PENDING_COACH PENDING_ATHLETE/PROTOCOL_REASSESSMENT_STALE
+  ✓ 4.1   en cada ronda solo se abre uno de los dos canales y el otro recibe un código accionable · 10/10 · PROTOCOL_REASSESSMENT_GOAL_CHANGE_OPEN/PENDING_ATHLETE PENDING_ATHLETE/GOAL_CHANGE_REASSESSMENT_OPEN
+  ✓ 5.1   sin interbloqueo; la reevaluación queda abierta y la encuesta solo se reabre si llegó antes · 10/10 · true/PENDING_ATHLETE
+  ✓ 7.1   dos pestañas completan a la vez: una crea la revisión 2 (MISSING_UPDATE), la otra STALE; la revisión 1 intacta · 10/10 · 2/NUTRITION_SURVEY_STALE
+  ✓ 7.2   completar frente a la reevaluación nutricional: sin interbloqueo; uno primero y el otro coherente; un solo canal abierto · 10/10 (completar primero 10) · 2/PENDING_ATHLETE
+  ✓ 7.3   completar frente al cambio de objetivo: sin interbloqueo; uno primero y el otro coherente; un solo canal abierto · 10/10 (completar primero 5) · 2/PENDING_ATHLETE NUTRITION_SURVEY_GOAL_CHANGE_OPEN/PENDING_ATHLETE
+EVAL · concurrencia: 13/13 correctas.
+exit=0
+== 02:32:41 f5-concurrency
+  ✓ 1.4   una sola fila: la de A (revisión 1, -/8/16)
+  ✓ 4.1   el reintento retrasado es una repetición (revisión 1) y no sustituye el valor vigente (revisión 2, 9/18)
+F5 · concurrencia: 23/23 correctas.
+exit=0
+== 02:33:59 f71-scale
+exit=1
+== 02:34:04 fin (docker)
+== 02:35:21 inicio (docker, genesis-f6) · HEAD b96197c
+== 02:35:21 hoy-concurrency
+«Hoy» concurrencia · genesis-f6 f73: 7/7 PASS
+exit=0
+== 02:35:47 f71-scale
+F7.1 · escala 105/149 en genesis-f6 · base 6de61e4 frente a b96197c (f71sa7b295)
+  ✗ RUN.105  105 atletas: 3 recorridos por variante sin excepciones ni errores de página · base#0: locator.waitFor: Timeout 60000ms exceeded. | base#1: locator.waitFor: Timeout 60000ms exceeded. | base#2: locator.waitFor: Timeout 60000ms exceeded.
+  ✓ INF.105  105 atletas: base y candidata nunca tienen más de una lectura READ de la bandeja en vuelo a la vez · base 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload —/— board —/—) | 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload —/— board —/—) | 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1
+  ✗ RUN.149  149 atletas: 3 recorridos por variante sin excepciones ni errores de página · base#0: locator.waitFor: Timeout 60000ms exceeded. | base#1: locator.waitFor: Timeout 60000ms exceeded. | base#2: locator.waitFor: Timeout 60000ms exceeded.
+  ✓ INF.149  149 atletas: base y candidata nunca tienen más de una lectura READ de la bandeja en vuelo a la vez · base 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload —/— board —/—) | 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload —/— board —/—) | 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1
+F7.1 · escala: 18/20 correctas · <repo>\.lab\f71\scale\f71-scale.json
+exit=1
+== 02:43:23 fin (docker, genesis-f6)
+== 02:46:59 inicio (final) · HEAD 037569c · cambios en archivos con seguimiento: 0
+== 02:46:59 f73-docker
+  ✓ T.cv.m.2  coach Evolución · móvil · ES · oscuro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos today,drafts,board,palette,training · con destino 5/5 · Paso 1 de 5 · foco tour-next · dentro true · nota true · último «Terminar»
+  ✓ T.ci.d.2  coach Ignición · escritorio · EN · oscuro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos today,reviews,board,palette,training · con destino 5/5 · Step 1 of 5 · foco tour-next · dentro true · nota true · último «Finish»
+  ✓ T.ai.m.2  atleta Ignición · móvil · EN · oscuro: 4 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos apps,trainerPro,chat,help · con destino 4/4 · Step 1 of 4 · foco tour-next · dentro true · nota true · último «Finish»
+  ✓ T.av.d.2  atleta Evolución · escritorio · ES · oscuro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos apps,trainerPro,architect,chat,help · con destino 5/5 · Paso 1 de 5 · foco tour-next · dentro true · nota true · último «Terminar»
+  ✓ T.aef.m.2 atleta Élite (Women’s) · móvil · ES · claro: 6 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos apps,trainerPro,architect,discipline,womens,chat · con destino 6/6 · Paso 1 de 6 · foco tour-next · dentro true · nota true · último «Terminar»
+  ✓ T.aem.d.2 atleta Élite (no elegible) · escritorio · EN · claro: 6 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos apps,trainerPro,architect,discipline,chat,help · con destino 6/6 · Step 1 of 6 · foco tour-next · dentro true · nota true · último «Finish»
+F7.3 · E2E de interfaz: 134/134 correctas · <repo>\.lab\f73\ui\f73-ui-all-candidate-f7320ab8d.json
+exit=0
+== 02:49:09 f71-scale
+F7.1 · escala 105/149 en genesis-f6 · base 6de61e4 frente a 037569c (f71s90353b)
+  ✓ INF.105  105 atletas: base y candidata nunca tienen más de una lectura READ de la bandeja en vuelo a la vez · base 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 1/1 board —/—) | 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 1/1 board —/—) | 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1
+  ✓ INF.149  149 atletas: base y candidata nunca tienen más de una lectura READ de la bandeja en vuelo a la vez · base 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 1/1 board —/—) | 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1/1 switch 1/1 reload 1/1 board —/—) | 4 lecturas · máx. 1 a la vez (today 1/1 searchToday 1
+F7.1 · escala: 20/20 correctas · <repo>\.lab\f71\scale\f71-scale.json
+exit=0
+== 02:50:31 fin (docker final)
+== 02:50:31 inicio (review) · HEAD 037569c · cambios en archivos con seguimiento: 0
+== 02:50:31 f73-review
+  ✓ T.ci.d.2  coach Ignición · escritorio · EN · oscuro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos today,reviews,board,palette,training · con destino 5/5 · Step 1 of 5 · foco tour-next · dentro true · nota true · último «Finish»
+  ✓ T.ai.m.2  atleta Ignición · móvil · EN · oscuro: 4 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos apps,trainerPro,chat,help · con destino 4/4 · Step 1 of 4 · foco tour-next · dentro true · nota true · último «Finish»
+  ✓ T.av.d.2  atleta Evolución · escritorio · ES · oscuro: 5 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos apps,trainerPro,architect,chat,help · con destino 5/5 · Paso 1 de 5 · foco tour-next · dentro true · nota true · último «Terminar»
+  ✓ T.aef.m.2 atleta Élite (Women’s) · móvil · ES · claro: 6 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos apps,trainerPro,architect,discipline,womens,chat · con destino 6/6 · Paso 1 de 6 · foco tour-next · dentro true · nota true · último «Terminar»
+  ✓ T.aem.d.2 atleta Élite (no elegible) · escritorio · EN · claro: 6 pasos esperados, contador, Anterior deshabilitado y Saltar en el paso 1, foco en Siguiente; cada paso resalta su control y la tarjeta cabe en pantalla · pasos apps,trainerPro,architect,discipline,chat,help · con destino 6/6 · Step 1 of 6 · foco tour-next · dentro true · nota true · último «Finish»
+  ✗ D.5       prueba de red en la demo: 0 rutas de datos reales (RPC, tablas, Storage, funciones, chat) y 0 suscripciones o mensajes de tiempo real; aparte, auth, refresco de marca y transporte · {"datos":1} · datos /rest/v1/system_notifications · tiempo real: suscripciones 0, mensajes de datos 0, transporte 1, sockets abiertos 0 (conectados 0)
+F7.3 · E2E de interfaz: 133/134 correctas · <repo>\.lab\f73\ui-review\f73-ui-all-candidate-f73bd5651.json
+exit=1
+== 02:54:39 f72b-review
+  ✓ I.2      entradas inválidas (URL, dominio, espacios, dos @, puntos, parámetros, 31 caracteres, acentos): error visible antes de guardar y botón desactivado · 10/10
+F7.2b · E2E de interfaz: 102/102 correctas · <repo>\.lab\f72b\ui-review\f72b-ui-all-candidate-f72b84bfc6.json
+exit=0
+== 02:58:39 f71-review
+  ✓ CE1.U      vistas en la URL: Hoy (1 lectura), recarga conserva la vista, lista→tablero sin releer, Atrás/Adelante restauran · lecturas 1/0 · recarga TODAY · atrás ROSTER · /coach?view=today&layout=board
+F7.1 · E2E de interfaz: 150/150 correctas · <repo>\.lab\f71\ui-review\f71-ui.json
+exit=0
+== 03:02:47 f72-review
+  ✓ RL.1     API sin sesión, atleta y coach Evolución: rechazados (anónimo sin EXECUTE; ACCESS_DENIED; PLAN_REQUIRED en agregado y detalle) · anon 42501 · atleta 42501 GENESIS_ANALYTICS_ACCESS_DENIED · evolución 42501/42501
+  ✓ F.4      Lectura bajo el puntero con cifra, tasa del paso y denominador · Semana 4: 3 · 100 % del paso anterior (3/3) · 60 % de la entrada
+F7.2 · E2E de interfaz: 78/78 correctas · <repo>\.lab\f72\ui-review\f72-ui.json
+exit=0
+== 03:05:23 f6ui-review
+F6 · E2E de interfaz: 167/167 correctas · <repo>\.lab\f6\ui-review\f6-ui.json
+exit=0
+== 03:09:31 f5
+RESUMEN F5 E2E REVIEW f5e02e78: 40 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f5-review-f5e02e78.json
+exit=0
+== 03:11:30 f4
+RESUMEN F4 E2E REVIEW f49f3b4b: 23 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f4-review-f49f3b4b.json
+exit=0
+== 03:13:13 f3
+RESUMEN F3 E2E REVIEW f3fc08c4: 24 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f3-review-f3fc08c4.json
+exit=0
+== 03:17:04 f2
+RESUMEN F2 E2E ALOJADA f2a7a1cc: 41 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f2-hosted-f2a7a1cc.json
+exit=0
+== 03:22:32 f1
+exit=1
+== 03:22:37 onboarding
+RESUMEN ALTA E2E ALOJADA alt459c87: 27 PASS, 0 FAIL. Evidencia: .lab/review-evidence/onboarding-hosted-alt459c87.json
+exit=0
+== 03:23:49 served
+atleta-evo-es /client/arquitecto 390x844 → /client/arquitecto | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/26 (<3:0) | foco sin indicador 0/11 | consola 0 | supabase 13 (dup 1) | 368 KB, JS 345 KB/14 · DCL 48 · LCP 0 · estable 1906 ms
+atleta-evo-es /client/disciplina 390x844 → /client/disciplina | desborde 0px | sin nombre 0 | códigos 0 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/5 (<3:0) | foco sin indicador 0/7 | consola 0 | supabase 7 (dup 0) | 256 KB, JS 233 KB/7 · DCL 57 · LCP 0 · estable 1051 ms
+superadmin-es /super-admin 1280x900 → /super-admin | desborde 0px | sin nombre 0 | códigos 3 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/192 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 19 (dup 5) | 329 KB, JS 306 KB/18 · DCL 62 · LCP 0 · estable 1795 ms
+superadmin-es /super-admin 390x844 → /super-admin | desborde 0px | sin nombre 0 | códigos 3 | corruptos 0 | basura 0 | mezcla 0 | contraste <4.5:0/186 (<3:0) | foco sin indicador 0/12 | consola 0 | supabase 19 (dup 5) | 329 KB, JS 306 KB/18 · DCL 120 · LCP 0 · estable 1780 ms
+  tarjeta: 08/12/2026 · 22:28 · Día 1 · Acc D1 accb4cd8e Con series registradas · detalle: Rutina guardada en esta sesión: no cambia si después se edita el plan vigente. Unidad de peso registrada: LB. Formato anterior: no distingue series omitidas. Las series sin dato se muestran como «Sin registro» y no se sa
+RESULTADO acceptance-gaps (accb4cd8e): 38/38
+RESUMEN EXPORTACIÓN 5214e0d4: 18 PASS, 0 FAIL. Evidencia: <repo>\.lab\review-evidence\export-5214e0d4.json
+exit=0
+== 03:31:19 estado final de revisión
+F7.2 revisión · estado del catálogo: f72
+  huella 245|82|46|65|6924d181ba9da364e8d5ff1015276359|e0995e2c01eea2db2a1e02e48b615382|fa3c0371504b20f2703e284bf6216b72|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70
+  versiones previa/F7.2 registradas: 20261206030000,20261207010000 · historial: 105 · cuentas f0-* residuales: 0
+exit=0
+F7.2 · instantánea comparada con la de 2026-12-09T01:19:17.772Z:
+  tablas previas: 68 · con cambios: ninguna · tablas nuevas: ninguna
+  cron: igual
+  huella del catálogo: igual
+exit=0
+cuentas QA sintéticas (f0-*@example.test, qa-*@example.com/.test): 19
+exit=0
+qa-controles-admin · 1 · 2026-11-27
+qa-controles-atleta-elite · 1 · 2026-11-27
+qa-controles-atleta-evolucion · 1 · 2026-11-27
+qa-controles-atleta-ignicion · 1 · 2026-11-27
+qa-controles-coach-elite · 1 · 2026-11-27
+qa-controles-coach-evolucion · 1 · 2026-11-27
+qa-controles-coach-ignicion · 1 · 2026-11-27
+qa-nutrition-athlete · 1 · 2026-11-29
+qa-nutrition-coach · 1 · 2026-11-29
+qa-nutrition-other · 1 · 2026-11-29
+qa-recorrido-ajeno · 1 · 2026-11-28
+qa-recorrido-atleta-5d72dc-1e4e · 1 · 2026-11-28
+qa-recorrido-atleta-5d72dc-ee36 · 1 · 2026-11-28
+qa-recorrido-coach · 2 · 2026-11-28
+qa-womens-atleta · 1 · 2026-11-27
+qa-womens-coach · 1 · 2026-11-27
+qa-womens-ignicion · 1 · 2026-11-27
+qa-womens-otro-coach · 1 · 2026-11-27
+exit=0
+== 03:32:01 fin
+== 03:34:46 f1 (repetición con las fotos de prueba locales) · HEAD 037569c
+RESUMEN F1 E2E ALOJADA f12c2add: 32 PASS, 0 FAIL. Evidencia: .\.lab\review-evidence\f1-hosted-f12c2add.json
+exit=0
+== 03:40:17 inicio (aceptación final) · HEAD 3299f5b · cambios en archivos con seguimiento: 0
+== 03:40:18 f73-docker-final
+F7.3 · E2E de interfaz: 134/134 correctas · <repo>\.lab\f73\ui\f73-ui-all-candidate-f739c57a5.json
+exit=0
+== 03:42:35 f73-review-final
+  ✗ D.12      demo Élite: 10 atletas con señales Élite (Women’s, inactividad, cobertura); Embudos y cohortes de ejemplo sin red; CSV rotulado y nombre propio · CHAT,WOMENS,PROPOSAL,GOAL_CHANGE,ROUTINE,REASSESSMENT,INACTIVITY,EXPIRED,RENEWAL,NUTRITION_END,PERFORMANCE_TREND,VOLUME_REFERENCE,COVERAGE,GOAL_AMBIGUOUS,MILESTONE · «genesis-ejemplo-datos-ficticios-coach-funnel-90-2026-12-09.csv» · fila 1 «COACH,FUNNEL,90,2026-09-10T03:45:40.176Z,2026-12-09T03:45:4
+F7.3 · E2E de interfaz: 133/134 correctas · <repo>\.lab\f73\ui-review\f73-ui-all-candidate-f7364eee2.json
+exit=1
+== 03:46:26 estado final de revisión (tras la aceptación final)
+F7.2 revisión · estado del catálogo: f72
+  huella 245|82|46|65|6924d181ba9da364e8d5ff1015276359|e0995e2c01eea2db2a1e02e48b615382|fa3c0371504b20f2703e284bf6216b72|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70
+  versiones previa/F7.2 registradas: 20261206030000,20261207010000 · historial: 105 · cuentas f0-* residuales: 0
+exit=0
+F7.2 · instantánea comparada con la de 2026-12-09T01:19:17.772Z:
+  tablas previas: 68 · con cambios: ninguna · tablas nuevas: ninguna
+  cron: igual
+  huella del catálogo: igual
+exit=0
+cuentas QA sintéticas (f0-*@example.test, qa-*@example.com/.test): 19
+exit=0
+qa-controles-admin · 1 · 2026-11-27
+qa-controles-atleta-elite · 1 · 2026-11-27
+qa-controles-atleta-evolucion · 1 · 2026-11-27
+qa-controles-atleta-ignicion · 1 · 2026-11-27
+qa-controles-coach-elite · 1 · 2026-11-27
+qa-controles-coach-evolucion · 1 · 2026-11-27
+qa-controles-coach-ignicion · 1 · 2026-11-27
+qa-nutrition-athlete · 1 · 2026-11-29
+qa-nutrition-coach · 1 · 2026-11-29
+qa-nutrition-other · 1 · 2026-11-29
+qa-recorrido-ajeno · 1 · 2026-11-28
+qa-recorrido-atleta-5d72dc-1e4e · 1 · 2026-11-28
+qa-recorrido-atleta-5d72dc-ee36 · 1 · 2026-11-28
+qa-recorrido-coach · 2 · 2026-11-28
+qa-womens-atleta · 1 · 2026-11-27
+qa-womens-coach · 1 · 2026-11-27
+qa-womens-ignicion · 1 · 2026-11-27
+qa-womens-otro-coach · 1 · 2026-11-27
+exit=0
+== 03:46:55 fin (aceptación final)
+== 04:07:09 inicio (aceptación final) · HEAD 857ea6a · cambios en archivos con seguimiento: 0
+== 04:07:09 f73-docker-final
+F7.3 · E2E de interfaz: 135/135 correctas · <repo>\.lab\f73\ui\f73-ui-all-candidate-f73525702.json
+exit=0
+== 04:09:25 f73-review-final
+F7.3 · E2E de interfaz: 135/135 correctas · <repo>\.lab\f73\ui-review\f73-ui-all-candidate-f73894698.json
+exit=0
+== 04:13:13 estado final de revisión (tras la aceptación final)
+F7.2 revisión · estado del catálogo: f72
+  huella 245|82|46|65|6924d181ba9da364e8d5ff1015276359|e0995e2c01eea2db2a1e02e48b615382|fa3c0371504b20f2703e284bf6216b72|7f9fb3ee301cab6d042932913af64371|4b813fd633d94b02224e5921d0bd1b28|623d8716b783ae6fdf7e20c408476d70
+  versiones previa/F7.2 registradas: 20261206030000,20261207010000 · historial: 105 · cuentas f0-* residuales: 0
+exit=0
+F7.2 · instantánea comparada con la de 2026-12-09T01:19:17.772Z:
+  tablas previas: 68 · con cambios: ninguna · tablas nuevas: ninguna
+  cron: igual
+  huella del catálogo: igual
+exit=0
+cuentas QA sintéticas (f0-*@example.test, qa-*@example.com/.test): 19
+exit=0
+qa-controles-admin · 1 · 2026-11-27
+qa-controles-atleta-elite · 1 · 2026-11-27
+qa-controles-atleta-evolucion · 1 · 2026-11-27
+qa-controles-atleta-ignicion · 1 · 2026-11-27
+qa-controles-coach-elite · 1 · 2026-11-27
+qa-controles-coach-evolucion · 1 · 2026-11-27
+qa-controles-coach-ignicion · 1 · 2026-11-27
+qa-nutrition-athlete · 1 · 2026-11-29
+qa-nutrition-coach · 1 · 2026-11-29
+qa-nutrition-other · 1 · 2026-11-29
+qa-recorrido-ajeno · 1 · 2026-11-28
+qa-recorrido-atleta-5d72dc-1e4e · 1 · 2026-11-28
+qa-recorrido-atleta-5d72dc-ee36 · 1 · 2026-11-28
+qa-recorrido-coach · 2 · 2026-11-28
+qa-womens-atleta · 1 · 2026-11-27
+qa-womens-coach · 1 · 2026-11-27
+qa-womens-ignicion · 1 · 2026-11-27
+qa-womens-otro-coach · 1 · 2026-11-27
+exit=0
+== 04:13:48 fin (aceptación final)

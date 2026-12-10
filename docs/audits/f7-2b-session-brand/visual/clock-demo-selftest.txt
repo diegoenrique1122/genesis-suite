@@ -1,0 +1,8 @@
+  ✓ coach: aviso             Aviso abierto: Coach y Atleta vencen a los 30 min sin actividad. Quedan menos de 60 s; prueba «Seguir conectado» o «Cerrar sesión ahora».
+  ✓ coach: vencer            acceso true · aviso «Cerramos tu sesión por inactividad. Inicia sesión de nuevo para continuar.»
+  ✓ atleta: aviso            Aviso abierto: Coach y Atleta vencen a los 30 min sin actividad. Quedan menos de 60 s; prueba «Seguir conectado» o «Cerrar sesión ahora».
+  ✓ atleta: seguir conectado aviso cerrado y sigue en /client
+  ✓ atleta: cerrar sesión ahora tras «Aviso abierto: Coach y Atleta vencen a l…» vuelve al acceso true
+  ✓ Super Admin con casilla  Aviso abierto: Super Admin vence a los 20 min sin actividad. Quedan menos de 60 s; prueba «Seguir conectado» o «Cerrar sesión ahora».
+  ✓ coach con casilla        «Mantener conectado» está marcado en esta sesión: Coach y Atleta no tienen salida por inactividad, así que no aparece aviso (es lo esperado).
+Autocomprobación de la demostración: 7/7

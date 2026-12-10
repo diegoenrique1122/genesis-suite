@@ -1,0 +1,15 @@
+RESTAURACIÓN · respaldo de kfcprkjhlcimdfcxputm (2026-12-06T00:35:58.971Z) · 6 archivos íntegros
+  · roles de plataforma ausentes en el laboratorio, líneas omitidas: supabase_realtime_admin
+  · auth.custom_oauth_providers: columnas sin equivalente local omitidas: client_auth_method, client_assertion_audience (0 filas)
+  · auth.mfa_recovery_code_sets: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.mfa_recovery_codes: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.one_time_tokens: columnas sin equivalente local omitidas: expires_at, link_token_hash (0 filas)
+  · auth.saml_providers: columnas sin equivalente local omitidas: dedicated_scope (0 filas)
+  · auth.scim_tokens: tabla ausente en el laboratorio, omitida (0 filas)
+  · auth.scim_users: tabla ausente en el laboratorio, omitida (0 filas)
+  · storage.buckets: columnas sin equivalente local omitidas: lifecycle_configuration, lifecycle_configuration_generation (7 filas)
+  · storage.bucket_lifecycle_states: tabla ausente en el laboratorio, omitida (0 filas)
+  · storage.lifecycle_abandoned_artifacts: tabla ausente en el laboratorio, omitida (0 filas)
+  ✓ cargado: roles, esquema public/private, disparadores de Auth, políticas de Storage y datos
+RESTAURACIÓN: 56/56 tablas idénticas (943 filas) · catálogo idéntico
+restore exit 0

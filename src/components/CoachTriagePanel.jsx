@@ -2,15 +2,21 @@
 // Lee public.genesis_coach_triage (calculado al abrir, sin cron). Las acciones solo cambian el estado de la TARJETA del coach
 // (aplazar, descartar, reabrir, información pedida): nunca aprueban, rechazan, envían mensajes ni cambian prescripciones.
 // Pedir información, felicitar y coordinar renovación abren el chat con un borrador editable que exige confirmación.
+// F7.1: misma lectura y mismas acciones en dos disposiciones, «Decisiones de hoy» (lista) y «Tablero de flujo» (columnas a
+// partir del roster ya cargado). Cambiar de disposición con los filtros por defecto no vuelve a leer.
+// F7.3: en Modo Ejemplo (`demo`) el cliente es el de memoria; «Revisar», las acciones de chat y «Abrir ficha» no navegan:
+// avisan «Acción deshabilitada en modo ejemplo». Aplazar, descartar y reabrir cambian solo la memoria de la demo.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Inbox, Loader2, RefreshCw, Search, X } from 'lucide-react';
 import { supabase } from '../supabaseClient';
+import { recordPilotMetric } from '../services/pilotMetricsService.js';
 import { useLocale } from '../contexts/LocaleContext';
 import { GenesisEmptyState, GenesisSectionHeading, GenesisSurface } from './ui/GenesisUi';
+import CoachFlowBoard from './CoachFlowBoard.jsx';
 import {
   SEARCH_MAX, SNOOZE_DAYS, TRIAGE_QUEUES, TRIAGE_STATES, buildChatTriageState, describeMutationResult, describeNotEvaluable,
-  describeTriageCard, describeTriageState, formatInstant, isChatAction, triageLabels,
+  describeTriageCard, describeTriageState, formatInstant, isChatAction, programDraftServices, triageLabels,
 } from '../utils/coachTriage.js';
 import { createTriageService, newRequestId, toTriageError, triageErrorMessage } from '../services/triageService.js';
 
@@ -44,6 +50,10 @@ const COPY = {
     cancel: 'Cancelar',
     actionsFor: (title) => `Acciones: ${title}`,
     chatHint: 'Abre el chat con un borrador editable; enviar exige tu confirmación.',
+    layout: 'Disposición de «Hoy»',
+    list: 'Decisiones de hoy',
+    board: 'Tablero de flujo',
+    reviewService: (name) => `Revisar ${name.toLowerCase()}`,
   },
   en: {
     title: 'Today',
@@ -71,6 +81,10 @@ const COPY = {
     cancel: 'Cancel',
     actionsFor: (title) => `Actions: ${title}`,
     chatHint: 'Opens the chat with an editable draft; sending requires your confirmation.',
+    layout: '“Today” layout',
+    list: 'Today’s decisions',
+    board: 'Flow board',
+    reviewService: (name) => `Review ${name.toLowerCase()}`,
   },
 };
 
@@ -91,7 +105,7 @@ function cardActions(card) {
   return [...nav, 'REOPEN', ...(card.state !== 'DISMISSED' && offered.includes('DISMISS') ? ['DISMISS'] : [])];
 }
 
-export default function CoachTriagePanel({ client = supabase }) {
+export default function CoachTriagePanel({ client = supabase, roster = null, layout = 'list', onLayoutChange = null, demo = null }) {
   const navigate = useNavigate();
   const { locale } = useLocale();
   const lang = locale === 'en' ? 'en' : 'es';
@@ -127,18 +141,37 @@ export default function CoachTriagePanel({ client = supabase }) {
       setCards(Array.isArray(data.cards) ? data.cards : []);
       setCursor(data.next_cursor || null);
       setStatus('ready');
+      // F6.3: denominador de la tasa de acción (tarjetas abiertas vistas hoy; el servidor guarda el máximo del día).
+      const openTotal = Number(data?.totals?.OPEN);
+      if (!queue && state === 'OPEN' && !search && Number.isInteger(openTotal)) recordPilotMetric('TRIAGE_VIEW', { count: openTotal }, client);
     } catch (error) {
       if (current !== sequence.current) return;
       setLoadError(toTriageError(error));
       setStatus('error');
     }
-  }, [service, queue, state, search]);
+  }, [service, client, queue, state, search]);
 
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => { if (!cancelled) void load(); });
     return () => { cancelled = true; };
   }, [load]);
+
+  // El tablero muestra TODAS las abiertas: al entrar en él se restablecen los filtros (si ya lo estaban, no se relee).
+  const board = layout === 'board';
+  useEffect(() => {
+    if (!board) return undefined;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setQueue(null);
+      setState('OPEN');
+      setSearch('');
+      setSearchInput('');
+      setMenu(null);
+    });
+    return () => { cancelled = true; };
+  }, [board]);
 
   const loadMore = async () => {
     if (!cursor || loadingMore) return;
@@ -187,6 +220,10 @@ export default function CoachTriagePanel({ client = supabase }) {
   };
 
   const onAction = (action, card) => {
+    if (demo && (action === 'REVIEW' || isChatAction(action))) {
+      demo.onBlocked?.(labels.actions[action]);
+      return;
+    }
     if (action === 'REVIEW') {
       const target = linkTarget(card);
       if (target) navigate(target.path);
@@ -204,6 +241,15 @@ export default function CoachTriagePanel({ client = supabase }) {
     if (action === 'REOPEN') void decide('REOPEN', card);
   };
 
+  // F7.6: cada servicio de un borrador del programa abre su punto exacto de la ficha (pestaña y borrador).
+  const openDraft = (entry) => {
+    if (demo) {
+      demo.onBlocked?.(t.reviewService(entry.serviceLabel));
+      return;
+    }
+    if (entry.link) navigate(entry.link);
+  };
+
   const submitSearch = (event) => {
     event.preventDefault();
     setSearch(searchInput.trim().slice(0, SEARCH_MAX));
@@ -211,6 +257,56 @@ export default function CoachTriagePanel({ client = supabase }) {
   const clearSearch = () => {
     setSearchInput('');
     setSearch('');
+  };
+
+  // Acciones de una tarjeta (lista y tablero): mismo flujo, mismos menús de aplazar y descartar.
+  const renderActions = (card, title) => {
+    const busy = busyKey === card.key;
+    const menuOpen = menu?.key === card.key ? menu.kind : null;
+    const dismissReasons = card.category === 'CHAT' ? ['ACKNOWLEDGED', 'HANDLED'] : ['HANDLED', 'NOT_RELEVANT'];
+    const drafts = programDraftServices(card, lang).filter((entry) => entry.link);
+    return (
+      <>
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t.actionsFor(title)}>
+          {cardActions(card).map((action) => (action === 'REVIEW' && drafts.length ? drafts.map((entry) => (
+            <button key={`REVIEW:${entry.service}`} type="button" disabled={busy} onClick={() => openDraft(entry)}
+              data-action="REVIEW" data-service={entry.service}
+              className="genesis-control genesis-press inline-flex items-center gap-2 border border-white bg-white px-3 text-xs font-bold text-black disabled:opacity-50">
+              {t.reviewService(entry.serviceLabel)}
+            </button>
+          )) : (
+            <button key={action} type="button" disabled={busy} onClick={() => onAction(action, card)}
+              aria-expanded={action === 'SNOOZE' || action === 'DISMISS' ? menuOpen === action : undefined}
+              title={isChatAction(action) && action !== 'REPLY' ? t.chatHint : undefined}
+              data-action={action}
+              className={`genesis-control genesis-press inline-flex items-center gap-2 border px-3 text-xs font-bold disabled:opacity-50 ${action === 'REVIEW' || action === 'REPLY' ? 'border-white bg-white text-black' : 'border-neutral-700 text-neutral-200 hover:bg-white/5'}`}>
+              {busy && menuOpen == null && action === 'REOPEN' ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : null}
+              {labels.actions[action]}
+            </button>
+          )))}
+        </div>
+        {menuOpen === 'SNOOZE' ? (
+          <div role="group" aria-label={t.snoozeFor} className="genesis-enter mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-300">
+            <span>{t.snoozeFor}</span>
+            {SNOOZE_DAYS.map((n) => (
+              <button key={n} type="button" disabled={busy} data-snooze={n} onClick={() => void decide('SNOOZE', card, { days: n })}
+                className="genesis-control genesis-press border border-neutral-700 px-3 font-bold hover:bg-white/5">{t.days(n)}</button>
+            ))}
+            <button type="button" onClick={() => setMenu(null)} className="genesis-control px-3 text-neutral-400">{t.cancel}</button>
+          </div>
+        ) : null}
+        {menuOpen === 'DISMISS' ? (
+          <div role="group" aria-label={t.dismissAs} className="genesis-enter mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-300">
+            <span>{t.dismissAs}</span>
+            {dismissReasons.map((reason) => (
+              <button key={reason} type="button" disabled={busy} data-reason={reason} onClick={() => void decide('DISMISS', card, { reason })}
+                className="genesis-control genesis-press border border-neutral-700 px-3 font-bold hover:bg-white/5">{labels.reasons[reason]}</button>
+            ))}
+            <button type="button" onClick={() => setMenu(null)} className="genesis-control px-3 text-neutral-400">{t.cancel}</button>
+          </div>
+        ) : null}
+      </>
+    );
   };
 
   const total = envelope ? (queue ? envelope.counts?.[queue]?.[state] : envelope.totals?.[state]) ?? 0 : 0;
@@ -223,21 +319,31 @@ export default function CoachTriagePanel({ client = supabase }) {
         title={<span id="coach-triage-title">{t.title}</span>}
         description={t.description}
         action={(
-          <button type="button" onClick={() => void load()} disabled={status === 'loading' || status === 'refreshing'}
-            className="genesis-control inline-flex items-center gap-2 border border-neutral-700 px-4 text-xs font-bold text-neutral-200 hover:bg-white/5 disabled:opacity-50">
-            <RefreshCw size={14} aria-hidden="true" className={status === 'refreshing' ? 'animate-spin' : ''} />
-            {t.refresh}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {onLayoutChange ? (
+              <div className="genesis-layout-switch" role="group" aria-label={t.layout} style={{ '--index': board ? 1 : 0 }} data-testid="triage-layout" data-tour="today-layout">
+                <span className="genesis-layout-switch__pill" aria-hidden="true" />
+                <button type="button" aria-pressed={!board} onClick={() => onLayoutChange('list')} data-layout="list">{t.list}</button>
+                <button type="button" aria-pressed={board} onClick={() => onLayoutChange('board')} data-layout="board">{t.board}</button>
+              </div>
+            ) : null}
+            <button type="button" onClick={() => void load()} disabled={status === 'loading' || status === 'refreshing'}
+              className="genesis-control genesis-press inline-flex items-center gap-2 border border-neutral-700 px-4 text-xs font-bold text-neutral-200 hover:bg-white/5 disabled:opacity-50">
+              <RefreshCw size={14} aria-hidden="true" className={status === 'refreshing' ? 'animate-spin' : ''} />
+              {t.refresh}
+            </button>
+          </div>
         )}
       />
 
-      <GenesisSurface className="space-y-3 p-4">
+      {board ? null : <GenesisSurface className="space-y-3 p-4">
         <div role="group" aria-label={t.queues} className="flex flex-wrap gap-2">
           {[null, ...TRIAGE_QUEUES].map((item) => {
             const count = envelope ? (item ? envelope.counts?.[item]?.[state] : envelope.totals?.[state]) ?? 0 : null;
             return (
               <button key={item || 'ALL'} type="button" aria-pressed={queue === item} onClick={() => setQueue(item)}
                 data-testid={`triage-queue-${item || 'ALL'}`}
+                data-tour={`today-queue-${item || 'ALL'}`}
                 className={`genesis-control inline-flex items-center gap-2 border px-3 text-xs font-bold ${queue === item ? 'border-white bg-white text-black' : 'border-neutral-700 text-neutral-300 hover:bg-white/5'}`}>
                 {item ? labels.queues[item] : t.all}
                 {count != null ? <span className="tabular-nums">{count}</span> : null}
@@ -272,7 +378,8 @@ export default function CoachTriagePanel({ client = supabase }) {
           </form>
         </div>
         {computedAt ? <p className="text-[11px] text-neutral-500">{t.computedAt}: {computedAt} · {envelope.rules_version}</p> : null}
-      </GenesisSurface>
+      </GenesisSurface>}
+      {board && computedAt ? <p className="text-[11px] text-neutral-500">{t.computedAt}: {computedAt} · {envelope.rules_version}</p> : null}
 
       <div ref={noticeRef} tabIndex={-1} role="status" aria-live="polite" className="outline-none">
         {notice ? (
@@ -287,7 +394,7 @@ export default function CoachTriagePanel({ client = supabase }) {
         ) : null}
       </div>
 
-      {notEvaluable && (state === 'OPEN') && (!queue || queue === 'RECORDS') ? (
+      {!board && notEvaluable && (state === 'OPEN') && (!queue || queue === 'RECORDS') ? (
         <details className="rounded-2xl border border-neutral-800 bg-neutral-950/60 p-3 text-xs text-neutral-300" data-testid="triage-not-evaluable">
           <summary className="cursor-pointer font-bold">{t.notEvaluableTitle(notEvaluable.total)}</summary>
           <ul className="mt-2 list-disc space-y-1 pl-5">
@@ -305,6 +412,10 @@ export default function CoachTriagePanel({ client = supabase }) {
           <GenesisEmptyState icon={Inbox} title={t.errorTitle} description={triageErrorMessage(loadError, lang)}
             action={<button type="button" onClick={() => void load()} className="genesis-control mt-3 border border-neutral-600 px-4 text-xs font-bold text-white">{t.retry}</button>} />
         </GenesisSurface>
+      ) : board ? (
+        <CoachFlowBoard roster={roster} cards={cards} envelope={envelope} cursor={cursor} loadingMore={loadingMore}
+          onLoadMore={() => void loadMore()} locale={lang} renderActions={renderActions}
+          onOpenFile={demo ? (label) => demo.onBlocked?.(label) : null} />
       ) : cards.length === 0 ? (
         <GenesisSurface className="p-5" data-testid="triage-empty">
           <GenesisEmptyState icon={Inbox} title={t.emptyTitle[state]} description={t.emptyText} />
@@ -316,12 +427,9 @@ export default function CoachTriagePanel({ client = supabase }) {
               const d = describeTriageCard(card, lang);
               const stateText = describeTriageState(card, lang);
               const titleId = `triage-card-${index}`;
-              const busy = busyKey === card.key;
-              const menuOpen = menu?.key === card.key ? menu.kind : null;
-              const dismissReasons = card.category === 'CHAT' ? ['ACKNOWLEDGED', 'HANDLED'] : ['HANDLED', 'NOT_RELEVANT'];
               return (
                 <li key={card.key}>
-                  <GenesisSurface as="article" className="p-4" aria-labelledby={titleId} data-testid="triage-card"
+                  <GenesisSurface as="article" className="genesis-enter p-4" aria-labelledby={titleId} data-testid="triage-card"
                     data-category={card.category} data-kind={card.kind} data-state={card.state}>
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -339,38 +447,7 @@ export default function CoachTriagePanel({ client = supabase }) {
                       </ul>
                     ) : null}
                     {d.unknowns.length ? <p className="mt-2 text-[11px] text-neutral-500">{d.unknowns.join(' ')}</p> : null}
-                    <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t.actionsFor(d.title)}>
-                      {cardActions(card).map((action) => (
-                        <button key={action} type="button" disabled={busy} onClick={() => onAction(action, card)}
-                          aria-expanded={action === 'SNOOZE' || action === 'DISMISS' ? menuOpen === action : undefined}
-                          title={isChatAction(action) && action !== 'REPLY' ? t.chatHint : undefined}
-                          data-action={action}
-                          className={`genesis-control inline-flex items-center gap-2 border px-3 text-xs font-bold disabled:opacity-50 ${action === 'REVIEW' || action === 'REPLY' ? 'border-white bg-white text-black' : 'border-neutral-700 text-neutral-200 hover:bg-white/5'}`}>
-                          {busy && menuOpen == null && action === 'REOPEN' ? <Loader2 size={12} className="animate-spin" aria-hidden="true" /> : null}
-                          {labels.actions[action]}
-                        </button>
-                      ))}
-                    </div>
-                    {menuOpen === 'SNOOZE' ? (
-                      <div role="group" aria-label={t.snoozeFor} className="mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-300">
-                        <span>{t.snoozeFor}</span>
-                        {SNOOZE_DAYS.map((n) => (
-                          <button key={n} type="button" disabled={busy} data-snooze={n} onClick={() => void decide('SNOOZE', card, { days: n })}
-                            className="genesis-control border border-neutral-700 px-3 font-bold hover:bg-white/5">{t.days(n)}</button>
-                        ))}
-                        <button type="button" onClick={() => setMenu(null)} className="genesis-control px-3 text-neutral-400">{t.cancel}</button>
-                      </div>
-                    ) : null}
-                    {menuOpen === 'DISMISS' ? (
-                      <div role="group" aria-label={t.dismissAs} className="mt-2 flex flex-wrap items-center gap-2 text-xs text-neutral-300">
-                        <span>{t.dismissAs}</span>
-                        {dismissReasons.map((reason) => (
-                          <button key={reason} type="button" disabled={busy} data-reason={reason} onClick={() => void decide('DISMISS', card, { reason })}
-                            className="genesis-control border border-neutral-700 px-3 font-bold hover:bg-white/5">{labels.reasons[reason]}</button>
-                        ))}
-                        <button type="button" onClick={() => setMenu(null)} className="genesis-control px-3 text-neutral-400">{t.cancel}</button>
-                      </div>
-                    ) : null}
+                    {renderActions(card, d.title)}
                   </GenesisSurface>
                 </li>
               );

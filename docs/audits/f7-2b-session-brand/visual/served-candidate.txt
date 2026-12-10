@@ -1,0 +1,11 @@
+F7.1 · candidata de revisión servida en local (6e8a7c1) · sin despliegue
+CLOUDFLARE BUILD review · genesis-os-review · commit 6e8a7c180e93 · rama feat/fase-7-2b-session-brand
+  69 archivos, 3157 KiB en dist-cloudflare/review · Supabase tmavvpogmyhecocmhrtz
+  compuertas: VITE_TRAINER_PRO_V2_WRITE=false, VITE_COACH_ATHLETE_INVITATIONS=false · push VAPID: no · clave pública: publishable
+  variables incrustadas: VITE_COACH_ATHLETE_INVITATIONS, VITE_SUPABASE_ANON_KEY, VITE_SUPABASE_URL, VITE_TRAINER_PRO_V2_WRITE
+
+=== .lab/f72b/visual/hold.mjs · http://127.0.0.1:5297
+F7.2b · aceptación visual · candidata 6e8a7c1 servida en http://127.0.0.1:5297 · destino revisión true · ref de producción false · compuertas encendidas 0 · esperando STOP
+F7.2b · aceptación visual · servidor detenido a petición (2026-12-08T21:33:14.645Z)
+
+F7.1 · arneses servidos: hold.mjs OK

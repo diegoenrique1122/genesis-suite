@@ -1,0 +1,55 @@
+F7.1 · CE3.D («Aplazar» desde el Tablero de flujo) · registros de la API de revisión de las corridas 1 y 2
+================================================================================================
+
+Fuente: registros de la pasarela (edge_logs) del proyecto de revisión genesis-f5-review (tmavvpogmyhecocmhrtz), consultados
+en solo lectura el 8 dic 2026 (ventana 2026-12-07 22:08–22:20 UTC). Producción no se consultó.
+Filtro: POST /rest/v1/rpc/genesis_coach_triage. Sin IP, ubicación, identificadores de usuario ni tokens; cada sesión se
+identifica solo por su papel en la prueba.
+
+Campos:
+- inicio (UTC): momento en que la pasarela recibe la petición (ver «Comprobación del sentido de la marca» abajo).
+- cuerpo: longitud del cuerpo en bytes. 48 = READ {state: OPEN}; 283 = SNOOZE de la tarjeta de objetivo ambiguo;
+  293 = SNOOZE de la tarjeta de Women's; 85 = READ por API del otro coach (CE3.W2).
+- servidor: response.origin_time en ms (tiempo desde la pasarela hasta la respuesta del origen).
+
+Corrida 1 (f71e1ff5c, 138/139, falló CE3.D) · coach Élite QA de la corrida, escenario CE3
+  inicio (UTC)    acción   cuerpo  HTTP  servidor   qué es
+  22:13:28.503    READ       48    200   2285 ms    entrada a «Hoy» en CE3
+  22:13:34.421    SNOOZE    283    200    729 ms    aplazamiento de CE3.D (el intento cortado de CE3.E no llegó al servidor)
+  22:13:35.201    READ       48    200   2825 ms    relectura que la interfaz pide tras la respuesta del aplazamiento
+  22:13:39.465    SNOOZE    293    200    255 ms    CE3.W1 (Women's revocado)
+  22:13:39.773    READ       48    200    329 ms    relectura de CE3.W1
+  22:13:47.866    READ       48    200    431 ms    recarga de CE3.W2
+  22:13:49.847    READ       85    200    737 ms    otro coach Élite (CE3.W2, por API)
+
+Corrida 2 (f71cfc33d, 139/139) · coach Élite QA de la corrida, escenario CE3
+  inicio (UTC)    acción   cuerpo  HTTP  servidor   qué es
+  22:17:22.782    READ       48    200    276 ms    entrada a «Hoy» en CE3
+  22:17:26.571    SNOOZE    283    200    615 ms    aplazamiento de CE3.D
+  22:17:27.226    READ       48    200    591 ms    relectura tras la respuesta del aplazamiento
+  22:17:29.541    SNOOZE    293    200    162 ms    CE3.W1
+  22:17:29.751    READ       48    200    105 ms    relectura de CE3.W1
+  22:17:35.112    READ       48    200     86 ms    recarga de CE3.W2
+  22:17:36.276    READ       85    200    230 ms    otro coach Élite (CE3.W2, por API)
+
+Comprobación del sentido de la marca (inicio, no fin):
+  La interfaz solo pide la relectura después de recibir la respuesta del aplazamiento. En los tres pares, inicio de la
+  relectura − (inicio del aplazamiento + servidor) = 51 ms (corrida 1, CE3.D), 40 ms (corrida 2, CE3.D) y 53 ms (corrida 1,
+  W1): positivo y pequeño en todos. Si la marca fuese el fin, la relectura de la corrida 1 habría empezado (35.201 − 2.825 =
+  32.376) antes de que empezara el aplazamiento (34.421 − 0.729 = 33.692), lo que el código no permite.
+
+Reconstrucción de la corrida 1 (CE3.D):
+  - 22:13:35.150 aprox.: llega la respuesta del aplazamiento (200; el arnés registró tono «ok» y 1 envío). La interfaz muestra
+    el aviso de éxito y pide la relectura (22:13:35.201).
+  - 22:13:36.35 aprox.: el arnés antiguo, tras su espera fija de 1,2 s desde el aviso, lee el tablero: todavía son las
+    tarjetas de la lectura anterior, porque el tablero solo cambia cuando vuelve la relectura (CoachTriagePanel: decide →
+    aviso → load(); setCards solo en load()). Resultado registrado: «ar SURVEY_DRAFT».
+  - 22:13:38.026 aprox.: la relectura sale del servidor (2 825 ms), unos 1,7 s después de la lectura del arnés.
+  En la corrida 2 la relectura tardó 591 ms y cupo dentro de los 1,2 s.
+
+Conclusión: la causa del fallo de la corrida 1 queda acreditada como lectura prematura del arnés (relectura de 2 825 ms en el
+servidor frente a una espera fija de 1,2 s), no como un fallo de la operación ni de la interfaz: la acción respondió 200 una
+sola vez y la interfaz aplica la relectura en cuanto vuelve. Lo que no se acredita aquí es por qué el servidor de revisión
+tardó 2,3–2,8 s en esas dos lecturas (el resto de lecturas de las dos corridas: 86–591 ms). La persistencia de aquel
+aplazamiento concreto no puede comprobarse ya (los datos QA se borraron al terminar la corrida); el arnés corregido la
+comprueba en cada corrida (CE3.D4, CE4.L3).

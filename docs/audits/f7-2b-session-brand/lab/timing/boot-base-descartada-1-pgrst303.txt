@@ -1,0 +1,8 @@
+F7.2b · E2E de interfaz en genesis-f7 (f72bffe4e3) · bloque boot · base
+  ✓ K0       paquete compilado contra el laboratorio, sin el ref de producción; candidata 9d29feb · 60 archivos
+  ✓ SETUP    Super Admin, coach Élite con Instagram, coach Élite sin Instagram, coach Evolución con Instagram guardado y dos atletas
+  ✗ X        ejecución del E2E · coach Élite: no llegó a la pantalla operativa (page.waitForURL: Timeout 60000ms exceeded.) · url / · respuestas ≥400: 401 GET /rest/v1/users_master, 401 GET /rest/v1/users_master · errores: ninguno
+  ✓ CLEAN    limpieza: base idéntica a la instantánea inicial (todas las tablas, auth y storage)
+  ✓ PROD     ninguna petición a producción · 0
+F7.2b · E2E de interfaz: 4/5 correctas · <repo>\.lab\f72b\ui\f72b-ui-boot-base-f72bffe4e3.json
+exit=1

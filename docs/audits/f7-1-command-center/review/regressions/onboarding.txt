@@ -1,0 +1,31 @@
+PASS G0 | claves y URL corresponden solo a genesis-f5-review | esperado: tmavvpogmyhecocmhrtz | observado: tmavvpogmyhecocmhrtz
+PASS K0 | paquete candidato: apunta a revisión, sin el ref de producción, sin compuertas en el entorno de compilación ni archivos .env | esperado: true/false/0/0 | observado: true/false/0/0
+PASS S0 | datos QA: 2 coaches Evolución (uno con código propio) y 5 atletas sin alta | esperado: 2/5 | observado: 2/5
+PASS A0.1 | navegador: alta omitiendo fotos (aviso «0/3», photosDeferred, 3 rutas nulas, 200 OK, plan Evolución) | esperado: true/true/null,null,null/200/true/EVOLUCION | observado: true/true/null,null,null/200/true/EVOLUCION
+PASS A0.2 | perfil confirmado (también por la sesión del atleta), asignado al coach con plan Evolución, en Sala de Espera (sin programa hasta que el coach lo active) y semana 0 con peso y sin rutas | esperado: true/true/true/EVOLUCION/0/1:80:null,null,null | observado: true/true/true/EVOLUCION/0/1:80:null,null,null
+PASS A1.1 | navegador: foto subida a la carpeta propia (Storage 200) y alta con esa foto (aviso «1/3», 200 OK) | esperado: true/true/true/null,null/200/true | observado: true/true/true/null,null/200/true
+PASS A1.2 | semana 0 con la ruta de la foto propia y el objeto presente en el bucket privado; perfil asignado | esperado: true/null,null/1/true | observado: true/null,null/1/true
+PASS F.1 | Storage: otro atleta no puede subir a la carpeta ajena, ni firmar ni descargar la foto ajena | esperado: true/true/true | observado: true/true/true
+PASS F.2 | Edge real: alta declarando la foto de otro atleta rechazada (400 FRONT_PHOTO_PATH_OWNERSHIP_INVALID), sin alta ni programa | esperado: 400/FRONT_PHOTO_PATH_OWNERSHIP_INVALID/false/0 | observado: 400/FRONT_PHOTO_PATH_OWNERSHIP_INVALID/false/0
+PASS F.3 | coach ajeno: 0 perfiles, sin acceso a la foto y sin avisos | esperado: 0/true/0 | observado: 0/true/0
+PASS I.1 | el coach crea una invitación nominal por su RPC (sin la compuerta de interfaz): PENDING, Evolución | esperado: PENDING/EVOLUCION/true | observado: PENDING/EVOLUCION/true
+PASS I.2 | Edge real: el invitado resuelve y completa el alta sin fotos; invitación ACCEPTED; asignado al coach | esperado: 200/200/EVOLUCION/ACCEPTED/true | observado: 200/200/EVOLUCION/ACCEPTED/true
+PASS I.3 | navegador: otra cuenta con el código nominal ya usado recibe el rechazo y no avanza del paso 1 | esperado: true/true/true | observado: true/true/true
+  rechazo observado en la interfaz: HTTP 404 INVITE_NOT_FOUND
+PASS I.4 | Edge real: completar el alta con la invitación ya consumida se rechaza (404 INVALID_OR_UNAUTHORIZED_INVITE_CODE), sin alta | esperado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false | observado: 404/INVALID_OR_UNAUTHORIZED_INVITE_CODE/false
+PASS C.0 | panel del coach sin «Invitar atleta» (compuerta de invitaciones apagada en el paquete) | esperado: 0 | observado: 0
+PASS C.1 | navegador: el coach recibe 3 avisos legibles con el número real de fotos (0/3, 1/3, 0/3) y sin texto mal codificado | esperado: 3/true/true/true/false | observado: 3/true/true/true/false
+PASS C.2 | avisos en la base vistos por el coach: 3 NEW_ATHLETE con título «¡Nuevo Atleta…» bien codificado | esperado: 3/3/0 | observado: 3/3/0
+PASS C.3 | navegador: roster del coach con los 3 atletas dados de alta y sin los rechazados | esperado: true/true/true/false/false | observado: true/true/true/false/false
+PASS C.4 | ficha del atleta con 1 foto: «1/3», la foto de frente se carga (64 px) y perfil y espalda sin foto | esperado: 1/3/64/true/true | observado: 1/3/64/true/true
+PASS C.5a | navegador: el coach activa el programa desde la ficha (capacidad «0 / 15», solo planes vendibles sin Élite, RPC 200, «Vigente», programa Evolución activo) | esperado: true/true/true/0/200/active/1:EVOLUCION:ACTIVE | observado: true/true/true/0/200/active/1:EVOLUCION:ACTIVE
+PASS C.5 | ficha del atleta sin fotos: «0/3» y las tres vistas sin foto | esperado: 0/3/true/true/true | observado: 0/3/true/true/true
+PASS C.6 | límite por plan tras activar: Evolución 1 de 15 activos (14 libres); las altas en Sala de Espera no consumen plaza | esperado: EVOLUCION/15/1/14 | observado: EVOLUCION/15/1/14
+PASS C.7 | servidor: un coach Evolución no puede activar un programa Élite (rechazo y sin programa) | esperado: true/0 | observado: true/0
+  rechazo Élite observado: GENESIS_PROGRAM_PACKAGE_NOT_AUTHORIZED
+PASS T.1 | Trainer Pro (atleta Evolución) en el paquete candidato: modo v1, sin omitir, omitir restantes ni sustituciones | esperado: true/0/0/0 | observado: true/0/0/0
+PASS N0 | red: 0 peticiones al proyecto de producción | esperado: 0 | observado: 0
+PASS N1 | sin errores de página | esperado: 0 | observado: 0
+  limpieza: 1 objetos QA borrados por la API de Storage
+PASS Z | limpieza: 0 cuentas, usuarios, perfiles, preferencias, avisos, programas, fotos, invitaciones, borradores, audit_logs y objetos QA; total de cuentas igual al inicial | esperado: 0/0/0/0/0/0/0/0/0/0/0/23 | observado: 0/0/0/0/0/0/0/0/0/0/0/23
+RESUMEN ALTA E2E ALOJADA altabb0d8: 27 PASS, 0 FAIL. Evidencia: .lab/review-evidence/onboarding-hosted-altabb0d8.json

@@ -1,3 +1,5 @@
+import { drawPdfBrandFooter } from './pdfBrandFooter.js';
+
 const HEAD = ['Día', 'Comida', 'Alimentos Sugeridos', 'Gr. Báscula', 'Aporte Macros', 'Justificación Clínica'];
 
 export const hasLegacyCalendar = (customMacros) =>
@@ -6,7 +8,7 @@ export const hasLegacyCalendar = (customMacros) =>
 const safeName = (name) => String(name || 'atleta').trim().replace(/\s+/g, '_');
 export const historicFileName = (name, ext) => `Historico_calendario_heredado_${safeName(name)}.${ext}`;
 
-export async function exportHistoricPdf(calendar, athleteName) {
+export async function exportHistoricPdf(calendar, athleteName, { brandInstagram = null } = {}) {
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
     import('jspdf'),
     import('jspdf-autotable'),
@@ -27,6 +29,7 @@ export async function exportHistoricPdf(calendar, athleteName) {
     styles: { fontSize: 8, cellPadding: 3 },
     headStyles: { fillColor: [20, 20, 20], textColor: [245, 158, 11] },
   });
+  drawPdfBrandFooter(doc, { instagram: brandInstagram });
   doc.save(historicFileName(athleteName, 'pdf'));
 }
 

@@ -8,12 +8,14 @@ import { createNutritionPlanService, describeSelection, programWritable, schedul
 import { createNutritionProposalService, localDatePlus } from '../services/nutritionProposalService';
 import NutritionDraftEditor from './NutritionDraftEditor';
 import NutritionProposalPanel from './NutritionProposalPanel';
+import NutritionDraftReview from './NutritionDraftReview';
+import { createActiveTimer, recordPilotMetric } from '../services/pilotMetricsService.js';
 
 const SCHEDULE_LABELS = { SCHEDULE: 'Programar', UNSCHEDULE: 'Cancelar programación', REPEAT: 'Repetir semana' };
 
 const STATUS = {
   DRAFT: ['Borrador', 'text-neutral-300 border-neutral-600'],
-  PENDING_REVIEW: ['Pendiente de revisión', 'text-amber-300 border-amber-500/40'],
+  PENDING_REVIEW: ['Pendiente de revisión', 'genesis-text-warning border-amber-500/40'],
   APPROVED: ['Aprobada', 'text-emerald-300 border-emerald-500/40'],
   REJECTED: ['Rechazada', 'text-rose-300 border-rose-500/40'],
 };
@@ -44,7 +46,7 @@ const ACTION_LABELS = { EDIT: 'Editar borrador', SUBMIT: 'Enviar a revisión', A
 
 // Panel del coach para crear y editar borradores, enviarlos, revisarlos y seleccionarlos. Toda decisión de
 // autoridad la toma el servidor; aquí solo se decide qué mostrar.
-export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation }) {
+export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation, athleteUserId = null, focusDraft = null }) {
   const { locale } = useLocale();
   const service = useMemo(() => createNutritionPlanService(supabase), []);
   const proposalService = useMemo(() => createNutritionProposalService(supabase), []);
@@ -57,6 +59,16 @@ export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation 
   const [pending, setPending] = useState(null); // { versionId, action }
   const [surveyForm, setSurveyForm] = useState(null);
   const [editor, setEditor] = useState(null); // { versionId: string | null }
+  // F6.3: tiempo ACTIVO (pestaña visible) de cada sesión del editor de borrador; se envía al cerrarlo, fuera de la ruta crítica.
+  const editorOpen = editor !== null;
+  useEffect(() => {
+    if (!editorOpen) return undefined;
+    const timer = createActiveTimer();
+    return () => {
+      const activeMs = timer.stop();
+      if (activeMs >= 1000) recordPilotMetric('NUTRITION_EDITOR_ACTIVE', { durationMs: activeMs });
+    };
+  }, [editorOpen]);
   const [note, setNote] = useState('');
   const [notice, setNotice] = useState(null); // { tone: 'ok' | 'warn', text }
 
@@ -130,6 +142,17 @@ export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation 
     setBusy(false);
   };
 
+  // F7.6: «Editar» desde el borrador automático abre el mismo editor, con la propuesta de esa versión (comidas fijadas).
+  const openDraftEditor = async (versionId) => {
+    if (editor !== null || busy) return;
+    const read = await proposalService.read(athleteId);
+    const proposal = read.ok ? read.data?.proposal ?? null : null;
+    setNotice(null);
+    setPending(null);
+    setSurveyForm(null);
+    setEditor({ versionId, proposal: proposal?.versionId === versionId ? proposal : null });
+  };
+
   const onDraftSaved = async (saved, { created }) => {
     await load({ silent: true });
     setEditor(null);
@@ -188,6 +211,10 @@ export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation 
       </div>
       <p className="mt-2 text-[11px] text-neutral-500">{uiText("El atleta ve la versión seleccionada solo mientras esté dentro de su vigencia y el programa esté efectivo (lo decide el servidor). Para cambiarla: crea o edita un borrador, envíalo a revisión, apruébalo y selecciónalo.", locale)}</p>
 
+      <NutritionDraftReview athleteId={athleteId} athleteUserId={athleteUserId} focusDraft={focusDraft} data={data} planService={service}
+        onEdit={(versionId) => void openDraftEditor(versionId)} onRequestEvaluation={onRequestEvaluation}
+        onChanged={() => { setProposalTick((n) => n + 1); void load({ silent: true }); }} />
+
       <NutritionProposalPanel athleteId={athleteId} data={data} canManage={canManage} writable={writable} planService={service}
         proposalService={proposalService} onChanged={() => { setProposalTick((n) => n + 1); void load({ silent: true }); }}
         onOpenDraft={(proposal) => { setNotice(null); setPending(null); setSurveyForm(null); setEditor({ versionId: proposal.versionId, proposal }); }} />
@@ -203,7 +230,7 @@ export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation 
         <p className="mt-3 flex items-center gap-2 text-xs text-neutral-400"><Lock size={13} aria-hidden="true" />{uiText(" Solo lectura: tu plan de coach no permite gestionar la nutrición.", locale)}</p>
       ) : null}
       {canManage && !writable ? (
-        <p className="mt-3 flex items-center gap-2 text-xs text-amber-300"><Clock3 size={13} aria-hidden="true" />{uiText(" El programa no admite cambios ahora (debe estar programado o activo y dentro de su vigencia).", locale)}</p>
+        <p className="mt-3 flex items-center gap-2 text-xs genesis-text-warning"><Clock3 size={13} aria-hidden="true" />{uiText(" El programa no admite cambios ahora (debe estar programado o activo y dentro de su vigencia).", locale)}</p>
       ) : null}
       {notice ? (
         <p role="status" className={`mt-3 flex items-start gap-2 rounded-xl border p-3 text-sm ${notice.tone === 'ok' ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-200' : 'border-amber-500/30 bg-amber-500/5 text-amber-200'}`}>
@@ -255,7 +282,7 @@ export default function NutritionVersionsPanel({ athleteId, onRequestEvaluation 
                       </span>
                     ) : null}
                     {isActive && selection.kind === 'VERSION_SCHEDULED' ? <span className="rounded-full border border-sky-500/40 px-2 py-1 text-[10px] font-black uppercase text-sky-300">{uiText("Futura", locale)}</span> : null}
-                    {isActive && selection.kind === 'VERSION_EXPIRED' ? <span className="rounded-full border border-amber-500/40 px-2 py-1 text-[10px] font-black uppercase text-amber-300">{uiText("Vencida", locale)}</span> : null}
+                    {isActive && selection.kind === 'VERSION_EXPIRED' ? <span className="rounded-full border border-amber-500/40 px-2 py-1 text-[10px] font-black uppercase genesis-text-warning">{uiText("Vencida", locale)}</span> : null}
                     {isScheduled ? <span data-testid="scheduled-badge" className="rounded-full border border-sky-500/40 px-2 py-1 text-[10px] font-black uppercase text-sky-300">{uiText("Programada", locale)}</span> : null}
                     <span className={`rounded-full border px-2 py-1 text-[10px] font-black uppercase ${tone}`}>{uiText(label,locale)}</span>
                   </span>

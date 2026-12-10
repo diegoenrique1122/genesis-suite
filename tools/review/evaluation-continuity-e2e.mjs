@@ -17,6 +17,8 @@ import { createClient } from '@supabase/supabase-js';
 import { notificationTarget } from '../../src/services/notificationTarget.js';
 import { rowsStaging } from '../../scripts/lab/f0-lib.mjs';
 import { assertServedCandidate, servedApp } from './served-app.mjs';
+// F7.4.B · Respuestas válidas para la interfaz base y para el cuestionario de selección (solo cambia cómo se responde).
+import { answer, blocksIncomplete, firstQuestionLabel, questionCount, questionPresent, readAnswer, send, surveyOffered, waitForQuestion } from './questionnaire-ui.mjs';
 
 const REF = 'tmavvpogmyhecocmhrtz';
 const FORBIDDEN_REF = 'kfcprkjhlcimdfcxputm';
@@ -351,7 +353,7 @@ try {
     await s.page.goto(`${APP}/client/arquitecto`);
     await s.page.getByTestId('survey-reassessment-open').waitFor();
     ok('V4.1', 'El Arquitecto remite a «Revisar mi evaluación» y no ofrece otro formulario (ni encuesta, ni actividad, ni datos que faltan)', '0/0/0',
-      `${await s.page.getByRole('button', { name: 'Enviar respuestas al entrenador' }).count()}/${await s.page.getByTestId('activity-form').count()}/${await s.page.getByTestId('missing-form').count()}`);
+      `${await surveyOffered(s.page)}/${await s.page.getByTestId('activity-form').count()}/${await s.page.getByTestId('missing-form').count()}`);
     await s.close();
   });
   const athleteTab = await session(ax, { vp: 'movil', stale: true });
@@ -368,10 +370,10 @@ try {
     await sleep(200);
     ok('V5.3', 'foco en el primer campo del formulario', true, await page.evaluate(() => Boolean(document.activeElement?.closest('[data-testid="reevaluation-athlete-form"]'))));
     ok('V5.4', 'respuestas anteriores precargadas; lo que falta, vacío y resaltado', 'avena, yogur, pollo, arroz//2',
-      `${await page.getByLabel('Alimentos que disfrutas y puedes conseguir').inputValue()}/${await page.getByLabel('Nivel de actividad habitual').inputValue()}/${await form.getByText('Falta en tu respuesta anterior', { exact: false }).count()}`);
+      `${await readAnswer(page, 'foods', 'Alimentos que disfrutas y puedes conseguir')}/${await readAnswer(page, 'activityLevel', 'Nivel de actividad habitual')}/${await form.getByText('Falta en tu respuesta anterior', { exact: false }).count()}`);
     ok('V5.5', 'sin desbordamiento horizontal en móvil', true, await page.evaluate(() => document.scrollingElement.scrollWidth <= window.innerWidth + 1));
-    await page.getByLabel('Nivel de actividad habitual').selectOption('HIGH');
-    await page.getByLabel('Sesiones de entrenamiento por semana').fill('5');
+    await answer(page, 'activityLevel', 'Nivel de actividad habitual', 'HIGH');
+    await answer(page, 'trainingSessions', 'Sesiones de entrenamiento por semana', '5');
     await shot(page, 'athlete-form-mobile');
   });
 
@@ -390,17 +392,17 @@ try {
   });
   await step('V7', 'X: pestaña antigua del atleta y envío de la solicitud vigente', async () => {
     const page = athleteTab.page;
-    await page.getByTestId('reevaluation-submit').click();
+    await send(page, { testId: 'reevaluation-submit' });
     await page.getByText('La solicitud cambió en otra sesión', { exact: false }).waitFor();
     ok('V7.1', 'el envío sobre la solicitud reemplazada se rechaza con un mensaje accionable', 'PENDING_ATHLETE', statusesOf(ax).split(',').pop());
-    await page.getByLabel('Experiencia de entrenamiento').waitFor();
+    await waitForQuestion(page, 'experience', 'Experiencia de entrenamiento');
     ok('V7.2', 'la pestaña se actualiza a la solicitud vigente sin perder lo escrito', 'HIGH/5',
-      `${await page.getByLabel('Nivel de actividad habitual').inputValue()}/${await page.getByLabel('Sesiones de entrenamiento por semana').inputValue()}`);
-    await page.getByLabel('Experiencia de entrenamiento').selectOption('INTERMEDIATE');
-    await page.getByLabel('Días disponibles por semana').fill('4');
-    await page.getByLabel('Minutos disponibles por sesión').fill('60');
-    await page.getByLabel('Equipamiento disponible').fill('Gimnasio completo');
-    await page.getByTestId('reevaluation-submit').click();
+      `${await readAnswer(page, 'activityLevel', 'Nivel de actividad habitual')}/${await readAnswer(page, 'trainingSessions', 'Sesiones de entrenamiento por semana')}`);
+    await answer(page, 'experience', 'Experiencia de entrenamiento', 'INTERMEDIATE');
+    await answer(page, 'daysPerWeek', 'Días disponibles por semana', '4');
+    await answer(page, 'sessionMinutes', 'Minutos disponibles por sesión', '60');
+    await answer(page, 'equipment', 'Equipamiento disponible', 'Gimnasio completo');
+    await send(page, { testId: 'reevaluation-submit' });
     await page.getByText('Evaluación enviada.', { exact: false }).waitFor();
     ok('V7.3', 'enviada: el coach revisa; un solo aviso al coach', 'PENDING_COACH/1',
       `${statusesOf(ax).split(',').pop()}/${(await notices(ce.id, 'PROTOCOL_REASSESSMENT_REVIEW', ax.profileId)).length}`);
@@ -524,17 +526,17 @@ try {
       answers->>'trainingSessions' as sessions, answers->'origin'->>'fromRevision' as "from", answers->'origin'->>'fields' as fields
     from private.nutrition_survey_answers where athlete_id = ${q(a.profileId)} and revision = ${Number(revision)}`)[0] ?? {};
   const fillMissing = async (form) => {
-    await form.getByLabel('Horarios, presupuesto y tiempo disponible para cocinar').fill('Mañanas; cocino los domingos');
-    await form.getByLabel('Comidas al día').selectOption('3');
-    await form.getByLabel('Nivel de actividad habitual').selectOption('LIGHT');
-    await form.getByLabel('Sesiones de entrenamiento por semana').fill('2');
+    await answer(form, 'schedule', 'Horarios, presupuesto y tiempo disponible para cocinar', 'Mañanas; cocino los domingos');
+    await answer(form, 'meals', 'Comidas al día', '3');
+    await answer(form, 'activityLevel', 'Nivel de actividad habitual', 'LIGHT');
+    await answer(form, 'trainingSessions', 'Sesiones de entrenamiento por semana', '2');
   };
   await step('V14', 'datos que faltan: solo se pide lo que falta y se conservan respuestas, revisión anterior y plan', async () => {
     let s = await session(aj);
     await s.page.goto(`${APP}/client/arquitecto`);
     await s.page.getByText('Respondida · revisión', { exact: false }).waitFor();
     ok('V14.1', 'J (respuesta completa sin versión registrada): El Arquitecto no pide ningún dato ni la encuesta', '0/0',
-      `${await s.page.getByTestId('own-survey-missing').count()}/${await s.page.getByRole('button', { name: 'Enviar respuestas al entrenador' }).count()}`);
+      `${await s.page.getByTestId('own-survey-missing').count()}/${await surveyOffered(s.page)}`);
     await s.close();
 
     const before = answersOf(am);
@@ -549,18 +551,17 @@ try {
     const form = box.getByTestId('missing-form');
     ok('V14.2', 'M: se piden solo los 4 datos que faltan (horario, comidas, actividad, sesiones); ni la encuesta completa ni lo ya respondido',
       'schedule,meals,activityLevel,trainingSessions/4/0/0',
-      `${await form.getAttribute('data-fields')}/${await form.locator('input, select, textarea').count()}/${await form.getByLabel('Alimentos que disfrutas', { exact: false }).count()}/${await s.page.getByRole('button', { name: 'Enviar respuestas al entrenador' }).count()}`);
+      `${await form.getAttribute('data-fields')}/${await questionCount(form)}/${await questionPresent(form, 'foods', 'Alimentos que disfrutas')}/${await surveyOffered(s.page)}`);
     await shot(s.page, 'missing-form');
     // Tema del atleta (claro por defecto): el aviso y las etiquetas deben leerse (≥ 4,5:1), no casi blancos sobre blanco.
     const theme = await s.page.locator('.genesis-theme-root').first().getAttribute('data-theme-id').catch(() => '');
-    const contrasts = [await contrastOf(box.locator('p').first()), await contrastOf(form.locator('label').first())];
+    const contrasts = [await contrastOf(box.locator('p').first()), await contrastOf(await firstQuestionLabel(form))];
     ok('V14.2b', `M: contraste del aviso y de las etiquetas del formulario (tema ${theme || 'por defecto'}) ≥ 4,5:1`, '≥ 4.5',
       contrasts.join(' / '), contrasts.every((value) => value >= 4.5));
-    const submit = form.getByRole('button', { name: 'Guardar los datos que faltan', exact: true });
-    ok('V14.3', 'M: no se puede guardar hasta completar cada dato con un valor válido', true, await submit.isDisabled());
+    ok('V14.3', 'M: no se puede guardar hasta completar cada dato con un valor válido', true, await blocksIncomplete(form, 'Guardar los datos que faltan'));
     await fillMissing(form);
     const sent = s.page.waitForResponse((r) => r.url().includes('/rpc/genesis_nutrition_survey') && r.request().postDataJSON()?.p_action === 'COMPLETE_MISSING');
-    await submit.click();
+    await send(form, { name: 'Guardar los datos que faltan' });
     const response = await sent;
     const keys = Object.keys(response.request().postDataJSON()?.p_answers ?? {}).sort().join(',');
     await s.page.getByText('Datos guardados.', { exact: false }).waitFor({ timeout: 90000 });
@@ -582,7 +583,7 @@ try {
     // Pestaña antigua (móvil): intenta guardar sobre la revisión anterior.
     const old = stale.page.getByTestId('missing-form');
     await fillMissing(old);
-    await old.getByRole('button', { name: 'Guardar los datos que faltan', exact: true }).click();
+    await send(old, { name: 'Guardar los datos que faltan' });
     await stale.page.getByText('La encuesta cambió en otra sesión', { exact: false }).waitFor();
     ok('V14.8', 'pestaña antigua (móvil): mensaje accionable, el formulario desaparece y no se crea otra revisión', '0/2',
       `${await stale.page.getByTestId('missing-form').count()}/${answersOf(am).length}`);
@@ -605,8 +606,8 @@ try {
     await s.page.getByRole('button', { name: 'Revisar mi evaluación' }).click();
     let form = s.page.getByTestId('reevaluation-athlete-form');
     await form.waitFor();
-    ok('V13.1', 'solo nutrición: el formulario no muestra campos de entrenamiento', 0, await form.getByLabel('Experiencia de entrenamiento').count());
-    await form.getByTestId('reevaluation-submit').click();
+    ok('V13.1', 'solo nutrición: el formulario no muestra campos de entrenamiento', 0, await questionPresent(form, 'experience', 'Experiencia de entrenamiento'));
+    await send(form, { testId: 'reevaluation-submit' });
     await s.page.getByText('Evaluación enviada.', { exact: false }).waitFor();
     let row = latestRequest(aj);
     ok('V13.2', 'solo nutrición (precargada de la encuesta) enviada: PENDING_COACH, se guarda solo «nutrition» y sin base de entrenamiento',
@@ -619,12 +620,12 @@ try {
     await s.page.getByRole('button', { name: 'Revisar mi evaluación' }).click();
     form = s.page.getByTestId('reevaluation-athlete-form');
     await form.waitFor();
-    ok('V13.3', 'solo entrenamiento: el formulario no muestra campos de nutrición', 0, await form.getByLabel('Sesiones de entrenamiento por semana').count());
-    await form.getByLabel('Experiencia de entrenamiento').selectOption('BEGINNER');
-    await form.getByLabel('Días disponibles por semana').fill('3');
-    await form.getByLabel('Minutos disponibles por sesión').fill('40');
-    await form.getByLabel('Equipamiento disponible').fill('Bandas y peso corporal');
-    await form.getByTestId('reevaluation-submit').click();
+    ok('V13.3', 'solo entrenamiento: el formulario no muestra campos de nutrición', 0, await questionPresent(form, 'trainingSessions', 'Sesiones de entrenamiento por semana'));
+    await answer(form, 'experience', 'Experiencia de entrenamiento', 'BEGINNER');
+    await answer(form, 'daysPerWeek', 'Días disponibles por semana', '3');
+    await answer(form, 'sessionMinutes', 'Minutos disponibles por sesión', '40');
+    await answer(form, 'equipment', 'Equipamiento disponible', 'Bandas y peso corporal');
+    await send(form, { testId: 'reevaluation-submit' });
     await s.page.getByText('Evaluación enviada.', { exact: false }).waitFor();
     row = latestRequest(an);
     ok('V13.4', 'solo entrenamiento enviada: PENDING_COACH, se guarda solo «training» y la base usa sus 3 días',

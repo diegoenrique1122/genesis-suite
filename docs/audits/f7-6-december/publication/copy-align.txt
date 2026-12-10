@@ -1,0 +1,4 @@
+  ✓ bloqueo de Netlify en la copia: función md5 56a1ac6dbb8ed8e9cb4c7778850b991a; origen de Netlify → 503
+  ✓ zonas horarias: pg_timezone_names = copia D13 (598 nombres, 0 posix/)
+  ✓ programador como en producción: http 1.6, pg_cron 1.6.4; trabajo genesis-push-delivery-every-minute (* * * * *)
+align exit=0

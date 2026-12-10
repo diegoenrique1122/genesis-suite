@@ -1,0 +1,16 @@
+F7.1 · CE3.D y CE4 en Docker genesis-f7 · corridas consecutivas con la misma candidata (--only snooze)
+
+corrida | etiqueta | candidata | resultado | CE3.D (D1–D4) | acción ms | relectura ms | aviso→tablero ms | lectura fija a 1,2 s: ¿tablero nuevo? | CE4 (S5, S4, L1–L3) | CE4.L2 aviso→tablero ms | «Hoy» sin analítica | limpieza | a producción
+1 | f71496fea | 3705fa8 | 4/5 | no llegó | — | — | — | — | no llegó | — | no llegó | idéntica | 0
+2 | f71830bd9 | 3705fa8 | 31/31 | ✓ | 28 | 69 | 72 | sí | ✓ | 2924 | ✓ | idéntica | 0
+3 | f71f18ceb | 3705fa8 | 31/31 | ✓ | 28 | 52 | 57 | sí | ✓ | 2915 | ✓ | idéntica | 0
+4 | f71ca350b | 3705fa8 | 31/31 | ✓ | 44 | 90 | 92 | sí | ✓ | 2915 | ✓ | idéntica | 0
+5 | f71ad0c5a | 3705fa8 | 31/31 | ✓ | 55 | 99 | 101 | sí | ✓ | 2914 | ✓ | idéntica | 0
+6 | f71a352b0 | 3705fa8 | 31/31 | ✓ | 1104 | 473 | 476 | sí | ✓ | 2920 | ✓ | idéntica | 0
+7 | f71ed0ef5 | 3705fa8 | 31/31 | ✓ | 44 | 67 | 74 | sí | ✓ | 2920 | ✓ | idéntica | 0
+8 | f71c4ebef | 3705fa8 | 31/31 | ✓ | 25 | 87 | 89 | sí | ✓ | 2917 | ✓ | idéntica | 0
+9 | f71fc9ac6 | 3705fa8 | 31/31 | ✓ | 33 | 45 | 48 | sí | ✓ | 2914 | ✓ | idéntica | 0
+10 | f71eac4d2 | 3705fa8 | 31/31 | ✓ | 24 | 48 | 51 | sí | ✓ | 2914 | ✓ | idéntica | 0
+
+10 corridas · 9 correctas · relectura tras el aplazamiento (CE3.D3): mín 45 ms, máx 473 ms
+corrida 1 (f71496fea): X: page.waitForURL: Timeout 60000ms exceeded.

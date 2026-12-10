@@ -1,0 +1,11 @@
+ENSAYO F6–F7.6 · respaldo kfcprkjhlcimdfcxputm (2026-12-09T22:48:22.616Z) · commit 63f51845ace0 · laboratorio = respaldo (60 tablas)
+  ✓ 20261206010000 genesis_f6_meal_evidence_lifecycle · 522 ms · tablas nuevas 3 (1 filas) · tablas con datos cambiados 0
+  ✓ 20261206020000 genesis_f6_womens_route · 602 ms · tablas nuevas 2 (1 filas) · tablas con datos cambiados 1 (private.womens_performance_shares 1→1)
+  ✓ 20261206030000 genesis_f6_preferences_metrics · 603 ms · tablas nuevas 4 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261207010000 genesis_f7_2_commercial_analytics · 692 ms · tablas nuevas 0 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261209010000 genesis_f7_4_custom_badges · 518 ms · tablas nuevas 2 (0 filas) · tablas con datos cambiados 0
+  ✓ 20261209200000 genesis_f7_6_program_drafts · 789 ms · tablas nuevas 5 (1 filas) · tablas con datos cambiados 0
+RELEASE: aplicación de 20261209200100 genesis_f7_6_program_drafts_dispatch: ERROR:  GENESIS_F76_DISPATCH_REQUIRES_PG_CRON_HTTP_VAULT
+CONTEXT:  PL/pgSQL function inline_code_block line 12 at RAISE
+
+exit=1

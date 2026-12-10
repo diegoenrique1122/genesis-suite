@@ -1,0 +1,32 @@
+=== f0 ===
+exit=0
+F0 SQL/RLS · staging: 117/117 comprobaciones correctas, 0 fallos.
+=== f1 ===
+exit=0
+F0 SQL/RLS · staging: 30/30 comprobaciones correctas, 0 fallos.
+=== f2 ===
+exit=0
+F0 SQL/RLS · staging: 107/107 comprobaciones correctas, 0 fallos.
+=== f3 ===
+exit=0
+F0 SQL/RLS · staging: 74/74 comprobaciones correctas, 0 fallos.
+=== f4 ===
+exit=0
+F0 SQL/RLS · staging: 92/92 comprobaciones correctas, 0 fallos.
+=== f5 ===
+exit=0
+F0 SQL/RLS · staging: 119/119 comprobaciones correctas, 0 fallos.
+=== f6 ===
+exit=0
+F0 SQL/RLS · staging: 93/93 comprobaciones correctas, 0 fallos.
+=== f7 ===
+exit=1
+  ✗ CA.38  Celda con estados explícitos: S12 del mes de A1 sin unidades cumplidas = FUTURE en actividad
+F0 SQL/RLS · staging: 132/133 comprobaciones correctas, 1 fallos.
+=== d13 ===
+exit=0
+F0 SQL/RLS · staging: 12/12 comprobaciones correctas, 0 fallos.
+=== evaluation ===
+exit=0
+F0 SQL/RLS · staging: 125/125 comprobaciones correctas, 0 fallos.
+battery done

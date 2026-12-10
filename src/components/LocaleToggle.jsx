@@ -23,10 +23,12 @@ export default function LocaleToggle({ className = '', compact = false }) {
           key={option}
           type="button"
           onClick={() => changeLocale(option)}
-          disabled={saving}
+          // F7.3: mientras se guarda el idioma el botón queda «aria-disabled» (la guarda de changeLocale evita el doble envío);
+          // `disabled` le quitaba el foco al usuario de teclado justo después de pulsarlo.
+          aria-disabled={saving || undefined}
           aria-pressed={locale === option}
           aria-label={`${t('language')}: ${option.toUpperCase()}`}
-          className={`${compact ? 'min-h-[32px] min-w-[48px] px-2.5 py-1.5 text-[10px]' : 'min-h-[40px] min-w-[56px] px-3 py-2 text-[11px]'} rounded-lg font-black uppercase tracking-widest transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--genesis-accent)] ${locale === option ? 'genesis-locale-toggle__selected shadow-sm' : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'} disabled:cursor-wait disabled:opacity-60`}
+          className={`${compact ? 'min-h-[32px] min-w-[48px] px-2.5 py-1.5 text-[10px]' : 'min-h-[40px] min-w-[56px] px-3 py-2 text-[11px]'} rounded-lg font-black uppercase tracking-widest transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--genesis-accent)] ${locale === option ? 'genesis-locale-toggle__selected shadow-sm' : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'} aria-disabled:cursor-wait aria-disabled:opacity-60`}
         >
           {option}
         </button>

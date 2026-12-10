@@ -1,0 +1,1131 @@
+{
+  "at": "2026-12-09T15:31:34.046Z",
+  "lab": "genesis-f7",
+  "run": "6fb606",
+  "head": "fb918edd89f49b9594b35eeb42b6109465f8ee72",
+  "dirty": true,
+  "browser": "158.0.8127.108",
+  "options.editor": 1.25,
+  "options.award-form": 1.25,
+  "options.profile-award": 1.25,
+  "flows": {
+    "dark-es": {
+      "zero": {
+        "roster": {
+          "rpc": [],
+          "chunks": []
+        },
+        "today": {
+          "rpc": [],
+          "chunks": []
+        },
+        "board": {
+          "rpc": [],
+          "chunks": []
+        },
+        "analytics": {
+          "rpc": [],
+          "chunks": []
+        },
+        "profile": {
+          "rpc": [],
+          "chunks": []
+        },
+        "profileAv": {
+          "rpc": [],
+          "chunks": []
+        },
+        "portal": {
+          "rpc": [],
+          "chunks": []
+        }
+      },
+      "open": {
+        "rpc": [
+          "COACH_OVERVIEW"
+        ],
+        "chunks": [
+          "CoachBadgesManager",
+          "AwardBadgeDialog"
+        ]
+      },
+      "openFocus": {
+        "editor": "badge-editor",
+        "award": "award-dialog",
+        "archive": "badge-archive-dialog",
+        "profile": "award-dialog"
+      },
+      "iconKeys": "CALENDAR_CHECK>TARGET",
+      "create": [
+        "TEMPLATE_CREATE",
+        "COACH_OVERVIEW"
+      ],
+      "editorReturn": "badges-create",
+      "recipients": [
+        {
+          "value": "<uuid>",
+          "disabled": false,
+          "text": "Atleta Élite QA · Élite"
+        },
+        {
+          "value": "<uuid>",
+          "disabled": false,
+          "text": "Atleta Evolución QA · Evolución"
+        },
+        {
+          "value": "<uuid>",
+          "disabled": false,
+          "text": "Atleta Ignición QA · Ignición"
+        },
+        {
+          "value": "<uuid>",
+          "disabled": true,
+          "text": "Atleta sin plaza QA · Élite · Sin programa vigente"
+        }
+      ],
+      "fresh": {
+        "delayed": 1,
+        "dialogRpc": [
+          "COACH_RECIPIENTS"
+        ]
+      },
+      "award": {
+        "outcome": "AWARDED",
+        "rpc": [
+          "AWARD",
+          "COACH_OVERVIEW"
+        ]
+      },
+      "awardReturn": "badges-award-open",
+      "archiveKept": true,
+      "profileAward": {
+        "outcome": "AWARDED",
+        "rpc": [
+          "AWARD"
+        ]
+      },
+      "profileReturn": "profile-award-badge",
+      "showcaseOpen": [
+        "MY_BADGES"
+      ],
+      "detailFocus": "my-badge-detail",
+      "markSeenStatus": 200,
+      "seenState": "idle",
+      "markSeen": [
+        "MARK_SEEN"
+      ],
+      "detail": {
+        "note": "“Gran semana de entrenamiento”",
+        "issuer": "Coach Elite Insignias QA · @qa.insignias\n(Instagram de tu coach)",
+        "instagram": "https://instagram.com/qa.insignias"
+      },
+      "detailReturn": "my-badge",
+      "newAfterClose": 0,
+      "newAfterReload": 0,
+      "newBefore": 1
+    },
+    "dark-en": {
+      "zero": {
+        "roster": {
+          "rpc": [],
+          "chunks": []
+        },
+        "today": {
+          "rpc": [],
+          "chunks": []
+        },
+        "board": {
+          "rpc": [],
+          "chunks": []
+        },
+        "analytics": {
+          "rpc": [],
+          "chunks": []
+        },
+        "profile": {
+          "rpc": [],
+          "chunks": []
+        },
+        "profileAv": {
+          "rpc": [],
+          "chunks": []
+        },
+        "portal": {
+          "rpc": [],
+          "chunks": []
+        }
+      },
+      "open": {
+        "rpc": [
+          "COACH_OVERVIEW"
+        ],
+        "chunks": [
+          "CoachBadgesManager",
+          "AwardBadgeDialog"
+        ]
+      },
+      "openFocus": {
+        "editor": "badge-editor",
+        "award": "award-dialog",
+        "archive": "badge-archive-dialog",
+        "profile": "award-dialog"
+      },
+      "iconKeys": "CALENDAR_CHECK>TARGET",
+      "create": [
+        "TEMPLATE_CREATE",
+        "COACH_OVERVIEW"
+      ],
+      "editorReturn": "badges-create",
+      "recipients": [
+        {
+          "value": "<uuid>",
+          "disabled": false,
+          "text": "Atleta Élite QA · Elite"
+        },
+        {
+          "value": "<uuid>",
+          "disabled": false,
+          "text": "Atleta Evolución QA · Evolution"
+        },
+        {
+          "value": "<uuid>",
+          "disabled": false,
+          "text": "Atleta Ignición QA · Ignition"
+        },
+        {
+          "value": "<uuid>",
+          "disabled": true,
+          "text": "Atleta sin plaza QA · Elite · No current program"
+        }
+      ],
+      "fresh": {
+        "delayed": 1,
+        "dialogRpc": [
+          "COACH_RECIPIENTS"
+        ]
+      },
+      "award": {
+        "outcome": "AWARDED",
+        "rpc": [
+          "AWARD",
+          "COACH_OVERVIEW"
+        ]
+      },
+      "awardReturn": "badges-award-open",
+      "archiveKept": true,
+      "profileAward": {
+        "outcome": "AWARDED",
+        "rpc": [
+          "AWARD"
+        ]
+      },
+      "profileReturn": "profile-award-badge",
+      "showcaseOpen": [
+        "MY_BADGES"
+      ],
+      "detailFocus": "my-badge-detail",
+      "markSeenStatus": 200,
+      "seenState": "idle",
+      "markSeen": [
+        "MARK_SEEN"
+      ],
+      "detail": {
+        "note": "“Gran semana de entrenamiento”",
+        "issuer": "Coach Elite Insignias QA · @qa.insignias\n(your coach’s Instagram)",
+        "instagram": "https://instagram.com/qa.insignias"
+      },
+      "detailReturn": "my-badge",
+      "newAfterClose": 0,
+      "newAfterReload": 0,
+      "newBefore": 1
+    },
+    "light-es": {
+      "zero": {
+        "roster": {
+          "rpc": [],
+          "chunks": []
+        },
+        "today": {
+          "rpc": [],
+          "chunks": []
+        },
+        "board": {
+          "rpc": [],
+          "chunks": []
+        },
+        "analytics": {
+          "rpc": [],
+          "chunks": []
+        },
+        "profile": {
+          "rpc": [],
+          "chunks": []
+        },
+        "profileAv": {
+          "rpc": [],
+          "chunks": []
+        },
+        "portal": {
+          "rpc": [],
+          "chunks": []
+        }
+      },
+      "open": {
+        "rpc": [
+          "COACH_OVERVIEW"
+        ],
+        "chunks": [
+          "CoachBadgesManager",
+          "AwardBadgeDialog"
+        ]
+      },
+      "openFocus": {
+        "editor": "badge-editor",
+        "award": "award-dialog",
+        "archive": "badge-archive-dialog",
+        "profile": "award-dialog"
+      },
+      "iconKeys": "CALENDAR_CHECK>TARGET",
+      "create": [
+        "TEMPLATE_CREATE",
+        "COACH_OVERVIEW"
+      ],
+      "editorReturn": "badges-create",
+      "recipients": [
+        {
+          "value": "<uuid>",
+          "disabled": false,
+          "text": "Atleta Élite QA · Élite"
+        },
+        {
+          "value": "<uuid>",
+          "disabled": false,
+          "text": "Atleta Evolución QA · Evolución"
+        },
+        {
+          "value": "<uuid>",
+          "disabled": false,
+          "text": "Atleta Ignición QA · Ignición"
+        },
+        {
+          "value": "<uuid>",
+          "disabled": true,
+          "text": "Atleta sin plaza QA · Élite · Sin programa vigente"
+        }
+      ],
+      "fresh": {
+        "delayed": 1,
+        "dialogRpc": [
+          "COACH_RECIPIENTS"
+        ]
+      },
+      "award": {
+        "outcome": "AWARDED",
+        "rpc": [
+          "AWARD",
+          "COACH_OVERVIEW"
+        ]
+      },
+      "awardReturn": "badges-award-open",
+      "archiveKept": true,
+      "profileAward": {
+        "outcome": "AWARDED",
+        "rpc": [
+          "AWARD"
+        ]
+      },
+      "profileReturn": "profile-award-badge",
+      "showcaseOpen": [
+        "MY_BADGES"
+      ],
+      "detailFocus": "my-badge-detail",
+      "markSeenStatus": 200,
+      "seenState": "idle",
+      "markSeen": [
+        "MARK_SEEN"
+      ],
+      "detail": {
+        "note": "“Gran semana de entrenamiento”",
+        "issuer": "Coach Elite Insignias QA · @qa.insignias\n(Instagram de tu coach)",
+        "instagram": "https://instagram.com/qa.insignias"
+      },
+      "detailReturn": "my-badge",
+      "newAfterClose": 0,
+      "newAfterReload": 0,
+      "newBefore": 1
+    },
+    "light-en": {
+      "zero": {
+        "roster": {
+          "rpc": [],
+          "chunks": []
+        },
+        "today": {
+          "rpc": [],
+          "chunks": []
+        },
+        "board": {
+          "rpc": [],
+          "chunks": []
+        },
+        "analytics": {
+          "rpc": [],
+          "chunks": []
+        },
+        "profile": {
+          "rpc": [],
+          "chunks": []
+        },
+        "profileAv": {
+          "rpc": [],
+          "chunks": []
+        },
+        "portal": {
+          "rpc": [],
+          "chunks": []
+        }
+      },
+      "open": {
+        "rpc": [
+          "COACH_OVERVIEW"
+        ],
+        "chunks": [
+          "CoachBadgesManager",
+          "AwardBadgeDialog"
+        ]
+      },
+      "openFocus": {
+        "editor": "badge-editor",
+        "award": "award-dialog",
+        "archive": "badge-archive-dialog",
+        "profile": "award-dialog"
+      },
+      "iconKeys": "CALENDAR_CHECK>TARGET",
+      "create": [
+        "TEMPLATE_CREATE",
+        "COACH_OVERVIEW"
+      ],
+      "editorReturn": "badges-create",
+      "recipients": [
+        {
+          "value": "<uuid>",
+          "disabled": false,
+          "text": "Atleta Élite QA · Elite"
+        },
+        {
+          "value": "<uuid>",
+          "disabled": false,
+          "text": "Atleta Evolución QA · Evolution"
+        },
+        {
+          "value": "<uuid>",
+          "disabled": false,
+          "text": "Atleta Ignición QA · Ignition"
+        },
+        {
+          "value": "<uuid>",
+          "disabled": true,
+          "text": "Atleta sin plaza QA · Elite · No current program"
+        }
+      ],
+      "fresh": {
+        "delayed": 1,
+        "dialogRpc": [
+          "COACH_RECIPIENTS"
+        ]
+      },
+      "award": {
+        "outcome": "AWARDED",
+        "rpc": [
+          "AWARD",
+          "COACH_OVERVIEW"
+        ]
+      },
+      "awardReturn": "badges-award-open",
+      "archiveKept": true,
+      "profileAward": {
+        "outcome": "AWARDED",
+        "rpc": [
+          "AWARD"
+        ]
+      },
+      "profileReturn": "profile-award-badge",
+      "showcaseOpen": [
+        "MY_BADGES"
+      ],
+      "detailFocus": "my-badge-detail",
+      "markSeenStatus": 200,
+      "seenState": "idle",
+      "markSeen": [
+        "MARK_SEEN"
+      ],
+      "detail": {
+        "note": "“Gran semana de entrenamiento”",
+        "issuer": "Coach Elite Insignias QA · @qa.insignias\n(your coach’s Instagram)",
+        "instagram": "https://instagram.com/qa.insignias"
+      },
+      "detailReturn": "my-badge",
+      "newAfterClose": 0,
+      "newAfterReload": 0,
+      "newBefore": 1
+    }
+  },
+  "checks": [
+    {
+      "id": "K0",
+      "description": "paquete compilado contra el laboratorio, sin el ref de producción ni el de revisión; candidata fb918ed + cambios sin commit",
+      "ok": true,
+      "detail": "70 archivos"
+    },
+    {
+      "id": "N.manager",
+      "description": "manager: cada control y grupo tiene nombre accesible (árbol de Chromium)",
+      "ok": true,
+      "detail": "3 controles y grupos (desplegable <details> nombrado por su resumen: Archivadas (0), Archived (0))"
+    },
+    {
+      "id": "T.manager",
+      "description": "manager: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 5.17:1 «Otorgar insignia» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)"
+    },
+    {
+      "id": "F.manager",
+      "description": "manager: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado",
+      "ok": true,
+      "detail": "3/6/9/12 paradas; anillo mínimo 5.34:1"
+    },
+    {
+      "id": "G.manager",
+      "description": "manager: objetivos táctiles ≥ 44 px",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.manager",
+      "description": "manager: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.manager",
+      "description": "manager: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.manager",
+      "description": "manager: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.manager",
+      "description": "manager: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.editor",
+      "description": "editor: cada control y grupo tiene nombre accesible (árbol de Chromium)",
+      "ok": true,
+      "detail": "32 controles y grupos con nombre"
+    },
+    {
+      "id": "T.editor",
+      "description": "editor: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 5.17:1 «Guardar» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)"
+    },
+    {
+      "id": "I.editor",
+      "description": "editor: iconos de controles sin texto ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 14.11:1 «Medalla» (dark-es-desktop)"
+    },
+    {
+      "id": "S.editor",
+      "description": "editor: la opción elegida se distingue con un borde ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 5.83:1 «Medalla» (light-es-desktop)"
+    },
+    {
+      "id": "B.editor",
+      "description": "editor: cada campo de texto se identifica por su borde o su relleno ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 5.66:1 «Título0/48» (light-es-desktop)"
+    },
+    {
+      "id": "F.editor",
+      "description": "editor: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado",
+      "ok": true,
+      "detail": "11 paradas; anillo mínimo 5.83:1"
+    },
+    {
+      "id": "G.editor",
+      "description": "editor: objetivos táctiles ≥ 44 px",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.editor",
+      "description": "editor: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.editor",
+      "description": "editor: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.editor",
+      "description": "editor: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.editor",
+      "description": "editor: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.award-form",
+      "description": "award-form: cada control y grupo tiene nombre accesible (árbol de Chromium)",
+      "ok": true,
+      "detail": "8 controles y grupos con nombre"
+    },
+    {
+      "id": "T.award-form",
+      "description": "award-form: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 5.19:1 «Por ejemplo: «Cuatro semanas seguidas si» textarea::placeholder (light-es-desktop)"
+    },
+    {
+      "id": "I.award-form",
+      "description": "award-form: iconos de controles sin texto ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 17.93:1 «Cerrar» (light-es-desktop)"
+    },
+    {
+      "id": "S.award-form",
+      "description": "award-form: la opción elegida se distingue con un borde ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 16.58:1 «QA dark es 6fb606Cuatro » (dark-es-desktop)"
+    },
+    {
+      "id": "B.award-form",
+      "description": "award-form: cada campo de texto se identifica por su borde o su relleno ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 5.66:1 «AtletaElige un atletaAtl» (light-es-desktop)"
+    },
+    {
+      "id": "F.award-form",
+      "description": "award-form: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado",
+      "ok": true,
+      "detail": "5 paradas; anillo mínimo 5.83:1"
+    },
+    {
+      "id": "G.award-form",
+      "description": "award-form: objetivos táctiles ≥ 44 px",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.award-form",
+      "description": "award-form: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.award-form",
+      "description": "award-form: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.award-form",
+      "description": "award-form: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.award-form",
+      "description": "award-form: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.award-summary",
+      "description": "award-summary: cada control y grupo tiene nombre accesible (árbol de Chromium)",
+      "ok": true,
+      "detail": "4 controles y grupos con nombre"
+    },
+    {
+      "id": "T.award-summary",
+      "description": "award-summary: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 5.17:1 «Confirmar entrega» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)"
+    },
+    {
+      "id": "I.award-summary",
+      "description": "award-summary: iconos de controles sin texto ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 17.93:1 «Cerrar» (light-es-desktop)"
+    },
+    {
+      "id": "F.award-summary",
+      "description": "award-summary: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado",
+      "ok": true,
+      "detail": "3 paradas; anillo mínimo 5.83:1"
+    },
+    {
+      "id": "G.award-summary",
+      "description": "award-summary: objetivos táctiles ≥ 44 px",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.award-summary",
+      "description": "award-summary: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.award-summary",
+      "description": "award-summary: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.award-summary",
+      "description": "award-summary: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.award-summary",
+      "description": "award-summary: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.award-result",
+      "description": "award-result: cada control y grupo tiene nombre accesible (árbol de Chromium)",
+      "ok": true,
+      "detail": "4 controles y grupos con nombre"
+    },
+    {
+      "id": "T.award-result",
+      "description": "award-result: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 5.17:1 «Cerrar» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)"
+    },
+    {
+      "id": "I.award-result",
+      "description": "award-result: iconos de controles sin texto ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 17.93:1 «Cerrar» (light-es-desktop)"
+    },
+    {
+      "id": "F.award-result",
+      "description": "award-result: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado",
+      "ok": true,
+      "detail": "3 paradas; anillo mínimo 5.83:1"
+    },
+    {
+      "id": "G.award-result",
+      "description": "award-result: objetivos táctiles ≥ 44 px",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.award-result",
+      "description": "award-result: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.award-result",
+      "description": "award-result: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.award-result",
+      "description": "award-result: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.award-result",
+      "description": "award-result: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.archive",
+      "description": "archive: cada control y grupo tiene nombre accesible (árbol de Chromium)",
+      "ok": true,
+      "detail": "4 controles y grupos con nombre"
+    },
+    {
+      "id": "T.archive",
+      "description": "archive: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 5.17:1 «Archivar» button.genesis-ca__button.genesis-ca__button--primary (light-es-desktop)"
+    },
+    {
+      "id": "I.archive",
+      "description": "archive: iconos de controles sin texto ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 17.93:1 «Cerrar» (light-es-desktop)"
+    },
+    {
+      "id": "F.archive",
+      "description": "archive: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado",
+      "ok": true,
+      "detail": "3 paradas; anillo mínimo 5.83:1"
+    },
+    {
+      "id": "G.archive",
+      "description": "archive: objetivos táctiles ≥ 44 px",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.archive",
+      "description": "archive: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.archive",
+      "description": "archive: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.archive",
+      "description": "archive: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.archive",
+      "description": "archive: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.profile-award",
+      "description": "profile-award: cada control y grupo tiene nombre accesible (árbol de Chromium)",
+      "ok": true,
+      "detail": "7 controles y grupos con nombre"
+    },
+    {
+      "id": "T.profile-award",
+      "description": "profile-award: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 5.19:1 «Por ejemplo: «Cuatro semanas seguidas si» textarea::placeholder (light-es-desktop)"
+    },
+    {
+      "id": "I.profile-award",
+      "description": "profile-award: iconos de controles sin texto ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 17.93:1 «Cerrar» (light-es-desktop)"
+    },
+    {
+      "id": "S.profile-award",
+      "description": "profile-award: la opción elegida se distingue con un borde ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 16.58:1 «QA dark es 6fb606Cuatro » (dark-es-desktop)"
+    },
+    {
+      "id": "B.profile-award",
+      "description": "profile-award: cada campo de texto se identifica por su borde o su relleno ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 5.66:1 «Nota para el atleta (opc» (light-es-desktop)"
+    },
+    {
+      "id": "F.profile-award",
+      "description": "profile-award: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado",
+      "ok": true,
+      "detail": "5/4 paradas; anillo mínimo 5.83:1"
+    },
+    {
+      "id": "G.profile-award",
+      "description": "profile-award: objetivos táctiles ≥ 44 px",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.profile-award",
+      "description": "profile-award: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.profile-award",
+      "description": "profile-award: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.profile-award",
+      "description": "profile-award: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.profile-award",
+      "description": "profile-award: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.showcase",
+      "description": "showcase: cada control y grupo tiene nombre accesible (árbol de Chromium)",
+      "ok": true,
+      "detail": "1 controles y grupos con nombre"
+    },
+    {
+      "id": "T.showcase",
+      "description": "showcase: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 4.93:1 «1 nueva» span.genesis-cb__pill (light-es-desktop)"
+    },
+    {
+      "id": "F.showcase",
+      "description": "showcase: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado",
+      "ok": true,
+      "detail": "1/2/3/4 paradas; anillo mínimo 5.81:1"
+    },
+    {
+      "id": "G.showcase",
+      "description": "showcase: objetivos táctiles ≥ 44 px",
+      "ok": true,
+      "detail": "mínimo 86.6 px"
+    },
+    {
+      "id": "O.showcase",
+      "description": "showcase: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.showcase",
+      "description": "showcase: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.showcase",
+      "description": "showcase: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.showcase",
+      "description": "showcase: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "N.detail",
+      "description": "detail: cada control y grupo tiene nombre accesible (árbol de Chromium)",
+      "ok": true,
+      "detail": "3 controles y grupos con nombre"
+    },
+    {
+      "id": "T.detail",
+      "description": "detail: contraste del texto ≥ 4,5:1 (3:1 si es grande) en claro y oscuro",
+      "ok": true,
+      "detail": "mínimo 5.66:1 «Nota de tu coach» dt (light-es-desktop)"
+    },
+    {
+      "id": "I.detail",
+      "description": "detail: iconos de controles sin texto ≥ 3:1",
+      "ok": true,
+      "detail": "mínimo 17.93:1 «Cerrar» (light-es-desktop)"
+    },
+    {
+      "id": "F.detail",
+      "description": "detail: con Tab cada parada muestra foco visible (≥ 2 px, ≥ 3:1) sin quedar atrapado",
+      "ok": true,
+      "detail": "2 paradas; anillo mínimo 5.83:1"
+    },
+    {
+      "id": "G.detail",
+      "description": "detail: objetivos táctiles ≥ 44 px",
+      "ok": true,
+      "detail": "mínimo 44 px"
+    },
+    {
+      "id": "O.detail",
+      "description": "detail: sin desbordamiento horizontal ni texto recortado (390 y 1280 px)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L.detail",
+      "description": "detail: sin textos de interfaz del otro idioma y html lang correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M.detail",
+      "description": "detail: con «reducir movimiento» no hay transiciones ni animaciones (≤ 1 ms)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Θ.detail",
+      "description": "detail: el tema aplicado es el del coach en cada combinación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Z.roster",
+      "description": "«Mi Tribu»: cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado",
+      "ok": true,
+      "detail": "{\"rpc\":[],\"chunks\":[]}"
+    },
+    {
+      "id": "Z.today",
+      "description": "«Hoy»: cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado",
+      "ok": true,
+      "detail": "{\"rpc\":[],\"chunks\":[]}"
+    },
+    {
+      "id": "Z.board",
+      "description": "tablero de flujo: cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado",
+      "ok": true,
+      "detail": "{\"rpc\":[],\"chunks\":[]}"
+    },
+    {
+      "id": "Z.analytics",
+      "description": "analítica: cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado",
+      "ok": true,
+      "detail": "{\"rpc\":[],\"chunks\":[]}"
+    },
+    {
+      "id": "Z.profile",
+      "description": "ficha (Élite): cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado",
+      "ok": true,
+      "detail": "{\"rpc\":[],\"chunks\":[]}"
+    },
+    {
+      "id": "Z.profileAv",
+      "description": "ficha (Evolución): cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado",
+      "ok": true,
+      "detail": "{\"rpc\":[],\"chunks\":[]}"
+    },
+    {
+      "id": "Z.portal",
+      "description": "portal del atleta: cero llamadas a la RPC de insignias y ningún fragmento de insignias descargado",
+      "ok": true,
+      "detail": "{\"rpc\":[],\"chunks\":[]}"
+    },
+    {
+      "id": "Z.open",
+      "description": "la vista «Insignias» descarga su fragmento al abrirse y hace una sola lectura (COACH_OVERVIEW)",
+      "ok": true,
+      "detail": "{\"rpc\":[\"COACH_OVERVIEW\"],\"chunks\":[\"CoachBadgesManager\",\"AwardBadgeDialog\"]}"
+    },
+    {
+      "id": "P.recipients",
+      "description": "política B: Élite, Evolución e Ignición con plaza se pueden elegir; el atleta de otro coach no aparece",
+      "ok": true,
+      "detail": "[\"Atleta Élite QA · Élite\",\"Atleta Evolución QA · Evolución\",\"Atleta Ignición QA · Ignición\",\"Atleta sin plaza QA · Élite · Sin programa vigente (no elegible)\"] | [\"Atleta Élite QA · Elite\",\"Atleta Evolución QA · Evolution\",\"Atleta Ignición QA · Ignition\",\"Atleta sin plaza QA · Elite · No current pr"
+    },
+    {
+      "id": "A.create",
+      "description": "crear desde un ejemplo: una sola escritura (TEMPLATE_CREATE), el gestor se relee y avisa del éxito del servidor",
+      "ok": true,
+      "detail": "[\"TEMPLATE_CREATE\",\"COACH_OVERVIEW\"]"
+    },
+    {
+      "id": "A.fresh",
+      "description": "«Otorgar» abierto antes de que llegue la relectura del gestor (retrasada 1,5 s): la insignia recién creada aparece sin otra lectura del diálogo",
+      "ok": true,
+      "detail": "{\"delayed\":1,\"dialogRpc\":[\"COACH_RECIPIENTS\"]}"
+    },
+    {
+      "id": "A.openFocus",
+      "description": "al abrirse, el foco entra en cada diálogo (editor, otorgar, archivar, otorgar desde la ficha y detalle del atleta)",
+      "ok": true,
+      "detail": "[{\"editor\":\"badge-editor\",\"award\":\"award-dialog\",\"archive\":\"badge-archive-dialog\",\"profile\":\"award-dialog\"},\"my-badge-detail\"]"
+    },
+    {
+      "id": "K.icons",
+      "description": "iconos con teclado: la flecha cambia el icono elegido",
+      "ok": true,
+      "detail": "\"CALENDAR_CHECK>TARGET\""
+    },
+    {
+      "id": "A.award",
+      "description": "otorgar desde el gestor: resumen, confirmación y resultado AWARDED del servidor (una sola llamada AWARD)",
+      "ok": true,
+      "detail": "{\"outcome\":\"AWARDED\",\"rpc\":[\"AWARD\",\"COACH_OVERVIEW\"]}"
+    },
+    {
+      "id": "A.profile",
+      "description": "otorgar desde la ficha (atleta fijo): resultado AWARDED",
+      "ok": true,
+      "detail": "{\"outcome\":\"AWARDED\",\"rpc\":[\"AWARD\"]}"
+    },
+    {
+      "id": "A.focus",
+      "description": "al cerrar los diálogos el foco vuelve al botón que los abrió (gestor, otorgar y ficha)",
+      "ok": true,
+      "detail": "[\"badges-create\",\"badges-award-open\",\"profile-award-badge\"]"
+    },
+    {
+      "id": "A.archive",
+      "description": "«Archivar» se abre y Escape lo cancela sin cambiar nada",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "id": "V.open",
+      "description": "vitrina: el portal no llama; «Mis insignias» lee al abrirse (MY_BADGES)",
+      "ok": true,
+      "detail": "[\"MY_BADGES\"]"
+    },
+    {
+      "id": "V.seen",
+      "description": "la nueva se abre con Enter, se marca vista en el servidor (MARK_SEEN), Escape devuelve el foco y tras recargar sigue vista",
+      "ok": true,
+      "detail": "[[\"MARK_SEEN\"],200,\"idle\",\"my-badge\",1,0,0]"
+    },
+    {
+      "id": "V.detail",
+      "description": "detalle: nota del coach y emisor con su Instagram validado (sin «@» duplicada, enlace fijo)",
+      "ok": true,
+      "detail": "{\"note\":\"“Gran semana de entrenamiento”\",\"issuer\":\"Coach Elite Insignias QA · @qa.insignias\\n(Instagram de tu coach)\",\"instagram\":\"https://instagram.com/qa.insignias\"} | {\"note\":\"“Gran semana de entrenamiento”\",\"issuer\":\"Coach Elite Insignias QA · @qa.insignias\\n(your coach’s Instagram)\",\"instagram\""
+    },
+    {
+      "id": "W.writes",
+      "description": "escrituras: solo las del recorrido (una creación y dos entregas por combinación, una marca de vista); nada archivado",
+      "ok": true,
+      "detail": "16: TEMPLATE_CREATE×4, AWARD×8, MARK_SEEN×4"
+    },
+    {
+      "id": "CLEAN",
+      "description": "limpieza: base del laboratorio idéntica a la instantánea inicial (todas las tablas, auth y storage)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "PROD",
+      "description": "ninguna petición a producción ni a revisión",
+      "ok": true,
+      "detail": "0"
+    }
+  ],
+  "pass": true,
+  "compact": "sin `results` (mediciones elemento a elemento: quedan en .lab, fuera de Git); comprobaciones completas"
+}

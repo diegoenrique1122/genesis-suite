@@ -1,8 +1,10 @@
-import GenesisLoading from '../components/GenesisLoading';
 import { useLocation } from 'react-router-dom';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
-import { shouldReloadOnAuthEvent } from '../utils/authReloadPolicy.js';
+import { buildSemanticTokens } from '../utils/themeTokens.js';
+import { normalizeInstagramHandle } from '../utils/instagramHandle.js';
+import { sessionStore, useSessionState, whenIdentityReady } from '../session/sessionStore.js';
+import { BootTask } from '../components/session/BootIndicator.jsx';
 
 const ThemeContext = createContext();
 
@@ -65,7 +67,12 @@ const DEFAULT_THEME = {
   watermarkText: '',
   watermarkOpacity: 10,
   watermarkSize: 50,
+  // F7.2b: marca Élite del coach (propio o asignado) e Instagram validado de esa marca; null fuera de Élite.
+  brandCoachId: null,
+  brandInstagram: null,
 };
+
+const BRAND_COLUMNS = 'id, full_name, b2b_plan, theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle';
 
 const clamp = (value, minimum, maximum, fallback) => {
   const number = Number(value);
@@ -73,85 +80,83 @@ const clamp = (value, minimum, maximum, fallback) => {
   return Math.min(maximum, Math.max(minimum, number));
 };
 
+// F7.2b: el tema ya no escucha Auth por su cuenta ni relee el rol. Toma la identidad compartida de la sesión (una lectura por
+// generación: la marca propia del coach llega en ese mismo perfil) y se reinicia al cambiar de generación, así nunca reutiliza
+// la marca de una sesión anterior. Las recargas de siempre (foco, visibilidad, intervalo y tema del administrador en otra
+// pestaña) releen solo la marca: el perfil del coach o, para el atleta, su coach asignado (detecta reasignaciones y bajadas de
+// plan), la configuración global si no es Élite, la firma y el acceso.
 export default function ThemeProviderComponent({ children }) {
-  const [storedTheme, setTheme] = useState(DEFAULT_THEME);
+  const session = useSessionState();
+  const [stored, setStored] = useState({ generation: null, theme: DEFAULT_THEME });
   const { pathname } = useLocation();
   const publicAccess = pathname === '/' || pathname.startsWith('/register/');
-  const theme = publicAccess ? DEFAULT_THEME : storedTheme;
+  const sessionTheme = stored.generation === session.generation ? stored.theme : DEFAULT_THEME;
+  const theme = publicAccess ? DEFAULT_THEME : sessionTheme;
 
   const request = useRef(0);
-  const loadedIdentity = useRef(undefined);
-  const loadTheme = useCallback(async (session) => {
+  const loaded = useRef(null);
+  const refreshing = useRef(null);
+
+  const loadTheme = useCallback(async ({ refresh = false } = {}) => {
+    const snapshot = sessionStore.getState();
+    const generation = snapshot.generation;
     const ticket = ++request.current;
-    const identity = session?.user?.id || null;
-    if (loadedIdentity.current !== identity) {
-      loadedIdentity.current = identity;
-      setTheme(current => ({ ...current, appearanceReady: false }));
-    }
-    const apply = (value) => { if (ticket === request.current) setTheme({ ...value, appearanceReady: true }); };
+    const apply = (value) => {
+      if (ticket !== request.current || sessionStore.getState().generation !== generation) return;
+      loaded.current = generation;
+      setStored({ generation, theme: { ...value, appearanceReady: true } });
+    };
     try {
-      if (!session) {
+      if (snapshot.status !== 'signed-in') {
         apply(DEFAULT_THEME);
         return;
       }
-
-      const { data: userMaster, error: roleError } = await supabase
-        .from('users_master')
-        .select('role')
-        .eq('id', session.user.id)
-        .single();
-
-      if (roleError || !userMaster) {
+      const bundle = await whenIdentityReady();
+      if (!bundle) {
         apply(DEFAULT_THEME);
         return;
       }
-
+      const role = bundle.identity.role;
       let coachData = null;
 
-      if (userMaster.role === 'COACH') {
-        const { data, error } = await supabase
-          .from('coaches_profile')
-          .select('full_name, b2b_plan, theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle')
-          .eq('user_id', session.user.id)
-          .maybeSingle();
-
-        if (!error) coachData = data;
-      } else if (userMaster.role === 'ATHLETE') {
-        const { data: athlete, error: athleteError } = await supabase
-          .from('athletes_profile')
-          .select('coach_id')
-          .eq('user_id', session.user.id)
-          .maybeSingle();
-
-        if (!athleteError && athlete?.coach_id) {
-          const { data, error } = await supabase
-            .from('coaches_profile')
-            .select('full_name, b2b_plan, theme_id, brand_logo_url, watermark_opacity, watermark_size, instagram_handle')
-            .eq('id', athlete.coach_id)
-            .maybeSingle();
-
+      if (role === 'COACH') {
+        if (refresh) {
+          const { data, error } = await supabase.from('coaches_profile').select(BRAND_COLUMNS).eq('user_id', snapshot.userId).maybeSingle();
+          if (!error) coachData = data;
+        } else {
+          coachData = bundle.coachProfile;
+        }
+      } else if (role === 'ATHLETE') {
+        let coachId = bundle.athleteProfile?.coach_id ?? null;
+        if (refresh) {
+          const { data: athlete, error: athleteError } = await supabase.from('athletes_profile').select('coach_id').eq('user_id', snapshot.userId).maybeSingle();
+          coachId = athleteError ? null : athlete?.coach_id ?? null;
+        }
+        if (coachId) {
+          const { data, error } = await supabase.from('coaches_profile').select(BRAND_COLUMNS).eq('id', coachId).maybeSingle();
           if (!error) coachData = data;
         }
       }
 
-      const isAdmin = userMaster.role === 'SUPER_ADMIN';
+      const isAdmin = role === 'SUPER_ADMIN';
       const branded = true;
       const eliteBrand = !isAdmin && coachData?.b2b_plan === 'ELITE';
-      let inheritedBrand = coachData;
-      if (!eliteBrand) {
-        const { data, error } = await supabase.from('super_admin_settings')
-          .select('watermark_url, watermark_opacity, watermark_size, instagram_handle').eq('id', 1).maybeSingle();
-        if (error) throw error;
-        inheritedBrand = data ? { ...data, brand_logo_url: data.watermark_url } : null;
-      }
+      const [settings, signature, shortcut] = await Promise.all([
+        eliteBrand
+          ? Promise.resolve({ data: null, error: null })
+          : supabase.from('super_admin_settings').select('watermark_url, watermark_opacity, watermark_size, instagram_handle').eq('id', 1).maybeSingle(),
+        supabase.rpc('genesis_platform_signature'),
+        supabase.rpc('genesis_coach_shortcut'),
+      ]);
+      if (settings.error) throw settings.error;
+      if (signature.error) throw signature.error;
+      const inheritedBrand = eliteBrand ? coachData : settings.data ? { ...settings.data, brand_logo_url: settings.data.watermark_url } : null;
       const themeId = isAdmin ? localStorage.getItem('genesis_admin_theme') || 'dark' : eliteBrand ? coachData?.theme_id || 'dark' : 'dark';
       const preset = THEME_PRESETS[themeId] || THEME_PRESETS.dark;
+      const instagram = eliteBrand ? normalizeInstagramHandle(coachData?.instagram_handle) : null;
 
-      const signature = await supabase.rpc('genesis_platform_signature');
-      const shortcut = await supabase.rpc('genesis_coach_shortcut');
-      if (signature.error) throw signature.error;
       apply({
-        role: userMaster.role,
+        role,
         signatureReady: true,
         showPlatformSignature: signature.data?.visible !== false,
         shortcut: shortcut.error ? null : shortcut.data,
@@ -161,7 +166,9 @@ export default function ThemeProviderComponent({ children }) {
         branded,
         ...preset,
         logoUrl: inheritedBrand?.brand_logo_url || null,
-        watermarkText: inheritedBrand?.instagram_handle || '',
+        // F7.2b: el Instagram del coach ya no se pinta como texto de fondo; se muestra en la tarjeta de marca del portal del
+        // atleta y en el pie de sus PDF. El texto de fondo global de Super Admin para marcas no Élite no cambia.
+        watermarkText: eliteBrand ? '' : inheritedBrand?.instagram_handle || '',
         watermarkOpacity: clamp(
           inheritedBrand?.watermark_opacity,
           0,
@@ -174,6 +181,8 @@ export default function ThemeProviderComponent({ children }) {
           150,
           DEFAULT_THEME.watermarkSize
         ),
+        brandCoachId: eliteBrand ? coachData?.id ?? null : null,
+        brandInstagram: instagram?.ok ? instagram.value : null,
       });
     } catch (err) {
       console.error('Error cargando ThemeContext:', err);
@@ -181,25 +190,39 @@ export default function ThemeProviderComponent({ children }) {
     }
   }, []);
 
+  /** Relectura de la marca de la sesión actual (una a la vez); se omite mientras la primera carga sigue en curso. */
   const refreshTheme = useCallback(async () => {
-    const { data, error } = await supabase.auth.getSession();
-    if (error) throw error;
-    await loadTheme(data.session);
+    if (loaded.current !== sessionStore.getState().generation) return;
+    if (refreshing.current) return refreshing.current;
+    refreshing.current = loadTheme({ refresh: true }).finally(() => { refreshing.current = null; });
+    return refreshing.current;
   }, [loadTheme]);
 
+  const setTheme = useCallback((update) => {
+    setStored((current) => ({ ...current, theme: typeof update === 'function' ? update(current.theme) : update }));
+  }, []);
+
   const setAdminTheme = useCallback((themeId) => {
-    if (storedTheme.role !== 'SUPER_ADMIN' || !THEME_PRESETS[themeId]) return;
+    if (sessionTheme.role !== 'SUPER_ADMIN' || !THEME_PRESETS[themeId]) return;
     localStorage.setItem('genesis_admin_theme', themeId);
     setTheme(current => ({ ...current, themeId, ...THEME_PRESETS[themeId] }));
-  }, [storedTheme.role]);
+  }, [sessionTheme.role, setTheme]);
+
+  /** Tras guardar el Instagram de la marca: actualiza la marca cargada sin otra petición. */
+  const applyBrandInstagram = useCallback((coachId, handle) => {
+    const result = normalizeInstagramHandle(handle);
+    setTheme((current) => (current.eliteBrand && current.brandCoachId === coachId
+      ? { ...current, brandInstagram: result.ok ? result.value : null }
+      : current));
+  }, [setTheme]);
+
+  useEffect(() => {
+    if (session.status === 'unknown') return;
+    void loadTheme();
+  }, [session.generation, session.status, loadTheme]);
 
   useEffect(() => {
     const requests = request;
-    void refreshTheme();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (!shouldReloadOnAuthEvent(event, session?.user?.id, loadedIdentity.current)) return;
-      queueMicrotask(() => { void loadTheme(session); });
-    });
     const refreshVisible = () => { if (document.visibilityState === 'visible') void refreshTheme(); };
     const refreshStorage = event => { if (event.key === 'genesis_admin_theme') refreshVisible(); };
     window.addEventListener('storage', refreshStorage);
@@ -208,13 +231,12 @@ export default function ThemeProviderComponent({ children }) {
     const timer = window.setInterval(refreshVisible, 60000);
     return () => {
       requests.current++;
-      subscription.unsubscribe();
       window.removeEventListener('storage', refreshStorage);
       window.removeEventListener('focus', refreshVisible);
       document.removeEventListener('visibilitychange', refreshVisible);
       window.clearInterval(timer);
     };
-  }, [loadTheme, refreshTheme]);
+  }, [refreshTheme]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -222,9 +244,12 @@ export default function ThemeProviderComponent({ children }) {
     root.style.colorScheme = theme.themeId === 'light' ? 'light' : 'dark';
   }, [theme.brandColor, theme.themeId]);
 
+  // F7.1: tokens semánticos (tinta del acento, texto atenuado, avisos) derivados del preajuste vigente y verificados ≥ 4,5:1
+  // sobre su fondo y su tarjeta. Sin campos persistentes nuevos: solo se calculan a partir de la configuración actual.
+  const semanticTokens = buildSemanticTokens(theme);
   const themeVariables = {
     '--genesis-accent': theme.brandColor,
-    '--genesis-accent-ink': theme.brandColor === '#2563eb' ? '#ffffff' : '#080a0b',
+    ...semanticTokens,
     '--genesis-surface-raised': theme.cardColor,
     '--genesis-bg': theme.bgColor,
     '--genesis-surface': theme.cardColor,
@@ -239,6 +264,7 @@ export default function ThemeProviderComponent({ children }) {
         setTheme,
         refreshTheme,
         setAdminTheme,
+        applyBrandInstagram,
       }}
     >
       <div
@@ -280,7 +306,7 @@ export default function ThemeProviderComponent({ children }) {
             </div>
           </div>
         ) : null}
-        <div className="genesis-theme-content relative z-10 min-h-screen">{!publicAccess && !theme.appearanceReady ? <div className="min-h-screen grid place-items-center"><GenesisLoading /></div> : children}</div>
+        <div className="genesis-theme-content relative z-10 min-h-screen">{!publicAccess && !theme.appearanceReady ? <BootTask name="theme" /> : children}</div>
       </div>
     </ThemeContext.Provider>
   );
